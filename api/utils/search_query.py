@@ -1152,6 +1152,45 @@ def get_wildcard_terms(
     )
 
 
+def get_positive_search_query_group(group: SearchQueryGroup) -> SearchQueryGroup:
+    return SearchQueryGroup(
+        terms=tuple(term for term in group.terms if not term.is_excluded),
+        proximities=tuple(
+            proximity for proximity in group.proximities if not proximity.is_negated
+        ),
+    )
+
+
+def _get_group_wildcard_terms(group: SearchQueryGroup) -> tuple[SearchQueryTerm, ...]:
+    return tuple(
+        term
+        for term in (
+            *group.terms,
+            *(
+                proximity_term
+                for proximity in get_all_group_proximities(group)
+                for proximity_term in (*proximity.left_terms, *proximity.right_terms)
+            ),
+            *(
+                unit_term
+                for excluded_unit in group.excluded_units
+                for unit_term in excluded_unit.terms
+            ),
+        )
+        if term.is_wildcard
+    )
+
+
+# NOTE: a lone wildcard word needs no guard, because its own prefilter never holds a lexeme both as a prefix and whole; beside any other word, connector or left-out unit it can, wherever the wildcard sits, a negated connector's right operand included
+def is_wildcard_word_beside_another_term(groups: tuple[SearchQueryGroup, ...]) -> bool:
+    return any(_get_group_wildcard_terms(group) != () for group in groups) and (
+        len(groups) > 1
+        or len(groups[0].terms) > 1
+        or groups[0].proximities != ()
+        or groups[0].excluded_units != ()
+    )
+
+
 def get_quoted_words_to_mark(groups: tuple[SearchQueryGroup, ...]) -> list[str]:
     return [
         word.lower()

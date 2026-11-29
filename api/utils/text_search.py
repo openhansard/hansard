@@ -11,6 +11,7 @@ from utils.search_query import (
     get_exact_form_pattern,
     get_excluded_term_groups,
     get_group_websearch_query,
+    get_positive_search_query_group,
     get_quoted_websearch_query,
     get_search_query_groups,
     get_split_phrase_websearch_query,
@@ -20,8 +21,10 @@ from utils.search_query import (
     get_wildcard_leading_parts,
     get_wildcard_pattern,
     get_wildcard_root,
+    get_wildcard_terms,
     get_words_to_mark_websearch_query,
     is_quote_in_query,
+    is_wildcard_word_beside_another_term,
     is_wildcard_word_in_query,
 )
 
@@ -233,13 +236,59 @@ def _get_group_match(
     )
 
 
+def _get_tsquery_with_wildcard_root_as_prefix(
+    tsquery: ColumnElement, term: SearchQueryTerm
+) -> ColumnElement:
+    root = get_wildcard_root(term)
+    return func.ts_rewrite(
+        func.ts_rewrite(
+            tsquery,
+            func.to_tsquery(EXACT_TEXT_SEARCH_CONFIGURATION, root),
+            func.to_tsquery(EXACT_TEXT_SEARCH_CONFIGURATION, root + _PREFIX_MATCH),
+        ),
+        func.to_tsquery(TEXT_SEARCH_CONFIGURATION, root),
+        func.to_tsquery(TEXT_SEARCH_CONFIGURATION, root + _PREFIX_MATCH),
+    )
+
+
+def _get_positive_match_tsquery(groups: tuple[SearchQueryGroup, ...]) -> ColumnElement:
+    return reduce(
+        lambda left, right: left.op("||")(right),
+        [
+            _get_group_tsquery(get_positive_search_query_group(group))
+            for group in groups
+        ],
+    )
+
+
+# NOTE: rum 1.3 drops or adds matches when the index condition holds a lexeme both as a prefix and whole, and a reader builds that across terms (crim! OR crim, con! -con); so beside another term the index reads the positive terms with each wildcard root's whole lexeme widened to its prefix, which only widens the match, and each row is checked against the real tsquery by ts_match_vq, which the index never sees
+def _get_index_match_tsquery(
+    query: str, groups: tuple[SearchQueryGroup, ...]
+) -> ColumnElement:
+    if not is_wildcard_word_beside_another_term(groups):
+        return get_match_tsquery(query)
+    return reduce(
+        _get_tsquery_with_wildcard_root_as_prefix,
+        get_wildcard_terms(groups),
+        _get_positive_match_tsquery(groups),
+    )
+
+
 def get_match_filter(
     query: str, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> ColumnElement:
-    match = tsv_column.op("@@")(get_match_tsquery(query))
+    search_query_groups = get_search_query_groups(query)
+    match = tsv_column.op("@@")(_get_index_match_tsquery(query, search_query_groups))
     if not is_quote_in_query(query) and not is_wildcard_word_in_query(query):
         return match
-    search_query_groups = get_search_query_groups(query)
+    if len(search_query_groups) == 1 and is_wildcard_word_beside_another_term(
+        search_query_groups
+    ):
+        return and_(
+            match,
+            func.ts_match_vq(tsv_column, get_match_tsquery(query)),
+            *_get_exact_form_filters(search_query_groups[0], tsv_column, text_column),
+        )
     # NOTE: with one group the group's full-text match is the outer match, and repeating it makes Postgres count its rows twice when it estimates them
     if len(search_query_groups) == 1:
         return and_(
