@@ -1,6 +1,8 @@
 import {
   FIRST_SITTING_DATE,
   SEARCH_DATE_OUT_OF_RANGE_ERROR,
+  SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT,
+  SEARCH_MIN_WILDCARD_ROOT_LETTER_COUNT,
 } from '@/constants/search/constants'
 import { QUOTE, splitQueryIntoWords, YEAR_PATTERN } from '@/lib/utils'
 
@@ -26,9 +28,17 @@ const OPERATOR_WORDS = new Set([
   NEAR_OPERATOR,
 ])
 const EXCLUDING_SYMBOL = '%'
-const SAME_PARAGRAPH_CONNECTOR =
-  /^(?:&|(?:w|pre|near|onear)?\/(?:[ps]|\d+)|\+(?:[ps]|\d+))$/i
+const SAME_PARAGRAPH_SCOPE = 'p'
+const SENTENCE_SCOPE = 's'
+// Port of _CONNECTOR in api/utils/search_query.py, with the scope captured. Keep the two in step.
+const CONNECTOR = /^(?:(?:w|near)?\/|(?:pre|onear)\/|\+)(\d+|[ps])$|^&$/i
+const WILDCARD_WORD = /^([\p{L}\p{N}]+)([!*?](?:[\p{L}\p{N}]|[-'’!*?])*)$/u
+const LEADING_WORD_EDGE = /^[^\p{L}\p{N}]+/u
+const PUNCTUATION_AFTER_WORD = /[^\p{L}\p{N}!*]+$/u
+const EXACT_WORD_MARK = /(?<![^\s(-])#([^\s"()]+)/g
+const EXACT_WORD_MARK_AT_START = /^#[^\s"()]+/
 const OR_WORD = 'or'
+const EXACT_WORD_MARK_PREFIX = '#'
 const OPENING_BRACKET = '('
 const CLOSING_BRACKET = ')'
 const MIN_TITLE_WORD_LETTER_COUNT = 7
@@ -61,6 +71,7 @@ export interface SearchQueryTerm {
   words: string[]
   isQuoted: boolean
   isExcluded: boolean
+  isWildcard: boolean
 }
 
 function getWords(text: string): string[] {
@@ -89,11 +100,18 @@ function isInsideQuotes(text: string, position: number): boolean {
 
 function getQueryToParse(query: string): string {
   const straightQuotedQuery = query.replace(CURLY_QUOTES, QUOTE)
-  return straightQuotedQuery.replace(
+  const exactWordQuery = straightQuotedQuery.replace(
+    EXACT_WORD_MARK,
+    (exactWordMark: string, word: string, position: number) =>
+      isInsideQuotes(straightQuotedQuery, position)
+        ? exactWordMark
+        : `${QUOTE}${word}${QUOTE}`
+  )
+  return exactWordQuery.replace(
     PROVISION_CITATION,
     (_citation, abbreviation: string, number: string, position: number) => {
       const spelledOutCitation = `${getProvisionWord(abbreviation)} ${number}`
-      return isInsideQuotes(straightQuotedQuery, position)
+      return isInsideQuotes(exactWordQuery, position)
         ? spelledOutCitation
         : `${QUOTE}${spelledOutCitation}${QUOTE}`
     }
@@ -120,6 +138,23 @@ function isAtWordStart(text: string, position: number): boolean {
   return position === 0 || WHITESPACE.test(text[position - 1])
 }
 
+// Port of _get_wildcard_word_match in api/utils/search_query.py. Keep the two in step.
+function getWildcardWordMatch(bareToken: string): RegExpMatchArray | null {
+  return bareToken
+    .replace(LEADING_WORD_EDGE, '')
+    .replace(PUNCTUATION_AFTER_WORD, '')
+    .match(WILDCARD_WORD)
+}
+
+// Port of _get_connector in api/utils/search_query.py, for whether the connector checks distance. Keep the two in step.
+function isDistanceCheckedConnector(token: string): boolean {
+  const scope = token.match(CONNECTOR)?.[1]
+  if (scope === undefined) return false
+  if (scope.toLowerCase() === SAME_PARAGRAPH_SCOPE) return false
+  if (scope.toLowerCase() === SENTENCE_SCOPE) return true
+  return Number(scope) <= SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT
+}
+
 // Port of the term reading in api/utils/search_query.py (_SearchQueryParser and _get_operand_terms). Keep the two in step.
 export function getSearchQueryTerms(query: string): SearchQueryTerm[] {
   const isOperatorWordRead = !isQueryATitleInCapitals(query)
@@ -128,34 +163,78 @@ export function getSearchQueryTerms(query: string): SearchQueryTerm[] {
   let isBracketOpen = false
   let isBracketExcluded = false
   let isExclusionPending = false
+  let isConnectorPending = false
+  let isOrPending = false
+  let isLastTermAfterConnector = false
+  let isNegatedChainOpen = false
+  let isBracketInNegatedChain = false
+  let isNegatedChainOpenOutsideBracket = false
 
-  function addTerm(words: string[], isQuoted: boolean, isExcluded: boolean) {
+  function addTerm(
+    words: string[],
+    isQuoted: boolean,
+    isExcluded: boolean,
+    isWildcard: boolean
+  ) {
     if (words.length === 0) return
+    const isJoinedToChain = isConnectorPending || isOrPending
+    isNegatedChainOpen = isNegatedChainOpen && isJoinedToChain
+    const isInNegatedChain =
+      isNegatedChainOpen || (isBracketOpen && isBracketInNegatedChain)
     const isTermExcluded = isExcluded !== isExclusionPending
     terms.push({
       words,
       isQuoted,
       isExcluded:
-        isBracketOpen && isBracketExcluded ? !isTermExcluded : isTermExcluded,
+        isInNegatedChain ||
+        (isBracketOpen && isBracketExcluded ? !isTermExcluded : isTermExcluded),
+      isWildcard,
     })
     isExclusionPending = false
+    isLastTermAfterConnector = isConnectorPending
+    isConnectorPending = false
+    isOrPending = false
+  }
+
+  function readConnector(isDistanceChecked: boolean) {
+    if (isExclusionPending && !isDistanceChecked) return
+    const isLastTermLeftOut = terms[terms.length - 1]?.isExcluded === true
+    if (!isExclusionPending && isLastTermLeftOut && !isLastTermAfterConnector) {
+      isNegatedChainOpen = true
+    }
+    isConnectorPending = true
   }
 
   function readBareToken(bareToken: string, isExcluded: boolean) {
     if (isOperatorWordRead && OPERATOR_WORDS.has(bareToken)) {
-      if (!isExcluded && bareToken === NOT_OPERATOR) {
-        isExclusionPending = !isExclusionPending
-      }
+      if (isExcluded) return
+      if (bareToken === NOT_OPERATOR) isExclusionPending = !isExclusionPending
+      if (bareToken === OR_OPERATOR) isOrPending = true
+      if (bareToken === NEAR_OPERATOR) readConnector(true)
       return
     }
     if (bareToken === EXCLUDING_SYMBOL) {
       isExclusionPending = !isExclusionPending
       return
     }
-    if (SAME_PARAGRAPH_CONNECTOR.test(bareToken)) return
+    if (CONNECTOR.test(bareToken)) {
+      readConnector(isDistanceCheckedConnector(bareToken))
+      return
+    }
+    const wildcardWord = getWildcardWordMatch(bareToken)
+    if (
+      wildcardWord !== null &&
+      wildcardWord[1].length >= SEARCH_MIN_WILDCARD_ROOT_LETTER_COUNT
+    ) {
+      addTerm([wildcardWord[0]], false, isExcluded, true)
+      return
+    }
     const words = getWords(bareToken)
-    if (words[0]?.toLowerCase() === OR_WORD) return
-    addTerm(words, false, isExcluded)
+    if (words[0]?.toLowerCase() === OR_WORD) {
+      isOrPending = true
+      return
+    }
+    addTerm(words, false, isExcluded, false)
   }
 
   function readUnquotedToken(token: string, isTokenAtWordStart: boolean) {
@@ -171,6 +250,9 @@ export function getSearchQueryTerms(query: string): SearchQueryTerm[] {
       isBracketOpen = true
       isBracketExcluded = isExcluded !== isExclusionPending
       isExclusionPending = false
+      isBracketInNegatedChain = isNegatedChainOpen && isConnectorPending
+      isNegatedChainOpenOutsideBracket = isNegatedChainOpen
+      isNegatedChainOpen = false
       readUnquotedToken(bareToken.slice(OPENING_BRACKET.length), false)
       return
     }
@@ -180,12 +262,19 @@ export function getSearchQueryTerms(query: string): SearchQueryTerm[] {
     }
     readBareToken(bareToken.slice(0, -CLOSING_BRACKET.length), isExcluded)
     isBracketOpen = false
+    isNegatedChainOpen = isNegatedChainOpenOutsideBracket
+    isBracketInNegatedChain = false
   }
 
   for (const match of queryToParse.matchAll(SEARCH_TOKEN_PATTERN)) {
     const [token, excludedPrefix, quotedText] = match
     if (quotedText !== undefined) {
-      addTerm(getWords(quotedText), true, excludedPrefix === EXCLUDED_PREFIX)
+      addTerm(
+        getWords(quotedText),
+        true,
+        excludedPrefix === EXCLUDED_PREFIX,
+        false
+      )
     } else {
       readUnquotedToken(token, isAtWordStart(queryToParse, match.index))
     }
@@ -204,8 +293,10 @@ export function getSingleUnquotedWord(query: string): string | undefined {
     WHITESPACE.test(query) ||
     QUOTE_CHARACTERS.test(query) ||
     query.startsWith(EXCLUDED_PREFIX) ||
+    query.startsWith(EXACT_WORD_MARK_PREFIX) ||
     query.toLowerCase() === OR_WORD ||
-    !WORD_CHARACTER.test(query)
+    !WORD_CHARACTER.test(query) ||
+    getWildcardWordMatch(query) !== null
   ) {
     return undefined
   }
@@ -226,7 +317,13 @@ export function hasSearchOperatorWord(query: string): boolean {
       (word) =>
         word.startsWith(EXCLUDED_PREFIX) ||
         word === EXCLUDING_SYMBOL ||
-        (isOperatorWordRead && (word === OR_OPERATOR || word === NOT_OPERATOR))
+        CONNECTOR.test(word) ||
+        getWildcardWordMatch(word) !== null ||
+        EXACT_WORD_MARK_AT_START.test(word) ||
+        (isOperatorWordRead &&
+          (word === OR_OPERATOR ||
+            word === NOT_OPERATOR ||
+            word === NEAR_OPERATOR))
     )
 }
 
