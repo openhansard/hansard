@@ -28,3 +28,7 @@ Search may add a note only when a hidden search rule leaves out or adds records 
 **The name note.** It shows when the typed words start or end with a stored full name, other words are left over, the words hold no quote, minus sign, `%`, or OR or NOT read as an operator, and no person filter is set. It reads "Searching for "Pritam Singh" finds mentions of the name, not necessarily speeches by that person." with a link that keeps the other words and filters by that person. The sentence has no his or her because the person list holds no title or gender. The check is `getNamedPerson` in `app/src/lib/personName.ts`, and it reads the person list the page already loads, so no search runs for it. Only one note shows on a page, so a search that fits both shows the name note, and its link keeps the year for the year note on the next page.
 
 **Evidence stays thin.** The site records no search words and no usability session has run, so a note rests on one reader's report and measured misses. A silent miss rarely reaches an inbox, so one email says little about how often a miss happens.
+
+## Amendment, 30 Nov 2026
+
+`/s` and `w/s` now mean within 25 words, not same paragraph (Royce, 29 November 2026). `/p`, `w/p` and `&` still read as same paragraph. The proximity connectors, the ordered and negated connectors, the truncation and wildcard marks and `#word` are matching rules too, so this ADR does not cover them either. ADR 0014 records them.
