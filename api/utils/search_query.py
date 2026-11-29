@@ -58,7 +58,7 @@ _STOP_WORDS = frozenset(
 )
 _APOSTROPHES = re.compile("['’]")
 _EXACT_FORM_APOSTROPHE = "['’]"
-_MIN_WILDCARD_ROOT_LETTER_COUNT = 3
+MIN_WILDCARD_ROOT_LETTER_COUNT = 3
 _TRUNCATION_MARK = "!"
 _ANY_LETTERS_MARK = "*"
 _ONE_LETTER_MARK = "?"
@@ -454,7 +454,7 @@ class _SearchQueryParser:
         wildcard_word = _get_wildcard_word_match(bare_token)
         if (
             wildcard_word is not None
-            and len(wildcard_word.group(1)) >= _MIN_WILDCARD_ROOT_LETTER_COUNT
+            and len(wildcard_word.group(1)) >= MIN_WILDCARD_ROOT_LETTER_COUNT
         ):
             self._add_term((wildcard_word.group(0),), False, is_excluded, True)
             return
@@ -1076,7 +1076,7 @@ def get_wildcard_leading_parts(term: SearchQueryTerm) -> tuple[str, ...]:
     root = get_wildcard_root(term)
     return tuple(
         root[:letter_count]
-        for letter_count in range(_MIN_WILDCARD_ROOT_LETTER_COUNT, len(root))
+        for letter_count in range(MIN_WILDCARD_ROOT_LETTER_COUNT, len(root))
     )
 
 

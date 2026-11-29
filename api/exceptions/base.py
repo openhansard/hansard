@@ -84,19 +84,19 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
     ),
     ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
-        "ASTRA_COPY_PENDING: the search has a connector with no word on one side.",
+        "The search has a connector without a usable word or phrase.",
     ),
     ErrorCode.SEARCH_WILDCARD_ROOT_TOO_SHORT: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
-        "ASTRA_COPY_PENDING: the search has a wildcard word with too short a root.",
+        "The search has too few letters before a wildcard.",
     ),
     ErrorCode.SEARCH_TOO_MANY_DISTANCE_CHECKS: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
-        "ASTRA_COPY_PENDING: the search has too many distance checks.",
+        "The search has too many word-distance checks.",
     ),
     ErrorCode.SEARCH_WILDCARD_IN_NEGATED_PROXIMITY: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
-        "ASTRA_COPY_PENDING: the search has a wildcard word beside a left-out connector.",
+        "The search has a wildcard in linked words with an exclusion.",
     ),
     ErrorCode.SEARCH_CONSTITUENCY_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Constituency not found."

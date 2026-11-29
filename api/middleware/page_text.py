@@ -78,7 +78,11 @@ from services import search as search_service
 from services import sitting as sitting_service
 from settings import settings
 from utils.law_name import get_law_name
-from utils.search_query import is_operator_word_in_query, is_query_only_excluded_words
+from utils.search_query import (
+    MIN_WILDCARD_ROOT_LETTER_COUNT,
+    is_operator_word_in_query,
+    is_query_only_excluded_words,
+)
 from utils.site_address import (
     NO_SAFE_CHARACTERS,
     REPORT_PATH_PREFIX,
@@ -312,12 +316,22 @@ _SEARCH_TOO_MANY_ALTERNATIVES_NOTE = (
     "Remove some alternatives joined by OR to bring this search within the "
     f"limit of {MAX_SEARCH_QUERY_GROUP_COUNT} combinations."
 )
-_SEARCH_CONNECTOR_WITHOUT_OPERAND_NOTE = "ASTRA_COPY_PENDING: put a word on both sides of each connector; also covers an excluded bracket or OR before a connector, and a negation inside a left-out unit, where both sides hold a word (audit W-009)."
-_SEARCH_WILDCARD_ROOT_TOO_SHORT_NOTE = (
-    "ASTRA_COPY_PENDING: type at least three letters before a wildcard mark."
+_SEARCH_CONNECTOR_WITHOUT_OPERAND_NOTE = (
+    "Put a plain word or phrase on each side of every connector. To leave out "
+    "linked words, place the exclusion before their first word and remove any "
+    "exclusions inside the linked words or on a bracket."
 )
-_SEARCH_TOO_MANY_DISTANCE_CHECKS_NOTE = "ASTRA_COPY_PENDING: use fewer alternatives or a shorter distance beside a connector."
-_SEARCH_WILDCARD_IN_NEGATED_PROXIMITY_NOTE = "ASTRA_COPY_PENDING: type the whole word, not a wildcard, beside a left-out connector."
+_SEARCH_WILDCARD_ROOT_TOO_SHORT_NOTE = (
+    f"Type at least {MIN_WILDCARD_ROOT_LETTER_COUNT} letters before the wildcard mark."
+)
+_SEARCH_TOO_MANY_DISTANCE_CHECKS_NOTE = (
+    "Use smaller numbers in the connectors, fewer alternatives joined by OR beside "
+    "them, or /p to find words in the same paragraph."
+)
+_SEARCH_WILDCARD_IN_NEGATED_PROXIMITY_NOTE = (
+    "Replace each wildcard word in the linked words affected by an exclusion "
+    "with a whole word."
+)
 _SEARCH_EXCLUDED_WORDS_ONLY_NOTE = (
     "A minus sign excludes a word. Add a word to search for, "
     "or choose a person or constituency."

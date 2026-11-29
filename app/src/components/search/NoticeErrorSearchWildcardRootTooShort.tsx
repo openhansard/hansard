@@ -14,11 +14,11 @@ export function NoticeErrorSearchWildcardRootTooShort() {
           className="text-destructive"
         />
         <h2 className="text-foreground text-base font-semibold">
-          ASTRA_COPY_PENDING: heading, a wildcard word is too short
+          Type more letters before the wildcard
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          ASTRA_COPY_PENDING: body, a wildcard word needs at least{' '}
-          {SEARCH_MIN_WILDCARD_ROOT_LETTER_COUNT} letters before its first mark
+          Type at least {SEARCH_MIN_WILDCARD_ROOT_LETTER_COUNT} letters before
+          the wildcard mark.
         </p>
       </div>
     </div>

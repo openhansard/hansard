@@ -13,11 +13,11 @@ export function NoticeErrorSearchWildcardInNegatedProximity() {
           className="text-destructive"
         />
         <h2 className="text-foreground text-base font-semibold">
-          ASTRA_COPY_PENDING: heading, a wildcard word cannot be left out by
-          distance
+          Write out the wildcard words
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          ASTRA_COPY_PENDING: body, use the word in full after NOT or %
+          Replace each wildcard word in the linked words affected by an
+          exclusion with a whole word.
         </p>
       </div>
     </div>

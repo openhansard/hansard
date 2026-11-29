@@ -13,10 +13,12 @@ export function NoticeErrorSearchConnectorWithoutOperand() {
           className="text-destructive"
         />
         <h2 className="text-foreground text-base font-semibold">
-          ASTRA_COPY_PENDING: heading, a connector has no word on one side
+          Rewrite the linked words
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          ASTRA_COPY_PENDING: body, give the connector a word on each side
+          Put a plain word or phrase on each side of every connector. To leave
+          out linked words, place the exclusion before their first word and
+          remove any exclusions inside the linked words or on a bracket.
         </p>
       </div>
     </div>

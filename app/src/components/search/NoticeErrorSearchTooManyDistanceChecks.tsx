@@ -13,10 +13,11 @@ export function NoticeErrorSearchTooManyDistanceChecks() {
           className="text-destructive"
         />
         <h2 className="text-foreground text-base font-semibold">
-          ASTRA_COPY_PENDING: heading, too many distance checks
+          Reduce the distance or alternatives
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          ASTRA_COPY_PENDING: body, remove a connector or an alternative
+          Use smaller numbers in the connectors, fewer alternatives joined by OR
+          beside them, or /p to find words in the same paragraph.
         </p>
       </div>
     </div>

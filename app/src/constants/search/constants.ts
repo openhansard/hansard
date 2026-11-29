@@ -51,7 +51,7 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_LABEL = 'Westlaw and Lexis shorthand'
 export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
   {
     queries: ['hawker rent'],
-    meaning: 'ASTRA_COPY_PENDING: a space means AND',
+    meaning: 'Both words in the same paragraph; a space means AND',
   },
   {
     queries: [
@@ -60,23 +60,23 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
       'law near/3 order',
       'law NEAR/3 order',
     ],
-    meaning: 'ASTRA_COPY_PENDING: up to 3 words between, either order',
+    meaning: 'Up to 3 words between them, in either order',
   },
   {
     queries: ['law +3 order', 'law pre/3 order', 'law onear/3 order'],
-    meaning: 'ASTRA_COPY_PENDING: up to 3 words between, law first',
+    meaning: 'Up to 3 words between them, with law first',
   },
   {
     queries: ['law NEAR order'],
-    meaning: 'ASTRA_COPY_PENDING: within 10 words, either order',
+    meaning: 'Up to 10 words between them, in either order',
   },
   {
     queries: ['hawker /s rent', 'hawker w/s rent'],
-    meaning: `ASTRA_COPY_PENDING: within ${SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT} words, either order`,
+    meaning: `Up to ${SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT} words between them, in either order, as search cannot find sentence ends`,
   },
   {
     queries: ['hawker +s rent', 'hawker pre/s rent'],
-    meaning: `ASTRA_COPY_PENDING: within ${SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT} words, hawker first`,
+    meaning: `Up to ${SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT} words between them, with hawker first`,
   },
   {
     queries: [
@@ -87,45 +87,44 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
       'hawker pre/p rent',
     ],
     meaning:
-      'ASTRA_COPY_PENDING: same paragraph, and +p and pre/p do not check order',
+      'Both words in the same paragraph; +p and pre/p do not check order',
   },
   {
     queries: ['law /50 order'],
-    meaning: `ASTRA_COPY_PENDING: above ${SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT} words a connector reads as same paragraph`,
+    meaning: `Both words in the same paragraph when the number exceeds ${SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT}`,
   },
   {
     queries: ['trust NOT w/5 charitable'],
     meaning:
-      'ASTRA_COPY_PENDING: trust, with no charitable within 5 words of it',
+      'Paragraphs with trust and no charitable within 5 words of any trust',
   },
   {
     queries: ['tax % income /3 tax', 'tax NOT income /3 tax'],
-    meaning:
-      'ASTRA_COPY_PENDING: leaves out paragraphs where income is within 3 words of tax',
+    meaning: 'Leaves out paragraphs where income is within 3 words of tax',
   },
   {
     queries: ['hawker AND NOT Covid', 'hawker BUT NOT Covid', 'hawker % Covid'],
-    meaning: 'ASTRA_COPY_PENDING: leaves out paragraphs with Covid',
+    meaning: 'Leaves out paragraphs with Covid',
   },
   {
     queries: ['crim!', 'crim*'],
-    meaning: `ASTRA_COPY_PENDING: any ending, after at least ${SEARCH_MIN_WILDCARD_ROOT_LETTER_COUNT} letters`,
+    meaning: `Any ending after at least ${SEARCH_MIN_WILDCARD_ROOT_LETTER_COUNT} letters`,
   },
   {
     queries: ['Moham*d'],
-    meaning: 'ASTRA_COPY_PENDING: any letters inside a word',
+    meaning: 'Any number of letters inside a word',
   },
   {
     queries: ['organi?ation'],
-    meaning: 'ASTRA_COPY_PENDING: one letter',
+    meaning: 'Exactly one letter in place of ?',
   },
   {
     queries: ['#negligence'],
-    meaning: 'ASTRA_COPY_PENDING: the exact form, as quotes give',
+    meaning: 'The exact form, as with quotes',
   },
   {
     queries: ['"crim!"'],
-    meaning: 'ASTRA_COPY_PENDING: marks inside quotes are not expanded',
+    meaning: 'Finds only "crim"; marks inside quotes are not expanded',
   },
   {
     queries: ['ss 33A', 'Art 12', 'cl 5'],
