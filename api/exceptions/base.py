@@ -20,6 +20,10 @@ class ErrorCode(StrEnum):
     SEARCH_BUSY = "search.busy"
     SEARCH_EXCLUDED_WORDS_ONLY = "search.excluded_words_only"
     SEARCH_TOO_MANY_ALTERNATIVES = "search.too_many_alternatives"
+    SEARCH_CONNECTOR_WITHOUT_OPERAND = "search.connector_without_operand"
+    SEARCH_WILDCARD_ROOT_TOO_SHORT = "search.wildcard_root_too_short"
+    SEARCH_TOO_MANY_DISTANCE_CHECKS = "search.too_many_distance_checks"
+    SEARCH_WILDCARD_IN_NEGATED_PROXIMITY = "search.wildcard_in_negated_proximity"
     SEARCH_CONSTITUENCY_NOT_FOUND = "search.constituency_not_found"
     SEAT_CONSTITUENCY_NOT_FOUND = "seat.constituency_not_found"
     ENDPOINT_NOT_FOUND = "endpoint.not_found"
@@ -77,6 +81,22 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
     ErrorCode.SEARCH_TOO_MANY_ALTERNATIVES: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "The search has too many alternatives.",
+    ),
+    ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND: ErrorSpec(
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "ASTRA_COPY_PENDING: the search has a connector with no word on one side.",
+    ),
+    ErrorCode.SEARCH_WILDCARD_ROOT_TOO_SHORT: ErrorSpec(
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "ASTRA_COPY_PENDING: the search has a wildcard word with too short a root.",
+    ),
+    ErrorCode.SEARCH_TOO_MANY_DISTANCE_CHECKS: ErrorSpec(
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "ASTRA_COPY_PENDING: the search has too many distance checks.",
+    ),
+    ErrorCode.SEARCH_WILDCARD_IN_NEGATED_PROXIMITY: ErrorSpec(
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "ASTRA_COPY_PENDING: the search has a wildcard word beside a left-out connector.",
     ),
     ErrorCode.SEARCH_CONSTITUENCY_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Constituency not found."

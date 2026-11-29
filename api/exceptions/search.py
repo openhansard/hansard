@@ -26,6 +26,26 @@ class SearchTooManyAlternativesException(AppHttpExceptionBase):
         super().__init__(ErrorCode.SEARCH_TOO_MANY_ALTERNATIVES)
 
 
+class SearchConnectorWithoutOperandException(AppHttpExceptionBase):
+    def __init__(self):
+        super().__init__(ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND)
+
+
+class SearchWildcardRootTooShortException(AppHttpExceptionBase):
+    def __init__(self):
+        super().__init__(ErrorCode.SEARCH_WILDCARD_ROOT_TOO_SHORT)
+
+
+class SearchTooManyDistanceChecksException(AppHttpExceptionBase):
+    def __init__(self):
+        super().__init__(ErrorCode.SEARCH_TOO_MANY_DISTANCE_CHECKS)
+
+
+class SearchWildcardInNegatedProximityException(AppHttpExceptionBase):
+    def __init__(self):
+        super().__init__(ErrorCode.SEARCH_WILDCARD_IN_NEGATED_PROXIMITY)
+
+
 class SearchConstituencyNotFoundException(AppHttpExceptionBase):
     def __init__(self):
         super().__init__(ErrorCode.SEARCH_CONSTITUENCY_NOT_FOUND)
