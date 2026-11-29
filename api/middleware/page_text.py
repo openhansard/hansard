@@ -26,11 +26,15 @@ from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
 from exceptions.search import (
     SearchBusyException,
+    SearchConnectorWithoutOperandException,
     SearchConstituencyNotFoundException,
     SearchExcludedWordsOnlyException,
     SearchFilterRequiredException,
     SearchTimedOutException,
     SearchTooManyAlternativesException,
+    SearchTooManyDistanceChecksException,
+    SearchWildcardInNegatedProximityException,
+    SearchWildcardRootTooShortException,
 )
 from exceptions.sitting import SittingNotFoundException
 from schemas.act import ActEntryData, ActEntryReportData, GetActResponse
@@ -308,6 +312,12 @@ _SEARCH_TOO_MANY_ALTERNATIVES_NOTE = (
     "Remove some alternatives joined by OR to bring this search within the "
     f"limit of {MAX_SEARCH_QUERY_GROUP_COUNT} combinations."
 )
+_SEARCH_CONNECTOR_WITHOUT_OPERAND_NOTE = "ASTRA_COPY_PENDING: put a word on both sides of each connector; also covers an excluded bracket or OR before a connector, and a negation inside a left-out unit, where both sides hold a word (audit W-009)."
+_SEARCH_WILDCARD_ROOT_TOO_SHORT_NOTE = (
+    "ASTRA_COPY_PENDING: type at least three letters before a wildcard mark."
+)
+_SEARCH_TOO_MANY_DISTANCE_CHECKS_NOTE = "ASTRA_COPY_PENDING: use fewer alternatives or a shorter distance beside a connector."
+_SEARCH_WILDCARD_IN_NEGATED_PROXIMITY_NOTE = "ASTRA_COPY_PENDING: type the whole word, not a wildcard, beside a left-out connector."
 _SEARCH_EXCLUDED_WORDS_ONLY_NOTE = (
     "A minus sign excludes a word. Add a word to search for, "
     "or choose a person or constituency."
@@ -1734,6 +1744,14 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
         return _get_search_note_html(title, _SEARCH_EXCLUDED_WORDS_ONLY_NOTE)
     except SearchTooManyAlternativesException:
         return _get_search_note_html(title, _SEARCH_TOO_MANY_ALTERNATIVES_NOTE)
+    except SearchConnectorWithoutOperandException:
+        return _get_search_note_html(title, _SEARCH_CONNECTOR_WITHOUT_OPERAND_NOTE)
+    except SearchWildcardRootTooShortException:
+        return _get_search_note_html(title, _SEARCH_WILDCARD_ROOT_TOO_SHORT_NOTE)
+    except SearchTooManyDistanceChecksException:
+        return _get_search_note_html(title, _SEARCH_TOO_MANY_DISTANCE_CHECKS_NOTE)
+    except SearchWildcardInNegatedProximityException:
+        return _get_search_note_html(title, _SEARCH_WILDCARD_IN_NEGATED_PROXIMITY_NOTE)
     except SearchConstituencyNotFoundException:
         constituency = parameters.constituency
         return _get_search_note_html(
