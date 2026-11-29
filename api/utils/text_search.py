@@ -15,6 +15,9 @@ from utils.search_query import (
     get_stemmed_websearch_query,
     get_unquoted_websearch_query,
     get_websearch_query,
+    get_wildcard_leading_parts,
+    get_wildcard_pattern,
+    get_wildcard_root,
     get_words_to_mark_websearch_query,
     is_quote_in_query,
 )
@@ -24,6 +27,36 @@ EXACT_TEXT_SEARCH_CONFIGURATION = literal_column("'simple'")
 HEADLINE_OPTIONS = "StartSel=<mark>, StopSel=</mark>, MaxWords=35, MinWords=15"
 HIGHLIGHT_ALL_OPTIONS = "StartSel=<mark>, StopSel=</mark>, HighlightAll=true"
 _WORD_SEPARATOR = " "
+_PREFIX_MATCH = ":*"
+_TSQUERY_OR = " | "
+
+
+# NOTE: rum 1.3 drops matches when one tsquery holds a lexeme both as a prefix and whole ('con':* | 'con' found 564 paragraphs where a scan finds 391,638), so the leading parts stop one letter short of the root, and a part equal to the root's stem becomes the stem's prefix; never put the root back among the parts
+def get_wildcard_prefilter_tsquery(term: SearchQueryTerm) -> ColumnElement:
+    root = get_wildcard_root(term)
+    root_prefix_tsquery = func.to_tsquery(
+        EXACT_TEXT_SEARCH_CONFIGURATION, root + _PREFIX_MATCH
+    ).op("||")(func.to_tsquery(TEXT_SEARCH_CONFIGURATION, root + _PREFIX_MATCH))
+    leading_parts = get_wildcard_leading_parts(term)
+    if leading_parts == ():
+        return root_prefix_tsquery
+    return root_prefix_tsquery.op("||")(
+        func.ts_rewrite(
+            func.to_tsquery(
+                EXACT_TEXT_SEARCH_CONFIGURATION, _TSQUERY_OR.join(leading_parts)
+            ),
+            func.to_tsquery(TEXT_SEARCH_CONFIGURATION, root),
+            func.to_tsquery(TEXT_SEARCH_CONFIGURATION, root + _PREFIX_MATCH),
+        )
+    )
+
+
+def get_wildcard_text_check(
+    term: SearchQueryTerm, text_column: ColumnElement
+) -> ColumnElement:
+    return text_column.regexp_match(
+        get_wildcard_pattern(term), flags=CASE_INSENSITIVE_FLAG
+    )
 
 
 def _get_group_tsquery(group: SearchQueryGroup) -> ColumnElement:
