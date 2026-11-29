@@ -20,10 +20,14 @@ import { ReportType } from '@/constants/reports/enums'
 import {
   PROXY_ORIGINAL_STATUS_HEADER,
   SEARCH_BUSY_ERROR_CODE,
+  SEARCH_CONNECTOR_WITHOUT_OPERAND_ERROR_CODE,
   SEARCH_CONSTITUENCY_NOT_FOUND_ERROR_CODE,
   SEARCH_EXCLUDED_WORDS_ONLY_ERROR_CODE,
   SEARCH_TIMED_OUT_ERROR_CODE,
   SEARCH_TOO_MANY_ALTERNATIVES_ERROR_CODE,
+  SEARCH_TOO_MANY_DISTANCE_CHECKS_ERROR_CODE,
+  SEARCH_WILDCARD_IN_NEGATED_PROXIMITY_ERROR_CODE,
+  SEARCH_WILDCARD_ROOT_TOO_SHORT_ERROR_CODE,
 } from '@/constants/search/constants'
 import { SearchSort } from '@/constants/search/enums'
 import { formatParliament } from '@/lib/format'
@@ -254,6 +258,40 @@ export function isSearchExcludedWordsOnlyError(error: Error | null): boolean {
 export function isSearchTooManyAlternativesError(error: Error | null): boolean {
   if (!(error instanceof ApiError)) return false
   return hasApiErrorCode(error.body, SEARCH_TOO_MANY_ALTERNATIVES_ERROR_CODE)
+}
+
+export function isSearchConnectorWithoutOperandError(
+  error: Error | null
+): boolean {
+  if (!(error instanceof ApiError)) return false
+  return hasApiErrorCode(
+    error.body,
+    SEARCH_CONNECTOR_WITHOUT_OPERAND_ERROR_CODE
+  )
+}
+
+export function isSearchWildcardRootTooShortError(
+  error: Error | null
+): boolean {
+  if (!(error instanceof ApiError)) return false
+  return hasApiErrorCode(error.body, SEARCH_WILDCARD_ROOT_TOO_SHORT_ERROR_CODE)
+}
+
+export function isSearchTooManyDistanceChecksError(
+  error: Error | null
+): boolean {
+  if (!(error instanceof ApiError)) return false
+  return hasApiErrorCode(error.body, SEARCH_TOO_MANY_DISTANCE_CHECKS_ERROR_CODE)
+}
+
+export function isSearchWildcardInNegatedProximityError(
+  error: Error | null
+): boolean {
+  if (!(error instanceof ApiError)) return false
+  return hasApiErrorCode(
+    error.body,
+    SEARCH_WILDCARD_IN_NEGATED_PROXIMITY_ERROR_CODE
+  )
 }
 
 export function isSearchConstituencyNotFoundError(

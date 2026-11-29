@@ -20,9 +20,13 @@ import { ListSpeechMatches } from '@/components/search/ListSpeechMatches'
 import { NoticeErrorParliaments } from '@/components/search/NoticeErrorParliaments'
 import { NoticeErrorSearch } from '@/components/search/NoticeErrorSearch'
 import { NoticeErrorSearchBusy } from '@/components/search/NoticeErrorSearchBusy'
+import { NoticeErrorSearchConnectorWithoutOperand } from '@/components/search/NoticeErrorSearchConnectorWithoutOperand'
 import { NoticeErrorSearchExcludedWordsOnly } from '@/components/search/NoticeErrorSearchExcludedWordsOnly'
 import { NoticeErrorSearchTimedOut } from '@/components/search/NoticeErrorSearchTimedOut'
 import { NoticeErrorSearchTooManyAlternatives } from '@/components/search/NoticeErrorSearchTooManyAlternatives'
+import { NoticeErrorSearchTooManyDistanceChecks } from '@/components/search/NoticeErrorSearchTooManyDistanceChecks'
+import { NoticeErrorSearchWildcardInNegatedProximity } from '@/components/search/NoticeErrorSearchWildcardInNegatedProximity'
+import { NoticeErrorSearchWildcardRootTooShort } from '@/components/search/NoticeErrorSearchWildcardRootTooShort'
 import { NoticeSearchActNotFound } from '@/components/search/NoticeSearchActNotFound'
 import { NoticeSearchConstituencyNotFound } from '@/components/search/NoticeSearchConstituencyNotFound'
 import { NoticeSearchWordsTooLong } from '@/components/search/NoticeSearchWordsTooLong'
@@ -72,10 +76,14 @@ import {
   getSortWithoutWords,
   isActNotFoundError,
   isSearchBusyError,
+  isSearchConnectorWithoutOperandError,
   isSearchConstituencyNotFoundError,
   isSearchExcludedWordsOnlyError,
   isSearchTimedOutError,
   isSearchTooManyAlternativesError,
+  isSearchTooManyDistanceChecksError,
+  isSearchWildcardInNegatedProximityError,
+  isSearchWildcardRootTooShortError,
   mapFilterToSearchValue,
   removeConstituencySuffix,
 } from '@/lib/utils'
@@ -404,6 +412,14 @@ export const Route = createFileRoute('/search')({
           return <NoticeErrorSearchExcludedWordsOnly />
         if (isSearchTooManyAlternativesError(speeches.error))
           return <NoticeErrorSearchTooManyAlternatives />
+        if (isSearchConnectorWithoutOperandError(speeches.error))
+          return <NoticeErrorSearchConnectorWithoutOperand />
+        if (isSearchWildcardRootTooShortError(speeches.error))
+          return <NoticeErrorSearchWildcardRootTooShort />
+        if (isSearchTooManyDistanceChecksError(speeches.error))
+          return <NoticeErrorSearchTooManyDistanceChecks />
+        if (isSearchWildcardInNegatedProximityError(speeches.error))
+          return <NoticeErrorSearchWildcardInNegatedProximity />
         if (isSearchBusyError(speeches.error)) {
           return (
             <NoticeErrorSearchBusy
@@ -459,6 +475,14 @@ export const Route = createFileRoute('/search')({
           return <NoticeErrorSearchExcludedWordsOnly />
         if (isSearchTooManyAlternativesError(reports.error))
           return <NoticeErrorSearchTooManyAlternatives />
+        if (isSearchConnectorWithoutOperandError(reports.error))
+          return <NoticeErrorSearchConnectorWithoutOperand />
+        if (isSearchWildcardRootTooShortError(reports.error))
+          return <NoticeErrorSearchWildcardRootTooShort />
+        if (isSearchTooManyDistanceChecksError(reports.error))
+          return <NoticeErrorSearchTooManyDistanceChecks />
+        if (isSearchWildcardInNegatedProximityError(reports.error))
+          return <NoticeErrorSearchWildcardInNegatedProximity />
         if (isSearchBusyError(reports.error)) {
           return (
             <NoticeErrorSearchBusy

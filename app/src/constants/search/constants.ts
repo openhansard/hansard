@@ -161,6 +161,14 @@ export const SEARCH_TOO_MANY_ALTERNATIVES_ERROR_CODE =
   'search.too_many_alternatives'
 export const SEARCH_CONSTITUENCY_NOT_FOUND_ERROR_CODE =
   'search.constituency_not_found'
+export const SEARCH_CONNECTOR_WITHOUT_OPERAND_ERROR_CODE =
+  'search.connector_without_operand'
+export const SEARCH_WILDCARD_ROOT_TOO_SHORT_ERROR_CODE =
+  'search.wildcard_root_too_short'
+export const SEARCH_TOO_MANY_DISTANCE_CHECKS_ERROR_CODE =
+  'search.too_many_distance_checks'
+export const SEARCH_WILDCARD_IN_NEGATED_PROXIMITY_ERROR_CODE =
+  'search.wildcard_in_negated_proximity'
 
 export const PROXY_ORIGINAL_STATUS_HEADER = 'x-do-orig-status'
 
