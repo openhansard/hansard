@@ -17,14 +17,17 @@ const OR_OPERATOR = 'OR'
 const NOT_OPERATOR = 'NOT'
 const AND_OPERATOR = 'AND'
 const BUT_OPERATOR = 'BUT'
+const NEAR_OPERATOR = 'NEAR'
 const OPERATOR_WORDS = new Set([
   OR_OPERATOR,
   AND_OPERATOR,
   NOT_OPERATOR,
   BUT_OPERATOR,
+  NEAR_OPERATOR,
 ])
 const EXCLUDING_SYMBOL = '%'
-const SAME_PARAGRAPH_CONNECTOR = /^(?:&|w?\/[ps])$/i
+const SAME_PARAGRAPH_CONNECTOR =
+  /^(?:&|(?:w|pre|near|onear)?\/(?:[ps]|\d+)|\+(?:[ps]|\d+))$/i
 const OR_WORD = 'or'
 const OPENING_BRACKET = '('
 const CLOSING_BRACKET = ')'

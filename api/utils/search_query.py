@@ -9,11 +9,17 @@ _OR_OPERATOR = "OR"
 _NOT_OPERATOR = "NOT"
 _AND_OPERATOR = "AND"
 _BUT_OPERATOR = "BUT"
+# NOTE: NEAR reads as same paragraph, like the connectors below, because search does not yet check word distance
+_NEAR_OPERATOR = "NEAR"
 # NOTE: AND and BUT change nothing, because every word must appear anyway; they are operators so that "AND NOT x" and "BUT NOT x" leave x out
-_OPERATOR_WORDS = frozenset((_OR_OPERATOR, _AND_OPERATOR, _NOT_OPERATOR, _BUT_OPERATOR))
+_OPERATOR_WORDS = frozenset(
+    (_OR_OPERATOR, _AND_OPERATOR, _NOT_OPERATOR, _BUT_OPERATOR, _NEAR_OPERATOR)
+)
 _EXCLUDING_SYMBOL = "%"
-# NOTE: the legal databases' same-paragraph and same-sentence connectors; every search already matches within one paragraph, and none can narrow to a sentence
-_SAME_PARAGRAPH_CONNECTOR = re.compile(r"&|w?/[ps]", re.IGNORECASE)
+# NOTE: the legal databases' proximity, sentence and paragraph connectors; every search already matches within one paragraph, and none yet checks word distance or order, so each reads as same paragraph
+_SAME_PARAGRAPH_CONNECTOR = re.compile(
+    r"&|(?:w|pre|near|onear)?/(?:[ps]|\d+)|\+(?:[ps]|\d+)", re.IGNORECASE
+)
 # NOTE: websearch_to_tsquery reads "or" in any case as its OR operator, so where the query means it as a word it is dropped; it is a stop word, so it would match nothing anyway
 _OR_WORD = "or"
 _OPENING_BRACKET = "("
