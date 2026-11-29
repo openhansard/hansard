@@ -10,16 +10,20 @@ _OR_OPERATOR = "OR"
 _NOT_OPERATOR = "NOT"
 _AND_OPERATOR = "AND"
 _BUT_OPERATOR = "BUT"
-# NOTE: NEAR reads as same paragraph, like the connectors below, because search does not yet check word distance
 _NEAR_OPERATOR = "NEAR"
 # NOTE: AND and BUT change nothing, because every word must appear anyway; they are operators so that "AND NOT x" and "BUT NOT x" leave x out
 _OPERATOR_WORDS = frozenset(
     (_OR_OPERATOR, _AND_OPERATOR, _NOT_OPERATOR, _BUT_OPERATOR, _NEAR_OPERATOR)
 )
 _EXCLUDING_SYMBOL = "%"
-# NOTE: the legal databases' proximity, sentence and paragraph connectors; every search already matches within one paragraph, and none yet checks word distance or order, so each reads as same paragraph
-_SAME_PARAGRAPH_CONNECTOR = re.compile(
-    r"&|(?:w|pre|near|onear)?/(?:[ps]|\d+)|\+(?:[ps]|\d+)", re.IGNORECASE
+_MAX_CHECKED_DISTANCE_WORD_COUNT = 25
+_NEAR_WORD_COUNT = 10
+_SENTENCE_WORD_COUNT = 25
+_SAME_PARAGRAPH_SCOPE = "p"
+_SENTENCE_SCOPE = "s"
+# NOTE: the Westlaw, Lexis and LawNet connectors; a slash or a plus with a scope never occurs in an English word, so these read in any case, while plain NEAR follows the capitals rule of the other operator words
+_CONNECTOR = re.compile(
+    r"(?:(?:w|near)?/|(pre|onear)/|(\+))(\d+|[ps])|&", re.IGNORECASE
 )
 # NOTE: websearch_to_tsquery reads "or" in any case as its OR operator, so where the query means it as a word it is dropped; it is a stop word, so it would match nothing anyway
 _OR_WORD = "or"
@@ -95,22 +99,129 @@ class SearchQueryGroup:
 
 
 @dataclass(frozen=True)
+class _Connector:
+    distance: Optional[int]
+    is_ordered: bool
+    is_negated: bool
+
+
+def _get_connector(token: str, is_negated: bool) -> Optional[_Connector]:
+    connector = _CONNECTOR.fullmatch(token)
+    if connector is None:
+        return None
+    scope = connector.group(3)
+    if scope is None or scope.lower() == _SAME_PARAGRAPH_SCOPE:
+        return _Connector(distance=None, is_ordered=False, is_negated=is_negated)
+    word_count = (
+        _SENTENCE_WORD_COUNT if scope.lower() == _SENTENCE_SCOPE else int(scope)
+    )
+    if word_count > _MAX_CHECKED_DISTANCE_WORD_COUNT:
+        return _Connector(distance=None, is_ordered=False, is_negated=is_negated)
+    return _Connector(
+        distance=word_count + 1,
+        is_ordered=connector.group(1) is not None or connector.group(2) is not None,
+        is_negated=is_negated,
+    )
+
+
+@dataclass(frozen=True)
 class _Bracket:
     clauses: tuple[tuple[SearchQueryTerm, ...], ...]
     is_excluded: bool
+    separators: tuple[Optional[_Connector], ...]
+    negated_chain_start_indexes: tuple[int, ...]
+
+
+def _is_excluded_word_clause(clause: list[SearchQueryTerm | _Bracket]) -> bool:
+    return (
+        len(clause) == 1
+        and isinstance(clause[0], SearchQueryTerm)
+        and clause[0].is_excluded
+    )
+
+
+def _is_exclusion_in_operand(operand: SearchQueryTerm | _Bracket) -> bool:
+    if isinstance(operand, SearchQueryTerm):
+        return operand.is_excluded
+    return (
+        operand.is_excluded
+        or any(term.is_excluded for clause in operand.clauses for term in clause)
+        or any(
+            connector is not None and connector.is_negated
+            for connector in operand.separators
+        )
+        or operand.negated_chain_start_indexes != ()
+    )
 
 
 @dataclass
-class _ClauseList[OperandT]:
+class _ClauseList[OperandT: SearchQueryTerm | _Bracket]:
     clauses: list[list[OperandT]] = field(default_factory=list)
     is_or_pending: bool = False
+    separators: list[Optional[_Connector]] = field(default_factory=list)
+    negated_chain_start_indexes: list[int] = field(default_factory=list)
+    pending_connector: Optional[_Connector] = None
+    is_connector_without_operand: bool = False
+    is_negated_chain_open: bool = False
 
     def add_operand(self, operand: OperandT) -> None:
+        # NOTE: a negation inside a left-out unit has no reading in the brief, so it counts as no operand
+        if (
+            self.is_negated_chain_open
+            and (self.pending_connector is not None or self.is_or_pending)
+            and _is_exclusion_in_operand(operand)
+        ):
+            self.is_connector_without_operand = True
         if self.is_or_pending and self.clauses != []:
             self.clauses[-1].append(operand)
-        else:
-            self.clauses.append([operand])
+            self.is_or_pending = False
+            return
+        if self.pending_connector is not None and operand.is_excluded:
+            self.is_connector_without_operand = True
+        if self.clauses != []:
+            self.separators.append(self.pending_connector)
+        self.is_negated_chain_open = (
+            self.is_negated_chain_open and self.pending_connector is not None
+        )
+        self.clauses.append([operand])
         self.is_or_pending = False
+        self.pending_connector = None
+
+    def _is_negated_chain_start(self, connector: _Connector) -> bool:
+        return (
+            not connector.is_negated
+            and self.pending_connector is None
+            and not self.is_or_pending
+            and self.clauses != []
+            and _is_excluded_word_clause(self.clauses[-1])
+            and (self.separators == [] or self.separators[-1] is None)
+        )
+
+    # NOTE: an excluded word before any connector, same paragraph included, leaves out the whole unit up to the next space (brief decision 8); an excluded bracket or OR before a connector has no reading in the brief, so it counts as no operand
+    def _is_connector_without_operand(self, connector: _Connector) -> bool:
+        if (
+            self.clauses == []
+            or self.pending_connector is not None
+            or self.is_or_pending
+        ):
+            return True
+        if connector.is_negated and self.is_negated_chain_open:
+            return True
+        if not any(operand.is_excluded for operand in self.clauses[-1]):
+            return False
+        return not self._is_negated_chain_start(connector)
+
+    def add_connector(self, connector: _Connector) -> None:
+        if self._is_connector_without_operand(connector):
+            self.is_connector_without_operand = True
+        if self._is_negated_chain_start(connector):
+            self.negated_chain_start_indexes.append(len(self.clauses) - 1)
+            self.is_negated_chain_open = True
+        self.pending_connector = connector
+
+    def close(self) -> None:
+        if self.pending_connector is not None:
+            self.is_connector_without_operand = True
 
 
 def _get_words(text: str) -> tuple[str, ...]:
@@ -221,6 +332,8 @@ class _SearchQueryParser:
         self.is_bracket_excluded = False
         self.is_exclusion_pending = False
         self.is_short_wildcard_root_read = False
+        self.is_connector_without_operand_read = False
+        self.is_not_operator_last = False
 
     def _get_current_clause_list(
         self,
@@ -244,13 +357,20 @@ class _SearchQueryParser:
             )
         )
         self.is_exclusion_pending = False
+        self.is_not_operator_last = False
 
     def _open_bracket(self, is_excluded: bool) -> None:
         self.is_bracket_open = True
         self.is_bracket_excluded = is_excluded != self.is_exclusion_pending
         self.is_exclusion_pending = False
+        self.is_not_operator_last = False
 
     def close_bracket(self) -> None:
+        self.bracket_clause_list.close()
+        self.is_connector_without_operand_read = (
+            self.is_connector_without_operand_read
+            or self.bracket_clause_list.is_connector_without_operand
+        )
         if self.bracket_clause_list.clauses != []:
             self.clause_list.add_operand(
                 _Bracket(
@@ -258,6 +378,10 @@ class _SearchQueryParser:
                         tuple(clause) for clause in self.bracket_clause_list.clauses
                     ),
                     is_excluded=self.is_bracket_excluded,
+                    separators=tuple(self.bracket_clause_list.separators),
+                    negated_chain_start_indexes=tuple(
+                        self.bracket_clause_list.negated_chain_start_indexes
+                    ),
                 )
             )
         self.bracket_clause_list = _ClauseList[SearchQueryTerm]()
@@ -268,16 +392,41 @@ class _SearchQueryParser:
             self._get_current_clause_list().is_or_pending = True
         if operator_word == _NOT_OPERATOR:
             self.is_exclusion_pending = not self.is_exclusion_pending
+        self.is_not_operator_last = operator_word == _NOT_OPERATOR
+
+    def _read_connector(self, connector: _Connector) -> None:
+        self.is_not_operator_last = False
+        # NOTE: a negated same-paragraph connector is a plain exclusion of the next word, so NOT /p reads as NOT and never joins two clauses
+        if connector.is_negated and connector.distance is None:
+            return
+        if connector.is_negated:
+            self.is_exclusion_pending = False
+        self._get_current_clause_list().add_connector(connector)
 
     def _read_bare_token(self, bare_token: str, is_excluded: bool) -> None:
         if self.is_operator_word_read and bare_token in _OPERATOR_WORDS:
             if not is_excluded:
+                if bare_token == _NEAR_OPERATOR:
+                    self._read_connector(
+                        _Connector(
+                            distance=_NEAR_WORD_COUNT + 1,
+                            is_ordered=False,
+                            is_negated=self.is_not_operator_last
+                            and self.is_exclusion_pending,
+                        )
+                    )
+                    return
                 self._read_operator_word(bare_token)
             return
         if bare_token == _EXCLUDING_SYMBOL:
             self.is_exclusion_pending = not self.is_exclusion_pending
+            self.is_not_operator_last = False
             return
-        if _SAME_PARAGRAPH_CONNECTOR.fullmatch(bare_token) is not None:
+        connector = _get_connector(
+            bare_token, self.is_not_operator_last and self.is_exclusion_pending
+        )
+        if connector is not None:
+            self._read_connector(connector)
             return
         wildcard_word = _get_wildcard_word_match(bare_token)
         if (
@@ -324,10 +473,7 @@ class _SearchQueryParser:
         return tuple(tuple(clause) for clause in self.clause_list.clauses)
 
 
-# NOTE: OR binds before AND, as in Westlaw and Lexis, so the query is an AND of clauses that each hold alternatives; "hawker rent OR lease" is hawker with rent or lease
-def _get_search_query_clauses(
-    query: str,
-) -> tuple[tuple[SearchQueryTerm | _Bracket, ...], ...]:
+def _get_parsed_search_query(query: str) -> _SearchQueryParser:
     parser = _SearchQueryParser(
         is_operator_word_read=not _is_query_a_title_in_capitals(query)
     )
@@ -342,7 +488,19 @@ def _get_search_query_clauses(
             match.group(0), _is_at_word_start(query_to_parse, match.start())
         )
     parser.close_bracket()
-    return parser.get_clauses()
+    parser.clause_list.close()
+    parser.is_connector_without_operand_read = (
+        parser.is_connector_without_operand_read
+        or parser.clause_list.is_connector_without_operand
+    )
+    return parser
+
+
+# NOTE: OR binds before AND, as in Westlaw and Lexis, so the query is an AND of clauses that each hold alternatives; "hawker rent OR lease" is hawker with rent or lease
+def _get_search_query_clauses(
+    query: str,
+) -> tuple[tuple[SearchQueryTerm | _Bracket, ...], ...]:
+    return _get_parsed_search_query(query).get_clauses()
 
 
 def _get_negated_term(term: SearchQueryTerm) -> SearchQueryTerm:
