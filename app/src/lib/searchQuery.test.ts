@@ -3,6 +3,7 @@ import {
   getSearchQueryTerms,
   getSingleUnquotedWord,
   getTrailingYear,
+  hasSearchOperatorWord,
   isQueryOnlyExcludedWords,
 } from '@/lib/searchQuery'
 import { describe, expect, it } from 'vitest'
@@ -198,5 +199,155 @@ describe('isQueryOnlyExcludedWords with NOT and %', () => {
 
   it('is false when a term comes before the NOT', () => {
     expect(isQueryOnlyExcludedWords('courier NOT trafficker')).toBe(false)
+  })
+})
+
+describe('getSearchQueryTerms with connectors', () => {
+  it.each([
+    '/3',
+    'w/3',
+    'W/3',
+    'near/3',
+    'NEAR/3',
+    '+3',
+    'pre/3',
+    'onear/3',
+    '/s',
+    'w/s',
+    '+s',
+    'pre/s',
+    '/p',
+    'w/p',
+    '+p',
+    'pre/p',
+    '&',
+    '/0',
+    '/25',
+    '/26',
+    '/50',
+  ])('drops the connector %s from the terms', (connector) => {
+    expect(describeTerms(`law ${connector} order`)).toEqual(['law', 'order'])
+  })
+
+  it('excludes the word after a negated connector', () => {
+    expect(describeTerms('trust NOT w/5 charitable')).toEqual([
+      'trust',
+      '-charitable',
+    ])
+  })
+
+  it('keeps a word joined to a negated connector by another connector excluded, as the api requires it', () => {
+    expect(describeTerms('trust NOT w/5 charitable /3 purpose')).toEqual([
+      'trust',
+      '-charitable',
+      'purpose',
+    ])
+  })
+
+  it('reads a negated same-paragraph connector as a plain exclusion', () => {
+    expect(describeTerms('trust NOT /p charitable')).toEqual([
+      'trust',
+      '-charitable',
+    ])
+    expect(describeTerms('trust NOT /50 charitable')).toEqual([
+      'trust',
+      '-charitable',
+    ])
+  })
+})
+
+describe('getSearchQueryTerms with left-out units', () => {
+  it.each([
+    ['% income /3 tax', ['-income', '-tax']],
+    ['% income /3 (tax OR duty) rate', ['-income', '-tax', '-duty', 'rate']],
+    ['(% a /3 b) /2 c', ['-a', '-b', 'c']],
+    ['% income /p tax', ['-income', '-tax']],
+    ['% income & tax', ['-income', '-tax']],
+    ['% income /50 tax', ['-income', '-tax']],
+    ['tax % income /p rate', ['tax', '-income', '-rate']],
+    ['% income /3 tax /p rate', ['-income', '-tax', '-rate']],
+    ['% income /p tax rate', ['-income', '-tax', 'rate']],
+    [
+      'trust NOT /p charitable /p purpose',
+      ['trust', '-charitable', '-purpose'],
+    ],
+  ])('reads %s as %j', (query, expectedTerms) => {
+    expect(describeTerms(query)).toEqual(expectedTerms)
+  })
+
+  it('is only excluded words when a left-out unit holds every term', () => {
+    expect(isQueryOnlyExcludedWords('% income /3 tax')).toBe(true)
+    expect(isQueryOnlyExcludedWords('% income /p tax')).toBe(true)
+  })
+
+  it('is not only excluded words when a term sits outside the unit', () => {
+    expect(isQueryOnlyExcludedWords('tax % income /3 tax')).toBe(false)
+    expect(isQueryOnlyExcludedWords('tax % income /p rate')).toBe(false)
+  })
+})
+
+describe('getSearchQueryTerms with wildcard words and #word', () => {
+  it.each(['crim!', 'crim*', 'Moham*d', 'organi?ation', 'crim!n?l'])(
+    'reads %s as one wildcard term',
+    (query) => {
+      expect(getSearchQueryTerms(query)).toEqual([
+        {
+          words: [query],
+          isQuoted: false,
+          isExcluded: false,
+          isWildcard: true,
+        },
+      ])
+    }
+  )
+
+  it.each([
+    ['co!', ['co']],
+    ['A*STAR', ['A*STAR']],
+    ['cr!m!', ['cr!m']],
+  ])('reads %s as the plain word it was before', (query, expectedWords) => {
+    expect(getSearchQueryTerms(query)).toEqual([
+      {
+        words: expectedWords,
+        isQuoted: false,
+        isExcluded: false,
+        isWildcard: false,
+      },
+    ])
+  })
+
+  it('reads #word as the quoted word', () => {
+    expect(describeTerms('#negligence')).toEqual(['"negligence"'])
+  })
+
+  it('reads a wildcard word in quotes as the quoted word', () => {
+    expect(describeTerms('"crim!"')).toEqual(['"crim"'])
+    expect(getSearchQueryTerms('"crim!"')[0].isWildcard).toBe(false)
+  })
+})
+
+describe('getSingleUnquotedWord with marks', () => {
+  it('is undefined for a wildcard word and a #word', () => {
+    expect(getSingleUnquotedWord('crim!')).toBeUndefined()
+    expect(getSingleUnquotedWord('#negligence')).toBeUndefined()
+  })
+})
+
+describe('hasSearchOperatorWord', () => {
+  it.each(['law /3 order', 'law NEAR order', 'crim!', '#negligence'])(
+    'is true for %s',
+    (query) => {
+      expect(hasSearchOperatorWord(query)).toBe(true)
+    }
+  )
+
+  it('is false for NEAR in a title in capitals', () => {
+    expect(hasSearchOperatorWord('ROADS NEAR SINGAPORE GENERAL HOSPITAL')).toBe(
+      false
+    )
+  })
+
+  it('keeps a trailing year with a wildcard word from splitting off', () => {
+    expect(getTrailingYear('crim! 1984', 2026)).toBeUndefined()
   })
 })

@@ -7,6 +7,32 @@ import {
 import { describe, expect, it } from 'vitest'
 
 describe('parseHighlightTerms', () => {
+  it('keeps a wildcard word whole and drops the connector', () => {
+    expect(parseHighlightTerms('crim! /3 law')).toEqual(['crim!', 'law'])
+  })
+
+  it('drops the word after a negated connector', () => {
+    expect(parseHighlightTerms('trust NOT w/5 charitable')).toEqual(['trust'])
+  })
+
+  it('quotes a #word', () => {
+    expect(parseHighlightTerms('#negligence')).toEqual(['"negligence"'])
+  })
+
+  it('drops every word of a left-out unit', () => {
+    expect(
+      parseHighlightTerms('tax taxation % income /3 tax taxation')
+    ).toEqual(['tax', 'taxation'])
+    expect(parseHighlightTerms('tax % income /p rate')).toEqual(['tax'])
+  })
+
+  it('drops the negated word but keeps the word joined to it by a connector, unlike the api', () => {
+    expect(parseHighlightTerms('trust NOT w/5 charitable /3 purpose')).toEqual([
+      'trust',
+      'purpose',
+    ])
+  })
+
   it('returns nothing for an empty or blank query', () => {
     expect(parseHighlightTerms('')).toEqual([])
     expect(parseHighlightTerms('   ')).toEqual([])
