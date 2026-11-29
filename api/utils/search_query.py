@@ -1,5 +1,6 @@
 import re
 from dataclasses import dataclass, field
+from functools import reduce
 from itertools import product
 from math import prod
 from typing import Optional
@@ -94,8 +95,25 @@ class SearchQueryTerm:
 
 
 @dataclass(frozen=True)
+class SearchQueryProximity:
+    left_terms: tuple[SearchQueryTerm, ...]
+    right_terms: tuple[SearchQueryTerm, ...]
+    distance: int
+    is_ordered: bool
+    is_negated: bool
+
+
+@dataclass(frozen=True)
+class SearchQueryExcludedUnit:
+    terms: tuple[SearchQueryTerm, ...]
+    proximities: tuple[SearchQueryProximity, ...]
+
+
+@dataclass(frozen=True)
 class SearchQueryGroup:
     terms: tuple[SearchQueryTerm, ...]
+    proximities: tuple[SearchQueryProximity, ...] = ()
+    excluded_units: tuple[SearchQueryExcludedUnit, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -507,18 +525,249 @@ def _get_negated_term(term: SearchQueryTerm) -> SearchQueryTerm:
     return _get_term(term.words, term.is_quoted, not term.is_excluded, term.is_wildcard)
 
 
-def _get_operand_groups(
-    operand: SearchQueryTerm | _Bracket,
+@dataclass(frozen=True)
+class _OperandAlternative:
+    terms: tuple[SearchQueryTerm, ...]
+    proximities: tuple[SearchQueryProximity, ...]
+    excluded_units: tuple[SearchQueryExcludedUnit, ...]
+
+
+@dataclass(frozen=True)
+class _ConnectorResolution:
+    unit_indexes: tuple[frozenset[int], ...]
+    proximities: tuple[SearchQueryProximity, ...]
+    negated_operand_indexes: frozenset[int]
+
+
+def _get_proximity_sides(
+    unit: frozenset[int], operand_terms: tuple[tuple[SearchQueryTerm, ...], ...]
 ) -> tuple[tuple[SearchQueryTerm, ...], ...]:
+    terms = tuple(
+        term
+        for index in sorted(unit)
+        for term in operand_terms[index]
+        if not term.is_excluded
+    )
+    if len(unit) == 1:
+        return tuple((term,) for term in terms)
+    return (terms,)
+
+
+def _get_checked_distance(connector: _Connector) -> int:
+    if connector.distance is None:
+        raise ValueError("a same-paragraph connector has no distance to check")
+    return connector.distance
+
+
+def _get_resolution_after_connector(
+    resolution: _ConnectorResolution,
+    indexed_connector: tuple[int, _Connector],
+    operand_terms: tuple[tuple[SearchQueryTerm, ...], ...],
+) -> _ConnectorResolution:
+    index, connector = indexed_connector
+    right_unit = (
+        frozenset((index + 1,))
+        if connector.is_negated
+        else resolution.unit_indexes[index + 1]
+    )
+    proximities = tuple(
+        SearchQueryProximity(
+            left_terms=left_terms,
+            right_terms=right_terms,
+            distance=_get_checked_distance(connector),
+            is_ordered=connector.is_ordered,
+            is_negated=connector.is_negated,
+        )
+        for left_terms in _get_proximity_sides(
+            resolution.unit_indexes[index], operand_terms
+        )
+        for right_terms in _get_proximity_sides(right_unit, operand_terms)
+    )
+    if connector.is_negated:
+        return _ConnectorResolution(
+            unit_indexes=resolution.unit_indexes,
+            proximities=resolution.proximities + proximities,
+            negated_operand_indexes=resolution.negated_operand_indexes | {index + 1},
+        )
+    merged_unit = resolution.unit_indexes[index] | resolution.unit_indexes[index + 1]
+    return _ConnectorResolution(
+        unit_indexes=tuple(
+            merged_unit if unit_index in merged_unit else unit
+            for unit_index, unit in enumerate(resolution.unit_indexes)
+        ),
+        proximities=resolution.proximities + proximities,
+        negated_operand_indexes=resolution.negated_operand_indexes,
+    )
+
+
+# NOTE: connectors resolve from the smallest distance, same distance left to right, and each one merges its two sides into a unit whose words take part in the next; Postgres's own nesting would measure from the end of the first match only
+def _get_connector_resolution(
+    operand_terms: tuple[tuple[SearchQueryTerm, ...], ...],
+    separators: tuple[Optional[_Connector], ...],
+) -> _ConnectorResolution:
+    indexed_connectors = sorted(
+        (
+            (index, connector)
+            for index, connector in enumerate(separators)
+            if connector is not None and connector.distance is not None
+        ),
+        key=lambda indexed_connector: (
+            indexed_connector[1].distance,
+            indexed_connector[0],
+        ),
+    )
+    return reduce(
+        lambda resolution, indexed_connector: _get_resolution_after_connector(
+            resolution, indexed_connector, operand_terms
+        ),
+        indexed_connectors,
+        _ConnectorResolution(
+            unit_indexes=tuple(
+                frozenset((index,)) for index in range(len(operand_terms))
+            ),
+            proximities=(),
+            negated_operand_indexes=frozenset(),
+        ),
+    )
+
+
+def _get_combined_alternative(
+    combination: tuple[_OperandAlternative, ...],
+    separators: tuple[Optional[_Connector], ...],
+    excluded_units: tuple[SearchQueryExcludedUnit, ...],
+) -> _OperandAlternative:
+    resolution = _get_connector_resolution(
+        tuple(alternative.terms for alternative in combination), separators
+    )
+    # NOTE: a negated connector's right word need not be in the paragraph at all, so it is not a required term unless another connector joined it to a unit
+    return _OperandAlternative(
+        terms=tuple(
+            term
+            for index, alternative in enumerate(combination)
+            if index not in resolution.negated_operand_indexes
+            or len(resolution.unit_indexes[index]) > 1
+            for term in alternative.terms
+        ),
+        proximities=tuple(
+            proximity
+            for alternative in combination
+            for proximity in alternative.proximities
+        )
+        + resolution.proximities,
+        excluded_units=tuple(
+            excluded_unit
+            for alternative in combination
+            for excluded_unit in alternative.excluded_units
+        )
+        + excluded_units,
+    )
+
+
+_LEFT_OUT_ALTERNATIVE = _OperandAlternative(terms=(), proximities=(), excluded_units=())
+
+
+def _get_negated_chain(
+    start_index: int, separators: tuple[Optional[_Connector], ...]
+) -> frozenset[int]:
+    end_index = next(
+        (
+            index
+            for index in range(start_index, len(separators))
+            if separators[index] is None
+        ),
+        len(separators),
+    )
+    return frozenset(range(start_index, end_index + 1))
+
+
+def _get_excluded_unit(
+    chain_combination: tuple[_OperandAlternative, ...],
+    chain_separators: tuple[Optional[_Connector], ...],
+) -> SearchQueryExcludedUnit:
+    operand_terms = (
+        tuple(_get_negated_term(term) for term in chain_combination[0].terms),
+        *(alternative.terms for alternative in chain_combination[1:]),
+    )
+    resolution = _get_connector_resolution(operand_terms, chain_separators)
+    return SearchQueryExcludedUnit(
+        terms=tuple(term for terms in operand_terms for term in terms),
+        proximities=tuple(
+            proximity
+            for alternative in chain_combination
+            for proximity in alternative.proximities
+        )
+        + resolution.proximities,
+    )
+
+
+# NOTE: leaving out a unit leaves out every reading of it, so the ORs inside a left-out unit become several excluded units that every group carries, not several groups
+def _get_clause_list_alternatives(
+    clause_alternatives: tuple[tuple[_OperandAlternative, ...], ...],
+    separators: tuple[Optional[_Connector], ...],
+    negated_chain_start_indexes: tuple[int, ...],
+) -> tuple[_OperandAlternative, ...]:
+    negated_chains = tuple(
+        _get_negated_chain(start_index, separators)
+        for start_index in negated_chain_start_indexes
+    )
+    negated_chain_indexes = frozenset[int]().union(*negated_chains)
+    excluded_units = tuple(
+        _get_excluded_unit(
+            chain_combination, separators[min(negated_chain) : max(negated_chain)]
+        )
+        for negated_chain in negated_chains
+        for chain_combination in product(
+            *(clause_alternatives[index] for index in sorted(negated_chain))
+        )
+    )
+    return tuple(
+        _get_combined_alternative(
+            combination,
+            tuple(
+                None if index in negated_chain_indexes else separator
+                for index, separator in enumerate(separators)
+            ),
+            excluded_units,
+        )
+        for combination in product(
+            *(
+                (_LEFT_OUT_ALTERNATIVE,)
+                if index in negated_chain_indexes
+                else alternatives
+                for index, alternatives in enumerate(clause_alternatives)
+            )
+        )
+    )
+
+
+# NOTE: a bracket is an AND of clauses of alternatives, so leaving it out is an OR of groups that each leave out every alternative of one clause; connectors inside an excluded bracket have no reading in the brief and read as AND
+def _get_operand_alternatives(
+    operand: SearchQueryTerm | _Bracket,
+) -> tuple[_OperandAlternative, ...]:
     if isinstance(operand, SearchQueryTerm):
-        return ((operand,),)
-    # NOTE: a bracket is an AND of clauses of alternatives, so leaving it out is an OR of groups that each leave out every alternative of one clause
+        return (
+            _OperandAlternative(terms=(operand,), proximities=(), excluded_units=()),
+        )
     if operand.is_excluded:
         return tuple(
-            tuple(_get_negated_term(term) for term in clause)
+            _OperandAlternative(
+                terms=tuple(_get_negated_term(term) for term in clause),
+                proximities=(),
+                excluded_units=(),
+            )
             for clause in operand.clauses
         )
-    return tuple(product(*operand.clauses))
+    return _get_clause_list_alternatives(
+        tuple(
+            tuple(
+                _OperandAlternative(terms=(term,), proximities=(), excluded_units=())
+                for term in clause
+            )
+            for clause in operand.clauses
+        ),
+        operand.separators,
+        operand.negated_chain_start_indexes,
+    )
 
 
 def _get_operand_group_count(operand: SearchQueryTerm | _Bracket) -> int:
@@ -542,13 +791,25 @@ def _get_operand_terms(
 
 
 def _get_all_search_query_groups(query: str) -> tuple[SearchQueryGroup, ...]:
-    clause_groups = [
-        [group for operand in clause for group in _get_operand_groups(operand)]
-        for clause in _get_search_query_clauses(query)
-    ]
+    clause_list = _get_parsed_search_query(query).clause_list
     return tuple(
-        SearchQueryGroup(terms=tuple(term for group in combination for term in group))
-        for combination in product(*clause_groups)
+        SearchQueryGroup(
+            terms=alternative.terms,
+            proximities=alternative.proximities,
+            excluded_units=alternative.excluded_units,
+        )
+        for alternative in _get_clause_list_alternatives(
+            tuple(
+                tuple(
+                    alternative
+                    for operand in clause
+                    for alternative in _get_operand_alternatives(operand)
+                )
+                for clause in clause_list.clauses
+            ),
+            tuple(clause_list.separators),
+            tuple(clause_list.negated_chain_start_indexes),
+        )
     )
 
 
