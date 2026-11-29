@@ -23,6 +23,7 @@ from utils.search_query import (
     get_wildcard_root,
     get_wildcard_terms,
     get_words_to_mark_websearch_query,
+    is_distance_checked_in_query,
     is_quote_in_query,
     is_wildcard_word_beside_another_term,
     is_wildcard_word_in_query,
@@ -179,12 +180,32 @@ def get_match_tsquery(query: str) -> ColumnElement:
 
 
 def get_rank_tsquery(query: str) -> ColumnElement:
-    if not is_quote_in_query(query):
+    if (
+        not is_quote_in_query(query)
+        and not is_distance_checked_in_query(query)
+        and not is_wildcard_word_in_query(query)
+    ):
         return get_match_tsquery(query)
-    # NOTE: quoted words are ranked without their word order, because the rum index returns a phrase's matches in an order that disagrees with their <=> distance, so a phrase's order would depend on the plan; a hyphenated word such as "covid-19" or "well-being" still ranks with its word order, because Postgres turns it into a phrase, while one split into parts such as "Kian-Min" ranks by its hyphenated form alone
-    return func.websearch_to_tsquery(
-        TEXT_SEARCH_CONFIGURATION,
-        get_unquoted_websearch_query(get_search_query_groups(query)),
+    search_query_groups = get_search_query_groups(query)
+    unquoted_websearch_query = get_unquoted_websearch_query(search_query_groups)
+    # NOTE: quoted words are ranked without their word order, because the rum index returns a phrase's matches in an order that disagrees with their <=> distance, so a phrase's order would depend on the plan; a hyphenated word such as "covid-19" or "well-being" still ranks with its word order, because Postgres turns it into a phrase, while one split into parts such as "Kian-Min" ranks by its hyphenated form alone; distance connectors and wildcard words rank by their words without position, for the same reason
+    return reduce(
+        lambda left, right: left.op("||")(right),
+        [
+            *(
+                [
+                    func.websearch_to_tsquery(
+                        TEXT_SEARCH_CONFIGURATION, unquoted_websearch_query
+                    )
+                ]
+                if unquoted_websearch_query != ""
+                else []
+            ),
+            *[
+                get_wildcard_prefilter_tsquery(term)
+                for term in get_wildcard_terms(search_query_groups)
+            ],
+        ],
     )
 
 
