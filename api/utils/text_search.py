@@ -20,6 +20,7 @@ from utils.search_query import (
     get_wildcard_root,
     get_words_to_mark_websearch_query,
     is_quote_in_query,
+    is_wildcard_word_in_query,
 )
 
 TEXT_SEARCH_CONFIGURATION = literal_column("'english'")
@@ -59,8 +60,23 @@ def get_wildcard_text_check(
     )
 
 
+def _get_term_tsquery(term: SearchQueryTerm) -> ColumnElement:
+    if term.is_wildcard:
+        return get_wildcard_prefilter_tsquery(term)
+    if term.split_words != ():
+        return func.websearch_to_tsquery(
+            TEXT_SEARCH_CONFIGURATION, _WORD_SEPARATOR.join(term.words)
+        ).op("||")(
+            func.websearch_to_tsquery(
+                TEXT_SEARCH_CONFIGURATION, get_split_phrase_websearch_query(term)
+            )
+        )
+    return func.websearch_to_tsquery(
+        TEXT_SEARCH_CONFIGURATION, get_group_websearch_query((term,))
+    )
+
+
 def _get_group_tsquery(group: SearchQueryGroup) -> ColumnElement:
-    split_terms = [term for term in group.terms if term.split_words != ()]
     other_websearch_query = get_group_websearch_query(
         tuple(term for term in group.terms if term.split_words == ())
     )
@@ -78,18 +94,16 @@ def _get_group_tsquery(group: SearchQueryGroup) -> ColumnElement:
                 else []
             ),
             *[
-                func.websearch_to_tsquery(
-                    TEXT_SEARCH_CONFIGURATION, _WORD_SEPARATOR.join(term.words)
-                ).op("||")(
-                    func.websearch_to_tsquery(
-                        TEXT_SEARCH_CONFIGURATION,
-                        get_split_phrase_websearch_query(term),
-                    )
-                )
-                for term in split_terms
+                _get_term_tsquery(term)
+                for term in group.terms
+                if term.split_words != () or (term.is_wildcard and not term.is_excluded)
             ],
         ],
     )
+
+
+def _is_group_read_by_websearch(group: SearchQueryGroup) -> bool:
+    return all(term.split_words == () and not term.is_wildcard for term in group.terms)
 
 
 def get_match_tsquery(query: str) -> ColumnElement:
@@ -97,9 +111,7 @@ def get_match_tsquery(query: str) -> ColumnElement:
     # NOTE: the query is rebuilt from the parsed groups, so that the match and the rank read it the way the parser does: Postgres reads "housing or -other" as housing OR NOT other, which matches nearly every row, and "a - b" as a without b
     if search_query_groups == () and not is_quote_in_query(query):
         return func.websearch_to_tsquery(TEXT_SEARCH_CONFIGURATION, query)
-    if all(
-        term.split_words == () for group in search_query_groups for term in group.terms
-    ):
+    if all(_is_group_read_by_websearch(group) for group in search_query_groups):
         return func.websearch_to_tsquery(
             TEXT_SEARCH_CONFIGURATION, get_websearch_query(search_query_groups)
         )
@@ -120,7 +132,7 @@ def get_rank_tsquery(query: str) -> ColumnElement:
 
 
 def _get_exact_form_filters(
-    group: SearchQueryGroup, text_column: ColumnElement
+    group: SearchQueryGroup, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> list[ColumnElement]:
     return [
         *[
@@ -139,6 +151,21 @@ def _get_exact_form_filters(
             for term in group.terms
             if term.is_quoted and term.is_excluded
         ],
+        *[
+            get_wildcard_text_check(term, text_column)
+            for term in group.terms
+            if term.is_wildcard and not term.is_excluded
+        ],
+        *[
+            not_(
+                and_(
+                    tsv_column.op("@@")(get_wildcard_prefilter_tsquery(term)),
+                    get_wildcard_text_check(term, text_column),
+                )
+            )
+            for term in group.terms
+            if term.is_wildcard and term.is_excluded
+        ],
     ]
 
 
@@ -148,7 +175,7 @@ def _get_group_match(
     # NOTE: the function form of @@, because as a second @@ beside the whole query's, Postgres hands the rum index both in one scan, and rum 1.3.15 drops matches when one of them is a phrase; a function call is never an index condition, so each group is checked row by row
     return and_(
         func.ts_match_vq(tsv_column, _get_group_tsquery(group)),
-        *_get_exact_form_filters(group, text_column),
+        *_get_exact_form_filters(group, tsv_column, text_column),
     )
 
 
@@ -156,13 +183,14 @@ def get_match_filter(
     query: str, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> ColumnElement:
     match = tsv_column.op("@@")(get_match_tsquery(query))
-    if not is_quote_in_query(query):
+    if not is_quote_in_query(query) and not is_wildcard_word_in_query(query):
         return match
     search_query_groups = get_search_query_groups(query)
     # NOTE: with one group the group's full-text match is the outer match, and repeating it makes Postgres count its rows twice when it estimates them
     if len(search_query_groups) == 1:
         return and_(
-            match, *_get_exact_form_filters(search_query_groups[0], text_column)
+            match,
+            *_get_exact_form_filters(search_query_groups[0], tsv_column, text_column),
         )
     # NOTE: the full-text match narrows the rows through the index; each OR group is then checked again, its quoted words as exact forms, because the index only knows stems
     return and_(
@@ -180,6 +208,11 @@ def get_match_filter(
 def _get_excluded_term_match(
     term: SearchQueryTerm, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> ColumnElement:
+    if term.is_wildcard:
+        return and_(
+            tsv_column.op("@@")(get_wildcard_prefilter_tsquery(term)),
+            get_wildcard_text_check(term, text_column),
+        )
     if term.is_quoted:
         return text_column.regexp_match(
             get_exact_form_pattern(term.words), flags=CASE_INSENSITIVE_FLAG

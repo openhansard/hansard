@@ -1020,7 +1020,7 @@ def get_group_websearch_query(terms: tuple[SearchQueryTerm, ...]) -> str:
     return _WORD_SEPARATOR.join(
         _get_websearch_term(term)
         for term in terms
-        if not term.is_quoted or not term.is_excluded
+        if (not term.is_quoted or not term.is_excluded) and not term.is_wildcard
     )
 
 
@@ -1037,7 +1037,7 @@ def get_unquoted_websearch_query(groups: tuple[SearchQueryGroup, ...]) -> str:
         _WORD_SEPARATOR.join(
             _get_unquoted_websearch_term(term)
             for term in group.terms
-            if not term.is_quoted or not term.is_excluded
+            if (not term.is_quoted or not term.is_excluded) and not term.is_wildcard
         )
         for group in groups
     )
@@ -1118,7 +1118,7 @@ def get_words_to_mark_websearch_query(groups: tuple[SearchQueryGroup, ...]) -> s
             _QUOTE + word + _QUOTE
             for group in groups
             for term in group.terms
-            if not term.is_excluded
+            if not term.is_excluded and not term.is_wildcard
             for word in _get_words_to_mark(term)
         )
     )
@@ -1130,7 +1130,21 @@ def get_stemmed_websearch_query(groups: tuple[SearchQueryGroup, ...]) -> str:
             _get_websearch_term(term)
             for group in groups
             for term in group.terms
-            if not term.is_quoted and not term.is_excluded
+            if not term.is_quoted and not term.is_excluded and not term.is_wildcard
+        )
+    )
+
+
+def get_wildcard_terms(
+    groups: tuple[SearchQueryGroup, ...],
+) -> tuple[SearchQueryTerm, ...]:
+    # NOTE: a bracket repeats each term outside it in every group, so each term is listed once
+    return tuple(
+        dict.fromkeys(
+            term
+            for group in groups
+            for term in group.terms
+            if term.is_wildcard and not term.is_excluded
         )
     )
 
