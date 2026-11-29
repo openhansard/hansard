@@ -2,6 +2,7 @@ import re
 from dataclasses import dataclass, field
 from itertools import product
 from math import prod
+from typing import Optional
 
 _QUOTE = '"'
 _CURLY_QUOTES = re.compile(r"[“”]")
@@ -50,6 +51,22 @@ _STOP_WORDS = frozenset(
 )
 _APOSTROPHES = re.compile("['’]")
 _EXACT_FORM_APOSTROPHE = "['’]"
+MIN_WILDCARD_ROOT_LETTER_COUNT = 3
+_TRUNCATION_MARK = "!"
+_ANY_LETTERS_MARK = "*"
+_ONE_LETTER_MARK = "?"
+_WILDCARD_MARK = re.compile(r"[!*?]")
+_TRAILING_WILDCARD_MARKS = re.compile(r"[!*]+")
+_LEADING_WORD_EDGE = re.compile(r"^[\W_]+")
+# NOTE: a trailing ? is a question mark, because readers type questions, so it is punctuation like a comma; ! and * stay, because they are marks at the end of a word too
+_PUNCTUATION_AFTER_WORD = re.compile(r"(?:[^\w!*]|_)+$")
+_WILDCARD_WORD = re.compile(r"([^\W_]+)([!*?](?:[^\W_]|[-'’!*?])*)")
+# NOTE: a wildcard word starts after and ends before any character that is not a letter or digit, so employ! matches re-employment and organi?ation matches organisation-wide, as Lexis does, which ignores hyphens; a quoted word keeps the exact-form start and end, where a hyphenated compound is one word
+_WILDCARD_WORD_START = "(?<![[:alnum:]])"
+_WILDCARD_WORD_END = "(?![[:alnum:]])"
+_WILDCARD_ANY_LETTERS = "[[:alnum:]]*"
+_WILDCARD_ONE_LETTER = "[[:alpha:]]"
+_EXACT_WORD_MARK = re.compile(r'(?<![^\s(-])#([^\s"()]+)')
 _PROVISION_CITATION = re.compile(
     r'(?<![^\s"(])(ss?|art|cl)\.?\s+(\d{1,3}[^\W\d_]{0,3})(?![^\W_])',
     re.IGNORECASE,
@@ -69,6 +86,7 @@ class SearchQueryTerm:
     is_quoted: bool
     is_excluded: bool
     split_words: tuple[str, ...] = ()
+    is_wildcard: bool = False
 
 
 @dataclass(frozen=True)
@@ -111,14 +129,25 @@ def _get_split_words(word: str) -> tuple[str, ...]:
 
 
 def _get_term(
-    words: tuple[str, ...], is_quoted: bool, is_excluded: bool
+    words: tuple[str, ...], is_quoted: bool, is_excluded: bool, is_wildcard: bool
 ) -> SearchQueryTerm:
     return SearchQueryTerm(
         words=words,
         is_quoted=is_quoted,
         is_excluded=is_excluded,
         # NOTE: a hyphen typed between letters also finds the words written apart, because the record may print "Kian Min" where the query says "Kian-Min"; Postgres reads an unsplit hyphenated word such as "well-being" itself, and an excluded word keeps only its hyphen, because a term excluded in two words would exclude only the first
-        split_words=(() if is_quoted or is_excluded else _get_split_words(words[0])),
+        split_words=(
+            ()
+            if is_quoted or is_excluded or is_wildcard
+            else _get_split_words(words[0])
+        ),
+        is_wildcard=is_wildcard,
+    )
+
+
+def _get_wildcard_word_match(bare_token: str) -> Optional[re.Match[str]]:
+    return _WILDCARD_WORD.fullmatch(
+        _PUNCTUATION_AFTER_WORD.sub("", _LEADING_WORD_EDGE.sub("", bare_token))
     )
 
 
@@ -151,9 +180,17 @@ def _get_spelled_out_provision_citation(citation: re.Match[str]) -> str:
     return _QUOTE + spelled_out_citation + _QUOTE
 
 
+def _get_exact_word(exact_word_mark: re.Match[str]) -> str:
+    # NOTE: Westlaw's # asks for the exact form, which is what quotes mean here; inside quotes it is already exact, so it is left as typed
+    if _is_inside_quotes(exact_word_mark.string, exact_word_mark.start()):
+        return exact_word_mark.group(0)
+    return _QUOTE + exact_word_mark.group(1) + _QUOTE
+
+
 def _get_query_to_parse(query: str) -> str:
     return _PROVISION_CITATION.sub(
-        _get_spelled_out_provision_citation, _CURLY_QUOTES.sub(_QUOTE, query)
+        _get_spelled_out_provision_citation,
+        _EXACT_WORD_MARK.sub(_get_exact_word, _CURLY_QUOTES.sub(_QUOTE, query)),
     )
 
 
@@ -183,6 +220,7 @@ class _SearchQueryParser:
         self.is_bracket_open = False
         self.is_bracket_excluded = False
         self.is_exclusion_pending = False
+        self.is_short_wildcard_root_read = False
 
     def _get_current_clause_list(
         self,
@@ -192,12 +230,18 @@ class _SearchQueryParser:
         return self.clause_list
 
     def _add_term(
-        self, words: tuple[str, ...], is_quoted: bool, is_excluded: bool
+        self,
+        words: tuple[str, ...],
+        is_quoted: bool,
+        is_excluded: bool,
+        is_wildcard: bool,
     ) -> None:
         if words == ():
             return
         self._get_current_clause_list().add_operand(
-            _get_term(words, is_quoted, is_excluded != self.is_exclusion_pending)
+            _get_term(
+                words, is_quoted, is_excluded != self.is_exclusion_pending, is_wildcard
+            )
         )
         self.is_exclusion_pending = False
 
@@ -235,13 +279,25 @@ class _SearchQueryParser:
             return
         if _SAME_PARAGRAPH_CONNECTOR.fullmatch(bare_token) is not None:
             return
+        wildcard_word = _get_wildcard_word_match(bare_token)
+        if (
+            wildcard_word is not None
+            and len(wildcard_word.group(1)) >= MIN_WILDCARD_ROOT_LETTER_COUNT
+        ):
+            self._add_term((wildcard_word.group(0),), False, is_excluded, True)
+            return
+        if (
+            wildcard_word is not None
+            and _TRAILING_WILDCARD_MARKS.fullmatch(wildcard_word.group(2)) is not None
+        ):
+            self.is_short_wildcard_root_read = True
         words = _get_words(bare_token)
         if words != () and words[0].lower() == _OR_WORD:
             return
-        self._add_term(words, False, is_excluded)
+        self._add_term(words, False, is_excluded, False)
 
     def read_quoted_token(self, quoted_text: str, is_excluded: bool) -> None:
-        self._add_term(_get_words(quoted_text), True, is_excluded)
+        self._add_term(_get_words(quoted_text), True, is_excluded, False)
 
     def read_unquoted_token(self, token: str, is_at_word_start: bool) -> None:
         # NOTE: a dash with a space after it, or alone, is punctuation, as in a pasted title such as "HEAD S - MINISTRY"; only a dash attached to the next word excludes it
@@ -290,7 +346,7 @@ def _get_search_query_clauses(
 
 
 def _get_negated_term(term: SearchQueryTerm) -> SearchQueryTerm:
-    return _get_term(term.words, term.is_quoted, not term.is_excluded)
+    return _get_term(term.words, term.is_quoted, not term.is_excluded, term.is_wildcard)
 
 
 def _get_operand_groups(
@@ -455,6 +511,37 @@ def get_exact_form_pattern(words: tuple[str, ...]) -> str:
         )
         + _EXACT_FORM_END
     )
+
+
+def get_wildcard_root(term: SearchQueryTerm) -> str:
+    return _WILDCARD_MARK.split(term.words[0], maxsplit=1)[0]
+
+
+def get_wildcard_leading_parts(term: SearchQueryTerm) -> tuple[str, ...]:
+    root = get_wildcard_root(term)
+    return tuple(
+        root[:letter_count]
+        for letter_count in range(MIN_WILDCARD_ROOT_LETTER_COUNT, len(root))
+    )
+
+
+def _get_wildcard_pattern_part(character: str) -> str:
+    if character == _ONE_LETTER_MARK:
+        return _WILDCARD_ONE_LETTER
+    if character == _TRUNCATION_MARK or character == _ANY_LETTERS_MARK:
+        return _WILDCARD_ANY_LETTERS
+    return _APOSTROPHES.sub(_EXACT_FORM_APOSTROPHE, re.escape(character))
+
+
+def get_wildcard_pattern(term: SearchQueryTerm) -> str:
+    word = term.words[0]
+    pattern = _WILDCARD_WORD_START + "".join(
+        _get_wildcard_pattern_part(character) for character in word
+    )
+    # NOTE: a word that ends in a mark needs no end, because the mark already takes every letter after the root
+    if _WILDCARD_MARK.fullmatch(word[-1]) is not None:
+        return pattern
+    return pattern + _WILDCARD_WORD_END
 
 
 def get_quoted_websearch_query(groups: tuple[SearchQueryGroup, ...]) -> str:
