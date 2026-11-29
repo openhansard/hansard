@@ -22,6 +22,8 @@ _NEAR_WORD_COUNT = 10
 _SENTENCE_WORD_COUNT = 25
 _SAME_PARAGRAPH_SCOPE = "p"
 _SENTENCE_SCOPE = "s"
+_ORDERED_DIRECTION_COUNT = 1
+_EITHER_ORDER_DIRECTION_COUNT = 2
 # NOTE: the Westlaw, Lexis and LawNet connectors; a slash or a plus with a scope never occurs in an English word, so these read in any case, while plain NEAR follows the capitals rule of the other operator words
 _CONNECTOR = re.compile(
     r"(?:(?:w|near)?/|(pre|onear)/|(\+))(\d+|[ps])|&", re.IGNORECASE
@@ -828,15 +830,129 @@ def get_search_query_groups(query: str) -> tuple[SearchQueryGroup, ...]:
     )
 
 
-# NOTE: read from the clauses rather than the groups, because it runs before the group count is checked; every term lands in at least one group, so the answer is the same
-def is_query_only_excluded_words(query: str) -> bool:
-    terms = [
-        term
+def is_connector_without_operand_in_query(query: str) -> bool:
+    return _get_parsed_search_query(query).is_connector_without_operand_read
+
+
+def is_short_wildcard_root_in_query(query: str) -> bool:
+    return _get_parsed_search_query(query).is_short_wildcard_root_read
+
+
+def _get_direction_count(proximity: SearchQueryProximity) -> int:
+    if proximity.is_ordered:
+        return _ORDERED_DIRECTION_COUNT
+    return _EITHER_ORDER_DIRECTION_COUNT
+
+
+def get_all_group_proximities(
+    group: SearchQueryGroup,
+) -> tuple[SearchQueryProximity, ...]:
+    return group.proximities + tuple(
+        proximity
+        for excluded_unit in group.excluded_units
+        for proximity in excluded_unit.proximities
+    )
+
+
+# NOTE: each distance k up to the connector's distance is one phrase check per pair of words, in one or both orders, and the checks of every group are run, left-out units included, so the cost is their sum
+def get_search_query_distance_check_count(query: str) -> int:
+    return sum(
+        len(proximity.left_terms)
+        * len(proximity.right_terms)
+        * proximity.distance
+        * _get_direction_count(proximity)
+        for group in _get_all_search_query_groups(query)
+        for proximity in get_all_group_proximities(group)
+    )
+
+
+def is_distance_checked_in_query(query: str) -> bool:
+    return any(
+        get_all_group_proximities(group) != ()
+        for group in _get_all_search_query_groups(query)
+    )
+
+
+def _is_wildcard_in_proximity(proximity: SearchQueryProximity) -> bool:
+    return any(
+        term.is_wildcard for term in (*proximity.left_terms, *proximity.right_terms)
+    )
+
+
+# NOTE: a wildcard is placed by its prefilter, which is wider than the word it stands for, so under a negation it would leave out paragraphs the reader did not exclude (house NOT w/5 housing! would drop house near houses)
+def is_wildcard_in_negated_proximity_in_query(query: str) -> bool:
+    return any(
+        any(
+            _is_wildcard_in_proximity(proximity)
+            for proximity in group.proximities
+            if proximity.is_negated
+        )
+        or any(
+            term.is_wildcard
+            for excluded_unit in group.excluded_units
+            for term in excluded_unit.terms
+        )
+        for group in _get_all_search_query_groups(query)
+    )
+
+
+def is_wildcard_word_in_query(query: str) -> bool:
+    return any(
+        term.is_wildcard
         for clause in _get_search_query_clauses(query)
         for operand in clause
         for term in _get_operand_terms(operand)
+    )
+
+
+def _get_negated_chain_indexes(
+    separators: tuple[Optional[_Connector], ...],
+    negated_chain_start_indexes: tuple[int, ...],
+) -> frozenset[int]:
+    return frozenset[int]().union(
+        *(
+            _get_negated_chain(start_index, separators)
+            for start_index in negated_chain_start_indexes
+        )
+    )
+
+
+def _get_operand_terms_outside_negated_chains(
+    operand: SearchQueryTerm | _Bracket,
+) -> tuple[SearchQueryTerm, ...]:
+    if isinstance(operand, SearchQueryTerm) or operand.is_excluded:
+        return _get_operand_terms(operand)
+    negated_chain_indexes = _get_negated_chain_indexes(
+        operand.separators, operand.negated_chain_start_indexes
+    )
+    return tuple(
+        term
+        for index, clause in enumerate(operand.clauses)
+        if index not in negated_chain_indexes
+        for term in clause
+    )
+
+
+# NOTE: read from the clauses rather than the groups, because it runs before the group count is checked; every term lands in at least one group, so the answer is the same
+def is_query_only_excluded_words(query: str) -> bool:
+    clause_list = _get_parsed_search_query(query).clause_list
+    negated_chain_indexes = _get_negated_chain_indexes(
+        tuple(clause_list.separators), tuple(clause_list.negated_chain_start_indexes)
+    )
+    terms = [
+        term
+        for clause in clause_list.clauses
+        for operand in clause
+        for term in _get_operand_terms(operand)
     ]
-    return terms != [] and all(term.is_excluded for term in terms)
+    # NOTE: a unit left out by an exclusion before a connector is left out whole, so its words count as excluded
+    return terms != [] and all(
+        term.is_excluded
+        for index, clause in enumerate(clause_list.clauses)
+        if index not in negated_chain_indexes
+        for operand in clause
+        for term in _get_operand_terms_outside_negated_chains(operand)
+    )
 
 
 def get_excluded_term_groups(query: str) -> tuple[SearchQueryGroup, ...]:
@@ -851,15 +967,26 @@ def is_quote_in_query(query: str) -> bool:
     return _QUOTE in _get_query_to_parse(query)
 
 
+def _is_operator_word(word: str, is_operator_word_read: bool) -> bool:
+    return (
+        word.startswith(_EXCLUDED_PREFIX)
+        or word == _EXCLUDING_SYMBOL
+        or _CONNECTOR.fullmatch(word) is not None
+        or _get_wildcard_word_match(word) is not None
+        or _EXACT_WORD_MARK.match(word) is not None
+        or (
+            is_operator_word_read
+            and (
+                word == _OR_OPERATOR or word == _NOT_OPERATOR or word == _NEAR_OPERATOR
+            )
+        )
+    )
+
+
 # NOTE: the same rule as hasSearchOperatorWord in app/src/lib/searchQuery.ts, so the page text and the app's search page show the same note when nothing matches
 def is_operator_word_in_query(query: str) -> bool:
     is_operator_word_read = not _is_query_a_title_in_capitals(query)
-    return any(
-        word.startswith(_EXCLUDED_PREFIX)
-        or word == _EXCLUDING_SYMBOL
-        or (is_operator_word_read and (word == _OR_OPERATOR or word == _NOT_OPERATOR))
-        for word in query.split()
-    )
+    return any(_is_operator_word(word, is_operator_word_read) for word in query.split())
 
 
 def is_quoted_or_query(query: str) -> bool:
