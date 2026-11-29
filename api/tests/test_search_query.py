@@ -1,22 +1,39 @@
 import pytest
 
-from exceptions.search import SearchTooManyAlternativesException
+from exceptions.search import (
+    SearchConnectorWithoutOperandException,
+    SearchTooManyAlternativesException,
+    SearchTooManyDistanceChecksException,
+    SearchWildcardInNegatedProximityException,
+    SearchWildcardRootTooShortException,
+)
 from utils.search_query import (
     SearchQueryGroup,
+    SearchQueryProximity,
     SearchQueryTerm,
+    _get_all_search_query_groups,
+    _get_query_to_parse,
     get_exact_form_pattern,
     get_excluded_term_groups,
     get_group_websearch_query,
     get_quoted_websearch_query,
     get_quoted_words_to_mark,
+    get_search_query_distance_check_count,
     get_search_query_group_count,
     get_search_query_groups,
     get_split_phrase_websearch_query,
     get_stemmed_websearch_query,
     get_websearch_query,
+    get_wildcard_leading_parts,
+    get_wildcard_pattern,
     get_words_to_mark_websearch_query,
+    is_connector_without_operand_in_query,
+    is_operator_word_in_query,
     is_query_only_excluded_words,
     is_quote_in_query,
+    is_short_wildcard_root_in_query,
+    is_wildcard_in_negated_proximity_in_query,
+    is_wildcard_word_beside_another_term,
 )
 from validators.search import (
     MAX_SEARCH_QUERY_GROUP_COUNT,
@@ -334,3 +351,577 @@ def test_five_bracket_pairs_of_two_alternatives_are_over_the_group_limit() -> No
     assert get_search_query_group_count(query) == 32
     with pytest.raises(SearchTooManyAlternativesException):
         validate_can_get_report_matched_words(query)
+
+
+def _get_term_words(terms: tuple[SearchQueryTerm, ...]) -> list[str]:
+    return [" ".join(term.words) for term in terms]
+
+
+def _describe_proximities(
+    proximities: tuple[SearchQueryProximity, ...],
+) -> list[tuple[tuple[str, ...], tuple[str, ...], int, bool, bool]]:
+    return [
+        (
+            tuple(word for term in proximity.left_terms for word in term.words),
+            tuple(word for term in proximity.right_terms for word in term.words),
+            proximity.distance,
+            proximity.is_ordered,
+            proximity.is_negated,
+        )
+        for proximity in proximities
+    ]
+
+
+def _get_only_group(query: str) -> SearchQueryGroup:
+    groups = _get_all_search_query_groups(query)
+    assert len(groups) == 1
+    return groups[0]
+
+
+def _get_wildcard_term(query: str) -> SearchQueryTerm:
+    return get_search_query_groups(query)[0].terms[0]
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_distance", "expected_is_ordered"),
+    [
+        ("law /3 order", 4, False),
+        ("law w/3 order", 4, False),
+        ("law W/3 order", 4, False),
+        ("law near/3 order", 4, False),
+        ("law NEAR/3 order", 4, False),
+        ("law +3 order", 4, True),
+        ("law pre/3 order", 4, True),
+        ("law PRE/3 order", 4, True),
+        ("law onear/3 order", 4, True),
+        ("law ONEAR/3 order", 4, True),
+        ("law /s order", 26, False),
+        ("law w/s order", 26, False),
+        ("law +s order", 26, True),
+        ("law pre/s order", 26, True),
+        ("law /0 order", 1, False),
+        ("law /25 order", 26, False),
+    ],
+)
+def test_a_distance_checked_connector_gives_one_proximity(
+    query: str, expected_distance: int, expected_is_ordered: bool
+) -> None:
+    group = _get_only_group(query)
+
+    assert _get_term_words(group.terms) == ["law", "order"]
+    assert _describe_proximities(group.proximities) == [
+        (("law",), ("order",), expected_distance, expected_is_ordered, False)
+    ]
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "law /p order",
+        "law w/p order",
+        "law +p order",
+        "law pre/p order",
+        "law & order",
+        "law /26 order",
+        "law /50 order",
+    ],
+)
+def test_a_same_paragraph_connector_gives_no_proximity(query: str) -> None:
+    group = _get_only_group(query)
+
+    assert _get_term_words(group.terms) == ["law", "order"]
+    assert group.proximities == ()
+
+
+def test_near_alone_is_ten_words_in_either_order() -> None:
+    assert _describe_proximities(_get_only_group("law NEAR order").proximities) == [
+        (("law",), ("order",), 11, False, False)
+    ]
+
+
+def test_lowercase_near_is_a_word() -> None:
+    group = _get_only_group("law near order")
+
+    assert _get_term_words(group.terms) == ["law", "near", "order"]
+    assert group.proximities == ()
+
+
+def test_near_in_a_title_in_capitals_is_a_word() -> None:
+    group = _get_only_group("ROADS NEAR SINGAPORE GENERAL HOSPITAL")
+
+    assert _get_term_words(group.terms) == [
+        "ROADS",
+        "NEAR",
+        "SINGAPORE",
+        "GENERAL",
+        "HOSPITAL",
+    ]
+    assert group.proximities == ()
+
+
+def test_a_chain_resolves_the_smaller_distance_first() -> None:
+    assert _describe_proximities(_get_only_group("a /3 b /5 c").proximities) == [
+        (("a",), ("b",), 4, False, False),
+        (("a", "b"), ("c",), 6, False, False),
+    ]
+
+
+def test_a_chain_resolves_the_smaller_distance_first_from_the_right() -> None:
+    assert _describe_proximities(_get_only_group("a /5 b /3 c").proximities) == [
+        (("b",), ("c",), 4, False, False),
+        (("a",), ("b", "c"), 6, False, False),
+    ]
+
+
+def test_a_bracket_operand_gives_a_proximity_for_each_of_its_words() -> None:
+    assert _describe_proximities(_get_only_group("(law order) /3 act").proximities) == [
+        (("law",), ("act",), 4, False, False),
+        (("order",), ("act",), 4, False, False),
+    ]
+
+
+def test_a_bracket_of_alternatives_gives_a_group_for_each_alternative() -> None:
+    groups = get_search_query_groups("(law OR legal) /3 order")
+
+    assert len(groups) == 2
+    assert [_describe_proximities(group.proximities) for group in groups] == [
+        [(("law",), ("order",), 4, False, False)],
+        [(("legal",), ("order",), 4, False, False)],
+    ]
+
+
+def test_a_connector_inside_a_bracket_is_read_inside_the_bracket() -> None:
+    proximities = _describe_proximities(
+        _get_only_group("(impair! /5 vision) /s pedestrian").proximities
+    )
+
+    assert (("impair!",), ("vision",), 6, False, False) in proximities
+    assert len(proximities) == 3
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "trust NOT w/5 charitable",
+        "trust AND NOT w/5 charitable",
+        "trust BUT NOT w/5 charitable",
+    ],
+)
+def test_a_negated_connector_gives_one_negated_proximity(query: str) -> None:
+    group = _get_only_group(query)
+
+    assert _get_term_words(group.terms) == ["trust"]
+    assert _describe_proximities(group.proximities) == [
+        (("trust",), ("charitable",), 6, False, True)
+    ]
+    assert get_words_to_mark_websearch_query((group,)) == '"trust"'
+
+
+@pytest.mark.parametrize(
+    "query", ["trust NOT /p charitable", "trust NOT /50 charitable"]
+)
+def test_a_negated_same_paragraph_connector_reads_as_a_plain_exclusion(
+    query: str,
+) -> None:
+    group = _get_only_group(query)
+
+    assert get_websearch_query((group,)) == "trust -charitable"
+    assert group.proximities == ()
+    assert group.excluded_units == ()
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "/3 law",
+        "law /3",
+        "law /3 /5 order",
+        "law /3 NOT order",
+        "law /3 -order",
+        "law NOT /3",
+        "& rent",
+        "law /p",
+        "-(law OR legal) /3 order",
+        "law OR -legal /3 order",
+        "% income NOT w/3 tax",
+        "% income /3 (tax -duty)",
+        "-(law OR legal) /p order",
+        "law OR -legal /p order",
+        "% income /p (tax -duty)",
+    ],
+)
+def test_a_connector_without_an_operand_is_detected(query: str) -> None:
+    assert is_connector_without_operand_in_query(query)
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "law /3 order",
+        "-law /3 order",
+        "% income /3 tax",
+        "% income /p tax",
+        "% income & tax",
+        "tax % income /p rate",
+    ],
+)
+def test_a_connector_with_an_operand_on_each_side_is_not_detected(query: str) -> None:
+    assert not is_connector_without_operand_in_query(query)
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "% income /3 tax",
+        "NOT income /3 tax",
+        "AND NOT income /3 tax",
+        "BUT NOT income /3 tax",
+        "-income /3 tax",
+    ],
+)
+def test_an_exclusion_before_a_connector_leaves_out_the_whole_unit(
+    query: str,
+) -> None:
+    group = _get_only_group(query)
+
+    assert group.terms == ()
+    assert group.proximities == ()
+    assert len(group.excluded_units) == 1
+    assert _get_term_words(group.excluded_units[0].terms) == ["income", "tax"]
+    assert _describe_proximities(group.excluded_units[0].proximities) == [
+        (("income",), ("tax",), 4, False, False)
+    ]
+
+
+def test_a_unit_is_left_out_beside_the_terms_that_follow_a_space() -> None:
+    group = _get_only_group("tax taxation % income /3 tax taxation")
+
+    assert _get_term_words(group.terms) == ["tax", "taxation", "taxation"]
+    assert _get_term_words(group.excluded_units[0].terms) == ["income", "tax"]
+    assert get_words_to_mark_websearch_query((group,)) == '"tax" OR "taxation"'
+
+
+def test_a_bracket_of_alternatives_in_a_left_out_unit_gives_a_unit_for_each() -> None:
+    group = _get_only_group("% income /3 (tax OR duty)")
+
+    assert group.terms == ()
+    assert [_get_term_words(unit.terms) for unit in group.excluded_units] == [
+        ["income", "tax"],
+        ["income", "duty"],
+    ]
+
+
+def test_a_unit_after_not_keeps_the_term_before_it() -> None:
+    group = _get_only_group("trust NOT income /3 tax")
+
+    assert _get_term_words(group.terms) == ["trust"]
+    assert len(group.excluded_units) == 1
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_is_only_excluded_words"),
+    [
+        ("% income /3 tax", True),
+        ("tax % income /3 tax", False),
+        ("% income /p tax", True),
+        ("tax % income /p rate", False),
+    ],
+)
+def test_a_query_of_only_a_left_out_unit_is_only_excluded_words(
+    query: str, expected_is_only_excluded_words: bool
+) -> None:
+    assert is_query_only_excluded_words(query) == expected_is_only_excluded_words
+
+
+def test_a_same_paragraph_connector_extends_a_unit_after_a_term() -> None:
+    group = _get_only_group("tax % income /p rate")
+
+    assert _get_term_words(group.terms) == ["tax"]
+    assert len(group.excluded_units) == 1
+    assert _get_term_words(group.excluded_units[0].terms) == ["income", "rate"]
+    assert group.excluded_units[0].proximities == ()
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "% income /p tax",
+        "% income & tax",
+        "% income w/p tax",
+        "% income +p tax",
+        "% income pre/p tax",
+        "% income /50 tax",
+    ],
+)
+def test_a_same_paragraph_connector_in_a_left_out_unit_leaves_out_both_words(
+    query: str,
+) -> None:
+    group = _get_only_group(query)
+
+    assert group.terms == ()
+    assert len(group.excluded_units) == 1
+    assert _get_term_words(group.excluded_units[0].terms) == ["income", "tax"]
+    assert group.excluded_units[0].proximities == ()
+
+
+def test_a_distance_checked_and_a_same_paragraph_connector_share_one_unit() -> None:
+    group = _get_only_group("% income /3 tax /p rate")
+
+    assert len(group.excluded_units) == 1
+    assert _get_term_words(group.excluded_units[0].terms) == ["income", "tax", "rate"]
+    assert _describe_proximities(group.excluded_units[0].proximities) == [
+        (("income",), ("tax",), 4, False, False)
+    ]
+
+
+def test_a_space_ends_a_left_out_unit_that_a_same_paragraph_connector_began() -> None:
+    group = _get_only_group("% income /p tax rate")
+
+    assert _get_term_words(group.terms) == ["rate"]
+    assert _get_term_words(group.excluded_units[0].terms) == ["income", "tax"]
+
+
+def test_a_same_paragraph_connector_before_a_bracket_gives_a_unit_for_each() -> None:
+    group = _get_only_group("% income /p (tax OR duty)")
+
+    assert [_get_term_words(unit.terms) for unit in group.excluded_units] == [
+        ["income", "tax"],
+        ["income", "duty"],
+    ]
+
+
+def test_not_before_a_word_and_a_same_paragraph_connector_leaves_out_the_unit() -> None:
+    group = _get_only_group("trust NOT charitable /p purpose")
+
+    assert _get_term_words(group.terms) == ["trust"]
+    assert _get_term_words(group.excluded_units[0].terms) == [
+        "charitable",
+        "purpose",
+    ]
+
+
+def test_not_before_a_same_paragraph_connector_excludes_the_next_word_only() -> None:
+    group = _get_only_group("trust NOT /p charitable")
+
+    assert get_websearch_query((group,)) == "trust -charitable"
+    assert group.excluded_units == ()
+
+
+def test_a_same_paragraph_connector_after_not_and_a_word_starts_a_unit() -> None:
+    group = _get_only_group("trust NOT /p charitable /p purpose")
+
+    assert _get_term_words(group.terms) == ["trust"]
+    assert _get_term_words(group.excluded_units[0].terms) == [
+        "charitable",
+        "purpose",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_is_wildcard_in_negated_proximity"),
+    [
+        ("house NOT w/5 housing!", True),
+        ("housing! NOT w/5 policy", True),
+        ("% housing! /3 policy", True),
+        ("% housing! /p policy", True),
+        ("housing! /5 policy", False),
+        ("housing! /p policy", False),
+        ("-housing!", False),
+        ("housing! -policy", False),
+    ],
+)
+def test_a_wildcard_under_a_negation_is_detected(
+    query: str, expected_is_wildcard_in_negated_proximity: bool
+) -> None:
+    assert (
+        is_wildcard_in_negated_proximity_in_query(query)
+        == expected_is_wildcard_in_negated_proximity
+    )
+
+
+def test_a_negated_connectors_word_joined_to_a_unit_is_required_in_the_api() -> None:
+    group = _get_only_group("trust NOT w/5 charitable /3 purpose")
+
+    assert _get_term_words(group.terms) == ["trust", "charitable", "purpose"]
+    assert get_words_to_mark_websearch_query((group,)) == (
+        '"trust" OR "charitable" OR "purpose"'
+    )
+
+
+@pytest.mark.parametrize(
+    "query", ["crim!", "crim*", "Moham*d", "organi?ation", "crim!n?l"]
+)
+def test_a_word_with_a_mark_after_a_root_of_three_letters_is_one_wildcard_term(
+    query: str,
+) -> None:
+    group = _get_only_group(query)
+
+    assert len(group.terms) == 1
+    assert group.terms[0].words == (query,)
+    assert group.terms[0].is_wildcard
+    assert not is_short_wildcard_root_in_query(query)
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_websearch_query"),
+    [("A*STAR", "A*STAR"), ("cr!m!", "cr!m"), ("re-employ!", "re-employ")],
+)
+def test_a_mark_inside_a_word_or_after_a_hyphen_reads_as_today(
+    query: str, expected_websearch_query: str
+) -> None:
+    assert (
+        get_websearch_query(get_search_query_groups(query)) == expected_websearch_query
+    )
+    assert not is_short_wildcard_root_in_query(query)
+    assert not any(term.is_wildcard for term in _get_only_group(query).terms)
+
+
+def test_a_trailing_question_mark_is_punctuation() -> None:
+    assert get_websearch_query(get_search_query_groups("what?")) == "what"
+
+
+def test_a_lone_asterisk_is_skipped() -> None:
+    assert get_search_query_groups("*") == ()
+
+
+@pytest.mark.parametrize("query", ["co!", "ab*"])
+def test_a_trailing_mark_after_a_short_root_is_detected(query: str) -> None:
+    assert is_short_wildcard_root_in_query(query)
+
+
+def test_a_wildcard_word_in_quotes_is_a_quoted_word() -> None:
+    term = _get_only_group('"crim!"').terms[0]
+
+    assert term.words == ("crim",)
+    assert term.is_quoted
+    assert not term.is_wildcard
+
+
+def test_an_excluded_wildcard_word_is_an_excluded_wildcard_term() -> None:
+    term = _get_only_group("-crim!").terms[0]
+
+    assert term.words == ("crim!",)
+    assert term.is_excluded
+    assert term.is_wildcard
+
+
+def test_a_wildcard_root_gives_its_leading_parts_after_the_shortest_root() -> None:
+    assert get_wildcard_leading_parts(_get_wildcard_term("housing!")) == (
+        "hou",
+        "hous",
+        "housi",
+        "housin",
+    )
+    assert get_wildcard_leading_parts(_get_wildcard_term("con!")) == ()
+
+
+@pytest.mark.parametrize("query", ["organi?ation", "Moham*d", "employ!-related"])
+def test_a_wildcard_pattern_inside_a_word_has_a_start_and_one_end(
+    query: str,
+) -> None:
+    pattern = get_wildcard_pattern(_get_wildcard_term(query))
+
+    assert pattern.startswith("(?<![[:alnum:]])")
+    assert pattern.endswith("(?![[:alnum:]])")
+    assert "(?!-[[:alnum:]])" not in pattern
+
+
+def test_a_wildcard_pattern_ending_in_a_mark_has_no_end() -> None:
+    pattern = get_wildcard_pattern(_get_wildcard_term("crim!"))
+
+    assert pattern.startswith("(?<![[:alnum:]])")
+    assert "(?!" not in pattern
+
+
+def test_an_exact_word_mark_reads_as_quotes() -> None:
+    assert _get_query_to_parse("#negligence") == '"negligence"'
+    term = _get_only_group("#negligence").terms[0]
+    assert term.words == ("negligence",)
+    assert term.is_quoted
+
+
+def test_an_excluded_exact_word_mark_is_an_excluded_quoted_term() -> None:
+    term = _get_only_group("-#negligence").terms[0]
+
+    assert term.words == ("negligence",)
+    assert term.is_quoted
+    assert term.is_excluded
+
+
+def test_an_exact_word_mark_inside_quotes_is_left_as_typed() -> None:
+    assert _get_query_to_parse('"#negligence"') == '"#negligence"'
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_distance_check_count"),
+    [
+        ("government /25 policy", 52),
+        ("(a OR b) /25 c", 104),
+        ("a /3 b /5 c", 32),
+        ("a /25 b /25 c", 156),
+        ("(a OR b) /25 (c OR d)", 208),
+        ("law +3 order", 4),
+        ("% income /3 tax", 8),
+        ("% income /3 (tax OR duty)", 16),
+        ("% income /p tax", 0),
+        ("% income /3 tax /p rate", 8),
+    ],
+)
+def test_the_distance_check_count_sums_the_phrase_checks(
+    query: str, expected_distance_check_count: int
+) -> None:
+    assert get_search_query_distance_check_count(query) == expected_distance_check_count
+
+
+@pytest.mark.parametrize(
+    ("words", "expected_exception"),
+    [
+        ("law /3", SearchConnectorWithoutOperandException),
+        ("co!", SearchWildcardRootTooShortException),
+        ("house NOT w/5 housing!", SearchWildcardInNegatedProximityException),
+        ("(a OR b) /25 (c OR d)", SearchTooManyDistanceChecksException),
+        ("a /25 b /25 c", SearchTooManyDistanceChecksException),
+    ],
+)
+def test_the_matched_words_validator_refuses_each_new_failure_mode(
+    words: str, expected_exception: type[Exception]
+) -> None:
+    with pytest.raises(expected_exception):
+        validate_can_get_report_matched_words(words)
+
+
+def test_the_matched_words_validator_passes_distance_checks_at_the_limit() -> None:
+    validate_can_get_report_matched_words("(a OR b) /12 (c OR d)")
+
+
+@pytest.mark.parametrize(
+    "query", ["law /3 order", "law NEAR order", "crim!", "#negligence", "co!"]
+)
+def test_a_connector_a_mark_or_near_is_an_operator_word(query: str) -> None:
+    assert is_operator_word_in_query(query)
+
+
+def test_near_in_a_title_in_capitals_is_not_an_operator_word() -> None:
+    assert not is_operator_word_in_query("ROADS NEAR SINGAPORE GENERAL HOSPITAL")
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_is_wildcard_beside_another_term"),
+    [
+        ("crim!", False),
+        ("crim! OR crim", True),
+        ("crim! -crim", True),
+        ("crim! /3 law", True),
+        ("house NOT w/5 housing!", True),
+        ("con NOT w/5 con!", True),
+        ("crim! % crim /3 law", True),
+        ("crim! % crim /p law", True),
+    ],
+)
+def test_a_wildcard_word_beside_another_term_needs_the_guard(
+    query: str, expected_is_wildcard_beside_another_term: bool
+) -> None:
+    assert (
+        is_wildcard_word_beside_another_term(get_search_query_groups(query))
+        == expected_is_wildcard_beside_another_term
+    )
