@@ -847,7 +847,7 @@ def _get_direction_count(proximity: SearchQueryProximity) -> int:
     return _EITHER_ORDER_DIRECTION_COUNT
 
 
-def get_all_group_proximities(
+def _get_all_group_proximities(
     group: SearchQueryGroup,
 ) -> tuple[SearchQueryProximity, ...]:
     return group.proximities + tuple(
@@ -865,13 +865,13 @@ def get_search_query_distance_check_count(query: str) -> int:
         * proximity.distance
         * _get_direction_count(proximity)
         for group in _get_all_search_query_groups(query)
-        for proximity in get_all_group_proximities(group)
+        for proximity in _get_all_group_proximities(group)
     )
 
 
 def is_distance_checked_in_query(query: str) -> bool:
     return any(
-        get_all_group_proximities(group) != ()
+        _get_all_group_proximities(group) != ()
         for group in _get_all_search_query_groups(query)
     )
 
@@ -1178,7 +1178,7 @@ def _get_group_wildcard_terms(group: SearchQueryGroup) -> tuple[SearchQueryTerm,
             *group.terms,
             *(
                 proximity_term
-                for proximity in get_all_group_proximities(group)
+                for proximity in _get_all_group_proximities(group)
                 for proximity_term in (*proximity.left_terms, *proximity.right_terms)
             ),
             *(

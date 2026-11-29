@@ -135,14 +135,6 @@ _REFUSED_QUERIES_AND_ERROR_CODES = (
     ),
     ("government /25 policy /25 minister", ErrorCode.SEARCH_TOO_MANY_DISTANCE_CHECKS),
 )
-_ACCEPTED_SEARCH_PARAMS = (
-    {"q": "(government OR minister) /25 policy"},
-    {"q": "% income /3 tax", "person_id": _LEE_KUAN_YEW_PERSON_ID},
-)
-_PERSON_FILTER_PARAMS: dict[str, object] = {
-    "person_id": _LEE_KUAN_YEW_PERSON_ID,
-    "parliament_number": _LEE_KUAN_YEW_PARLIAMENT_NUMBER,
-}
 _PERSON_UNIT_QUERY = "% income /p tax"
 _PERSON_UNIT_LEFT_OUT_QUERY = "income tax"
 _RUM_GUARD_QUERIES = (
@@ -438,7 +430,13 @@ def test_a_refused_query_answers_its_error_code(
     assert response.json()["detail"]["error_code"] == error_code.value
 
 
-@pytest.mark.parametrize("params", _ACCEPTED_SEARCH_PARAMS)
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"q": "(government OR minister) /25 policy"},
+        {"q": "% income /3 tax", "person_id": _LEE_KUAN_YEW_PERSON_ID},
+    ],
+)
 def test_an_accepted_query_answers_its_matches(
     api_client: TestClient, params: dict[str, object]
 ) -> None:
@@ -450,12 +448,16 @@ def test_an_accepted_query_answers_its_matches(
 def test_a_left_out_unit_with_a_person_leaves_out_its_paragraphs(
     api_client: TestClient,
 ) -> None:
-    filter_count = _get_total_count(api_client, _PERSON_FILTER_PARAMS)
+    person_filter: dict[str, object] = {
+        "person_id": _LEE_KUAN_YEW_PERSON_ID,
+        "parliament_number": _LEE_KUAN_YEW_PARLIAMENT_NUMBER,
+    }
+    filter_count = _get_total_count(api_client, person_filter)
     left_out_count = _get_total_count(
-        api_client, {"q": _PERSON_UNIT_LEFT_OUT_QUERY, **_PERSON_FILTER_PARAMS}
+        api_client, {"q": _PERSON_UNIT_LEFT_OUT_QUERY, **person_filter}
     )
     unit_count = _get_total_count(
-        api_client, {"q": _PERSON_UNIT_QUERY, **_PERSON_FILTER_PARAMS}
+        api_client, {"q": _PERSON_UNIT_QUERY, **person_filter}
     )
 
     assert unit_count == filter_count - left_out_count

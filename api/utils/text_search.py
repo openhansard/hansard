@@ -39,7 +39,7 @@ _TSQUERY_OR = " | "
 
 
 # NOTE: rum 1.3 drops matches when one tsquery holds a lexeme both as a prefix and whole ('con':* | 'con' found 564 paragraphs where a scan finds 391,638), so the leading parts stop one letter short of the root, and a part equal to the root's stem becomes the stem's prefix; never put the root back among the parts
-def get_wildcard_prefilter_tsquery(term: SearchQueryTerm) -> ColumnElement:
+def _get_wildcard_prefilter_tsquery(term: SearchQueryTerm) -> ColumnElement:
     root = get_wildcard_root(term)
     root_prefix_tsquery = func.to_tsquery(
         EXACT_TEXT_SEARCH_CONFIGURATION, root + _PREFIX_MATCH
@@ -58,7 +58,7 @@ def get_wildcard_prefilter_tsquery(term: SearchQueryTerm) -> ColumnElement:
     )
 
 
-def get_wildcard_text_check(
+def _get_wildcard_text_check(
     term: SearchQueryTerm, text_column: ColumnElement
 ) -> ColumnElement:
     return text_column.regexp_match(
@@ -68,7 +68,7 @@ def get_wildcard_text_check(
 
 def _get_term_tsquery(term: SearchQueryTerm) -> ColumnElement:
     if term.is_wildcard:
-        return get_wildcard_prefilter_tsquery(term)
+        return _get_wildcard_prefilter_tsquery(term)
     if term.split_words != ():
         return func.websearch_to_tsquery(
             TEXT_SEARCH_CONFIGURATION, _WORD_SEPARATOR.join(term.words)
@@ -202,7 +202,7 @@ def get_rank_tsquery(query: str) -> ColumnElement:
                 else []
             ),
             *[
-                get_wildcard_prefilter_tsquery(term)
+                _get_wildcard_prefilter_tsquery(term)
                 for term in get_wildcard_terms(search_query_groups)
             ],
         ],
@@ -230,15 +230,15 @@ def _get_exact_form_filters(
             if term.is_quoted and term.is_excluded
         ],
         *[
-            get_wildcard_text_check(term, text_column)
+            _get_wildcard_text_check(term, text_column)
             for term in group.terms
             if term.is_wildcard and not term.is_excluded
         ],
         *[
             not_(
                 and_(
-                    tsv_column.op("@@")(get_wildcard_prefilter_tsquery(term)),
-                    get_wildcard_text_check(term, text_column),
+                    tsv_column.op("@@")(_get_wildcard_prefilter_tsquery(term)),
+                    _get_wildcard_text_check(term, text_column),
                 )
             )
             for term in group.terms
@@ -334,8 +334,8 @@ def _get_excluded_term_match(
 ) -> ColumnElement:
     if term.is_wildcard:
         return and_(
-            tsv_column.op("@@")(get_wildcard_prefilter_tsquery(term)),
-            get_wildcard_text_check(term, text_column),
+            tsv_column.op("@@")(_get_wildcard_prefilter_tsquery(term)),
+            _get_wildcard_text_check(term, text_column),
         )
     if term.is_quoted:
         return text_column.regexp_match(
@@ -427,7 +427,7 @@ def get_headline(query: str, text_column: ColumnElement, options: str) -> Column
             else []
         ),
         *[
-            get_wildcard_prefilter_tsquery(term)
+            _get_wildcard_prefilter_tsquery(term)
             for term in get_wildcard_terms(search_query_groups)
         ],
     ]
