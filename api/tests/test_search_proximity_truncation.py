@@ -139,7 +139,7 @@ _ACCEPTED_SEARCH_PARAMS = (
     {"q": "(government OR minister) /25 policy"},
     {"q": "% income /3 tax", "person_id": _LEE_KUAN_YEW_PERSON_ID},
 )
-_PERSON_FILTER_PARAMS = {
+_PERSON_FILTER_PARAMS: dict[str, object] = {
     "person_id": _LEE_KUAN_YEW_PERSON_ID,
     "parliament_number": _LEE_KUAN_YEW_PARLIAMENT_NUMBER,
 }
@@ -222,7 +222,9 @@ def _get_speech_match_count(session: Session, speech_id: int, query: str) -> int
         select(func.count())
         .select_from(Speech)
         .where(Speech.id == speech_id)
-        .where(get_match_filter(query, Speech.transcript_tsv, Speech.transcript))
+        .where(
+            get_match_filter(query, Speech.transcript_tsv, Speech.transcript)  # type: ignore[arg-type]
+        )
     )
     return session.exec(statement).one()
 
@@ -484,7 +486,9 @@ def test_a_wildcard_or_distance_search_is_ranked_after_filtering(
 ) -> None:
     matches = (
         select(Speech.id, Speech.transcript_tsv, Speech.sitting_date)
-        .where(get_match_filter(query, Speech.transcript_tsv, Speech.transcript))
+        .where(
+            get_match_filter(query, Speech.transcript_tsv, Speech.transcript)  # type: ignore[arg-type]
+        )
         .offset(0)
         .subquery()
     )
