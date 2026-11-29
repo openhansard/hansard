@@ -55,6 +55,15 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
       'Both words in the same paragraph, as search cannot narrow to a sentence',
   },
   {
+    queries: [
+      'hawker +s rent',
+      'hawker pre/s rent',
+      'hawker +p rent',
+      'hawker pre/p rent',
+    ],
+    meaning: 'Both words in the same paragraph, in either order',
+  },
+  {
     queries: ['hawker AND NOT Covid', 'hawker BUT NOT Covid', 'hawker % Covid'],
     meaning: 'Leaves out paragraphs with Covid',
   },
@@ -63,9 +72,20 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
     meaning: 'Finds "sections 33A", "article 12" or "clause 5"',
   },
   {
-    queries: ['law /3 order', 'law w/3 order', 'law NEAR order'],
+    queries: [
+      'law /3 order',
+      'law w/3 order',
+      'law near/3 order',
+      'law NEAR/3 order',
+      'law NEAR order',
+    ],
     meaning:
-      'Not supported. The 3 and NEAR become search words, so these find paragraphs with each word',
+      'Both words in the same paragraph, however many words sit between them',
+  },
+  {
+    queries: ['law +3 order', 'law pre/3 order', 'law onear/3 order'],
+    meaning:
+      'Both words in the same paragraph, in either order and however far apart',
   },
   {
     queries: ['crim!', 'crim*'],
