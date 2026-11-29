@@ -6,9 +6,17 @@ _SCRATCH_DATABASE_URL = (
 _SCRATCH_HOST = "localhost"
 _SCRATCH_PORT = 5435
 _SCRATCH_DATABASE = "hansard_launch"
+_DESKTOP_COPY_URL_VARIABLE = "TEST_DESKTOP_COPY_DATABASE_URL"
+_DESKTOP_COPY_HOST = "localhost"
+_DESKTOP_COPY_PORT = 5437
+_DESKTOP_COPY_DATABASE = "hansard_positions"
+_SPEECH_ROWS_MARKER = "speech_rows"
+_DATABASE_MARKER = "database"
 _WRONG_DATABASE_EXIT_CODE = 1
 
-os.environ["DATABASE_URL"] = _SCRATCH_DATABASE_URL
+os.environ["DATABASE_URL"] = os.environ.get(
+    _DESKTOP_COPY_URL_VARIABLE, _SCRATCH_DATABASE_URL
+)
 
 import pytest
 from fastapi.testclient import TestClient
@@ -27,12 +35,51 @@ def _is_scratch_database_url(database_url: URL) -> bool:
     )
 
 
+def _is_desktop_copy_database_url(database_url: URL) -> bool:
+    return (
+        database_url.host == _DESKTOP_COPY_HOST
+        and database_url.port == _DESKTOP_COPY_PORT
+        and database_url.database == _DESKTOP_COPY_DATABASE
+    )
+
+
 def pytest_sessionstart(session: pytest.Session) -> None:
-    if not _is_scratch_database_url(make_url(settings.database_url)):
-        pytest.exit(
-            "DATABASE_URL does not point at the scratch database.",
-            returncode=_WRONG_DATABASE_EXIT_CODE,
+    database_url = make_url(settings.database_url)
+    if _is_scratch_database_url(database_url):
+        return
+    if _DESKTOP_COPY_URL_VARIABLE in os.environ and _is_desktop_copy_database_url(
+        database_url
+    ):
+        return
+    pytest.exit(
+        "DATABASE_URL points at neither the scratch database nor the desktop copy.",
+        returncode=_WRONG_DATABASE_EXIT_CODE,
+    )
+
+
+def _skip_item_for_database(item: pytest.Item, is_desktop_copy: bool) -> None:
+    is_database = item.get_closest_marker(_DATABASE_MARKER) is not None
+    is_speech_rows = item.get_closest_marker(_SPEECH_ROWS_MARKER) is not None
+    if is_desktop_copy and is_database and not is_speech_rows:
+        item.add_marker(
+            pytest.mark.skip(
+                reason="This test seeds or expects the scratch database, not the desktop copy."
+            )
         )
+    if not is_desktop_copy and is_speech_rows:
+        item.add_marker(
+            pytest.mark.skip(
+                reason="The scratch database has no speech rows, so this test needs the desktop copy."
+            )
+        )
+
+
+def pytest_collection_modifyitems(
+    config: pytest.Config, items: list[pytest.Item]
+) -> None:
+    is_desktop_copy = _DESKTOP_COPY_URL_VARIABLE in os.environ
+    for item in items:
+        _skip_item_for_database(item, is_desktop_copy)
 
 
 @pytest.fixture(autouse=True)

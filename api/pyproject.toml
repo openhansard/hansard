@@ -50,6 +50,7 @@ markers = [
     "database: needs the scratch database",
     "contract: compares the OpenAPI response schemas with the frontend interfaces; needs Node and app/node_modules, no database",
     "schema_drift: selects every column the models declare, from a database built from the scraper's models",
+    "speech_rows: reads speech rows, so it runs only against the desktop copy that TEST_DESKTOP_COPY_DATABASE_URL names",
 ]
 
 [tool.basedpyright]

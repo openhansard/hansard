@@ -2,7 +2,7 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-pytestmark = pytest.mark.database
+pytestmark = [pytest.mark.database, pytest.mark.speech_rows]
 
 _SEARCH_PATH = "/search/speeches"
 _LEE_KUAN_YEW_PERSON_ID = 29
