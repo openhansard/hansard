@@ -66,6 +66,15 @@ def _get_wildcard_text_check(
     )
 
 
+def _get_wildcard_match(
+    term: SearchQueryTerm, tsv_column: ColumnElement, text_column: ColumnElement
+) -> ColumnElement:
+    return and_(
+        tsv_column.op("@@")(_get_wildcard_prefilter_tsquery(term)),
+        _get_wildcard_text_check(term, text_column),
+    )
+
+
 def _get_term_tsquery(term: SearchQueryTerm) -> ColumnElement:
     if term.is_wildcard:
         return _get_wildcard_prefilter_tsquery(term)
@@ -235,12 +244,7 @@ def _get_exact_form_filters(
             if term.is_wildcard and not term.is_excluded
         ],
         *[
-            not_(
-                and_(
-                    tsv_column.op("@@")(_get_wildcard_prefilter_tsquery(term)),
-                    _get_wildcard_text_check(term, text_column),
-                )
-            )
+            not_(_get_wildcard_match(term, tsv_column, text_column))
             for term in group.terms
             if term.is_wildcard and term.is_excluded
         ],
@@ -333,10 +337,7 @@ def _get_excluded_term_match(
     term: SearchQueryTerm, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> ColumnElement:
     if term.is_wildcard:
-        return and_(
-            tsv_column.op("@@")(_get_wildcard_prefilter_tsquery(term)),
-            _get_wildcard_text_check(term, text_column),
-        )
+        return _get_wildcard_match(term, tsv_column, text_column)
     if term.is_quoted:
         return text_column.regexp_match(
             get_exact_form_pattern(term.words), flags=CASE_INSENSITIVE_FLAG

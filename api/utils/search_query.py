@@ -58,7 +58,7 @@ _STOP_WORDS = frozenset(
 )
 _APOSTROPHES = re.compile("['’]")
 _EXACT_FORM_APOSTROPHE = "['’]"
-MIN_WILDCARD_ROOT_LETTER_COUNT = 3
+_MIN_WILDCARD_ROOT_LETTER_COUNT = 3
 _TRUNCATION_MARK = "!"
 _ANY_LETTERS_MARK = "*"
 _ONE_LETTER_MARK = "?"
@@ -388,7 +388,7 @@ class _SearchQueryParser:
         self.is_exclusion_pending = False
         self.is_not_operator_last = False
 
-    def close_bracket(self) -> None:
+    def _close_bracket(self) -> None:
         self.bracket_clause_list.close()
         self.is_connector_without_operand_read = (
             self.is_connector_without_operand_read
@@ -454,7 +454,7 @@ class _SearchQueryParser:
         wildcard_word = _get_wildcard_word_match(bare_token)
         if (
             wildcard_word is not None
-            and len(wildcard_word.group(1)) >= MIN_WILDCARD_ROOT_LETTER_COUNT
+            and len(wildcard_word.group(1)) >= _MIN_WILDCARD_ROOT_LETTER_COUNT
         ):
             self._add_term((wildcard_word.group(0),), False, is_excluded, True)
             return
@@ -490,7 +490,15 @@ class _SearchQueryParser:
             self._read_bare_token(bare_token, is_excluded)
             return
         self._read_bare_token(bare_token.removesuffix(_CLOSING_BRACKET), is_excluded)
-        self.close_bracket()
+        self._close_bracket()
+
+    def close(self) -> None:
+        self._close_bracket()
+        self.clause_list.close()
+        self.is_connector_without_operand_read = (
+            self.is_connector_without_operand_read
+            or self.clause_list.is_connector_without_operand
+        )
 
     def get_clauses(self) -> tuple[tuple[SearchQueryTerm | _Bracket, ...], ...]:
         return tuple(tuple(clause) for clause in self.clause_list.clauses)
@@ -510,12 +518,7 @@ def _get_parsed_search_query(query: str) -> _SearchQueryParser:
         parser.read_unquoted_token(
             match.group(0), _is_at_word_start(query_to_parse, match.start())
         )
-    parser.close_bracket()
-    parser.clause_list.close()
-    parser.is_connector_without_operand_read = (
-        parser.is_connector_without_operand_read
-        or parser.clause_list.is_connector_without_operand
-    )
+    parser.close()
     return parser
 
 
@@ -1073,7 +1076,7 @@ def get_wildcard_leading_parts(term: SearchQueryTerm) -> tuple[str, ...]:
     root = get_wildcard_root(term)
     return tuple(
         root[:letter_count]
-        for letter_count in range(MIN_WILDCARD_ROOT_LETTER_COUNT, len(root))
+        for letter_count in range(_MIN_WILDCARD_ROOT_LETTER_COUNT, len(root))
     )
 
 
