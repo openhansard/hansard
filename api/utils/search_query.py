@@ -957,9 +957,12 @@ def is_query_only_excluded_words(query: str) -> bool:
 
 def get_excluded_term_groups(query: str) -> tuple[SearchQueryGroup, ...]:
     return tuple(
-        SearchQueryGroup(terms=tuple(term for term in group.terms if term.is_excluded))
+        SearchQueryGroup(
+            terms=tuple(term for term in group.terms if term.is_excluded),
+            excluded_units=group.excluded_units,
+        )
         for group in _get_all_search_query_groups(query)
-        if any(term.is_excluded for term in group.terms)
+        if any(term.is_excluded for term in group.terms) or group.excluded_units != ()
     )
 
 

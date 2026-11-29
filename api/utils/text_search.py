@@ -4,7 +4,9 @@ from sqlalchemy import ColumnElement, and_, false, func, literal_column, not_, o
 
 from utils.postgres_regexp import CASE_INSENSITIVE_FLAG
 from utils.search_query import (
+    SearchQueryExcludedUnit,
     SearchQueryGroup,
+    SearchQueryProximity,
     SearchQueryTerm,
     get_exact_form_pattern,
     get_excluded_term_groups,
@@ -76,6 +78,49 @@ def _get_term_tsquery(term: SearchQueryTerm) -> ColumnElement:
     )
 
 
+def _get_proximity_side_tsquery(terms: tuple[SearchQueryTerm, ...]) -> ColumnElement:
+    return reduce(
+        lambda left, right: left.op("||")(right),
+        [_get_term_tsquery(term) for term in terms],
+    )
+
+
+# NOTE: a quoted word beside a connector is placed by its stem, and its exact form is checked anywhere in the paragraph, so "housing" /3 policy also matches "houses policy" with a distant "housing"; this is rare and accepted
+# NOTE: a wildcard word beside a connector is placed by its prefilter, and its text pattern is checked anywhere in the paragraph, so employe! /3 contract also matches "employment contract" with a distant "employees"; accepted as for quoted words, and refused under a negation (is_wildcard_in_negated_proximity_in_query), where the prefilter's width would leave out paragraphs
+def _get_proximity_tsquery(proximity: SearchQueryProximity) -> ColumnElement:
+    left = _get_proximity_side_tsquery(proximity.left_terms)
+    right = _get_proximity_side_tsquery(proximity.right_terms)
+    distances = range(1, proximity.distance + 1)
+    phrases = [func.tsquery_phrase(left, right, distance) for distance in distances]
+    swapped_phrases = (
+        []
+        if proximity.is_ordered
+        else [func.tsquery_phrase(right, left, distance) for distance in distances]
+    )
+    proximity_tsquery = reduce(
+        lambda left_phrase, right_phrase: left_phrase.op("||")(right_phrase),
+        [*phrases, *swapped_phrases],
+    )
+    if proximity.is_negated:
+        return func.tsquery_not(proximity_tsquery)
+    return proximity_tsquery
+
+
+def _get_excluded_unit_match_tsquery(
+    excluded_unit: SearchQueryExcludedUnit,
+) -> ColumnElement:
+    return reduce(
+        lambda left, right: left.op("&&")(right),
+        [
+            *[_get_term_tsquery(term) for term in excluded_unit.terms],
+            *[
+                _get_proximity_tsquery(proximity)
+                for proximity in excluded_unit.proximities
+            ],
+        ],
+    )
+
+
 def _get_group_tsquery(group: SearchQueryGroup) -> ColumnElement:
     other_websearch_query = get_group_websearch_query(
         tuple(term for term in group.terms if term.split_words == ())
@@ -98,12 +143,21 @@ def _get_group_tsquery(group: SearchQueryGroup) -> ColumnElement:
                 for term in group.terms
                 if term.split_words != () or (term.is_wildcard and not term.is_excluded)
             ],
+            *[_get_proximity_tsquery(proximity) for proximity in group.proximities],
+            *[
+                func.tsquery_not(_get_excluded_unit_match_tsquery(excluded_unit))
+                for excluded_unit in group.excluded_units
+            ],
         ],
     )
 
 
 def _is_group_read_by_websearch(group: SearchQueryGroup) -> bool:
-    return all(term.split_words == () and not term.is_wildcard for term in group.terms)
+    return (
+        all(term.split_words == () and not term.is_wildcard for term in group.terms)
+        and group.proximities == ()
+        and group.excluded_units == ()
+    )
 
 
 def get_match_tsquery(query: str) -> ColumnElement:
@@ -237,7 +291,15 @@ def get_excluded_words_filters(
                     *[
                         not_(_get_excluded_term_match(term, tsv_column, text_column))
                         for term in group.terms
-                    ]
+                    ],
+                    *[
+                        not_(
+                            tsv_column.op("@@")(
+                                _get_excluded_unit_match_tsquery(excluded_unit)
+                            )
+                        )
+                        for excluded_unit in group.excluded_units
+                    ],
                 )
                 for group in excluded_term_groups
             ]
