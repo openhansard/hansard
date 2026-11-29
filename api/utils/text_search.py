@@ -377,6 +377,23 @@ def get_excluded_words_filters(
     ]
 
 
+def _is_negated_proximity_in_groups(groups: tuple[SearchQueryGroup, ...]) -> bool:
+    return any(
+        group.excluded_units != ()
+        or any(proximity.is_negated for proximity in group.proximities)
+        for group in groups
+    )
+
+
+# NOTE: ts_headline marks the words under a negated connector or a left-out unit too, so trust NOT w/5 charitable would mark charitable, a word the search did not ask for; snippets read the positive groups instead
+def _get_headline_tsquery(
+    query: str, groups: tuple[SearchQueryGroup, ...]
+) -> ColumnElement:
+    if not _is_negated_proximity_in_groups(groups):
+        return get_match_tsquery(query)
+    return _get_positive_match_tsquery(groups)
+
+
 def get_headline(query: str, text_column: ColumnElement, options: str) -> ColumnElement:
     search_query_groups = get_search_query_groups(query)
     if (
@@ -384,7 +401,10 @@ def get_headline(query: str, text_column: ColumnElement, options: str) -> Column
         or get_quoted_websearch_query(search_query_groups) == ""
     ):
         return func.ts_headline(
-            TEXT_SEARCH_CONFIGURATION, text_column, get_match_tsquery(query), options
+            TEXT_SEARCH_CONFIGURATION,
+            text_column,
+            _get_headline_tsquery(query, search_query_groups),
+            options,
         )
     exact_headline = func.ts_headline(
         EXACT_TEXT_SEARCH_CONFIGURATION,
@@ -396,11 +416,27 @@ def get_headline(query: str, text_column: ColumnElement, options: str) -> Column
         options,
     )
     stemmed_websearch_query = get_stemmed_websearch_query(search_query_groups)
-    if stemmed_websearch_query == "":
+    stemmed_tsqueries = [
+        *(
+            [
+                func.websearch_to_tsquery(
+                    TEXT_SEARCH_CONFIGURATION, stemmed_websearch_query
+                )
+            ]
+            if stemmed_websearch_query != ""
+            else []
+        ),
+        *[
+            get_wildcard_prefilter_tsquery(term)
+            for term in get_wildcard_terms(search_query_groups)
+        ],
+    ]
+    if stemmed_tsqueries == []:
         return exact_headline
+    # NOTE: a wildcard word marks what its prefilter matches, so a stem prefix wider than the root over-marks (employe! marks employer); the report page is exact, because its words come from the text check
     return func.ts_headline(
         TEXT_SEARCH_CONFIGURATION,
         exact_headline,
-        func.websearch_to_tsquery(TEXT_SEARCH_CONFIGURATION, stemmed_websearch_query),
+        reduce(lambda left, right: left.op("||")(right), stemmed_tsqueries),
         HIGHLIGHT_ALL_OPTIONS,
     )
