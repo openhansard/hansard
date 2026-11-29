@@ -573,13 +573,14 @@ def get_report_matched_words(
         quoted_words = set(get_quoted_words_to_mark(search_query_groups))
         stemmed_websearch_query = get_stemmed_websearch_query(search_query_groups)
         wildcard_words_pattern = get_wildcard_words_pattern(search_query_groups)
-        crud_speech = CRUDSpeech(session)
         marked_words = (
             set()
             if stemmed_websearch_query == ""
             else set(
                 get_marked_words(
-                    crud_speech.get_all_marked_transcripts_by_report_id_and_query(
+                    CRUDSpeech(
+                        session
+                    ).get_all_marked_transcripts_by_report_id_and_query(
                         report.id, stemmed_websearch_query
                     )
                 )
@@ -589,7 +590,7 @@ def get_report_matched_words(
             set()
             if wildcard_words_pattern == ""
             else set(
-                crud_speech.get_all_matched_words_by_report_id_and_pattern(
+                CRUDSpeech(session).get_all_matched_words_by_report_id_and_pattern(
                     report.id, wildcard_words_pattern
                 )
             )
