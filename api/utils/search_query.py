@@ -1184,7 +1184,7 @@ def _get_group_wildcard_terms(group: SearchQueryGroup) -> tuple[SearchQueryTerm,
 # NOTE: a lone wildcard word needs no guard, because its own prefilter never holds a lexeme both as a prefix and whole; beside any other word, connector or left-out unit it can, wherever the wildcard sits, a negated connector's right operand included
 def is_wildcard_word_beside_another_term(groups: tuple[SearchQueryGroup, ...]) -> bool:
     return any(_get_group_wildcard_terms(group) != () for group in groups) and (
-        len(groups) > 1
+        len(groups) != 1
         or len(groups[0].terms) > 1
         or groups[0].proximities != ()
         or groups[0].excluded_units != ()
