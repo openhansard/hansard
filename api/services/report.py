@@ -61,6 +61,7 @@ from utils.search_query import (
     get_quoted_words_to_mark,
     get_search_query_groups,
     get_stemmed_websearch_query,
+    get_wildcard_words_pattern,
 )
 from utils.speaker_label import is_chair_speaker_label, is_shared_role_speaker_label
 from utils.speech_link import get_linked_speech_ordinal, get_speech_anchor
@@ -571,13 +572,28 @@ def get_report_matched_words(
         search_query_groups = get_search_query_groups(words)
         quoted_words = set(get_quoted_words_to_mark(search_query_groups))
         stemmed_websearch_query = get_stemmed_websearch_query(search_query_groups)
-        if stemmed_websearch_query == "":
-            return GetReportMatchedWordsResponse(words=sorted(quoted_words))
-        marked_transcripts = CRUDSpeech(
-            session
-        ).get_all_marked_transcripts_by_report_id_and_query(
-            report.id, stemmed_websearch_query
+        wildcard_words_pattern = get_wildcard_words_pattern(search_query_groups)
+        crud_speech = CRUDSpeech(session)
+        marked_words = (
+            set()
+            if stemmed_websearch_query == ""
+            else set(
+                get_marked_words(
+                    crud_speech.get_all_marked_transcripts_by_report_id_and_query(
+                        report.id, stemmed_websearch_query
+                    )
+                )
+            )
+        )
+        wildcard_words = (
+            set()
+            if wildcard_words_pattern == ""
+            else set(
+                crud_speech.get_all_matched_words_by_report_id_and_pattern(
+                    report.id, wildcard_words_pattern
+                )
+            )
         )
         return GetReportMatchedWordsResponse(
-            words=sorted(quoted_words | set(get_marked_words(marked_transcripts)))
+            words=sorted(quoted_words | marked_words | wildcard_words)
         )

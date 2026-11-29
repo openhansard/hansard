@@ -1,7 +1,17 @@
 from datetime import date, datetime, time
 from typing import Optional
 
-from sqlalchemy import ColumnElement, Date, Float, Select, func, literal, or_
+from sqlalchemy import (
+    ARRAY,
+    ColumnElement,
+    Date,
+    Float,
+    Select,
+    Text,
+    func,
+    literal,
+    or_,
+)
 from sqlalchemy.orm import aliased, defer
 from sqlmodel import Session, col, select
 
@@ -11,6 +21,7 @@ from database.sitting import Sitting
 from database.speech import Speech
 from enums import ReportType, SearchSort, SpeechKind
 from utils.location_name import get_folded_location_name
+from utils.postgres_regexp import ALL_MATCHES_FLAG, CASE_INSENSITIVE_FLAG
 from utils.search_query import (
     is_distance_checked_in_query,
     is_hyphenated_word_in_query,
@@ -696,4 +707,26 @@ class CRUDSpeech:
                 HIGHLIGHT_ALL_OPTIONS,
             )
         ).where(report_speeches.c.transcript_tsv.op("@@")(tsquery))
+        return list(self.session.exec(statement).all())
+
+    def get_all_matched_words_by_report_id_and_pattern(
+        self, report_id: int, pattern: str
+    ) -> list[str]:
+        # NOTE: materialized, so the match runs over the report's own speeches; otherwise a common word makes the planner read its whole entry in the full-text index
+        report_speeches = (
+            select(Speech.transcript)
+            .where(Speech.report_id == report_id)
+            .cte("report_speech")
+            .prefix_with("MATERIALIZED")
+        )
+        statement = select(
+            func.lower(
+                func.regexp_matches(
+                    report_speeches.c.transcript,
+                    pattern,
+                    ALL_MATCHES_FLAG + CASE_INSENSITIVE_FLAG,
+                    type_=ARRAY(Text),
+                )[1]
+            )
+        ).distinct()
         return list(self.session.exec(statement).all())

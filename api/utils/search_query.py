@@ -73,6 +73,9 @@ _WILDCARD_WORD_START = "(?<![[:alnum:]])"
 _WILDCARD_WORD_END = "(?![[:alnum:]])"
 _WILDCARD_ANY_LETTERS = "[[:alnum:]]*"
 _WILDCARD_ONE_LETTER = "[[:alpha:]]"
+_PATTERN_ALTERNATIVE = "|"
+_NON_CAPTURING_GROUP_START = "(?:"
+_GROUP_END = ")"
 _EXACT_WORD_MARK = re.compile(r'(?<![^\s(-])#([^\s"()]+)')
 _PROVISION_CITATION = re.compile(
     r'(?<![^\s"(])(ss?|art|cl)\.?\s+(\d{1,3}[^\W\d_]{0,3})(?![^\W_])',
@@ -1149,6 +1152,13 @@ def get_wildcard_terms(
             for term in group.terms
             if term.is_wildcard and not term.is_excluded
         )
+    )
+
+
+def get_wildcard_words_pattern(groups: tuple[SearchQueryGroup, ...]) -> str:
+    return _PATTERN_ALTERNATIVE.join(
+        _NON_CAPTURING_GROUP_START + get_wildcard_pattern(term) + _GROUP_END
+        for term in get_wildcard_terms(groups)
     )
 
 
