@@ -1004,8 +1004,8 @@ def test_a_browser_page_load_runs_no_search_and_gets_the_same_page_otherwise(
         ),
         (
             SearchTimedOutException,
-            "The search took too long. Choose a Parliament, report type or date "
-            "range to narrow the search, then try again.",
+            "The search took too long. Choose a report type or use From and To "
+            "to search a shorter period. Then try again.",
         ),
         (
             SearchConstituencyNotFoundException,
@@ -1315,8 +1315,8 @@ def test_a_title_search_with_no_matches_says_so(
         ),
         (
             SearchTimedOutException,
-            "The search took too long. Choose a Parliament, report type or date "
-            "range to narrow the search, then try again.",
+            "The search took too long. Choose a report type or use From and To "
+            "to search a shorter period. Then try again.",
         ),
     ],
 )

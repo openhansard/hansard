@@ -296,8 +296,8 @@ _SEARCH_BUSY_NOTE = (
     "Search is busy. Too many searches are running. Try again in a moment."
 )
 _SEARCH_TIMED_OUT_NOTE = (
-    "The search took too long. Choose a Parliament, report type or date range "
-    "to narrow the search, then try again."
+    "The search took too long. Choose a report type or use From and To to search "
+    "a shorter period. Then try again."
 )
 _SEARCH_TOO_MANY_ALTERNATIVES_NOTE = (
     "Remove some alternatives joined by OR to bring this search within the "

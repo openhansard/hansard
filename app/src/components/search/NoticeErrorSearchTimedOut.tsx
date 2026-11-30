@@ -18,8 +18,8 @@ export function NoticeErrorSearchTimedOut() {
           The search took too long
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          Choose a Parliament, report type or date range to narrow the search,
-          then try again.
+          Choose a report type or use From and To to search a shorter period.
+          Then try again.
         </p>
       </div>
       <div className="flex flex-row flex-wrap items-center justify-center gap-4">
