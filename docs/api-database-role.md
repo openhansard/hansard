@@ -96,7 +96,7 @@ Every report page reads `report_picture`, so a database without this grant fails
 
 ## Select Committee reports
 
-`GET /reports/{report_slug}` and `GET /acts/{sso_code}` send each linked Bill's Select Committee reports. Both read `select_committee_report` and `select_committee_report_bill`, which the scraper's migration `f5d2b8a7c316` creates and `refresh_select_committee_reports.py` fills. The API reads every column it declares, so both tables take whole-table grants. This one has not run yet; it goes with this feature's production steps, as the owner role, after the migration and before the pushes:
+`GET /reports/{report_slug}` and `GET /acts/{sso_code}` send each linked Bill's Select Committee reports. Both read `select_committee_report` and `select_committee_report_bill`, which the scraper's migration `f5d2b8a7c316` creates and `refresh_select_committee_reports.py` fills. The API reads every column it declares, so both tables take whole-table grants. It ran on production on 30 November 2026, as the owner role, after the migration and before the pushes:
 
 ```sql
 GRANT SELECT ON select_committee_report TO hansard_api;
