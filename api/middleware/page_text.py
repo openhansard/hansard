@@ -62,6 +62,7 @@ from schemas.search import (
     SearchSpeechesResponse,
     SpeechMatchData,
 )
+from schemas.select_committee_report import SelectCommitteeReportData
 from schemas.sitting import (
     GetSittingResponse,
     SittingData,
@@ -190,6 +191,8 @@ _SECOND_READING_LABEL = "Second reading"
 _THIRD_READING_LABEL = "Third reading"
 _SECOND_READING_CONTINUED_LABEL = "Second reading continued"
 _THIRD_READING_CONTINUED_LABEL = "Third reading continued"
+_SELECT_COMMITTEE_REPORT_LABEL = "Select Committee report"
+_NO_BILL_TITLE = ""
 _DEBATE_LABEL = "Debate"
 _IN_FORCE_LABEL = "In force"
 _BACKDATED_LABEL = "backdated"
@@ -1021,6 +1024,8 @@ def _get_person_html(
 class _ActEvent:
     entry: ActEntryData
     report: Optional[ActEntryReportData]
+    select_committee_report: Optional[SelectCommitteeReportData]
+    bill_title: str
     label: str
     sort_date: str
     is_newest_reading: bool
@@ -1087,22 +1092,47 @@ def _get_act_entry_date_text(entries_up_to_entry: list[ActEntryData]) -> str:
     return _NO_ACT_EVENT_DATE
 
 
-def _get_act_entry_events(entry: ActEntryData, entry_date_text: str) -> list[_ActEvent]:
-    reports = _get_act_entry_reports_oldest_first(entry)
+def _get_act_entry_select_committee_events(entry: ActEntryData) -> list[_ActEvent]:
+    if entry.bill is None:
+        return []
     return [
-        *[
-            _ActEvent(
-                entry=entry,
-                report=report,
-                label=_get_act_reading_label(report, reports[:index]),
-                sort_date=report.sitting_date.isoformat(),
-                is_newest_reading=index == len(reports) - 1,
-            )
-            for index, report in enumerate(reports)
-        ],
         _ActEvent(
             entry=entry,
             report=None,
+            select_committee_report=select_committee_report,
+            bill_title=entry.bill.title,
+            label=_SELECT_COMMITTEE_REPORT_LABEL,
+            sort_date=select_committee_report.presentation_date.isoformat(),
+            is_newest_reading=False,
+        )
+        for select_committee_report in entry.bill.select_committee_reports
+    ]
+
+
+def _get_act_entry_events(entry: ActEntryData, entry_date_text: str) -> list[_ActEvent]:
+    reports = _get_act_entry_reports_oldest_first(entry)
+    reading_events = [
+        _ActEvent(
+            entry=entry,
+            report=report,
+            select_committee_report=None,
+            bill_title=_NO_BILL_TITLE,
+            label=_get_act_reading_label(report, reports[:index]),
+            sort_date=report.sitting_date.isoformat(),
+            is_newest_reading=index == len(reports) - 1,
+        )
+        for index, report in enumerate(reports)
+    ]
+    return [
+        *sorted(
+            [*_get_act_entry_select_committee_events(entry), *reading_events],
+            key=attrgetter("sort_date"),
+        ),
+        _ActEvent(
+            entry=entry,
+            report=None,
+            select_committee_report=None,
+            bill_title=_NO_BILL_TITLE,
             label=_NO_ACT_EVENT_LABEL,
             sort_date=entry_date_text,
             is_newest_reading=False,
@@ -1142,6 +1172,7 @@ def _get_original_act_ordinal(
         event.entry.ordinal
         for event in events_newest_first
         if event.report is None
+        and event.select_committee_report is None
         and _is_original_kind(event.entry.kind)
         and get_law_name(event.entry.printed_title) == act_name
     ]
@@ -1190,6 +1221,16 @@ def _get_act_reading_item_html(event: _ActEvent, report: ActEntryReportData) -> 
     )
 
 
+def _get_act_select_committee_item_html(
+    event: _ActEvent, select_committee_report: SelectCommitteeReportData
+) -> str:
+    return (
+        f'<li><a href="{escape(select_committee_report.pdf_url)}">'
+        f"{_get_act_date_html(select_committee_report.presentation_date)}</a>, "
+        f"{escape(event.label)}: {escape(event.bill_title)}</li>"
+    )
+
+
 def _get_act_legislation_text(entry: ActEntryData, act_title: str) -> str:
     if entry.kind == ActHistoryEntryKind.REVISED_EDITION:
         if entry.printed_title == act_title:
@@ -1220,6 +1261,8 @@ def _get_act_legislation_item_html(
 def _get_act_event_item_html(
     event: _ActEvent, act_title: str, original_ordinal: Optional[int]
 ) -> str:
+    if event.select_committee_report is not None:
+        return _get_act_select_committee_item_html(event, event.select_committee_report)
     if event.report is not None:
         return _get_act_reading_item_html(event, event.report)
     return _get_act_legislation_item_html(
