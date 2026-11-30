@@ -1,4 +1,5 @@
 import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
+import { SkeletonOffices } from '@/components/people/SkeletonOffices'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -33,6 +34,10 @@ export function SkeletonPerson() {
       />
       <SkeletonTableSection />
       <SkeletonTableSection />
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-28" />
+        <SkeletonOffices />
+      </div>
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2">
           <Skeleton className="h-7 w-28" />

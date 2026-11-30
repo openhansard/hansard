@@ -1,17 +1,17 @@
 import { NoticeError } from '@/components/layout/NoticeError'
 
-interface NoticeErrorPersonTimelineProps {
+interface NoticeErrorPersonOfficesProps {
   onRetry: () => void
   isRetrying: boolean
 }
 
-export function NoticeErrorPersonTimeline({
+export function NoticeErrorPersonOffices({
   onRetry,
   isRetrying,
-}: NoticeErrorPersonTimelineProps) {
+}: NoticeErrorPersonOfficesProps) {
   return (
     <NoticeError
-      title="Couldn't load the offices and Bills"
+      title="Couldn't load the offices"
       description="Try again in a moment."
       onRetry={onRetry}
       isRetrying={isRetrying}

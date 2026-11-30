@@ -269,6 +269,7 @@ Components follow `[Category][Context].tsx`. The category is a prefix that descr
 | `TableColumns`    | Column definitions (hook file)                 | `useTableColumnsSittingSpeeches.tsx`     |
 | `Button`          | Standalone button components                   | `ButtonCopyCitation.tsx`                 |
 | `Card`            | Card display components                        | `CardSittingSummary.tsx`                 |
+| `Chart`           | A chart drawn from records                     | `ChartOffices.tsx`                       |
 | `Badge`           | Status badges                                  | `BadgeReportType.tsx`                    |
 | `Notice`          | Empty states and informational blocks          | `NoticeEmptySpeeches.tsx`                |
 | `Popover`         | A trigger with its popover                     | `PopoverUnofficialTranscript.tsx`        |

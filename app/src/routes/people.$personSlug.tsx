@@ -10,7 +10,7 @@ import { NoticeErrorPerson } from '@/components/people/NoticeErrorPerson'
 import { NoticeErrorPersonBills } from '@/components/people/NoticeErrorPersonBills'
 import { NoticeErrorPersonReports } from '@/components/people/NoticeErrorPersonReports'
 import { NoticeNotFoundPerson } from '@/components/people/NoticeNotFoundPerson'
-import { SectionMemberTimeline } from '@/components/people/SectionMemberTimeline'
+import { SectionOffices } from '@/components/people/SectionOffices'
 import { SkeletonPerson } from '@/components/people/SkeletonPerson'
 import { TableMemberships } from '@/components/people/TableMemberships'
 import { TableParliamentCounts } from '@/components/people/TableParliamentCounts'
@@ -321,7 +321,7 @@ export const Route = createFileRoute('/people/$personSlug')({
             />
           </section>
         )}
-        <SectionMemberTimeline personId={data.person_id} />
+        <SectionOffices personId={data.person_id} />
         <section aria-labelledby="reports-heading" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="reports-heading" className="font-serif text-xl lg:text-2xl">

@@ -1,0 +1,257 @@
+import type { PrintedRangeData } from '@/api/offices/getOffices'
+import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
+import {
+  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+  RANGE_SEPARATOR,
+} from '@/constants/constants'
+import { OFFICE_CHART_ASSEMBLY_LABEL } from '@/constants/people/constants'
+import { formatParliament, formatSittingDate } from '@/lib/format'
+import {
+  formatPrintedRangeSittingCount,
+  getPrintedRangeSittingDates,
+} from '@/lib/memberTimeline'
+
+const DAY_MILLISECONDS = 86_400_000
+const CENTURY = 100
+const YEAR_SUFFIX_LENGTH = 2
+const YEAR_LABEL_PADDING_PIXELS = 4
+const LABEL_GAP_PIXELS = 6
+const LABEL_LEFT_SLACK_PIXELS = 1
+const LABEL_RIGHT_SLACK_PIXELS = 2
+const YEAR_SEPARATOR = '–'
+
+export interface OfficeChartRange {
+  range: PrintedRangeData
+  parliamentNumber: number
+}
+
+export interface OfficeChartRow {
+  role: string
+  ranges: OfficeChartRange[]
+}
+
+export interface OfficeChartLane {
+  name: string
+  rows: OfficeChartRow[]
+}
+
+export interface OfficeChartColumn {
+  parliamentNumber: number
+  firstDay: number
+  lastDay: number
+}
+
+export interface OfficeChartBarSpan {
+  left: number
+  width: number
+}
+
+export interface OfficeChartRangeText {
+  title: string
+  period: string
+  parliament: string
+  sittings: string
+}
+
+export enum OfficeChartLabelAlign {
+  CENTRE = 'centre',
+  START = 'start',
+  END = 'end',
+}
+
+export interface OfficeChartLabelFit {
+  align: OfficeChartLabelAlign
+  isVisible: boolean
+}
+
+function getDay(sittingDate: string): number {
+  const [year, month, day] = sittingDate.split('-').map(Number)
+  return Date.UTC(year, month - 1, day)
+}
+
+function getYear(day: number): number {
+  return new Date(day).getUTCFullYear()
+}
+
+function getChartRanges(
+  memberships: PersonPrintedRangesMembershipData[]
+): OfficeChartRange[] {
+  return memberships
+    .flatMap((membership) =>
+      membership.ranges.map((range) => ({
+        range,
+        parliamentNumber: membership.parliament_number,
+      }))
+    )
+    .sort((first, second) =>
+      first.range.first_print.sitting_date.localeCompare(
+        second.range.first_print.sitting_date
+      )
+    )
+}
+
+export function buildOfficeChartLanes(
+  memberships: PersonPrintedRangesMembershipData[]
+): OfficeChartLane[] {
+  const laneToRoleToRanges = new Map<string, Map<string, OfficeChartRange[]>>()
+  for (const chartRange of getChartRanges(memberships)) {
+    for (const lane of chartRange.range.lanes) {
+      const roleToRanges =
+        laneToRoleToRanges.get(lane.name) ??
+        new Map<string, OfficeChartRange[]>()
+      roleToRanges.set(lane.role, [
+        ...(roleToRanges.get(lane.role) ?? []),
+        chartRange,
+      ])
+      laneToRoleToRanges.set(lane.name, roleToRanges)
+    }
+  }
+  return [...laneToRoleToRanges].map(([name, roleToRanges]) => ({
+    name,
+    rows: [...roleToRanges]
+      .sort(([first], [second]) => Number(first !== '') - Number(second !== ''))
+      .map(([role, ranges]) => ({ role, ranges })),
+  }))
+}
+
+export function buildOfficeChartColumns(
+  memberships: PersonPrintedRangesMembershipData[],
+  billParliamentNumbers: number[],
+  parliaments: ParliamentData[]
+): OfficeChartColumn[] {
+  const chartRanges = getChartRanges(memberships)
+  const parliamentNumbers = [
+    ...chartRanges.map((chartRange) => chartRange.parliamentNumber),
+    ...billParliamentNumbers,
+  ]
+  const lowestParliamentNumber = Math.min(...parliamentNumbers)
+  const highestParliamentNumber = Math.max(...parliamentNumbers)
+  const firstRangeDay = Math.min(
+    ...chartRanges.map((chartRange) =>
+      getDay(chartRange.range.first_print.sitting_date)
+    )
+  )
+  const lastRangeDay = Math.max(
+    ...chartRanges.map((chartRange) =>
+      getDay(chartRange.range.last_print.sitting_date)
+    )
+  )
+  const columnParliaments = parliaments
+    .filter(
+      (parliament) =>
+        parliament.parliament_number >= lowestParliamentNumber &&
+        parliament.parliament_number <= highestParliamentNumber
+    )
+    .sort((first, second) => first.parliament_number - second.parliament_number)
+  return columnParliaments.map((parliament, index) => ({
+    parliamentNumber: parliament.parliament_number,
+    firstDay:
+      index === 0
+        ? Math.min(getDay(parliament.first_sitting_date), firstRangeDay)
+        : getDay(parliament.first_sitting_date),
+    lastDay:
+      index === columnParliaments.length - 1
+        ? Math.max(getDay(parliament.last_sitting_date), lastRangeDay)
+        : getDay(parliament.last_sitting_date),
+  }))
+}
+
+export function getOfficeChartPercent(
+  columns: OfficeChartColumn[],
+  sittingDate: string
+): number {
+  const day = getDay(sittingDate)
+  for (const [index, column] of columns.entries()) {
+    if (day < column.firstDay) return (index / columns.length) * 100
+    if (day <= column.lastDay) {
+      const columnSpan = Math.max(
+        column.lastDay - column.firstDay,
+        DAY_MILLISECONDS
+      )
+      return (
+        ((index + (day - column.firstDay) / columnSpan) / columns.length) * 100
+      )
+    }
+  }
+  return 100
+}
+
+export function getOfficeChartBarSpan(
+  columns: OfficeChartColumn[],
+  range: PrintedRangeData
+): OfficeChartBarSpan {
+  const left = getOfficeChartPercent(columns, range.first_print.sitting_date)
+  const right = getOfficeChartPercent(columns, range.last_print.sitting_date)
+  return { left, width: Math.max(right - left, 0) }
+}
+
+export function getOfficeChartRangeText(
+  chartRange: OfficeChartRange
+): OfficeChartRangeText {
+  return {
+    title: chartRange.range.office_printed,
+    period: getPrintedRangeSittingDates(chartRange.range)
+      .map(formatSittingDate)
+      .join(RANGE_SEPARATOR),
+    parliament: formatParliament(chartRange.parliamentNumber),
+    sittings: formatPrintedRangeSittingCount(chartRange.range.sitting_count),
+  }
+}
+
+export function formatOfficeChartParliament(parliamentNumber: number): string {
+  return parliamentNumber === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+    ? OFFICE_CHART_ASSEMBLY_LABEL
+    : String(parliamentNumber)
+}
+
+function formatOfficeChartYears(column: OfficeChartColumn): string {
+  const firstYear = getYear(column.firstDay)
+  const lastYear = getYear(column.lastDay)
+  if (firstYear === lastYear) return String(firstYear)
+  const isSameCentury =
+    Math.floor(firstYear / CENTURY) === Math.floor(lastYear / CENTURY)
+  return `${firstYear}${YEAR_SEPARATOR}${isSameCentury ? String(lastYear).slice(-YEAR_SUFFIX_LENGTH) : lastYear}`
+}
+
+export function getOfficeChartYearLabel(
+  column: OfficeChartColumn,
+  columnWidth: number,
+  measureText: (text: string) => number
+): string {
+  const years = formatOfficeChartYears(column)
+  return measureText(years) > columnWidth - YEAR_LABEL_PADDING_PIXELS
+    ? String(getYear(column.firstDay))
+    : years
+}
+
+export function fitOfficeChartLabels(
+  labelWidths: number[],
+  trackWidth: number
+): OfficeChartLabelFit[] {
+  const columnWidth = trackWidth / labelWidths.length
+  let lastVisibleRight = -Infinity
+  return labelWidths.map((labelWidth, index) => {
+    const middle = (index + 0.5) * columnWidth
+    const centredLeft = middle - labelWidth / 2
+    const align =
+      centredLeft < 0
+        ? OfficeChartLabelAlign.START
+        : centredLeft + labelWidth > trackWidth
+          ? OfficeChartLabelAlign.END
+          : OfficeChartLabelAlign.CENTRE
+    const left =
+      align === OfficeChartLabelAlign.START
+        ? 0
+        : align === OfficeChartLabelAlign.END
+          ? trackWidth - labelWidth
+          : centredLeft
+    const isVisible =
+      labelWidth > 0 &&
+      left >= lastVisibleRight + LABEL_GAP_PIXELS &&
+      left >= -LABEL_LEFT_SLACK_PIXELS &&
+      left + labelWidth <= trackWidth + LABEL_RIGHT_SLACK_PIXELS
+    if (isVisible) lastVisibleRight = left + labelWidth
+    return { align, isVisible }
+  })
+}

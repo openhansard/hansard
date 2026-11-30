@@ -30,8 +30,6 @@ export const SPEECH_SEARCH_PARAM = 's'
 
 export const QUERY_SEARCH_PARAM = 'q'
 
-export const ENDPOINT_NOT_FOUND_ERROR_CODE = 'endpoint.not_found'
-
 export const NUMBER_LOCALE = 'en-SG'
 
 export const FILTER_ALL = 'all'
