@@ -3,6 +3,9 @@ import { ActEventKind } from '@/constants/acts/enums'
 import type { ActEvent } from '@/lib/actTimeline'
 
 function getActEventKey(event: ActEvent): string {
+  if ('selectCommitteeReport' in event) {
+    return `${event.entry.ordinal}-select-committee-${event.selectCommitteeReport.parliament_report_id}`
+  }
   return event.kind === ActEventKind.READING
     ? `${event.entry.ordinal}-${event.report.report_slug}`
     : `${event.entry.ordinal}`

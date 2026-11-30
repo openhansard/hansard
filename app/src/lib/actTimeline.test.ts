@@ -1,4 +1,5 @@
 import type { ActEntryData, ActEntryReportData } from '@/api/acts/getAct'
+import type { SelectCommitteeReportData } from '@/api/reports/getReport'
 import { ActEventKind } from '@/constants/acts/enums'
 import { ActHistoryEntryKind, BillStage } from '@/constants/bills/enums'
 import { ReportType } from '@/constants/reports/enums'
@@ -30,6 +31,17 @@ function buildReport(
   }
 }
 
+function buildSelectCommitteeReport(
+  parliamentReportId: number,
+  presentationDate: string
+): SelectCommitteeReportData {
+  return {
+    parliament_report_id: parliamentReportId,
+    presentation_date: presentationDate,
+    pdf_url: `https://example.test/report-${parliamentReportId}.pdf`,
+  }
+}
+
 function buildEntry(
   ordinal: number,
   printedTitle: string,
@@ -38,6 +50,7 @@ function buildEntry(
     commencementDate?: string | null
     reports?: ActEntryReportData[]
     actCount?: number
+    selectCommitteeReports?: SelectCommitteeReportData[]
   } = {}
 ): ActEntryData {
   const reports = options.reports ?? []
@@ -66,12 +79,15 @@ function buildEntry(
             is_passed: true,
             act_count: options.actCount ?? 1,
             reports,
-            select_committee_reports: [],
+            select_committee_reports: options.selectCommitteeReports ?? [],
           },
   }
 }
 
 function describeEvent(event: ActEvent): string {
+  if ('selectCommitteeReport' in event) {
+    return `select-committee ${event.selectCommitteeReport.parliament_report_id}`
+  }
   return event.kind === ActEventKind.READING
     ? event.report.report_slug
     : `${event.kind} ${event.entry.ordinal}`
@@ -281,9 +297,85 @@ describe('getActEventsNewestFirst', () => {
       }),
     ]
     const newestReadings = getActEventsNewestFirst(entries)
-      .filter(
-        (event) => event.kind === ActEventKind.READING && event.isNewestReading
-      )
+      .filter((event) => 'isNewestReading' in event && event.isNewestReading)
+      .map(describeEvent)
+    expect(newestReadings).toEqual(['third'])
+  })
+
+  it('puts a Select Committee report between the readings it falls between', () => {
+    const entries = [
+      buildEntry(1, "Women's Charter Act 1996", {
+        commencementDate: '1997-01-01',
+        reports: [
+          buildReport('1996-01-18', [BillStage.FIRST_READING], 'first'),
+          buildReport('1996-05-02', [BillStage.SECOND_READING_ORDER], 'second'),
+          buildReport(
+            '1996-08-27',
+            [BillStage.THIRD_READING_ORDER],
+            'third-order'
+          ),
+          buildReport('1996-08-27', [BillStage.THIRD_READING], 'third-pass'),
+        ],
+        selectCommitteeReports: [buildSelectCommitteeReport(336, '1996-08-15')],
+      }),
+    ]
+    const events = getActEventsNewestFirst(entries)
+    expect(events.map(describeEvent)).toEqual([
+      'legislation 1',
+      'third-pass',
+      'third-order',
+      'select-committee 336',
+      'second',
+      'first',
+    ])
+    expect(
+      events
+        .filter((event) => 'label' in event)
+        .map((event) => ('label' in event ? event.label : ''))
+        .slice(0, 2)
+    ).toEqual(['Third reading continued', 'Third reading'])
+  })
+
+  it('puts a reading above a Select Committee report on the same date', () => {
+    const entries = [
+      buildEntry(1, 'Abortion Act 1969', {
+        commencementDate: '1970-01-01',
+        reports: [
+          buildReport('1969-10-01', [BillStage.FIRST_READING], 'first'),
+          buildReport(
+            '1969-11-04',
+            [BillStage.SECOND_READING_ORDER, BillStage.SECOND_READING_AGREED],
+            'second'
+          ),
+          buildReport('1969-12-23', [BillStage.THIRD_READING_ORDER], 'third'),
+        ],
+        selectCommitteeReports: [buildSelectCommitteeReport(12, '1969-12-23')],
+      }),
+    ]
+    const events = getActEventsNewestFirst(entries)
+    expect(events.map(describeEvent).slice(0, 3)).toEqual([
+      'legislation 1',
+      'third',
+      'select-committee 12',
+    ])
+    const third = events.find(
+      (event) => 'report' in event && event.report.report_slug === 'third'
+    )
+    expect(third && 'label' in third ? third.label : null).toBe('Third reading')
+  })
+
+  it('keeps isNewestReading on the newest Hansard reading', () => {
+    const entries = [
+      buildEntry(1, 'Strategic Goods (Control) Act 2002', {
+        reports: [
+          buildReport('2002-10-31', [BillStage.FIRST_READING], 'first'),
+          buildReport('2002-11-25', [BillStage.THIRD_READING], 'third'),
+        ],
+        selectCommitteeReports: [buildSelectCommitteeReport(336, '2003-01-15')],
+      }),
+    ]
+    const newestReadings = getActEventsNewestFirst(entries)
+      .filter((event) => 'isNewestReading' in event && event.isNewestReading)
       .map(describeEvent)
     expect(newestReadings).toEqual(['third'])
   })
@@ -308,6 +400,27 @@ describe('event kind filter', () => {
       [ActEventKind.LEGISLATION]: 2,
     })
     expect(availableKinds).toEqual([
+      ActEventKind.READING,
+      ActEventKind.LEGISLATION,
+    ])
+  })
+
+  it('counts a Select Committee report as a reading and adds no kind', () => {
+    const selectCommitteeEvents = getActEventsNewestFirst([
+      buildEntry(1, 'Strategic Goods (Control) Act 2002', {
+        reports: [
+          buildReport('2002-10-31', [BillStage.FIRST_READING]),
+          buildReport('2002-11-25', [BillStage.THIRD_READING]),
+        ],
+        selectCommitteeReports: [buildSelectCommitteeReport(336, '2002-11-01')],
+      }),
+    ])
+    const selectCommitteeCounts = countActEventsByKind(selectCommitteeEvents)
+    expect(selectCommitteeCounts).toEqual({
+      [ActEventKind.READING]: 3,
+      [ActEventKind.LEGISLATION]: 1,
+    })
+    expect(getAvailableActEventKinds(selectCommitteeCounts)).toEqual([
       ActEventKind.READING,
       ActEventKind.LEGISLATION,
     ])

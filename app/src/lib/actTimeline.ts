@@ -1,4 +1,5 @@
 import type { ActEntryData, ActEntryReportData } from '@/api/acts/getAct'
+import type { SelectCommitteeReportData } from '@/api/reports/getReport'
 import { ACT_EVENT_KIND_SEPARATOR } from '@/constants/acts/constants'
 import { ActEventKind } from '@/constants/acts/enums'
 import {
@@ -38,7 +39,15 @@ export type ActEvent =
       label: string
       isNewestReading: boolean
     }
+  | {
+      kind: ActEventKind.READING
+      entry: ActEntryData
+      selectCommitteeReport: SelectCommitteeReportData
+      billTitle: string
+    }
   | { kind: ActEventKind.LEGISLATION; entry: ActEntryData }
+
+type ReadingActEvent = Extract<ActEvent, { kind: ActEventKind.READING }>
 
 function getReports(entry: ActEntryData): ActEntryReportData[] {
   return entry.bill?.reports ?? []
@@ -124,17 +133,39 @@ export function isEntryBackdated(entry: ActEntryData): boolean {
   )
 }
 
+function getReadingEventDate(event: ReadingActEvent): string {
+  return 'selectCommitteeReport' in event
+    ? event.selectCommitteeReport.presentation_date
+    : event.report.sitting_date
+}
+
+function getSelectCommitteeEvents(entry: ActEntryData): ReadingActEvent[] {
+  if (entry.bill === null) return []
+  const { title } = entry.bill
+  return entry.bill.select_committee_reports.map(
+    (selectCommitteeReport): ReadingActEvent => ({
+      kind: ActEventKind.READING,
+      entry,
+      selectCommitteeReport,
+      billTitle: title,
+    })
+  )
+}
+
 function getEntryEventsOldestFirst(entry: ActEntryData): ActEvent[] {
   const reports = sortBySittingDateOldestFirst(getReports(entry))
   const labels = getReportLabels(reports)
-  const readings = reports.map((report, index): ActEvent => ({
+  const readings = reports.map((report, index): ReadingActEvent => ({
     kind: ActEventKind.READING,
     entry,
     report,
     label: labels[index],
     isNewestReading: index === reports.length - 1,
   }))
-  return [...readings, { kind: ActEventKind.LEGISLATION, entry }]
+  const readingEvents = [...getSelectCommitteeEvents(entry), ...readings].sort(
+    (a, b) => getReadingEventDate(a).localeCompare(getReadingEventDate(b))
+  )
+  return [...readingEvents, { kind: ActEventKind.LEGISLATION, entry }]
 }
 
 // NOTE: every reading and every entry is one event, newest first by its own date, so a backdated In force falls below its readings. An entry the record gives no date sits just above the entry before it in the record. On one date, a later entry comes first, and an entry's own event comes above its readings.
@@ -149,7 +180,7 @@ export function getActEventsNewestFirst(entries: ActEntryData[]): ActEvent[] {
         event,
         date:
           event.kind === ActEventKind.READING
-            ? event.report.sitting_date
+            ? getReadingEventDate(event)
             : entryDate,
       }))
     })

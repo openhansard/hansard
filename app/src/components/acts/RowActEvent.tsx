@@ -1,3 +1,4 @@
+import { LinkExternal } from '@/components/layout/LinkExternal'
 import {
   DEFINED_TERM_CLASS_NAME,
   PopoverDefinition,
@@ -9,6 +10,7 @@ import {
   ORIGINAL_LABEL,
 } from '@/constants/acts/constants'
 import { ActEventKind } from '@/constants/acts/enums'
+import { SELECT_COMMITTEE_REPORT_LABEL } from '@/constants/bills/constants'
 import { ActHistoryEntryKind } from '@/constants/bills/enums'
 import {
   BACKDATED_DEFINITION,
@@ -42,6 +44,22 @@ interface RowActEventProps {
 
 export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
   const { entry } = event
+
+  if ('selectCommitteeReport' in event) {
+    return (
+      <li className={cn(RAIL_ITEM_CLASS_NAME, HOLLOW_MARKER_CLASS_NAME)}>
+        <span className="font-medium tabular-nums">
+          <LinkExternal href={event.selectCommitteeReport.pdf_url}>
+            {formatSittingDate(event.selectCommitteeReport.presentation_date)}
+          </LinkExternal>
+        </span>
+        <span className={LABEL_CLASS_NAME}>
+          {SELECT_COMMITTEE_REPORT_LABEL}
+        </span>
+        <span className={TITLE_CLASS_NAME}>{event.billTitle}</span>
+      </li>
+    )
+  }
 
   if (event.kind === ActEventKind.READING) {
     const otherActCount =
