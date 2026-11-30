@@ -94,6 +94,17 @@ GRANT SELECT ON report_picture TO hansard_api;
 
 Every report page reads `report_picture`, so a database without this grant fails every report page once the API sends pictures. Check it as `hansard_api` with `SELECT count(*) FROM report_picture;`, which returns a row (974 on 21 November 2026), and `UPDATE report_picture SET kind = kind WHERE false;`, which fails with "cannot execute UPDATE in a read-only transaction".
 
+## Select Committee reports
+
+`GET /reports/{report_slug}` and `GET /acts/{sso_code}` send each linked Bill's Select Committee reports. Both read `select_committee_report` and `select_committee_report_bill`, which the scraper's migration `f5d2b8a7c316` creates and `refresh_select_committee_reports.py` fills. The API reads every column it declares, so both tables take whole-table grants. This one has not run yet; it goes with this feature's production steps, as the owner role, after the migration and before the pushes:
+
+```sql
+GRANT SELECT ON select_committee_report TO hansard_api;
+GRANT SELECT ON select_committee_report_bill TO hansard_api;
+```
+
+Every report page of a Bill debate and every Act page with a Bill reads them, so a database without the grants fails those pages once the API sends the field. Check it as `hansard_api` with `SELECT count(*) FROM select_committee_report;`.
+
 ## Check the role
 
 Connect as `hansard_api` and run:
