@@ -387,12 +387,23 @@ def _is_negated_proximity_in_groups(groups: tuple[SearchQueryGroup, ...]) -> boo
 
 
 # NOTE: ts_headline marks the words under a negated connector or a left-out unit too, so trust NOT w/5 charitable would mark charitable, a word the search did not ask for; snippets read the positive groups instead
+# NOTE: snippets also drop the distance connectors' phrases, because ts_headline cuts the snippet down to the matched words when its tsquery joins several phrases by OR (hawker /3 rent gave "rent" where hawker /p rent gave 35 words); the words alone give a full snippet around the shortest stretch that holds them all, which is usually the pair the distance check matched
 def _get_headline_tsquery(
     query: str, groups: tuple[SearchQueryGroup, ...]
 ) -> ColumnElement:
-    if not _is_negated_proximity_in_groups(groups):
+    if not _is_negated_proximity_in_groups(groups) and not is_distance_checked_in_query(
+        query
+    ):
         return get_match_tsquery(query)
-    return _get_positive_match_tsquery(groups)
+    return reduce(
+        lambda left, right: left.op("||")(right),
+        [
+            _get_group_tsquery(
+                SearchQueryGroup(terms=get_positive_search_query_group(group).terms)
+            )
+            for group in groups
+        ],
+    )
 
 
 def get_headline(query: str, text_column: ColumnElement, options: str) -> ColumnElement:
