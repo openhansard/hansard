@@ -33,6 +33,7 @@ import {
   METHODS_ATTRIBUTION_HEADING_ID,
   METHODS_LAST_REVISED,
   METHODS_TERMS_SECTION_ID,
+  OFFICE_DATES_DEFINITION,
   SCRAPER_REPORTS_URL,
 } from '@/constants/coverage/constants'
 import {
@@ -397,6 +398,10 @@ export const Route = createFileRoute('/about/coverage/methods')({
               </dd>
               <dt className={TERM_CLASS_NAME}>Questions asked</dt>
               <dd className={DEFINITION_CLASS_NAME}>{QUESTION_DEFINITION}</dd>
+              <dt className={TERM_CLASS_NAME}>Office dates</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                {OFFICE_DATES_DEFINITION}
+              </dd>
               <dt className={TERM_CLASS_NAME}>Revised Edition</dt>
               <dd className={DEFINITION_CLASS_NAME}>
                 {REVISED_EDITION_DEFINITION}
