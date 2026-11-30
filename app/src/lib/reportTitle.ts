@@ -14,6 +14,7 @@ const BILL_WORD_PATTERN = /\bbill\b/i
 function getStageTitleLabel(stage: BillStage): string {
   if (stage === BillStage.FIRST_READING) return FIRST_READING_TITLE_LABEL
   if (stage === BillStage.THIRD_READING) return THIRD_READING_TITLE_LABEL
+  if (stage === BillStage.THIRD_READING_ORDER) return THIRD_READING_TITLE_LABEL
   return SECOND_READING_TITLE_LABEL
 }
 

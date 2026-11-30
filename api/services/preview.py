@@ -261,6 +261,8 @@ def _get_stage_title_label(stage: BillStage) -> str:
         return _FIRST_READING_TITLE_LABEL
     if stage == BillStage.THIRD_READING:
         return _THIRD_READING_TITLE_LABEL
+    if stage == BillStage.THIRD_READING_ORDER:
+        return _THIRD_READING_TITLE_LABEL
     return _SECOND_READING_TITLE_LABEL
 
 

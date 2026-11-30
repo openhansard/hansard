@@ -149,6 +149,8 @@ def get_report_bill_part(
         return BillReportPart.SECOND_AND_THIRD_READING
     if BillStage.THIRD_READING in stages:
         return None
+    if BillStage.THIRD_READING_ORDER in stages:
+        return None
     if BillStage.SECOND_READING_ORDER in stages:
         return None
     if len(report_bill.reading_reports) < _MIN_RESUMED_READING_REPORT_COUNT:
