@@ -133,27 +133,14 @@ _ABOUT_INTRODUCTION = (
     "Open Hansard is an unofficial, English-only archive of debates in Singapore's "
     "Legislative Assembly and Parliament since 22 April 1955. The archive copies text "
     "from Parliament's Official Report, splits each report where a new speaker begins, "
-    "and links speeches to a person when it can identify who spoke."
-)
-_ABOUT_OFFICIAL_REPORT_NOTE = (
-    "The copy can differ from the Official Report. When quoting or citing a debate, "
-    "use Parliament's Official Report."
-)
-_ABOUT_REPORT_AN_ERROR_SENTENCE = (
-    'You can report incorrect text or a speech credited to the wrong person through "Report an error" '
-    "on a paragraph. This opens an email with the link filled in. "
+    "and links speeches to a person when it can identify who spoke. Speeches given in "
+    "Malay, Mandarin or Tamil appear here in the Official Report's English translation, "
+    "marked with the language used."
 )
 _SOURCE_CODE_URL = "https://github.com/roycehoe/hansard"
-_ABOUT_CORRECTIONS_LOG_URL = f"{_SOURCE_CODE_URL}/blob/master/docs/corrections.md"
-_ABOUT_CORRECTIONS_LOG_LINK_TEXT = "corrections log"
-_ABOUT_CORRECTIONS_LOG_PREFIX = "The "
-_ABOUT_CORRECTIONS_LOG_SUFFIX = (
-    " lists what changed and when. The archive keeps mistakes in the Official Report "
-    "as Parliament printed them."
-)
-_ORIENTATION_CHINESE = "本站是新加坡国会辩论（1955年起）的非官方存档，只有英文版。内容取自国会网站上的 Official Report，可能与原文有出入。引用前应先核对 Official Report。"
-_ORIENTATION_MALAY = "Laman ini ialah arkib tidak rasmi perbahasan Parlimen Singapura sejak 1955. Laman ini hanya dalam bahasa Inggeris. Teks disalin daripada Official Report di laman web Parlimen dan mungkin berbeza daripadanya. Semak Official Report sebelum memetik teks ini."
-_ORIENTATION_TAMIL = "இந்தத் தளம் 1955 முதல் சிங்கப்பூர் நாடாளுமன்ற விவாதங்களின் அதிகாரப்பூர்வமற்ற காப்பகம். தளம் ஆங்கிலத்தில் மட்டுமே உள்ளது. உரை நாடாளுமன்ற இணையதளத்தில் உள்ள Official Report-இலிருந்து நகலெடுக்கப்பட்டது, அதிலிருந்து வேறுபடலாம். மேற்கோள் காட்டுவதற்கு முன் Official Report-ஐச் சரிபார்க்கவும்."
+_ORIENTATION_CHINESE = "Open Hansard 是一个非官方的档案库，以英语作为唯一的收录语言，收录自1955年4月22日以来新加坡立法议会及国会的辩论内容。这个档案库从国会的《正式议事记录》复制文字，在每一位新的发言者开始讲话的地方，将每一份议事记录分成不同的发言；如果能够辨认出讲话的人是谁，就将有关发言与作出这段发言的人关联起来。使用马来语、华语或淡米尔语发表的讲话，在这里呈现的是《正式议事记录》所刊载的英语翻译，并标明讲话时所使用的语言。"
+_ORIENTATION_MALAY = "Open Hansard ialah arkib tidak rasmi berbahasa Inggeris sahaja bagi perbahasan Dewan Perundangan dan Parlimen Singapura sejak 22 April 1955. Arkib ini menyalin teks Laporan Rasmi Parlimen, membahagi setiap laporan ketika penutur bertukar, dan memautkan ucapan kepada penuturnya jika dikenal pasti. Ucapan bahasa Melayu, Mandarin atau Tamil dipaparkan dalam terjemahan Inggeris Laporan Rasmi dengan bahasa asal dinyatakan."
+_ORIENTATION_TAMIL = "Open Hansard அதிகாரப்பூர்வமற்ற காப்பகம். இதில் 22 ஏப்ரல் 1955 முதல் சிங்கப்பூர் சட்டசபை, நாடாளுமன்ற விவாதங்கள் ஆங்கிலத்தில் மட்டும் உள்ளன. நாடாளுமன்ற அதிகாரத்துவ அறிக்கையை நகலெடுத்து, ஒவ்வொன்றையும் பேசுபவர் மாறும்போது பிரித்து, அடையாளம் தெரிந்தவருடன் உரையை இணைக்கிறது. மலாய், மாண்டரின், தமிழ் உரைகள் அதன் ஆங்கில மொழிபெயர்ப்பில் மொழிக் குறிப்புடன் உள்ளன."
 _OFFICIAL_RECORD_SEARCH_URL = "https://sprs.parl.gov.sg/search/"
 _SECURITY_POLICY_URL = f"{_SOURCE_CODE_URL}/blob/master/SECURITY.md"
 _ABOUT_CLOSING_PREFIX = "I'm Royce, and I run the site on my own"
@@ -812,21 +799,10 @@ def _get_email_link_html(contact_email: str) -> str:
 
 def _get_orientation_lines() -> list[str]:
     return [
-        f'<p lang="zh">{escape(_ORIENTATION_CHINESE)}</p>',
         f'<p lang="ms">{escape(_ORIENTATION_MALAY)}</p>',
+        f'<p lang="zh">{escape(_ORIENTATION_CHINESE)}</p>',
         f'<p lang="ta">{escape(_ORIENTATION_TAMIL)}</p>',
     ]
-
-
-def _get_about_corrections_html(contact_email: Optional[str]) -> str:
-    corrections_log = (
-        f"{escape(_ABOUT_CORRECTIONS_LOG_PREFIX)}"
-        f"{_get_link_html(_ABOUT_CORRECTIONS_LOG_URL, _ABOUT_CORRECTIONS_LOG_LINK_TEXT)}"
-        f"{escape(_ABOUT_CORRECTIONS_LOG_SUFFIX)}"
-    )
-    if contact_email is None:
-        return f"<p>{corrections_log}</p>"
-    return f"<p>{escape(_ABOUT_REPORT_AN_ERROR_SENTENCE)}{corrections_log}</p>"
 
 
 def _get_about_closing_html(contact_email: Optional[str]) -> str:
@@ -844,8 +820,6 @@ def _get_about_html(contact_email: Optional[str]) -> str:
             _PAGE_TEXT_START,
             f"<h1>{escape(_ABOUT_TITLE)}</h1>",
             f"<p>{escape(_ABOUT_INTRODUCTION)}</p>",
-            f"<p>{escape(_ABOUT_OFFICIAL_REPORT_NOTE)}</p>",
-            _get_about_corrections_html(contact_email),
             *_get_orientation_lines(),
             "<h2>Parliament</h2>",
             "<ul>",
