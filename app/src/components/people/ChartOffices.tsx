@@ -25,7 +25,7 @@ import type { CSSProperties, MouseEvent } from 'react'
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 const GRID_CLASS_NAME =
-  'grid grid-cols-[11rem_11rem_minmax(0,1fr)] @max-[480px]:grid-cols-[9rem_minmax(0,1fr)]'
+  'grid grid-cols-[11rem_12.5rem_minmax(0,1fr)] @max-[480px]:grid-cols-[12rem_minmax(0,1fr)]'
 const TRACK_CLASS_NAME = 'relative col-3 @max-[480px]:col-2'
 const AXIS_LABEL_CLASS_NAME = 'absolute top-0.5 whitespace-nowrap'
 
@@ -165,8 +165,8 @@ export function ChartOffices({
 
   return (
     <div className="@container overflow-x-auto">
-      <div className="relative isolate w-[53.5rem] @max-[480px]:w-[40.5rem]">
-        <div className="pointer-events-none absolute inset-y-0 right-0 left-[22rem] -z-10 @max-[480px]:left-[9rem]">
+      <div className="relative isolate w-[55rem] @max-[480px]:w-[43.5rem]">
+        <div className="pointer-events-none absolute inset-y-0 right-0 left-[23.5rem] -z-10 @max-[480px]:left-[12rem]">
           {columns.map((column, index) =>
             index % 2 === 0 ? (
               <div
@@ -216,14 +216,21 @@ export function ChartOffices({
             className={cn(GRID_CLASS_NAME, 'border-separator border-t py-0.5')}
             style={{ '--row-count': lane.rows.length } as CSSProperties}
           >
-            <div className="col-1 row-[1/span_var(--row-count)] pr-2 text-sm leading-5 font-semibold @max-[480px]:col-span-full @max-[480px]:row-auto">
+            <div
+              className={cn(
+                'col-1 row-[1/span_var(--row-count)] pr-2 text-sm leading-5 font-semibold @max-[480px]:col-span-full @max-[480px]:row-auto',
+                lane.rows.every((row) => row.role === '') && 'col-[1/3]'
+              )}
+            >
               {lane.name}
             </div>
             {lane.rows.map((row, rowIndex) => (
               <Fragment key={row.role}>
-                <div className="text-muted-foreground col-2 pr-2 text-[13px] leading-5 @max-[480px]:col-1 @max-[480px]:pr-1.5 @max-[480px]:text-xs">
-                  {row.role}
-                </div>
+                {row.role !== '' && (
+                  <div className="text-muted-foreground col-2 pr-2 text-[13px] leading-5 @max-[480px]:col-1 @max-[480px]:pr-1.5 @max-[480px]:text-xs">
+                    {row.role}
+                  </div>
+                )}
                 <div className={cn(TRACK_CLASS_NAME, 'min-h-5')}>
                   {row.ranges.map((chartRange, rangeIndex) => (
                     <ChartOfficesBar

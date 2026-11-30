@@ -4,7 +4,7 @@ const LANE_COUNT = 3
 
 export function SkeletonOffices() {
   return (
-    <div className="max-w-[53.5rem]">
+    <div className="max-w-[55rem]">
       {Array.from({ length: LANE_COUNT }, (_, index) => (
         <div
           key={index}
