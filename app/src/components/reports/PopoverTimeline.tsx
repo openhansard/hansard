@@ -67,7 +67,7 @@ export function PopoverTimeline({
         className="relative max-h-[min(36rem,var(--radix-popover-content-available-height))] w-[min(28rem,calc(100vw-2.5rem))] overflow-y-auto p-0"
       >
         <ListTimelineReadings
-          readings={getBillTimelineReadings(bill.reports)}
+          rows={getBillTimelineReadings(bill)}
           reportSlug={reportSlug}
           tail={
             leadAct !== null && <RowTimelineLeadAct bill={bill} act={leadAct} />

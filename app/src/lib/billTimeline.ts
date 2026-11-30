@@ -1,9 +1,5 @@
 import type { ActEntryData, GetActResponse } from '@/api/acts/getAct'
-import type {
-  ReportBillActData,
-  ReportBillData,
-  ReportBillReportData,
-} from '@/api/reports/getReport'
+import type { ReportBillActData, ReportBillData } from '@/api/reports/getReport'
 import { getReportLabels, normaliseLawName } from '@/lib/actTimeline'
 import { formatCount, sortBySittingDateOldestFirst } from '@/lib/utils'
 
@@ -12,6 +8,14 @@ export interface TimelineReading {
   sittingDate: string
   label: string
 }
+
+export interface TimelineSelectCommitteeReport {
+  parliamentReportId: number
+  presentationDate: string
+  pdfUrl: string
+}
+
+export type TimelineRow = TimelineReading | TimelineSelectCommitteeReport
 
 const BILL_TITLE_BRACKETS_PATTERN = /\([^)]*\)/g
 const BILL_TITLE_AMENDING_BRACKETS_PATTERN =
@@ -64,19 +68,34 @@ export function findTimelineAct(
 }
 
 export function isTimelineShown(bill: ReportBillData): boolean {
-  return bill.acts.length > 0 || bill.reports.length > 1
+  return (
+    bill.acts.length > 0 ||
+    bill.reports.length + bill.select_committee_reports.length > 1
+  )
 }
 
-export function getBillTimelineReadings(
-  reports: ReportBillReportData[]
-): TimelineReading[] {
-  const reportsOldestFirst = sortBySittingDateOldestFirst(reports)
+function getTimelineRowDate(row: TimelineRow): string {
+  return 'reportSlug' in row ? row.sittingDate : row.presentationDate
+}
+
+export function getBillTimelineReadings(bill: ReportBillData): TimelineRow[] {
+  const reportsOldestFirst = sortBySittingDateOldestFirst(bill.reports)
   const labels = getReportLabels(reportsOldestFirst)
-  return reportsOldestFirst.map((report, index) => ({
+  const readings = reportsOldestFirst.map((report, index): TimelineRow => ({
     reportSlug: report.report_slug,
     sittingDate: report.sitting_date,
     label: labels[index],
   }))
+  const selectCommitteeRows = bill.select_committee_reports.map(
+    (report): TimelineRow => ({
+      parliamentReportId: report.parliament_report_id,
+      presentationDate: report.presentation_date,
+      pdfUrl: report.pdf_url,
+    })
+  )
+  return [...selectCommitteeRows, ...readings].sort((a, b) =>
+    getTimelineRowDate(a).localeCompare(getTimelineRowDate(b))
+  )
 }
 
 // NOTE: every Act the Bill changed bar the one the rail ends with, by title. With no such Act, every Act.

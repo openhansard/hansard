@@ -1,5 +1,9 @@
 import type { GetActResponse } from '@/api/acts/getAct'
-import type { ReportBillActData, ReportBillData } from '@/api/reports/getReport'
+import type {
+  ReportBillActData,
+  ReportBillData,
+  SelectCommitteeReportData,
+} from '@/api/reports/getReport'
 import { BillStage } from '@/constants/bills/enums'
 import {
   findBillEntry,
@@ -19,9 +23,21 @@ function buildAct(
   return { sso_code: ssoCode, title, is_made_by_bill: isMade }
 }
 
+function buildSelectCommitteeReport(
+  parliamentReportId: number,
+  presentationDate: string
+): SelectCommitteeReportData {
+  return {
+    parliament_report_id: parliamentReportId,
+    presentation_date: presentationDate,
+    pdf_url: `https://example.test/report-${parliamentReportId}.pdf`,
+  }
+}
+
 function buildBill(
   acts: ReportBillActData[],
-  reportSlugs: string[] = ['r1']
+  reportSlugs: string[] = ['r1'],
+  selectCommitteeReports: SelectCommitteeReportData[] = []
 ): ReportBillData {
   return {
     title: 'Some Bill',
@@ -32,7 +48,7 @@ function buildBill(
       sitting_date: `2024-01-0${slug.slice(1)}`,
       stages: [BillStage.SECOND_READING_AGREED],
     })),
-    select_committee_reports: [],
+    select_committee_reports: selectCommitteeReports,
   }
 }
 
@@ -52,17 +68,108 @@ describe('isTimelineShown', () => {
   it('hides for a Bill with one report and no Acts', () => {
     expect(isTimelineShown(buildBill([]))).toBe(false)
   })
+
+  it('shows for one reading plus one Select Committee report and no Acts', () => {
+    const bill = buildBill(
+      [],
+      ['r1'],
+      [buildSelectCommitteeReport(336, '2024-01-02')]
+    )
+    expect(isTimelineShown(bill)).toBe(true)
+  })
 })
 
 describe('getBillTimelineReadings', () => {
   it('lists the Bill readings oldest first', () => {
-    const readings = getBillTimelineReadings(
-      buildBill([], ['r3', 'r1', 'r2']).reports
+    const rows = getBillTimelineReadings(buildBill([], ['r3', 'r1', 'r2']))
+    expect(
+      rows.map((row) => ('reportSlug' in row ? row.reportSlug : null))
+    ).toEqual(['r1', 'r2', 'r3'])
+  })
+
+  it('places a Select Committee report dated between two readings between them', () => {
+    const rows = getBillTimelineReadings(
+      buildBill(
+        [],
+        ['r1', 'r3'],
+        [buildSelectCommitteeReport(336, '2024-01-02')]
+      )
     )
-    expect(readings.map((reading) => reading.reportSlug)).toEqual([
-      'r1',
-      'r2',
-      'r3',
+    expect(
+      rows.map((row) =>
+        'reportSlug' in row ? row.reportSlug : row.parliamentReportId
+      )
+    ).toEqual(['r1', 336, 'r3'])
+  })
+
+  it('puts a Select Committee row before a reading on the same date and keeps the reading label', () => {
+    const rows = getBillTimelineReadings(
+      buildBill(
+        [],
+        ['r1', 'r2'],
+        [buildSelectCommitteeReport(336, '2024-01-02')]
+      )
+    )
+    expect(
+      rows.map((row) =>
+        'reportSlug' in row ? row.reportSlug : row.parliamentReportId
+      )
+    ).toEqual(['r1', 336, 'r2'])
+    expect(rows[2]).toMatchObject({ reportSlug: 'r2', label: 'Second reading' })
+  })
+
+  it('maps a Select Committee report from the response fields', () => {
+    const rows = getBillTimelineReadings(
+      buildBill([], [], [buildSelectCommitteeReport(336, '2024-01-02')])
+    )
+    expect(rows).toEqual([
+      {
+        parliamentReportId: 336,
+        presentationDate: '2024-01-02',
+        pdfUrl: 'https://example.test/report-336.pdf',
+      },
+    ])
+  })
+
+  it("orders the Women's Charter 1996 Timeline with the Select Committee row before the third reading", () => {
+    const bill: ReportBillData = {
+      title: "Women's Charter (Amendment) Bill",
+      report_part: null,
+      acts: [],
+      select_committee_reports: [buildSelectCommitteeReport(100, '1996-08-15')],
+      reports: [
+        {
+          report_slug: 'w1',
+          sitting_date: '1996-01-18',
+          stages: [BillStage.FIRST_READING],
+        },
+        {
+          report_slug: 'w2',
+          sitting_date: '1996-05-02',
+          stages: [BillStage.SECOND_READING_ORDER],
+        },
+        {
+          report_slug: 'w3',
+          sitting_date: '1996-08-27',
+          stages: [BillStage.THIRD_READING_ORDER],
+        },
+        {
+          report_slug: 'w4',
+          sitting_date: '1996-08-27',
+          stages: [BillStage.THIRD_READING],
+        },
+      ],
+    }
+    expect(
+      getBillTimelineReadings(bill).map((row) =>
+        'reportSlug' in row ? row.label : 'Select Committee report'
+      )
+    ).toEqual([
+      'First reading',
+      'Second reading',
+      'Select Committee report',
+      'Third reading',
+      'Third reading continued',
     ])
   })
 })

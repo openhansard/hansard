@@ -1,4 +1,6 @@
-import type { TimelineReading } from '@/lib/billTimeline'
+import { LinkExternal } from '@/components/layout/LinkExternal'
+import { SELECT_COMMITTEE_REPORT_LABEL } from '@/constants/bills/constants'
+import type { TimelineRow } from '@/lib/billTimeline'
 import { formatSittingDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
@@ -13,24 +15,53 @@ export const READING_CLASS_NAME =
 
 export const LABEL_CLASS_NAME = 'text-muted-foreground'
 
+// NOTE: RowActEvent's hollow marker on this rail, 8px right of where the Act page puts it.
+const HOLLOW_MARKER_CLASS_NAME =
+  'after:border-border after:bg-background after:top-[calc(var(--marker-top)-3.5px)] after:left-[10px] after:size-[7px] after:border'
+
+function getTimelineRowKey(row: TimelineRow): string {
+  return 'reportSlug' in row
+    ? row.reportSlug
+    : `select-committee-${row.parliamentReportId}`
+}
+
 interface ListTimelineReadingsProps {
-  readings: TimelineReading[]
+  rows: TimelineRow[]
   reportSlug: string
   tail?: ReactNode
 }
 
 export function ListTimelineReadings({
-  readings,
+  rows,
   reportSlug,
   tail,
 }: ListTimelineReadingsProps) {
   return (
     <ol className="p-1">
-      {readings.map((reading) => {
-        const isCurrent = reading.reportSlug === reportSlug
+      {rows.map((row) => {
+        if ('parliamentReportId' in row) {
+          return (
+            <li
+              key={getTimelineRowKey(row)}
+              className={cn(RAIL_ITEM_CLASS_NAME, HOLLOW_MARKER_CLASS_NAME)}
+            >
+              <div className={READING_CLASS_NAME}>
+                <span className="font-medium tabular-nums">
+                  <LinkExternal href={row.pdfUrl}>
+                    {formatSittingDate(row.presentationDate)}
+                  </LinkExternal>
+                </span>
+                <span className={LABEL_CLASS_NAME}>
+                  {SELECT_COMMITTEE_REPORT_LABEL}
+                </span>
+              </div>
+            </li>
+          )
+        }
+        const isCurrent = row.reportSlug === reportSlug
         return (
           <li
-            key={reading.reportSlug}
+            key={getTimelineRowKey(row)}
             aria-current={isCurrent ? 'page' : undefined}
             className={cn(
               RAIL_ITEM_CLASS_NAME,
@@ -40,23 +71,23 @@ export function ListTimelineReadings({
             {isCurrent ? (
               <div className={cn(READING_CLASS_NAME, 'bg-accent')}>
                 <span className="font-semibold tabular-nums">
-                  {formatSittingDate(reading.sittingDate)}
+                  {formatSittingDate(row.sittingDate)}
                 </span>
-                <span className={LABEL_CLASS_NAME}>{reading.label}</span>
+                <span className={LABEL_CLASS_NAME}>{row.label}</span>
               </div>
             ) : (
               <Link
                 to="/reports/$reportSlug"
-                params={{ reportSlug: reading.reportSlug }}
+                params={{ reportSlug: row.reportSlug }}
                 className={cn(
                   READING_CLASS_NAME,
                   'text-link visited:text-visited hover:bg-muted active:bg-muted focus-visible:outline-ring outline-hidden focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid'
                 )}
               >
                 <span className="font-medium tabular-nums">
-                  {formatSittingDate(reading.sittingDate)}
+                  {formatSittingDate(row.sittingDate)}
                 </span>
-                <span className={LABEL_CLASS_NAME}>{reading.label}</span>
+                <span className={LABEL_CLASS_NAME}>{row.label}</span>
               </Link>
             )}
           </li>

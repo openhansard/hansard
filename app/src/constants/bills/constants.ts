@@ -8,6 +8,8 @@ export const SECOND_READING_CONTINUED_LABEL = 'Second reading continued'
 
 export const THIRD_READING_CONTINUED_LABEL = 'Third reading continued'
 
+export const SELECT_COMMITTEE_REPORT_LABEL = 'Select Committee report'
+
 export const DEBATE_LABEL = 'Debate'
 
 export const FIRST_READING_TITLE_LABEL = 'First reading'
