@@ -45,7 +45,7 @@ def test_a_deputy_prime_minister_clause_is_a_row_under_the_prime_ministers_offic
     assert get_office_lanes(
         "Second Deputy Prime Minister (Foreign Affairs)", [_FOREIGN_AFFAIRS]
     ) == [
-        OfficeLane(name=_FOREIGN_AFFAIRS, role=""),
+        OfficeLane(name=_FOREIGN_AFFAIRS, role="Second Deputy Prime Minister"),
         OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Second Deputy Prime Minister"),
     ]
     assert get_office_lanes("Deputy Prime Minister and Minister for Law", [_LAW]) == [
@@ -61,7 +61,7 @@ def test_the_misprint_minster_still_reads_as_deputy_prime_minister() -> None:
     assert get_office_lanes(
         "Second Deputy Prime Minster (Foreign Affairs)", [_FOREIGN_AFFAIRS]
     ) == [
-        OfficeLane(name=_FOREIGN_AFFAIRS, role=""),
+        OfficeLane(name=_FOREIGN_AFFAIRS, role="Second Deputy Prime Minister"),
         OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Second Deputy Prime Minister"),
     ]
 
@@ -112,4 +112,43 @@ def test_a_parliamentary_secretary_keeps_the_rank_under_every_ministry() -> None
         OfficeLane(
             name="Social and Family Development", role="Parliamentary Secretary"
         ),
+    ]
+
+
+def test_a_minister_misprinted_by_one_letter_still_gives_its_rank() -> None:
+    assert get_office_lanes("Prime Ministdr", [_PRIME_MINISTERS_OFFICE]) == [
+        OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Prime Minister")
+    ]
+    assert get_office_lanes(
+        "PrimeMinister and Minister for Finance", [_PRIME_MINISTERS_OFFICE, "Finance"]
+    ) == [
+        OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Prime Minister"),
+        OfficeLane(name="Finance", role="Minister"),
+    ]
+    assert get_office_lanes("Minister For Health", ["Health"]) == [
+        OfficeLane(name="Health", role="Minister")
+    ]
+
+
+def test_a_misprinted_ministry_name_takes_the_rank_of_its_closest_clause() -> None:
+    assert get_office_lanes("Minister of State, Ministry of Cutture", ["Culture"]) == [
+        OfficeLane(name="Culture", role="Minister of State")
+    ]
+    assert get_office_lanes(
+        "Minister for Communications and Information, Second Minister for Dgence and Second Minister for National Development",
+        ["Communications and Information", "Defence", "National Development"],
+    ) == [
+        OfficeLane(name="Communications and Information", role="Minister"),
+        OfficeLane(name="Defence", role="Second Minister"),
+        OfficeLane(name="National Development", role="Second Minister"),
+    ]
+
+
+def test_a_misprinted_ministry_word_is_not_read_as_a_rank() -> None:
+    assert get_office_lanes(
+        "Minister of State, Prime Minister's Office and MinistrY of Community Development and Sports",
+        [_PRIME_MINISTERS_OFFICE, "Community Development and Sports"],
+    ) == [
+        OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Minister of State"),
+        OfficeLane(name="Community Development and Sports", role="Minister of State"),
     ]
