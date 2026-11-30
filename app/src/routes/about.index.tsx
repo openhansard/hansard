@@ -1,4 +1,3 @@
-import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
   Breadcrumb,
@@ -20,10 +19,7 @@ import {
   SITE_NAME,
   SOURCE_CODE_URL,
 } from '@/constants/constants'
-import {
-  CORRECTIONS_LOG_URL,
-  ORIENTATION_PARAGRAPHS,
-} from '@/constants/coverage/constants'
+import { ORIENTATION_PARAGRAPHS } from '@/constants/coverage/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { cn } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -104,40 +100,31 @@ export const Route = createFileRoute('/about/')({
           }
         />
 
-        <div className="grid gap-4 lg:grid-cols-[3fr_2fr] lg:gap-12">
-          <div id={ABOUT_NOT_OFFICIAL_SECTION_ID} className="min-w-0 space-y-4">
-            <p>
-              {SITE_NAME} is an unofficial, English-only archive of debates in
-              Singapore&apos;s Legislative Assembly and Parliament since 22
-              April 1955. The archive copies text from Parliament&apos;s
-              Official Report, splits each report where a new speaker begins,
-              and links speeches to a person when it can identify who spoke.
+        <div
+          id={ABOUT_NOT_OFFICIAL_SECTION_ID}
+          className="grid gap-4 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-6"
+        >
+          <p className="min-w-0">
+            {SITE_NAME} is an unofficial, English-only archive of debates in
+            Singapore&apos;s Legislative Assembly and Parliament since 22 April
+            1955. The archive copies text from Parliament&apos;s Official
+            Report, splits each report where a new speaker begins, and links
+            speeches to a person when it can identify who spoke. Speeches given
+            in Malay, Mandarin or Tamil appear here in the Official
+            Report&apos;s English translation, marked with the language used.
+          </p>
+          {ORIENTATION_PARAGRAPHS.map((paragraph) => (
+            <p
+              key={paragraph.language}
+              lang={paragraph.language}
+              className="min-w-0"
+            >
+              {paragraph.text}
             </p>
-            <p>
-              The copy can differ from the Official Report. When quoting or
-              citing a debate, use Parliament&apos;s Official Report.
-            </p>
-            <p>
-              {CONTACT_EMAIL &&
-                'You can report incorrect text or a speech credited to the wrong person through "Report an error" on a paragraph. This opens an email with the link filled in. '}
-              The{' '}
-              <LinkExternal href={CORRECTIONS_LOG_URL}>
-                corrections log
-              </LinkExternal>{' '}
-              lists what changed and when. The archive keeps mistakes in the
-              Official Report as Parliament printed them.
-            </p>
-          </div>
-          <div className="min-w-0 space-y-3 text-sm">
-            {ORIENTATION_PARAGRAPHS.map((paragraph) => (
-              <p key={paragraph.language} lang={paragraph.language}>
-                {paragraph.text}
-              </p>
-            ))}
-          </div>
+          ))}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[3fr_2fr] lg:gap-12">
+        <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
           {ABOUT_LINK_COLUMNS.map((column) => (
             <div key={column[0].id} className="space-y-6">
               {column.map((group) => (
