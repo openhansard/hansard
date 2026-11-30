@@ -1,5 +1,10 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import type {
   OfficeChartBarSpan,
   OfficeChartLabelFit,
@@ -16,21 +21,8 @@ import {
   OfficeChartLabelAlign,
 } from '@/lib/officeChart'
 import { cn } from '@/lib/utils'
-import type { CSSProperties, PointerEvent } from 'react'
-import {
-  Fragment,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
-
-const BAR_SELECTOR = '[data-office-bar]'
-const BAR_HALF_HEIGHT_PIXELS = 5
-const TOOLTIP_GAP_PIXELS = 6
-const TOOLTIP_BELOW_OFFSET_PIXELS = 16
-const MOUSE_POINTER_TYPE = 'mouse'
+import type { CSSProperties, MouseEvent } from 'react'
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 const GRID_CLASS_NAME =
   'grid grid-cols-[11rem_11rem_minmax(0,1fr)] @max-[480px]:grid-cols-[9rem_minmax(0,1fr)]'
@@ -49,21 +41,9 @@ interface OfficeChartLabelLayout {
   yearFits: OfficeChartLabelFit[]
 }
 
-interface OfficeChartActiveBar {
-  key: string
-  chartRange: OfficeChartRange
-  element: HTMLElement
-  clientX: number
-}
-
 interface ChartOfficesBarProps {
-  barKey: string
   chartRange: OfficeChartRange
   span: OfficeChartBarSpan
-  isActive: boolean
-  onShow: (activeBar: OfficeChartActiveBar) => void
-  onMove: (element: HTMLElement, clientX: number) => void
-  onHide: () => void
 }
 
 function getTextMeasurer(element: HTMLElement): (text: string) => number {
@@ -85,51 +65,41 @@ function getLabelStyle(
   return { left: `${((index + 0.5) / columnCount) * 100}%` }
 }
 
-function ChartOfficesBar({
-  barKey,
-  chartRange,
-  span,
-  isActive,
-  onShow,
-  onMove,
-  onHide,
-}: ChartOfficesBarProps) {
+function ChartOfficesBar({ chartRange, span }: ChartOfficesBarProps) {
+  const [isOpen, setIsOpen] = useState<boolean>(false)
   const { title, period, parliament, sittings } =
     getOfficeChartRangeText(chartRange)
 
-  function showTooltip(event: PointerEvent<HTMLSpanElement>) {
-    onShow({
-      key: barKey,
-      chartRange,
-      element: event.currentTarget,
-      clientX: event.clientX,
-    })
-  }
-
-  function moveTooltip(event: PointerEvent<HTMLSpanElement>) {
-    if (event.pointerType === MOUSE_POINTER_TYPE) {
-      onMove(event.currentTarget, event.clientX)
-    }
-  }
-
-  function hideTooltip(event: PointerEvent<HTMLSpanElement>) {
-    if (event.pointerType === MOUSE_POINTER_TYPE) onHide()
+  function openOnClick(event: MouseEvent<HTMLButtonElement>) {
+    event.preventDefault()
+    setIsOpen(true)
   }
 
   return (
-    <span
-      data-office-bar
-      role="img"
-      aria-label={`${title}. ${period}, ${parliament}, ${sittings}`}
-      style={{ left: `${span.left}%`, width: `${span.width}%` }}
-      className={cn(
-        'before:bg-chart-bar hover:before:bg-chart-bar-hover absolute inset-y-0 min-w-2 before:absolute before:inset-x-0 before:top-1/2 before:h-2 before:-translate-y-1/2 before:rounded-xs',
-        isActive && 'before:bg-chart-bar-hover'
-      )}
-      onPointerEnter={showTooltip}
-      onPointerMove={moveTooltip}
-      onPointerLeave={hideTooltip}
-    />
+    <Tooltip open={isOpen} onOpenChange={setIsOpen}>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label={title}
+          style={{ left: `${span.left}%`, width: `${span.width}%` }}
+          className={cn(
+            'before:bg-chart-bar hover:before:bg-chart-bar-hover focus-visible:before:outline-ring absolute inset-y-0 min-w-2 outline-hidden before:absolute before:inset-x-0 before:top-1/2 before:h-2 before:-translate-y-1/2 before:rounded-xs focus-visible:before:outline-1 focus-visible:before:outline-offset-2 focus-visible:before:outline-solid',
+            isOpen && 'before:bg-chart-bar-hover'
+          )}
+          onClick={openOnClick}
+        />
+      </TooltipTrigger>
+      <TooltipContent
+        hideWhenDetached
+        aria-label={`${period}, ${parliament}, ${sittings}`}
+        className="max-w-72 text-left"
+      >
+        <p className="font-medium">{title}</p>
+        <p>{period}</p>
+        <p>{parliament}</p>
+        <p>{sittings}</p>
+      </TooltipContent>
+    </Tooltip>
   )
 }
 
@@ -144,40 +114,11 @@ export function ChartOffices({
       buildOfficeChartColumns(memberships, billParliamentNumbers, parliaments),
     [memberships, billParliamentNumbers, parliaments]
   )
-  const chartRef = useRef<HTMLDivElement>(null)
   const headerTrackRef = useRef<HTMLDivElement>(null)
   const yearTrackRef = useRef<HTMLDivElement>(null)
-  const tooltipRef = useRef<HTMLDivElement>(null)
   const [labelLayout, setLabelLayout] = useState<
     OfficeChartLabelLayout | undefined
   >(undefined)
-  const [activeBar, setActiveBar] = useState<OfficeChartActiveBar | undefined>(
-    undefined
-  )
-
-  function placeTooltip(element: HTMLElement, clientX: number) {
-    const chart = chartRef.current
-    const tooltip = tooltipRef.current
-    if (!chart || !tooltip) return
-    const chartRect = chart.getBoundingClientRect()
-    const barRect = element.getBoundingClientRect()
-    const left = Math.max(
-      0,
-      Math.min(
-        clientX - chartRect.left - tooltip.offsetWidth / 2,
-        chartRect.width - tooltip.offsetWidth
-      )
-    )
-    const barTop =
-      barRect.top - chartRect.top + barRect.height / 2 - BAR_HALF_HEIGHT_PIXELS
-    const aboveTop = barTop - tooltip.offsetHeight - TOOLTIP_GAP_PIXELS
-    tooltip.style.left = `${left}px`
-    tooltip.style.top = `${aboveTop < 0 ? barTop + TOOLTIP_BELOW_OFFSET_PIXELS : aboveTop}px`
-  }
-
-  function hideTooltip() {
-    setActiveBar(undefined)
-  }
 
   useLayoutEffect(
     function fitAxisLabels() {
@@ -222,43 +163,9 @@ export function ChartOffices({
     [columns]
   )
 
-  useLayoutEffect(
-    function placeActiveTooltip() {
-      if (activeBar) placeTooltip(activeBar.element, activeBar.clientX)
-    },
-    [activeBar]
-  )
-
-  useEffect(
-    function hideTooltipOnPointerDownElsewhere() {
-      if (!activeBar) return
-
-      function hideOnPointerDownElsewhere(event: globalThis.PointerEvent) {
-        if (
-          event.target instanceof Element &&
-          event.target.closest(BAR_SELECTOR)
-        ) {
-          return
-        }
-        setActiveBar(undefined)
-      }
-
-      document.addEventListener('pointerdown', hideOnPointerDownElsewhere)
-      return () =>
-        document.removeEventListener('pointerdown', hideOnPointerDownElsewhere)
-    },
-    [activeBar]
-  )
-
-  const activeRangeText =
-    activeBar && getOfficeChartRangeText(activeBar.chartRange)
-
   return (
     <div className="@container overflow-x-auto">
-      <div
-        ref={chartRef}
-        className="relative isolate w-[53.5rem] @max-[480px]:w-[40.5rem]"
-      >
+      <div className="relative isolate w-[53.5rem] @max-[480px]:w-[40.5rem]">
         <div className="pointer-events-none absolute inset-y-0 right-0 left-[22rem] -z-10 @max-[480px]:left-[9rem]">
           {columns.map((column, index) =>
             index % 2 === 0 ? (
@@ -318,21 +225,13 @@ export function ChartOffices({
                   {row.role}
                 </div>
                 <div className={cn(TRACK_CLASS_NAME, 'min-h-5')}>
-                  {row.ranges.map((chartRange, rangeIndex) => {
-                    const barKey = `${laneIndex}-${rowIndex}-${rangeIndex}`
-                    return (
-                      <ChartOfficesBar
-                        key={barKey}
-                        barKey={barKey}
-                        chartRange={chartRange}
-                        span={getOfficeChartBarSpan(columns, chartRange.range)}
-                        isActive={activeBar?.key === barKey}
-                        onShow={setActiveBar}
-                        onMove={placeTooltip}
-                        onHide={hideTooltip}
-                      />
-                    )
-                  })}
+                  {row.ranges.map((chartRange, rangeIndex) => (
+                    <ChartOfficesBar
+                      key={`${laneIndex}-${rowIndex}-${rangeIndex}`}
+                      chartRange={chartRange}
+                      span={getOfficeChartBarSpan(columns, chartRange.range)}
+                    />
+                  ))}
                 </div>
               </Fragment>
             ))}
@@ -365,24 +264,6 @@ export function ChartOffices({
             })}
           </div>
         </div>
-        {activeRangeText && (
-          <div
-            ref={tooltipRef}
-            aria-hidden="true"
-            className="bg-popover text-popover-foreground border-border pointer-events-none absolute z-10 flex max-w-[min(28rem,100%)] flex-col gap-0.5 rounded-md border px-2.5 py-2 text-sm shadow-md"
-          >
-            <span className="text-[15px]">{activeRangeText.title}</span>
-            <span className="text-muted-foreground">
-              {activeRangeText.period}
-            </span>
-            <span className="text-muted-foreground">
-              {activeRangeText.parliament}
-            </span>
-            <span className="text-muted-foreground">
-              {activeRangeText.sittings}
-            </span>
-          </div>
-        )}
       </div>
     </div>
   )
