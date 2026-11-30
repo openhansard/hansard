@@ -119,6 +119,9 @@
   --color-budget: var(--budget);
   --color-budget-foreground: var(--budget-foreground);
   --color-budget-border: var(--budget-border);
+  --color-chart-shade: var(--chart-shade);
+  --color-chart-bar: var(--chart-bar);
+  --color-chart-bar-hover: var(--chart-bar-hover);
   --color-tag: var(--tag);
   --color-tag-foreground: var(--tag-foreground);
   --color-border: var(--border);

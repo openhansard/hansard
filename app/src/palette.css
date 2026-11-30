@@ -12,6 +12,7 @@
   --floor-carpet-76: #b7b19c;
   --floor-carpet-93: #eee8d2;
   --floor-carpet-96: #f8f2dc;
+  --floor-carpet-timber-93: #f3e8d3;
   --panelling-20: #22110c;
   --panelling-24: #281c19;
   --panelling-25: #301b16;
@@ -110,6 +111,9 @@
   --budget: var(--gold-lace-94);
   --budget-foreground: var(--gold-lace-42);
   --budget-border: var(--gold-lace-50);
+  --chart-shade: var(--floor-carpet-timber-93);
+  --chart-bar: var(--panelling);
+  --chart-bar-hover: var(--table-timber);
   --border: var(--table-timber-58);
   --input: var(--table-timber-58);
   --ring: var(--crest-gold-58);
@@ -169,6 +173,9 @@
   --budget: var(--gold-lace-30);
   --budget-foreground: var(--crest-gold);
   --budget-border: var(--gold-lace);
+  --chart-shade: var(--panelling-25);
+  --chart-bar: var(--table-timber-62);
+  --chart-bar-hover: var(--panelling-80);
   --border: var(--table-timber-55);
   --input: var(--table-timber-62);
   --ring: var(--crest-gold-66);

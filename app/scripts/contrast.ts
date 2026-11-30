@@ -71,6 +71,7 @@ const PAIRS: Pair[] = [
       'secondary-hover',
       'secondary-active',
       'accent',
+      'chart-shade',
     ],
     TEXT_MINIMUM
   ),
@@ -90,6 +91,9 @@ const PAIRS: Pair[] = [
   ...pairs('primary-rest-border', SURFACES, UI_MINIMUM),
   ...pairs('band-border', ['band'], UI_MINIMUM),
   ...pairs('band-ring', ['band'], UI_MINIMUM),
+  // Chart marks on the page and on a shaded column
+  ...pairs('chart-bar', ['background', 'chart-shade'], UI_MINIMUM),
+  ...pairs('chart-bar-hover', ['background', 'chart-shade'], UI_MINIMUM),
 ]
 
 // Tokens with no contrast minimum (decorative lines, the dialog scrim) that

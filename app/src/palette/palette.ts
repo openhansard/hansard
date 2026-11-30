@@ -227,6 +227,13 @@ export const COLOURS = [
     derivation: 'L 0.96, C 0.03',
   },
   {
+    name: 'floor-carpet-timber-93',
+    hex: '#f3e8d3',
+    source: 'chamber',
+    derivedFrom: 'floor-carpet-96',
+    derivation: 'floor-carpet-96 mixed 80:20 with table-timber-83',
+  },
+  {
     name: 'panelling-20',
     hex: '#22110c',
     source: 'chamber',
@@ -863,6 +870,24 @@ export const TOKENS: readonly Token[] = [
     group: 'borders',
     light: 'gold-lace-50',
     dark: 'gold-lace',
+  },
+  {
+    name: 'chart-shade',
+    group: 'surfaces',
+    light: 'floor-carpet-timber-93',
+    dark: 'panelling-25',
+  },
+  {
+    name: 'chart-bar',
+    group: 'accents',
+    light: 'panelling',
+    dark: 'table-timber-62',
+  },
+  {
+    name: 'chart-bar-hover',
+    group: 'accents',
+    light: 'table-timber',
+    dark: 'panelling-80',
   },
   {
     name: 'border',

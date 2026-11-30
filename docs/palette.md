@@ -116,11 +116,14 @@ Roles: surface (a background something sits on), text, accent (brand colour and 
 | budget | surface (chip) | #fbe8ce | #3c2a0d | gold-lace-94 / gold-lace-30 | derived from S6 (v1) / derived from S6 (v1) |
 | budget-foreground | text | #634717 | #d8a459 | gold-lace-42 / crest-gold | derived from S6 (v1) / S19 (v1) |
 | budget-border | border (chip) | #7b5e2f | #a68758 | gold-lace-50 / gold-lace | derived from S6 (v1) / S6 (v1) |
+| chart-shade | surface (chart column) | #f3e8d3 | #301b16 | floor-carpet-timber-93 / panelling-25 | mixed from C6 and C5 / derived from C1 |
+| chart-bar | accent (chart mark) | #6d3e31 | #a57c67 | panelling / table-timber-62 | C1 / derived from C5 |
+| chart-bar-hover | accent (chart mark, hover) | #a64f17 | #e1b1a3 | table-timber / panelling-80 | C5 / derived from C1 |
 | border | border | #9d6e56 | #8f6753 | table-timber-58 / table-timber-55 | derived from C5 / derived from C5 |
 | input | border | #9d6e56 | #a57c67 | table-timber-58 / table-timber-62 | derived from C5 / derived from C5 |
 | ring | border (focus) | #a06f1e | #ba873b | crest-gold-58 / crest-gold-66 | derived from S19 (v1) / derived from S19 (v1) |
 
-The light theme sets near-black panelling text on the floor carpet's cream, with white cards and white cards. Pale timber makes the panels, hover surfaces and lines. Links and buttons are the mahogany panelling, with links in its pale `panelling-80` step in dark. Opened links are the orchid lilac and the focus ring a dark step of the crest gold. The panelling is also the header band and the tags, and a pale green chip marks a status such as Sitting MP. A pale gold chip marks a Bill whose debate was a Budget debate. The dark theme sets cream carpet text on a background derived from the panelling. The states, the opened-link lilac, the focus ring and white keep their v1 sources.
+The light theme sets near-black panelling text on the floor carpet's cream, with white cards and white cards. Pale timber makes the panels, hover surfaces and lines. Links and buttons are the mahogany panelling, with links in its pale `panelling-80` step in dark. Opened links are the orchid lilac and the focus ring a dark step of the crest gold. The panelling is also the header band and the tags, and a pale green chip marks a status such as Sitting MP. A pale gold chip marks a Bill whose debate was a Budget debate. The Offices chart on a Member's page shades every other Parliament's column and draws its bars in the panelling, lighter in dark. The dark theme sets cream carpet text on a background derived from the panelling. The states, the opened-link lilac, the focus ring and white keep their v1 sources.
 
 ## Derived colours
 
@@ -131,6 +134,7 @@ Each derived colour keeps its parent's OKLCH hue. L is OKLCH lightness (0 to 1),
 | floor-carpet-76 | #b7b19c | C6 floor-carpet | L 0.76, C 0.03 | muted-foreground (dark) |
 | floor-carpet-93 | #eee8d2 | C6 floor-carpet | L 0.93, C 0.03 | foreground (dark), card-foreground (dark), popover-foreground (dark), primary-foreground (dark), secondary-foreground (dark), accent-foreground (dark), highlight-foreground (dark), tag-foreground (dark), band-foreground (dark) |
 | floor-carpet-96 | #f8f2dc | C6 floor-carpet | L 0.96, C 0.03 | background (light) |
+| floor-carpet-timber-93 | #f3e8d3 | floor-carpet-96 and table-timber-83 | mixed 80:20, so L 0.93, C 0.03, hue 84 | chart-shade (light) |
 | panelling-20 | #22110c | C1 panelling | L 0.20, C 0.03 | background (dark), destructive-foreground (dark), success-foreground (dark), warning-foreground (dark), info-foreground (dark), overlay (light), overlay (dark) |
 | panelling-24 | #281c19 | C1 panelling | L 0.24, C 0.02 | foreground (light), card-foreground (light), popover-foreground (light), secondary-foreground (light), accent-foreground (light), highlight-foreground (light) |
 | panelling-25 | #301b16 | C1 panelling | L 0.25, C 0.035 | card (dark), popover (dark), band (dark) |
@@ -173,10 +177,11 @@ Why the steps:
 - `orchid-lilac-44` and `-80` are opened links, 7.4:1 on the light page and 9.3:1 on the dark one. Against an unopened mahogany link the ratio is 1.06:1 in light and 1.03:1 in dark, so hue alone tells the two apart, as on most of the web.
 - `crest-gold-58` and `-66` are the focus mark, drawn as a control's edge, a link's underline or the outline. Crest gold is 2.0:1 on the light page, so the light step is dark enough to clear 3:1 on every fill a ring can sit on, the hover fill lowest at 3.02:1. The dark step is 5.74:1 on the page.
 - `table-timber-83` and `-43` are the search highlight, behind body text at 9.7:1 in light and 6.7:1 in dark.
+- `floor-carpet-timber-93` is the shaded column of the Offices chart on a Member's page: the page mixed 80:20 with the separator, so it is the one derived colour that does not keep a parent's hue. Muted text on it is 6.76:1. In dark the shade is `panelling-25`, the card colour. The chart's bars reuse the panelling and `table-timber-62`, and hover to the table timber and `panelling-80`, at least 4.39:1 on the page and on the shade in both themes.
 
 ## Contrast
 
-Minimums: 4.5:1 for text (WCAG 2.2 AA, 1.4.3); 3:1 for the borders of controls (`border`, `input`), focus rings and the band, status and budget edges (1.4.11). `separator` and `overlay` have no minimum: WCAG 2.2 AA sets no ratio for decorative lines, and the overlay is a scrim. The checker only requires that both exist in both themes. Output of `pnpm contrast` from `app/`, unedited:
+Minimums: 4.5:1 for text (WCAG 2.2 AA, 1.4.3); 3:1 for the borders of controls (`border`, `input`), focus rings, the band, status and budget edges and the chart's bars (1.4.11). `separator` and `overlay` have no minimum: WCAG 2.2 AA sets no ratio for decorative lines, and the overlay is a scrim. The checker only requires that both exist in both themes. Output of `pnpm contrast` from `app/`, unedited:
 
 ```
 light
@@ -217,6 +222,7 @@ pass   6.05  muted-foreground on secondary  (#674837 on #f3d8ca, min 4.5)
 pass   5.47  muted-foreground on secondary-hover  (#674837 on #ebcdbe, min 4.5)
 pass   4.95  muted-foreground on secondary-active  (#674837 on #e4c2b2, min 4.5)
 pass   5.65  muted-foreground on accent  (#674837 on #efd0c1, min 4.5)
+pass   6.76  muted-foreground on chart-shade  (#674837 on #f3e8d3, min 4.5)
 pass   7.86  link on background  (#6d3e31 on #f8f2dc, min 4.5)
 pass   8.81  link on card  (#6d3e31 on #ffffff, min 4.5)
 pass   7.11  link on muted  (#6d3e31 on #f7e3da, min 4.5)
@@ -254,6 +260,10 @@ pass  11.91  primary-rest-border on background  (#4a251b on #f8f2dc, min 3)
 pass  13.36  primary-rest-border on card  (#4a251b on #ffffff, min 3)
 pass   4.62  band-border on band  (#e1b1a3 on #6d3e31, min 3)
 pass   3.93  band-ring on band  (#d8a459 on #6d3e31, min 3)
+pass   7.86  chart-bar on background  (#6d3e31 on #f8f2dc, min 3)
+pass   7.26  chart-bar on chart-shade  (#6d3e31 on #f3e8d3, min 3)
+pass   4.99  chart-bar-hover on background  (#a64f17 on #f8f2dc, min 3)
+pass   4.61  chart-bar-hover on chart-shade  (#a64f17 on #f3e8d3, min 3)
 
 dark
 pass  separator #4d332c (no minimum)
@@ -293,6 +303,7 @@ pass   6.22  muted-foreground on secondary  (#b7b19c on #422922, min 4.5)
 pass   5.36  muted-foreground on secondary-hover  (#b7b19c on #4d332c, min 4.5)
 pass   4.95  muted-foreground on secondary-active  (#b7b19c on #533831, min 4.5)
 pass   5.80  muted-foreground on accent  (#b7b19c on #4a2d1e, min 4.5)
+pass   7.56  muted-foreground on chart-shade  (#b7b19c on #301b16, min 4.5)
 pass   9.55  link on background  (#e1b1a3 on #22110c, min 4.5)
 pass   8.52  link on card  (#e1b1a3 on #301b16, min 4.5)
 pass   7.73  link on muted  (#e1b1a3 on #38231d, min 4.5)
@@ -330,6 +341,10 @@ pass   9.55  primary-rest-border on background  (#e1b1a3 on #22110c, min 3)
 pass   8.52  primary-rest-border on card  (#e1b1a3 on #301b16, min 3)
 pass   4.39  band-border on band  (#a57c67 on #301b16, min 3)
 pass   7.24  band-ring on band  (#d8a459 on #301b16, min 3)
+pass   4.92  chart-bar on background  (#a57c67 on #22110c, min 3)
+pass   4.39  chart-bar on chart-shade  (#a57c67 on #301b16, min 3)
+pass   9.55  chart-bar-hover on background  (#e1b1a3 on #22110c, min 3)
+pass   8.52  chart-bar-hover on chart-shade  (#e1b1a3 on #301b16, min 3)
 ```
 
 ## Serif
