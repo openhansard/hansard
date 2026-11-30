@@ -40,6 +40,7 @@ _WORD_SEPARATOR = " "
 _TOKEN = re.compile(r'(-?)"([^"]*)"?|[^\s"]+')
 _HYPHEN_BETWEEN_LETTERS = re.compile(r"(?<=[^\W\d_])-(?=[^\W\d_])")
 _WORD_EDGE = re.compile(r"^[\W_]+|[\W_]+$")
+_PUNCTUATION_INSIDE_WORD = re.compile(r"[^\W_][\W_]+[^\W_]")
 # NOTE: a quoted word is the whole word, so a hyphen joined to a letter is not a word edge; "employment" does not match "Re-employment"
 _EXACT_FORM_START = "(?<![[:alnum:]])(?<![[:alnum:]]-)"
 _EXACT_FORM_END = "(?![[:alnum:]])(?!-[[:alnum:]])"
@@ -1005,6 +1006,16 @@ def is_quoted_or_query(query: str) -> bool:
 def is_hyphenated_word_in_query(query: str) -> bool:
     return any(
         _HYPHEN in word
+        for group in get_search_query_groups(query)
+        for term in group.terms
+        if not term.is_excluded
+        for word in term.words
+    )
+
+
+def is_quote_or_punctuated_word_in_query(query: str) -> bool:
+    return is_quote_in_query(query) or any(
+        _PUNCTUATION_INSIDE_WORD.search(word) is not None
         for group in get_search_query_groups(query)
         for term in group.terms
         if not term.is_excluded

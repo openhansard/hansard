@@ -25,6 +25,7 @@ from utils.postgres_regexp import ALL_MATCHES_FLAG, CASE_INSENSITIVE_FLAG
 from utils.search_query import (
     is_distance_checked_in_query,
     is_hyphenated_word_in_query,
+    is_quote_or_punctuated_word_in_query,
     is_quoted_or_query,
     is_wildcard_word_in_query,
 )
@@ -195,7 +196,7 @@ def _get_relevance_distance(
 ) -> ColumnElement:
     distance = Speech.transcript_tsv.op("<=>", return_type=Float)(tsquery)
     if is_ranked_after_filtering:
-        # NOTE: adding zero hides the order from the rum index, so a date range, a member's speeches, a quoted OR search, or a report type with a hyphenated word are matched first and only those matches are ranked
+        # NOTE: adding zero hides the order from the rum index, so a member's speeches, a quoted OR search, a date range with quotes or punctuation inside a word, or a report type with a hyphenated word are matched first and only those matches are ranked
         return distance + 0
     return distance
 
@@ -354,9 +355,10 @@ class CRUDSpeech:
         # NOTE: a report type with a hyphenated word is ranked after filtering too, because Postgres reads the word as a phrase and the rum index returns a phrase's matches in an order that disagrees with their <=> distance, so without it the page would depend on the plan; other punctuation that Postgres also reads as a phrase (a comma in a number such as "5,000", an en dash, U+2011, "o'clock", "3.30pm") is not covered, and those pages keep the plan's order
         # NOTE: a quoted OR search is always ranked after filtering, because otherwise Postgres can scan the rum index with the whole query as its condition and the ranking query as its order, and for a quoted OR search rum 1.3.15 drops rows from that scan: "prime minister" OR "deputy prime minister" lost one from page 1
         # NOTE: a distance connector or a wildcard word is always ranked after filtering, because the rum index returns phrase and prefix matches in an order that disagrees with their <=> distance; for govern /3 polici page 1 from the index shared no id with page 1 ranked after filtering
+        # NOTE: a date range on plain words ranks from the index, because the range is a column of ix_speech_transcript_tsv_sitting_date_rum, so the planner can read a short range from that index and rank only its matches, or walk ix_speech_transcript_tsv_rum in rank order for a long one; on the desktop copy government from 1965 to 2026 read 420 buffers instead of 111,051 with the same page 1; quotes or punctuation inside a word keep ranking after filtering, because Postgres can read either as a phrase, and covid-19 and 5,000 came back from the index in a different order
+        is_date_ranged = date_from is not None or date_to is not None
         is_ranked_after_filtering = (
-            date_from is not None
-            or date_to is not None
+            (is_date_ranged and is_quote_or_punctuated_word_in_query(query))
             or membership_ids is not None
             or is_quoted_or_query(query)
             or is_distance_checked_in_query(query)
