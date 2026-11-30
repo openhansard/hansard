@@ -35,6 +35,8 @@ from database.report_participant import ReportParticipant
 from database.report_picture import ReportPicture
 from database.report_put_to import ReportPutTo
 from database.seat_holding import SeatHolding
+from database.select_committee_report import SelectCommitteeReport
+from database.select_committee_report_bill import SelectCommitteeReportBill
 from database.sitting import Sitting
 from database.speaker import Speaker
 from database.speech import Speech
@@ -78,6 +80,8 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         ReportPicture,
         ReportPutTo,
         SeatHolding,
+        SelectCommitteeReport,
+        SelectCommitteeReportBill,
         Sitting,
         Speaker,
         Speech,
