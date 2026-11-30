@@ -12,7 +12,6 @@ from database.bill_report_speaker import BillReportSpeaker
 from database.bill_stage_line import BillStageLine
 from database.person import Person
 from database.report import Report
-from database.select_committee_report import SelectCommitteeReport
 from enums import BillReportRole
 from exceptions.act import ActNotFoundException
 from middleware.bill import (
@@ -41,7 +40,6 @@ from schemas.select_committee_report import SelectCommitteeReportData
 from utils.act_url import get_act_sso_url
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
-from utils.select_committee_report_url import get_select_committee_report_url
 
 
 def _get_validated_act(sso_code: str, session: Session) -> Act:
@@ -86,7 +84,7 @@ def _get_entry_bill_data(
     bill_id: Optional[int],
     bill_id_to_visible_bill: dict[int, VisibleBill],
     sprs_report_id_to_stage_lines: dict[str, list[BillStageLine]],
-    bill_id_to_select_committee_reports: dict[int, list[SelectCommitteeReport]],
+    bill_id_to_select_committee_reports: dict[int, list[SelectCommitteeReportData]],
 ) -> Optional[ActEntryBillData]:
     if bill_id is None:
         return None
@@ -109,18 +107,7 @@ def _get_entry_bill_data(
             ],
             key=_get_act_entry_report_sort_key,
         ),
-        select_committee_reports=[
-            SelectCommitteeReportData(
-                parliament_report_id=select_committee_report.parliament_report_id,
-                presentation_date=select_committee_report.presentation_date,
-                pdf_url=get_select_committee_report_url(
-                    select_committee_report.parliament_report_id
-                ),
-            )
-            for select_committee_report in bill_id_to_select_committee_reports.get(
-                bill_id, []
-            )
-        ],
+        select_committee_reports=bill_id_to_select_committee_reports.get(bill_id, []),
     )
 
 
