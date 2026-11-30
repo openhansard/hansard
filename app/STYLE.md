@@ -566,7 +566,7 @@ if (isLoadingError) {
 
 **Retry is the primary action.** A failed fetch is usually transient, so the notice must let the user recover in place rather than only navigating away. Expose retry via an `onRetry: () => void` prop wired to the query's `refetch`, and an `isRetrying: boolean` prop wired to `isRefetching` — the notice never calls the API hook itself, exactly as a form receives mutation state from its parent.
 
-The one exception is a failure that a retry would repeat. A search stopped at the API's time limit times out again on the same words and filters, so `NoticeErrorSearchTimedOut` has no retry button, its body names the filters that narrow the search, and `shouldRetryQuery` in `main.tsx` does not retry it. A notice whose retry would fail the same way and that needs no escape has no actions row, as `NoticeErrorSearchExcludedWordsOnly` and `NoticeErrorSearchTooManyAlternatives`. It takes no props, and its body says what to change.
+The one exception is a failure that a retry would repeat. A search stopped at the API's time limit times out again on the same words and filters, so `NoticeErrorSearchTimedOut` has no retry button, its body names the filters that narrow the search, and `shouldRetryQuery` in `main.tsx` does not retry it. On a phone the Sort control stays above it, because the notice takes the place of the results list that holds the control. A notice whose retry would fail the same way and that needs no escape has no actions row, as `NoticeErrorSearchExcludedWordsOnly` and `NoticeErrorSearchTooManyAlternatives`. It takes no props, and its body says what to change.
 
 The anatomy is fixed:
 

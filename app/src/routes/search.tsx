@@ -313,6 +313,15 @@ export const Route = createFileRoute('/search')({
       ) : undefined
     }
 
+    function renderSearchTimedOut() {
+      return (
+        <>
+          {renderSortControl()}
+          <NoticeErrorSearchTimedOut />
+        </>
+      )
+    }
+
     function renderSearchNote() {
       if (namedAct !== undefined) {
         const { act: matchedAct, typedName, otherWords } = namedAct
@@ -406,8 +415,7 @@ export const Route = createFileRoute('/search')({
               constituency={constituency ?? ''}
             />
           )
-        if (isSearchTimedOutError(speeches.error))
-          return <NoticeErrorSearchTimedOut />
+        if (isSearchTimedOutError(speeches.error)) return renderSearchTimedOut()
         if (isSearchExcludedWordsOnlyError(speeches.error))
           return <NoticeErrorSearchExcludedWordsOnly />
         if (isSearchTooManyAlternativesError(speeches.error))
@@ -469,8 +477,7 @@ export const Route = createFileRoute('/search')({
       if (reports.isLoading)
         return <SkeletonSearchResults rowCount={SEARCH_SKELETON_ROW_COUNT} />
       if (reports.isLoadingError || !reports.data) {
-        if (isSearchTimedOutError(reports.error))
-          return <NoticeErrorSearchTimedOut />
+        if (isSearchTimedOutError(reports.error)) return renderSearchTimedOut()
         if (isSearchExcludedWordsOnlyError(reports.error))
           return <NoticeErrorSearchExcludedWordsOnly />
         if (isSearchTooManyAlternativesError(reports.error))
