@@ -25,6 +25,8 @@ function buildPrintedRange(
   return {
     office_printed: officePrinted,
     office_class: OfficeClass.MINISTER,
+    ministries: [],
+    lanes: [],
     sitting_count: sittingCount,
     first_print: {
       sitting_date: firstSittingDate,

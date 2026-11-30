@@ -78,9 +78,16 @@ export interface PrintEvidenceData {
   extracted_at: string
 }
 
+export interface OfficeLaneData {
+  name: string
+  role: string
+}
+
 export interface PrintedRangeData {
   office_printed: string
   office_class: OfficeClass
+  ministries: MinistryReferenceData[]
+  lanes: OfficeLaneData[]
   sitting_count: number
   first_print: PrintEvidenceData
   last_print: PrintEvidenceData

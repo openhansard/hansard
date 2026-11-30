@@ -258,6 +258,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_OFFICES_INTERFACES_FILE}::GetMembershipPrintedRangesResponse",
     ),
     (
+        "OfficeLaneData",
+        f"{_OFFICES_INTERFACES_FILE}::OfficeLaneData",
+    ),
+    (
         "PrintedRangeData",
         f"{_OFFICES_INTERFACES_FILE}::PrintedRangeData",
     ),

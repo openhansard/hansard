@@ -80,9 +80,16 @@ class PrintEvidenceData(BaseModel):
     extracted_at: datetime
 
 
+class OfficeLaneData(BaseModel):
+    name: str
+    role: str
+
+
 class PrintedRangeData(BaseModel):
     office_printed: str
     office_class: OfficeClass
+    ministries: list[MinistryReferenceData]
+    lanes: list[OfficeLaneData]
     sitting_count: int
     first_print: PrintEvidenceData
     last_print: PrintEvidenceData

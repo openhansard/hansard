@@ -7,7 +7,7 @@ from sqlmodel import Session
 from database.attendance_office import AttendanceOffice
 from database.speaker import Speaker
 from enums import AttendanceOfficeSource, OfficeClass
-from schemas.office import PrintedRangeData, PrintEvidenceData
+from schemas.office import OfficeLaneData, PrintedRangeData, PrintEvidenceData
 from services import office as office_service
 
 _PRIME_MINISTER = "Prime Minister"
@@ -30,6 +30,8 @@ def _get_range(
     return PrintedRangeData(
         office_printed=office_printed,
         office_class=OfficeClass.MINISTER,
+        ministries=[],
+        lanes=[OfficeLaneData(name=office_printed, role="")],
         sitting_count=count,
         first_print=_get_evidence(first_sitting_date),
         last_print=_get_evidence(last_sitting_date),

@@ -1261,7 +1261,7 @@ CREATE UNIQUE INDEX uq_ministry_name ON ministry (name);
 
 Rows in the copy (planner estimate): 48. Index sizes there: `ministry_pkey` 16 kB, `uq_ministry_name` 16 kB.
 
-Needed by every `/offices` endpoint that names a ministry. `get_by_ids` and `get_all` read 48 rows; Postgres sequentially scans the table (`ministry_pkey` once sequential scans are off), which is correct for 8 kB. `get` is a primary key lookup.
+Needed by every `/offices` endpoint that names a ministry, and by `GET /people/{person_id}/printed-ranges`. `get_by_ids` and `get_all` read 48 rows; Postgres sequentially scans the table (`ministry_pkey` once sequential scans are off), which is correct for 8 kB. `get` is a primary key lookup.
 
 **Finding.** `ministries_by_ids` and `ministries_all` run a `Seq Scan` on `ministry`. The table holds the names of `data/ministry_names.json` and changes by hand, so it does not grow.
 
@@ -1316,7 +1316,7 @@ CREATE INDEX ix_office_title_ministry_office_printed ON office_title_ministry (o
 
 Rows in the copy (planner estimate): 1,754. Index sizes there: `ix_office_title_ministry_ministry_id` 56 kB, `ix_office_title_ministry_office_printed` 232 kB.
 
-Three statements read this table. `GET /offices/ministries/{ministry_id}` lists a ministry's printed titles by `ministry_id` (`ix_office_title_ministry_ministry_id`). `GET /offices/ministries/{ministry_id}/questions` and `GET /offices/reports/{report_slug}` look up the ministries of printed titles by `office_printed` (`ix_office_title_ministry_office_printed`). `GET /offices/ministries` counts titles per ministry with an index-only scan of the `ministry_id` index.
+Three statements read this table. `GET /offices/ministries/{ministry_id}` lists a ministry's printed titles by `ministry_id` (`ix_office_title_ministry_ministry_id`). `GET /offices/ministries/{ministry_id}/questions`, `GET /offices/reports/{report_slug}` and both printed-ranges endpoints (`GET /people/{person_id}/printed-ranges` and `GET /offices/memberships/{membership_id}/printed-ranges`) look up the ministries of printed titles by `office_printed` (`ix_office_title_ministry_office_printed`). `GET /offices/ministries` counts titles per ministry with an index-only scan of the `ministry_id` index.
 
 ```sql
 -- office_title_ministries_by_ministry_id (GET /offices/ministries/{ministry_id}; ministry 2, 134 rows)

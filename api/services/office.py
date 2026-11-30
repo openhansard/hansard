@@ -46,11 +46,13 @@ from schemas.office import (
     MinistrySeeAlsoData,
     MinistrySummaryData,
     MinistryTitleData,
+    OfficeLaneData,
     PersonPrintedRangesMembershipData,
     PrintedRangeData,
     PrintEvidenceData,
     PutToData,
 )
+from utils.office_lane import get_office_lanes
 from utils.report_slug import get_report_id_candidates, get_report_slug
 
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
@@ -91,18 +93,11 @@ def _get_validated_membership(membership_id: int, session: Session) -> Speaker:
 
 
 def _get_office_printed_to_ministries(
-    put_tos: list[ReportPutTo],
-    participants: list[ReportParticipant],
-    session: Session,
+    office_printeds: list[str], session: Session
 ) -> dict[str, list[MinistryReferenceData]]:
-    office_printeds = {put_to.office_printed for put_to in put_tos} | {
-        participant.office_printed
-        for participant in participants
-        if participant.office_printed is not None
-    }
     office_title_ministries = CRUDOfficeTitleMinistry(
         session
-    ).get_all_by_office_printeds(list(office_printeds))
+    ).get_all_by_office_printeds(office_printeds)
     ministry_id_to_ministry = {
         ministry.id: ministry
         for ministry in CRUDMinistry(session).get_by_ids(
@@ -138,6 +133,19 @@ def _get_put_to_data(
         )
         for put_to in put_tos
     ]
+
+
+def _get_put_to_and_answered_by_office_printeds(
+    put_tos: list[ReportPutTo], participants: list[ReportParticipant]
+) -> list[str]:
+    return list(
+        {put_to.office_printed for put_to in put_tos}
+        | {
+            participant.office_printed
+            for participant in participants
+            if participant.office_printed is not None
+        }
+    )
 
 
 def _get_answered_by_data(
@@ -232,10 +240,20 @@ def _get_attendance_office_id_to_attendance_office(
 def _get_printed_range_data(
     printed_range: OfficePrintedRange,
     attendance_office_id_to_attendance_office: dict[int, AttendanceOffice],
+    office_printed_to_ministries: dict[str, list[MinistryReferenceData]],
 ) -> PrintedRangeData:
+    ministries = office_printed_to_ministries.get(printed_range.office_printed, [])
     return PrintedRangeData(
         office_printed=printed_range.office_printed,
         office_class=printed_range.office_class,
+        ministries=ministries,
+        lanes=[
+            OfficeLaneData(name=office_lane.name, role=office_lane.role)
+            for office_lane in get_office_lanes(
+                printed_range.office_printed,
+                [ministry.name for ministry in ministries],
+            )
+        ],
         sitting_count=printed_range.sitting_count,
         first_print=_get_print_evidence_data(
             printed_range.first_sitting_date.date(),
@@ -352,7 +370,7 @@ def get_ministry_questions(
         report_ids, ParticipantRole.ANSWERER
     )
     office_printed_to_ministries = _get_office_printed_to_ministries(
-        put_tos, participants, session
+        _get_put_to_and_answered_by_office_printeds(put_tos, participants), session
     )
     sprs_report_id_to_put_tos: dict[str, list[ReportPutTo]] = {}
     for put_to in put_tos:
@@ -396,11 +414,17 @@ def get_membership_printed_ranges(
     attendance_office_id_to_attendance_office = (
         _get_attendance_office_id_to_attendance_office(printed_ranges, session)
     )
+    office_printed_to_ministries = _get_office_printed_to_ministries(
+        list({printed_range.office_printed for printed_range in printed_ranges}),
+        session,
+    )
     return GetMembershipPrintedRangesResponse(
         membership_id=membership.id,
         ranges=[
             _get_printed_range_data(
-                printed_range, attendance_office_id_to_attendance_office
+                printed_range,
+                attendance_office_id_to_attendance_office,
+                office_printed_to_ministries,
             )
             for printed_range in printed_ranges
         ],
@@ -419,6 +443,8 @@ def _get_assembly_printed_range_data(
     return PrintedRangeData(
         office_printed=printed_range_data.office_printed,
         office_class=printed_range_data.office_class,
+        ministries=printed_range_data.ministries,
+        lanes=printed_range_data.lanes,
         sitting_count=len(sitting_dates),
         first_print=printed_range_data.first_print,
         last_print=_get_print_evidence_data(
@@ -441,6 +467,8 @@ def _get_first_parliament_printed_range_data(
     return PrintedRangeData(
         office_printed=printed_range_data.office_printed,
         office_class=printed_range_data.office_class,
+        ministries=printed_range_data.ministries,
+        lanes=printed_range_data.lanes,
         sitting_count=len(sitting_dates),
         first_print=_get_print_evidence_data(
             sitting_dates[0], sitting_date_to_attendance_office[sitting_dates[0]]
@@ -522,6 +550,10 @@ def get_person_printed_ranges(
     attendance_office_id_to_attendance_office = (
         _get_attendance_office_id_to_attendance_office(printed_ranges, session)
     )
+    office_printed_to_ministries = _get_office_printed_to_ministries(
+        list({printed_range.office_printed for printed_range in printed_ranges}),
+        session,
+    )
     membership_id_to_printed_ranges: dict[int, list[OfficePrintedRange]] = {}
     for printed_range in printed_ranges:
         membership_id_to_printed_ranges.setdefault(printed_range.speaker_id, []).append(
@@ -536,7 +568,9 @@ def get_person_printed_ranges(
                 membership,
                 [
                     _get_printed_range_data(
-                        printed_range, attendance_office_id_to_attendance_office
+                        printed_range,
+                        attendance_office_id_to_attendance_office,
+                        office_printed_to_ministries,
                     )
                     for printed_range in membership_id_to_printed_ranges.get(
                         membership.id, []
@@ -555,7 +589,7 @@ def get_report_offices(report_slug: str, session: Session) -> GetReportOfficesRe
         report.id, ParticipantRole.ANSWERER
     )
     office_printed_to_ministries = _get_office_printed_to_ministries(
-        put_tos, participants, session
+        _get_put_to_and_answered_by_office_printeds(put_tos, participants), session
     )
     return GetReportOfficesResponse(
         put_to=_get_put_to_data(put_tos, office_printed_to_ministries),
