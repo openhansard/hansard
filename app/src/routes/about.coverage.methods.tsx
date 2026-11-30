@@ -339,6 +339,13 @@ export const Route = createFileRoute('/about/coverage/methods')({
                 copies of {ACT_SOURCE_NAME} taken between July and December
                 2024, so later changes to the law aren&apos;t listed yet.
               </li>
+              <li>
+                As of 30 November 2026, Parliament&apos;s online list is missing
+                at least two Select Committee reports that the debates show were
+                presented. Bill timelines use that list, so a missing
+                &quot;Select Committee report&quot; row doesn&apos;t mean the
+                committee never reported.
+              </li>
             </ul>
           </div>
         </section>
