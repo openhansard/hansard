@@ -6,6 +6,7 @@ import {
   FIRST_READING_LABEL,
   SECOND_READING_CONTINUED_LABEL,
   SECOND_READING_LABEL,
+  THIRD_READING_CONTINUED_LABEL,
   THIRD_READING_LABEL,
 } from '@/constants/bills/constants'
 import { ActHistoryEntryKind, BillStage } from '@/constants/bills/enums'
@@ -65,15 +66,18 @@ function isActEventKind(value: string): value is ActEventKind {
   return ACT_EVENT_KINDS.has(value)
 }
 
-// NOTE: one label per report, worked out in date order. A report the record names no reading for reads "Debate", or "Second reading continued" once a second reading has opened and not yet been agreed.
+// NOTE: one label per report, worked out in date order. A report the record names no reading for reads "Debate", or "Second reading continued" once a second reading has opened and not yet been agreed. A report with the third reading order or the passing line reads "Third reading", and once an order has opened with no passing line, later reports read "Third reading continued".
 export function getReportLabels(
   reports: Pick<ActEntryReportData, 'stages'>[]
 ): string[] {
   let isSecondReadingOpen = false
   let isSecondReadingAgreed = false
+  let isThirdReadingOpen = false
+  let isThirdReadingPassed = false
   return reports.map((report) => {
     const stages = new Set(report.stages)
     const isContinued = isSecondReadingOpen && !isSecondReadingAgreed
+    const isThirdReadingContinued = isThirdReadingOpen && !isThirdReadingPassed
     const labels: string[] = []
     if (stages.has(BillStage.FIRST_READING)) labels.push(FIRST_READING_LABEL)
     if (stages.has(BillStage.SECOND_READING_ORDER)) {
@@ -83,14 +87,29 @@ export function getReportLabels(
         isContinued ? SECOND_READING_CONTINUED_LABEL : SECOND_READING_LABEL
       )
     }
-    if (stages.has(BillStage.THIRD_READING)) labels.push(THIRD_READING_LABEL)
+    if (
+      stages.has(BillStage.THIRD_READING_ORDER) ||
+      stages.has(BillStage.THIRD_READING)
+    ) {
+      labels.push(
+        isThirdReadingContinued
+          ? THIRD_READING_CONTINUED_LABEL
+          : THIRD_READING_LABEL
+      )
+    }
     if (labels.length === 0) {
-      labels.push(isContinued ? SECOND_READING_CONTINUED_LABEL : DEBATE_LABEL)
+      if (isThirdReadingContinued) {
+        labels.push(THIRD_READING_CONTINUED_LABEL)
+      } else {
+        labels.push(isContinued ? SECOND_READING_CONTINUED_LABEL : DEBATE_LABEL)
+      }
     }
     if (stages.has(BillStage.SECOND_READING_ORDER)) isSecondReadingOpen = true
     if (stages.has(BillStage.SECOND_READING_AGREED)) {
       isSecondReadingAgreed = true
     }
+    if (stages.has(BillStage.THIRD_READING_ORDER)) isThirdReadingOpen = true
+    if (stages.has(BillStage.THIRD_READING)) isThirdReadingPassed = true
     return labels.join(', ')
   })
 }

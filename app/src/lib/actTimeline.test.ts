@@ -119,6 +119,56 @@ describe('getReportLabels', () => {
       'Second reading continued, Third reading',
     ])
   })
+
+  it("reads Third reading, then Third reading continued, for a reopened third reading (Women's Charter 1996)", () => {
+    expect(
+      getReportLabels([
+        buildReport('1996-01-18', [BillStage.FIRST_READING]),
+        buildReport('1996-05-02', [BillStage.SECOND_READING_ORDER]),
+        buildReport('1996-08-27', [BillStage.THIRD_READING_ORDER]),
+        buildReport('1996-08-27', [BillStage.THIRD_READING]),
+      ])
+    ).toEqual([
+      'First reading',
+      'Second reading',
+      'Third reading',
+      'Third reading continued',
+    ])
+  })
+
+  it('reads Third reading continued for a later report with no third reading stage', () => {
+    expect(
+      getReportLabels([
+        buildReport('1996-08-27', [BillStage.THIRD_READING_ORDER]),
+        buildReport('1996-08-27', []),
+      ])
+    ).toEqual(['Third reading', 'Third reading continued'])
+  })
+
+  it('reads one Third reading label when the order and the passing line share a report', () => {
+    expect(
+      getReportLabels([
+        buildReport('2002-11-25', [
+          BillStage.THIRD_READING_ORDER,
+          BillStage.THIRD_READING,
+        ]),
+        buildReport('2002-11-26', []),
+      ])
+    ).toEqual(['Third reading', 'Debate'])
+  })
+
+  it('reads Third reading, not Debate, for a lone third reading order (Abortion 1969)', () => {
+    expect(
+      getReportLabels([
+        buildReport('1969-10-01', [BillStage.FIRST_READING]),
+        buildReport('1969-11-04', [
+          BillStage.SECOND_READING_ORDER,
+          BillStage.SECOND_READING_AGREED,
+        ]),
+        buildReport('1969-12-23', [BillStage.THIRD_READING_ORDER]),
+      ])
+    ).toEqual(['First reading', 'Second reading', 'Third reading'])
+  })
 })
 
 describe('isEntryBackdated', () => {
