@@ -5,13 +5,8 @@ from database.engine import get_session
 from schemas.office import GetPersonPrintedRangesResponse
 from services import office as office_service
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
-from validators.unreleased_endpoint import validate_can_read_unreleased_endpoint
 
-router = APIRouter(
-    prefix="/people",
-    tags=["people"],
-    dependencies=[Depends(validate_can_read_unreleased_endpoint)],
-)
+router = APIRouter(prefix="/people", tags=["people"])
 
 
 @router.get("/{person_id}/printed-ranges", status_code=200)

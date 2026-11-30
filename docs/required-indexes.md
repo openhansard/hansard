@@ -1113,7 +1113,7 @@ CREATE UNIQUE INDEX attendance_office_pkey ON attendance_office (id);
 
 Rows in the copy (planner estimate): 55,391. Index sizes there: `attendance_office_pkey` 2440 kB.
 
-Needed by `GET /offices/memberships/{membership_id}/printed-ranges` (unreleased), which reads the first and last attendance line of each printed range by primary key. `GET /people/{person_id}/printed-ranges` (unreleased) also reads the attendance lines of a Parliament 1 range that starts before 8 December 1965, to split it at that date. That read reaches `attendance_office` through `uq_attendance_office_attendance_id`, the scraper's key to `attendance`, and `attendance` through `uq_attendance_sitting_id_speaker_id`. It scans `sitting` (1,758 rows) because the sitting date is stored as text, and no index covers `to_date`. It runs once for each such range, and for a Member there are at most a few.
+Needed by `GET /offices/memberships/{membership_id}/printed-ranges` (unreleased), which reads the first and last attendance line of each printed range by primary key. `GET /people/{person_id}/printed-ranges` also reads the attendance lines of a Parliament 1 range that starts before 8 December 1965, to split it at that date. That read reaches `attendance_office` through `uq_attendance_office_attendance_id`, the scraper's key to `attendance`, and `attendance` through `uq_attendance_sitting_id_speaker_id`. It scans `sitting` (1,758 rows) because the sitting date is stored as text, and no index covers `to_date`. It runs once for each such range, and for a Member there are at most a few.
 
 ```sql
 -- attendance_offices_of_a_range (GET /people/{person_id}/printed-ranges; the longest range, 186 rows)
