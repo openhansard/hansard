@@ -11,6 +11,7 @@ from enums import (
     SpeechKind,
     SpeechLinkStatus,
 )
+from schemas.select_committee_report import SelectCommitteeReportData
 
 
 class SpeechData(BaseModel):
@@ -63,6 +64,7 @@ class ReportBillData(BaseModel):
     title: str
     report_part: Optional[BillReportPart]
     reports: list[ReportBillReportData]
+    select_committee_reports: list[SelectCommitteeReportData]
     acts: list[ReportBillActData]
 
 

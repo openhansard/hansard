@@ -32,6 +32,7 @@ function buildBill(
       sitting_date: `2024-01-0${slug.slice(1)}`,
       stages: [BillStage.SECOND_READING_AGREED],
     })),
+    select_committee_reports: [],
   }
 }
 

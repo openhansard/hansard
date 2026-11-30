@@ -123,6 +123,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ("ReportBillReportData", f"{_REPORT_INTERFACES_FILE}::ReportBillReportData"),
     ("ReportBillActData", f"{_REPORT_INTERFACES_FILE}::ReportBillActData"),
     (
+        "SelectCommitteeReportData",
+        f"{_REPORT_INTERFACES_FILE}::SelectCommitteeReportData",
+    ),
+    (
         "ReportDivisionNoteData",
         f"{_REPORT_INTERFACES_FILE}::ReportDivisionNoteData",
     ),

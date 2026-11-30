@@ -66,6 +66,7 @@ function buildEntry(
             is_passed: true,
             act_count: options.actCount ?? 1,
             reports,
+            select_committee_reports: [],
           },
   }
 }

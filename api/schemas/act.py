@@ -4,6 +4,7 @@ from typing import Optional
 from pydantic import BaseModel
 
 from enums import ActHistoryEntryKind, BillLinkSource, BillStage
+from schemas.select_committee_report import SelectCommitteeReportData
 
 
 class ActSummaryData(BaseModel):
@@ -31,6 +32,7 @@ class ActEntryBillData(BaseModel):
     is_passed: bool
     act_count: int
     reports: list[ActEntryReportData]
+    select_committee_reports: list[SelectCommitteeReportData]
 
 
 class ActEntryData(BaseModel):

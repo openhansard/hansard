@@ -34,6 +34,7 @@ from exceptions.report import (
 from middleware.bill_part import get_report_bill, get_report_bill_part
 from middleware.membership import get_membership_id_to_person
 from middleware.search_slot import hold_search_slot
+from middleware.select_committee_report import get_bill_id_to_select_committee_reports
 from middleware.takedown import is_report_slug_taken_down
 from schemas.report import (
     AskerData,
@@ -51,6 +52,7 @@ from schemas.report import (
     TypedCopyData,
 )
 from schemas.report_link import GetReportLinksResponse, ReportLinkData
+from schemas.select_committee_report import SelectCommitteeReportData
 from utils.law_name import get_law_name
 from utils.marked_words import get_marked_words
 from utils.official_record import get_official_record_url
@@ -63,6 +65,7 @@ from utils.search_query import (
     get_stemmed_websearch_query,
     get_wildcard_words_pattern,
 )
+from utils.select_committee_report_url import get_select_committee_report_url
 from utils.speaker_label import is_chair_speaker_label, is_shared_role_speaker_label
 from utils.speech_link import get_linked_speech_ordinal, get_speech_anchor
 
@@ -341,6 +344,9 @@ def _get_report_bill_data(report: Report, session: Session) -> Optional[ReportBi
     if report_bill is None:
         return None
     visible_bill = report_bill.visible_bill
+    select_committee_reports = get_bill_id_to_select_committee_reports(
+        [visible_bill.bill.id], session
+    ).get(visible_bill.bill.id, [])
     entries = CRUDActHistoryEntry(session).get_all_by_bill_id(visible_bill.bill.id)
     act_ids = sorted({entry.act_id for entry in entries})
     return ReportBillData(
@@ -360,6 +366,16 @@ def _get_report_bill_data(report: Report, session: Session) -> Optional[ReportBi
                 ),
             )
             for reading_report in report_bill.reading_reports
+        ],
+        select_committee_reports=[
+            SelectCommitteeReportData(
+                parliament_report_id=select_committee_report.parliament_report_id,
+                presentation_date=select_committee_report.presentation_date,
+                pdf_url=get_select_committee_report_url(
+                    select_committee_report.parliament_report_id
+                ),
+            )
+            for select_committee_report in select_committee_reports
         ],
         acts=[
             ReportBillActData(

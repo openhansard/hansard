@@ -1,4 +1,5 @@
 import { apiGet } from '@/api/client'
+import type { SelectCommitteeReportData } from '@/api/reports/getReport'
 import type {
   ActHistoryEntryKind,
   BillLinkSource,
@@ -23,6 +24,7 @@ export interface ActEntryBillData {
   is_passed: boolean
   act_count: number
   reports: ActEntryReportData[]
+  select_committee_reports: SelectCommitteeReportData[]
 }
 
 export interface ActEntryData {

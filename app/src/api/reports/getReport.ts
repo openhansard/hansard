@@ -62,10 +62,17 @@ export interface ReportBillActData {
   is_made_by_bill: boolean
 }
 
+export interface SelectCommitteeReportData {
+  parliament_report_id: number
+  presentation_date: string
+  pdf_url: string
+}
+
 export interface ReportBillData {
   title: string
   report_part: BillReportPart | null
   reports: ReportBillReportData[]
+  select_committee_reports: SelectCommitteeReportData[]
   acts: ReportBillActData[]
 }
 

@@ -12,6 +12,7 @@ from database.bill_report_speaker import BillReportSpeaker
 from database.bill_stage_line import BillStageLine
 from database.person import Person
 from database.report import Report
+from database.select_committee_report import SelectCommitteeReport
 from enums import BillReportRole
 from exceptions.act import ActNotFoundException
 from middleware.bill import (
@@ -23,6 +24,7 @@ from middleware.bill import (
     get_sprs_report_id_to_role,
 )
 from middleware.membership import get_membership_id_to_person
+from middleware.select_committee_report import get_bill_id_to_select_committee_reports
 from middleware.takedown import get_taken_down_report_ids
 from schemas.act import (
     ActEntryBillData,
@@ -35,9 +37,11 @@ from schemas.act import (
     GetActResponse,
     GetAllActsResponse,
 )
+from schemas.select_committee_report import SelectCommitteeReportData
 from utils.act_url import get_act_sso_url
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
+from utils.select_committee_report_url import get_select_committee_report_url
 
 
 def _get_validated_act(sso_code: str, session: Session) -> Act:
@@ -82,6 +86,7 @@ def _get_entry_bill_data(
     bill_id: Optional[int],
     bill_id_to_visible_bill: dict[int, VisibleBill],
     sprs_report_id_to_stage_lines: dict[str, list[BillStageLine]],
+    bill_id_to_select_committee_reports: dict[int, list[SelectCommitteeReport]],
 ) -> Optional[ActEntryBillData]:
     if bill_id is None:
         return None
@@ -104,6 +109,18 @@ def _get_entry_bill_data(
             ],
             key=_get_act_entry_report_sort_key,
         ),
+        select_committee_reports=[
+            SelectCommitteeReportData(
+                parliament_report_id=select_committee_report.parliament_report_id,
+                presentation_date=select_committee_report.presentation_date,
+                pdf_url=get_select_committee_report_url(
+                    select_committee_report.parliament_report_id
+                ),
+            )
+            for select_committee_report in bill_id_to_select_committee_reports.get(
+                bill_id, []
+            )
+        ],
     )
 
 
@@ -115,6 +132,9 @@ def get_act(sso_code: str, session: Session) -> GetActResponse:
         sorted({entry.bill_id for entry in entries if entry.bill_id is not None}),
         taken_down_report_ids,
         session,
+    )
+    bill_id_to_select_committee_reports = get_bill_id_to_select_committee_reports(
+        sorted(bill_id_to_visible_bill), session
     )
     sprs_report_ids = sorted(get_sprs_report_id_to_bill_id(bill_id_to_visible_bill))
     sprs_report_id_to_stage_lines: dict[str, list[BillStageLine]] = {}
@@ -129,7 +149,10 @@ def get_act(sso_code: str, session: Session) -> GetActResponse:
     entry_datas = []
     for entry in entries:
         bill_data = _get_entry_bill_data(
-            entry.bill_id, bill_id_to_visible_bill, sprs_report_id_to_stage_lines
+            entry.bill_id,
+            bill_id_to_visible_bill,
+            sprs_report_id_to_stage_lines,
+            bill_id_to_select_committee_reports,
         )
         entry_datas.append(
             ActEntryData(

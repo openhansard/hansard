@@ -13,6 +13,8 @@ from database.bill_report_speaker import BillReportSpeaker
 from database.bill_stage_line import BillStageLine
 from database.person import Person
 from database.report import Report
+from database.select_committee_report import SelectCommitteeReport
+from database.select_committee_report_bill import SelectCommitteeReportBill
 from database.speaker import Speaker
 from enums import (
     ActHistoryEntryKind,
@@ -23,6 +25,7 @@ from enums import (
 )
 from exceptions.report import ReportTakenDownException
 from middleware import bill as bill_middleware
+from middleware import select_committee_report as select_committee_report_middleware
 from middleware import takedown
 from schemas.bill import BillPersonData, GetBillResponse, GetPersonBillsResponse
 from services import act as act_service
@@ -362,6 +365,24 @@ class _World:
                 for membership_id in membership_ids
             }
 
+        class _FakeSelectCommitteeReportBill:
+            def __init__(self, session: Session):
+                pass
+
+            def get_all_by_bill_ids(
+                self, bill_ids: list[int]
+            ) -> list[SelectCommitteeReportBill]:
+                return []
+
+        class _FakeSelectCommitteeReport:
+            def __init__(self, session: Session):
+                pass
+
+            def get_by_ids(
+                self, select_committee_report_ids: list[int]
+            ) -> list[SelectCommitteeReport]:
+                return []
+
         monkeypatch = self._monkeypatch
         for module in (bill_service, bill_middleware):
             monkeypatch.setattr(module, "CRUDReport", _FakeReport)
@@ -382,6 +403,16 @@ class _World:
         monkeypatch.setattr(act_service, "CRUDActHistoryEntry", _FakeActHistoryEntry)
         monkeypatch.setattr(bill_service, "CRUDAct", _FakeAct)
         monkeypatch.setattr(act_service, "CRUDAct", _FakeAct)
+        monkeypatch.setattr(
+            select_committee_report_middleware,
+            "CRUDSelectCommitteeReportBill",
+            _FakeSelectCommitteeReportBill,
+        )
+        monkeypatch.setattr(
+            select_committee_report_middleware,
+            "CRUDSelectCommitteeReport",
+            _FakeSelectCommitteeReport,
+        )
         monkeypatch.setattr(bill_service, "CRUDPerson", _FakePerson)
         monkeypatch.setattr(bill_service, "CRUDMembership", _FakeMembership)
         monkeypatch.setattr(
