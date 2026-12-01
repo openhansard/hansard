@@ -21,6 +21,7 @@ import {
 import { LINK_CLASS_NAME, NUMBER_LOCALE } from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatParliament, formatSittingDate } from '@/lib/format'
+import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
 import { cn, isNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -137,7 +138,10 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             <NoticeAttendanceUnavailable />
           )}
         </section>
-        <TextSource sittingDate={data.sitting_date} officialRecordUrl={null} />
+        <TextSource
+          sittingDate={data.sitting_date}
+          officialRecordUrl={buildSittingRecordUrl(data.sitting_date)}
+        />
       </div>
     )
   },
