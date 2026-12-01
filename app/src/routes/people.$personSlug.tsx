@@ -19,6 +19,7 @@ import { TextHandAliasNote } from '@/components/people/TextHandAliasNote'
 import { TextPersonSummary } from '@/components/people/TextPersonSummary'
 import { TextSpellingNoteMarker } from '@/components/people/TextSpellingNoteMarker'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
+import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -321,6 +322,7 @@ export const Route = createFileRoute('/people/$personSlug')({
           </section>
         )}
         <SectionOffices personId={data.person_id} />
+        <TextReportProblem title={data.canonical_name} />
         <section aria-labelledby="reports" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <HeadingSection
