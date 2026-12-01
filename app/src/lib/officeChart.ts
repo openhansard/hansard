@@ -7,18 +7,28 @@ import type { PersonMembershipData } from '@/api/people/getPerson'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import {
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+  NUMBER_LOCALE,
   RANGE_SEPARATOR,
 } from '@/constants/constants'
 import { OfficeMisreadNeighbourSide } from '@/constants/offices/enums'
 import {
   OFFICE_CHART_ASSEMBLY_LABEL,
+  OFFICE_CHART_ATTENDANCE,
+  OFFICE_CHART_ATTENDANCE_PRESENT_SLOT,
+  OFFICE_CHART_ATTENDANCE_SITTINGS_SLOT,
   OFFICE_CHART_MISREAD_NOTE_AFTER,
   OFFICE_CHART_MISREAD_NOTE_BEFORE,
   OFFICE_CHART_MISREAD_NOTE_BOTH_SIDES,
   OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT,
   OFFICE_CHART_MISREAD_NOTE_READING_SLOT,
+  OFFICE_CHART_NOT_A_MEMBER_SUFFIX,
+  OFFICE_CHART_SEAT_SEPARATOR,
 } from '@/constants/people/constants'
-import { formatParliament, formatSittingDate } from '@/lib/format'
+import {
+  formatParliament,
+  formatParliamentRuns,
+  formatSittingDate,
+} from '@/lib/format'
 import {
   formatPrintedRangeSittingCount,
   getPrintedRangeSittingDates,
@@ -57,10 +67,14 @@ export interface OfficeChartColumnSpan {
   lastIndex: number
 }
 
+export interface OfficeChartSeatSpan extends OfficeChartColumnSpan {
+  memberships: PersonMembershipData[]
+}
+
 export interface OfficeChartSeatRow {
   constituencies: string[]
   isPrinted: boolean
-  spans: OfficeChartColumnSpan[]
+  spans: OfficeChartSeatSpan[]
 }
 
 export interface OfficeChartPartyLane {
@@ -81,6 +95,14 @@ export interface OfficeChartRangeText {
   parliament: string
   sittings: string
   note: string
+}
+
+export interface OfficeChartSeatText {
+  title: string
+  seat: string
+  period: string
+  parliaments: string
+  sittings: string
 }
 
 export enum OfficeChartLabelAlign {
@@ -222,13 +244,23 @@ export function buildOfficeChartPartyLanes(
         // a Nominated Member prints "Nominated Member of Parliament" as the party and
         // "Nominated Member" as the seat, so printing that seat would repeat the party
         isPrinted: seatKey !== '' && !membership.party.startsWith(seatKey),
-        spans: [{ firstIndex: index, lastIndex: index }],
+        spans: [
+          { firstIndex: index, lastIndex: index, memberships: [membership] },
+        ],
       })
       continue
     }
     const lastSpan = seatRow.spans[seatRow.spans.length - 1]
-    if (lastSpan.lastIndex + 1 === index) lastSpan.lastIndex = index
-    else seatRow.spans.push({ firstIndex: index, lastIndex: index })
+    if (lastSpan.lastIndex + 1 === index) {
+      lastSpan.lastIndex = index
+      lastSpan.memberships.push(membership)
+    } else {
+      seatRow.spans.push({
+        firstIndex: index,
+        lastIndex: index,
+        memberships: [membership],
+      })
+    }
   }
   return [...keyToLane.values()]
 }
@@ -304,6 +336,70 @@ export function getOfficeChartRangeText(
             chartRange.range.office_printed,
             chartRange.range.misread
           ),
+  }
+}
+
+function formatOfficeChartSeatPeriod(
+  memberships: PersonMembershipData[]
+): string {
+  const sittingDates = memberships
+    .flatMap((membership) => [
+      membership.first_sitting_date,
+      membership.last_sitting_date,
+    ])
+    .filter((sittingDate) => sittingDate !== null)
+    .sort()
+  if (sittingDates.length === 0) return ''
+  const firstSittingDate = sittingDates[0]
+  const lastSittingDate = sittingDates[sittingDates.length - 1]
+  return (
+    firstSittingDate === lastSittingDate
+      ? [firstSittingDate]
+      : [firstSittingDate, lastSittingDate]
+  )
+    .map(formatSittingDate)
+    .join(RANGE_SEPARATOR)
+}
+
+function formatOfficeChartSeatAttendance(
+  memberships: PersonMembershipData[]
+): string {
+  const presentCount = memberships.reduce(
+    (total, membership) => total + membership.present_count,
+    0
+  )
+  const sittingCount = memberships.reduce(
+    (total, membership) =>
+      total + membership.present_count + membership.absent_count,
+    0
+  )
+  if (sittingCount === 0) return ''
+  return OFFICE_CHART_ATTENDANCE.replace(
+    OFFICE_CHART_ATTENDANCE_PRESENT_SLOT,
+    presentCount.toLocaleString(NUMBER_LOCALE)
+  ).replace(
+    OFFICE_CHART_ATTENDANCE_SITTINGS_SLOT,
+    formatPrintedRangeSittingCount(sittingCount)
+  )
+}
+
+export function getOfficeChartSeatText(
+  lane: OfficeChartPartyLane,
+  row: OfficeChartSeatRow,
+  span: OfficeChartSeatSpan
+): OfficeChartSeatText {
+  return {
+    title: lane.isMember
+      ? lane.party
+      : `${lane.party}${OFFICE_CHART_NOT_A_MEMBER_SUFFIX}`,
+    seat: row.isPrinted
+      ? row.constituencies.join(OFFICE_CHART_SEAT_SEPARATOR)
+      : '',
+    period: formatOfficeChartSeatPeriod(span.memberships),
+    parliaments: formatParliamentRuns(
+      span.memberships.map((membership) => membership.parliament_number)
+    ),
+    sittings: formatOfficeChartSeatAttendance(span.memberships),
   }
 }
 

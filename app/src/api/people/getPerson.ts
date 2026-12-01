@@ -16,6 +16,10 @@ export interface PersonMembershipData {
   is_legislative_assembly: boolean
   is_member: boolean
   constituencies: string[]
+  first_sitting_date: string | null
+  last_sitting_date: string | null
+  present_count: number
+  absent_count: number
 }
 
 export interface ParliamentCountData {

@@ -23,6 +23,16 @@ export const OFFICE_CHART_MISREAD_NOTE_BEFORE =
 export const OFFICE_CHART_MISREAD_NOTE_AFTER =
   "Parliament's copy reads '{printed}' here. The sittings after read '{reading}'."
 
+export const OFFICE_CHART_NOT_A_MEMBER_SUFFIX = ' (not a member)'
+
+export const OFFICE_CHART_SEAT_SEPARATOR = ', '
+
+export const OFFICE_CHART_ATTENDANCE_PRESENT_SLOT = '{present}'
+
+export const OFFICE_CHART_ATTENDANCE_SITTINGS_SLOT = '{sittings}'
+
+export const OFFICE_CHART_ATTENDANCE = 'Present at {present} of {sittings}'
+
 export const BILL_DEFINITION =
   'A Bill the member spoke on, at one of its readings or in the Budget debate. Speaking from the chair does not count.'
 

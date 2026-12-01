@@ -1,10 +1,48 @@
-from sqlalchemy import func, true
-from sqlmodel import Session, select
+from datetime import date
+
+from sqlalchemy import ColumnElement, func, true
+from sqlalchemy.sql.selectable import LateralFromClause
+from sqlmodel import Session, col, select
+from sqlmodel.sql.expression import Select
 
 from database.attendance import Attendance
 from database.report import Report
 from database.sitting import Sitting
+from database.speaker import Speaker
 from utils.sitting_date import SITTING_DATE_FORMAT
+
+
+def _get_sitting_date() -> ColumnElement:
+    return func.to_date(Sitting.sitting_date, SITTING_DATE_FORMAT)
+
+
+def _get_sitting_parliament_numbers() -> LateralFromClause:
+    # NOTE: equality on the sitting date, not a cast of it, so each sitting probes the report index; every report is dated midnight, and a one-day range's cost estimate set off JIT
+    return (
+        select(Report.parliament_number)
+        .where(Report.sitting_date == _get_sitting_date())
+        .distinct()
+        .lateral()
+    )
+
+
+def _get_membership_id_and_value_in_own_parliament_statement(
+    value: ColumnElement, membership_ids: list[int]
+) -> Select:
+    sitting_parliament_numbers = _get_sitting_parliament_numbers()
+    return (
+        select(Attendance.speaker_id, value)
+        .select_from(Attendance)
+        .join(Sitting, col(Sitting.id) == col(Attendance.sitting_id))
+        .join(Speaker, col(Speaker.id) == col(Attendance.speaker_id))
+        .join(
+            sitting_parliament_numbers,
+            sitting_parliament_numbers.c.parliament_number
+            == col(Speaker.parliament_number),
+        )
+        .where(col(Attendance.speaker_id).in_(membership_ids))
+        .group_by(col(Attendance.speaker_id))
+    )
 
 
 class CRUDAttendance:
@@ -14,14 +52,7 @@ class CRUDAttendance:
     def get_parliament_number_to_count_by_membership_ids_and_is_present(
         self, membership_ids: list[int], is_present: bool
     ) -> dict[int, int]:
-        sitting_date = func.to_date(Sitting.sitting_date, SITTING_DATE_FORMAT)
-        # NOTE: equality on the sitting date, not a cast of it, so each sitting probes the report index; every report is dated midnight, and a one-day range's cost estimate set off JIT
-        sitting_parliament_numbers = (
-            select(Report.parliament_number)
-            .where(Report.sitting_date == sitting_date)
-            .distinct()
-            .lateral()
-        )
+        sitting_parliament_numbers = _get_sitting_parliament_numbers()
         statement = (
             select(sitting_parliament_numbers.c.parliament_number, func.count())
             .select_from(Attendance)
@@ -35,6 +66,41 @@ class CRUDAttendance:
         return {
             parliament_number: attendance_count
             for parliament_number, attendance_count in rows
+        }
+
+    def get_membership_id_to_first_sitting_date_by_membership_ids_in_own_parliament(
+        self, membership_ids: list[int]
+    ) -> dict[int, date]:
+        statement = _get_membership_id_and_value_in_own_parliament_statement(
+            func.min(_get_sitting_date()), membership_ids
+        )
+        rows = self.session.exec(statement).all()
+        return {
+            membership_id: first_sitting_date
+            for membership_id, first_sitting_date in rows
+        }
+
+    def get_membership_id_to_last_sitting_date_by_membership_ids_in_own_parliament(
+        self, membership_ids: list[int]
+    ) -> dict[int, date]:
+        statement = _get_membership_id_and_value_in_own_parliament_statement(
+            func.max(_get_sitting_date()), membership_ids
+        )
+        rows = self.session.exec(statement).all()
+        return {
+            membership_id: last_sitting_date
+            for membership_id, last_sitting_date in rows
+        }
+
+    def get_membership_id_to_count_by_membership_ids_and_is_present_in_own_parliament(
+        self, membership_ids: list[int], is_present: bool
+    ) -> dict[int, int]:
+        statement = _get_membership_id_and_value_in_own_parliament_statement(
+            func.count(), membership_ids
+        ).where(col(Attendance.is_present).is_(is_present))
+        rows = self.session.exec(statement).all()
+        return {
+            membership_id: attendance_count for membership_id, attendance_count in rows
         }
 
     def get_all_by_sitting_id(self, sitting_id: int) -> list[Attendance]:

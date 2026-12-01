@@ -17,6 +17,7 @@ import {
   getOfficeChartBarSpan,
   getOfficeChartPercent,
   getOfficeChartRangeText,
+  getOfficeChartSeatText,
   OfficeChartLabelAlign,
 } from '@/lib/officeChart'
 import { describe, expect, it } from 'vitest'
@@ -78,6 +79,10 @@ function buildPersonMembership(
     is_legislative_assembly: false,
     is_member: isMember,
     constituencies,
+    first_sitting_date: null,
+    last_sitting_date: null,
+    present_count: 0,
+    absent_count: 0,
   }
 }
 
@@ -210,12 +215,11 @@ describe('buildOfficeChartPartyLanes', () => {
   }))
 
   it('gives each party a lane and each seat a row, joining back-to-back Parliaments', () => {
+    const angMoKioEighth = buildPersonMembership(8, 'PAP', ['Ang Mo Kio'])
+    const teckGhee = buildPersonMembership(6, 'PAP', ['Teck Ghee'])
+    const angMoKioSeventh = buildPersonMembership(7, 'PAP', ['Ang Mo Kio'])
     const lanes = buildOfficeChartPartyLanes(
-      [
-        buildPersonMembership(8, 'PAP', ['Ang Mo Kio']),
-        buildPersonMembership(6, 'PAP', ['Teck Ghee']),
-        buildPersonMembership(7, 'PAP', ['Ang Mo Kio']),
-      ],
+      [angMoKioEighth, teckGhee, angMoKioSeventh],
       columns,
       new Map()
     )
@@ -229,12 +233,18 @@ describe('buildOfficeChartPartyLanes', () => {
           {
             constituencies: ['Teck Ghee'],
             isPrinted: true,
-            spans: [{ firstIndex: 0, lastIndex: 0 }],
+            spans: [{ firstIndex: 0, lastIndex: 0, memberships: [teckGhee] }],
           },
           {
             constituencies: ['Ang Mo Kio'],
             isPrinted: true,
-            spans: [{ firstIndex: 1, lastIndex: 2 }],
+            spans: [
+              {
+                firstIndex: 1,
+                lastIndex: 2,
+                memberships: [angMoKioSeventh, angMoKioEighth],
+              },
+            ],
           },
         ],
       },
@@ -253,9 +263,14 @@ describe('buildOfficeChartPartyLanes', () => {
     )
 
     expect(lanes.map((lane) => lane.party)).toEqual(['SDP', 'SPP'])
-    expect(lanes[0].seatRows[0].spans).toEqual([
-      { firstIndex: 0, lastIndex: 0 },
-      { firstIndex: 3, lastIndex: 3 },
+    expect(
+      lanes[0].seatRows[0].spans.map(({ firstIndex, lastIndex }) => [
+        firstIndex,
+        lastIndex,
+      ])
+    ).toEqual([
+      [0, 0],
+      [3, 3],
     ])
   })
 
@@ -314,6 +329,90 @@ describe('getOfficeChartPercent', () => {
     expect(getOfficeChartBarSpan(columns, SECOND_MINISTER_RANGE)).toEqual({
       left: 50,
       width: 50,
+    })
+  })
+})
+
+describe('getOfficeChartSeatText', () => {
+  function getFirstSeatText(
+    memberships: PersonMembershipData[],
+    parliamentNumbers: number[]
+  ) {
+    const [lane] = buildOfficeChartPartyLanes(
+      memberships,
+      parliamentNumbers.map((parliamentNumber) => ({
+        parliamentNumber,
+        firstDay: 0,
+        lastDay: 0,
+      })),
+      new Map()
+    )
+    const [row] = lane.seatRows
+    return getOfficeChartSeatText(lane, row, row.spans[0])
+  }
+
+  it('gives the party, seat, first and last sitting, Parliaments and attendance', () => {
+    const tenth = {
+      ...buildPersonMembership(10, 'SDA', ['Potong Pasir']),
+      first_sitting_date: '2002-03-25',
+      last_sitting_date: '2006-04-03',
+      present_count: 127,
+      absent_count: 8,
+    }
+    const eleventh = {
+      ...buildPersonMembership(11, 'SDA', ['Potong Pasir']),
+      first_sitting_date: '2006-11-02',
+      last_sitting_date: '2011-04-11',
+      present_count: 112,
+      absent_count: 15,
+    }
+
+    expect(getFirstSeatText([tenth, eleventh], [10, 11])).toEqual({
+      title: 'SDA',
+      seat: 'Potong Pasir',
+      period: '25 March 2002 to 11 April 2011',
+      parliaments: 'Parliaments 10 to 11',
+      sittings: 'Present at 239 of 262 sittings',
+    })
+  })
+
+  it('joins the seats of a group constituency and gives one date for one sitting', () => {
+    const membership = {
+      ...buildPersonMembership(9, 'PAP', ['Aljunied', 'Kaki Bukit']),
+      first_sitting_date: '1997-06-05',
+      last_sitting_date: '1997-06-05',
+      present_count: 1,
+      absent_count: 0,
+    }
+
+    expect(getFirstSeatText([membership], [9])).toEqual({
+      title: 'PAP',
+      seat: 'Aljunied, Kaki Bukit',
+      period: '5 June 1997',
+      parliaments: 'Parliament 9',
+      sittings: 'Present at 1 of 1 sitting',
+    })
+  })
+
+  it('leaves out the seat a Nominated Member prints as the party', () => {
+    const membership = buildPersonMembership(
+      12,
+      'Nominated Member of Parliament',
+      ['Nominated Member']
+    )
+
+    expect(getFirstSeatText([membership], [12]).seat).toBe('')
+  })
+
+  it('leaves out the period and attendance of a seat with no attendance list', () => {
+    const membership = buildPersonMembership(6, 'SPP', ['Potong Pasir'], false)
+
+    expect(getFirstSeatText([membership], [6])).toEqual({
+      title: 'SPP (not a member)',
+      seat: 'Potong Pasir',
+      period: '',
+      parliaments: 'Parliament 6',
+      sittings: '',
     })
   })
 })

@@ -272,6 +272,26 @@ def get_person(person_id: int, session: Session) -> GetPersonResponse:
     ).get_parliament_number_to_count_by_membership_ids_and_is_present(
         membership_ids, False
     )
+    membership_id_to_first_sitting_date = CRUDAttendance(
+        session
+    ).get_membership_id_to_first_sitting_date_by_membership_ids_in_own_parliament(
+        membership_ids
+    )
+    membership_id_to_last_sitting_date = CRUDAttendance(
+        session
+    ).get_membership_id_to_last_sitting_date_by_membership_ids_in_own_parliament(
+        membership_ids
+    )
+    membership_id_to_present_count = CRUDAttendance(
+        session
+    ).get_membership_id_to_count_by_membership_ids_and_is_present_in_own_parliament(
+        membership_ids, True
+    )
+    membership_id_to_absent_count = CRUDAttendance(
+        session
+    ).get_membership_id_to_count_by_membership_ids_and_is_present_in_own_parliament(
+        membership_ids, False
+    )
     parliament_numbers = sorted(
         set(parliament_number_to_speech_count)
         | set(parliament_number_to_questions_asked_count)
@@ -299,6 +319,12 @@ def get_person(person_id: int, session: Session) -> GetPersonResponse:
                 is_legislative_assembly=membership.is_legislative_assembly,
                 is_member=membership.is_member,
                 constituencies=membership_id_to_location_names.get(membership.id, []),
+                first_sitting_date=membership_id_to_first_sitting_date.get(
+                    membership.id
+                ),
+                last_sitting_date=membership_id_to_last_sitting_date.get(membership.id),
+                present_count=membership_id_to_present_count.get(membership.id, 0),
+                absent_count=membership_id_to_absent_count.get(membership.id, 0),
             )
             for membership in memberships
         ],

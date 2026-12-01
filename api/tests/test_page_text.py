@@ -607,6 +607,10 @@ def _get_person_membership(
         is_legislative_assembly=parliament_number == 0,
         is_member=is_member,
         constituencies=constituencies,
+        first_sitting_date=None,
+        last_sitting_date=None,
+        present_count=0,
+        absent_count=0,
     )
 
 

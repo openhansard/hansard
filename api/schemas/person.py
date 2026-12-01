@@ -56,6 +56,10 @@ class PersonMembershipData(BaseModel):
     is_legislative_assembly: bool
     is_member: bool
     constituencies: list[str]
+    first_sitting_date: Optional[date]
+    last_sitting_date: Optional[date]
+    present_count: int
+    absent_count: int
 
 
 class ParliamentCountData(BaseModel):

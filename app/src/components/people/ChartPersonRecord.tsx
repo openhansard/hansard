@@ -20,12 +20,9 @@ import {
 } from '@/constants/constants'
 import { BILL_DEFINITION } from '@/constants/people/constants'
 import { isConstituency } from '@/lib/constituency'
-import { formatParliamentRange } from '@/lib/format'
 import type {
-  OfficeChartBarSpan,
   OfficeChartColumnSpan,
   OfficeChartLabelFit,
-  OfficeChartRange,
 } from '@/lib/officeChart'
 import {
   buildOfficeChartColumns,
@@ -35,6 +32,7 @@ import {
   formatOfficeChartParliament,
   getOfficeChartBarSpan,
   getOfficeChartRangeText,
+  getOfficeChartSeatText,
   OfficeChartLabelAlign,
 } from '@/lib/officeChart'
 import { cn } from '@/lib/utils'
@@ -96,9 +94,11 @@ interface ChartPersonRecordProps {
   parliaments: ParliamentData[]
 }
 
-interface ChartOfficesBarProps {
-  chartRange: OfficeChartRange
-  span: OfficeChartBarSpan
+interface ChartRecordBarProps {
+  style: CSSProperties
+  title: string
+  lines: string[]
+  note: string
 }
 
 function getTextMeasurer(element: HTMLElement): (text: string) => number {
@@ -180,10 +180,9 @@ function renderCountLabel(countRow: CountRow) {
   )
 }
 
-function ChartOfficesBar({ chartRange, span }: ChartOfficesBarProps) {
+function ChartRecordBar({ style, title, lines, note }: ChartRecordBarProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false)
-  const { title, period, parliament, sittings, note } =
-    getOfficeChartRangeText(chartRange)
+  const shownLines = lines.filter((line) => line !== '')
 
   function openOnClick(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
@@ -196,7 +195,7 @@ function ChartOfficesBar({ chartRange, span }: ChartOfficesBarProps) {
         <button
           type="button"
           aria-label={title}
-          style={{ left: `${span.left}%`, width: `${span.width}%` }}
+          style={style}
           className={cn(
             'before:bg-chart-bar hover:before:bg-chart-bar-hover focus-visible:before:outline-ring absolute inset-y-0 min-w-2 outline-hidden before:absolute before:inset-x-0 before:top-1/2 before:h-2 before:-translate-y-1/2 before:rounded-xs focus-visible:before:outline-1 focus-visible:before:outline-offset-2 focus-visible:before:outline-solid',
             isOpen && 'before:bg-chart-bar-hover',
@@ -207,13 +206,13 @@ function ChartOfficesBar({ chartRange, span }: ChartOfficesBarProps) {
       </TooltipTrigger>
       <TooltipContent
         hideWhenDetached
-        aria-label={`${period}, ${parliament}, ${sittings}${note === '' ? '' : `. ${note}`}`}
+        aria-label={`${shownLines.join(', ')}${note === '' ? '' : `. ${note}`}`}
         className="max-w-72 text-left"
       >
         <p className="font-medium">{title}</p>
-        <p>{period}</p>
-        <p>{parliament}</p>
-        <p>{sittings}</p>
+        {shownLines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
         {note !== '' && <p className="mt-2">{note}</p>}
       </TooltipContent>
     </Tooltip>
@@ -382,20 +381,19 @@ export function ChartPersonRecord({
               </div>
             )}
             <div className={cn(TRACK_CLASS_NAME, 'h-5 self-start')}>
-              {row.spans.map((span) => (
-                <div
-                  key={span.firstIndex}
-                  className="bg-chart-bar absolute top-1/2 h-2 -translate-y-1/2 rounded-xs"
-                  style={getColumnSpanStyle(span, columns.length)}
-                >
-                  <span className="sr-only">
-                    {formatParliamentRange([
-                      columns[span.firstIndex].parliamentNumber,
-                      columns[span.lastIndex].parliamentNumber,
-                    ])}
-                  </span>
-                </div>
-              ))}
+              {row.spans.map((span) => {
+                const { title, seat, period, parliaments, sittings } =
+                  getOfficeChartSeatText(lane, row, span)
+                return (
+                  <ChartRecordBar
+                    key={span.firstIndex}
+                    style={getColumnSpanStyle(span, columns.length)}
+                    title={title}
+                    lines={[seat, period, parliaments, sittings]}
+                    note=""
+                  />
+                )
+              })}
             </div>
           </Fragment>
         ))}
@@ -432,13 +430,20 @@ export function ChartPersonRecord({
               </div>
             )}
             <div className={cn(TRACK_CLASS_NAME, 'min-h-5')}>
-              {row.ranges.map((chartRange, rangeIndex) => (
-                <ChartOfficesBar
-                  key={`${laneIndex}-${rowIndex}-${rangeIndex}`}
-                  chartRange={chartRange}
-                  span={getOfficeChartBarSpan(columns, chartRange.range)}
-                />
-              ))}
+              {row.ranges.map((chartRange, rangeIndex) => {
+                const span = getOfficeChartBarSpan(columns, chartRange.range)
+                const { title, period, parliament, sittings, note } =
+                  getOfficeChartRangeText(chartRange)
+                return (
+                  <ChartRecordBar
+                    key={`${laneIndex}-${rowIndex}-${rangeIndex}`}
+                    style={{ left: `${span.left}%`, width: `${span.width}%` }}
+                    title={title}
+                    lines={[period, parliament, sittings]}
+                    note={note}
+                  />
+                )
+              })}
             </div>
           </Fragment>
         ))}
