@@ -18,7 +18,7 @@ from database.bill_stage_line import BillStageLine
 from database.report import Report
 from database.speaker import Speaker
 from database.speech import Speech
-from enums import BillReportPart, BillStage, PreviewType
+from enums import BillReportPart, BillStage, PreviewType, ReportType
 from middleware.bill_part import ReportBill, get_report_bill, get_report_bill_part
 from middleware.membership import get_membership_id_to_person
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
@@ -98,6 +98,7 @@ _MINISTERS_REPLY_TITLE_LABEL = "Minister's reply"
 _SECOND_READING_DEBATE_RESUMED_TITLE_LABEL = "Second reading debate resumed"
 _LEADING_THE = re.compile(r"^the\s+", re.IGNORECASE)
 _BILL_WORD = re.compile(r"\bbill\b", re.IGNORECASE)
+_ADJOURN_WORD = re.compile(r"\badjourn", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -304,12 +305,41 @@ def _get_bill_report_description(report_id: int, session: Session) -> Optional[s
     return None
 
 
+# NOTE: an adjournment matter opens on the motion that Parliament adjourn, so the description is the first paragraph outside the chair by anyone but its mover, the Member who raised the matter
+def _get_adjournment_matter_description(
+    report_id: int, session: Session
+) -> Optional[str]:
+    debate_speeches = [
+        speech
+        for speech in CRUDSpeech(session).get_all_by_report_id(report_id)
+        if speech.speaker is not None
+        and speech.speaker != _EMPTY_LABEL
+        and not is_chair_speaker_label(speech.speaker)
+    ]
+    if not debate_speeches:
+        return None
+    mover_speech = debate_speeches[0]
+    if _ADJOURN_WORD.search(mover_speech.transcript) is None:
+        return None
+    for speech in debate_speeches[1:]:
+        if speech.speaker is not None and speech.speaker != mover_speech.speaker:
+            return get_paragraph_quote(speech.speaker, speech.transcript)
+    return None
+
+
 def _get_report_preview_description(
     report_id: int,
+    report_type: str,
     sitting_date_label: str,
     stage_lines: list[BillStageLine],
     session: Session,
 ) -> str:
+    if report_type == ReportType.ADJOURNMENT_MATTER:
+        adjournment_matter_description = _get_adjournment_matter_description(
+            report_id, session
+        )
+        if adjournment_matter_description is not None:
+            return adjournment_matter_description
     if not stage_lines:
         return _get_report_description(report_id, sitting_date_label, session)
     bill_report_description = _get_bill_report_description(report_id, session)
@@ -351,7 +381,7 @@ def _get_report_part_description(
         if bill_report_description is not None:
             return bill_report_description
     report_preview_description = _get_report_preview_description(
-        report.id, sitting_date_label, stage_lines, session
+        report.id, report.report_type, sitting_date_label, stage_lines, session
     )
     if report_part == BillReportPart.SECOND_AND_THIRD_READING:
         third_reading_line = [
