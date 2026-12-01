@@ -67,7 +67,7 @@ function getLabelStyle(
 
 function ChartOfficesBar({ chartRange, span }: ChartOfficesBarProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false)
-  const { title, period, parliament, sittings } =
+  const { title, period, parliament, sittings, note } =
     getOfficeChartRangeText(chartRange)
 
   function openOnClick(event: MouseEvent<HTMLButtonElement>) {
@@ -84,20 +84,22 @@ function ChartOfficesBar({ chartRange, span }: ChartOfficesBarProps) {
           style={{ left: `${span.left}%`, width: `${span.width}%` }}
           className={cn(
             'before:bg-chart-bar hover:before:bg-chart-bar-hover focus-visible:before:outline-ring absolute inset-y-0 min-w-2 outline-hidden before:absolute before:inset-x-0 before:top-1/2 before:h-2 before:-translate-y-1/2 before:rounded-xs focus-visible:before:outline-1 focus-visible:before:outline-offset-2 focus-visible:before:outline-solid',
-            isOpen && 'before:bg-chart-bar-hover'
+            isOpen && 'before:bg-chart-bar-hover',
+            note !== '' && 'z-10'
           )}
           onClick={openOnClick}
         />
       </TooltipTrigger>
       <TooltipContent
         hideWhenDetached
-        aria-label={`${period}, ${parliament}, ${sittings}`}
+        aria-label={`${period}, ${parliament}, ${sittings}${note === '' ? '' : `. ${note}`}`}
         className="max-w-72 text-left"
       >
         <p className="font-medium">{title}</p>
         <p>{period}</p>
         <p>{parliament}</p>
         <p>{sittings}</p>
+        {note !== '' && <p className="mt-2">{note}</p>}
       </TooltipContent>
     </Tooltip>
   )

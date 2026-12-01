@@ -1,11 +1,22 @@
-import type { PrintedRangeData } from '@/api/offices/getOffices'
+import type {
+  OfficeMisreadData,
+  PrintedRangeData,
+} from '@/api/offices/getOffices'
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import {
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   RANGE_SEPARATOR,
 } from '@/constants/constants'
-import { OFFICE_CHART_ASSEMBLY_LABEL } from '@/constants/people/constants'
+import { OfficeMisreadNeighbourSide } from '@/constants/offices/enums'
+import {
+  OFFICE_CHART_ASSEMBLY_LABEL,
+  OFFICE_CHART_MISREAD_NOTE_AFTER,
+  OFFICE_CHART_MISREAD_NOTE_BEFORE,
+  OFFICE_CHART_MISREAD_NOTE_BOTH_SIDES,
+  OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT,
+  OFFICE_CHART_MISREAD_NOTE_READING_SLOT,
+} from '@/constants/people/constants'
 import { formatParliament, formatSittingDate } from '@/lib/format'
 import {
   formatPrintedRangeSittingCount,
@@ -52,6 +63,7 @@ export interface OfficeChartRangeText {
   period: string
   parliament: string
   sittings: string
+  note: string
 }
 
 export enum OfficeChartLabelAlign {
@@ -186,6 +198,31 @@ export function getOfficeChartBarSpan(
   return { left, width: Math.max(right - left, 0) }
 }
 
+function getOfficeChartMisreadNoteTemplate(
+  neighbourSide: OfficeMisreadNeighbourSide
+): string {
+  switch (neighbourSide) {
+    case OfficeMisreadNeighbourSide.BOTH:
+      return OFFICE_CHART_MISREAD_NOTE_BOTH_SIDES
+    case OfficeMisreadNeighbourSide.BEFORE:
+      return OFFICE_CHART_MISREAD_NOTE_BEFORE
+    case OfficeMisreadNeighbourSide.AFTER:
+      return OFFICE_CHART_MISREAD_NOTE_AFTER
+  }
+}
+
+export function formatOfficeChartMisreadNote(
+  officePrinted: string,
+  misread: OfficeMisreadData
+): string {
+  return getOfficeChartMisreadNoteTemplate(misread.neighbour_side)
+    .replace(OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT, officePrinted)
+    .replace(
+      OFFICE_CHART_MISREAD_NOTE_READING_SLOT,
+      misread.neighbour_office_printed
+    )
+}
+
 export function getOfficeChartRangeText(
   chartRange: OfficeChartRange
 ): OfficeChartRangeText {
@@ -196,6 +233,13 @@ export function getOfficeChartRangeText(
       .join(RANGE_SEPARATOR),
     parliament: formatParliament(chartRange.parliamentNumber),
     sittings: formatPrintedRangeSittingCount(chartRange.range.sitting_count),
+    note:
+      chartRange.range.misread === null
+        ? ''
+        : formatOfficeChartMisreadNote(
+            chartRange.range.office_printed,
+            chartRange.range.misread
+          ),
   }
 }
 

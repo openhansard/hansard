@@ -10,6 +10,19 @@ export const SPELLING_NOTE_NUMBER = 1
 
 export const OFFICE_CHART_ASSEMBLY_LABEL = 'Assembly'
 
+export const OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT = '{printed}'
+
+export const OFFICE_CHART_MISREAD_NOTE_READING_SLOT = '{reading}'
+
+export const OFFICE_CHART_MISREAD_NOTE_BOTH_SIDES =
+  "Parliament's copy reads '{printed}' here. The sittings before and after read '{reading}'."
+
+export const OFFICE_CHART_MISREAD_NOTE_BEFORE =
+  "Parliament's copy reads '{printed}' here. The sittings before read '{reading}'."
+
+export const OFFICE_CHART_MISREAD_NOTE_AFTER =
+  "Parliament's copy reads '{printed}' here. The sittings after read '{reading}'."
+
 export const BILL_DEFINITION =
   'A Bill the member spoke on, at one of its readings or in the Budget debate. Speaking from the chair does not count.'
 

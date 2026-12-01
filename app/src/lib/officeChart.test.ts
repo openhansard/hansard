@@ -1,11 +1,16 @@
 import type { OfficeLaneData, PrintedRangeData } from '@/api/offices/getOffices'
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
-import { AttendanceOfficeSource, OfficeClass } from '@/constants/offices/enums'
+import {
+  AttendanceOfficeSource,
+  OfficeClass,
+  OfficeMisreadNeighbourSide,
+} from '@/constants/offices/enums'
 import {
   buildOfficeChartColumns,
   buildOfficeChartLanes,
   fitOfficeChartLabels,
+  formatOfficeChartMisreadNote,
   formatOfficeChartParliament,
   getOfficeChartBarSpan,
   getOfficeChartPercent,
@@ -228,6 +233,7 @@ describe('getOfficeChartRangeText', () => {
       period: '1 July 1959 to 19 November 1964',
       parliament: 'Legislative Assembly',
       sittings: '171 sittings',
+      note: '',
     })
   })
 
@@ -239,6 +245,7 @@ describe('getOfficeChartRangeText', () => {
       period: '1 June 1983',
       parliament: 'Parliament 5',
       sittings: '10 sittings',
+      note: '',
     })
     expect(
       getOfficeChartRangeText({
@@ -252,6 +259,64 @@ describe('getOfficeChartRangeText', () => {
         parliamentNumber: 5,
       }).sittings
     ).toBe('1 sitting')
+  })
+})
+
+describe('formatOfficeChartMisreadNote', () => {
+  it('names the sittings before and after when both neighbours print the title', () => {
+    expect(
+      formatOfficeChartMisreadNote('Prime Ministdr', {
+        neighbour_office_printed: 'Prime Minister',
+        neighbour_side: OfficeMisreadNeighbourSide.BOTH,
+      })
+    ).toBe(
+      "Parliament's copy reads 'Prime Ministdr' here. The sittings before and after read 'Prime Minister'."
+    )
+  })
+
+  it('names only the sittings before at the end of a membership', () => {
+    expect(
+      formatOfficeChartMisreadNote('Minister for Nrational Development', {
+        neighbour_office_printed: 'Minister for National Development',
+        neighbour_side: OfficeMisreadNeighbourSide.BEFORE,
+      })
+    ).toBe(
+      "Parliament's copy reads 'Minister for Nrational Development' here. The sittings before read 'Minister for National Development'."
+    )
+  })
+
+  it('names only the sittings after at the start of a membership', () => {
+    expect(
+      formatOfficeChartMisreadNote('Minister for Dgence', {
+        neighbour_office_printed: 'Minister for Defence',
+        neighbour_side: OfficeMisreadNeighbourSide.AFTER,
+      })
+    ).toBe(
+      "Parliament's copy reads 'Minister for Dgence' here. The sittings after read 'Minister for Defence'."
+    )
+  })
+
+  it('puts the note in the text of a misread range', () => {
+    expect(
+      getOfficeChartRangeText({
+        range: {
+          ...buildPrintedRange(
+            'Prime Ministdr',
+            '1985-03-27',
+            '1985-03-27',
+            [],
+            1
+          ),
+          misread: {
+            neighbour_office_printed: 'Prime Minister',
+            neighbour_side: OfficeMisreadNeighbourSide.BOTH,
+          },
+        },
+        parliamentNumber: 6,
+      }).note
+    ).toBe(
+      "Parliament's copy reads 'Prime Ministdr' here. The sittings before and after read 'Prime Minister'."
+    )
   })
 })
 
