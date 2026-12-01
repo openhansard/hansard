@@ -11,6 +11,10 @@ _PARLIAMENTARY_SECRETARY = "Parliamentary Secretary"
 _MINISTER = "Minister"
 _MINISTERS = "Ministers"
 _MINISTER_OF_STATE = "Minister of State"
+_MINISTRY = "Ministry"
+_SENIOR = "Senior"
+_MISPRINT_RANK_WORDS = (_MINISTER, _SENIOR, _DEPUTY)
+_PARLIAMENTARY_SECRETARY_MISPRINT_RATIO = 0.8
 _MINISTRY_MISPRINT_COVERAGE = 0.5
 _MINISTRY_MISPRINT_MIN_RUN = 3
 _SMALL_WORDS = ("of", "the", "and", "for", "in", "to")
@@ -18,14 +22,19 @@ _ROLE = re.compile(
     r"((?:Acting |Second |First |Coordinating |Assistant )?"
     r"(?:Deputy Prime Minister|Prime Minister|Senior Minister of State|Minister of State|"
     r"Senior Parliamentary Secretary|Parliamentary Secretary|Senior Minister|Minister Mentor|Minister-in-charge|Minister))"
-    r"(?= [a-z]| For | \(|,|$|\.)"
+    r"(?![\w'-]|(?<=\bMinister) (?!For\b)[A-Z])"
 )
 _DEPUTY_PRIME_MINISTER_CLAUSE = re.compile(
-    r"\b(first |second )?deputy\.? prime minister", re.IGNORECASE
+    r"\b(first |second )?deputy\.? prime\b", re.IGNORECASE
 )
 _WORD = re.compile(r"[A-Za-z]+")
-_JOINED_PRIME_MINISTER = re.compile(r"(?<=\bPrime)(?=Minister)")
+_JOINED_RANK_WORD = re.compile(r"\b(Prime|Senior|Deputy)(?=[A-Z])")
+_PARLIAMENTARY_SECRETARY_HEAD = re.compile(r"^(.*?)(\S+ \S+)(?=[\s.]*to ?the\b)")
+_HYPHEN_LINE_BREAK = re.compile(r"(?<=[a-z]-) (?=[a-z])")
 _MINISTER_STATE_MISPRINT = re.compile(r"\bMinister State\b")
+_MINISTRY_AFTER_MINISTER_OF_STATE = re.compile(
+    r"(?<=Minister of State, )Minister(?= of\b)"
+)
 _TITLE_PUNCTUATION = re.compile(r"[.,;]")
 _HONORIFIC = re.compile(r"^(The Honourable\s+)?(Mr|Mdm)\s+", re.IGNORECASE)
 
@@ -42,31 +51,55 @@ class _RoleClause:
     text: str
 
 
-def _is_minister_misprint(word: str) -> bool:
-    if word == _MINISTER or word == _MINISTERS:
+def _is_rank_word_misprint(word: str, rank_word: str) -> bool:
+    if word == rank_word or word == _MINISTERS:
         return False
-    shared_prefix_length = len(commonprefix((word, _MINISTER)))
+    shared_prefix_length = len(commonprefix((word, rank_word)))
     return (
-        word[shared_prefix_length + 1 :] == _MINISTER[shared_prefix_length + 1 :]
-        or word[shared_prefix_length:] == _MINISTER[shared_prefix_length + 1 :]
-        or word[shared_prefix_length + 1 :] == _MINISTER[shared_prefix_length:]
+        word[shared_prefix_length + 1 :] == rank_word[shared_prefix_length + 1 :]
+        or word[shared_prefix_length:] == rank_word[shared_prefix_length + 1 :]
+        or word[shared_prefix_length + 1 :] == rank_word[shared_prefix_length:]
     )
 
 
-def _get_minister_word(word_match: re.Match[str]) -> str:
+def _get_rank_word(word_match: re.Match[str]) -> str:
     word = word_match.group(0)
-    return _MINISTER if _is_minister_misprint(word) else word
+    return next(
+        (
+            rank_word
+            for rank_word in _MISPRINT_RANK_WORDS
+            if _is_rank_word_misprint(word, rank_word)
+        ),
+        word,
+    )
+
+
+def _get_parliamentary_secretary_head(head_match: re.Match[str]) -> str:
+    rank_prefix, rank_words = head_match.groups()
+    if (
+        SequenceMatcher(
+            None, rank_words.lower(), _PARLIAMENTARY_SECRETARY.lower(), autojunk=False
+        ).ratio()
+        < _PARLIAMENTARY_SECRETARY_MISPRINT_RATIO
+    ):
+        return head_match.group(0)
+    return _TITLE_PUNCTUATION.sub("", rank_prefix) + _PARLIAMENTARY_SECRETARY
 
 
 def _get_rank_text(office_printed: str) -> str:
-    rank_text = _WORD.sub(_get_minister_word, office_printed)
-    rank_text = _JOINED_PRIME_MINISTER.sub(" ", rank_text)
-    return _MINISTER_STATE_MISPRINT.sub(_MINISTER_OF_STATE, rank_text)
+    rank_text = _JOINED_RANK_WORD.sub(r"\1 ", office_printed)
+    rank_text = _WORD.sub(_get_rank_word, rank_text)
+    rank_text = _PARLIAMENTARY_SECRETARY_HEAD.sub(
+        _get_parliamentary_secretary_head, rank_text
+    )
+    rank_text = _HYPHEN_LINE_BREAK.sub("", rank_text)
+    rank_text = _MINISTER_STATE_MISPRINT.sub(_MINISTER_OF_STATE, rank_text)
+    return _MINISTRY_AFTER_MINISTER_OF_STATE.sub(_MINISTRY, rank_text)
 
 
-def _get_no_ministry_lane_name(office_printed: str) -> str:
+def _get_no_ministry_lane_name(rank_text: str) -> str:
     words = (
-        _HONORIFIC.sub("", _TITLE_PUNCTUATION.sub("", office_printed.strip()))
+        _HONORIFIC.sub("", _TITLE_PUNCTUATION.sub("", rank_text.strip()))
         .lower()
         .split()
     )
@@ -176,7 +209,7 @@ def get_office_lanes(
         OfficeLane(
             name=role_matches[0].group(1)
             if role_matches
-            else _get_no_ministry_lane_name(office_printed),
+            else _get_no_ministry_lane_name(rank_text),
             role="",
         )
     ]

@@ -1,3 +1,5 @@
+import pytest
+
 from utils.office_lane import OfficeLane, get_office_lanes
 
 _PRIME_MINISTERS_OFFICE = "Prime Minister's Office"
@@ -152,3 +154,123 @@ def test_a_misprinted_ministry_word_is_not_read_as_a_rank() -> None:
         OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Minister of State"),
         OfficeLane(name="Community Development and Sports", role="Minister of State"),
     ]
+
+
+@pytest.mark.parametrize(
+    "office_printed, neighbour_office_printed, ministry_names",
+    [
+        ("DeputyGovernment Whip", "Deputy Government Whip", []),
+        (
+            "Deput Prime Minister and Minister for Trade and Industry",
+            "Deputy Prime Minister and Minister for Trade and Industry",
+            ["Trade and Industry"],
+        ),
+        (
+            "Minister and Minister Deputy Prime of Defence",
+            "Deputy Prime Minister and Minister of Defence",
+            ["Defence"],
+        ),
+        (
+            "DeputyPrime Minister, Minister for Home Affairs and Leader of the House",
+            "Deputy Prime Minister, Minister for Home Affairs and Leader of the House",
+            [_HOME_AFFAIRS],
+        ),
+        (
+            "Minister for Health and Second Ministe; of Defence",
+            "Minister for Health and Second Minister of Defence",
+            ["Health", "Defence"],
+        ),
+        (
+            "Minister for the Environment and Minister-in- charge of Muslim Affairs",
+            "Minister for the Environment and Minister-in-charge of Muslim Affairs",
+            ["Environment", "Muslim Affairs"],
+        ),
+        ("Minister of State Finance", "Minister of State for Finance", ["Finance"]),
+        (
+            "Minister of State Prime Minister's Office",
+            "Minister of State, Prime Minister's Office",
+            [_PRIME_MINISTERS_OFFICE],
+        ),
+        (
+            "Par1iamentary Secretary to the Minister for Communications",
+            "Parliamentary Secretary to the Minister for Communications",
+            ["Communications"],
+        ),
+        (
+            "Parliamentary Secretary .to the Minister for Education",
+            "Parliamentary Secretary to the Minister for Education",
+            ["Education"],
+        ),
+        (
+            "Parliament Secretary to the Minister for Finance",
+            "Parliamentary Secretary to the Minister for Finance",
+            ["Finance"],
+        ),
+        (
+            "Parliamentary SecretaFy to the Minister for Labour",
+            "Parliamentary Secretary to the Minister for Labour",
+            ["Labour"],
+        ),
+        (
+            "Parliamentary Secmtery to the Minister for National Development",
+            "Parliamentary Secretary to the Minister for National Development",
+            ["National Development"],
+        ),
+        (
+            "Padiamentarv Secretary to the Minister for National Development",
+            "Parliamentary Secretary to the Minister for National Development",
+            ["National Development"],
+        ),
+        (
+            "Parliamefitary Secretary to the Minister for Social Affairs",
+            "Parliamentary Secretary to the Minister for Social Affairs",
+            ["Social Affairs"],
+        ),
+        (
+            "Parliam(intary Secretary to the Minister for Trade and Industry and the Minister for Social Affairs",
+            "Parliamentary Secretary to the Minister for Trade and Industry and the Minister for Social Affairs",
+            ["Trade and Industry", "Social Affairs"],
+        ),
+        (
+            "Senior Minister of State, Minister of Education",
+            "Senior Minister of State, Ministry of Education",
+            ["Education"],
+        ),
+        (
+            "Senior Minister of State Ministry of Education",
+            "Senior Minister of State, Ministry of Education",
+            ["Education"],
+        ),
+        (
+            "SeniorMinister of State, Ministry of Information, Communications and the Arts andMinistry of Health",
+            "Senior Minister of State, Ministry of Information, Communications and the Arts and Ministry of Health",
+            ["Information, Communications and the Arts", "Health"],
+        ),
+        (
+            "senior Minister of State, Prime Minister's Office",
+            "Senior Minister of State, Prime Minister's Office",
+            [_PRIME_MINISTERS_OFFICE],
+        ),
+        (
+            "Senio Parliamentary Secretary to the Ministe for Home Affairs",
+            "Senior Parliamentary Secretary to the Minister for Home Affairs",
+            [_HOME_AFFAIRS],
+        ),
+        (
+            "Senior, Parliamentary Secretary to the Minister for Social Affairs",
+            "Senior Parliamentary Secretary to the Minister for Social Affairs",
+            ["Social Affairs"],
+        ),
+        (
+            "Senior Parliamentary Secrete!ry to the Minister for the Environment",
+            "Senior Parliamentary Secretary to the Minister for the Environment",
+            ["Environment"],
+        ),
+    ],
+)
+def test_a_misread_title_gets_the_lanes_of_its_correctly_printed_neighbours(
+    office_printed: str, neighbour_office_printed: str, ministry_names: list[str]
+) -> None:
+    assert get_office_lanes(office_printed, ministry_names) == get_office_lanes(
+        neighbour_office_printed, ministry_names
+    )
