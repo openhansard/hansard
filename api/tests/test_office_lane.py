@@ -99,9 +99,61 @@ def test_speaker_titles_share_one_lane_whatever_their_case_and_honorific() -> No
     ]
 
 
-def test_a_bare_senior_minister_heads_a_lane_named_for_the_role() -> None:
+def test_a_senior_minister_clause_is_a_row_under_the_prime_ministers_office() -> None:
     assert get_office_lanes("Senior Minister", []) == [
-        OfficeLane(name="Senior Minister", role="")
+        OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Senior Minister")
+    ]
+    assert get_office_lanes(
+        "Senior Minister and Coordinating Minister for National Security",
+        ["National Security"],
+    ) == [
+        OfficeLane(name="National Security", role="Coordinating Minister"),
+        OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Senior Minister"),
+    ]
+    assert get_office_lanes(
+        "Senior Minister of State, Prime Minister's Office", [_PRIME_MINISTERS_OFFICE]
+    ) == [OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Senior Minister of State")]
+
+
+def test_a_chief_minister_clause_heads_a_lane_of_its_own() -> None:
+    assert get_office_lanes("Chief Minister", []) == [
+        OfficeLane(name="Chief Minister", role="")
+    ]
+    assert get_office_lanes(
+        "Chief Minister and Minister for Commerce and Industry",
+        ["Commerce and Industry"],
+    ) == [
+        OfficeLane(name="Commerce and Industry", role="Minister"),
+        OfficeLane(name="Chief Minister", role=""),
+    ]
+
+
+def test_a_minister_of_state_to_two_ministers_keeps_the_rank_under_both() -> None:
+    assert get_office_lanes(
+        "Minister of State to the Minister for Communications and Information and Minister for Health",
+        ["Communications and Information", "Health"],
+    ) == [
+        OfficeLane(name="Communications and Information", role="Minister of State"),
+        OfficeLane(name="Health", role="Minister of State"),
+    ]
+
+
+def test_a_parliamentary_secretary_to_the_deputy_prime_minister_is_not_the_office() -> (
+    None
+):
+    assert get_office_lanes(
+        "Parliamentary Secretary to the Deputy Prime Minister", []
+    ) == [OfficeLane(name="Parliamentary Secretary", role="")]
+
+
+def test_a_covering_clause_keeps_covering_in_its_rank() -> None:
+    assert get_office_lanes(
+        "Deputy Prime Minister and Coordinating Minister for Economic and Social Policies, and Minister for Finance (Covering) (with effect from 12 May 2016)",
+        ["Economic and Social Policies", "Finance"],
+    ) == [
+        OfficeLane(name="Economic and Social Policies", role="Coordinating Minister"),
+        OfficeLane(name="Finance", role="Minister (Covering)"),
+        OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Deputy Prime Minister"),
     ]
 
 

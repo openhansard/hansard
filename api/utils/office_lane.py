@@ -7,6 +7,8 @@ _PRIME_MINISTERS_OFFICE = "Prime Minister's Office"
 _PRIME_MINISTER = "Prime Minister"
 _DEPUTY = "Deputy"
 _DEPUTY_PRIME_MINISTER = "Deputy Prime Minister"
+_SENIOR_MINISTER = "Senior Minister"
+_CHIEF_MINISTER = "Chief Minister"
 _PARLIAMENTARY_SECRETARY = "Parliamentary Secretary"
 _MINISTER = "Minister"
 _MINISTERS = "Ministers"
@@ -21,12 +23,15 @@ _SMALL_WORDS = ("of", "the", "and", "for", "in", "to")
 _ROLE = re.compile(
     r"((?:Acting |Second |First |Coordinating |Assistant )?"
     r"(?:Deputy Prime Minister|Prime Minister|Senior Minister of State|Minister of State|"
-    r"Senior Parliamentary Secretary|Parliamentary Secretary|Senior Minister|Minister Mentor|Minister-in-charge|Minister))"
+    r"Senior Parliamentary Secretary|Parliamentary Secretary|Senior Minister|Chief Minister|Minister Mentor|"
+    r"Minister-in-charge|(?<!Chief )Minister))"
     r"(?![\w'-]|(?<=\bMinister) (?!For\b)[A-Z])"
 )
 _DEPUTY_PRIME_MINISTER_CLAUSE = re.compile(
     r"\b(first |second )?deputy\.? prime\b", re.IGNORECASE
 )
+_SUBORDINATE_CLAUSE = re.compile(r"[\s.]*to ?the\b")
+_COVERING = re.compile(r"\(covering\)", re.IGNORECASE)
 _WORD = re.compile(r"[A-Za-z]+")
 _JOINED_RANK_WORD = re.compile(r"\b(Prime|Senior|Deputy)(?=[A-Z])")
 _PARLIAMENTARY_SECRETARY_HEAD = re.compile(r"^(.*?)(\S+ \S+)(?=[\s.]*to ?the\b)")
@@ -147,21 +152,39 @@ def _get_closest_clause_role(
     return closest_role_clause.role
 
 
+def _is_subordinate_title(rank_text: str, role_matches: list[re.Match[str]]) -> bool:
+    if not role_matches:
+        return False
+    return (
+        _PARLIAMENTARY_SECRETARY in role_matches[0].group(1)
+        or _SUBORDINATE_CLAUSE.match(rank_text, role_matches[0].end()) is not None
+    )
+
+
+def _get_role_clause(
+    rank_text: str, role_match: re.Match[str], clause_end: int
+) -> _RoleClause:
+    clause_text = rank_text[role_match.end() : clause_end]
+    covering_match = _COVERING.search(clause_text)
+    if covering_match is None:
+        return _RoleClause(role=role_match.group(1), text=clause_text)
+    return _RoleClause(
+        role=f"{role_match.group(1)} {covering_match.group(0)}", text=clause_text
+    )
+
+
 def _get_ministry_role(
     rank_text: str, role_matches: list[re.Match[str]], ministry_name: str
 ) -> str:
     if not role_matches:
         return ""
-    first_role = role_matches[0].group(1)
-    if _PARLIAMENTARY_SECRETARY in first_role:
-        return first_role
+    if _is_subordinate_title(rank_text, role_matches):
+        return role_matches[0].group(1)
     clause_ends = [role_match.start() for role_match in role_matches[1:]] + [
         len(rank_text)
     ]
     role_clauses = [
-        _RoleClause(
-            role=role_match.group(1), text=rank_text[role_match.end() : clause_end]
-        )
+        _get_role_clause(rank_text, role_match, clause_end)
         for role_match, clause_end in zip(role_matches, clause_ends)
     ]
     printed_clause_role = next(
@@ -178,8 +201,38 @@ def _get_ministry_role(
     if ministry_name == _PRIME_MINISTERS_OFFICE and prime_minister_role:
         return prime_minister_role
     if len(role_clauses) == 1:
-        return first_role
+        return role_clauses[0].role
     return _get_closest_clause_role(role_clauses, ministry_name)
+
+
+def _get_deputy_prime_minister_lanes(rank_text: str) -> list[OfficeLane]:
+    deputy_prime_minister_match = _DEPUTY_PRIME_MINISTER_CLAUSE.search(rank_text)
+    if deputy_prime_minister_match is None:
+        return []
+    return [
+        OfficeLane(
+            name=_PRIME_MINISTERS_OFFICE,
+            role=(deputy_prime_minister_match.group(1) or "").capitalize()
+            + _DEPUTY_PRIME_MINISTER,
+        )
+    ]
+
+
+def _get_office_clause_lanes(
+    rank_text: str, role_matches: list[re.Match[str]]
+) -> list[OfficeLane]:
+    roles = [role_match.group(1) for role_match in role_matches]
+    return _get_deputy_prime_minister_lanes(rank_text) + [
+        office_lane
+        for role, office_lane in (
+            (
+                _SENIOR_MINISTER,
+                OfficeLane(name=_PRIME_MINISTERS_OFFICE, role=_SENIOR_MINISTER),
+            ),
+            (_CHIEF_MINISTER, OfficeLane(name=_CHIEF_MINISTER, role="")),
+        )
+        if role in roles
+    ]
 
 
 def get_office_lanes(
@@ -193,16 +246,11 @@ def get_office_lanes(
             role=_get_ministry_role(rank_text, role_matches, ministry_name),
         )
         for ministry_name in ministry_names
-    ]
-    deputy_prime_minister_match = _DEPUTY_PRIME_MINISTER_CLAUSE.search(rank_text)
-    if deputy_prime_minister_match is not None:
-        lanes.append(
-            OfficeLane(
-                name=_PRIME_MINISTERS_OFFICE,
-                role=(deputy_prime_minister_match.group(1) or "").capitalize()
-                + _DEPUTY_PRIME_MINISTER,
-            )
-        )
+    ] + (
+        []
+        if _is_subordinate_title(rank_text, role_matches)
+        else _get_office_clause_lanes(rank_text, role_matches)
+    )
     if lanes:
         return list(dict.fromkeys(lanes))
     return [
