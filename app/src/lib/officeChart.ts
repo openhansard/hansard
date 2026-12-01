@@ -40,6 +40,10 @@ const LABEL_GAP_PIXELS = 6
 const LABEL_LEFT_SLACK_PIXELS = 1
 const LABEL_RIGHT_SLACK_PIXELS = 2
 const KEY_SEPARATOR = '|'
+// NOTE: must match the bar's min-w-2 in ChartPersonRecord
+const BAR_MIN_WIDTH_PIXELS = 8
+const BAR_GAP_PIXELS = 2
+const BAR_TOUCH_TOLERANCE_PIXELS = 0.01
 
 export interface OfficeChartRange {
   range: PrintedRangeData
@@ -293,6 +297,27 @@ export function getOfficeChartBarSpan(
   const left = getOfficeChartPercent(columns, range.first_print.sitting_date)
   const right = getOfficeChartPercent(columns, range.last_print.sitting_date)
   return { left, width: Math.max(right - left, 0) }
+}
+
+export function separateOfficeChartBarSpans(
+  spans: OfficeChartBarSpan[],
+  trackWidth: number
+): OfficeChartBarSpan[] {
+  if (trackWidth === 0) return spans
+  let previousRight = -Infinity
+  let previousDrawnRight = -Infinity
+  return spans.map((span) => {
+    const left = (span.left / 100) * trackWidth
+    const width = (span.width / 100) * trackWidth
+    // a range that carries on from the one before across a Parliament boundary keeps touching it
+    const isApart = left - previousRight > BAR_TOUCH_TOLERANCE_PIXELS
+    const drawnLeft = isApart
+      ? Math.max(left, previousDrawnRight + BAR_GAP_PIXELS)
+      : left
+    previousRight = left + width
+    previousDrawnRight = drawnLeft + Math.max(width, BAR_MIN_WIDTH_PIXELS)
+    return { left: (drawnLeft / trackWidth) * 100, width: span.width }
+  })
 }
 
 function getOfficeChartMisreadNoteTemplate(

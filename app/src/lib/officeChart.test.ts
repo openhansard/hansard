@@ -19,6 +19,7 @@ import {
   getOfficeChartRangeText,
   getOfficeChartSeatText,
   OfficeChartLabelAlign,
+  separateOfficeChartBarSpans,
 } from '@/lib/officeChart'
 import { describe, expect, it } from 'vitest'
 
@@ -330,6 +331,37 @@ describe('getOfficeChartPercent', () => {
       left: 50,
       width: 50,
     })
+  })
+})
+
+describe('separateOfficeChartBarSpans', () => {
+  it('moves a bar 2 px clear of a one-sitting bar drawn over it', () => {
+    const [first, second] = separateOfficeChartBarSpans(
+      [
+        { left: 1.875, width: 0 },
+        { left: 9.625, width: 0 },
+      ],
+      80
+    )
+
+    expect(first.left).toBe(1.875)
+    expect(second.left).toBeCloseTo(14.375)
+  })
+
+  it('keeps a range that carries on into the next Parliament touching the one before', () => {
+    const spans = [
+      { left: 0, width: 50 },
+      { left: 50, width: 50 },
+    ]
+    expect(separateOfficeChartBarSpans(spans, 400)).toEqual(spans)
+  })
+
+  it('leaves bars that are already apart where they are', () => {
+    const spans = [
+      { left: 0, width: 10 },
+      { left: 50, width: 10 },
+    ]
+    expect(separateOfficeChartBarSpans(spans, 400)).toEqual(spans)
   })
 })
 

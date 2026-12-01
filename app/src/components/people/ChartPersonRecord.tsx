@@ -34,6 +34,7 @@ import {
   getOfficeChartRangeText,
   getOfficeChartSeatText,
   OfficeChartLabelAlign,
+  separateOfficeChartBarSpans,
 } from '@/lib/officeChart'
 import { cn } from '@/lib/utils'
 import type { PartyNote } from '@/types/people/interfaces'
@@ -266,6 +267,7 @@ export function ChartPersonRecord({
   const [parliamentFits, setParliamentFits] = useState<
     OfficeChartLabelFit[] | undefined
   >(undefined)
+  const [trackWidth, setTrackWidth] = useState<number>(0)
 
   useLayoutEffect(
     function fitAxisLabels() {
@@ -277,6 +279,7 @@ export function ChartPersonRecord({
 
       function fitLabels() {
         if (!headerTrack) return
+        setTrackWidth(headerTrack.clientWidth)
         const measureParliament = getTextMeasurer(headerTrack)
         setParliamentFits(
           fitOfficeChartLabels(
@@ -438,10 +441,14 @@ export function ChartPersonRecord({
               </div>
             )}
             <div className={cn(TRACK_CLASS_NAME, 'min-h-5')}>
-              {row.ranges.map((chartRange, rangeIndex) => {
-                const span = getOfficeChartBarSpan(columns, chartRange.range)
+              {separateOfficeChartBarSpans(
+                row.ranges.map((chartRange) =>
+                  getOfficeChartBarSpan(columns, chartRange.range)
+                ),
+                trackWidth
+              ).map((span, rangeIndex) => {
                 const { title, period, parliament, sittings, note } =
-                  getOfficeChartRangeText(chartRange)
+                  getOfficeChartRangeText(row.ranges[rangeIndex])
                 return (
                   <ChartRecordBar
                     key={`${laneIndex}-${rowIndex}-${rangeIndex}`}
