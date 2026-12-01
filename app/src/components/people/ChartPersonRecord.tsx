@@ -96,6 +96,7 @@ interface ChartPersonRecordProps {
 
 interface ChartRecordBarProps {
   style: CSSProperties
+  label: string
   title: string
   lines: string[]
   note: string
@@ -180,7 +181,13 @@ function renderCountLabel(countRow: CountRow) {
   )
 }
 
-function ChartRecordBar({ style, title, lines, note }: ChartRecordBarProps) {
+function ChartRecordBar({
+  style,
+  label,
+  title,
+  lines,
+  note,
+}: ChartRecordBarProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const shownLines = lines.filter((line) => line !== '')
 
@@ -194,7 +201,7 @@ function ChartRecordBar({ style, title, lines, note }: ChartRecordBarProps) {
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={title}
+          aria-label={label}
           style={style}
           className={cn(
             'before:bg-chart-bar hover:before:bg-chart-bar-hover focus-visible:before:outline-ring absolute inset-y-0 min-w-2 outline-hidden before:absolute before:inset-x-0 before:top-1/2 before:h-2 before:-translate-y-1/2 before:rounded-xs focus-visible:before:outline-1 focus-visible:before:outline-offset-2 focus-visible:before:outline-solid',
@@ -382,12 +389,13 @@ export function ChartPersonRecord({
             )}
             <div className={cn(TRACK_CLASS_NAME, 'h-5 self-start')}>
               {row.spans.map((span) => {
-                const { title, seat, period, parliaments, sittings } =
+                const { label, title, seat, period, parliaments, sittings } =
                   getOfficeChartSeatText(lane, row, span)
                 return (
                   <ChartRecordBar
                     key={span.firstIndex}
                     style={getColumnSpanStyle(span, columns.length)}
+                    label={label}
                     title={title}
                     lines={[seat, period, parliaments, sittings]}
                     note=""
@@ -438,6 +446,7 @@ export function ChartPersonRecord({
                   <ChartRecordBar
                     key={`${laneIndex}-${rowIndex}-${rangeIndex}`}
                     style={{ left: `${span.left}%`, width: `${span.width}%` }}
+                    label={title}
                     title={title}
                     lines={[period, parliament, sittings]}
                     note={note}

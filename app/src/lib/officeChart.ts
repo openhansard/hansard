@@ -98,6 +98,7 @@ export interface OfficeChartRangeText {
 }
 
 export interface OfficeChartSeatText {
+  label: string
   title: string
   seat: string
   period: string
@@ -388,13 +389,17 @@ export function getOfficeChartSeatText(
   row: OfficeChartSeatRow,
   span: OfficeChartSeatSpan
 ): OfficeChartSeatText {
+  const title = lane.isMember
+    ? lane.party
+    : `${lane.party}${OFFICE_CHART_NOT_A_MEMBER_SUFFIX}`
+  const seat = row.isPrinted
+    ? row.constituencies.join(OFFICE_CHART_SEAT_SEPARATOR)
+    : ''
   return {
-    title: lane.isMember
-      ? lane.party
-      : `${lane.party}${OFFICE_CHART_NOT_A_MEMBER_SUFFIX}`,
-    seat: row.isPrinted
-      ? row.constituencies.join(OFFICE_CHART_SEAT_SEPARATOR)
-      : '',
+    label:
+      seat === '' ? title : `${title}${OFFICE_CHART_SEAT_SEPARATOR}${seat}`,
+    title,
+    seat,
     period: formatOfficeChartSeatPeriod(span.memberships),
     parliaments: formatParliamentRuns(
       span.memberships.map((membership) => membership.parliament_number)

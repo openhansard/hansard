@@ -368,6 +368,7 @@ describe('getOfficeChartSeatText', () => {
     }
 
     expect(getFirstSeatText([tenth, eleventh], [10, 11])).toEqual({
+      label: 'SDA, Potong Pasir',
       title: 'SDA',
       seat: 'Potong Pasir',
       period: '25 March 2002 to 11 April 2011',
@@ -386,6 +387,7 @@ describe('getOfficeChartSeatText', () => {
     }
 
     expect(getFirstSeatText([membership], [9])).toEqual({
+      label: 'PAP, Aljunied, Kaki Bukit',
       title: 'PAP',
       seat: 'Aljunied, Kaki Bukit',
       period: '5 June 1997',
@@ -401,13 +403,17 @@ describe('getOfficeChartSeatText', () => {
       ['Nominated Member']
     )
 
-    expect(getFirstSeatText([membership], [12]).seat).toBe('')
+    const seatText = getFirstSeatText([membership], [12])
+
+    expect(seatText.seat).toBe('')
+    expect(seatText.label).toBe('Nominated Member of Parliament')
   })
 
   it('leaves out the period and attendance of a seat with no attendance list', () => {
     const membership = buildPersonMembership(6, 'SPP', ['Potong Pasir'], false)
 
     expect(getFirstSeatText([membership], [6])).toEqual({
+      label: 'SPP (not a member), Potong Pasir',
       title: 'SPP (not a member)',
       seat: 'Potong Pasir',
       period: '',
