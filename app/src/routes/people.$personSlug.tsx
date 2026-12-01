@@ -13,8 +13,7 @@ import { NoticeErrorPersonReports } from '@/components/people/NoticeErrorPersonR
 import { NoticeNotFoundPerson } from '@/components/people/NoticeNotFoundPerson'
 import { SectionOffices } from '@/components/people/SectionOffices'
 import { SkeletonPerson } from '@/components/people/SkeletonPerson'
-import { TableMemberships } from '@/components/people/TableMemberships'
-import { TableParliamentCounts } from '@/components/people/TableParliamentCounts'
+import { TableMembershipsActivity } from '@/components/people/TableMembershipsActivity'
 import { TextHandAliasNote } from '@/components/people/TextHandAliasNote'
 import { TextPersonSummary } from '@/components/people/TextPersonSummary'
 import { TextSpellingNoteMarker } from '@/components/people/TextSpellingNoteMarker'
@@ -293,34 +292,23 @@ export const Route = createFileRoute('/people/$personSlug')({
         <section aria-labelledby="memberships" className="space-y-2">
           <HeadingSection
             id="memberships"
-            name="Memberships"
+            name="Memberships and activity"
             headingClassName="font-serif text-xl lg:text-2xl"
           />
-          <TableMemberships
+          <TableMembershipsActivity
             memberships={data.memberships}
+            parliamentCounts={data.parliament_counts}
             nameSpellings={nameSpellings}
             membershipToPartyNote={membershipToPartyNote}
+            parliamentToBillCount={
+              billGroups && countPersonBillsByParliament(billGroups)
+            }
+          />
+          <TextHandAliasNote
+            personName={data.canonical_name}
+            handAliasNote={PERSON_ID_TO_HAND_ALIAS_NOTE[data.person_id]}
           />
         </section>
-        {data.parliament_counts.length > 0 && (
-          <section aria-labelledby="activity" className="space-y-2">
-            <HeadingSection
-              id="activity"
-              name="Activity"
-              headingClassName="font-serif text-xl lg:text-2xl"
-            />
-            <TableParliamentCounts
-              parliamentCounts={data.parliament_counts}
-              parliamentToBillCount={
-                billGroups && countPersonBillsByParliament(billGroups)
-              }
-            />
-            <TextHandAliasNote
-              personName={data.canonical_name}
-              handAliasNote={PERSON_ID_TO_HAND_ALIAS_NOTE[data.person_id]}
-            />
-          </section>
-        )}
         <SectionOffices personId={data.person_id} />
         <TextReportProblem title={data.canonical_name} />
         <section aria-labelledby="reports" className="space-y-4">

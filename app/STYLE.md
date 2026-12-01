@@ -1220,6 +1220,8 @@ Data rows always use this class string:
 >
 ```
 
+Recorded exception: the person page's Memberships and activity table (`TableMembershipsActivity`) has 32px rows, `h-8` with `py-1` cells, so a career of ten Parliaments takes about as much height as the Offices chart below it (Royce's pick of 1 Dec 2026).
+
 ---
 
 **Always define `getRowId` explicitly.** TanStack Table defaults to array index as row ID, which breaks selection state when rows reorder or the dataset changes.

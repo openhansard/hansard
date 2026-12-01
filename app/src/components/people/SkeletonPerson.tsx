@@ -33,7 +33,6 @@ export function SkeletonPerson() {
         belowDescription={<Skeleton className="h-5 w-40" />}
       />
       <SkeletonTableSection />
-      <SkeletonTableSection />
       <div className="space-y-2">
         <Skeleton className="h-7 w-28" />
         <SkeletonOffices />
