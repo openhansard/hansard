@@ -3,6 +3,7 @@ import type {
   PrintedRangeData,
 } from '@/api/offices/getOffices'
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type { PersonMembershipData } from '@/api/people/getPerson'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import {
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
@@ -22,15 +23,13 @@ import {
   formatPrintedRangeSittingCount,
   getPrintedRangeSittingDates,
 } from '@/lib/memberTimeline'
+import type { PartyNote } from '@/types/people/interfaces'
 
 const DAY_MILLISECONDS = 86_400_000
-const CENTURY = 100
-const YEAR_SUFFIX_LENGTH = 2
-const YEAR_LABEL_PADDING_PIXELS = 4
 const LABEL_GAP_PIXELS = 6
 const LABEL_LEFT_SLACK_PIXELS = 1
 const LABEL_RIGHT_SLACK_PIXELS = 2
-const YEAR_SEPARATOR = '–'
+const KEY_SEPARATOR = '|'
 
 export interface OfficeChartRange {
   range: PrintedRangeData
@@ -51,6 +50,24 @@ export interface OfficeChartColumn {
   parliamentNumber: number
   firstDay: number
   lastDay: number
+}
+
+export interface OfficeChartColumnSpan {
+  firstIndex: number
+  lastIndex: number
+}
+
+export interface OfficeChartSeatRow {
+  constituencies: string[]
+  isPrinted: boolean
+  spans: OfficeChartColumnSpan[]
+}
+
+export interface OfficeChartPartyLane {
+  party: string
+  isMember: boolean
+  notes: PartyNote[]
+  seatRows: OfficeChartSeatRow[]
 }
 
 export interface OfficeChartBarSpan {
@@ -80,10 +97,6 @@ export interface OfficeChartLabelFit {
 function getDay(sittingDate: string): number {
   const [year, month, day] = sittingDate.split('-').map(Number)
   return Date.UTC(year, month - 1, day)
-}
-
-function getYear(day: number): number {
-  return new Date(day).getUTCFullYear()
 }
 
 function getChartRanges(
@@ -129,13 +142,13 @@ export function buildOfficeChartLanes(
 
 export function buildOfficeChartColumns(
   memberships: PersonPrintedRangesMembershipData[],
-  billParliamentNumbers: number[],
+  recordParliamentNumbers: number[],
   parliaments: ParliamentData[]
 ): OfficeChartColumn[] {
   const chartRanges = getChartRanges(memberships)
   const parliamentNumbers = [
     ...chartRanges.map((chartRange) => chartRange.parliamentNumber),
-    ...billParliamentNumbers,
+    ...recordParliamentNumbers,
   ]
   const lowestParliamentNumber = Math.min(...parliamentNumbers)
   const highestParliamentNumber = Math.max(...parliamentNumbers)
@@ -167,6 +180,57 @@ export function buildOfficeChartColumns(
         ? Math.max(getDay(parliament.last_sitting_date), lastRangeDay)
         : getDay(parliament.last_sitting_date),
   }))
+}
+
+export function buildOfficeChartPartyLanes(
+  memberships: PersonMembershipData[],
+  columns: OfficeChartColumn[],
+  membershipToPartyNote: Map<PersonMembershipData, PartyNote>
+): OfficeChartPartyLane[] {
+  const parliamentToIndex = new Map(
+    columns.map((column, index) => [column.parliamentNumber, index])
+  )
+  const keyToLane = new Map<string, OfficeChartPartyLane>()
+  const sortedMemberships = [...memberships].sort(
+    (first, second) => first.parliament_number - second.parliament_number
+  )
+  for (const membership of sortedMemberships) {
+    const index = parliamentToIndex.get(membership.parliament_number)
+    if (index === undefined) continue
+    const laneKey = `${membership.party}${KEY_SEPARATOR}${membership.is_member}`
+    const lane = keyToLane.get(laneKey) ?? {
+      party: membership.party,
+      isMember: membership.is_member,
+      notes: [],
+      seatRows: [],
+    }
+    keyToLane.set(laneKey, lane)
+    const note = membershipToPartyNote.get(membership)
+    if (
+      note !== undefined &&
+      !lane.notes.some((laneNote) => laneNote.number === note.number)
+    ) {
+      lane.notes.push(note)
+    }
+    const seatKey = membership.constituencies.join(KEY_SEPARATOR)
+    const seatRow = lane.seatRows.find(
+      (row) => row.constituencies.join(KEY_SEPARATOR) === seatKey
+    )
+    if (seatRow === undefined) {
+      lane.seatRows.push({
+        constituencies: membership.constituencies,
+        // a Nominated Member prints "Nominated Member of Parliament" as the party and
+        // "Nominated Member" as the seat, so printing that seat would repeat the party
+        isPrinted: seatKey !== '' && !membership.party.startsWith(seatKey),
+        spans: [{ firstIndex: index, lastIndex: index }],
+      })
+      continue
+    }
+    const lastSpan = seatRow.spans[seatRow.spans.length - 1]
+    if (lastSpan.lastIndex + 1 === index) lastSpan.lastIndex = index
+    else seatRow.spans.push({ firstIndex: index, lastIndex: index })
+  }
+  return [...keyToLane.values()]
 }
 
 export function getOfficeChartPercent(
@@ -247,26 +311,6 @@ export function formatOfficeChartParliament(parliamentNumber: number): string {
   return parliamentNumber === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
     ? OFFICE_CHART_ASSEMBLY_LABEL
     : String(parliamentNumber)
-}
-
-function formatOfficeChartYears(column: OfficeChartColumn): string {
-  const firstYear = getYear(column.firstDay)
-  const lastYear = getYear(column.lastDay)
-  if (firstYear === lastYear) return String(firstYear)
-  const isSameCentury =
-    Math.floor(firstYear / CENTURY) === Math.floor(lastYear / CENTURY)
-  return `${firstYear}${YEAR_SEPARATOR}${isSameCentury ? String(lastYear).slice(-YEAR_SUFFIX_LENGTH) : lastYear}`
-}
-
-export function getOfficeChartYearLabel(
-  column: OfficeChartColumn,
-  columnWidth: number,
-  measureText: (text: string) => number
-): string {
-  const years = formatOfficeChartYears(column)
-  return measureText(years) > columnWidth - YEAR_LABEL_PADDING_PIXELS
-    ? String(getYear(column.firstDay))
-    : years
 }
 
 export function fitOfficeChartLabels(

@@ -269,7 +269,7 @@ Components follow `[Category][Context].tsx`. The category is a prefix that descr
 | `TableColumns`    | Column definitions (hook file)                 | `useTableColumnsSittingSpeeches.tsx`     |
 | `Button`          | Standalone button components                   | `ButtonCopyCitation.tsx`                 |
 | `Card`            | Card display components                        | `CardSittingSummary.tsx`                 |
-| `Chart`           | A chart drawn from records                     | `ChartOffices.tsx`                       |
+| `Chart`           | A chart drawn from records                     | `ChartPersonRecord.tsx`                  |
 | `Badge`           | Status badges                                  | `BadgeReportType.tsx`                    |
 | `Notice`          | Empty states and informational blocks          | `NoticeEmptySpeeches.tsx`                |
 | `Popover`         | A trigger with its popover                     | `PopoverUnofficialTranscript.tsx`        |
@@ -1219,8 +1219,6 @@ Data rows always use this class string:
   )}
 >
 ```
-
-Recorded exception: the person page's Memberships and activity table (`TableMembershipsActivity`) has 32px rows, `h-8` with `py-1` cells, so a career of ten Parliaments takes about as much height as the Offices chart below it (Royce's pick of 1 Dec 2026).
 
 ---
 

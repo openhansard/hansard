@@ -1,5 +1,6 @@
 import type { OfficeLaneData, PrintedRangeData } from '@/api/offices/getOffices'
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type { PersonMembershipData } from '@/api/people/getPerson'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import {
   AttendanceOfficeSource,
@@ -9,20 +10,19 @@ import {
 import {
   buildOfficeChartColumns,
   buildOfficeChartLanes,
+  buildOfficeChartPartyLanes,
   fitOfficeChartLabels,
   formatOfficeChartMisreadNote,
   formatOfficeChartParliament,
   getOfficeChartBarSpan,
   getOfficeChartPercent,
   getOfficeChartRangeText,
-  getOfficeChartYearLabel,
   OfficeChartLabelAlign,
 } from '@/lib/officeChart'
 import { describe, expect, it } from 'vitest'
 
 const LAW = 'Law'
 const HOME_AFFAIRS = 'Home Affairs'
-const WIDE_COLUMN_PIXELS = 100
 
 function buildPrintedRange(
   officePrinted: string,
@@ -53,10 +53,6 @@ function buildPrintedRange(
   }
 }
 
-function measureNoWidth(): number {
-  return 0
-}
-
 function buildMembership(
   parliamentNumber: number,
   ranges: PrintedRangeData[]
@@ -66,6 +62,22 @@ function buildMembership(
     parliament_number: parliamentNumber,
     is_continued_into_parliament_1: false,
     ranges,
+  }
+}
+
+function buildPersonMembership(
+  parliamentNumber: number,
+  party: string,
+  constituencies: string[],
+  isMember = true
+): PersonMembershipData {
+  return {
+    parliament_number: parliamentNumber,
+    party,
+    party_affiliations: [],
+    is_legislative_assembly: false,
+    is_member: isMember,
+    constituencies,
   }
 }
 
@@ -159,7 +171,7 @@ describe('buildOfficeChartLanes', () => {
 })
 
 describe('buildOfficeChartColumns', () => {
-  it('runs from the first to the last Parliament with an office or a Bill', () => {
+  it('runs from the first to the last Parliament with an office or another record', () => {
     const columns = buildOfficeChartColumns(
       [buildMembership(6, [SECOND_MINISTER_RANGE])],
       [8],
@@ -187,6 +199,97 @@ describe('buildOfficeChartColumns', () => {
         lastDay: Date.UTC(1985, 0, 10),
       },
     ])
+  })
+})
+
+describe('buildOfficeChartPartyLanes', () => {
+  const columns = [6, 7, 8, 9].map((parliamentNumber) => ({
+    parliamentNumber,
+    firstDay: 0,
+    lastDay: 0,
+  }))
+
+  it('gives each party a lane and each seat a row, joining back-to-back Parliaments', () => {
+    const lanes = buildOfficeChartPartyLanes(
+      [
+        buildPersonMembership(8, 'PAP', ['Ang Mo Kio']),
+        buildPersonMembership(6, 'PAP', ['Teck Ghee']),
+        buildPersonMembership(7, 'PAP', ['Ang Mo Kio']),
+      ],
+      columns,
+      new Map()
+    )
+
+    expect(lanes).toEqual([
+      {
+        party: 'PAP',
+        isMember: true,
+        notes: [],
+        seatRows: [
+          {
+            constituencies: ['Teck Ghee'],
+            isPrinted: true,
+            spans: [{ firstIndex: 0, lastIndex: 0 }],
+          },
+          {
+            constituencies: ['Ang Mo Kio'],
+            isPrinted: true,
+            spans: [{ firstIndex: 1, lastIndex: 2 }],
+          },
+        ],
+      },
+    ])
+  })
+
+  it('splits a seat held again after a gap and keeps a later return in its first lane', () => {
+    const lanes = buildOfficeChartPartyLanes(
+      [
+        buildPersonMembership(6, 'SDP', ['Potong Pasir']),
+        buildPersonMembership(7, 'SPP', ['Potong Pasir']),
+        buildPersonMembership(9, 'SDP', ['Potong Pasir']),
+      ],
+      columns,
+      new Map()
+    )
+
+    expect(lanes.map((lane) => lane.party)).toEqual(['SDP', 'SPP'])
+    expect(lanes[0].seatRows[0].spans).toEqual([
+      { firstIndex: 0, lastIndex: 0 },
+      { firstIndex: 3, lastIndex: 3 },
+    ])
+  })
+
+  it('gives a membership that is not a member its own lane', () => {
+    const lanes = buildOfficeChartPartyLanes(
+      [
+        buildPersonMembership(6, 'SPP', ['Potong Pasir']),
+        buildPersonMembership(7, 'SPP', ['Bishan-Toa Payoh'], false),
+      ],
+      columns,
+      new Map()
+    )
+
+    expect(lanes.map((lane) => lane.isMember)).toEqual([true, false])
+  })
+
+  it('leaves out a seat that repeats the party and lists each party note once', () => {
+    const memberships = [
+      buildPersonMembership(6, 'Nominated Member of Parliament', [
+        'Nominated Member',
+      ]),
+      buildPersonMembership(7, 'Nominated Member of Parliament', [
+        'Nominated Member',
+      ]),
+    ]
+    const note = { number: 1, label: 'Parliament 6', partyAffiliations: [] }
+    const lanes = buildOfficeChartPartyLanes(
+      memberships,
+      columns,
+      new Map(memberships.map((membership) => [membership, note]))
+    )
+
+    expect(lanes[0].seatRows[0].isPrinted).toBe(false)
+    expect(lanes[0].notes).toEqual([note])
   })
 })
 
@@ -324,61 +427,6 @@ describe('formatOfficeChartParliament', () => {
   it('labels the Legislative Assembly column Assembly', () => {
     expect(formatOfficeChartParliament(0)).toBe('Assembly')
     expect(formatOfficeChartParliament(5)).toBe('5')
-  })
-})
-
-describe('getOfficeChartYearLabel', () => {
-  it('shortens the last year within a century and keeps it across one', () => {
-    expect(
-      getOfficeChartYearLabel(
-        {
-          parliamentNumber: 5,
-          firstDay: Date.UTC(1981, 1, 3),
-          lastDay: Date.UTC(1984, 10, 20),
-        },
-        WIDE_COLUMN_PIXELS,
-        measureNoWidth
-      )
-    ).toBe('1981–84')
-    expect(
-      getOfficeChartYearLabel(
-        {
-          parliamentNumber: 9,
-          firstDay: Date.UTC(1997, 4, 26),
-          lastDay: Date.UTC(2001, 7, 16),
-        },
-        WIDE_COLUMN_PIXELS,
-        measureNoWidth
-      )
-    ).toBe('1997–2001')
-  })
-
-  it('gives one year for a Parliament that sat within one', () => {
-    expect(
-      getOfficeChartYearLabel(
-        {
-          parliamentNumber: 15,
-          firstDay: Date.UTC(2025, 8, 5),
-          lastDay: Date.UTC(2025, 10, 4),
-        },
-        WIDE_COLUMN_PIXELS,
-        measureNoWidth
-      )
-    ).toBe('2025')
-  })
-
-  const column = {
-    parliamentNumber: 5,
-    firstDay: Date.UTC(1981, 1, 3),
-    lastDay: Date.UTC(1984, 10, 20),
-  }
-
-  it('keeps the span when it fits the column less 4 px', () => {
-    expect(getOfficeChartYearLabel(column, 54, () => 50)).toBe('1981–84')
-  })
-
-  it('falls back to the first year when the span is wider', () => {
-    expect(getOfficeChartYearLabel(column, 53, () => 50)).toBe('1981')
   })
 })
 

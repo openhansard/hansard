@@ -11,10 +11,8 @@ import { NoticeErrorPerson } from '@/components/people/NoticeErrorPerson'
 import { NoticeErrorPersonBills } from '@/components/people/NoticeErrorPersonBills'
 import { NoticeErrorPersonReports } from '@/components/people/NoticeErrorPersonReports'
 import { NoticeNotFoundPerson } from '@/components/people/NoticeNotFoundPerson'
-import { SectionOffices } from '@/components/people/SectionOffices'
+import { SectionPersonRecord } from '@/components/people/SectionPersonRecord'
 import { SkeletonPerson } from '@/components/people/SkeletonPerson'
-import { TableMembershipsActivity } from '@/components/people/TableMembershipsActivity'
-import { TextHandAliasNote } from '@/components/people/TextHandAliasNote'
 import { TextPersonSummary } from '@/components/people/TextPersonSummary'
 import { TextSpellingNoteMarker } from '@/components/people/TextSpellingNoteMarker'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
@@ -35,7 +33,6 @@ import {
   NUMBER_LOCALE,
 } from '@/constants/constants'
 import {
-  PERSON_ID_TO_HAND_ALIAS_NOTE,
   PERSON_TITLE_SUFFIX,
   SPELLING_NOTE_NUMBER,
 } from '@/constants/people/constants'
@@ -45,7 +42,6 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatParliament } from '@/lib/format'
 import {
   countPersonBills,
-  countPersonBillsByParliament,
   groupPersonBillsByParliament,
 } from '@/lib/personBills'
 import { formatOtherNames, getNameSpellings } from '@/lib/personName'
@@ -289,27 +285,14 @@ export const Route = createFileRoute('/people/$personSlug')({
             </Breadcrumb>
           }
         />
-        <section aria-labelledby="memberships" className="space-y-2">
-          <HeadingSection
-            id="memberships"
-            name="Memberships and activity"
-            headingClassName="font-serif text-xl lg:text-2xl"
-          />
-          <TableMembershipsActivity
-            memberships={data.memberships}
-            parliamentCounts={data.parliament_counts}
-            nameSpellings={nameSpellings}
-            membershipToPartyNote={membershipToPartyNote}
-            parliamentToBillCount={
-              billGroups && countPersonBillsByParliament(billGroups)
-            }
-          />
-          <TextHandAliasNote
-            personName={data.canonical_name}
-            handAliasNote={PERSON_ID_TO_HAND_ALIAS_NOTE[data.person_id]}
-          />
-        </section>
-        <SectionOffices personId={data.person_id} />
+        <SectionPersonRecord
+          personId={data.person_id}
+          personName={data.canonical_name}
+          memberships={data.memberships}
+          parliamentCounts={data.parliament_counts}
+          nameSpellings={nameSpellings}
+          membershipToPartyNote={membershipToPartyNote}
+        />
         <TextReportProblem title={data.canonical_name} />
         <section aria-labelledby="reports" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
