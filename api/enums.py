@@ -213,6 +213,12 @@ class ParticipantRole(StrEnum):
     UNLABELLED = "UNLABELLED"
 
 
+class OfficeMisreadNeighbourSide(StrEnum):
+    BOTH = "BOTH"
+    BEFORE = "BEFORE"
+    AFTER = "AFTER"
+
+
 class MinistryQuestionRelation(StrEnum):
     PUT_TO = "put_to"
     ANSWERED_BY = "answered_by"

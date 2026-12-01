@@ -3,7 +3,12 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from enums import AttendanceOfficeSource, OfficeClass, OfficeTitleMinistrySource
+from enums import (
+    AttendanceOfficeSource,
+    OfficeClass,
+    OfficeMisreadNeighbourSide,
+    OfficeTitleMinistrySource,
+)
 
 
 class MinistrySummaryData(BaseModel):
@@ -85,6 +90,11 @@ class OfficeLaneData(BaseModel):
     role: str
 
 
+class OfficeMisreadData(BaseModel):
+    neighbour_office_printed: str
+    neighbour_side: OfficeMisreadNeighbourSide
+
+
 class PrintedRangeData(BaseModel):
     office_printed: str
     office_class: OfficeClass
@@ -93,6 +103,7 @@ class PrintedRangeData(BaseModel):
     sitting_count: int
     first_print: PrintEvidenceData
     last_print: PrintEvidenceData
+    misread: Optional[OfficeMisreadData]
 
 
 class GetMembershipPrintedRangesResponse(BaseModel):

@@ -262,6 +262,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_OFFICES_INTERFACES_FILE}::OfficeLaneData",
     ),
     (
+        "OfficeMisreadData",
+        f"{_OFFICES_INTERFACES_FILE}::OfficeMisreadData",
+    ),
+    (
         "PrintedRangeData",
         f"{_OFFICES_INTERFACES_FILE}::PrintedRangeData",
     ),

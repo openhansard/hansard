@@ -1,6 +1,7 @@
 import type {
   AttendanceOfficeSource,
   OfficeClass,
+  OfficeMisreadNeighbourSide,
   OfficeTitleMinistrySource,
 } from '@/constants/offices/enums'
 
@@ -83,6 +84,11 @@ export interface OfficeLaneData {
   role: string
 }
 
+export interface OfficeMisreadData {
+  neighbour_office_printed: string
+  neighbour_side: OfficeMisreadNeighbourSide
+}
+
 export interface PrintedRangeData {
   office_printed: string
   office_class: OfficeClass
@@ -91,6 +97,7 @@ export interface PrintedRangeData {
   sitting_count: number
   first_print: PrintEvidenceData
   last_print: PrintEvidenceData
+  misread: OfficeMisreadData | null
 }
 
 export interface GetMembershipPrintedRangesResponse {

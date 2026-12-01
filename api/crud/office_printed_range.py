@@ -1,4 +1,4 @@
-from sqlmodel import Session, col, select
+from sqlmodel import Session, col, func, select
 
 from database.office_printed_range import OfficePrintedRange
 
@@ -28,3 +28,11 @@ class CRUDOfficePrintedRange:
             )
         )
         return list(self.session.exec(statement).all())
+
+    def get_office_printed_to_sitting_count(self) -> dict[str, int]:
+        statement = select(
+            col(OfficePrintedRange.office_printed),
+            func.sum(OfficePrintedRange.sitting_count),
+        ).group_by(col(OfficePrintedRange.office_printed))
+        rows = self.session.exec(statement).all()
+        return {office_printed: sitting_count for office_printed, sitting_count in rows}
