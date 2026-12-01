@@ -1,8 +1,8 @@
 import { AnalyticsEvent } from '@/constants/analytics/enums'
+import { replaceAddressWithLink } from '@/lib/address'
 import { countEvent } from '@/lib/analytics'
 import { buildSpeechCite, buildSpeechPermalink } from '@/lib/citation'
 import { formatCalendarDate } from '@/lib/format'
-import { replaceAddressWithSpeechLink } from '@/lib/speechAddress'
 import { buildErrorEmailHref, copyTextWithToast } from '@/lib/utils'
 
 export interface SpeechActionContext {
@@ -52,7 +52,7 @@ export function buildSpeechActions({
   }
 
   function showSpeechLinkInAddress() {
-    replaceAddressWithSpeechLink(speechPermalink)
+    replaceAddressWithLink(speechPermalink)
   }
 
   const errorEmailHref = buildErrorEmailHref(
