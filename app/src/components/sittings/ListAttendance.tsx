@@ -47,9 +47,9 @@ function ListAttendanceGroup({
         {renderHeading()} ({members.length.toLocaleString(NUMBER_LOCALE)})
       </HeadingSection>
       {members.length > 0 && (
-        <ul>
+        <ul className="gap-x-8 text-sm leading-6 sm:columns-2 lg:columns-3">
           {members.map((member, index) => (
-            <li key={`${member.name}-${index}`} className="py-1">
+            <li key={`${member.name}-${index}`} className="break-inside-avoid">
               {member.person_id !== null ? (
                 <HoverCardPerson
                   personId={member.person_id}
@@ -87,7 +87,7 @@ function ListAttendanceGroup({
 
 export function ListAttendance({ attendance }: ListAttendanceProps) {
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <ListAttendanceGroup
         headingId="present"
         heading="Present"
