@@ -329,6 +329,14 @@ export const Route = createFileRoute('/about/coverage/methods')({
                 character as {LOST_CHARACTER}, because the true character
                 isn&apos;t known.
               </li>
+              <li>
+                Parliament&apos;s copy of some older reports misreads letters in
+                office titles. About 70 of the 1,519 office bars on Member
+                pages, from 1957 to 2006, show these titles. The attendance list
+                of 27 March 1985, for example, reads &quot;Prime Ministdr&quot;
+                for Lee Kuan Yew; the sittings before and after read &quot;Prime
+                Minister&quot;.
+              </li>
             </ul>
           </div>
           <div className={SUBSECTION_CLASS_NAME}>
