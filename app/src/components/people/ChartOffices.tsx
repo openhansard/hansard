@@ -167,7 +167,7 @@ export function ChartOffices({
 
   return (
     <div className="@container overflow-x-auto">
-      <div className="relative isolate w-[55rem] @max-[480px]:w-[43.5rem]">
+      <div className="relative isolate min-w-[55rem] @max-[480px]:min-w-[43.5rem]">
         <div className="pointer-events-none absolute inset-y-0 right-0 left-[23.5rem] -z-10 @max-[480px]:left-[12rem]">
           {columns.map((column, index) =>
             index % 2 === 0 ? (
