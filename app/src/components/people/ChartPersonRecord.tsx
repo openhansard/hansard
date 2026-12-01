@@ -483,7 +483,7 @@ export function ChartPersonRecord({
   return (
     <div className="@container overflow-x-auto">
       <div
-        className="min-w-[55rem] @max-[480px]:min-w-[calc(12rem+var(--column-count)*3.5rem)]"
+        className="max-w-[calc(23.5rem+var(--column-count)*5rem)] min-w-[min(55rem,calc(23.5rem+var(--column-count)*5rem))] @max-[480px]:max-w-[calc(12rem+var(--column-count)*5rem)] @max-[480px]:min-w-[calc(12rem+var(--column-count)*3.5rem)]"
         style={{ '--column-count': columns.length } as CSSProperties}
       >
         {renderHeading(
