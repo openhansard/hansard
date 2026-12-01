@@ -1,4 +1,5 @@
 import type { AttendanceData } from '@/api/sittings/getSitting'
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import {
   DEFINED_TERM_CLASS_NAME,
   PopoverDefinition,
@@ -37,9 +38,14 @@ function ListAttendanceGroup({
 
   return (
     <section aria-labelledby={headingId} className="space-y-2">
-      <h3 id={headingId} className="font-serif text-lg lg:text-xl">
+      <HeadingSection
+        id={headingId}
+        name={heading}
+        level="h3"
+        headingClassName="font-serif text-lg lg:text-xl"
+      >
         {renderHeading()} ({members.length.toLocaleString(NUMBER_LOCALE)})
-      </h3>
+      </HeadingSection>
       {members.length > 0 && (
         <ul>
           {members.map((member, index) => (
@@ -83,12 +89,12 @@ export function ListAttendance({ attendance }: ListAttendanceProps) {
   return (
     <div className="space-y-8">
       <ListAttendanceGroup
-        headingId="present-heading"
+        headingId="present"
         heading="Present"
         members={attendance.filter((member) => member.is_present)}
       />
       <ListAttendanceGroup
-        headingId="absent-heading"
+        headingId="absent"
         heading="Absent"
         members={attendance.filter((member) => !member.is_present)}
         definition={ABSENCE_DEFINITION}

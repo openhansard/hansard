@@ -1,36 +1,25 @@
 import type { SittingData } from '@/api/sittings/getAllSittings'
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import { ListYearLinks } from '@/components/sittings/ListYearLinks'
 import { NUMBER_LOCALE } from '@/constants/constants'
 import { formatSittingDayMonth } from '@/lib/format'
 import { formatSittingRunLabel, groupSittingsByYear } from '@/lib/sittingYears'
 import { Link } from '@tanstack/react-router'
-import { Fragment, useEffect, useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 
 interface ListSittingsGroupedProps {
   sittings: SittingData[]
   parliamentNumber: number
-  isFirstLoad: boolean
 }
 
 export function ListSittingsGrouped({
   sittings,
   parliamentNumber,
-  isFirstLoad,
 }: ListSittingsGroupedProps) {
   const sittingYears = useMemo(() => groupSittingsByYear(sittings), [sittings])
   const years = useMemo(
     () => sittingYears.map((sittingYear) => sittingYear.year),
     [sittingYears]
-  )
-
-  useEffect(
-    function scrollToLinkedYearOnFirstLoad() {
-      if (!isFirstLoad) return
-      const heading = document.getElementById(window.location.hash.slice(1))
-      heading?.scrollIntoView()
-      heading?.focus({ preventScroll: true })
-    },
-    [isFirstLoad]
   )
 
   if (years.length === 0) return null
@@ -40,13 +29,12 @@ export function ListSittingsGrouped({
       <ListYearLinks years={years} parliamentNumber={parliamentNumber} />
       {sittingYears.map(({ year, runs }) => (
         <section key={year} data-year={year}>
-          <h2
+          <HeadingSection
             id={String(year)}
-            tabIndex={-1}
-            className="mb-1 scroll-mt-14 font-serif text-xl outline-hidden lg:text-2xl"
-          >
-            {year}
-          </h2>
+            name={String(year)}
+            className="mb-1"
+            headingClassName="scroll-mt-14 font-serif text-xl lg:text-2xl"
+          />
           {runs.map((run) => (
             <Fragment key={run.sittings[0].sitting_date}>
               <h3 className="text-muted-foreground mt-4 pb-1 text-sm font-medium first-of-type:mt-0">

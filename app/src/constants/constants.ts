@@ -106,4 +106,4 @@ export const ARROW_DOWN_KEY = 'ArrowDown'
 
 export const RANGE_SEPARATOR = ' to '
 
-export const RESEARCHERS_FORM_HEADING_ID = 'form-heading'
+export const RESEARCHERS_FORM_HEADING_ID = 'form'

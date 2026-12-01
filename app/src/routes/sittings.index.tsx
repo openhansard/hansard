@@ -17,7 +17,6 @@ import {
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatParliament } from '@/lib/format'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useState } from 'react'
 import { z } from 'zod'
 
 const sittingsSearchSchema = z.object({
@@ -32,7 +31,6 @@ export const Route = createFileRoute('/sittings/')({
     const parliaments = useGetAllParliaments()
     const sittings = useGetAllSittings({ parliament_number: parliament })
     const isChosen = parliament !== undefined
-    const [isFirstLoad] = useState<boolean>(sittings.isLoading)
     const hasYearBar =
       isChosen &&
       !sittings.isLoadingError &&
@@ -62,7 +60,6 @@ export const Route = createFileRoute('/sittings/')({
           <ListSittingsGrouped
             sittings={sittings.data.sittings}
             parliamentNumber={parliament}
-            isFirstLoad={isFirstLoad}
           />
         )
       }

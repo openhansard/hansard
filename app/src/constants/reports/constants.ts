@@ -72,10 +72,12 @@ export const REPORT_TYPE_DESCRIPTIONS: Record<ReportType, string> = {
 }
 
 export const REPORT_TYPE_GROUPS: {
+  id: string
   heading: string
   reportTypes: ReportType[]
 }[] = [
   {
+    id: 'questions',
     heading: 'Questions',
     reportTypes: [
       ReportType.ORAL_ANSWER,
@@ -84,6 +86,7 @@ export const REPORT_TYPE_GROUPS: {
     ],
   },
   {
+    id: 'bills-and-money',
     heading: 'Bills and money',
     reportTypes: [
       ReportType.BILL,
@@ -93,6 +96,7 @@ export const REPORT_TYPE_GROUPS: {
     ],
   },
   {
+    id: 'statements',
     heading: 'Statements',
     reportTypes: [
       ReportType.MINISTERIAL_STATEMENT,
@@ -104,6 +108,7 @@ export const REPORT_TYPE_GROUPS: {
     ],
   },
   {
+    id: 'proceedings',
     heading: 'Proceedings and occasions',
     reportTypes: [
       ReportType.MOTION,

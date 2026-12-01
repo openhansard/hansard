@@ -12,16 +12,20 @@ import { Link2 } from 'lucide-react'
 
 interface ButtonCopyLinkProps {
   path: string
+  label?: string
+  onCopy?: (link: string) => void
 }
 
-export function ButtonCopyLink({ path }: ButtonCopyLinkProps) {
+export function ButtonCopyLink({
+  path,
+  label = 'Copy link',
+  onCopy,
+}: ButtonCopyLinkProps) {
   function copyPageLink() {
     countEvent(AnalyticsEvent.COPY_LINK)
-    return copyTextWithToast(
-      buildPagePermalink(path),
-      'Link copied',
-      "Couldn't copy the link"
-    )
+    const link = buildPagePermalink(path)
+    onCopy?.(link)
+    return copyTextWithToast(link, 'Link copied', "Couldn't copy the link")
   }
 
   return (
@@ -32,7 +36,7 @@ export function ButtonCopyLink({ path }: ButtonCopyLinkProps) {
           variant="quiet"
           size="icon-sm"
           onClick={copyPageLink}
-          aria-label="Copy link"
+          aria-label={label}
         >
           <Link2 aria-hidden="true" />
         </Button>

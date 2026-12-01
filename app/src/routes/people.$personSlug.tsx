@@ -1,6 +1,7 @@
 import { useGetPerson } from '@/api/people/getPerson'
 import { useGetPersonReports } from '@/api/people/getPersonReports'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
@@ -288,13 +289,12 @@ export const Route = createFileRoute('/people/$personSlug')({
             </Breadcrumb>
           }
         />
-        <section aria-labelledby="memberships-heading" className="space-y-2">
-          <h2
-            id="memberships-heading"
-            className="font-serif text-xl lg:text-2xl"
-          >
-            Memberships
-          </h2>
+        <section aria-labelledby="memberships" className="space-y-2">
+          <HeadingSection
+            id="memberships"
+            name="Memberships"
+            headingClassName="font-serif text-xl lg:text-2xl"
+          />
           <TableMemberships
             memberships={data.memberships}
             nameSpellings={nameSpellings}
@@ -302,13 +302,12 @@ export const Route = createFileRoute('/people/$personSlug')({
           />
         </section>
         {data.parliament_counts.length > 0 && (
-          <section aria-labelledby="activity-heading" className="space-y-2">
-            <h2
-              id="activity-heading"
-              className="font-serif text-xl lg:text-2xl"
-            >
-              Activity
-            </h2>
+          <section aria-labelledby="activity" className="space-y-2">
+            <HeadingSection
+              id="activity"
+              name="Activity"
+              headingClassName="font-serif text-xl lg:text-2xl"
+            />
             <TableParliamentCounts
               parliamentCounts={data.parliament_counts}
               parliamentToBillCount={
@@ -322,11 +321,13 @@ export const Route = createFileRoute('/people/$personSlug')({
           </section>
         )}
         <SectionOffices personId={data.person_id} />
-        <section aria-labelledby="reports-heading" className="space-y-4">
+        <section aria-labelledby="reports" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="reports-heading" className="font-serif text-xl lg:text-2xl">
-              Reports
-            </h2>
+            <HeadingSection
+              id="reports"
+              name="Reports"
+              headingClassName="font-serif text-xl lg:text-2xl"
+            />
             <Button asChild variant="link" size="sm">
               <Link to="/search" search={{ person: data.person_id }}>
                 Search this person's speeches

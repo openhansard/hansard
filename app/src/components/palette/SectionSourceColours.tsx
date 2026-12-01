@@ -1,3 +1,4 @@
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import { SOURCE_COLOURS_GROUP } from '@/constants/palette/constants'
 import { GroupColours } from './GroupColours'
 
@@ -9,12 +10,11 @@ export function SectionSourceColours() {
       aria-labelledby={headingId}
       className="border-separator space-y-4 rounded-lg border p-4 sm:p-6"
     >
-      <h2
+      <HeadingSection
         id={headingId}
-        className="font-serif text-xl font-semibold lg:text-2xl"
-      >
-        {SOURCE_COLOURS_GROUP.title}
-      </h2>
+        name={SOURCE_COLOURS_GROUP.title}
+        headingClassName="font-serif text-xl font-semibold lg:text-2xl"
+      />
       <GroupColours group={SOURCE_COLOURS_GROUP} />
     </section>
   )

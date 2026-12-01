@@ -3,6 +3,7 @@ import { NoticeErrorCoverage } from '@/components/coverage/NoticeErrorCoverage'
 import { SkeletonCoverageSection } from '@/components/coverage/SkeletonCoverageSection'
 import { TableCoverageCounts } from '@/components/coverage/TableCoverageCounts'
 import { TableCoverageYears } from '@/components/coverage/TableCoverageYears'
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
@@ -49,10 +50,13 @@ import { formatSittingDate } from '@/lib/format'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
 
-const SECTION_HEADING_CLASS_NAME =
-  'border-separator border-b pb-1 font-serif text-xl lg:text-2xl'
+const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
 
-const SUBHEADING_CLASS_NAME = 'pt-4 text-lg font-semibold'
+const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
+
+const SUBHEADING_ROW_CLASS_NAME = 'pt-4'
+
+const SUBHEADING_CLASS_NAME = 'text-lg font-semibold'
 
 const SUBSECTION_CLASS_NAME = 'space-y-2'
 
@@ -98,10 +102,13 @@ export const Route = createFileRoute('/about/coverage/methods')({
       })
 
       return (
-        <section aria-labelledby="counts-heading" className="space-y-4">
-          <h2 id="counts-heading" className={SECTION_HEADING_CLASS_NAME}>
-            What the archive holds
-          </h2>
+        <section aria-labelledby="counts" className="space-y-4">
+          <HeadingSection
+            id="counts"
+            name="What the archive holds"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             The archive holds{' '}
             {coverageData.speech_count.toLocaleString(NUMBER_LOCALE)} paragraphs
@@ -138,13 +145,15 @@ export const Route = createFileRoute('/about/coverage/methods')({
 
       return (
         <section
-          id={METHODS_ANNEX_SECTION_ID}
-          aria-labelledby="annex-heading"
+          aria-labelledby={METHODS_ANNEX_SECTION_ID}
           className="space-y-4"
         >
-          <h2 id="annex-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Full counts
-          </h2>
+          <HeadingSection
+            id={METHODS_ANNEX_SECTION_ID}
+            name="Full counts"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             I haven&apos;t checked the counts one by one against
             Parliament&apos;s record.
@@ -163,9 +172,13 @@ export const Route = createFileRoute('/about/coverage/methods')({
           {coverageData.first_sitting_date !== null &&
             coverageData.last_sitting_date !== null && (
               <>
-                <h3 id="years-heading" className={SUBHEADING_CLASS_NAME}>
-                  By year
-                </h3>
+                <HeadingSection
+                  id="years"
+                  name="By year"
+                  level="h3"
+                  className={SUBHEADING_ROW_CLASS_NAME}
+                  headingClassName={SUBHEADING_CLASS_NAME}
+                />
                 <TableCoverageYears
                   years={coverageData.years}
                   firstSittingDate={coverageData.first_sitting_date}
@@ -212,10 +225,13 @@ export const Route = createFileRoute('/about/coverage/methods')({
 
         {renderHoldings()}
 
-        <section aria-labelledby="text-gathered-heading" className="space-y-4">
-          <h2 id="text-gathered-heading" className={SECTION_HEADING_CLASS_NAME}>
-            How the archive was made
-          </h2>
+        <section aria-labelledby="text-gathered" className="space-y-4">
+          <HeadingSection
+            id="text-gathered"
+            name="How the archive was made"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             The archive copies its text from the Official Report, the written
             record Parliament publishes on its website. The record prints a
@@ -243,12 +259,12 @@ export const Route = createFileRoute('/about/coverage/methods')({
           aria-labelledby={METHODS_ATTRIBUTION_HEADING_ID}
           className="space-y-4"
         >
-          <h2
+          <HeadingSection
             id={METHODS_ATTRIBUTION_HEADING_ID}
-            className={SECTION_HEADING_CLASS_NAME}
-          >
-            How accurate it is
-          </h2>
+            name="How accurate it is"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             Checks of paragraphs picked at random found mistakes in{' '}
             {ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs in reports from
@@ -278,16 +294,25 @@ export const Route = createFileRoute('/about/coverage/methods')({
           </p>
         </section>
 
-        <section aria-labelledby="gaps-heading" className="space-y-4">
-          <h2 id="gaps-heading" className={SECTION_HEADING_CLASS_NAME}>
-            What&apos;s missing or could be wrong
-          </h2>
+        <section aria-labelledby="gaps" className="space-y-4">
+          <HeadingSection
+            id="gaps"
+            name="What's missing or could be wrong"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             Most of these affect reports from before 10 September 2012, when
             Parliament&apos;s website moved to a newer system.
           </p>
           <div className={SUBSECTION_CLASS_NAME}>
-            <h3 className={SUBHEADING_CLASS_NAME}>Missing or damaged text</h3>
+            <HeadingSection
+              id="missing-text"
+              name="Missing or damaged text"
+              level="h3"
+              className={SUBHEADING_ROW_CLASS_NAME}
+              headingClassName={SUBHEADING_CLASS_NAME}
+            />
             <ul className={GAP_LIST_CLASS_NAME}>
               <li>
                 Report pages leave out text that isn&apos;t part of a speech,
@@ -307,7 +332,13 @@ export const Route = createFileRoute('/about/coverage/methods')({
             </ul>
           </div>
           <div className={SUBSECTION_CLASS_NAME}>
-            <h3 className={SUBHEADING_CLASS_NAME}>Who spoke</h3>
+            <HeadingSection
+              id="who-spoke"
+              name="Who spoke"
+              level="h3"
+              className={SUBHEADING_ROW_CLASS_NAME}
+              headingClassName={SUBHEADING_CLASS_NAME}
+            />
             <ul className={GAP_LIST_CLASS_NAME}>
               <li>
                 About 9,000 paragraphs are labelled &quot;The Chairman&quot;
@@ -327,7 +358,13 @@ export const Route = createFileRoute('/about/coverage/methods')({
             </ul>
           </div>
           <div className={SUBSECTION_CLASS_NAME}>
-            <h3 className={SUBHEADING_CLASS_NAME}>Incomplete details</h3>
+            <HeadingSection
+              id="incomplete-details"
+              name="Incomplete details"
+              level="h3"
+              className={SUBHEADING_ROW_CLASS_NAME}
+              headingClassName={SUBHEADING_CLASS_NAME}
+            />
             <ul className={GAP_LIST_CLASS_NAME}>
               <li>
                 Some documents attached to the record, such as the lists of
@@ -352,13 +389,15 @@ export const Route = createFileRoute('/about/coverage/methods')({
         </section>
 
         <section
-          id={METHODS_TERMS_SECTION_ID}
-          aria-labelledby="terms-heading"
+          aria-labelledby={METHODS_TERMS_SECTION_ID}
           className="space-y-4"
         >
-          <h2 id="terms-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Terms
-          </h2>
+          <HeadingSection
+            id={METHODS_TERMS_SECTION_ID}
+            name="Terms"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             These are the words the archive uses for its records, and the{' '}
             {Object.keys(REPORT_TYPE_DESCRIPTIONS).length.toLocaleString(
@@ -367,7 +406,13 @@ export const Route = createFileRoute('/about/coverage/methods')({
             types of report.
           </p>
           <div className={SUBSECTION_CLASS_NAME}>
-            <h3 className={SUBHEADING_CLASS_NAME}>The record</h3>
+            <HeadingSection
+              id="record"
+              name="The record"
+              level="h3"
+              className={SUBHEADING_ROW_CLASS_NAME}
+              headingClassName={SUBHEADING_CLASS_NAME}
+            />
             <dl className={TERM_LIST_CLASS_NAME}>
               <dt className={TERM_CLASS_NAME}>Sitting</dt>
               <dd className={DEFINITION_CLASS_NAME}>A day Parliament met.</dd>
@@ -411,8 +456,14 @@ export const Route = createFileRoute('/about/coverage/methods')({
             </dl>
           </div>
           {REPORT_TYPE_GROUPS.map((group) => (
-            <div key={group.heading} className={SUBSECTION_CLASS_NAME}>
-              <h3 className={SUBHEADING_CLASS_NAME}>{group.heading}</h3>
+            <div key={group.id} className={SUBSECTION_CLASS_NAME}>
+              <HeadingSection
+                id={group.id}
+                name={group.heading}
+                level="h3"
+                className={SUBHEADING_ROW_CLASS_NAME}
+                headingClassName={SUBHEADING_CLASS_NAME}
+              />
               <dl className={TERM_LIST_CLASS_NAME}>
                 {group.reportTypes.map((reportType) => (
                   <Fragment key={reportType}>

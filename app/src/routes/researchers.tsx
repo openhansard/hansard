@@ -1,3 +1,4 @@
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
   Breadcrumb,
@@ -17,8 +18,9 @@ import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 
 const PAGE_TITLE = 'For researchers'
 
-const SECTION_HEADING_CLASS_NAME =
-  'border-separator border-b pb-1 font-serif text-xl lg:text-2xl'
+const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
+
+const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 
 export const Route = createFileRoute('/researchers')({
   beforeLoad: function redirectWhileFormUnset() {
@@ -60,10 +62,13 @@ export const Route = createFileRoute('/researchers')({
           }
         />
 
-        <section aria-labelledby="holdings-heading" className="space-y-4">
-          <h2 id="holdings-heading" className={SECTION_HEADING_CLASS_NAME}>
-            What the archive holds
-          </h2>
+        <section aria-labelledby="holdings" className="space-y-4">
+          <HeadingSection
+            id="holdings"
+            name="What the archive holds"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             If you&apos;re following a person&apos;s contributions across
             Parliaments, the archive brings their speeches together. It copies
@@ -76,10 +81,13 @@ export const Route = createFileRoute('/researchers')({
           </p>
         </section>
 
-        <section aria-labelledby="download-heading" className="space-y-4">
-          <h2 id="download-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Bulk data
-          </h2>
+        <section aria-labelledby="download" className="space-y-4">
+          <HeadingSection
+            id="download"
+            name="Bulk data"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             There is no bulk download yet, but I&apos;ll offer one once enough
             researchers ask for it.
@@ -90,12 +98,12 @@ export const Route = createFileRoute('/researchers')({
           aria-labelledby={RESEARCHERS_FORM_HEADING_ID}
           className="space-y-4"
         >
-          <h2
+          <HeadingSection
             id={RESEARCHERS_FORM_HEADING_ID}
-            className={SECTION_HEADING_CLASS_NAME}
-          >
-            Ask for a download
-          </h2>
+            name="Ask for a download"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             If you want a download, tell me through the form. Your answers come
             to me, and I use them only to decide whether to offer one.

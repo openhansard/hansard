@@ -1,3 +1,4 @@
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
@@ -25,8 +26,9 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 
 const PAGE_TITLE = 'How Parliament works'
 
-const SECTION_HEADING_CLASS_NAME =
-  'border-separator border-b pb-1 font-serif text-xl lg:text-2xl'
+const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
+
+const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 
 const BULLET_LIST_CLASS_NAME = 'list-disc space-y-2 pl-5'
 
@@ -129,10 +131,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           }
         />
 
-        <section aria-labelledby="parliament-heading" className="space-y-4">
-          <h2 id="parliament-heading" className={SECTION_HEADING_CLASS_NAME}>
-            What does Parliament do?
-          </h2>
+        <section aria-labelledby="parliament" className="space-y-4">
+          <HeadingSection
+            id="parliament"
+            name="What does Parliament do?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             Parliament makes laws, decides what the Government may spend, and
             holds the Government to account. Members of Parliament (MPs) debate
@@ -140,10 +145,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
         </section>
 
-        <section aria-labelledby="hansard-heading" className="space-y-4">
-          <h2 id="hansard-heading" className={SECTION_HEADING_CLASS_NAME}>
-            What is the Hansard?
-          </h2>
+        <section aria-labelledby="hansard" className="space-y-4">
+          <HeadingSection
+            id="hansard"
+            name="What is the Hansard?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             The Hansard is the official written record of Parliament&apos;s
             debates. In Singapore, it is called the{' '}
@@ -161,10 +169,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
         </section>
 
-        <section aria-labelledby="mps-heading" className="space-y-4">
-          <h2 id="mps-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Who are MPs?
-          </h2>
+        <section aria-labelledby="mps" className="space-y-4">
+          <HeadingSection
+            id="mps"
+            name="Who are MPs?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>There are three types of MP:</p>
           <ul className={BULLET_LIST_CLASS_NAME}>
             <li>
@@ -201,10 +212,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
         </section>
 
-        <section aria-labelledby="laws-heading" className="space-y-4">
-          <h2 id="laws-heading" className={SECTION_HEADING_CLASS_NAME}>
-            How are laws made?
-          </h2>
+        <section aria-labelledby="laws" className="space-y-4">
+          <HeadingSection
+            id="laws"
+            name="How are laws made?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             A Bill is a proposed law. It goes through three readings in
             Parliament:
@@ -266,10 +280,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
         </section>
 
-        <section aria-labelledby="spending-heading" className="space-y-4">
-          <h2 id="spending-heading" className={SECTION_HEADING_CLASS_NAME}>
-            How does Parliament decide Government spending?
-          </h2>
+        <section aria-labelledby="spending" className="space-y-4">
+          <HeadingSection
+            id="spending"
+            name="How does Parliament decide Government spending?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             The Minister for Finance usually presents the annual Budget in
             February, before the financial year begins on 1 April. Parliament
@@ -290,10 +307,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
         </section>
 
-        <section aria-labelledby="account-heading" className="space-y-4">
-          <h2 id="account-heading" className={SECTION_HEADING_CLASS_NAME}>
-            How is the Government held to account?
-          </h2>
+        <section aria-labelledby="account" className="space-y-4">
+          <HeadingSection
+            id="account"
+            name="How is the Government held to account?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             MPs can hold the Government to account through questions and
             motions.
@@ -379,10 +399,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
         </section>
 
-        <section aria-labelledby="you-heading" className="space-y-4">
-          <h2 id="you-heading" className={SECTION_HEADING_CLASS_NAME}>
-            What does this mean for you?
-          </h2>
+        <section aria-labelledby="you" className="space-y-4">
+          <HeadingSection
+            id="you"
+            name="What does this mean for you?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             Parliament&apos;s decisions shape the rules you live under and how
             public money is spent. If you walk or ride on footpaths,{' '}

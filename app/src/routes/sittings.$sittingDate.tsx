@@ -1,6 +1,7 @@
 import { useGetRefresh } from '@/api/refresh/getRefresh'
 import { useGetSitting } from '@/api/sittings/getSitting'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TextSource } from '@/components/layout/TextSource'
 import { ListAttendance } from '@/components/sittings/ListAttendance'
@@ -73,7 +74,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             <>
               {description}
               <a
-                href="#attendance-heading"
+                href="#attendance"
                 className={cn(LINK_CLASS_NAME, 'block w-fit')}
               >
                 Attendance
@@ -113,22 +114,23 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             </Breadcrumb>
           }
         />
-        <section aria-labelledby="reports-heading" className="space-y-2">
-          <h2 id="reports-heading" className="font-serif text-xl lg:text-2xl">
-            Reports
-          </h2>
+        <section aria-labelledby="reports" className="space-y-2">
+          <HeadingSection
+            id="reports"
+            name="Reports"
+            headingClassName="font-serif text-xl lg:text-2xl"
+          />
           <ListSittingReports
             reports={data.reports}
             sittingDate={data.sitting_date}
           />
         </section>
-        <section aria-labelledby="attendance-heading" className="space-y-4">
-          <h2
-            id="attendance-heading"
-            className="font-serif text-xl lg:text-2xl"
-          >
-            Attendance
-          </h2>
+        <section aria-labelledby="attendance" className="space-y-4">
+          <HeadingSection
+            id="attendance"
+            name="Attendance"
+            headingClassName="font-serif text-xl lg:text-2xl"
+          />
           {data.is_attendance_available ? (
             <ListAttendance attendance={data.attendance} />
           ) : (

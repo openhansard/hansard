@@ -7,7 +7,7 @@ export const OFFICE_DATES_DEFINITION =
 
 export const METHODS_TERMS_SECTION_ID = 'terms'
 
-export const METHODS_ATTRIBUTION_HEADING_ID = 'attribution-heading'
+export const METHODS_ATTRIBUTION_HEADING_ID = 'attribution'
 
 export const METHODS_ANNEX_SECTION_ID = 'annex'
 

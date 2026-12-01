@@ -280,6 +280,7 @@ Components follow `[Category][Context].tsx`. The category is a prefix that descr
 | `Skeleton`        | A page or section's loading shape              | `SkeletonPerson.tsx`                     |
 | `Icon`            | Icon wrapper components                        | `IconReportType.tsx`                     |
 | `Section`         | A titled block of a page                       | `SectionForms.tsx`                       |
+| `Heading`         | A section heading with its Copy link button    | `HeadingSection.tsx`                     |
 | `Swatch`          | A colour sample                                | `SwatchColour.tsx`                       |
 | `Group`           | A titled list inside a section                 | `GroupColours.tsx`                       |
 | `List`            | A list of records rendered as `ul` or `ol`     | `ListSpeeches.tsx`, `ListAttendance.tsx` |

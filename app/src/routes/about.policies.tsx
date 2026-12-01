@@ -1,3 +1,4 @@
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
@@ -35,8 +36,9 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 
 const PAGE_TITLE = 'Policies'
 
-const SECTION_HEADING_CLASS_NAME =
-  'border-separator border-b pb-1 font-serif text-xl lg:text-2xl'
+const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
+
+const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 
 const LIST_CLASS_NAME = 'list-disc space-y-2 pl-5'
 
@@ -79,10 +81,13 @@ export const Route = createFileRoute('/about/policies')({
           }
         />
 
-        <section aria-labelledby="why-heading" className="space-y-4">
-          <h2 id="why-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Why I built it
-          </h2>
+        <section aria-labelledby="why" className="space-y-4">
+          <HeadingSection
+            id="why"
+            name="Why I built it"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             I&apos;ve always been curious about what MPs have said over the
             years. Do they still stand by what they said ten or twenty years
@@ -100,10 +105,13 @@ export const Route = createFileRoute('/about/policies')({
           </p>
         </section>
 
-        <section aria-labelledby="whose-heading" className="space-y-4">
-          <h2 id="whose-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Parliament&apos;s text
-          </h2>
+        <section aria-labelledby="whose" className="space-y-4">
+          <HeadingSection
+            id="whose"
+            name="Parliament's text"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             The words in the reports belong to the Parliament of Singapore,
             which publishes them on its website as the Official Report. The
@@ -117,10 +125,13 @@ export const Route = createFileRoute('/about/policies')({
           </p>
         </section>
 
-        <section aria-labelledby="accuracy-heading" className="space-y-4">
-          <h2 id="accuracy-heading" className={SECTION_HEADING_CLASS_NAME}>
-            How accurate is the copy?
-          </h2>
+        <section aria-labelledby="accuracy" className="space-y-4">
+          <HeadingSection
+            id="accuracy"
+            name="How accurate is the copy?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             The archive can introduce mistakes that the Official Report does not
             have. It can credit a speech to the wrong person, leave out or
@@ -157,10 +168,13 @@ export const Route = createFileRoute('/about/policies')({
           </p>
         </section>
 
-        <section aria-labelledby="errors-heading" className="space-y-4">
-          <h2 id="errors-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Errors and corrections
-          </h2>
+        <section aria-labelledby="errors" className="space-y-4">
+          <HeadingSection
+            id="errors"
+            name="Errors and corrections"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             If the text here doesn&apos;t match the Official Report, or a speech
             is credited to the wrong person, tell me and I&apos;ll fix it. The{' '}
@@ -194,17 +208,13 @@ export const Route = createFileRoute('/about/policies')({
           </p>
         </section>
 
-        <section
-          id="citing-and-linking"
-          aria-labelledby="citing-and-linking-heading"
-          className="space-y-4"
-        >
-          <h2
-            id="citing-and-linking-heading"
-            className={SECTION_HEADING_CLASS_NAME}
-          >
-            Citing and linking
-          </h2>
+        <section aria-labelledby="citing-and-linking" className="space-y-4">
+          <HeadingSection
+            id="citing-and-linking"
+            name="Citing and linking"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             Cite on a paragraph copies its citation, a link to the paragraph
             here, and a link to the Official Report. Parliament&apos;s printed
@@ -232,10 +242,13 @@ export const Route = createFileRoute('/about/policies')({
           </p>
         </section>
 
-        <section aria-labelledby="removal-heading" className="space-y-4">
-          <h2 id="removal-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Removing a report
-          </h2>
+        <section aria-labelledby="removal" className="space-y-4">
+          <HeadingSection
+            id="removal"
+            name="Removing a report"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             Anyone can ask me to take a report off the site.
             {CONTACT_EMAIL && (
@@ -259,10 +272,13 @@ export const Route = createFileRoute('/about/policies')({
           </p>
         </section>
 
-        <section aria-labelledby="access-heading" className="space-y-4">
-          <h2 id="access-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Automated access
-          </h2>
+        <section aria-labelledby="access" className="space-y-4">
+          <HeadingSection
+            id="access"
+            name="Automated access"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             Scripts and crawlers may read the site and its API at one request
             per second or slower. Send a User-Agent header that identifies who
@@ -288,10 +304,13 @@ export const Route = createFileRoute('/about/policies')({
           </p>
         </section>
 
-        <section aria-labelledby="who-runs-heading" className="space-y-4">
-          <h2 id="who-runs-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Who runs the site
-          </h2>
+        <section aria-labelledby="who-runs" className="space-y-4">
+          <HeadingSection
+            id="who-runs"
+            name="Who runs the site"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             I run the site on my own. Each day, the site adds any new day of
             debates by itself, for as long as the hosting is paid for and
@@ -302,10 +321,13 @@ export const Route = createFileRoute('/about/policies')({
           </p>
         </section>
 
-        <section aria-labelledby="accessibility-heading" className="space-y-4">
-          <h2 id="accessibility-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Accessibility
-          </h2>
+        <section aria-labelledby="accessibility" className="space-y-4">
+          <HeadingSection
+            id="accessibility"
+            name="Accessibility"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             I aim for the site to meet WCAG 2.2 at level AA, a standard for
             making websites usable by people with disabilities. Before each
@@ -326,13 +348,15 @@ export const Route = createFileRoute('/about/policies')({
         </section>
 
         <section
-          id={POLICIES_PRIVACY_SECTION_ID}
-          aria-labelledby="privacy-heading"
+          aria-labelledby={POLICIES_PRIVACY_SECTION_ID}
           className="space-y-4"
         >
-          <h2 id="privacy-heading" className={SECTION_HEADING_CLASS_NAME}>
-            Privacy
-          </h2>
+          <HeadingSection
+            id={POLICIES_PRIVACY_SECTION_ID}
+            name="Privacy"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
           <p>
             The site sets no cookies of its own. A cookie is a small file a site
             keeps in your browser. Cloudflare, which runs the network in front
