@@ -133,6 +133,22 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p>
+            The site keeps speech text and office titles as Parliament&apos;s
+            online copy gives them, faults included. Where I think a value is
+            wrong, a note beside it gives my reading. So far, these notes cover
+            only column numbers out of step with those around them.
+          </p>
+          <p>
+            Member names, constituencies, and parties follow the site&apos;s
+            standardised reading. Names use one form, given name first, without
+            titles such as Dr or Mdm. Elected Members&apos; names use the
+            Elections Department&apos;s spelling. Constituencies use the
+            department&apos;s division names. Parties are those on the ballot at
+            the election that seated the Member. Speakers and Nominated Members
+            show &quot;Non-partisan&quot;. Members&apos; pages list other
+            spellings of their names in the record, where there are any.
+          </p>
+          <p>
             The archive can introduce mistakes that the Official Report does not
             have. It can credit a speech to the wrong person, leave out or
             repeat text, or show something that happened in the chamber as
@@ -187,8 +203,8 @@ export const Route = createFileRoute('/about/policies')({
           <ul className={LIST_CLASS_NAME}>
             {CONTACT_EMAIL && (
               <li>
-                &quot;Report an error&quot; on a paragraph or on a report page.
-                Each opens an email with the link filled in.
+                &quot;Report an error&quot; on a paragraph, a report page, or a
+                Member&apos;s page. Each opens an email with the link filled in.
               </li>
             )}
             <li>
@@ -200,12 +216,6 @@ export const Route = createFileRoute('/about/policies')({
             </li>
             {CONTACT_EMAIL && <li>Email to {renderContactEmailLink()}.</li>}
           </ul>
-          <p>
-            The site keeps mistakes in the Official Report as Parliament printed
-            them because it is a copy of the record. If I think a printed value
-            is wrong, such as a column number out of step with the surrounding
-            columns, a note beside it gives my reading.
-          </p>
         </section>
 
         <section aria-labelledby="citing-and-linking" className="space-y-4">
