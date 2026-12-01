@@ -135,8 +135,9 @@ export const Route = createFileRoute('/about/policies')({
           <p>
             The site keeps speech text and office titles as Parliament&apos;s
             online copy gives them, faults included. Where I think a value is
-            wrong, a note beside it gives my reading. So far, these notes cover
-            only column numbers out of step with those around them.
+            wrong, a note beside it gives my reading. These notes cover column
+            numbers out of step with those around them and, on a Member&apos;s
+            Offices chart, office titles misread in Parliament&apos;s copy.
           </p>
           <p>
             Member names, constituencies, and parties follow the site&apos;s
