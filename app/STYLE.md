@@ -1093,7 +1093,16 @@ Most of this app is written by Claude, and Claude's defaults with shadcn and Tai
 - **Long lists continue on scroll.** A list that runs past one page loads the next page as the reader nears its end, through `useInfiniteQuery` and `PaginationInfiniteScroll`, never with Previous and Next. The router restores the scroll position on Back.
 - **Preference:** one thing per screen is the focal point, and everything around it stays quiet. Spend emphasis (size, weight, the `primary` colour) on that one thing.
 - **Preference:** density matches the task. Record lists and tables are compact. Reading pages give the transcript room.
-- **Preference:** a new choice of type, colour or layout should have a stated reason other than "it is the default". Avoiding the AI tells listed here and reaching for a different default creates a new AI tell.
+- **Copy an existing design.** A new component copies the markup and classes of a component already on the site, and the plan or commit names the one it copies. When nothing on the site fits, the design goes to Royce as a taste proposal before it is built. A stated reason is not enough to invent a style (Royce's ruling of 2 Dec 2026, after the Ministries notes were built in a style of their own instead of the people page's). Avoiding the AI tells listed here and reaching for a different default creates a new AI tell.
+
+### Footnotes
+
+A footnote copies the notes on the people pages (`components/people/ListPartyNotes.tsx` and `TextPartyNoteMarker.tsx`), Royce's standard of 2 Dec 2026, as the Ministries index does (`components/ministries/ListMinistryNotes.tsx`).
+
+- The marker is a `<sup className="ml-1 text-xs">` around a link to the note's id, with `LINK_CLASS_NAME` and an `aria-label` that names the note. The marker carries no id, and the note links nothing back.
+- The notes sit in a `<section>` with an `aria-label` and no visible heading, classed `border-separator text-muted-foreground border-t pt-4 text-sm`, around `<ol className="max-w-prose list-decimal space-y-3 pl-5">`.
+- Each note is an `<li className="space-y-1">` with its id: a label in `<p className="text-foreground font-medium">`, then `<ul className="space-y-1">` with one `<li>` per fact. The fact sits in `<span className="text-foreground">`, any muted words follow it, and the source comes last.
+- The source is one link: `Hansard` to the report page when the source is a report on this site, otherwise the host without `www.` (`formatSourceUrlHost`) through `LinkExternal`. The source's title is not printed.
 
 ### House choices where sources disagree
 
@@ -1117,6 +1126,7 @@ Run on every diff that touches `app/src`:
 - No list of records is wrapped in `Card`, and no grid holds equal cards.
 - Each changed route was opened at 375 px, 1024 px and 1280 px, with no horizontal scroll and no wrapped nav or button text.
 - A change that alters type, colour, spacing, layout, radius, shadow, icons or component choice beyond a rule above is a taste proposal with a before and after for Royce.
+- Every new component names the existing component it copies. One with nothing to copy went to Royce before it was built.
 
 ## Tables
 
