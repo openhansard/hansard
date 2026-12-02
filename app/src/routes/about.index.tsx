@@ -7,15 +7,11 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import {
-  ABOUT_NOT_OFFICIAL_SECTION_ID,
-  POLICIES_PRIVACY_SECTION_ID,
-} from '@/constants/about/constants'
+import { ABOUT_NOT_OFFICIAL_SECTION_ID } from '@/constants/about/constants'
 import {
   CONTACT_EMAIL,
   LINK_CLASS_NAME,
   OFFICIAL_RECORD_SEARCH_URL,
-  SECURITY_POLICY_URL,
   SITE_NAME,
   SOURCE_CODE_URL,
 } from '@/constants/constants'
@@ -47,31 +43,17 @@ const ABOUT_LINK_COLUMNS = [
         { label: 'Official Report', href: OFFICIAL_RECORD_SEARCH_URL },
       ],
     },
-    {
-      id: 'archive-links-heading',
-      heading: 'The archive',
-      links: [
-        { label: 'Coverage', to: '/about/coverage' },
-        { label: 'Methods', to: '/about/coverage/methods' },
-      ],
-    },
   ],
   [
     {
       id: 'site-links-heading',
       heading: 'The site',
       links: [
+        { label: 'Coverage', to: '/about/coverage' },
         { label: 'Policies', to: '/about/policies' },
-        {
-          label: 'Privacy',
-          to: '/about/policies',
-          hash: POLICIES_PRIVACY_SECTION_ID,
-        },
         { label: "What's new", to: '/about/changes' },
         { label: 'Support the site', to: '/support' },
-        { label: 'Palette', to: '/about/palette' },
         { label: 'GitHub', href: SOURCE_CODE_URL },
-        { label: 'Security', href: SECURITY_POLICY_URL },
       ],
     },
   ],
@@ -158,11 +140,7 @@ export const Route = createFileRoute('/about/')({
                             </span>
                           </a>
                         ) : (
-                          <Link
-                            to={link.to}
-                            hash={'hash' in link ? link.hash : undefined}
-                            className={LIST_LINK_CLASS_NAME}
-                          >
+                          <Link to={link.to} className={LIST_LINK_CLASS_NAME}>
                             {link.label}
                           </Link>
                         )}

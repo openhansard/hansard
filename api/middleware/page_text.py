@@ -163,7 +163,6 @@ _ORIENTATION_CHINESE = "Open Hansard 是一个非官方的档案库，以英语�
 _ORIENTATION_MALAY = "Open Hansard ialah arkib tidak rasmi berbahasa Inggeris sahaja bagi perbahasan Dewan Perundangan dan Parlimen Singapura sejak 22 April 1955. Arkib ini menyalin teks Laporan Rasmi Parlimen, membahagi setiap laporan ketika penutur bertukar, dan memautkan ucapan kepada penuturnya jika dikenal pasti. Ucapan bahasa Melayu, Mandarin atau Tamil dipaparkan dalam terjemahan Inggeris Laporan Rasmi dengan bahasa asal dinyatakan."
 _ORIENTATION_TAMIL = "Open Hansard அதிகாரப்பூர்வமற்ற காப்பகம். இதில் 22 ஏப்ரல் 1955 முதல் சிங்கப்பூர் சட்டசபை, நாடாளுமன்ற விவாதங்கள் ஆங்கிலத்தில் மட்டும் உள்ளன. நாடாளுமன்ற அதிகாரத்துவ அறிக்கையை நகலெடுத்து, ஒவ்வொன்றையும் பேசுபவர் மாறும்போது பிரித்து, அடையாளம் தெரிந்தவருடன் உரையை இணைக்கிறது. மலாய், மாண்டரின், தமிழ் உரைகள் அதன் ஆங்கில மொழிபெயர்ப்பில் மொழிக் குறிப்புடன் உள்ளன."
 _OFFICIAL_RECORD_SEARCH_URL = "https://sprs.parl.gov.sg/search/"
-_SECURITY_POLICY_URL = f"{_SOURCE_CODE_URL}/blob/master/SECURITY.md"
 _ABOUT_CLOSING_PREFIX = "I'm Royce, and I run the site on my own"
 _ABOUT_CLOSING_EMAIL_PREFIX = "; you can email me at "
 _COVERAGE_PATH = "/about/coverage"
@@ -175,14 +174,9 @@ _METHODS_PATH = "/about/coverage/methods"
 _METHODS_LABEL = "Methods"
 _POLICIES_PATH = "/about/policies"
 _POLICIES_LABEL = "Policies"
-_PRIVACY_PATH = "/about/policies#privacy"
-_PRIVACY_LABEL = "Privacy"
 _CHANGES_PATH = "/about/changes"
 _CHANGES_LABEL = "What's new"
-_PALETTE_PATH = "/about/palette"
-_PALETTE_LABEL = "Palette"
 _GITHUB_LABEL = "GitHub"
-_SECURITY_LABEL = "Security"
 _COVERAGE_TITLE = "What the archive covers"
 # NOTE: the same templates as COVERAGE_SUMMARY_TEMPLATES in app/src/constants/coverage/constants.ts, in Parliament's order of the four languages
 _COVERAGE_SUMMARY_TEMPLATES = (
@@ -889,20 +883,13 @@ def _get_about_html(contact_email: Optional[str]) -> str:
             ),
             _get_link_item_html(_OFFICIAL_RECORD_SEARCH_URL, _OFFICIAL_REPORT_LABEL),
             "</ul>",
-            "<h2>The archive</h2>",
-            "<ul>",
-            _get_link_item_html(_COVERAGE_PATH, _COVERAGE_LABEL),
-            _get_link_item_html(_METHODS_PATH, _METHODS_LABEL),
-            "</ul>",
             "<h2>The site</h2>",
             "<ul>",
+            _get_link_item_html(_COVERAGE_PATH, _COVERAGE_LABEL),
             _get_link_item_html(_POLICIES_PATH, _POLICIES_LABEL),
-            _get_link_item_html(_PRIVACY_PATH, _PRIVACY_LABEL),
             _get_link_item_html(_CHANGES_PATH, _CHANGES_LABEL),
             _get_link_item_html(_SUPPORT_PATH, _SUPPORT_LINK_TEXT),
-            _get_link_item_html(_PALETTE_PATH, _PALETTE_LABEL),
             _get_link_item_html(_SOURCE_CODE_URL, _GITHUB_LABEL),
-            _get_link_item_html(_SECURITY_POLICY_URL, _SECURITY_LABEL),
             "</ul>",
             _get_about_closing_html(contact_email),
             "</main>",
