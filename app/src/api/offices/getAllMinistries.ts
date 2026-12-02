@@ -6,6 +6,14 @@ export interface MinistryIndexHolderData {
   role: string
 }
 
+export interface MinistryIndexRenameData {
+  earlier_name: string
+  later_name: string
+  effective_date_printed: string
+  source_title: string
+  source_url: string
+}
+
 export interface MinistryIndexEntryData {
   slug: string
   name: string
@@ -13,6 +21,7 @@ export interface MinistryIndexEntryData {
   last_sitting_date: string
   holders: MinistryIndexHolderData[]
   vacant_since: string | null
+  renames: MinistryIndexRenameData[]
 }
 
 export interface GetAllMinistriesResponse {

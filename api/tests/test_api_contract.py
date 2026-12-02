@@ -232,6 +232,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_ALL_MINISTRIES_INTERFACES_FILE}::MinistryIndexHolderData",
     ),
     (
+        "MinistryIndexRenameData",
+        f"{_ALL_MINISTRIES_INTERFACES_FILE}::MinistryIndexRenameData",
+    ),
+    (
         "GetMinistryResponse",
         f"{_MINISTRY_INTERFACES_FILE}::GetMinistryResponse",
     ),

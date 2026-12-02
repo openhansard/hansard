@@ -16,6 +16,14 @@ class MinistryIndexHolderData(BaseModel):
     role: str
 
 
+class MinistryIndexRenameData(BaseModel):
+    earlier_name: str
+    later_name: str
+    effective_date_printed: str
+    source_title: str
+    source_url: str
+
+
 class MinistryIndexEntryData(BaseModel):
     slug: str
     name: str
@@ -23,6 +31,7 @@ class MinistryIndexEntryData(BaseModel):
     last_sitting_date: date
     holders: list[MinistryIndexHolderData]
     vacant_since: Optional[date]
+    renames: list[MinistryIndexRenameData]
 
 
 class GetAllMinistriesResponse(BaseModel):

@@ -66,6 +66,7 @@ from schemas.office import (
     GetReportOfficesResponse,
     MinistryIndexEntryData,
     MinistryIndexHolderData,
+    MinistryIndexRenameData,
     MinistryPageHolderData,
     MinistryPrintedNameData,
     MinistryQuestionData,
@@ -721,10 +722,23 @@ def _get_ministry_rank(
     )
 
 
+def _get_index_rename_data(
+    rename: MinistrySeeAlso, ministry_id_to_ministry: dict[int, Ministry]
+) -> MinistryIndexRenameData:
+    return MinistryIndexRenameData(
+        earlier_name=ministry_id_to_ministry[rename.ministry_id].name,
+        later_name=ministry_id_to_ministry[rename.see_also_ministry_id].name,
+        effective_date_printed=rename.effective_date_printed,
+        source_title=rename.source_title,
+        source_url=rename.source_url,
+    )
+
+
 def _get_index_entry(
     ministry_page: MinistryPage,
     holders: list[MinistryIndexHolderData],
     is_printed: bool,
+    ministry_id_to_ministry: dict[int, Ministry],
 ) -> MinistryIndexEntryData:
     printed_ranges = [
         office_lane_range.printed_range
@@ -749,6 +763,11 @@ def _get_index_entry(
             if is_leader_of_the_opposition_vacant
             else None
         ),
+        renames=[
+            _get_index_rename_data(part.renamed_to, ministry_id_to_ministry)
+            for part in ministry_page.parts
+            if part.renamed_to is not None
+        ],
     )
 
 
@@ -821,6 +840,7 @@ def get_all_ministries(session: Session) -> GetAllMinistriesResponse:
             ministry_page,
             _get_index_holders(holder_lane_ranges, membership_id_to_person),
             is_printed,
+            ministry_page_reading.ministry_id_to_ministry,
         )
         if ministry_page.kind == MinistryPageKind.OFFICE:
             if is_printed or ministry_page.name == _LEADER_OF_THE_OPPOSITION_NAME:
