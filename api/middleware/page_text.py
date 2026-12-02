@@ -2407,8 +2407,6 @@ def _get_ministry_html(response: GetMinistryResponse) -> str:
 
 
 def _get_ministries_page_text_html() -> str:
-    if not settings.is_unreleased_endpoints_enabled:
-        return _NO_PAGE_TEXT
     try:
         with Session(engine) as session:
             return _get_ministries_html(office_service.get_all_ministries(session))
@@ -2417,8 +2415,6 @@ def _get_ministries_page_text_html() -> str:
 
 
 def _get_ministry_page_text_html(ministry_slug: str) -> str:
-    if not settings.is_unreleased_endpoints_enabled:
-        return _NO_PAGE_TEXT
     try:
         with Session(engine) as session:
             return _get_ministry_html(

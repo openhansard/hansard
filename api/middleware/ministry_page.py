@@ -20,6 +20,7 @@ from utils.ministry_slug import get_ministry_slug
 
 _PORTFOLIO_ROLES = ("Coordinating Minister", "Minister-in-charge")
 _ACTING_PREFIX = "Acting "
+_NO_SITTING_DATE = date.min
 
 
 class MinistryPageKind(StrEnum):
@@ -318,9 +319,12 @@ def get_ministry_page_reading(session: Session) -> MinistryPageReading:
     return MinistryPageReading(
         ministry_pages=ministry_pages,
         latest_sitting_date=max(
-            office_lane_range.printed_range.last_sitting_date.date()
-            for office_lane_ranges in lane_name_to_office_lane_ranges.values()
-            for office_lane_range in office_lane_ranges
+            (
+                office_lane_range.printed_range.last_sitting_date.date()
+                for office_lane_ranges in lane_name_to_office_lane_ranges.values()
+                for office_lane_range in office_lane_ranges
+            ),
+            default=_NO_SITTING_DATE,
         ),
         ministry_id_to_ministry=ministry_id_to_ministry,
         ministry_see_alsos=ministry_see_alsos,

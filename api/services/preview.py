@@ -28,7 +28,6 @@ from middleware.ministry_page import (
 )
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.preview import PreviewData
-from settings import settings
 from utils.bill_opening_line import get_resumed_from_label
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
@@ -635,8 +634,6 @@ def _get_act_preview(sso_code: str, session: Session) -> PreviewData:
 
 
 def _get_ministry_preview(ministry_slug: str, session: Session) -> PreviewData:
-    if not settings.is_unreleased_endpoints_enabled:
-        return get_not_found_preview()
     try:
         ministry_page = get_ministry_page_by_slug(
             get_ministry_page_reading(session), ministry_slug
