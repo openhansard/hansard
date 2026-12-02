@@ -1,5 +1,7 @@
-import { DEFINED_TERM_CLASS_NAME } from '@/components/layout/PopoverDefinition'
-import { TooltipDefinition } from '@/components/layout/TooltipDefinition'
+import {
+  DEFINED_TERM_CLASS_NAME,
+  PopoverDefinition,
+} from '@/components/layout/PopoverDefinition'
 import { TextHighlighted } from '@/components/reports/TextHighlighted'
 import { TRANSCRIPT_APPEARANCE_CLASS_NAME } from '@/constants/appearance/constants'
 import { TRANSCRIPT_FOOTNOTE_CLASS_NAME } from '@/constants/reports/constants'
@@ -54,9 +56,9 @@ export function TextTranscript({
       {definition === undefined ? (
         transcriptText
       ) : (
-        <TooltipDefinition definition={definition}>
+        <PopoverDefinition definition={definition}>
           <span className={DEFINED_TERM_CLASS_NAME}>{transcriptText}</span>
-        </TooltipDefinition>
+        </PopoverDefinition>
       )}
       {trailing}
     </>

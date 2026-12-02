@@ -8,8 +8,10 @@ import { ChartColumnShades } from '@/components/layout/ChartColumnShades'
 import { ChartParliamentAxis } from '@/components/layout/ChartParliamentAxis'
 import { ChartRecordBar } from '@/components/layout/ChartRecordBar'
 import { HeadingSection } from '@/components/layout/HeadingSection'
-import { DEFINED_TERM_CLASS_NAME } from '@/components/layout/PopoverDefinition'
-import { TooltipDefinition } from '@/components/layout/TooltipDefinition'
+import {
+  DEFINED_TERM_CLASS_NAME,
+  PopoverDefinition,
+} from '@/components/layout/PopoverDefinition'
 import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
 import {
   ABSENCE_DEFINITION,
@@ -133,11 +135,11 @@ function renderAssemblyGapDash(note: string, columnCount: number) {
       className="absolute inset-y-0 flex items-center justify-center text-sm leading-5"
       style={getColumnSpanStyle({ firstIndex: 0, lastIndex: 0 }, columnCount)}
     >
-      <TooltipDefinition definition={note}>
+      <PopoverDefinition definition={note}>
         <span className="text-muted-foreground px-2 py-0.5">
           <span className={DEFINED_TERM_CLASS_NAME}>{ASSEMBLY_GAP_DASH}</span>
         </span>
-      </TooltipDefinition>
+      </PopoverDefinition>
     </span>
   )
 }
@@ -164,9 +166,9 @@ function renderConstituencies(constituencies: string[]) {
 function renderCountLabel(countRow: CountRow) {
   if (countRow.definition === undefined) return countRow.label
   return (
-    <TooltipDefinition definition={countRow.definition}>
+    <PopoverDefinition definition={countRow.definition}>
       <span className={DEFINED_TERM_CLASS_NAME}>{countRow.label}</span>
-    </TooltipDefinition>
+    </PopoverDefinition>
   )
 }
 
