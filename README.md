@@ -9,7 +9,7 @@ Open Hansard is a website I've built for exploring Singapore's parliamentary rec
 
 ## Why I built it
 
-The question that interested me was how MPs' positions develop over time. Answering it means connecting what someone said in one debate with their contributions years later, even as their constituency or the way their name is printed changes. Parliament's [SPRS](https://sprs.parl.gov.sg/search/) publishes the reports, but those connections take work to put together:
+The question that interested me was how MPs' positions develop over time, and I wanted to read the record and answer it for myself. Doing that means connecting what someone said in one debate with their contributions years later, even as their constituency or the way their name is printed changes. Parliament's [SPRS](https://sprs.parl.gov.sg/search/) publishes the reports, but those connections take work to put together:
 
 - **Speakers appear as printed names.** A name above a speech does not link to a person's record. Searching for that name still leaves you to work out which contributions belong to the same person.
 - **Spelling gets in the way.** Digitised records include names such as "Gob Keng Swee" and constituencies such as "Sembawano". An index needs to account for these spellings without silently rewriting the transcript.
