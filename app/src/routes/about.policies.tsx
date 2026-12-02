@@ -145,9 +145,13 @@ export const Route = createFileRoute('/about/policies')({
             titles such as Dr or Mdm. Elected Members&apos; names use the
             Elections Department&apos;s spelling. Constituencies use the
             department&apos;s division names. Parties are those on the ballot at
-            the election that seated the Member. Speakers and Nominated Members
-            show &quot;Non-partisan&quot;. Members&apos; pages list other
-            spellings of their names in the record, where there are any.
+            the election that seated the Member, and a Speaker who holds a seat
+            shows that party. A Nominated Member shows &quot;Nominated Member of
+            Parliament&quot;, the label Parliament&apos;s list of Members gives.
+            &quot;Non-partisan&quot; is kept for Presidents, and for the Speaker
+            and the nominated and official Members of the Legislative Assembly
+            before 1963. Members&apos; pages list other spellings of their names
+            in the record, where there are any.
           </p>
           <p>
             The archive can introduce mistakes that the Official Report does not
