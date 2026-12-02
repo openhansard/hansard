@@ -178,8 +178,9 @@ _CHANGES_LABEL = "What's new"
 _GITHUB_LABEL = "GitHub"
 _POLICIES_TITLE = "Policies"
 _POLICIES_LAST_REVISED_DATE = date(2026, 12, 2)
-_POLICIES_LAST_REVISED_PREFIX = "Last revised "
-_POLICIES_CORRECTIONS_LOG_URL = f"{_SOURCE_CODE_URL}/blob/master/docs/corrections.md"
+_LAST_REVISED_PREFIX = "Last revised "
+# NOTE: the same as CORRECTIONS_LOG_URL in app/src/constants/coverage/constants.ts
+_CORRECTIONS_LOG_URL = f"{_SOURCE_CODE_URL}/blob/master/docs/corrections.md"
 _POLICIES_REPORT_ERROR_FORM_URL = (
     f"{_SOURCE_CODE_URL}/issues/new?template=report-an-error.yml"
 )
@@ -203,9 +204,12 @@ _POLICIES_ACCURACY_PARAGRAPHS = (
     "The archive can introduce mistakes that the Official Report does not have. It can credit a speech to the wrong person, leave out or repeat text, or show something that happened in the chamber as someone's words.",
     "Checks against the Official Report found:",
 )
+# NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN and ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
+_ERROR_SHARE_TO_PARLIAMENT_ELEVEN = "0.07%"
+_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = "0.02%"
 _POLICIES_ACCURACY_CHECK_ITEMS = (
-    "In reports from 1955 to 2011, 0.07% of paragraphs had one of these mistakes.",
-    "In reports from 2011 to 2025, 0.02% of paragraphs did.",
+    f"In reports from 1955 to 2011, {_ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs had one of these mistakes.",
+    f"In reports from 2011 to 2025, {_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} of paragraphs did.",
     "In the current Parliament, no mistakes were found in the paragraphs checked.",
 )
 _POLICIES_ACCURACY_COVERAGE_PREFIX = "These checks cover only part of the archive, so they can miss mistakes, including in the current Parliament. I explain how the checks were done on "
@@ -295,7 +299,6 @@ _TAMIL_MONTH_NAMES = (
     "டிசம்பர்",
 )
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
-_COVERAGE_LAST_REVISED_PREFIX = "Last revised "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
 _COVERAGE_LAST_REVISED_DATE = date(2026, 12, 1)
 _COVERAGE_PARLIAMENT_LINKS_HEADING_ID = "parliament-links-heading"
@@ -327,15 +330,12 @@ _COVERAGE_HOW_THIS_WAS_BUILT_URL = (
     f"{_SOURCE_CODE_URL}/blob/master/docs/how-this-was-built.md"
 )
 _COVERAGE_ATTRIBUTION_HEADING = "How accurate it is"
-# NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN and ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
-_COVERAGE_ATTRIBUTION_FIRST_PARAGRAPH = "Checks of paragraphs picked at random found mistakes in 0.07% of paragraphs in reports from 1955 to 2011, and in 0.02% of paragraphs in reports from 2011 to 2025. They found none in the paragraphs checked from the current Parliament. The checks compared each paragraph with Parliament's text and looked for three kinds of mistake: words credited to the wrong person, text lost or repeated, and something that happened in the chamber shown as someone's words."
-_COVERAGE_SCRAPER_SOURCE_CODE_URL = "https://github.com/roycehoe/hansard-scraper"
+_COVERAGE_ATTRIBUTION_FIRST_PARAGRAPH = f"Checks of paragraphs picked at random found mistakes in {_ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs in reports from 1955 to 2011, and in {_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} of paragraphs in reports from 2011 to 2025. They found none in the paragraphs checked from the current Parliament. The checks compared each paragraph with Parliament's text and looked for three kinds of mistake: words credited to the wrong person, text lost or repeated, and something that happened in the chamber shown as someone's words."
+_SCRAPER_SOURCE_CODE_URL = "https://github.com/roycehoe/hansard-scraper"
 # NOTE: the same as SCRAPER_REPORTS_URL and DATA_LOSS_REGISTER_URL in app/src/constants/coverage/constants.ts
-_COVERAGE_CHECK_REPORTS_URL = (
-    f"{_COVERAGE_SCRAPER_SOURCE_CODE_URL}/tree/master/docs/report"
-)
+_COVERAGE_CHECK_REPORTS_URL = f"{_SCRAPER_SOURCE_CODE_URL}/tree/master/docs/report"
 _COVERAGE_DATA_LOSS_REGISTER_URL = (
-    f"{_COVERAGE_SCRAPER_SOURCE_CODE_URL}/blob/master/docs/data-loss-register.md"
+    f"{_SCRAPER_SOURCE_CODE_URL}/blob/master/docs/data-loss-register.md"
 )
 _COVERAGE_CHECK_REPORTS_PREFIX = "The "
 _COVERAGE_CHECK_REPORTS_LABEL = "check reports"
@@ -1183,8 +1183,12 @@ def _get_about_html(contact_email: Optional[str]) -> str:
     )
 
 
-def _get_policies_paragraph_lines(paragraphs: tuple[str, ...]) -> list[str]:
+def _get_paragraph_lines(paragraphs: tuple[str, ...]) -> list[str]:
     return [f"<p>{escape(paragraph)}</p>" for paragraph in paragraphs]
+
+
+def _get_list_lines(items: tuple[str, ...]) -> list[str]:
+    return ["<ul>", *[f"<li>{escape(item)}</li>" for item in items], "</ul>"]
 
 
 def _get_policies_link_paragraph_html(prefix: str, link_html: str, suffix: str) -> str:
@@ -1248,16 +1252,14 @@ def _get_policies_html(contact_email: Optional[str], is_analytics_enabled: bool)
             _PAGE_TEXT_START,
             f"<h1>{escape(_POLICIES_TITLE)}</h1>",
             "<h2>Why I built it</h2>",
-            *_get_policies_paragraph_lines(_POLICIES_WHY_PARAGRAPHS),
+            *_get_paragraph_lines(_POLICIES_WHY_PARAGRAPHS),
             "<h2>Leaving the conclusions to you</h2>",
-            *_get_policies_paragraph_lines(_POLICIES_CONCLUSIONS_PARAGRAPHS),
+            *_get_paragraph_lines(_POLICIES_CONCLUSIONS_PARAGRAPHS),
             "<h2>Parliament's text</h2>",
-            *_get_policies_paragraph_lines(_POLICIES_WHOSE_PARAGRAPHS),
+            *_get_paragraph_lines(_POLICIES_WHOSE_PARAGRAPHS),
             "<h2>How accurate is the copy?</h2>",
-            *_get_policies_paragraph_lines(_POLICIES_ACCURACY_PARAGRAPHS),
-            "<ul>",
-            *[f"<li>{escape(item)}</li>" for item in _POLICIES_ACCURACY_CHECK_ITEMS],
-            "</ul>",
+            *_get_paragraph_lines(_POLICIES_ACCURACY_PARAGRAPHS),
+            *_get_list_lines(_POLICIES_ACCURACY_CHECK_ITEMS),
             _get_policies_link_paragraph_html(
                 _POLICIES_ACCURACY_COVERAGE_PREFIX,
                 _get_link_html(
@@ -1269,9 +1271,7 @@ def _get_policies_html(contact_email: Optional[str], is_analytics_enabled: bool)
             "<h2>Errors and corrections</h2>",
             _get_policies_link_paragraph_html(
                 _POLICIES_ERRORS_PREFIX,
-                _get_link_html(
-                    _POLICIES_CORRECTIONS_LOG_URL, _POLICIES_ERRORS_LOG_LABEL
-                ),
+                _get_link_html(_CORRECTIONS_LOG_URL, _POLICIES_ERRORS_LOG_LABEL),
                 _POLICIES_ERRORS_LOG_SUFFIX,
             ),
             f"<p>{escape(_POLICIES_ERRORS_LIST_INTRODUCTION)}</p>",
@@ -1295,12 +1295,12 @@ def _get_policies_html(contact_email: Optional[str], is_analytics_enabled: bool)
             "<h2>Who runs the site</h2>",
             f"<p>{escape(_POLICIES_WHO_RUNS_PARAGRAPH)}</p>",
             "<h2>Accessibility</h2>",
-            *_get_policies_paragraph_lines(_POLICIES_ACCESSIBILITY_PARAGRAPHS),
+            *_get_paragraph_lines(_POLICIES_ACCESSIBILITY_PARAGRAPHS),
             *_get_policies_accessibility_email_lines(contact_email),
             "<h2>Privacy</h2>",
             f"<p>{escape(_POLICIES_PRIVACY_COOKIES_PARAGRAPH)}</p>",
             *_get_policies_privacy_counting_lines(is_analytics_enabled),
-            f"<p>{escape(_POLICIES_LAST_REVISED_PREFIX)}"
+            f"<p>{escape(_LAST_REVISED_PREFIX)}"
             f"{escape(get_sitting_date_label(_POLICIES_LAST_REVISED_DATE))}.</p>",
             "</main>",
         ]
@@ -1409,16 +1409,8 @@ def _get_coverage_subsection_heading_html(heading_id: str, heading: str) -> str:
     return f'<h3 id="{escape(heading_id)}">{escape(heading)}</h3>'
 
 
-def _get_coverage_paragraph_lines(paragraphs: tuple[str, ...]) -> list[str]:
-    return [f"<p>{escape(paragraph)}</p>" for paragraph in paragraphs]
-
-
-def _get_coverage_list_lines(items: tuple[str, ...]) -> list[str]:
-    return ["<ul>", *[f"<li>{escape(item)}</li>" for item in items], "</ul>"]
-
-
 def _get_coverage_percent_label(numerator: int, denominator: int) -> str:
-    share = Decimal(repr(numerator / denominator)) * _PERCENT_FACTOR
+    share = Decimal(numerator / denominator) * _PERCENT_FACTOR
     return f"{share.quantize(_WHOLE_NUMBER, rounding=ROUND_HALF_UP)}%"
 
 
@@ -1458,7 +1450,7 @@ def _get_coverage_text_gathered_lines() -> list[str]:
         _get_coverage_section_heading_html(
             _COVERAGE_TEXT_GATHERED_SECTION_ID, _COVERAGE_TEXT_GATHERED_HEADING
         ),
-        *_get_coverage_paragraph_lines(_COVERAGE_TEXT_GATHERED_PARAGRAPHS),
+        *_get_paragraph_lines(_COVERAGE_TEXT_GATHERED_PARAGRAPHS),
         f"<p>{escape(_COVERAGE_HOW_THIS_WAS_BUILT_PREFIX)}"
         f"{_get_link_html(_COVERAGE_HOW_THIS_WAS_BUILT_URL, _COVERAGE_HOW_THIS_WAS_BUILT_LABEL)}.</p>",
     ]
@@ -1473,7 +1465,7 @@ def _get_coverage_attribution_lines() -> list[str]:
         f"<p>{escape(_COVERAGE_CHECK_REPORTS_PREFIX)}"
         f"{_get_link_html(_COVERAGE_CHECK_REPORTS_URL, _COVERAGE_CHECK_REPORTS_LABEL)}"
         f"{escape(_COVERAGE_CORRECTIONS_LOG_PREFIX)}"
-        f"{_get_link_html(_POLICIES_CORRECTIONS_LOG_URL, _COVERAGE_CORRECTIONS_LOG_LABEL)}"
+        f"{_get_link_html(_CORRECTIONS_LOG_URL, _COVERAGE_CORRECTIONS_LOG_LABEL)}"
         f"{escape(_COVERAGE_DATA_LOSS_REGISTER_PREFIX)}"
         f"{_get_link_html(_COVERAGE_DATA_LOSS_REGISTER_URL, _COVERAGE_DATA_LOSS_REGISTER_LABEL)}"
         f"{escape(_COVERAGE_DATA_LOSS_REGISTER_SUFFIX)}</p>",
@@ -1485,7 +1477,7 @@ def _get_coverage_gap_subsection_lines(
 ) -> list[str]:
     return [
         _get_coverage_subsection_heading_html(subsection_id, heading),
-        *_get_coverage_list_lines(
+        *_get_list_lines(
             tuple(
                 item.format(
                     lost_character=_COVERAGE_LOST_CHARACTER,
@@ -1689,7 +1681,7 @@ def _get_coverage_annex_lines(coverage: GetCoverageResponse) -> list[str]:
         _get_coverage_section_heading_html(
             _COVERAGE_ANNEX_SECTION_ID, _COVERAGE_ANNEX_HEADING
         ),
-        *_get_coverage_paragraph_lines(_COVERAGE_ANNEX_PARAGRAPHS),
+        *_get_paragraph_lines(_COVERAGE_ANNEX_PARAGRAPHS),
         *_get_coverage_counts_table_lines(coverage),
         *_get_coverage_annex_years_lines(coverage),
     ]
@@ -1716,7 +1708,7 @@ def _get_coverage_html(
             *_get_coverage_gaps_lines(),
             *_get_coverage_terms_lines(),
             *_get_coverage_annex_lines(coverage),
-            f"<p>{escape(_COVERAGE_LAST_REVISED_PREFIX)}"
+            f"<p>{escape(_LAST_REVISED_PREFIX)}"
             f"{escape(get_sitting_date_label(_COVERAGE_LAST_REVISED_DATE))}.</p>",
             *_get_coverage_report_an_error_lines(contact_email),
             f"<p>{_get_link_html(_SUPPORT_PATH, _SUPPORT_LINK_TEXT)}</p>",
