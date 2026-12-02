@@ -22,7 +22,7 @@ export function TextAskedBy({ askers }: TextAskedByProps) {
             params={{
               personSlug: buildPersonSlug(asker.person_id, asker.person_slug),
             }}
-            className={cn(UNDERLINED_LINK_CLASS_NAME, 'font-medium')}
+            className={cn(UNDERLINED_LINK_CLASS_NAME, 'font-semibold')}
           >
             {asker.person_name}
           </Link>
