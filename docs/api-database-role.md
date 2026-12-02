@@ -61,6 +61,14 @@ GRANT SELECT ON attendance_office, office_printed_range, report_put_to, ministry
 
 `report_participant` is not read by anything else in the API today. Confirm each name on the remote with `\d <table>` first.
 
+The person endpoint also reads the minutes' attendance titles, so run this too, before the person endpoint deploys with the minutes note:
+
+```sql
+GRANT SELECT ON minutes_attendance_office TO hansard_api;
+```
+
+Check it as `hansard_api` with `SELECT count(*) FROM minutes_attendance_office;`. The `minutes` column grant under "Votes and minutes" already covers `id` and `sitting_date`.
+
 ## Attached files
 
 The attached file endpoints read two tables the scraper adds in migration `81ba3804b972` (re-parented when it lands). Run this once the migration has been applied and before `IS_UNRELEASED_ENDPOINTS_ENABLED` is switched on. Without the grant, the role cannot read the tables, so a request to either endpoint fails while the setting is on.

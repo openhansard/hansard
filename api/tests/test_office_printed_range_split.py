@@ -36,6 +36,7 @@ def _get_range(
         first_print=_get_evidence(first_sitting_date),
         last_print=_get_evidence(last_sitting_date),
         misread=None,
+        minutes_titles=[],
     )
 
 

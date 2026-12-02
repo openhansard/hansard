@@ -270,6 +270,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_OFFICES_INTERFACES_FILE}::OfficeMisreadData",
     ),
     (
+        "MinutesTitleData",
+        f"{_OFFICES_INTERFACES_FILE}::MinutesTitleData",
+    ),
+    (
         "PrintedRangeData",
         f"{_OFFICES_INTERFACES_FILE}::PrintedRangeData",
     ),

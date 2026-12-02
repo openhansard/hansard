@@ -95,6 +95,11 @@ class OfficeMisreadData(BaseModel):
     neighbour_side: OfficeMisreadNeighbourSide
 
 
+class MinutesTitleData(BaseModel):
+    office_printed: str
+    sitting_count: int
+
+
 class PrintedRangeData(BaseModel):
     office_printed: str
     office_class: OfficeClass
@@ -104,6 +109,7 @@ class PrintedRangeData(BaseModel):
     first_print: PrintEvidenceData
     last_print: PrintEvidenceData
     misread: Optional[OfficeMisreadData]
+    minutes_titles: list[MinutesTitleData]
 
 
 class GetMembershipPrintedRangesResponse(BaseModel):

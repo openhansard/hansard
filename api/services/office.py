@@ -1,3 +1,5 @@
+import re
+from dataclasses import dataclass
 from datetime import date
 from string import punctuation
 from typing import Optional
@@ -8,6 +10,8 @@ from crud.attendance_office import CRUDAttendanceOffice
 from crud.membership import CRUDMembership
 from crud.ministry import CRUDMinistry
 from crud.ministry_see_also import CRUDMinistrySeeAlso
+from crud.minutes import CRUDMinutes
+from crud.minutes_attendance_office import CRUDMinutesAttendanceOffice
 from crud.office_printed_range import CRUDOfficePrintedRange
 from crud.office_title_ministry import CRUDOfficeTitleMinistry
 from crud.person import CRUDPerson
@@ -51,6 +55,7 @@ from schemas.office import (
     MinistrySeeAlsoData,
     MinistrySummaryData,
     MinistryTitleData,
+    MinutesTitleData,
     OfficeLaneData,
     OfficeMisreadData,
     PersonPrintedRangesMembershipData,
@@ -66,6 +71,15 @@ _FIRST_PARLIAMENT_NUMBER = 1
 _FIRST_PARLIAMENT_FIRST_SITTING_DATE = date(1965, 12, 8)
 _MISREAD_RANGE_MAX_SITTING_COUNT = 3
 _MISREAD_WORD_MAX_SITTING_COUNT = 10
+_BRACKETED_QUALIFIER = re.compile(r"\(([^()]+)\)")
+_WHITESPACE_RUN = re.compile(r"\s+")
+_QUALIFIER_SPACE = " "
+
+
+@dataclass(frozen=True)
+class _MinutesTitlePrint:
+    office_printed: str
+    sitting_date: date
 
 
 def _get_validated_report(report_slug: str, session: Session) -> Report:
@@ -335,10 +349,119 @@ def _get_office_misread_data(
     )
 
 
+def _get_minutes_title_print_sitting_date(
+    minutes_title_print: _MinutesTitlePrint,
+) -> date:
+    return minutes_title_print.sitting_date
+
+
+def _get_membership_id_to_minutes_title_prints(
+    membership_ids: list[int], session: Session
+) -> dict[int, list[_MinutesTitlePrint]]:
+    minutes_attendance_offices = CRUDMinutesAttendanceOffice(
+        session
+    ).get_all_by_membership_ids(membership_ids)
+    minutes_id_to_sitting_date = {
+        minutes.id: minutes.sitting_date
+        for minutes in CRUDMinutes(session).get_by_ids(
+            list(
+                {
+                    minutes_attendance_office.minutes_id
+                    for minutes_attendance_office in minutes_attendance_offices
+                }
+            )
+        )
+    }
+    membership_id_to_minutes_title_prints: dict[int, list[_MinutesTitlePrint]] = {}
+    for minutes_attendance_office in minutes_attendance_offices:
+        if minutes_attendance_office.speaker_id is None:
+            continue
+        membership_id_to_minutes_title_prints.setdefault(
+            minutes_attendance_office.speaker_id, []
+        ).append(
+            _MinutesTitlePrint(
+                office_printed=minutes_attendance_office.office_printed,
+                sitting_date=minutes_id_to_sitting_date[
+                    minutes_attendance_office.minutes_id
+                ],
+            )
+        )
+    return {
+        membership_id: sorted(
+            minutes_title_prints, key=_get_minutes_title_print_sitting_date
+        )
+        for membership_id, minutes_title_prints in membership_id_to_minutes_title_prints.items()
+    }
+
+
+def _get_office_printeds_with_minutes_titles(
+    printed_ranges: list[OfficePrintedRange],
+    minutes_title_prints: list[_MinutesTitlePrint],
+) -> list[str]:
+    return list(
+        {printed_range.office_printed for printed_range in printed_ranges}
+        | {
+            minutes_title_print.office_printed
+            for minutes_title_print in minutes_title_prints
+        }
+    )
+
+
+def _get_bracketed_qualifiers(office_printed: str) -> set[str]:
+    return {
+        _WHITESPACE_RUN.sub(_QUALIFIER_SPACE, qualifier.lower()).strip()
+        for qualifier in _BRACKETED_QUALIFIER.findall(office_printed)
+    }
+
+
+def _is_minutes_title_different(
+    minutes_title: str,
+    range_lanes: list[OfficeLane],
+    range_qualifiers: set[str],
+    office_printed_to_ministries: dict[str, list[MinistryReferenceData]],
+) -> bool:
+    minutes_title_lanes = get_office_lanes(
+        minutes_title,
+        [
+            ministry.name
+            for ministry in office_printed_to_ministries.get(minutes_title, [])
+        ],
+    )
+    return (
+        set(minutes_title_lanes) != set(range_lanes)
+        or _get_bracketed_qualifiers(minutes_title) != range_qualifiers
+    )
+
+
+def _get_minutes_title_datas(
+    printed_range: OfficePrintedRange,
+    range_lanes: list[OfficeLane],
+    minutes_title_prints: list[_MinutesTitlePrint],
+    office_printed_to_ministries: dict[str, list[MinistryReferenceData]],
+) -> list[MinutesTitleData]:
+    first_sitting_date = printed_range.first_sitting_date.date()
+    last_sitting_date = printed_range.last_sitting_date.date()
+    minutes_title_to_sitting_dates: dict[str, set[date]] = {}
+    for minutes_title_print in minutes_title_prints:
+        if first_sitting_date <= minutes_title_print.sitting_date <= last_sitting_date:
+            minutes_title_to_sitting_dates.setdefault(
+                minutes_title_print.office_printed, set()
+            ).add(minutes_title_print.sitting_date)
+    range_qualifiers = _get_bracketed_qualifiers(printed_range.office_printed)
+    return [
+        MinutesTitleData(office_printed=minutes_title, sitting_count=len(sitting_dates))
+        for minutes_title, sitting_dates in minutes_title_to_sitting_dates.items()
+        if _is_minutes_title_different(
+            minutes_title, range_lanes, range_qualifiers, office_printed_to_ministries
+        )
+    ]
+
+
 def _get_printed_range_data(
     printed_range: OfficePrintedRange,
     lanes: list[OfficeLane],
     misread: Optional[OfficeMisreadData],
+    minutes_titles: list[MinutesTitleData],
     attendance_office_id_to_attendance_office: dict[int, AttendanceOffice],
     office_printed_to_ministries: dict[str, list[MinistryReferenceData]],
 ) -> PrintedRangeData:
@@ -364,6 +487,7 @@ def _get_printed_range_data(
             ],
         ),
         misread=misread,
+        minutes_titles=minutes_titles,
     )
 
 
@@ -372,6 +496,7 @@ def _get_printed_range_datas(
     attendance_office_id_to_attendance_office: dict[int, AttendanceOffice],
     office_printed_to_ministries: dict[str, list[MinistryReferenceData]],
     word_to_sitting_count: dict[str, int],
+    minutes_title_prints: list[_MinutesTitlePrint],
 ) -> list[PrintedRangeData]:
     range_lanes = [
         get_office_lanes(
@@ -391,6 +516,12 @@ def _get_printed_range_datas(
             range_lanes[printed_range_index],
             _get_office_misread_data(
                 printed_range_index, printed_ranges, range_lanes, word_to_sitting_count
+            ),
+            _get_minutes_title_datas(
+                printed_range,
+                range_lanes[printed_range_index],
+                minutes_title_prints,
+                office_printed_to_ministries,
             ),
             attendance_office_id_to_attendance_office,
             office_printed_to_ministries,
@@ -543,8 +674,11 @@ def get_membership_printed_ranges(
     attendance_office_id_to_attendance_office = (
         _get_attendance_office_id_to_attendance_office(printed_ranges, session)
     )
+    minutes_title_prints = _get_membership_id_to_minutes_title_prints(
+        [membership.id], session
+    ).get(membership.id, [])
     office_printed_to_ministries = _get_office_printed_to_ministries(
-        list({printed_range.office_printed for printed_range in printed_ranges}),
+        _get_office_printeds_with_minutes_titles(printed_ranges, minutes_title_prints),
         session,
     )
     return GetMembershipPrintedRangesResponse(
@@ -554,6 +688,7 @@ def get_membership_printed_ranges(
             attendance_office_id_to_attendance_office,
             office_printed_to_ministries,
             _get_word_to_sitting_count(session),
+            minutes_title_prints,
         ),
     )
 
@@ -578,6 +713,7 @@ def _get_assembly_printed_range_data(
             sitting_dates[-1], sitting_date_to_attendance_office[sitting_dates[-1]]
         ),
         misread=printed_range_data.misread,
+        minutes_titles=printed_range_data.minutes_titles,
     )
 
 
@@ -603,6 +739,7 @@ def _get_first_parliament_printed_range_data(
         ),
         last_print=printed_range_data.last_print,
         misread=printed_range_data.misread,
+        minutes_titles=printed_range_data.minutes_titles,
     )
 
 
@@ -679,8 +816,18 @@ def get_person_printed_ranges(
     attendance_office_id_to_attendance_office = (
         _get_attendance_office_id_to_attendance_office(printed_ranges, session)
     )
+    membership_id_to_minutes_title_prints = _get_membership_id_to_minutes_title_prints(
+        [membership.id for membership in memberships], session
+    )
     office_printed_to_ministries = _get_office_printed_to_ministries(
-        list({printed_range.office_printed for printed_range in printed_ranges}),
+        _get_office_printeds_with_minutes_titles(
+            printed_ranges,
+            [
+                minutes_title_print
+                for minutes_title_prints in membership_id_to_minutes_title_prints.values()
+                for minutes_title_print in minutes_title_prints
+            ],
+        ),
         session,
     )
     word_to_sitting_count = _get_word_to_sitting_count(session)
@@ -701,6 +848,7 @@ def get_person_printed_ranges(
                     attendance_office_id_to_attendance_office,
                     office_printed_to_ministries,
                     word_to_sitting_count,
+                    membership_id_to_minutes_title_prints.get(membership.id, []),
                 ),
                 session,
             )

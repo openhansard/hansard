@@ -89,6 +89,11 @@ export interface OfficeMisreadData {
   neighbour_side: OfficeMisreadNeighbourSide
 }
 
+export interface MinutesTitleData {
+  office_printed: string
+  sitting_count: number
+}
+
 export interface PrintedRangeData {
   office_printed: string
   office_class: OfficeClass
@@ -98,6 +103,7 @@ export interface PrintedRangeData {
   first_print: PrintEvidenceData
   last_print: PrintEvidenceData
   misread: OfficeMisreadData | null
+  minutes_titles: MinutesTitleData[]
 }
 
 export interface GetMembershipPrintedRangesResponse {

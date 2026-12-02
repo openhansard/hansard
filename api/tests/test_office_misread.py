@@ -105,6 +105,7 @@ def _get_misreads(
         },
         office_printed_to_ministries,
         office_service._get_word_to_sitting_count(None),  # type: ignore[arg-type]
+        [],
     )
     return [printed_range_data.misread for printed_range_data in printed_range_datas]
 
