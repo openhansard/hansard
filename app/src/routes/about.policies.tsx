@@ -21,6 +21,7 @@ import {
   REPORT_ERROR_FORM_URL,
   RESEARCHERS_FORM_HEADING_ID,
   RESEARCHERS_FORM_URL,
+  SITE_NAME,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import {
@@ -92,8 +93,8 @@ export const Route = createFileRoute('/about/policies')({
             I&apos;ve always been curious about what MPs have said over the
             years. Do they still stand by what they said ten or twenty years
             ago? Have their views changed? Are there issues they&apos;ve been
-            particularly passionate about? I wanted a way to find out for
-            myself.
+            particularly passionate about? I wanted to read their speeches and
+            answer those questions for myself.
           </p>
           <p>
             The speeches are public on Parliament&apos;s website, but they
@@ -102,6 +103,25 @@ export const Route = createFileRoute('/about/policies')({
             more interest in politics if the parliamentary record were easier to
             explore. I&apos;ve spent the past three years building this, mostly
             for fun.
+          </p>
+        </section>
+
+        <section aria-labelledby="conclusions" className="space-y-4">
+          <HeadingSection
+            id="conclusions"
+            name="Leaving the conclusions to you"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p>
+            {SITE_NAME} makes it easier to find and read what MPs have said in
+            Parliament. What you make of their words is up to you.
+          </p>
+          <p>
+            I have political views of my own, and they would inevitably
+            influence any analysis I published. For that reason, the site does
+            not rank MPs, compare political parties or offer interpretations of
+            the parliamentary record.
           </p>
         </section>
 
