@@ -1434,6 +1434,8 @@ def _get_coverage_text_date_range(coverage: GetCoverageResponse) -> str:
 
 
 def _get_coverage_holdings_lines(coverage: GetCoverageResponse) -> list[str]:
+    if coverage.speech_count == 0:
+        return []
     annex_link_html = _get_link_html(
         f"{_COVERAGE_PATH}#{_COVERAGE_ANNEX_SECTION_ID}",
         _COVERAGE_HOLDINGS_ANNEX_LINK_LABEL,
