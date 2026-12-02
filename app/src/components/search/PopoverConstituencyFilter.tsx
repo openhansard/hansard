@@ -141,13 +141,16 @@ export function PopoverConstituencyFilter({
             </div>
           )}
           {persons.isLoadingError && (
-            <div className="flex flex-row items-center gap-2 p-3 text-sm">
+            <div
+              role="alert"
+              className="flex flex-row items-center gap-2 p-3 text-sm"
+            >
               <TriangleAlert
                 aria-hidden="true"
                 className="text-destructive size-4"
               />
               <p className="text-destructive">
-                Constituencies didn&apos;t load. Try again.
+                Couldn&apos;t load constituencies. Try again.
               </p>
             </div>
           )}

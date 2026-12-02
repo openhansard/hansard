@@ -66,9 +66,11 @@ export function ListSpeechMatchesInReport({
     if (reportMatches.isLoadingError) {
       return (
         <li className="flex flex-wrap items-center gap-4">
-          <div className="flex flex-row gap-4">
+          <div role="alert" className="flex flex-row gap-4">
             <TriangleAlert className="text-destructive" />
-            <p className="text-destructive">The other matches did not load.</p>
+            <p className="text-destructive">
+              Couldn&apos;t load the other matches.
+            </p>
           </div>
           <Button
             variant="outline"

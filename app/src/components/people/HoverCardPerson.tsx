@@ -57,7 +57,9 @@ function CardPersonSummary({ personId, personSlug }: CardPersonSummaryProps) {
   }
   if (person.isLoadingError || !person.data) {
     return (
-      <p className="text-muted-foreground text-sm">The details did not load.</p>
+      <p className="text-muted-foreground text-sm">
+        Couldn&apos;t load the details.
+      </p>
     )
   }
 

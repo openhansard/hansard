@@ -84,7 +84,7 @@ export function SectionLayout() {
       <p className="text-muted-foreground text-sm font-medium">NoticeError</p>
       <NoticeError
         title="Couldn't load the speeches"
-        description="The speeches did not load. Try again in a moment."
+        description="Try again in a moment."
         onRetry={noop}
         isRetrying={false}
       />

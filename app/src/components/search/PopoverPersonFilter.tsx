@@ -144,13 +144,16 @@ export function PopoverPersonFilter({
             </div>
           )}
           {persons.isLoadingError && (
-            <div className="flex flex-row items-center gap-2 p-3 text-sm">
+            <div
+              role="alert"
+              className="flex flex-row items-center gap-2 p-3 text-sm"
+            >
               <TriangleAlert
                 aria-hidden="true"
                 className="text-destructive size-4"
               />
               <p className="text-destructive">
-                People didn&apos;t load. Try again.
+                Couldn&apos;t load people. Try again.
               </p>
             </div>
           )}

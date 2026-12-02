@@ -13,9 +13,9 @@ export function NoticeErrorLoadMore({
 }: NoticeErrorLoadMoreProps) {
   return (
     <div className="border-separator flex flex-wrap items-center gap-4 border-t py-4">
-      <div className="flex flex-row gap-4">
+      <div role="alert" className="flex flex-row gap-4">
         <TriangleAlert className="text-destructive" />
-        <p className="text-destructive">More results did not load.</p>
+        <p className="text-destructive">Couldn&apos;t load more results.</p>
       </div>
       <Button variant="outline" disabled={isRetrying} onClick={onRetry}>
         {isRetrying ? (
