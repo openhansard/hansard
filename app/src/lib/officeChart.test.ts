@@ -7,11 +7,14 @@ import {
   OfficeClass,
   OfficeMisreadNeighbourSide,
 } from '@/constants/offices/enums'
+import { DatePrecision } from '@/constants/people/enums'
+import type { OfficeChartColumn } from '@/lib/officeChart'
 import {
   buildOfficeChartColumns,
   buildOfficeChartLanes,
   buildOfficeChartPartyLanes,
   fitOfficeChartLabels,
+  formatOfficeChartAssemblyGapNote,
   formatOfficeChartMisreadNote,
   formatOfficeChartNote,
   formatOfficeChartParliament,
@@ -22,6 +25,7 @@ import {
   OfficeChartLabelAlign,
   separateOfficeChartBarSpans,
 } from '@/lib/officeChart'
+import type { PartyAffiliationData, PartyNote } from '@/types/people/interfaces'
 import { describe, expect, it } from 'vitest'
 
 const LAW = 'Law'
@@ -308,6 +312,109 @@ describe('buildOfficeChartPartyLanes', () => {
 
     expect(lanes[0].seatRows[0].isPrinted).toBe(false)
     expect(lanes[0].notes).toEqual([note])
+  })
+})
+
+describe('formatOfficeChartAssemblyGapNote', () => {
+  const ASSEMBLY_GAP_NOTE =
+    'The archive holds no party or seat for the Legislative Assembly years.'
+  const parliaments = [
+    buildParliament(0, '1955-04-22', '1965-06-16'),
+    buildParliament(1, '1965-12-08', '1968-01-24'),
+    buildParliament(2, '1968-05-06', '1972-06-02'),
+    buildParliament(3, '1972-10-12', '1976-11-24'),
+  ]
+  const assemblyColumns = buildOfficeChartColumns([], [0, 3], parliaments)
+
+  function buildPartyAffiliation(
+    party: string,
+    startedOn: string
+  ): PartyAffiliationData {
+    return {
+      party,
+      started_on: startedOn,
+      started_on_precision: DatePrecision.DAY,
+      is_started_on_upper_bound: false,
+      event: '',
+      source_url: null,
+      source_report: null,
+    }
+  }
+
+  function formatNote(
+    columns: OfficeChartColumn[],
+    memberships: PersonMembershipData[],
+    membershipToPartyNote = new Map<PersonMembershipData, PartyNote>()
+  ): string {
+    return formatOfficeChartAssemblyGapNote(
+      columns,
+      buildOfficeChartPartyLanes(memberships, columns, membershipToPartyNote)
+    )
+  }
+
+  it('notes the blank Assembly cell of a person first stored in Parliament 1', () => {
+    expect(
+      formatNote(assemblyColumns, [
+        buildPersonMembership(1, 'PAP', ['Tanjong Pagar']),
+      ])
+    ).toBe(ASSEMBLY_GAP_NOTE)
+  })
+
+  it('points to the party note that lists the Assembly years', () => {
+    const membership = buildPersonMembership(1, 'BS', ['Thomson'])
+    const note = {
+      number: 1,
+      label: 'Parliament 1',
+      partyAffiliations: [
+        buildPartyAffiliation('PAP', '1959-05-30'),
+        buildPartyAffiliation('BS', '1961-11-22'),
+      ],
+    }
+
+    expect(
+      formatNote(assemblyColumns, [membership], new Map([[membership, note]]))
+    ).toBe(
+      `${ASSEMBLY_GAP_NOTE} Note 1 below lists the parties of those years.`
+    )
+  })
+
+  it('does not point to a party note that starts after the Assembly years', () => {
+    const firstMembership = buildPersonMembership(1, 'PAP', ['Thomson'])
+    const thirdMembership = buildPersonMembership(3, 'IND', ['Thomson'])
+    const note = {
+      number: 1,
+      label: 'Parliament 3',
+      partyAffiliations: [buildPartyAffiliation('IND', '1973-03-01')],
+    }
+
+    expect(
+      formatNote(
+        assemblyColumns,
+        [firstMembership, thirdMembership],
+        new Map([[thirdMembership, note]])
+      )
+    ).toBe(ASSEMBLY_GAP_NOTE)
+  })
+
+  it('is empty when a party bar covers the Assembly column', () => {
+    expect(
+      formatNote(assemblyColumns, [
+        buildPersonMembership(0, 'PAP', ['Tanjong Pagar']),
+        buildPersonMembership(1, 'PAP', ['Tanjong Pagar']),
+      ])
+    ).toBe('')
+  })
+
+  it('is empty when the chart starts after the Assembly', () => {
+    expect(
+      formatNote(buildOfficeChartColumns([], [1, 3], parliaments), [
+        buildPersonMembership(1, 'PAP', ['Tanjong Pagar']),
+      ])
+    ).toBe('')
+  })
+
+  it('is empty for a person with no party lane', () => {
+    expect(formatNote(assemblyColumns, [])).toBe('')
   })
 })
 

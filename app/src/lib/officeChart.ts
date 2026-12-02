@@ -13,7 +13,10 @@ import {
 } from '@/constants/constants'
 import { OfficeMisreadNeighbourSide } from '@/constants/offices/enums'
 import {
+  OFFICE_CHART_ASSEMBLY_GAP_NOTE,
   OFFICE_CHART_ASSEMBLY_LABEL,
+  OFFICE_CHART_ASSEMBLY_PARTY_NOTE,
+  OFFICE_CHART_ASSEMBLY_PARTY_NOTE_NUMBER_SLOT,
   OFFICE_CHART_ATTENDANCE,
   OFFICE_CHART_ATTENDANCE_PRESENT_SLOT,
   OFFICE_CHART_ATTENDANCE_SITTINGS_SLOT,
@@ -276,6 +279,40 @@ export function buildOfficeChartPartyLanes(
     }
   }
   return [...keyToLane.values()]
+}
+
+export function formatOfficeChartAssemblyGapNote(
+  columns: OfficeChartColumn[],
+  partyLanes: OfficeChartPartyLane[]
+): string {
+  if (
+    columns.length === 0 ||
+    columns[0].parliamentNumber !== LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
+    partyLanes.length === 0 ||
+    partyLanes.some((lane) =>
+      lane.seatRows.some((row) =>
+        row.spans.some((span) => span.firstIndex === 0)
+      )
+    )
+  ) {
+    return ''
+  }
+  const assemblyLastDay = columns[0].lastDay
+  const assemblyPartyNote = partyLanes
+    .flatMap((lane) => lane.notes)
+    .find((note) =>
+      note.partyAffiliations.some(
+        (affiliation) => getDay(affiliation.started_on) <= assemblyLastDay
+      )
+    )
+  if (assemblyPartyNote === undefined) return OFFICE_CHART_ASSEMBLY_GAP_NOTE
+  return [
+    OFFICE_CHART_ASSEMBLY_GAP_NOTE,
+    OFFICE_CHART_ASSEMBLY_PARTY_NOTE.replace(
+      OFFICE_CHART_ASSEMBLY_PARTY_NOTE_NUMBER_SLOT,
+      String(assemblyPartyNote.number)
+    ),
+  ].join(OFFICE_CHART_NOTE_SEPARATOR)
 }
 
 export function getOfficeChartPercent(

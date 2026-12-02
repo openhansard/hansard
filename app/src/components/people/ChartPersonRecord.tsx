@@ -26,6 +26,7 @@ import {
   buildOfficeChartColumns,
   buildOfficeChartLanes,
   buildOfficeChartPartyLanes,
+  formatOfficeChartAssemblyGapNote,
   formatOfficeChartParliament,
   getOfficeChartBarSpan,
   getOfficeChartRangeText,
@@ -49,6 +50,7 @@ const LANE_ROW_LABEL_CLASS_NAME =
 const ROW_LABEL_CLASS_NAME =
   'col-[1/3] pr-2 text-sm leading-5 @max-[480px]:col-1'
 const COUNT_ROW_CLASS_NAME = cn(CHART_GRID_CLASS_NAME, 'py-0.5')
+const ASSEMBLY_GAP_DASH = '\u2014'
 
 interface CountRow {
   label: string
@@ -122,6 +124,21 @@ function renderNoneRow() {
   )
 }
 
+function renderAssemblyGapDash(note: string, columnCount: number) {
+  return (
+    <span
+      className="absolute inset-y-0 flex items-center justify-center text-sm leading-5"
+      style={getColumnSpanStyle({ firstIndex: 0, lastIndex: 0 }, columnCount)}
+    >
+      <TooltipDefinition definition={note}>
+        <span className="text-muted-foreground px-2 py-0.5">
+          <span className={DEFINED_TERM_CLASS_NAME}>{ASSEMBLY_GAP_DASH}</span>
+        </span>
+      </TooltipDefinition>
+    </span>
+  )
+}
+
 function renderConstituencies(constituencies: string[]) {
   return constituencies.map((constituency, index) => (
     <Fragment key={constituency}>
@@ -186,6 +203,10 @@ export function ChartPersonRecord({
       buildOfficeChartPartyLanes(memberships, columns, membershipToPartyNote),
     [memberships, columns, membershipToPartyNote]
   )
+  const assemblyGapNote = useMemo(
+    () => formatOfficeChartAssemblyGapNote(columns, partyLanes),
+    [columns, partyLanes]
+  )
   const parliamentLabels = useMemo(
     () =>
       columns.map((column) =>
@@ -208,7 +229,7 @@ export function ChartPersonRecord({
 
   function renderPartyLanes() {
     if (partyLanes.length === 0) return renderNoneRow()
-    return partyLanes.map((lane) => (
+    return partyLanes.map((lane, laneIndex) => (
       <div
         key={`${lane.party}-${lane.isMember}`}
         className={LANE_CLASS_NAME}
@@ -226,7 +247,7 @@ export function ChartPersonRecord({
             <TextPartyNoteMarker key={note.number} partyNote={note} />
           ))}
         </div>
-        {lane.seatRows.map((row) => (
+        {lane.seatRows.map((row, rowIndex) => (
           <Fragment key={row.constituencies.join()}>
             {row.isPrinted && (
               <div className={LANE_ROW_LABEL_CLASS_NAME}>
@@ -234,6 +255,10 @@ export function ChartPersonRecord({
               </div>
             )}
             <div className={cn(CHART_TRACK_CLASS_NAME, 'h-5 self-start')}>
+              {assemblyGapNote !== '' &&
+                laneIndex === 0 &&
+                rowIndex === 0 &&
+                renderAssemblyGapDash(assemblyGapNote, columns.length)}
               {row.spans.map((span) => {
                 const { label, title, seat, period, parliaments, sittings } =
                   getOfficeChartSeatText(lane, row, span)
