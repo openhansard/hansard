@@ -77,9 +77,6 @@ export const LINK_CLASS_NAME =
 export const UNDERLINED_LINK_CLASS_NAME =
   'text-link outline-hidden hover:underline underline underline-offset-4 focus-visible:underline focus-visible:decoration-ring'
 
-export const EMPHASISED_LINK_CLASS_NAME =
-  'text-link font-medium outline-hidden hover:underline focus-visible:underline focus-visible:decoration-ring'
-
 export const VISITED_LINK_CLASS_NAME =
   'text-link visited:text-visited outline-hidden hover:underline focus-visible:underline focus-visible:decoration-ring'
 

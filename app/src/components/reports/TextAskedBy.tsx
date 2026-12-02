@@ -1,8 +1,8 @@
 import type { AskerData } from '@/api/reports/getReport'
 import { PopoverReadOutBy } from '@/components/reports/PopoverReadOutBy'
-import { EMPHASISED_LINK_CLASS_NAME } from '@/constants/constants'
+import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
 import { getNameListSeparator } from '@/lib/format'
-import { buildPersonSlug } from '@/lib/utils'
+import { buildPersonSlug, cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
 
@@ -22,7 +22,7 @@ export function TextAskedBy({ askers }: TextAskedByProps) {
             params={{
               personSlug: buildPersonSlug(asker.person_id, asker.person_slug),
             }}
-            className={EMPHASISED_LINK_CLASS_NAME}
+            className={cn(UNDERLINED_LINK_CLASS_NAME, 'font-medium')}
           >
             {asker.person_name}
           </Link>
