@@ -21,6 +21,7 @@ from database.leave_period_printing import LeavePeriodPrinting
 from database.ministry import Ministry
 from database.ministry_see_also import MinistrySeeAlso
 from database.minutes import Minutes
+from database.minutes_attendance_office import MinutesAttendanceOffice
 from database.minutes_division import MinutesDivision
 from database.office_printed_range import OfficePrintedRange
 from database.office_title_ministry import OfficeTitleMinistry
@@ -66,6 +67,7 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         Ministry,
         MinistrySeeAlso,
         Minutes,
+        MinutesAttendanceOffice,
         MinutesDivision,
         OfficePrintedRange,
         OfficeTitleMinistry,
