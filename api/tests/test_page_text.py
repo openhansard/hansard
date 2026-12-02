@@ -22,6 +22,7 @@ from exceptions.search import (
 )
 from exceptions.sitting import SittingNotFoundException
 from middleware import frontend
+from schemas.coverage import GetCoverageResponse
 from schemas.parliament import GetAllParliamentsResponse, ParliamentData
 from schemas.person import (
     GetPersonReportsResponse,
@@ -45,6 +46,7 @@ from schemas.sitting import (
     SittingReportData,
     SittingReportPeopleData,
 )
+from services import coverage as coverage_service
 from services import parliament as parliament_service
 from services import person as person_service
 from services import preview as preview_service
@@ -402,6 +404,70 @@ def test_a_database_failure_leaves_the_home_root_empty(
 
     assert response.status_code == status.HTTP_200_OK
     assert _EMPTY_ROOT in response.text
+
+
+def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    coverage = GetCoverageResponse(
+        report_count=46963,
+        text_report_count=46830,
+        no_text_by_design_report_count=114,
+        speech_count=1119813,
+        linked_speech_count=1005692,
+        person_count=573,
+        membership_count=1439,
+        non_member_membership_count=21,
+        non_member_person_count=6,
+        sitting_count=1760,
+        attendance_count=139757,
+        linked_attendance_count=139755,
+        first_sitting_date=date(1955, 4, 22),
+        last_sitting_date=date(2026, 8, 4),
+        text_first_sitting_date=date(1955, 4, 22),
+        text_last_sitting_date=date(2026, 8, 4),
+        attendance_last_sitting_date=date(2026, 8, 4),
+        years=[],
+        attribution=None,
+    )
+    monkeypatch.setattr(settings, "contact_email", "contact@openhansard.sg")
+    monkeypatch.setattr(
+        coverage_service,
+        "get_coverage",
+        lambda session, refresh_run_session: coverage,
+    )
+    client = _get_client(tmp_path, monkeypatch, preview_service.get_default_preview())
+
+    lines = _get_root_contents(client.get("/about/coverage").text).split("\n")
+
+    assert lines[:3] == [
+        "<main data-page-text>",
+        "<h1>What the archive covers</h1>",
+        '<p lang="en">The archive covers debates of the Legislative Assembly and '
+        "Parliament from 22 April 1955 to 4 August 2026, with 46,963 reports from "
+        "1,760 sittings, 1,119,813 paragraphs and 573 people. It copies text from "
+        "Parliament&#x27;s Official Report.</p>",
+    ]
+    assert lines[3].startswith('<p lang="ms">')
+    assert "dari 22 April 1955 hingga 4 Ogos 2026, dengan 46,963 laporan" in lines[3]
+    assert lines[4].startswith('<p lang="zh">')
+    assert "从1955年4月22日至2026年8月4日期间" in lines[4]
+    assert lines[5].startswith('<p lang="ta">')
+    assert "22 ஏப்ரல் 1955 முதல் 4 ஆகஸ்ட் 2026 வரை" in lines[5]
+    assert lines[6:] == [
+        "<h2>The archive</h2>",
+        "<ul>",
+        '<li><a href="/about/coverage/methods">Methods</a></li>',
+        "</ul>",
+        "<h2>Parliament</h2>",
+        "<ul>",
+        '<li><a href="https://sprs.parl.gov.sg/search/">Official Report</a></li>',
+        "</ul>",
+        '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
+        'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
+        '<p><a href="/support">Support the site</a></p>',
+        "</main>",
+    ]
 
 
 def test_the_app_page_has_the_empty_root_the_server_fills() -> None:

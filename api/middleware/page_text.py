@@ -153,7 +153,6 @@ _HOW_PARLIAMENT_WORKS_LABEL = "How Parliament works"
 _OFFICIAL_REPORT_LABEL = "Official Report"
 _METHODS_PATH = "/about/coverage/methods"
 _METHODS_LABEL = "Methods"
-_METHODS_LINK_TEXT = "Data quality and methods"
 _POLICIES_PATH = "/about/policies"
 _POLICIES_LABEL = "Policies"
 _PRIVACY_PATH = "/about/policies#privacy"
@@ -162,19 +161,53 @@ _PALETTE_PATH = "/about/palette"
 _PALETTE_LABEL = "Palette"
 _GITHUB_LABEL = "GitHub"
 _SECURITY_LABEL = "Security"
-_SEARCH_DEBATES_LINK_TEXT = "Search the debates"
-_LOOK_UP_PERSON_LINK_TEXT = "look up a person"
 _COVERAGE_TITLE = "What the archive covers"
-_COVERAGE_INTRODUCTION_PREFIX = (
-    "This is an unofficial, English-only archive of Singapore's parliamentary debates "
-    "since 1955. "
+# NOTE: the same templates as COVERAGE_SUMMARY_TEMPLATES in app/src/constants/coverage/constants.ts, in Parliament's order of the four languages
+_COVERAGE_SUMMARY_TEMPLATES = (
+    (
+        "en",
+        "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}, with {reports} reports from {sittings} sittings, {paragraphs} paragraphs and {people} people. It copies text from Parliament's Official Report.",
+    ),
+    (
+        "ms",
+        "Arkib ini meliputi perbahasan Dewan Perundangan dan Parlimen dari {first} hingga {last}, dengan {reports} laporan daripada {sittings} sidang, {paragraphs} perenggan dan {people} orang. Teks disalin daripada Laporan Rasmi Parlimen.",
+    ),
+    (
+        "zh",
+        "这个档案库收录了立法议会及国会从{first}至{last}期间的辩论内容。其中收录的{sittings}次会议共有{reports}份议事记录，合计{paragraphs}个文字段落，涉及{people}人。这里收录的文字，是从国会所出版的《正式议事记录》中复制而来的。",
+    ),
+    (
+        "ta",
+        "காப்பகத்தில் {first} முதல் {last} வரை சட்டசபை, நாடாளுமன்ற விவாதங்கள்: {sittings} கூட்டங்களின் {reports} அறிக்கைகள், {paragraphs} பத்திகள், {people} பேர். பனுவல் நாடாளுமன்ற அதிகாரத்துவ அறிக்கையின் நகல்.",
+    ),
 )
-_COVERAGE_TEXT_PREFIX = "The archive copies text from the Parliament of Singapore's "
-_COVERAGE_TEXT_SUFFIX = (
-    ". The copy can differ, so check the Official Report before quoting."
+_MALAY_MONTH_NAMES = (
+    "Januari",
+    "Februari",
+    "Mac",
+    "April",
+    "Mei",
+    "Jun",
+    "Julai",
+    "Ogos",
+    "September",
+    "Oktober",
+    "November",
+    "Disember",
 )
-_COVERAGE_METHODS_SUFFIX = (
-    " explains how far to trust the text, and lists the full counts and known gaps."
+_TAMIL_MONTH_NAMES = (
+    "ஜனவரி",
+    "பிப்ரவரி",
+    "மார்ச்",
+    "ஏப்ரல்",
+    "மே",
+    "ஜூன்",
+    "ஜூலை",
+    "ஆகஸ்ட்",
+    "செப்டம்பர்",
+    "அக்டோபர்",
+    "நவம்பர்",
+    "டிசம்பர்",
 )
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 _SUPPORT_PATH = "/support"
@@ -854,15 +887,37 @@ def _get_about_html(contact_email: Optional[str]) -> str:
     )
 
 
+def _get_coverage_date_label(sitting_date: date, language: str) -> str:
+    if language == "ms":
+        month_name = _MALAY_MONTH_NAMES[sitting_date.month - 1]
+        return f"{sitting_date.day} {month_name} {sitting_date.year}"
+    if language == "zh":
+        return f"{sitting_date.year}年{sitting_date.month}月{sitting_date.day}日"
+    if language == "ta":
+        month_name = _TAMIL_MONTH_NAMES[sitting_date.month - 1]
+        return f"{sitting_date.day} {month_name} {sitting_date.year}"
+    return get_sitting_date_label(sitting_date)
+
+
 def _get_coverage_summary_lines(coverage: GetCoverageResponse) -> list[str]:
-    if coverage.first_sitting_date is None or coverage.last_sitting_date is None:
+    first_sitting_date = coverage.first_sitting_date
+    last_sitting_date = coverage.last_sitting_date
+    if first_sitting_date is None or last_sitting_date is None:
         return []
     return [
-        "<p>The archive covers the Legislative Assembly and Parliament from "
-        f"{escape(get_sitting_date_label(coverage.first_sitting_date))} to "
-        f"{escape(get_sitting_date_label(coverage.last_sitting_date))}, with "
-        f"{coverage.report_count:,} reports from {coverage.sitting_count:,} sittings, "
-        f"{coverage.speech_count:,} paragraphs and {coverage.person_count:,} people.</p>"
+        f'<p lang="{language}">'
+        + escape(
+            template.format(
+                first=_get_coverage_date_label(first_sitting_date, language),
+                last=_get_coverage_date_label(last_sitting_date, language),
+                reports=f"{coverage.report_count:,}",
+                sittings=f"{coverage.sitting_count:,}",
+                paragraphs=f"{coverage.speech_count:,}",
+                people=f"{coverage.person_count:,}",
+            )
+        )
+        + "</p>"
+        for language, template in _COVERAGE_SUMMARY_TEMPLATES
     ]
 
 
@@ -882,16 +937,15 @@ def _get_coverage_html(
         [
             _PAGE_TEXT_START,
             f"<h1>{escape(_COVERAGE_TITLE)}</h1>",
-            f"<p>{escape(_COVERAGE_INTRODUCTION_PREFIX)}"
-            f"{_get_link_html(_SEARCH_PATH, _SEARCH_DEBATES_LINK_TEXT)} or "
-            f"{_get_link_html(_PEOPLE_PATH, _LOOK_UP_PERSON_LINK_TEXT)} to read what they said.</p>",
             *_get_coverage_summary_lines(coverage),
-            f"<p>{escape(_COVERAGE_TEXT_PREFIX)}"
-            f"{_get_link_html(_OFFICIAL_RECORD_SEARCH_URL, _OFFICIAL_REPORT_LABEL)}"
-            f"{escape(_COVERAGE_TEXT_SUFFIX)}</p>",
-            f"<p>{_get_link_html(_METHODS_PATH, _METHODS_LINK_TEXT)}"
-            f"{escape(_COVERAGE_METHODS_SUFFIX)}</p>",
-            *_get_orientation_lines(),
+            "<h2>The archive</h2>",
+            "<ul>",
+            _get_link_item_html(_METHODS_PATH, _METHODS_LABEL),
+            "</ul>",
+            "<h2>Parliament</h2>",
+            "<ul>",
+            _get_link_item_html(_OFFICIAL_RECORD_SEARCH_URL, _OFFICIAL_REPORT_LABEL),
+            "</ul>",
             *_get_coverage_report_an_error_lines(contact_email),
             f"<p>{_get_link_html(_SUPPORT_PATH, _SUPPORT_LINK_TEXT)}</p>",
             "</main>",
