@@ -15,12 +15,12 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { POLICIES_NAMES_SECTION_ID } from '@/constants/about/constants'
 import { ACT_SOURCE_NAME } from '@/constants/acts/constants'
 import {
   ABSENCE_DEFINITION,
   BACKDATED_DEFINITION,
   CONTACT_EMAIL,
-  LINK_CLASS_NAME,
   NUMBER_LOCALE,
   OFFICIAL_RECORD_SEARCH_URL,
   QUESTION_DEFINITION,
@@ -53,18 +53,8 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useScrollToLinkedSectionOnLoad } from '@/hooks/useScrollToLinkedSectionOnLoad'
 import { getCoverageSummaryParagraphs } from '@/lib/coverageSummary'
 import { formatSittingDate } from '@/lib/format'
-import { cn } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowUpRight } from 'lucide-react'
 import { Fragment } from 'react'
-
-const LIST_LINK_CLASS_NAME = cn(
-  LINK_CLASS_NAME,
-  'inline-block py-1 any-pointer-coarse:py-2'
-)
-
-const LINK_GROUP_HEADING_CLASS_NAME =
-  'text-foreground mb-1 text-sm font-semibold'
 
 const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
 
@@ -167,7 +157,7 @@ export const Route = createFileRoute('/about/coverage/')({
             {coverageData.text_first_sitting_date !== null &&
               coverageData.text_last_sitting_date !== null &&
               ` from ${formatSittingDate(coverageData.text_first_sitting_date)} to ${formatSittingDate(coverageData.text_last_sitting_date)}`}
-            . It credits about {linkedSpeechShare} of those paragraphs to a
+            . It credits about {linkedSpeechShare} of these paragraphs to a
             named person. See the{' '}
             <Link
               to="/about/coverage"
@@ -206,18 +196,13 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p>
-            I haven&apos;t checked the counts one by one against
-            Parliament&apos;s record.
+            I haven&apos;t checked these counts one by one against
+            Parliament&apos;s record. An attendance record is one name on a
+            sitting&apos;s list of who attended.
           </p>
           <p>
-            A sitting is a day Parliament met, and a report is one piece of
-            business that day, such as a question and its answer. A paragraph is
-            one paragraph as Parliament&apos;s record prints it. A person counts
-            once, however long they served. A membership is one person&apos;s
-            seat in one Parliament, the term between general elections. The
-            people and membership counts also include Governors and Presidents,
-            who were never members. An attendance record is one name on a
-            sitting&apos;s list of who attended.
+            People and membership counts include Governors and Presidents, whose
+            entries as heads of state carry no seat.
           </p>
           <TableCoverageCounts coverage={coverageData} />
           {coverageData.first_sitting_date !== null &&
@@ -270,34 +255,6 @@ export const Route = createFileRoute('/about/coverage/')({
 
         {renderSummary()}
 
-        <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-          <section aria-labelledby="parliament-links-heading">
-            <h2
-              id="parliament-links-heading"
-              className={LINK_GROUP_HEADING_CLASS_NAME}
-            >
-              Parliament
-            </h2>
-            <ul>
-              <li>
-                <a
-                  href={OFFICIAL_RECORD_SEARCH_URL}
-                  className={LIST_LINK_CLASS_NAME}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Official Report
-                  <ArrowUpRight
-                    aria-hidden
-                    className="text-muted-foreground ml-1 inline size-3 align-[-1px]"
-                  />
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-            </ul>
-          </section>
-        </div>
-
         {renderHoldings()}
 
         <section aria-labelledby="text-gathered" className="space-y-4">
@@ -308,25 +265,26 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p>
-            The archive copies its text from the Official Report, the written
-            record Parliament publishes on its website. The record prints a
-            name, called a speaker label, before each speech, and the archive
-            splits the text into speeches at each label. A speech is one or more
-            paragraphs by one person.
+            The archive copies its text from the{' '}
+            <LinkExternal href={OFFICIAL_RECORD_SEARCH_URL}>
+              Official Report
+            </LinkExternal>
+            , the written record Parliament publishes on its website. The
+            archive splits the text at each name or role before a speech into
+            speeches you can search.
           </p>
           <p>
-            When the label says who spoke, the archive credits the speech to
-            that person. If the label gives only a role, such as &quot;Mr
-            Speaker&quot; or &quot;The Chairman&quot;, the archive credits the
-            person who held that role at the time. If the role changed hands and
-            the record doesn&apos;t say so, that credit can be wrong.
+            The archive identifies speakers in two ways. First, it credits named
+            speakers directly. Second, for a role such as &quot;Mr Speaker&quot;
+            or &quot;The Chairman&quot;, the archive credits whoever held that
+            role at the time. If the role changed hands without a note in the
+            record, that credit can be wrong.
           </p>
           <p>
-            For the tools I used and how the work ran, read{' '}
             <LinkExternal href={HOW_THIS_WAS_BUILT_URL}>
               How this was built
-            </LinkExternal>
-            .
+            </LinkExternal>{' '}
+            explains the tools I used and how the work ran.
           </p>
         </section>
 
@@ -341,30 +299,32 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p>
-            Checks of paragraphs picked at random found mistakes in{' '}
-            {ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs in reports from
-            1955 to 2011, and in {ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} of
-            paragraphs in reports from 2011 to 2025. They found none in the
-            paragraphs checked from the current Parliament. The checks compared
-            each paragraph with Parliament&apos;s text and looked for three
-            kinds of mistake: words credited to the wrong person, text lost or
-            repeated, and something that happened in the chamber shown as
-            someone&apos;s words.
+            Random checks found mistakes in {ERROR_SHARE_TO_PARLIAMENT_ELEVEN}{' '}
+            of paragraphs in reports from 1955 to 2011, and{' '}
+            {ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} in reports from 2011 to
+            2025. The checks found none in the paragraphs checked from the
+            current Parliament. They cover only part of the archive, so they can
+            miss mistakes, including in the current Parliament.
+          </p>
+          <p>
+            Checks against Parliament&apos;s text looked for three kinds of
+            mistake: words credited to the wrong person, text lost or repeated,
+            and events in the debating chamber shown as someone&apos;s words.
           </p>
           <p>
             The{' '}
             <LinkExternal href={SCRAPER_REPORTS_URL}>
               check reports
             </LinkExternal>{' '}
-            give the full findings. The{' '}
+            give the findings. The{' '}
             <LinkExternal href={CORRECTIONS_LOG_URL}>
               corrections log
             </LinkExternal>{' '}
-            lists every mistake I&apos;ve fixed, and the{' '}
+            lists every mistake I&apos;ve fixed. The{' '}
             <LinkExternal href={DATA_LOSS_REGISTER_URL}>
               data-loss register
             </LinkExternal>{' '}
-            lists what the archive changes or leaves out when it copies
+            lists what the archive changes or leaves out when copying
             Parliament&apos;s text.
           </p>
         </section>
@@ -377,7 +337,7 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p>
-            Most of these affect reports from before 10 September 2012, when
+            Most gaps and errors affect reports before 10 September 2012, when
             Parliament&apos;s website moved to a newer system.
           </p>
           <div className={SUBSECTION_CLASS_NAME}>
@@ -388,81 +348,92 @@ export const Route = createFileRoute('/about/coverage/')({
               className={SUBHEADING_ROW_CLASS_NAME}
               headingClassName={SUBHEADING_CLASS_NAME}
             />
+            <p>Text has four known problems:</p>
             <ul className={GAP_LIST_CLASS_NAME}>
               <li>
-                Report pages leave out text that isn&apos;t part of a speech,
-                such as headings and the lines before the first speaker. This is
-                about 1.2% of the text from before 10 September 2012.
+                Report pages leave out text outside speeches, such as headings
+                and lines before the first speaker. This is about 1.2% of the
+                text from before 10 September 2012.
               </li>
               <li>
-                In 149 reports from before that date, some words run together,
-                so a search for either word can miss the passage.
+                In 149 reports from before that date, words run together, so a
+                search for either word can miss the passage.
               </li>
               <li>
                 Parliament&apos;s copy of some older reports lost characters,
-                mostly fractions such as ½ and ¾. The archive shows each lost
-                character as {LOST_CHARACTER}, because the true character
-                isn&apos;t known.
+                mostly fractions such as ½ and ¾. The archive shows{' '}
+                {LOST_CHARACTER} for each unknown character.
               </li>
               <li>
                 Parliament&apos;s copy of some older reports misreads letters in
-                office titles. About 70 of the 1,519 office bars on Member
-                pages, from 1957 to 2006, show these titles. The attendance list
-                of 27 March 1985, for example, reads &quot;Prime Ministdr&quot;
-                for Lee Kuan Yew; the sittings before and after read &quot;Prime
-                Minister&quot;.
+                office titles. These titles appear in about 70 of 1,519 bars
+                showing offices held on Member pages, from 1957 to 2006. The
+                attendance list of 27 March 1985, for example, reads &quot;Prime
+                Ministdr&quot; for Lee Kuan Yew; the sittings before and after
+                read &quot;Prime Minister&quot;.
               </li>
             </ul>
           </div>
           <div className={SUBSECTION_CLASS_NAME}>
             <HeadingSection
               id="who-spoke"
-              name="Who spoke"
+              name="Speakers and people"
               level="h3"
               className={SUBHEADING_ROW_CLASS_NAME}
               headingClassName={SUBHEADING_CLASS_NAME}
             />
+            <p>
+              Paragraph credits and members&apos; parties have three limits:
+            </p>
             <ul className={GAP_LIST_CLASS_NAME}>
               <li>
-                About 9,000 paragraphs are labelled &quot;The Chairman&quot;
-                with no name, so the archive can&apos;t credit them to a person.
+                About 9,000 paragraphs say &quot;The Chairman&quot; without a
+                name, so the archive can&apos;t credit them to a person.
               </li>
               <li>
-                19 reports don&apos;t yet have the latest corrections to who
-                said what.
+                19 reports keep paragraph breaks and speaker credits from an
+                older program because fixes or decisions are needed, or to keep
+                corrections made by hand. These can differ from what the newer
+                version would give; Parliament&apos;s reports are unchanged.
               </li>
               <li>
-                A member&apos;s party is the one they stood for at the election
-                that won them their seat. If they changed party during that
-                Parliament, a note beside the party gives the date, what
-                happened, and a source. Without a note, the change doesn&apos;t
-                show.
+                A member&apos;s party change during a Parliament shows only with
+                a note beside the party, under the{' '}
+                <Link
+                  to="/about/policies"
+                  hash={POLICIES_NAMES_SECTION_ID}
+                  className={UNDERLINED_LINK_CLASS_NAME}
+                >
+                  party-recording rule
+                </Link>
+                .
               </li>
             </ul>
           </div>
           <div className={SUBSECTION_CLASS_NAME}>
             <HeadingSection
               id="incomplete-details"
-              name="Incomplete details"
+              name="Reports and laws"
               level="h3"
               className={SUBHEADING_ROW_CLASS_NAME}
               headingClassName={SUBHEADING_CLASS_NAME}
             />
+            <p>Reports and laws have three limits:</p>
             <ul className={GAP_LIST_CLASS_NAME}>
               <li>
-                Some documents attached to the record, such as the lists of
-                planned spending, have the type &quot;
-                {REPORT_TYPE_LABELS[ReportType.SPEAKER]}&quot;.
+                Attachments such as planned spending lists sometimes have the
+                type &quot;{REPORT_TYPE_LABELS[ReportType.SPEAKER]}&quot;, for
+                statements by the presiding officer, the person running the
+                sitting.
               </li>
               <li>
-                An Act is a law Parliament has passed, and a Bill is a proposed
-                law. The links from each Act&apos;s page to its Bills come from
-                copies of {ACT_SOURCE_NAME} taken between July and December
-                2024, so later changes to the law aren&apos;t listed yet.
+                Links from each Act (a law Parliament passed) to its Bills
+                (proposed laws) use copies of {ACT_SOURCE_NAME} from July to
+                December 2024. Later changes aren&apos;t listed yet.
               </li>
               <li>
-                As of 30 November 2026, Parliament&apos;s online list is missing
-                at least two Select Committee reports that the debates show were
+                As of 30 November 2026, Parliament&apos;s online list lacks at
+                least two Select Committee reports that the debates show were
                 presented. Bill timelines use that list, so a missing
                 &quot;Select Committee report&quot; row doesn&apos;t mean the
                 committee never reported.
@@ -482,7 +453,7 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p>
-            These are the words the archive uses for its records, and the{' '}
+            These are the archive&apos;s words for its records and its{' '}
             {Object.keys(REPORT_TYPE_DESCRIPTIONS).length.toLocaleString(
               NUMBER_LOCALE
             )}{' '}
@@ -501,8 +472,37 @@ export const Route = createFileRoute('/about/coverage/')({
               <dd className={DEFINITION_CLASS_NAME}>A day Parliament met.</dd>
               <dt className={TERM_CLASS_NAME}>Report</dt>
               <dd className={DEFINITION_CLASS_NAME}>
-                One piece of business in a sitting, such as one question and its
+                One piece of business in a sitting, such as a question and its
                 answer, or one stage of a Bill.
+              </dd>
+              <dt className={TERM_CLASS_NAME}>Paragraph</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                One paragraph as Parliament&apos;s record prints it.
+              </dd>
+              <dt className={TERM_CLASS_NAME}>Speech</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                One or more paragraphs by one person.
+              </dd>
+              <dt className={TERM_CLASS_NAME}>Person</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                One person in the archive, counted once however long they
+                served.
+              </dd>
+              <dt className={TERM_CLASS_NAME}>Membership</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                One person&apos;s entry for one Parliament, the term between
+                general elections. It lists a member&apos;s seat; Governors and
+                Presidents have entries without seats to credit their speeches,
+                including those who previously held seats.
+              </dd>
+              <dt className={TERM_CLASS_NAME}>Speaker label</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                The name or role Parliament&apos;s record prints before a speech
+                to say who spoke.
+              </dd>
+              <dt className={TERM_CLASS_NAME}>Presiding officer</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                The person running the sitting.
               </dd>
               <dt className={TERM_CLASS_NAME}>{TEXT_NOT_IN_ARCHIVE_LABEL}</dt>
               <dd className={DEFINITION_CLASS_NAME}>
@@ -513,16 +513,15 @@ export const Route = createFileRoute('/about/coverage/')({
               <dd className={DEFINITION_CLASS_NAME}>{ABSENCE_DEFINITION}</dd>
               <dt className={TERM_CLASS_NAME}>Parliamentary question (PQ)</dt>
               <dd className={DEFINITION_CLASS_NAME}>
-                A question a member asks a minister. Three types of report hold
-                a question and its answer:{' '}
+                A question a member asks a minister. Three report types hold a
+                question and its answer:{' '}
                 {REPORT_TYPE_LABELS[ReportType.ORAL_ANSWER]},{' '}
                 {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER]}, and{' '}
-                {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER_NA]}. A question
-                counts for the member who asked it. If another member read out
-                an absent member&apos;s question for them, it still counts for
-                the absent member, and the question&apos;s page names the member
-                who read it. When a minister answers several questions together,
-                each member who asked one gets a count.
+                {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER_NA]}. The question
+                counts for the member who asked it, even if another member reads
+                it for them while they are absent. The question&apos;s page
+                names the member who read it. When a minister answers several
+                questions together, each member who asked one gets a count.
               </dd>
               <dt className={TERM_CLASS_NAME}>Questions asked</dt>
               <dd className={DEFINITION_CLASS_NAME}>{QUESTION_DEFINITION}</dd>

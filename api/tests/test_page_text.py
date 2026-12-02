@@ -465,14 +465,7 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     assert "从1955年4月22日至2026年8月4日期间" in lines[4]
     assert lines[5].startswith('<p lang="ta">')
     assert "22 ஏப்ரல் 1955 முதல் 4 ஆகஸ்ட் 2026 வரை" in lines[5]
-    assert lines[6:10] == [
-        '<h2 id="parliament-links-heading">Parliament</h2>',
-        "<ul>",
-        '<li><a href="https://sprs.parl.gov.sg/search/">Official Report</a></li>',
-        "</ul>",
-    ]
     assert [line for line in lines if line.startswith("<h2")] == [
-        '<h2 id="parliament-links-heading">Parliament</h2>',
         '<h2 id="counts">What the archive holds</h2>',
         '<h2 id="text-gathered">How the archive was made</h2>',
         '<h2 id="attribution">How accurate it is</h2>',
@@ -482,8 +475,8 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     ]
     assert [line for line in lines if line.startswith("<h3")] == [
         '<h3 id="missing-text">Missing or damaged text</h3>',
-        '<h3 id="who-spoke">Who spoke</h3>',
-        '<h3 id="incomplete-details">Incomplete details</h3>',
+        '<h3 id="who-spoke">Speakers and people</h3>',
+        '<h3 id="incomplete-details">Reports and laws</h3>',
         '<h3 id="record">The record</h3>',
         '<h3 id="questions">Questions</h3>',
         '<h3 id="bills-and-money">Bills and money</h3>',
@@ -494,20 +487,33 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     assert not any("/about/coverage/methods" in line for line in lines)
     assert (
         "<p>The archive holds 1,119,813 paragraphs of Parliament&#x27;s written "
-        "record from 22 April 1955 to 4 August 2026. It credits about 90% of those "
+        "record from 22 April 1955 to 4 August 2026. It credits about 90% of these "
         "paragraphs to a named person. See the "
         '<a href="/about/coverage#annex">full counts and counts by year</a>.</p>'
     ) in lines
     assert (
-        "<p>These are the words the archive uses for its records, and the 23 types of report.</p>"
-        in lines
+        '<p>The archive copies its text from the <a href="https://sprs.parl.gov.sg/'
+        'search/">Official Report</a>, the written record Parliament publishes on its '
+        "website. The archive splits the text at each name or role before a speech "
+        "into speeches you can search.</p>"
+    ) in lines
+    assert any(
+        line.endswith(
+            ' under the <a href="/about/policies#names">party-recording rule</a>.</li>'
+        )
+        for line in lines
     )
+    assert (
+        "<p>These are the archive&#x27;s words for its records and its 23 types of "
+        "report.</p>"
+    ) in lines
+    assert "<dt>Membership</dt>" in lines
     assert "<dt>Parliamentary question (PQ)</dt>" in lines
     assert "<dt>Presiding officer&#x27;s statement</dt>" in lines
     assert (
         "<li>Parliament&#x27;s copy of some older reports lost characters, mostly "
-        "fractions such as ½ and ¾. The archive shows each lost character as \ufffd, "
-        "because the true character isn&#x27;t known.</li>"
+        "fractions such as ½ and ¾. The archive shows \ufffd for each unknown "
+        "character.</li>"
     ) in lines
     assert '<tr><th scope="row">Paragraphs</th><td>1,119,813</td></tr>' in lines
     assert (
@@ -523,7 +529,7 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "<td>2,100</td><td></td></tr>"
     ) in lines
     assert lines[-4:] == [
-        "<p>Last revised 1 December 2026.</p>",
+        "<p>Last revised 2 December 2026.</p>",
         '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
         'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
         '<p><a href="/support">Support the site</a></p>',
@@ -539,9 +545,10 @@ _POLICIES_SECTION_HEADINGS = (
     "<h2>Why I built it</h2>",
     "<h2>Leaving the conclusions to you</h2>",
     "<h2>Parliament's text</h2>",
-    "<h2>How accurate is the copy?</h2>",
+    "<h2>Names, constituencies, and parties</h2>",
     "<h2>Errors and corrections</h2>",
-    "<h2>Citing and linking</h2>",
+    "<h2>Citing the record</h2>",
+    "<h2>Linking to a page</h2>",
     "<h2>Removing a report</h2>",
     "<h2>Automated access</h2>",
     "<h2>Who runs the site</h2>",
@@ -568,61 +575,50 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         *_POLICIES_SECTION_HEADINGS,
     ]
     assert (
-        "<p>I&#x27;ve always been curious about what MPs have said over the years. "
-        "Do they still stand by what they said ten or twenty years ago? Have their "
-        "views changed? Are there issues they&#x27;ve been particularly passionate "
-        "about? I wanted to read their speeches and answer those questions for "
-        "myself.</p>"
-    ) in lines
-    assert (
-        "<li>In reports from 1955 to 2011, 0.07% of paragraphs had one of these "
-        "mistakes.</li>"
+        "<p>I built the site to read what Members of Parliament (MPs) have said over "
+        "the years. I wanted to know whether they still stood by words from ten or "
+        "twenty years ago, whether their views had changed, and which issues they "
+        "cared about most.</p>"
     ) in lines
     assert any(
-        line.endswith(
-            ' I explain how the checks were done on <a href="/about/coverage'
-            '#attribution">the coverage page</a>.</p>'
-        )
-        for line in lines
-    )
-    assert any(
-        line.startswith("<p>If the text here doesn&#x27;t match the Official Report")
+        line.startswith("<p>I&#x27;ll fix text that doesn&#x27;t match the Official")
         and '<a href="https://github.com/roycehoe/hansard/blob/master/docs/'
-        'corrections.md">corrections log</a> lists each fix, newest first, with '
-        "what changed and when.</p>"
+        'corrections.md">corrections log</a> lists every fix, newest first, with '
+        'what changed and when. <a href="/about/coverage#attribution">Coverage</a> '
+        "explains the accuracy checks and their limits.</p>"
         in line
         for line in lines
     )
-    assert lines[lines.index("<p>You can report an error through:</p>") + 1 :][:5] == [
-        "<ul>",
-        "<li>&quot;Report an error&quot; on a paragraph, a report page, or a "
-        "Member&#x27;s page. Each opens an email with the link filled in.</li>",
-        '<li>The <a href="https://github.com/roycehoe/hansard/issues/new?template='
-        'report-an-error.yml">Report an error form</a> on GitHub, where issues are '
-        "public.</li>",
-        f"<li>Email to {_POLICIES_EMAIL_LINK}.</li>",
-        "</ul>",
-    ]
+    assert (
+        '<p>You can report an error through the <a href="https://github.com/roycehoe/'
+        'hansard/issues/new?template=report-an-error.yml">Report an error form</a> on '
+        "GitHub, where issues are public. There are also two email options: "
+        "&quot;Report an error&quot; on a paragraph, report page, or Member page opens "
+        "an email with the link filled in, or you can email "
+        f"{_POLICIES_EMAIL_LINK} directly.</p>"
+    ) in lines
     assert any(
-        line.endswith(
-            ' find the passage in the <a href="https://sprs.parl.gov.sg/search/">'
-            "Official Report</a> and add the column number from there.</p>"
-        )
+        ' find the passage in the <a href="https://sprs.parl.gov.sg/search/">'
+        "Official Report</a> and add its printed column number. For reports from "
+        "that date onwards, there is no column number to add." in line
         for line in lines
     )
     assert (
-        "<p>Anyone can ask me to take a report off the site. Email "
+        "<p>Anyone can ask me to remove a report. Email "
         f"{_POLICIES_EMAIL_LINK} with the report&#x27;s address and tell me who you "
         "are.</p>"
     ) in lines
     assert any(
         "within 2 working days without asking for a reason" in line for line in lines
     )
-    assert (
-        "<p>The page at that address will say &quot;Report removed&quot;. The report "
-        "will also disappear from search, its sitting&#x27;s list and the pages of "
-        "the people who spoke in it.</p>"
-    ) in lines
+    assert any(
+        line.endswith(
+            "The page at that address will say &quot;Report removed&quot;, and the "
+            "report will disappear from search, its sitting&#x27;s list, and the pages "
+            "of the people who spoke in it.</p>"
+        )
+        for line in lines
+    )
     assert any(
         line.endswith(
             ", such as <!--email_off--><code>research-bot (+name@example.org)</code>"
@@ -631,10 +627,16 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         for line in lines
     )
     assert (
-        "<p>Do not copy the whole archive through the site. There is no bulk "
-        "download yet.</p>"
+        "<p>Copying the whole archive through the site is not allowed, and there is "
+        "no bulk download yet.</p>"
     ) in lines
-    assert f"<p>To report a problem, email {_POLICIES_EMAIL_LINK}.</p>" in lines
+    assert any(
+        line.endswith(
+            "no daily screen-reader user has tested the site. To report a problem, "
+            f"email {_POLICIES_EMAIL_LINK}.</p>"
+        )
+        for line in lines
+    )
     assert any(
         line.startswith(
             '<p>The site counts visits with <a href="https://www.goatcounter.com/">'
@@ -643,8 +645,8 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         for line in lines
     )
     assert any(
-        line.startswith("<p>Copy link, Cite, and the links in search notes")
-        and "shows the &quot;Search is busy&quot; notice." in line
+        line.startswith("<p>The site counts uses of Copy link, Cite, and links in")
+        and "displays of &quot;Search is busy&quot;." in line
         for line in lines
     )
     assert lines[-2] == "<p>Last revised 2 December 2026.</p>"
@@ -664,14 +666,16 @@ def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
     )
     assert "mailto:" not in "\n".join(lines)
     assert "GoatCounter" not in "\n".join(lines)
-    assert "<p>Anyone can ask me to take a report off the site.</p>" in lines
-    assert lines[lines.index("<p>You can report an error through:</p>") + 1 :][:3] == [
-        "<ul>",
-        '<li>The <a href="https://github.com/roycehoe/hansard/issues/new?template='
-        'report-an-error.yml">Report an error form</a> on GitHub, where issues are '
-        "public.</li>",
-        "</ul>",
-    ]
+    assert "<p>Anyone can ask me to remove a report.</p>" in lines
+    assert (
+        '<p>You can report an error through the <a href="https://github.com/roycehoe/'
+        'hansard/issues/new?template=report-an-error.yml">Report an error form</a> on '
+        "GitHub, where issues are public.</p>"
+    ) in lines
+    assert any(
+        line.endswith("no daily screen-reader user has tested the site.</p>")
+        for line in lines
+    )
     assert lines[-3].startswith("<p>The site sets no cookies of its own.")
     assert lines[-2] == "<p>Last revised 2 December 2026.</p>"
 
