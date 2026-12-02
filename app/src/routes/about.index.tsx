@@ -67,6 +67,7 @@ const ABOUT_LINK_COLUMNS = [
           to: '/about/policies',
           hash: POLICIES_PRIVACY_SECTION_ID,
         },
+        { label: 'Support the site', to: '/support' },
         { label: 'Palette', to: '/about/palette' },
         { label: 'GitHub', href: SOURCE_CODE_URL },
         { label: 'Security', href: SECURITY_POLICY_URL },

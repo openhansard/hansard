@@ -843,6 +843,7 @@ def _get_about_html(contact_email: Optional[str]) -> str:
             "<ul>",
             _get_link_item_html(_POLICIES_PATH, _POLICIES_LABEL),
             _get_link_item_html(_PRIVACY_PATH, _PRIVACY_LABEL),
+            _get_link_item_html(_SUPPORT_PATH, _SUPPORT_LINK_TEXT),
             _get_link_item_html(_PALETTE_PATH, _PALETTE_LABEL),
             _get_link_item_html(_SOURCE_CODE_URL, _GITHUB_LABEL),
             _get_link_item_html(_SECURITY_POLICY_URL, _SECURITY_LABEL),
