@@ -9,12 +9,14 @@ from crud.act import CRUDAct
 from crud.person import CRUDPerson
 from crud.report import CRUDReport
 from exceptions.sitemap import SitemapNotFoundException
+from middleware.ministry_page import get_ministry_page_reading
 from middleware.takedown import get_taken_down_report_id_candidates
 from settings import settings
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
 from utils.site_address import (
     ACT_PATH_PREFIX,
+    MINISTRY_PATH_PREFIX,
     PERSON_PATH_PREFIX,
     REPORT_PATH_PREFIX,
     SITTING_PATH_PREFIX,
@@ -29,6 +31,7 @@ _PAGE_PATHS = (
     "/people",
     "/sittings",
     "/acts",
+    "/ministries",
     "/about/coverage",
     "/about/how-parliament-works",
 )
@@ -59,6 +62,7 @@ class _SitemapKind(StrEnum):
     SITTINGS = "sittings"
     PEOPLE = "people"
     ACTS = "acts"
+    MINISTRIES = "ministries"
     REPORTS = "reports"
 
 
@@ -68,6 +72,7 @@ def _get_kind_to_sitemap_urls(
     sitting_dates = CRUDReport(session).get_all_sitting_dates()
     persons = CRUDPerson(session).get_all()
     acts = CRUDAct(session).get_all()
+    ministry_pages = get_ministry_page_reading(session).ministry_pages
     reports = CRUDReport(session).get_all_with_text_not_in_report_ids(
         get_taken_down_report_id_candidates()
     )
@@ -94,6 +99,13 @@ def _get_kind_to_sitemap_urls(
                 f"{site_origin}{ACT_PATH_PREFIX}{quote(act.sso_code, safe='')}", None
             )
             for act in acts
+        ],
+        _SitemapKind.MINISTRIES: [
+            SitemapUrl(
+                f"{site_origin}{MINISTRY_PATH_PREFIX}{quote(ministry_page.slug, safe='')}",
+                None,
+            )
+            for ministry_page in ministry_pages
         ],
         _SitemapKind.REPORTS: [
             SitemapUrl(
