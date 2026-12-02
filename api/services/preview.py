@@ -79,6 +79,7 @@ _ACTS_PATH = "/acts"
 _HOW_PARLIAMENT_WORKS_PATH = "/about/how-parliament-works"
 _SUPPORT_PATH = "/support"
 _CHANGES_PATH = "/about/changes"
+_MINISTRIES_PATH = "/ministries"
 _COVERAGE_TITLE = "What the archive covers"
 _METHODS_TITLE = "Data quality and methods"
 _ABOUT_TITLE = "About Open Hansard"
@@ -90,6 +91,11 @@ _ACTS_TITLE = "Acts"
 _HOW_PARLIAMENT_WORKS_TITLE = "How Parliament works"
 _SUPPORT_TITLE = "Support the site"
 _CHANGES_TITLE = "What's new"
+_MINISTRIES_TITLE = "Ministries"
+_MINISTRIES_DESCRIPTION = (
+    "Names and titles in Parliament's attendance lists for Singapore's "
+    "ministries, portfolios, and offices."
+)
 _SPEECH_ORDINAL_PARAMETER = "s"
 _SPEECH_ANCHOR_PARAMETER = "q"
 _REPORT_WORD = "report"
@@ -166,7 +172,15 @@ def _get_fixed_page_title(path: str) -> Optional[str]:
         return _SUPPORT_TITLE
     if path == _CHANGES_PATH:
         return _CHANGES_TITLE
+    if path == _MINISTRIES_PATH:
+        return _MINISTRIES_TITLE
     return None
+
+
+def _get_fixed_page_description(path: str) -> str:
+    if path == _MINISTRIES_PATH:
+        return _MINISTRIES_DESCRIPTION
+    return _DEFAULT_DESCRIPTION
 
 
 def _get_fixed_preview(path: str) -> PreviewData:
@@ -174,7 +188,7 @@ def _get_fixed_preview(path: str) -> PreviewData:
     if fixed_page_title is not None:
         return PreviewData(
             title=fixed_page_title,
-            description=_DEFAULT_DESCRIPTION,
+            description=_get_fixed_page_description(path),
             preview_type=PreviewType.WEBSITE,
             path=path,
             is_found=True,

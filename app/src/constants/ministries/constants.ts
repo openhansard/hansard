@@ -37,6 +37,10 @@ export const MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE =
 
 export const MINISTRY_SOURCE_TEMPLATE = 'Source: {name}'
 
+export const MINISTRY_PAGE_PATH = '/ministries'
+
+export const MINISTRY_PRIME_MINISTERS_OFFICE_NAME = "Prime Minister's Office"
+
 export const MINISTRY_ACTING_PREFIX = 'Acting '
 
 export const MINISTRY_HOLDER_ROLE_SEPARATOR = ', '
@@ -66,3 +70,7 @@ export const MINISTRY_ROLE_ORDER = [
   'Assistant Minister',
   '',
 ] as const
+
+export const NOTICE_ERROR_MINISTRIES_TITLE = "Couldn't load the ministries"
+
+export const NOTICE_ERROR_MINISTRIES_DESCRIPTION = 'Try again in a moment.'
