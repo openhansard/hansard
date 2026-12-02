@@ -195,7 +195,7 @@ Commit straight to master. Use Conventional Commits (`feat:`, `fix:`, `chore:`, 
 **Styling not applying**
 
 - Check the class uses a token that exists in `src/index.css`. A typo in a token name produces no style and no error.
-- A new token needs a variable in both `:root` and `.dark`, plus an entry in `@theme`.
+- A new token needs a light and a dark entry in `src/palette/palette.ts`, then `pnpm palette` to write its `:root` and `.dark` variables, plus an entry in `@theme`.
 - Use `cn()` for dynamic classes.
 
 **Dark mode not switching**

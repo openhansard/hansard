@@ -280,7 +280,7 @@ Components follow `[Category][Context].tsx`. The category is a prefix that descr
 | `Skeleton`        | A page or section's loading shape              | `SkeletonPerson.tsx`                     |
 | `Icon`            | Icon wrapper components                        | `IconReportType.tsx`                     |
 | `Section`         | A titled block of a page                       | `SectionForms.tsx`                       |
-| `Heading`         | A section heading with its Copy link button    | `HeadingSection.tsx`                     |
+| `Heading`         | A section or notice heading                    | `HeadingSection.tsx`                     |
 | `Swatch`          | A colour sample                                | `SwatchColour.tsx`                       |
 | `Group`           | A titled list inside a section                 | `GroupColours.tsx`                       |
 | `List`            | A list of records rendered as `ul` or `ol`     | `ListSpeeches.tsx`, `ListAttendance.tsx` |
@@ -444,12 +444,16 @@ Use the self-contained pattern by default — the dialog owns its own `open` sta
 
 ```tsx
 export function DialogDeleteSavedSearch({ searchId }: Props) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState<boolean>(false)
+
+  function stopRowClick(event: MouseEvent) {
+    event.stopPropagation()
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button onClick={(e) => e.stopPropagation()}>
+        <button onClick={stopRowClick}>
           <Trash2 size={20} />
         </button>
       </DialogTrigger>
@@ -472,7 +476,7 @@ export function DialogRenameSavedSearch({ isOpen, setIsOpen, ...props }: Props) 
 }
 
 // Parent controls when it opens
-const [isOpen, setIsOpen] = useState(false)
+const [isOpen, setIsOpen] = useState<boolean>(false)
 <DialogRenameSavedSearch isOpen={isOpen} setIsOpen={setIsOpen} ... />
 ```
 
@@ -481,8 +485,13 @@ const [isOpen, setIsOpen] = useState(false)
 When the trigger sits inside a clickable parent (e.g. a table row), always call `e.stopPropagation()` on the trigger to prevent the row click from firing as well:
 
 ```tsx
+function stopRowClick(event: MouseEvent) {
+  event.stopPropagation()
+}
+
+// ...
 <DialogTrigger asChild>
-  <button onClick={(e) => e.stopPropagation()}>
+  <button onClick={stopRowClick}>
     <Trash2 size={20} />
   </button>
 </DialogTrigger>
@@ -501,13 +510,14 @@ Every dialog follows this structure:
 
   {/* Body content */}
 
-  {/* Action buttons */}
   {errorMessage && (
     <div className="flex flex-row gap-4">
       <TriangleAlert className="text-destructive" />
       <p className="text-destructive">{errorMessage}</p>
     </div>
   )}
+
+  {/* Action buttons */}
 </DialogContent>
 ```
 
@@ -544,6 +554,8 @@ Render inline errors with `TriangleAlert` and the message text, both in `text-de
 
 Any user action that could resolve the error must clear it first — see [Mutation Error Pattern](#mutation-error-pattern) for the clearing behaviour.
 
+Inside a popover, an inline load error may use the small icon (`size-4`) and no retry button, because closing and opening the popover loads again (`PopoverPersonFilter`).
+
 The `TriangleAlert` + `text-destructive` treatment above is for **inline** errors — a failed mutation inside a form or dialog. A **failed page-level fetch** (a query's `isLoadingError`) uses an error notice instead — see [Error Notices](#error-notices).
 
 ## Error Notices
@@ -556,10 +568,14 @@ The page component owns the query and branches on its flags — the notice only 
 const { data, isLoading, isLoadingError, refetch, isRefetching } =
   useGetSittingSpeeches({ sitting_id })
 
+function retrySpeeches() {
+  void refetch()
+}
+
 if (isLoading) return <SkeletonSitting />
 if (isLoadingError) {
   return (
-    <NoticeErrorSpeeches onRetry={() => refetch()} isRetrying={isRefetching} />
+    <NoticeErrorSpeeches onRetry={retrySpeeches} isRetrying={isRefetching} />
   )
 }
 ```
@@ -659,9 +675,7 @@ const onSubmit = (values: FormValues) => {
 
 // Bad — previous error stays on screen during new attempt
 const onSubmit = (values: FormValues) => {
-  mutate(values, {
-    onError: () => setErrorMessage('Failed to save changes.'),
-  })
+  mutate(values, { onError: showSaveError })
 }
 ```
 
@@ -789,7 +803,7 @@ Pass mutation state as props (`onSubmit`, `isPending`, `errorMessage`) only when
 // Default — form owns the mutation
 export function FormRenameSavedSearch({ searchId }: Props) {
   const { mutate, isPending } = useRenameSavedSearch()
-  const [errorMessage, setErrorMessage] = useState('')
+  const [errorMessage, setErrorMessage] = useState<string>('')
   // ...
 }
 
@@ -824,13 +838,16 @@ export function FormEditSavedSearch({ description }: Props) {
 Call `form.reset()` in `onSuccess` after a successful submission. Do not reset on close or cancel — a failed or abandoned form preserves its state.
 
 ```typescript
-mutate(values, {
-  onSuccess: () => {
-    form.reset()
-    setIsOpen(false)
-  },
-  onError: () => setErrorMessage('Failed to save changes.'),
-})
+function closeAfterSave() {
+  form.reset()
+  setIsOpen(false)
+}
+
+function showSaveError() {
+  setErrorMessage('Failed to save changes.')
+}
+
+mutate(values, { onSuccess: closeAfterSave, onError: showSaveError })
 ```
 
 ### Pending State
@@ -853,7 +870,7 @@ A filter or sort control applies as soon as its value changes, with no Apply but
 
 ### Variants and Sizes
 
-Always use a defined variant and size from `button.tsx`. Never use `className` to override button colours, dimensions, or spacing — if the right variant or size doesn't exist, add it to `button.tsx`.
+Always use a defined variant and size from `button.tsx`. Never use `className` to override button colours, dimensions, or spacing — if the right variant or size doesn't exist, add it to `button.tsx`. Placement classes, which set where the button sits in its parent rather than how it looks, are fine: `flex-1` in `FormSearch` and `FormFilterPersons`, `self-end` in `DialogEmbedCode`.
 
 `button.tsx` also holds two variants and three sizes with a few callers each. Variant `field` is an outlined, normal-weight button whose content spreads to both ends (`justify-between`), for the person and constituency filters in the search form (`PopoverPersonFilter`). Variant `inverse` is a transparent button with a band border and band text, for controls on the dark header band (`SheetSiteMenu`, `PopoverAppearance`). Size `touch` is 36px high and 44px on a coarse pointer, for a button with a label and a small icon (`ButtonJumpToTop`). Size `icon-line` is a 28px square whose hit area extends 8px past its edge, for a button set in a line of text (the speech actions button in `PopoverSpeechActions`). Size `full-row` is a 44px high, full-width, left-aligned row, for the items of a menu (`PopoverSpeechActions`).
 
@@ -890,8 +907,8 @@ Use `if` for rendering UI — early returns for loading/error states and enum-dr
 
 ```typescript
 // Good
-if (isFetching) return <Spinner />
-if (error) return <ErrorDisplay />
+if (isLoading) return <SkeletonSitting />
+if (isLoadingError) return <NoticeErrorSitting onRetry={retrySitting} isRetrying={isRefetching} />
 
 if (view === SittingView.TRANSCRIPT) return <Transcript />
 if (view === SittingView.ATTENDANCE) return <Attendance />
@@ -1051,10 +1068,10 @@ Always use `cn()` for conditional classes — never string interpolation or raw 
 
 ```tsx
 // Good
-<div className={cn('base-class', isActive && 'bg-muted', isDisabled && 'opacity-50 cursor-not-allowed')} />
+<div className={cn('base-class', isActive && 'bg-muted', isDisabled && 'text-muted-foreground cursor-not-allowed')} />
 
 // Bad
-<div className={`base-class ${isActive ? 'bg-muted' : ''} ${isDisabled ? 'opacity-50' : ''}`} />
+<div className={`base-class ${isActive ? 'bg-muted' : ''} ${isDisabled ? 'text-muted-foreground' : ''}`} />
 ```
 
 ## Visual design
@@ -1065,7 +1082,7 @@ Most of this app is written by Claude, and Claude's defaults with shadcn and Tai
 
 ### Symptoms
 
-- **Cards for a list of records** (also: card grid, cards for everything). Search results, reports, sittings and links rendered as a column or grid of bordered cards. Fix: divided rows, `border-separator border-b py-3 last:border-b-0` on each `<li>`, as on the browse lists (`ListActs`, `ListPersons`, `ListSittingReports`). Search result rows use `py-4` because they carry a snippet (`ListReportMatches`, `ListSpeechMatches`). One-line rows in fixed columns, as in `ListSittingsGrouped`, set `min-h-11` on the link in place of the padding. Card is for a self-contained object shown side by side, such as a `/about/palette` colour swatch, never for a list item. [Impeccable](https://www.impeccable.style/slop).
+- **Cards for a list of records** (also: card grid, cards for everything). Search results, reports, sittings and links rendered as a column or grid of bordered cards. Fix: divided rows, `border-separator border-b py-3 last:border-b-0` on each `<li>`, as on the browse lists (`ListActs`, `ListPersons`, `ListSittingReports`). Search result rows use `py-4`, as round 65 ruled for search results (`ListReportMatches`, `ListSpeechMatches`). One-line rows in fixed columns, as in `ListSittingsGrouped`, set `min-h-11` on the link in place of the padding. Card is for a self-contained object shown side by side, such as a `/about/palette` colour swatch, never for a list item. [Impeccable](https://www.impeccable.style/slop).
   Before: home as three equal cards in `grid gap-4 md:grid-cols-3`, and search results as 20 shadowed cards. After: full-width row links (`routes/index.tsx`) and divided rows (`ListReportMatches.tsx`).
 - **Stat grid** (also: hero metric, big number with small label). A grid of large figures with captions above any real content. Fix: a table with a "Measure" and a "Count" column, [Numeric Columns](#numeric-columns) rules, and figures at body weight. [Anthropic, frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md).
   Before: nine big serif numbers in `grid sm:grid-cols-2 lg:grid-cols-3` on `/about/coverage`, a full screen at 375 px. After: `TableCoverageCounts`.
@@ -1085,7 +1102,7 @@ Most of this app is written by Claude, and Claude's defaults with shadcn and Tai
 
 ### Rules for this codebase
 
-- **Records are rows.** Any list of reports, speeches, sittings, people or links is a list of divided rows or a table. Outside `/design` and `/about/palette` there are two exceptions, each a history in date order on a timeline rail with no dividers: the events on an Act page (Royce's ruling of 13 Nov 2026) and the changes on `/about/changes` (Royce's ruling of 2 Dec 2026).
+- **Records are rows.** Any list of reports, speeches, sittings, people or links is a list of divided rows or a table. Outside `/design` and `/about/palette` there are two exceptions, each a history in date order on a timeline rail with no dividers: the events on an Act page (Royce's ruling of 13 Nov 2026) and the changes on `/about/changes` (Royce's ruling of 2 Dec 2026). Three more layouts are ruled and stay: the rail in the report header's popovers (`ListTimelineReadings`, used by the Bill timeline and by Who spoke, Royce's round 82 pick), the attendance columns on a sitting page (round 73), and the Ministries index columns (round 4).
 - **A link's weight and visited colour follow what it opens.** Links to documents (reports and sittings) are medium weight and turn lilac once opened, because the reader has read them (`VISITED_EMPHASISED_LINK_CLASS_NAME`, as in `ListSittingReports`). Links to entities (people and Acts) are semibold and never turn lilac (`ENTITY_LINK_CLASS_NAME`, as in `ListActs`). Ministry links are underlined, as Royce ruled for the Ministries pages. A link inside a sentence is underlined whatever it opens (`UNDERLINED_LINK_CLASS_NAME`, locked in round 28). Royce's ruling of 2 Dec 2026 (round 85).
 - **Tabs are underlined.** Every tab list is `TabsList variant="line"`, copying the search page's tabs (`routes/search.tsx`). Royce's pick of 2 Dec 2026 (round 85).
 - **A report without text carries an outlined badge.** In any list of reports, a report whose text the archive lacks shows `<Badge variant="outline">` with `TEXT_NOT_IN_ARCHIVE_LABEL` beside its type, copying `ListSittingReports`. Royce's pick of 2 Dec 2026 (round 85, draft 2).
@@ -1120,6 +1137,7 @@ These choices stay on purpose, even though one or more sources call them AI tell
 - **Lilac opened links.** Purple is the most cited AI colour. `--visited` is the browser's own convention for an opened link, in a lilac sampled from the national flower (`docs/palette.md`), not a purple brand accent or a gradient.
 - **Monospace on `/about/palette`.** It sets hex, RGB and OKLCH values and token names, which is functional.
 - **Monospace in the search help.** It sets the exact characters a reader types, such as the quotes in `"carbon tax"`, which is functional.
+- **Monospace for other text the reader types or pastes.** The same reason covers the embed code in `DialogEmbedCode`, the User-Agent example on Policies, and the search syntax in a site change (`TextSiteChange`).
 - **All-caps report titles.** They come from the Official Report source data.
 
 ### Review checklist
@@ -1154,7 +1172,7 @@ tableSittingSpeeches/
 
 **`Table`** (the main renderer) receives only the `table` instance as a prop and renders the `<Table>` shell. It handles the empty state and nothing else. The empty-state message says what is empty, for example "No reports match the search."
 
-**`TablePagination`** is a thin wrapper that forwards its props to the shared pagination component built on `@/components/ui/pagination`. Never re-implement pagination logic — always delegate to the shared component.
+**`TablePagination`** is a thin wrapper that forwards its props to the shared pagination component built on `@/components/ui/pagination`. Never re-implement pagination logic — always delegate to the shared component. Only the `/design` specimen (`components/design/tableSittingSpeeches/`) pages a table: a live table never pages with Previous and Next, and one that runs past a page loads more on scroll, as [Rules for this codebase](#rules-for-this-codebase) says.
 
 ### State Initialisation
 
@@ -1166,7 +1184,7 @@ const [columnFilters, setColumnFilters] =
   useState<ColumnFiltersState>(defaultFilters)
 ```
 
-Pagination always initialises at page 0, size 10:
+In the `/design` specimen, pagination initialises at page 0, size 10:
 
 ```typescript
 const [pagination, setPagination] = useState<PaginationState>({
@@ -1315,7 +1333,7 @@ cell: (title) => (
     </TooltipTrigger>
     <TooltipContent
       side="bottom"
-      className="max-w-80 rounded-md bg-muted p-2 text-foreground shadow-lg"
+      className="max-w-80 rounded-md bg-muted p-2 text-foreground"
     >
       <p className="p-1 px-2 text-start">{title.getValue()}</p>
     </TooltipContent>
@@ -1510,8 +1528,8 @@ Page and section prose also follows [`app/WRITING.md`](WRITING.md), the writing 
   Before: `The report did not load. Check your connection and try again.` on a 5xx, where the reader's connection worked (`main.tsx` retries 5xx and network failures alike). After: `Couldn't load the report` as the heading, with `Try again in a moment.` below it.
 - **Invented figures and claims** (also: fabricated stats, made-up features). A count, date, update cadence or capability that the data doesn't back. Fix: every figure comes from the API or a constant traced to the data, and every claim describes something the app does. [DeSlop](https://github.com/nate-zz/DeSlop).
   Before: `toast.info('Hansard updates after each sitting')` when speech text stops at 8 April 2025. After: a true statement, or nothing.
-- **Broken plurals and unformatted counts.** "1 speeches", or "11308" on one page and "1,068,620" on the next. Fix: choose the singular for 1, and format every count with `toLocaleString(NUMBER_LOCALE)` from `@/constants/constants`. [anti-ai-slop](https://github.com/Vinayak-Shukla-03/anti-ai-slop).
-  Before: `{report.speech_count} speeches`. After: `{report.speech_count.toLocaleString(NUMBER_LOCALE)} {report.speech_count === 1 ? 'speech' : 'speeches'}`.
+- **Broken plurals and unformatted counts.** "1 speeches", or "11308" on one page and "1,068,620" on the next. Fix: `formatCount(count, singular, plural)` from `@/lib/utils`, which formats the count with `NUMBER_LOCALE` and chooses the singular for 1. [anti-ai-slop](https://github.com/Vinayak-Shukla-03/anti-ai-slop).
+  Before: `{report.speech_count} speeches`. After: `{formatCount(report.speech_count, 'speech', 'speeches')}`.
 - **Template and specimen residue** (also: placeholder content). A shadcn or generator default left in place, or `/design` specimen copy about a feature the app doesn't have. Fix: write the string for this app, and give specimens real Hansard content. [Hallmark](https://github.com/Nutlope/hallmark).
   Before: `No Results.` in a table, and a `/design` card about "saved searches". After: `No reports match the search.`, and a specimen card for "Debate on President's Address" with a `Copy citation` action.
 
@@ -1528,7 +1546,7 @@ Page and section prose also follows [`app/WRITING.md`](WRITING.md), the writing 
   - No first person ("we", "I", "our") in interface strings or on record pages: state the fact, since the app is a record, not a speaker. Explanatory pages are the exception, under [Voice](WRITING.md#voice) in the writing guide.
   - No "please" and no "sorry": neither helps the reader fix anything.
   - No exclamation marks: a records site has no routine milestone to celebrate.
-  - Dates keep the format the app already uses; don't introduce a second one.
+  - A full date takes the one format, d MMMM yyyy (12 September 1957), through `formatSittingDate`. Don't introduce a second one.
 
 ### Explanatory pages
 
