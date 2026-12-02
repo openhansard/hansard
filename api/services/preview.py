@@ -19,15 +19,22 @@ from database.report import Report
 from database.speaker import Speaker
 from database.speech import Speech
 from enums import BillReportPart, BillStage, PreviewType, ReportType
+from exceptions.office import OfficeMinistryNotFoundException
 from middleware.bill_part import ReportBill, get_report_bill, get_report_bill_part
 from middleware.membership import get_membership_id_to_person
+from middleware.ministry_page import (
+    get_ministry_page_by_slug,
+    get_ministry_page_reading,
+)
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.preview import PreviewData
+from settings import settings
 from utils.bill_opening_line import get_resumed_from_label
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.site_address import (
     ACT_PATH_PREFIX,
+    MINISTRY_PATH_PREFIX,
     PERSON_PATH_PREFIX,
     REPORT_PATH_PREFIX,
     SITTING_PATH_PREFIX,
@@ -53,6 +60,7 @@ _HOME_TITLE = "Open Hansard: search Singapore Parliament debates since 1955"
 _REPORT_RECORD_NAME = "Singapore Hansard"
 _PERSON_TITLE_SUFFIX = "speeches in Parliament"
 _ACT_TITLE_SUFFIX = "Bills and debates in Parliament"
+_MINISTRY_TITLE_SUFFIX = "roles and holders in Parliament's records"
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
 _LEGISLATIVE_ASSEMBLY_LABEL = "Legislative Assembly"
 _SEAT_SEPARATOR = ", "
@@ -65,6 +73,7 @@ _LISTED_REPORT_COUNT = 3
 _REPORT_PATH = re.compile(r"^/reports/([^/]+)$")
 _PERSON_PATH = re.compile(r"^/people/(\d+)(?:-[^/]*)?$")
 _ACT_PATH = re.compile(r"^/acts/([^/]+)$")
+_MINISTRY_PATH = re.compile(r"^/ministries/([^/]+)$")
 _SITTING_PATH = re.compile(r"^/sittings/(\d{4}-\d{2}-\d{2})$")
 _HOME_PATH = "/"
 _UNTITLED_PAGE_PATHS = ("/design", "/about/palette", "/researchers")
@@ -625,6 +634,27 @@ def _get_act_preview(sso_code: str, session: Session) -> PreviewData:
     )
 
 
+def _get_ministry_preview(ministry_slug: str, session: Session) -> PreviewData:
+    if not settings.is_unreleased_endpoints_enabled:
+        return get_not_found_preview()
+    try:
+        ministry_page = get_ministry_page_by_slug(
+            get_ministry_page_reading(session), ministry_slug
+        )
+    except OfficeMinistryNotFoundException:
+        return get_not_found_preview()
+    return PreviewData(
+        title=f"{ministry_page.name}, {_MINISTRY_TITLE_SUFFIX}",
+        description=_MINISTRIES_DESCRIPTION,
+        preview_type=PreviewType.WEBSITE,
+        path=f"{MINISTRY_PATH_PREFIX}{quote(ministry_page.slug, safe='')}",
+        is_found=True,
+        report_title=_EMPTY_LABEL,
+        person_name=_EMPTY_LABEL,
+        sitting_date=None,
+    )
+
+
 def _get_uncached_preview(
     path: str, speech_ordinal: Optional[int], speech_anchor: str, session: Session
 ) -> PreviewData:
@@ -647,6 +677,9 @@ def _get_uncached_preview(
     act_match = _ACT_PATH.match(path)
     if act_match is not None:
         return _get_act_preview(act_match.group(1), session)
+    ministry_match = _MINISTRY_PATH.match(path)
+    if ministry_match is not None:
+        return _get_ministry_preview(ministry_match.group(1), session)
     return get_not_found_preview()
 
 
@@ -656,6 +689,7 @@ def _is_database_path(path: str) -> bool:
         or _PERSON_PATH.match(path) is not None
         or _SITTING_PATH.match(path) is not None
         or _ACT_PATH.match(path) is not None
+        or _MINISTRY_PATH.match(path) is not None
     )
 
 
