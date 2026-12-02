@@ -85,7 +85,7 @@ export function TableCoverageYears({
             >
               <TableHead
                 scope="row"
-                className="text-foreground align-top whitespace-normal tabular-nums"
+                className="text-foreground py-3 align-top whitespace-normal tabular-nums"
               >
                 {year.year}
                 {yearNote !== null && (
@@ -94,16 +94,16 @@ export function TableCoverageYears({
                   </span>
                 )}
               </TableHead>
-              <TableCell className="px-1 text-right tabular-nums sm:px-2">
+              <TableCell className="px-1 pt-3 text-right align-top tabular-nums sm:px-2">
                 {year.sitting_count.toLocaleString(NUMBER_LOCALE)}
               </TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className="pt-3 text-right align-top tabular-nums">
                 {year.report_count.toLocaleString(NUMBER_LOCALE)}
               </TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className="pt-3 text-right align-top tabular-nums">
                 {year.text_report_count.toLocaleString(NUMBER_LOCALE)}
               </TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className="pt-3 text-right align-top tabular-nums">
                 {withoutTextCount > 0
                   ? withoutTextCount.toLocaleString(NUMBER_LOCALE)
                   : ''}
