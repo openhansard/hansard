@@ -1,4 +1,5 @@
 import type {
+  MinutesTitleData,
   OfficeMisreadData,
   PrintedRangeData,
 } from '@/api/offices/getOffices'
@@ -16,12 +17,19 @@ import {
   OFFICE_CHART_ATTENDANCE,
   OFFICE_CHART_ATTENDANCE_PRESENT_SLOT,
   OFFICE_CHART_ATTENDANCE_SITTINGS_SLOT,
+  OFFICE_CHART_MINUTES_NOTE_COUNT_SLOT,
+  OFFICE_CHART_MINUTES_NOTE_MINUTES_SLOT,
+  OFFICE_CHART_MINUTES_NOTE_ONE,
+  OFFICE_CHART_MINUTES_NOTE_OPENING,
+  OFFICE_CHART_MINUTES_NOTE_SOME,
+  OFFICE_CHART_MINUTES_NOTE_TOTAL_SLOT,
   OFFICE_CHART_MISREAD_NOTE_AFTER,
   OFFICE_CHART_MISREAD_NOTE_BEFORE,
   OFFICE_CHART_MISREAD_NOTE_BOTH_SIDES,
   OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT,
   OFFICE_CHART_MISREAD_NOTE_READING_SLOT,
   OFFICE_CHART_NOT_A_MEMBER_SUFFIX,
+  OFFICE_CHART_NOTE_SEPARATOR,
   OFFICE_CHART_SEAT_SEPARATOR,
 } from '@/constants/people/constants'
 import {
@@ -345,6 +353,53 @@ export function formatOfficeChartMisreadNote(
     )
 }
 
+export function formatOfficeChartMinutesSentence(
+  minutesTitle: MinutesTitleData,
+  sittingCount: number
+): string {
+  if (sittingCount === 1) {
+    return OFFICE_CHART_MINUTES_NOTE_ONE.replace(
+      OFFICE_CHART_MINUTES_NOTE_MINUTES_SLOT,
+      minutesTitle.office_printed
+    )
+  }
+  return OFFICE_CHART_MINUTES_NOTE_SOME.replace(
+    OFFICE_CHART_MINUTES_NOTE_COUNT_SLOT,
+    minutesTitle.sitting_count.toLocaleString(NUMBER_LOCALE)
+  )
+    .replace(
+      OFFICE_CHART_MINUTES_NOTE_TOTAL_SLOT,
+      sittingCount.toLocaleString(NUMBER_LOCALE)
+    )
+    .replace(
+      OFFICE_CHART_MINUTES_NOTE_MINUTES_SLOT,
+      minutesTitle.office_printed
+    )
+}
+
+export function formatOfficeChartNote(range: PrintedRangeData): string {
+  const sentences: string[] = []
+  if (range.misread !== null) {
+    sentences.push(
+      formatOfficeChartMisreadNote(range.office_printed, range.misread)
+    )
+  }
+  if (range.minutes_titles.length > 0 && range.misread === null) {
+    sentences.push(
+      OFFICE_CHART_MINUTES_NOTE_OPENING.replace(
+        OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT,
+        range.office_printed
+      )
+    )
+  }
+  for (const minutesTitle of range.minutes_titles) {
+    sentences.push(
+      formatOfficeChartMinutesSentence(minutesTitle, range.sitting_count)
+    )
+  }
+  return sentences.join(OFFICE_CHART_NOTE_SEPARATOR)
+}
+
 export function getOfficeChartRangeText(
   chartRange: OfficeChartRange
 ): OfficeChartRangeText {
@@ -355,13 +410,7 @@ export function getOfficeChartRangeText(
       .join(RANGE_SEPARATOR),
     parliament: formatParliament(chartRange.parliamentNumber),
     sittings: formatPrintedRangeSittingCount(chartRange.range.sitting_count),
-    note:
-      chartRange.range.misread === null
-        ? ''
-        : formatOfficeChartMisreadNote(
-            chartRange.range.office_printed,
-            chartRange.range.misread
-          ),
+    note: formatOfficeChartNote(chartRange.range),
   }
 }
 

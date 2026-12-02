@@ -23,6 +23,23 @@ export const OFFICE_CHART_MISREAD_NOTE_BEFORE =
 export const OFFICE_CHART_MISREAD_NOTE_AFTER =
   "Parliament's copy reads '{printed}' here. The sittings after read '{reading}'."
 
+export const OFFICE_CHART_MINUTES_NOTE_OPENING =
+  "Parliament's copy reads '{printed}' here."
+
+export const OFFICE_CHART_MINUTES_NOTE_SOME =
+  "Parliament's minutes for {n} of these {m} sittings, the Votes and Proceedings, read '{minutes}'."
+
+export const OFFICE_CHART_MINUTES_NOTE_ONE =
+  "Parliament's minutes for this sitting, the Votes and Proceedings, read '{minutes}'."
+
+export const OFFICE_CHART_MINUTES_NOTE_COUNT_SLOT = '{n}'
+
+export const OFFICE_CHART_MINUTES_NOTE_TOTAL_SLOT = '{m}'
+
+export const OFFICE_CHART_MINUTES_NOTE_MINUTES_SLOT = '{minutes}'
+
+export const OFFICE_CHART_NOTE_SEPARATOR = ' '
+
 export const OFFICE_CHART_NOT_A_MEMBER_SUFFIX = ' (not a member)'
 
 export const OFFICE_CHART_SEAT_SEPARATOR = ', '

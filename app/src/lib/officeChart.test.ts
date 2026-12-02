@@ -13,6 +13,7 @@ import {
   buildOfficeChartPartyLanes,
   fitOfficeChartLabels,
   formatOfficeChartMisreadNote,
+  formatOfficeChartNote,
   formatOfficeChartParliament,
   getOfficeChartBarSpan,
   getOfficeChartPercent,
@@ -557,6 +558,81 @@ describe('formatOfficeChartMisreadNote', () => {
       }).note
     ).toBe(
       "Parliament's copy reads 'Prime Ministdr' here. The sittings before and after read 'Prime Minister'."
+    )
+  })
+})
+
+describe('formatOfficeChartNote', () => {
+  const PRINTED = 'Deputy Prime Minister, and Minister for Trade and Industry'
+  const MINUTES = 'Deputy Prime Minister and Minister for Trade and Industry'
+  const MISREAD = {
+    neighbour_office_printed: 'Prime Minister',
+    neighbour_side: OfficeMisreadNeighbourSide.BOTH,
+  }
+  const MISREAD_NOTE = `Parliament's copy reads '${PRINTED}' here. The sittings before and after read 'Prime Minister'.`
+
+  it('gives no note to a range with neither a misread nor a minutes title', () => {
+    expect(
+      formatOfficeChartNote(
+        buildPrintedRange(PRINTED, '2016-01-12', '2016-12-31', [])
+      )
+    ).toBe('')
+  })
+
+  it('gives the misread note alone, unchanged', () => {
+    expect(
+      formatOfficeChartNote({
+        ...buildPrintedRange(PRINTED, '2016-01-12', '2016-12-31', []),
+        misread: MISREAD,
+      })
+    ).toBe(MISREAD_NOTE)
+  })
+
+  it('opens a minutes-only note with the range title and counts n of m', () => {
+    expect(
+      formatOfficeChartNote({
+        ...buildPrintedRange(PRINTED, '2016-01-12', '2016-12-31', [], 12),
+        minutes_titles: [{ office_printed: MINUTES, sitting_count: 3 }],
+      })
+    ).toBe(
+      `Parliament's copy reads '${PRINTED}' here. Parliament's minutes for 3 of these 12 sittings, the Votes and Proceedings, read '${MINUTES}'.`
+    )
+  })
+
+  it('uses the one-sitting wording when the range has one sitting', () => {
+    expect(
+      formatOfficeChartNote({
+        ...buildPrintedRange(PRINTED, '2016-01-12', '2016-01-12', [], 1),
+        minutes_titles: [{ office_printed: MINUTES, sitting_count: 1 }],
+      })
+    ).toBe(
+      `Parliament's copy reads '${PRINTED}' here. Parliament's minutes for this sitting, the Votes and Proceedings, read '${MINUTES}'.`
+    )
+  })
+
+  it('prints the opening once when a misread and minutes titles meet', () => {
+    expect(
+      formatOfficeChartNote({
+        ...buildPrintedRange(PRINTED, '2016-01-12', '2016-12-31', [], 12),
+        misread: MISREAD,
+        minutes_titles: [{ office_printed: MINUTES, sitting_count: 2 }],
+      })
+    ).toBe(
+      `${MISREAD_NOTE} Parliament's minutes for 2 of these 12 sittings, the Votes and Proceedings, read '${MINUTES}'.`
+    )
+  })
+
+  it('adds one sentence for each minutes title', () => {
+    expect(
+      formatOfficeChartNote({
+        ...buildPrintedRange(PRINTED, '2016-01-12', '2016-12-31', [], 12),
+        minutes_titles: [
+          { office_printed: MINUTES, sitting_count: 2 },
+          { office_printed: 'Minister for Trade', sitting_count: 1 },
+        ],
+      })
+    ).toBe(
+      `Parliament's copy reads '${PRINTED}' here. Parliament's minutes for 2 of these 12 sittings, the Votes and Proceedings, read '${MINUTES}'. Parliament's minutes for 1 of these 12 sittings, the Votes and Proceedings, read 'Minister for Trade'.`
     )
   })
 })
