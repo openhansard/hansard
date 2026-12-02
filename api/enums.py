@@ -269,3 +269,8 @@ class MinutesStatus(StrEnum):
 class MinutesFileFormat(StrEnum):
     PDF = "PDF"
     WORD = "WORD"
+
+
+class MinistrySeeAlsoKind(StrEnum):
+    RENAMED = "RENAMED"
+    FORMED_FROM = "FORMED_FROM"
