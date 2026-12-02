@@ -16,8 +16,8 @@ export const READING_CLASS_NAME =
 export const LABEL_CLASS_NAME = 'text-muted-foreground'
 
 // NOTE: RowActEvent's hollow marker on this rail, 8px right of where the Act page puts it.
-const HOLLOW_MARKER_CLASS_NAME =
-  'after:border-border after:bg-background after:top-[calc(var(--marker-top)-3.5px)] after:left-[10px] after:size-[7px] after:border'
+export const HOLLOW_MARKER_CLASS_NAME =
+  'after:border-border after:bg-popover after:top-[calc(var(--marker-top)-3.5px)] after:left-[10px] after:size-[7px] after:border'
 
 function getTimelineRowKey(row: TimelineRow): string {
   return 'reportSlug' in row

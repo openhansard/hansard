@@ -1,4 +1,5 @@
 import {
+  HOLLOW_MARKER_CLASS_NAME,
   LABEL_CLASS_NAME,
   RAIL_ITEM_CLASS_NAME,
   READING_CLASS_NAME,
@@ -23,12 +24,7 @@ export function RowTimelineAct({
   inForceDate = null,
 }: RowTimelineActProps) {
   return (
-    <li
-      className={cn(
-        RAIL_ITEM_CLASS_NAME,
-        'after:border-border after:bg-popover after:top-[calc(var(--marker-top)-3.5px)] after:left-[10px] after:size-[7px] after:border'
-      )}
-    >
+    <li className={cn(RAIL_ITEM_CLASS_NAME, HOLLOW_MARKER_CLASS_NAME)}>
       <Link
         to="/acts/$ssoCode"
         params={{ ssoCode }}
