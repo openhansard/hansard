@@ -590,7 +590,7 @@ The anatomy is fixed:
 
 - **Container** — centred column, owning its own vertical rhythm: `flex w-full flex-col items-center justify-center gap-12 py-24`. Never wrap the notice in an `h-[100vh]` / `h-screen` shell — `py-24` is the standard, matching the empty-state notice.
 - **Icon** — `TriangleAlert` at `size={40}` in `text-destructive`. Red is reserved for the icon; it is the only red element.
-- **Headline** — an `h2`, one short line, `text-base font-semibold text-foreground`. States what failed, not how (e.g. "Couldn't load the speeches").
+- **Headline** — an `h2`, one short line, `text-base font-semibold text-foreground`. States what failed, not how (e.g. "Couldn't load the speeches"). A notice that replaces the whole page passes `level="h1"` to `NoticeError` or `NoticeEmpty`, so the page keeps a first-level heading and the tab takes the headline as its title (`HeadingNotice`).
 - **Body** — muted supporting copy, `max-w-100 text-sm text-muted-foreground`. Explains the failure and suggests trying again.
 - **Actions** — a row that wraps and is centred (`flex flex-row flex-wrap items-center justify-center gap-4`). The secondary escape is a `Link` to `/` inside `<Button variant="outline" asChild>` ("Back to home"), so it is a real link, not a click handler. Retry is the primary `variant="default"`. The retry button follows [Button Pending State](#button-pending-state) — disabled while `isRetrying`, `Spinner` + progressive label ("Retrying…").
 
