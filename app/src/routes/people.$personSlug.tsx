@@ -195,12 +195,6 @@ export const Route = createFileRoute('/people/$personSlug')({
       const reportCount = getReportCount(firstPage)
       return (
         <div className="space-y-4">
-          <ListPersonReports
-            reports={personReports}
-            filter={reportFilter}
-            reportType={reportType}
-            personName={personName}
-          />
           {reports.hasNextPage && !reports.isFetchNextPageError && (
             <p role="status" className="text-muted-foreground text-sm">
               Showing {personReports.length.toLocaleString(NUMBER_LOCALE)} of{' '}
@@ -208,6 +202,12 @@ export const Route = createFileRoute('/people/$personSlug')({
               scroll.
             </p>
           )}
+          <ListPersonReports
+            reports={personReports}
+            filter={reportFilter}
+            reportType={reportType}
+            personName={personName}
+          />
           <PaginationInfiniteScroll
             hasNextPage={reports.hasNextPage}
             isFetchingNextPage={reports.isFetchingNextPage}
