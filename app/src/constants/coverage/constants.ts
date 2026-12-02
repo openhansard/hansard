@@ -44,31 +44,4 @@ export const ORIENTATION_PARAGRAPHS = [
   },
 ] as const
 
-// NOTE: every block carries the same facts and renders at about the same length as the English, so a change to one means rewriting and measuring all four. api/middleware/page_text.py holds the same templates for crawlers
-export const COVERAGE_SUMMARY_TEMPLATES = [
-  {
-    language: 'en',
-    template:
-      "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}, with {reports} reports from {sittings} sittings, {paragraphs} paragraphs and {people} people. It copies text from Parliament's Official Report.",
-  },
-  {
-    language: 'ms',
-    template:
-      'Arkib ini meliputi perbahasan Dewan Perundangan dan Parlimen dari {first} hingga {last}, dengan {reports} laporan daripada {sittings} sidang, {paragraphs} perenggan dan {people} orang. Teks disalin daripada Laporan Rasmi Parlimen.',
-  },
-  {
-    language: 'zh',
-    template:
-      '这个档案库收录了立法议会及国会从{first}至{last}期间的辩论内容。其中收录的{sittings}次会议共有{reports}份议事记录，合计{paragraphs}个文字段落，涉及{people}人。这里收录的文字，是从国会所出版的《正式议事记录》中复制而来的。',
-  },
-  {
-    language: 'ta',
-    template:
-      'காப்பகத்தில் {first} முதல் {last} வரை சட்டசபை, நாடாளுமன்ற விவாதங்கள்: {sittings} கூட்டங்களின் {reports} அறிக்கைகள், {paragraphs} பத்திகள், {people} பேர். பனுவல் நாடாளுமன்ற அதிகாரத்துவ அறிக்கையின் நகல்.',
-  },
-] as const
-
-export const COVERAGE_SUMMARY_GRID_CLASS_NAME =
-  'grid gap-4 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-6'
-
 export const TAKEDOWN_DEADLINE_WORKING_DAYS = 2

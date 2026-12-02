@@ -30,7 +30,6 @@ import {
 } from '@/constants/constants'
 import {
   CORRECTIONS_LOG_URL,
-  COVERAGE_SUMMARY_GRID_CLASS_NAME,
   DATA_LOSS_REGISTER_URL,
   ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN,
   ERROR_SHARE_TO_PARLIAMENT_ELEVEN,
@@ -51,7 +50,6 @@ import {
 import { ReportType } from '@/constants/reports/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useScrollToLinkedSectionOnLoad } from '@/hooks/useScrollToLinkedSectionOnLoad'
-import { getCoverageSummaryParagraphs } from '@/lib/coverageSummary'
 import { formatSittingDate } from '@/lib/format'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
@@ -105,27 +103,17 @@ export const Route = createFileRoute('/about/coverage/')({
       )
         return null
 
-      const paragraphs = getCoverageSummaryParagraphs({
-        firstSittingDate: coverageData.first_sitting_date,
-        lastSittingDate: coverageData.last_sitting_date,
-        reportCount: coverageData.report_count,
-        sittingCount: coverageData.sitting_count,
-        paragraphCount: coverageData.speech_count,
-        personCount: coverageData.person_count,
-      })
-
       return (
-        <div id="about-the-text" className={COVERAGE_SUMMARY_GRID_CLASS_NAME}>
-          {paragraphs.map((paragraph) => (
-            <p
-              key={paragraph.language}
-              lang={paragraph.language}
-              className="min-w-0"
-            >
-              {paragraph.text}
-            </p>
-          ))}
-        </div>
+        <p id="about-the-text">
+          The archive covers debates of the Legislative Assembly and Parliament
+          from {formatSittingDate(coverageData.first_sitting_date)} to{' '}
+          {formatSittingDate(coverageData.last_sitting_date)}, with{' '}
+          {coverageData.report_count.toLocaleString(NUMBER_LOCALE)} reports from{' '}
+          {coverageData.sitting_count.toLocaleString(NUMBER_LOCALE)} sittings,{' '}
+          {coverageData.speech_count.toLocaleString(NUMBER_LOCALE)} paragraphs
+          and {coverageData.person_count.toLocaleString(NUMBER_LOCALE)} people.
+          It copies text from Parliament&apos;s Official Report.
+        </p>
       )
     }
 

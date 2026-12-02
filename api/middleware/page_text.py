@@ -242,53 +242,8 @@ _POLICIES_PRIVACY_COUNTING_LABEL = "GoatCounter"
 _POLICIES_PRIVACY_COUNTING_SUFFIX = ", which stores no IP addresses or other personal data. It records the page address, the site the visitor came from, the browser, the screen size, and the country and region. Search words are never sent."
 _POLICIES_PRIVACY_EVENTS_PARAGRAPH = "The site counts uses of Copy link, Cite, and links in search notes, without copied text or search words. It also counts displays of \"Search is busy\". The site keeps your last visit's date in your browser to count return visits, without sending the date or anything identifying you. When WhatsApp, Telegram, or another app fetches a link preview, the site counts it under the page address and app's name."
 _COVERAGE_TITLE = "What the archive covers"
-# NOTE: the same templates as COVERAGE_SUMMARY_TEMPLATES in app/src/constants/coverage/constants.ts, in Parliament's order of the four languages
-_COVERAGE_SUMMARY_TEMPLATES = (
-    (
-        "en",
-        "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}, with {reports} reports from {sittings} sittings, {paragraphs} paragraphs and {people} people. It copies text from Parliament's Official Report.",
-    ),
-    (
-        "ms",
-        "Arkib ini meliputi perbahasan Dewan Perundangan dan Parlimen dari {first} hingga {last}, dengan {reports} laporan daripada {sittings} sidang, {paragraphs} perenggan dan {people} orang. Teks disalin daripada Laporan Rasmi Parlimen.",
-    ),
-    (
-        "zh",
-        "这个档案库收录了立法议会及国会从{first}至{last}期间的辩论内容。其中收录的{sittings}次会议共有{reports}份议事记录，合计{paragraphs}个文字段落，涉及{people}人。这里收录的文字，是从国会所出版的《正式议事记录》中复制而来的。",
-    ),
-    (
-        "ta",
-        "காப்பகத்தில் {first} முதல் {last} வரை சட்டசபை, நாடாளுமன்ற விவாதங்கள்: {sittings} கூட்டங்களின் {reports} அறிக்கைகள், {paragraphs} பத்திகள், {people} பேர். பனுவல் நாடாளுமன்ற அதிகாரத்துவ அறிக்கையின் நகல்.",
-    ),
-)
-_MALAY_MONTH_NAMES = (
-    "Januari",
-    "Februari",
-    "Mac",
-    "April",
-    "Mei",
-    "Jun",
-    "Julai",
-    "Ogos",
-    "September",
-    "Oktober",
-    "November",
-    "Disember",
-)
-_TAMIL_MONTH_NAMES = (
-    "ஜனவரி",
-    "பிப்ரவரி",
-    "மார்ச்",
-    "ஏப்ரல்",
-    "மே",
-    "ஜூன்",
-    "ஜூலை",
-    "ஆகஸ்ட்",
-    "செப்டம்பர்",
-    "அக்டோபர்",
-    "நவம்பர்",
-    "டிசம்பர்",
-)
+# NOTE: the same words as the summary in app/src/routes/about.coverage.index.tsx
+_COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}, with {reports} reports from {sittings} sittings, {paragraphs} paragraphs and {people} people. It copies text from Parliament's Official Report."
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
 _COVERAGE_LAST_REVISED_DATE = date(2026, 12, 2)
@@ -1623,38 +1578,20 @@ def _get_how_parliament_works_html() -> str:
     )
 
 
-def _get_coverage_date_label(sitting_date: date, language: str) -> str:
-    if language == "ms":
-        month_name = _MALAY_MONTH_NAMES[sitting_date.month - 1]
-        return f"{sitting_date.day} {month_name} {sitting_date.year}"
-    if language == "zh":
-        return f"{sitting_date.year}年{sitting_date.month}月{sitting_date.day}日"
-    if language == "ta":
-        month_name = _TAMIL_MONTH_NAMES[sitting_date.month - 1]
-        return f"{sitting_date.day} {month_name} {sitting_date.year}"
-    return get_sitting_date_label(sitting_date)
-
-
 def _get_coverage_summary_lines(coverage: GetCoverageResponse) -> list[str]:
     first_sitting_date = coverage.first_sitting_date
     last_sitting_date = coverage.last_sitting_date
     if first_sitting_date is None or last_sitting_date is None:
         return []
-    return [
-        f'<p lang="{language}">'
-        + escape(
-            template.format(
-                first=_get_coverage_date_label(first_sitting_date, language),
-                last=_get_coverage_date_label(last_sitting_date, language),
-                reports=f"{coverage.report_count:,}",
-                sittings=f"{coverage.sitting_count:,}",
-                paragraphs=f"{coverage.speech_count:,}",
-                people=f"{coverage.person_count:,}",
-            )
-        )
-        + "</p>"
-        for language, template in _COVERAGE_SUMMARY_TEMPLATES
-    ]
+    summary = _COVERAGE_SUMMARY_TEMPLATE.format(
+        first=get_sitting_date_label(first_sitting_date),
+        last=get_sitting_date_label(last_sitting_date),
+        reports=f"{coverage.report_count:,}",
+        sittings=f"{coverage.sitting_count:,}",
+        paragraphs=f"{coverage.speech_count:,}",
+        people=f"{coverage.person_count:,}",
+    )
+    return [f"<p>{escape(summary)}</p>"]
 
 
 def _get_coverage_report_an_error_lines(contact_email: Optional[str]) -> list[str]:
