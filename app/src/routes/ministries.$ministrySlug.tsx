@@ -1,5 +1,6 @@
 import { useGetMinistry } from '@/api/offices/getMinistry'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
+import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ChartMinistry } from '@/components/ministries/ChartMinistry'
 import { ListMinistrySeeAlso } from '@/components/ministries/ListMinistrySeeAlso'
@@ -79,6 +80,7 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
       <div className="space-y-8">
         <PageHeader
           title={data.name}
+          titleAction={<ButtonCopyLink path={`/ministries/${data.slug}`} />}
           badge={
             data.is_former && <Badge variant="tag-quiet">{FORMER_LABEL}</Badge>
           }

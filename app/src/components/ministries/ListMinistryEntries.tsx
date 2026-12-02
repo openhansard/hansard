@@ -12,7 +12,6 @@ import {
   formatMinistryVacancy,
   formatMinistryYears,
 } from '@/lib/ministries'
-import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
 interface ListMinistryEntriesProps {
@@ -68,7 +67,7 @@ export function ListMinistryEntries({
               <Link
                 to="/ministries/$ministrySlug"
                 params={{ ministrySlug: entry.slug }}
-                className={cn(UNDERLINED_LINK_CLASS_NAME, 'text-base')}
+                className={UNDERLINED_LINK_CLASS_NAME}
               >
                 {entry.name}
               </Link>

@@ -192,8 +192,8 @@ export function ChartMinistry({ ministry, parliaments }: ChartMinistryProps) {
                     key={`${row.holder.person_id}-${rangeIndex}`}
                     style={{ left: `${span.left}%`, width: `${span.width}%` }}
                     label={title}
-                    title={title}
-                    lines={[period, parliament, sittings]}
+                    title={row.holder.name}
+                    lines={[title, period, parliament, sittings]}
                     note={note}
                   />
                 )

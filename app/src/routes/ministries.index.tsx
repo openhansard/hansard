@@ -51,7 +51,7 @@ export const Route = createFileRoute('/ministries/')({
       const formerCount =
         data.former_ministries.length + data.former_offices.length
       return (
-        <div className="space-y-8">
+        <div className="space-y-6">
           <ListMinistryEntries
             headingId="ministries"
             heading={MINISTRIES_HEADING}
@@ -75,7 +75,7 @@ export const Route = createFileRoute('/ministries/')({
           />
           {formerCount > 0 && (
             <details className="group border-separator border-t pt-3">
-              <summary className="focus-visible:outline-ring flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+              <summary className="focus-visible:outline-ring flex w-fit cursor-pointer list-none items-center gap-2 rounded-sm text-sm outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
                 {MINISTRIES_FOLD_SUMMARY} (
                 {formerCount.toLocaleString(NUMBER_LOCALE)})
                 <ChevronDown
@@ -83,7 +83,7 @@ export const Route = createFileRoute('/ministries/')({
                   className="text-muted-foreground size-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
                 />
               </summary>
-              <div className="mt-6 space-y-8">
+              <div className="mt-6 space-y-6">
                 <ListMinistryEntries
                   headingId="former-ministries"
                   heading={FORMER_MINISTRIES_HEADING}
