@@ -34,7 +34,7 @@ const BULLET_LIST_CLASS_NAME = 'list-disc space-y-2 pl-5'
 
 const NUMBERED_LIST_CLASS_NAME = 'list-decimal space-y-2 pl-7'
 
-const FOOTNOTES_HEADING_ID = 'footnotes-heading'
+const FOOTNOTES_LABEL = 'Footnotes'
 
 function renderReportLink(reportSlug: string, text: string) {
   return (
@@ -70,33 +70,17 @@ function getFootnoteId(footnoteNumber: number) {
   return `footnote-${footnoteNumber}`
 }
 
-function getFootnoteMarkerId(footnoteNumber: number) {
-  return `footnote-marker-${footnoteNumber}`
-}
-
 function renderFootnoteMarker(footnoteNumber: number) {
   return (
-    <sup>
+    <sup className="ml-1 text-xs">
       <a
-        id={getFootnoteMarkerId(footnoteNumber)}
         href={`#${getFootnoteId(footnoteNumber)}`}
-        aria-describedby={FOOTNOTES_HEADING_ID}
+        aria-label={`${footnoteNumber}, footnote`}
         className={LINK_CLASS_NAME}
       >
         {footnoteNumber}
       </a>
     </sup>
-  )
-}
-
-function renderFootnoteBackLink(footnoteNumber: number) {
-  return (
-    <a
-      href={`#${getFootnoteMarkerId(footnoteNumber)}`}
-      className={UNDERLINED_LINK_CLASS_NAME}
-    >
-      Back to text
-    </a>
   )
 }
 
@@ -429,28 +413,28 @@ export const Route = createFileRoute('/about/how-parliament-works')({
         </section>
 
         <section
-          aria-labelledby={FOOTNOTES_HEADING_ID}
-          className="border-separator space-y-3 border-t pt-6 text-sm"
+          aria-label={FOOTNOTES_LABEL}
+          className="border-separator text-muted-foreground border-t pt-4 text-sm"
         >
-          <h2 id={FOOTNOTES_HEADING_ID} className="sr-only">
-            Footnotes
-          </h2>
-          <ol className={NUMBERED_LIST_CLASS_NAME}>
-            <li id={getFootnoteId(1)}>
-              By convention, Ministers are elected MPs from the party that forms
-              the Government. NCMPs come from outside the Government, while NMPs
-              cannot vote on Government spending Bills or a vote of no
-              confidence, making either appointment highly unusual.{' '}
-              {renderFootnoteBackLink(1)}
+          <ol className="max-w-prose list-decimal space-y-3 pl-5">
+            <li id={getFootnoteId(1)} className="space-y-1">
+              <p>
+                By convention, Ministers are elected MPs from the party that
+                forms the Government. NCMPs come from outside the Government,
+                while NMPs cannot vote on Government spending Bills or a vote of
+                no confidence, making either appointment highly unusual.
+              </p>
             </li>
-            <li id={getFootnoteId(2)}>
-              Money Bills deal only with financial matters such as taxation,
-              public spending, or Government loans, and are exempt. Bills are
-              also exempt if the Prime Minister certifies that they concern
-              defence, security, public safety, peace, or good order, or are too
-              urgent to delay in the public interest. An urgent Bill must still
-              be sent to the Presidential Council for Minority Rights after it
-              becomes an Act. {renderFootnoteBackLink(2)}
+            <li id={getFootnoteId(2)} className="space-y-1">
+              <p>
+                Money Bills deal only with financial matters such as taxation,
+                public spending, or Government loans, and are exempt. Bills are
+                also exempt if the Prime Minister certifies that they concern
+                defence, security, public safety, peace, or good order, or are
+                too urgent to delay in the public interest. An urgent Bill must
+                still be sent to the Presidential Council for Minority Rights
+                after it becomes an Act.
+              </p>
             </li>
           </ol>
         </section>
