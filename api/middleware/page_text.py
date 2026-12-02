@@ -47,6 +47,7 @@ from schemas.office import (
     GetMinistryResponse,
     MinistryIndexEntryData,
     MinistryIndexHolderData,
+    MinistryIndexRenameData,
     MinistryPageHolderData,
     MinistryPrintedNameData,
     MinistryRenameData,
@@ -1794,6 +1795,15 @@ _MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE = (
     "Took over work from the Ministry of {name}, {date}"
 )
 _MINISTRY_SOURCE_TEMPLATE = "Source: {name}"
+_MINISTRIES_NOTES_HEADING = "Notes"
+_MINISTRY_NUMBER_SLOT = "{number}"
+_MINISTRY_EARLIER_NAME_SLOT = "{earlier_name}"
+_MINISTRY_LATER_NAME_SLOT = "{later_name}"
+_MINISTRY_NOTE_OPENING_TEMPLATE = "Earlier names of {name}:"
+_MINISTRY_NOTE_RENAME_TEMPLATE = "{earlier_name} was renamed {later_name} {date}."
+_MINISTRY_NOTE_MARKER_NAME_TEMPLATE = "Note {number}: earlier names of {name}"
+_MINISTRY_NOTE_DATE_IN_PREFIX = "in "
+_MINISTRY_NOTE_DATE_ON_PREFIX = "on "
 _MINISTRY_PRIME_MINISTERS_OFFICE_NAME = "Prime Minister's Office"
 _MINISTRY_ACTING_PREFIX = "Acting "
 _MINISTRY_HOLDER_ROLE_SEPARATOR = ", "
@@ -1934,13 +1944,43 @@ def _get_ministry_entry_lines(
     ]
 
 
+def _get_ministry_note_id(footnote_number: int) -> str:
+    return f"ministry-note-{footnote_number}"
+
+
+def _get_ministry_note_marker_id(footnote_number: int) -> str:
+    return f"ministry-note-marker-{footnote_number}"
+
+
+def _get_ministry_note_marker_html(footnote_number: int, name: str) -> str:
+    marker_name = _MINISTRY_NOTE_MARKER_NAME_TEMPLATE.replace(
+        _MINISTRY_NUMBER_SLOT, str(footnote_number)
+    ).replace(_MINISTRY_NAME_SLOT, name)
+    return (
+        f'<sup><a id="{_get_ministry_note_marker_id(footnote_number)}" '
+        f'href="#{_get_ministry_note_id(footnote_number)}" '
+        f'aria-label="{escape(marker_name)}">{footnote_number}</a></sup>'
+    )
+
+
 def _get_ministry_entry_item_html(
-    entry: MinistryIndexEntryData, is_former: bool
+    entry: MinistryIndexEntryData,
+    is_former: bool,
+    slug_to_footnote_number: dict[str, int],
 ) -> str:
     line_items = "".join(
         f"<p>{escape(line)}</p>" for line in _get_ministry_entry_lines(entry, is_former)
     )
-    return f"<li>{_get_ministry_link_html(entry.slug, entry.name)}{line_items}</li>"
+    footnote_number = slug_to_footnote_number.get(entry.slug)
+    marker_html = (
+        ""
+        if footnote_number is None
+        else _get_ministry_note_marker_html(footnote_number, entry.name)
+    )
+    return (
+        f"<li>{_get_ministry_link_html(entry.slug, entry.name)}"
+        f"{marker_html}{line_items}</li>"
+    )
 
 
 def _get_ministry_group_lines(
@@ -1948,45 +1988,155 @@ def _get_ministry_group_lines(
     heading: str,
     entries: list[MinistryIndexEntryData],
     is_former: bool,
+    slug_to_footnote_number: dict[str, int],
 ) -> list[str]:
     if entries == []:
         return []
     return [
         f"<h{heading_level}>{escape(heading)} ({len(entries):,})</h{heading_level}>",
         "<ul>",
-        *[_get_ministry_entry_item_html(entry, is_former) for entry in entries],
+        *[
+            _get_ministry_entry_item_html(entry, is_former, slug_to_footnote_number)
+            for entry in entries
+        ],
         "</ul>",
     ]
 
 
-def _get_ministry_fold_lines(response: GetAllMinistriesResponse) -> list[str]:
+def _get_ministry_fold_lines(
+    response: GetAllMinistriesResponse, slug_to_footnote_number: dict[str, int]
+) -> list[str]:
     former_count = len(response.former_ministries) + len(response.former_offices)
     if former_count == 0:
         return []
     return [
         f"<h2>{escape(_MINISTRIES_FOLD_SUMMARY)} ({former_count:,})</h2>",
         *_get_ministry_group_lines(
-            3, _FORMER_MINISTRIES_HEADING, response.former_ministries, True
+            3,
+            _FORMER_MINISTRIES_HEADING,
+            response.former_ministries,
+            True,
+            slug_to_footnote_number,
         ),
         *_get_ministry_group_lines(
-            3, _FORMER_OFFICES_HEADING, response.former_offices, True
+            3,
+            _FORMER_OFFICES_HEADING,
+            response.former_offices,
+            True,
+            slug_to_footnote_number,
         ),
     ]
 
 
+def _get_ministry_entries_with_renames(
+    response: GetAllMinistriesResponse,
+) -> list[MinistryIndexEntryData]:
+    return [
+        entry
+        for entry in [
+            *response.ministries,
+            *response.portfolios,
+            *response.offices,
+            *response.former_ministries,
+            *response.former_offices,
+        ]
+        if entry.renames != []
+    ]
+
+
+def _get_ministry_note_date_text(effective_date_printed: str) -> str:
+    is_reduced_precision = (
+        len(effective_date_printed) == _MINISTRY_YEAR_TEXT_LENGTH
+        or len(effective_date_printed) == _MINISTRY_MONTH_TEXT_LENGTH
+    )
+    prefix = (
+        _MINISTRY_NOTE_DATE_IN_PREFIX
+        if is_reduced_precision
+        else _MINISTRY_NOTE_DATE_ON_PREFIX
+    )
+    return f"{prefix}{_get_effective_date_printed_text(effective_date_printed)}"
+
+
+def _get_ministry_note_rename_html(rename: MinistryIndexRenameData) -> str:
+    rename_line = (
+        _MINISTRY_NOTE_RENAME_TEMPLATE.replace(
+            _MINISTRY_EARLIER_NAME_SLOT, rename.earlier_name
+        )
+        .replace(_MINISTRY_LATER_NAME_SLOT, rename.later_name)
+        .replace(
+            _MINISTRY_DATE_SLOT,
+            _get_ministry_note_date_text(rename.effective_date_printed),
+        )
+    )
+    return (
+        f"<p>{escape(rename_line)}</p>"
+        f"<p>{_get_link_html(rename.source_url, rename.source_title)}</p>"
+    )
+
+
+def _get_ministry_note_item_html(
+    footnote_number: int, entry: MinistryIndexEntryData
+) -> str:
+    opening = _MINISTRY_NOTE_OPENING_TEMPLATE.replace(_MINISTRY_NAME_SLOT, entry.name)
+    rename_items = "".join(
+        _get_ministry_note_rename_html(rename) for rename in entry.renames
+    )
+    return (
+        f'<li id="{_get_ministry_note_id(footnote_number)}">'
+        f'<a href="#{_get_ministry_note_marker_id(footnote_number)}">'
+        f"{footnote_number}</a><p>{escape(opening)}</p>{rename_items}</li>"
+    )
+
+
+def _get_ministry_notes_lines(
+    entries_with_renames: list[MinistryIndexEntryData],
+) -> list[str]:
+    if entries_with_renames == []:
+        return []
+    return [
+        f"<h2>{escape(_MINISTRIES_NOTES_HEADING)}</h2>",
+        "<ol>",
+        *[
+            _get_ministry_note_item_html(footnote_number, entry)
+            for footnote_number, entry in enumerate(entries_with_renames, start=1)
+        ],
+        "</ol>",
+    ]
+
+
 def _get_ministries_html(response: GetAllMinistriesResponse) -> str:
+    entries_with_renames = _get_ministry_entries_with_renames(response)
+    slug_to_footnote_number = {
+        entry.slug: footnote_number
+        for footnote_number, entry in enumerate(entries_with_renames, start=1)
+    }
     return _LINE_SEPARATOR.join(
         [
             _PAGE_TEXT_START,
             f"<h1>{escape(_MINISTRIES_TITLE)}</h1>",
             *_get_ministry_group_lines(
-                2, _MINISTRIES_HEADING, response.ministries, False
+                2,
+                _MINISTRIES_HEADING,
+                response.ministries,
+                False,
+                slug_to_footnote_number,
             ),
             *_get_ministry_group_lines(
-                2, _PORTFOLIOS_HEADING, response.portfolios, False
+                2,
+                _PORTFOLIOS_HEADING,
+                response.portfolios,
+                False,
+                slug_to_footnote_number,
             ),
-            *_get_ministry_group_lines(2, _OFFICES_HEADING, response.offices, False),
-            *_get_ministry_fold_lines(response),
+            *_get_ministry_group_lines(
+                2,
+                _OFFICES_HEADING,
+                response.offices,
+                False,
+                slug_to_footnote_number,
+            ),
+            *_get_ministry_fold_lines(response, slug_to_footnote_number),
+            *_get_ministry_notes_lines(entries_with_renames),
             "</main>",
         ]
     )
