@@ -85,13 +85,13 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             I built the site to read what Members of Parliament (MPs) have said
             over the years. I wanted to know whether they still stood by words
             from ten or twenty years ago, whether their views had changed, and
             which issues they cared about most.
           </p>
-          <p>
+          <p className="max-w-prose">
             Their speeches are public on Parliament&apos;s website, but
             aren&apos;t linked to the people who gave them. That makes following
             an MP across decades difficult. I&apos;ve spent the past three years
@@ -107,7 +107,7 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             The site doesn&apos;t rank MPs, compare parties, or interpret the
             record because my political views would inevitably influence any
             analysis I published.
@@ -121,13 +121,13 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             The words belong to the Parliament of Singapore, which publishes
             them as the Official Report on its website. The archive copies that
             text. The site&apos;s code is open source under the MIT licence,
             which doesn&apos;t cover Parliament&apos;s text.
           </p>
-          <p>
+          <p className="max-w-prose">
             The archive keeps speech text and office titles as Parliament&apos;s
             online copy prints them, faults included. Parliament&apos;s printed
             record numbers its columns of text. I add notes beside two kinds of
@@ -147,7 +147,7 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             The site uses one form for each member&apos;s name, constituency
             (the area they represent), and party. Names put the given name first
             and omit titles such as Dr or Mdm. Elected Members&apos; names use
@@ -155,13 +155,13 @@ export const Route = createFileRoute('/about/policies')({
             division names. Member pages list other spellings found in the
             record.
           </p>
-          <p>
+          <p className="max-w-prose">
             Parties are those on the ballot at the election that seated the
             Member. A Speaker who holds a seat shows that party. If a member
             changes party during that Parliament, a note beside the party gives
             the date, what happened, and a source.
           </p>
-          <p>
+          <p className="max-w-prose">
             A Nominated Member, appointed rather than elected, shows
             &quot;Nominated Member of Parliament&quot;, as Parliament&apos;s
             list of Members does. &quot;Non-partisan&quot; is kept for
@@ -177,7 +177,7 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             I&apos;ll fix text that doesn&apos;t match the Official Report and
             speeches credited to the wrong person. Errors in Parliament&apos;s
             text stay as printed. The{' '}
@@ -194,7 +194,7 @@ export const Route = createFileRoute('/about/policies')({
             </Link>{' '}
             explains the accuracy checks and their limits.
           </p>
-          <p>
+          <p className="max-w-prose">
             You can report an error through the{' '}
             <LinkExternal href={REPORT_ERROR_FORM_URL}>
               Report an error form
@@ -219,14 +219,14 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             Cite on a paragraph copies its citation, a link to the paragraph
             here, and a link to the Official Report. The copied citation
             includes the printed column number where one exists, even if the
             site marks it as a likely misprint. Copy citation on a report adds
             no column number.
           </p>
-          <p>
+          <p className="max-w-prose">
             For a court document citing a report before 10 September 2012, you
             should include the printed column number where one exists. If the
             citation has none, find the passage in the{' '}
@@ -248,8 +248,10 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>Links to reports and sittings never change.</p>
-          <p>
+          <p className="max-w-prose">
+            Links to reports and sittings never change.
+          </p>
+          <p className="max-w-prose">
             A paragraph link carries its number and first 8 words. When the link
             opens, the site checks those words. If the paragraph moved within
             the report, the link opens its new place and says so. If no
@@ -267,7 +269,7 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             Anyone can ask me to remove a report.
             {CONTACT_EMAIL && (
               <>
@@ -277,7 +279,7 @@ export const Route = createFileRoute('/about/policies')({
               </>
             )}
           </p>
-          <p>
+          <p className="max-w-prose">
             If Parliament asks, I&apos;ll remove it within{' '}
             {TAKEDOWN_DEADLINE_WORKING_DAYS} working days without asking for a
             reason. For anyone else, I&apos;ll decide whether to remove it. The
@@ -294,7 +296,7 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             Scripts and crawlers may read the site and its API at one request
             per second or slower. This limit applies to each person or
             organisation across all their scripts together. Send a User-Agent
@@ -305,7 +307,7 @@ export const Route = createFileRoute('/about/policies')({
             </code>
             .
           </p>
-          <p>
+          <p className="max-w-prose">
             Copying the whole archive through the site is not allowed, and there
             is no bulk download yet.
             {RESEARCHERS_FORM_URL && (
@@ -328,7 +330,7 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             I run the site alone, and no one else has access to the hosting or
             database. Each day, the site adds new days of debates by itself, as
             long as hosting is paid for and Parliament&apos;s website
@@ -345,14 +347,14 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             I aim to meet WCAG 2.2 at level AA, a standard for making websites
             usable by people with disabilities. Before each update, a script
             checks text, border, and focus ring colours for enough contrast
             against their intended backgrounds. After each update, an automated
             checker tests the live home page, a report, and a search.
           </p>
-          <p>
+          <p className="max-w-prose">
             I&apos;ve tested those three pages with the keyboard alone and
             VoiceOver, the Mac screen reader, and found no problems. Automated
             checks find only some problems, and no daily screen-reader user has
@@ -373,7 +375,7 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             The site sets no cookies of its own. A cookie is a small file kept
             in your browser. Cloudflare, the network in front of the site, sets
             one cookie, __cf_bm, to tell bots from people; it lasts 30 minutes.
@@ -383,7 +385,7 @@ export const Route = createFileRoute('/about/policies')({
           </p>
           {ANALYTICS_URL && (
             <>
-              <p>
+              <p className="max-w-prose">
                 The site counts visits with{' '}
                 <LinkExternal href={ANALYTICS_SITE_URL}>
                   GoatCounter
@@ -393,7 +395,7 @@ export const Route = createFileRoute('/about/policies')({
                 browser, the screen size, and the country and region. Search
                 words are never sent.
               </p>
-              <p>
+              <p className="max-w-prose">
                 The site counts uses of Copy link, Cite, and links in search
                 notes, without copied text or search words. It also counts
                 displays of &quot;Search is busy&quot;. The site keeps your last

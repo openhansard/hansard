@@ -34,9 +34,9 @@ const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
 
 const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 
-const BULLET_LIST_CLASS_NAME = 'list-disc space-y-2 pl-5'
+const BULLET_LIST_CLASS_NAME = 'max-w-prose list-disc space-y-2 pl-5'
 
-const NUMBERED_LIST_CLASS_NAME = 'list-decimal space-y-2 pl-7'
+const NUMBERED_LIST_CLASS_NAME = 'max-w-prose list-decimal space-y-2 pl-7'
 
 function renderReportLink(reportSlug: string, text: string) {
   return (
@@ -125,7 +125,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             Parliament makes laws, decides what the Government may spend, and
             holds the Government to account. Members of Parliament (MPs) debate
             these matters.
@@ -139,7 +139,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             The Hansard is the official written record of Parliament&apos;s
             debates. In Singapore, it is called the{' '}
             <LinkExternal href={OFFICIAL_REPORTS_URL}>
@@ -148,7 +148,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             . Its records go back to 1955, when Parliament was known as the
             Legislative Assembly.
           </p>
-          <p>
+          <p className="max-w-prose">
             Parliament publishes each sitting&apos;s report within seven working
             days of the sitting. Before the sitting, it publishes the{' '}
             <LinkExternal href={ORDER_PAPER_URL}>Order Paper</LinkExternal>, the
@@ -163,7 +163,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>There are three types of MP:</p>
+          <p className="max-w-prose">There are three types of MP:</p>
           <ul className={BULLET_LIST_CLASS_NAME}>
             <li>
               Elected MPs win seats at a general election or a by-election. Each
@@ -182,7 +182,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
               Parliament selects the nominees.
             </li>
           </ul>
-          <p>
+          <p className="max-w-prose">
             Elected MPs, including{' '}
             <Link
               to="/people"
@@ -193,7 +193,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             </Link>
             , bring their constituents&apos; concerns to Parliament.
           </p>
-          <p>
+          <p className="max-w-prose">
             The Constitution provides for Ministers to be appointed from among
             MPs, without excluding NCMPs or NMPs.{renderFootnoteMarker(1)}
           </p>
@@ -206,7 +206,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             A Bill is a proposed law. It goes through three readings in
             Parliament:
           </p>
@@ -226,7 +226,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
               Bill. Parliament then votes on whether to pass it.
             </li>
           </ol>
-          <p>
+          <p className="max-w-prose">
             {renderReportLink(
               'bill-intro-205',
               "The Active Mobility Bill's first reading"
@@ -234,7 +234,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             and {renderReportLink('bill-281', 'its later readings')} are
             examples of these stages.
           </p>
-          <p>
+          <p className="max-w-prose">
             Most Bills are then referred to the Presidential Council for
             Minority Rights.{renderFootnoteMarker(2)} Once the President
             approves a Bill, it becomes an Act, as the Active Mobility Bill
@@ -249,7 +249,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             . An Act is published in the Government Gazette and takes effect on
             publication or on the date stated there.
           </p>
-          <p>
+          <p className="max-w-prose">
             An Act often sets out the main law and leaves some details to be
             filled in later, without passing a new Act. These details are called
             subsidiary legislation. The Active Mobility Bill, for example, left
@@ -257,7 +257,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             and government agencies make subsidiary legislation using powers
             given to them by an Act.
           </p>
-          <p>
+          <p className="max-w-prose">
             Subsidiary legislation doesn&apos;t go through the three readings,
             but it must be presented to Parliament. It generally takes effect on
             publication in the Government Gazette, unless another date is
@@ -274,12 +274,12 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             The Minister for Finance usually presents the annual Budget in
             February, before the financial year begins on 1 April. Parliament
             debates and votes on the Government&apos;s financial policy.
           </p>
-          <p>
+          <p className="max-w-prose">
             Parliament then sits as the Committee of Supply to consider and vote
             on each ministry&apos;s request for funds. An MP may, for example,{' '}
             {renderReportLink(
@@ -288,7 +288,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             )}{' '}
             as a way to debate its work.
           </p>
-          <p>
+          <p className="max-w-prose">
             At the end, Parliament passes the Supply Bill, which sets how much
             each ministry may spend in the coming financial year.
           </p>
@@ -301,18 +301,18 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             MPs can hold the Government to account through questions and
             motions.
           </p>
-          <p>
+          <p className="max-w-prose">
             First, MPs ask Ministers questions about the Government&apos;s work.
             Question Time is the period at the start of most sittings when
             Ministers answer questions aloud and MPs can ask follow-up
             questions. MPs can also request written answers, which are published
             in the Official Report.
           </p>
-          <p>
+          <p className="max-w-prose">
             In November 2019, for example, one MP asked{' '}
             {renderSpeechLink(
               'oral-answer-2079',
@@ -329,13 +329,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             )}
             .
           </p>
-          <p>
+          <p className="max-w-prose">
             MPs can also question a Minister after a ministerial statement. A
             Minister chooses when to make one, on a matter of public importance
             such as a Government policy or decision, and MPs can ask for
             clarification but cannot debate it.
           </p>
-          <p>
+          <p className="max-w-prose">
             In August 2019, for example, a ministerial statement announced{' '}
             {renderSpeechLink(
               'ministerial-statement-1196',
@@ -359,7 +359,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             )}
             .
           </p>
-          <p>
+          <p className="max-w-prose">
             Second, MPs can propose motions for Parliament to decide on. A
             motion is a proposal for Parliament to act or express an opinion.
             Through motions, Parliament can endorse or criticise Government
@@ -367,7 +367,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             any MP can propose an amendment to the motion. Parliament votes on
             each amendment first, then on the motion.
           </p>
-          <p>
+          <p className="max-w-prose">
             In February 2013, for example, the Deputy Prime Minister proposed{' '}
             {renderSpeechLink(
               'motion-86',
@@ -393,7 +393,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             Parliament&apos;s decisions shape the rules you live under and how
             public money is spent. If you walk or ride on footpaths,{' '}
             {renderReportLink(
@@ -402,14 +402,14 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             )}{' '}
             concerns rules that affect you.
           </p>
-          <p>
+          <p className="max-w-prose">
             Parliament&apos;s{' '}
             <LinkExternal href={LEARNING_RESOURCES_URL}>
               learning resources
             </LinkExternal>{' '}
             explain more about MPs and how laws are made.
           </p>
-          <p>
+          <p className="max-w-prose">
             In all, the Hansard records what MPs asked, what Ministers said, and
             what Parliament decided.
           </p>

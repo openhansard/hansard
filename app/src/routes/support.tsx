@@ -71,7 +71,7 @@ export const Route = createFileRoute('/support')({
           }
         />
 
-        <p>
+        <p className="max-w-prose">
           Open Hansard costs about US$36 a month to run. If you find the site
           useful and want to chip in, you can{' '}
           <LinkExternal href={SPONSORS_PROFILE_URL}>
@@ -137,10 +137,10 @@ export const Route = createFileRoute('/support')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             To keep Open Hansard independent, I follow three rules for funding:
           </p>
-          <ul className="list-disc space-y-2 pl-5">
+          <ul className="max-w-prose list-disc space-y-2 pl-5">
             <li>
               I accept sponsorships only from Singapore citizens giving as
               individuals, wherever they live.
@@ -156,12 +156,12 @@ export const Route = createFileRoute('/support')({
               gifts together.
             </li>
           </ul>
-          <p>
+          <p className="max-w-prose">
             GitHub lets you enter any amount and doesn&apos;t tell me whether
             you&apos;re a citizen or who you work for, so I rely on you to keep
             to these rules.
           </p>
-          <p>
+          <p className="max-w-prose">
             I&apos;ll cancel any sponsorship that breaks these rules. Since
             GitHub doesn&apos;t offer refunds, email{' '}
             <a
@@ -185,12 +185,14 @@ export const Route = createFileRoute('/support')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>My heartfelt appreciation for keeping this site alive.</p>
-          <p>
+          <p className="max-w-prose">
+            My heartfelt appreciation for keeping this site alive.
+          </p>
+          <p className="max-w-prose">
             Your sponsorship keeps it free for the next person who wants to see
             what their MP said, or how a Bill was debated.
           </p>
-          <p>
+          <p className="max-w-prose">
             It won&apos;t buy a say in what the site shows. Speeches are
             credited by the rules on the{' '}
             <Link to="/about/coverage" className={UNDERLINED_LINK_CLASS_NAME}>
@@ -207,19 +209,19 @@ export const Route = createFileRoute('/support')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             I keep six months of hosting, about US$216, in reserve. I use it to
             cover the bill if sponsors drop off, and the first few months if the
             database ever needs a bigger plan.
           </p>
-          <p>
+          <p className="max-w-prose">
             Once the reserve is full and sponsorships cover the monthly bill,
             I&apos;ll close new sponsorships. I&apos;ll reopen them only when
             the reserve falls below six months. I&apos;ll keep accepting
             existing monthly sponsorships while new ones are closed, so the
             balance can run a little over six months.
           </p>
-          <p>
+          <p className="max-w-prose">
             Every January I&apos;ll post a financial statement covering what
             came in, what hosting cost, what I sent back, what I gave to the
             Singapore Book Council, and the balance alongside the cost of six
