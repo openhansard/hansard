@@ -471,6 +471,151 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     ]
 
 
+_POLICIES_EMAIL_LINK = (
+    '<!--email_off--><a href="mailto:contact@openhansard.sg">contact@openhansard.sg'
+    "</a><!--/email_off-->"
+)
+_POLICIES_SECTION_HEADINGS = (
+    "<h2>Why I built it</h2>",
+    "<h2>Leaving the conclusions to you</h2>",
+    "<h2>Parliament's text</h2>",
+    "<h2>How accurate is the copy?</h2>",
+    "<h2>Errors and corrections</h2>",
+    "<h2>Citing and linking</h2>",
+    "<h2>Removing a report</h2>",
+    "<h2>Automated access</h2>",
+    "<h2>Who runs the site</h2>",
+    "<h2>Accessibility</h2>",
+    "<h2>Privacy</h2>",
+)
+
+
+def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_address(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "contact_email", "contact@openhansard.sg")
+    monkeypatch.setattr(
+        settings, "goatcounter_site_url", "https://example.goatcounter.com"
+    )
+    client = _get_client(tmp_path, monkeypatch, preview_service.get_default_preview())
+
+    lines = _get_root_contents(client.get("/about/policies").text).split("\n")
+
+    assert lines[:2] == ["<main data-page-text>", "<h1>Policies</h1>"]
+    assert lines[-1] == "</main>"
+    assert [line for line in lines if line.startswith("<h")] == [
+        "<h1>Policies</h1>",
+        *_POLICIES_SECTION_HEADINGS,
+    ]
+    assert (
+        "<p>I&#x27;ve always been curious about what MPs have said over the years. "
+        "Do they still stand by what they said ten or twenty years ago? Have their "
+        "views changed? Are there issues they&#x27;ve been particularly passionate "
+        "about? I wanted to read their speeches and answer those questions for "
+        "myself.</p>"
+    ) in lines
+    assert (
+        "<li>In reports from 1955 to 2011, 0.07% of paragraphs had one of these "
+        "mistakes.</li>"
+    ) in lines
+    assert any(
+        line.endswith(
+            ' I explain how the checks were done on <a href="/about/coverage'
+            '#attribution">the coverage page</a>.</p>'
+        )
+        for line in lines
+    )
+    assert any(
+        line.startswith("<p>If the text here doesn&#x27;t match the Official Report")
+        and '<a href="https://github.com/roycehoe/hansard/blob/master/docs/'
+        'corrections.md">corrections log</a> lists each fix, newest first, with '
+        "what changed and when.</p>"
+        in line
+        for line in lines
+    )
+    assert lines[lines.index("<p>You can report an error through:</p>") + 1 :][:5] == [
+        "<ul>",
+        "<li>&quot;Report an error&quot; on a paragraph, a report page, or a "
+        "Member&#x27;s page. Each opens an email with the link filled in.</li>",
+        '<li>The <a href="https://github.com/roycehoe/hansard/issues/new?template='
+        'report-an-error.yml">Report an error form</a> on GitHub, where issues are '
+        "public.</li>",
+        f"<li>Email to {_POLICIES_EMAIL_LINK}.</li>",
+        "</ul>",
+    ]
+    assert any(
+        line.endswith(
+            ' find the passage in the <a href="https://sprs.parl.gov.sg/search/">'
+            "Official Report</a> and add the column number from there.</p>"
+        )
+        for line in lines
+    )
+    assert (
+        "<p>Anyone can ask me to take a report off the site. Email "
+        f"{_POLICIES_EMAIL_LINK} with the report&#x27;s address and tell me who you "
+        "are.</p>"
+    ) in lines
+    assert any(
+        "within 2 working days without asking for a reason" in line for line in lines
+    )
+    assert (
+        "<p>The page at that address will say &quot;Report removed&quot;. The report "
+        "will also disappear from search, its sitting&#x27;s list and the pages of "
+        "the people who spoke in it.</p>"
+    ) in lines
+    assert any(
+        line.endswith(
+            ", such as <!--email_off--><code>research-bot (+name@example.org)</code>"
+            "<!--/email_off-->.</p>"
+        )
+        for line in lines
+    )
+    assert (
+        "<p>Do not copy the whole archive through the site. There is no bulk "
+        "download yet.</p>"
+    ) in lines
+    assert f"<p>To report a problem, email {_POLICIES_EMAIL_LINK}.</p>" in lines
+    assert any(
+        line.startswith(
+            '<p>The site counts visits with <a href="https://www.goatcounter.com/">'
+            "GoatCounter</a>, which stores no IP addresses or other personal data."
+        )
+        for line in lines
+    )
+    assert any(
+        line.startswith("<p>Copy link, Cite, and the links in search notes")
+        and "shows the &quot;Search is busy&quot; notice." in line
+        for line in lines
+    )
+    assert lines[-2] == "<p>Last revised 2 December 2026.</p>"
+
+
+def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "contact_email", None)
+    monkeypatch.setattr(settings, "goatcounter_site_url", None)
+    client = _get_client(tmp_path, monkeypatch, preview_service.get_default_preview())
+
+    lines = _get_root_contents(client.get("/about/policies").text).split("\n")
+
+    assert [line for line in lines if line.startswith("<h2>")] == list(
+        _POLICIES_SECTION_HEADINGS
+    )
+    assert "mailto:" not in "\n".join(lines)
+    assert "GoatCounter" not in "\n".join(lines)
+    assert "<p>Anyone can ask me to take a report off the site.</p>" in lines
+    assert lines[lines.index("<p>You can report an error through:</p>") + 1 :][:3] == [
+        "<ul>",
+        '<li>The <a href="https://github.com/roycehoe/hansard/issues/new?template='
+        'report-an-error.yml">Report an error form</a> on GitHub, where issues are '
+        "public.</li>",
+        "</ul>",
+    ]
+    assert lines[-3].startswith("<p>The site sets no cookies of its own.")
+    assert lines[-2] == "<p>Last revised 2 December 2026.</p>"
+
+
 def test_the_app_page_has_the_empty_root_the_server_fills() -> None:
     index_html = (_REPO_ROOT / "app" / "index.html").read_text()
 

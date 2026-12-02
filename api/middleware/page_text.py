@@ -177,6 +177,76 @@ _POLICIES_LABEL = "Policies"
 _CHANGES_PATH = "/about/changes"
 _CHANGES_LABEL = "What's new"
 _GITHUB_LABEL = "GitHub"
+_POLICIES_TITLE = "Policies"
+_POLICIES_LAST_REVISED_DATE = date(2026, 12, 2)
+_POLICIES_LAST_REVISED_PREFIX = "Last revised "
+_POLICIES_CORRECTIONS_LOG_URL = f"{_SOURCE_CODE_URL}/blob/master/docs/corrections.md"
+_POLICIES_REPORT_ERROR_FORM_URL = (
+    f"{_SOURCE_CODE_URL}/issues/new?template=report-an-error.yml"
+)
+_POLICIES_COVERAGE_ATTRIBUTION_PATH = f"{_COVERAGE_PATH}#attribution"
+_POLICIES_GOATCOUNTER_URL = "https://www.goatcounter.com/"
+_POLICIES_WHY_PARAGRAPHS = (
+    "I've always been curious about what MPs have said over the years. Do they still stand by what they said ten or twenty years ago? Have their views changed? Are there issues they've been particularly passionate about? I wanted to read their speeches and answer those questions for myself.",
+    "The speeches are public on Parliament's website, but they aren't linked to the people who gave them, which makes it difficult to follow an MP across decades. I think people would take more interest in politics if the parliamentary record were easier to explore. I've spent the past three years building this, mostly for fun.",
+)
+_POLICIES_CONCLUSIONS_PARAGRAPHS = (
+    "Open Hansard makes it easier to find and read what MPs have said in Parliament. What you make of their words is up to you.",
+    "I have political views of my own, and they would inevitably influence any analysis I published. For that reason, the site does not rank MPs, compare political parties or offer interpretations of the parliamentary record.",
+)
+_POLICIES_WHOSE_PARAGRAPHS = (
+    "The words in the reports belong to the Parliament of Singapore, which publishes them on its website as the Official Report. The archive copies that text and splits each report into speeches so you can search them. When the speaker label is enough to tell who spoke, the archive links the speech to that person.",
+    "The code is open source under the MIT licence. That licence does not cover Parliament's text.",
+)
+_POLICIES_ACCURACY_PARAGRAPHS = (
+    "The site keeps speech text and office titles as Parliament's online copy gives them, faults included. Where I think a value is wrong, a note beside it gives my reading. These notes cover column numbers out of step with those around them and, on a Member's Offices chart, office titles misread in Parliament's copy.",
+    "Member names, constituencies, and parties follow the site's standardised reading. Names use one form, given name first, without titles such as Dr or Mdm. Elected Members' names use the Elections Department's spelling. Constituencies use the department's division names. Parties are those on the ballot at the election that seated the Member, and a Speaker who holds a seat shows that party. A Nominated Member shows \"Nominated Member of Parliament\", the label Parliament's list of Members gives. \"Non-partisan\" is kept for Presidents, and for the Speaker and the nominated and official Members of the Legislative Assembly before 1963. Members' pages list other spellings of their names in the record, where there are any.",
+    "The archive can introduce mistakes that the Official Report does not have. It can credit a speech to the wrong person, leave out or repeat text, or show something that happened in the chamber as someone's words.",
+    "Checks against the Official Report found:",
+)
+_POLICIES_ACCURACY_CHECK_ITEMS = (
+    "In reports from 1955 to 2011, 0.07% of paragraphs had one of these mistakes.",
+    "In reports from 2011 to 2025, 0.02% of paragraphs did.",
+    "In the current Parliament, no mistakes were found in the paragraphs checked.",
+)
+_POLICIES_ACCURACY_COVERAGE_PREFIX = "These checks cover only part of the archive, so they can miss mistakes, including in the current Parliament. I explain how the checks were done on "
+_POLICIES_ACCURACY_COVERAGE_LABEL = "the coverage page"
+_POLICIES_ERRORS_PREFIX = "If the text here doesn't match the Official Report, or a speech is credited to the wrong person, tell me and I'll fix it. The "
+_POLICIES_ERRORS_LOG_LABEL = "corrections log"
+_POLICIES_ERRORS_LOG_SUFFIX = (
+    " lists each fix, newest first, with what changed and when."
+)
+_POLICIES_ERRORS_LIST_INTRODUCTION = "You can report an error through:"
+_POLICIES_ERRORS_LINK_ITEM = '"Report an error" on a paragraph, a report page, or a Member\'s page. Each opens an email with the link filled in.'
+_POLICIES_ERRORS_FORM_PREFIX = "The "
+_POLICIES_ERRORS_FORM_LABEL = "Report an error form"
+_POLICIES_ERRORS_FORM_SUFFIX = " on GitHub, where issues are public."
+_POLICIES_ERRORS_EMAIL_PREFIX = "Email to "
+_POLICIES_CITING_FIRST_PREFIX = "Cite on a paragraph copies its citation, a link to the paragraph here, and a link to the Official Report. Parliament's printed record numbers its columns of text. The citation includes the paragraph's column number where the record prints one. It copies the number as printed, even if the site marks it as a likely misprint. Copy citation on a report adds no column number. A court document needs one, so if your citation has none, find the passage in the "
+_POLICIES_CITING_FIRST_SUFFIX = " and add the column number from there."
+_POLICIES_CITING_SECOND_PARAGRAPH = "A link to a report or a sitting never changes. A link to a paragraph carries the paragraph's number and its first 8 words, and each time it opens, the site checks that the paragraph still starts with those words. If the paragraph has moved within the report, the link opens it in its new place and says so. If no paragraph starts with those words, the link opens the report and says the paragraph is no longer there. Older links that end in #s12 carry no words to check, so after the archive is updated they can lead to a different paragraph."
+_POLICIES_REMOVAL_INTRODUCTION = "Anyone can ask me to take a report off the site."
+_POLICIES_REMOVAL_EMAIL_PREFIX = "Email "
+_POLICIES_REMOVAL_EMAIL_SUFFIX = " with the report's address and tell me who you are."
+_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS = 2
+_POLICIES_REMOVAL_TAKEDOWN_PARAGRAPH = f"If Parliament asks, I'll take the report down within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days without asking for a reason. For requests from anyone else, I'll decide whether to remove the report."
+_POLICIES_REMOVAL_PAGE_PARAGRAPH = 'The page at that address will say "Report removed". The report will also disappear from search, its sitting\'s list and the pages of the people who spoke in it.'
+_POLICIES_ACCESS_RATE_PREFIX = "Scripts and crawlers may read the site and its API at one request per second or slower. Send a User-Agent header that identifies who runs the script or crawler and how to contact them, such as "
+_POLICIES_ACCESS_RATE_EXAMPLE = "research-bot (+name@example.org)"
+_POLICIES_ACCESS_BULK_PARAGRAPH = (
+    "Do not copy the whole archive through the site. There is no bulk download yet."
+)
+_POLICIES_WHO_RUNS_PARAGRAPH = "I run the site on my own. Each day, the site adds any new day of debates by itself, for as long as the hosting is paid for and Parliament's website doesn't change. No one else has access to the hosting or the database. The code for the site and for the program that copies Parliament's text is public on GitHub, so anyone can rebuild the archive from Parliament's website."
+_POLICIES_ACCESSIBILITY_PARAGRAPHS = (
+    "I aim for the site to meet WCAG 2.2 at level AA, a standard for making websites usable by people with disabilities. Before each update goes live, a script checks that the site's text, border and focus ring colours have enough contrast against the backgrounds they are meant for. After each update, an automated checker tests the home page, a report, and a search on the live site.",
+    "I've also gone through those three pages with the keyboard alone and with VoiceOver, the screen reader on a Mac, and found no problems. Automated checks find only some problems, and no one who uses a screen reader every day has tested the site.",
+)
+_POLICIES_ACCESSIBILITY_EMAIL_PREFIX = "To report a problem, email "
+_POLICIES_PRIVACY_COOKIES_PARAGRAPH = "The site sets no cookies of its own. A cookie is a small file a site keeps in your browser. Cloudflare, which runs the network in front of the site, sets one cookie, __cf_bm, to tell bots from people, and it lasts 30 minutes. Cloudflare and DigitalOcean, which hosts the site, see the IP address of each request, the address of your device on the internet."
+_POLICIES_PRIVACY_COUNTING_PREFIX = "The site counts visits with "
+_POLICIES_PRIVACY_COUNTING_LABEL = "GoatCounter"
+_POLICIES_PRIVACY_COUNTING_SUFFIX = ", which stores no IP addresses or other personal data. For each visit it records the page address, the site the visitor came from, the browser, the screen size, and the country and region. Search words are never sent."
+_POLICIES_PRIVACY_EVENTS_PARAGRAPH = 'Copy link, Cite, and the links in search notes are counted when used, without the text copied or the words searched. The site also counts each time it shows the "Search is busy" notice. The site keeps the date of your last visit in your browser and counts a return visit, without sending that date or anything that identifies you. When an app such as WhatsApp or Telegram fetches a page to show a preview of a link, the site counts the fetch under the page address and the app\'s name.'
 _COVERAGE_TITLE = "What the archive covers"
 # NOTE: the same templates as COVERAGE_SUMMARY_TEMPLATES in app/src/constants/coverage/constants.ts, in Parliament's order of the four languages
 _COVERAGE_SUMMARY_TEMPLATES = (
@@ -892,6 +962,130 @@ def _get_about_html(contact_email: Optional[str]) -> str:
             _get_link_item_html(_SOURCE_CODE_URL, _GITHUB_LABEL),
             "</ul>",
             _get_about_closing_html(contact_email),
+            "</main>",
+        ]
+    )
+
+
+def _get_policies_paragraph_lines(paragraphs: tuple[str, ...]) -> list[str]:
+    return [f"<p>{escape(paragraph)}</p>" for paragraph in paragraphs]
+
+
+def _get_policies_link_paragraph_html(prefix: str, link_html: str, suffix: str) -> str:
+    return f"<p>{escape(prefix)}{link_html}{escape(suffix)}</p>"
+
+
+def _get_policies_errors_list_lines(contact_email: Optional[str]) -> list[str]:
+    form_item_html = (
+        f"<li>{escape(_POLICIES_ERRORS_FORM_PREFIX)}"
+        f"{_get_link_html(_POLICIES_REPORT_ERROR_FORM_URL, _POLICIES_ERRORS_FORM_LABEL)}"
+        f"{escape(_POLICIES_ERRORS_FORM_SUFFIX)}</li>"
+    )
+    if contact_email is None:
+        return ["<ul>", form_item_html, "</ul>"]
+    return [
+        "<ul>",
+        f"<li>{escape(_POLICIES_ERRORS_LINK_ITEM)}</li>",
+        form_item_html,
+        f"<li>{escape(_POLICIES_ERRORS_EMAIL_PREFIX)}"
+        f"{_get_email_link_html(contact_email)}.</li>",
+        "</ul>",
+    ]
+
+
+def _get_policies_removal_introduction_html(contact_email: Optional[str]) -> str:
+    if contact_email is None:
+        return f"<p>{escape(_POLICIES_REMOVAL_INTRODUCTION)}</p>"
+    return (
+        f"<p>{escape(_POLICIES_REMOVAL_INTRODUCTION)} "
+        f"{escape(_POLICIES_REMOVAL_EMAIL_PREFIX)}"
+        f"{_get_email_link_html(contact_email)}"
+        f"{escape(_POLICIES_REMOVAL_EMAIL_SUFFIX)}</p>"
+    )
+
+
+def _get_policies_accessibility_email_lines(contact_email: Optional[str]) -> list[str]:
+    if contact_email is None:
+        return []
+    return [
+        f"<p>{escape(_POLICIES_ACCESSIBILITY_EMAIL_PREFIX)}"
+        f"{_get_email_link_html(contact_email)}.</p>"
+    ]
+
+
+def _get_policies_privacy_counting_lines(is_analytics_enabled: bool) -> list[str]:
+    if not is_analytics_enabled:
+        return []
+    return [
+        _get_policies_link_paragraph_html(
+            _POLICIES_PRIVACY_COUNTING_PREFIX,
+            _get_link_html(_POLICIES_GOATCOUNTER_URL, _POLICIES_PRIVACY_COUNTING_LABEL),
+            _POLICIES_PRIVACY_COUNTING_SUFFIX,
+        ),
+        f"<p>{escape(_POLICIES_PRIVACY_EVENTS_PARAGRAPH)}</p>",
+    ]
+
+
+def _get_policies_html(contact_email: Optional[str], is_analytics_enabled: bool) -> str:
+    return _LINE_SEPARATOR.join(
+        [
+            _PAGE_TEXT_START,
+            f"<h1>{escape(_POLICIES_TITLE)}</h1>",
+            "<h2>Why I built it</h2>",
+            *_get_policies_paragraph_lines(_POLICIES_WHY_PARAGRAPHS),
+            "<h2>Leaving the conclusions to you</h2>",
+            *_get_policies_paragraph_lines(_POLICIES_CONCLUSIONS_PARAGRAPHS),
+            "<h2>Parliament's text</h2>",
+            *_get_policies_paragraph_lines(_POLICIES_WHOSE_PARAGRAPHS),
+            "<h2>How accurate is the copy?</h2>",
+            *_get_policies_paragraph_lines(_POLICIES_ACCURACY_PARAGRAPHS),
+            "<ul>",
+            *[f"<li>{escape(item)}</li>" for item in _POLICIES_ACCURACY_CHECK_ITEMS],
+            "</ul>",
+            _get_policies_link_paragraph_html(
+                _POLICIES_ACCURACY_COVERAGE_PREFIX,
+                _get_link_html(
+                    _POLICIES_COVERAGE_ATTRIBUTION_PATH,
+                    _POLICIES_ACCURACY_COVERAGE_LABEL,
+                ),
+                ".",
+            ),
+            "<h2>Errors and corrections</h2>",
+            _get_policies_link_paragraph_html(
+                _POLICIES_ERRORS_PREFIX,
+                _get_link_html(
+                    _POLICIES_CORRECTIONS_LOG_URL, _POLICIES_ERRORS_LOG_LABEL
+                ),
+                _POLICIES_ERRORS_LOG_SUFFIX,
+            ),
+            f"<p>{escape(_POLICIES_ERRORS_LIST_INTRODUCTION)}</p>",
+            *_get_policies_errors_list_lines(contact_email),
+            "<h2>Citing and linking</h2>",
+            _get_policies_link_paragraph_html(
+                _POLICIES_CITING_FIRST_PREFIX,
+                _get_link_html(_OFFICIAL_RECORD_SEARCH_URL, _OFFICIAL_REPORT_LABEL),
+                _POLICIES_CITING_FIRST_SUFFIX,
+            ),
+            f"<p>{escape(_POLICIES_CITING_SECOND_PARAGRAPH)}</p>",
+            "<h2>Removing a report</h2>",
+            _get_policies_removal_introduction_html(contact_email),
+            f"<p>{escape(_POLICIES_REMOVAL_TAKEDOWN_PARAGRAPH)}</p>",
+            f"<p>{escape(_POLICIES_REMOVAL_PAGE_PARAGRAPH)}</p>",
+            "<h2>Automated access</h2>",
+            f"<p>{escape(_POLICIES_ACCESS_RATE_PREFIX)}"
+            f"<!--email_off--><code>{escape(_POLICIES_ACCESS_RATE_EXAMPLE)}</code>"
+            "<!--/email_off-->.</p>",
+            f"<p>{escape(_POLICIES_ACCESS_BULK_PARAGRAPH)}</p>",
+            "<h2>Who runs the site</h2>",
+            f"<p>{escape(_POLICIES_WHO_RUNS_PARAGRAPH)}</p>",
+            "<h2>Accessibility</h2>",
+            *_get_policies_paragraph_lines(_POLICIES_ACCESSIBILITY_PARAGRAPHS),
+            *_get_policies_accessibility_email_lines(contact_email),
+            "<h2>Privacy</h2>",
+            f"<p>{escape(_POLICIES_PRIVACY_COOKIES_PARAGRAPH)}</p>",
+            *_get_policies_privacy_counting_lines(is_analytics_enabled),
+            f"<p>{escape(_POLICIES_LAST_REVISED_PREFIX)}"
+            f"{escape(get_sitting_date_label(_POLICIES_LAST_REVISED_DATE))}.</p>",
             "</main>",
         ]
     )
@@ -2571,6 +2765,10 @@ def get_page_text_html(
         return _get_about_html(settings.contact_email)
     if path == _COVERAGE_PATH:
         return _get_coverage_page_text_html()
+    if path == _POLICIES_PATH:
+        return _get_policies_html(
+            settings.contact_email, settings.goatcounter_site_url is not None
+        )
     if path == _PEOPLE_PATH:
         return _get_people_page_text_html()
     if path == _SITTINGS_PATH:
