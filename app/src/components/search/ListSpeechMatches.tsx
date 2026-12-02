@@ -91,6 +91,7 @@ export function ListSpeechMatches({
                   : EMPTY_SPEECH_WORDS_DESCRIPTION
                 : EMPTY_FILTERS_DESCRIPTION
             }
+            level="h3"
           />
         </div>
       ) : (

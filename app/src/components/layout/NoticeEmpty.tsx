@@ -7,7 +7,7 @@ interface NoticeEmptyProps {
   title: string
   description?: string
   action?: ReactNode
-  level?: 'h1' | 'h2'
+  level?: 'h1' | 'h2' | 'h3'
 }
 
 export function NoticeEmpty({

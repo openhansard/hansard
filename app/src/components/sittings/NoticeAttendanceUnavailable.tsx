@@ -16,6 +16,7 @@ export function NoticeAttendanceUnavailable() {
           ? `Attendance lists run up to ${formatSittingDate(attendanceLastSittingDate)}.`
           : undefined
       }
+      level="h3"
     />
   )
 }

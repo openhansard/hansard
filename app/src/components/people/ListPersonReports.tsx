@@ -30,6 +30,7 @@ export function ListPersonReports({
           icon={FileText}
           title="No reports match this type"
           description={`The archive has no ${REPORT_TYPE_LABELS[reportType].toLowerCase()} reports by ${personName}.`}
+          level="h3"
         />
       )
     }
@@ -39,6 +40,7 @@ export function ListPersonReports({
           icon={FileText}
           title="No questions found"
           description={`The archive has no parliamentary questions credited to ${personName}.`}
+          level="h3"
         />
       )
     }
@@ -47,6 +49,7 @@ export function ListPersonReports({
         icon={FileText}
         title="No paragraphs by this person"
         description="No paragraphs by this person are in the archive yet."
+        level="h3"
       />
     )
   }

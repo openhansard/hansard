@@ -58,6 +58,7 @@ export function ListReportMatches({
                   : EMPTY_TITLE_WORDS_DESCRIPTION
                 : EMPTY_FILTERS_DESCRIPTION
             }
+            level="h3"
           />
         </div>
       ) : (

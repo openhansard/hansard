@@ -21,6 +21,7 @@ export function NoticeErrorSearchBusy({
       description="Too many searches are running. Try again in a moment."
       onRetry={onRetry}
       isRetrying={isRetrying}
+      level="h3"
     />
   )
 }

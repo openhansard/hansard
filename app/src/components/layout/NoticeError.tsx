@@ -9,7 +9,7 @@ interface NoticeErrorProps {
   description: string
   onRetry: () => void
   isRetrying: boolean
-  level?: 'h1' | 'h2'
+  level?: 'h1' | 'h2' | 'h3'
 }
 
 export function NoticeError({

@@ -21,6 +21,7 @@ export function ListPersonBillsByParliament({
         icon={FileText}
         title="No Bills found"
         description={`The archive has no Bills that ${personName} spoke on.`}
+        level="h3"
       />
     )
   }
@@ -32,8 +33,8 @@ export function ListPersonBillsByParliament({
           <HeadingSection
             id={getPersonBillsAnchorId(group.parliamentNumber)}
             name={formatParliament(group.parliamentNumber)}
-            level="h3"
             headingClassName="font-serif text-lg lg:text-xl"
+            level="h3"
           />
           <ListPersonBills bills={group.bills} />
         </div>

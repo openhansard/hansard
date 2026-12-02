@@ -2,7 +2,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 interface HeadingNoticeProps {
   title: string
-  level?: 'h1' | 'h2'
+  level?: 'h1' | 'h2' | 'h3'
 }
 
 // A notice that takes the place of a page heads it with a first-level heading

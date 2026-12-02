@@ -71,6 +71,7 @@ export function SectionLayout() {
         icon={SearchX}
         title="No speeches found"
         description="Nothing matches this search. Try a different word or a wider date range."
+        level="h3"
       />
       <p className="text-muted-foreground text-sm font-medium">
         NoticeEmpty with an action
@@ -79,6 +80,7 @@ export function SectionLayout() {
         icon={SearchX}
         title="No speeches found"
         description="Nothing matches this search. Try a different word or a wider date range."
+        level="h3"
         action={<Button variant="outline">Clear filters</Button>}
       />
       <p className="text-muted-foreground text-sm font-medium">NoticeError</p>
@@ -87,6 +89,7 @@ export function SectionLayout() {
         description="Try again in a moment."
         onRetry={noop}
         isRetrying={false}
+        level="h3"
       />
     </Section>
   )

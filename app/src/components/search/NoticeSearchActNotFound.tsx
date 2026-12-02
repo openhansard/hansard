@@ -12,6 +12,7 @@ export function NoticeSearchActNotFound({ act }: NoticeSearchActNotFoundProps) {
         icon={SearchX}
         title={`No Act has the code ${act}`}
         description="Check the address, or find the Act in the list of Acts."
+        level="h3"
       />
     </div>
   )

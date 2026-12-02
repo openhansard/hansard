@@ -16,6 +16,7 @@ export function NoticeSearchConstituencyNotFound({
         icon={SearchX}
         title={`No constituency called ${constituency}`}
         description="Check the spelling. A constituency can be listed under another name after its boundaries change."
+        level="h3"
         action={
           <Button variant="outline" asChild>
             <Link to="/people" search={{ constituency }}>

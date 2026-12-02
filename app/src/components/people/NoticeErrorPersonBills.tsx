@@ -15,6 +15,7 @@ export function NoticeErrorPersonBills({
       description="Try again in a moment."
       onRetry={onRetry}
       isRetrying={isRetrying}
+      level="h3"
     />
   )
 }
