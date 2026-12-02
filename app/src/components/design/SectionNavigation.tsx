@@ -46,7 +46,7 @@ export function SectionNavigation() {
     >
       <SectionExample label="Tabs">
         <Tabs defaultValue="speeches" className="w-full max-w-md">
-          <TabsList>
+          <TabsList variant="line">
             <TabsTrigger value="speeches">Speeches</TabsTrigger>
             <TabsTrigger value="attendance">Attendance</TabsTrigger>
             <TabsTrigger value="annexures">Annexures</TabsTrigger>

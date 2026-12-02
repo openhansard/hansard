@@ -372,7 +372,10 @@ export const Route = createFileRoute('/people/$personSlug')({
             className="gap-4"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <TabsList className="flex-wrap group-data-[orientation=horizontal]/tabs:h-auto">
+              <TabsList
+                variant="line"
+                className="flex-wrap group-data-[orientation=horizontal]/tabs:h-auto"
+              >
                 <TabsTrigger value={FILTER_ALL}>
                   All reports
                   {renderMutedCount(firstReportsPage?.total_count)}
