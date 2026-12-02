@@ -37,7 +37,7 @@ export const MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE =
 
 export const MINISTRY_SOURCE_TEMPLATE = 'Source: {name}'
 
-export const MINISTRY_PAGE_PATH = '/ministries'
+export const MINISTRY_NOT_FOUND_ERROR_CODE = 'office.ministry_not_found'
 
 export const MINISTRY_PRIME_MINISTERS_OFFICE_NAME = "Prime Minister's Office"
 
@@ -74,3 +74,12 @@ export const MINISTRY_ROLE_ORDER = [
 export const NOTICE_ERROR_MINISTRIES_TITLE = "Couldn't load the ministries"
 
 export const NOTICE_ERROR_MINISTRIES_DESCRIPTION = 'Try again in a moment.'
+
+export const NOTICE_ERROR_MINISTRY_TITLE = "Couldn't load the page"
+
+export const NOTICE_ERROR_MINISTRY_DESCRIPTION = 'Try again in a moment.'
+
+export const NOTICE_NOT_FOUND_MINISTRY_TITLE = 'Page not found'
+
+export const NOTICE_NOT_FOUND_MINISTRY_DESCRIPTION =
+  'No ministry, portfolio, or office page has this address.'

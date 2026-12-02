@@ -11,6 +11,7 @@ const AXIS_LABEL_CLASS_NAME = 'absolute top-0.5 whitespace-nowrap'
 const PARLIAMENT_AXIS_TITLE = 'Parliament'
 
 interface ChartParliamentAxisProps {
+  title?: string
   labels: string[]
   trackRef: RefObject<HTMLDivElement | null>
   fits: OfficeChartLabelFit[] | undefined
@@ -27,6 +28,7 @@ function getLabelStyle(
 }
 
 export function ChartParliamentAxis({
+  title = PARLIAMENT_AXIS_TITLE,
   labels,
   trackRef,
   fits,
@@ -34,7 +36,7 @@ export function ChartParliamentAxis({
   return (
     <div className={CHART_GRID_CLASS_NAME}>
       <div className="text-muted-foreground col-[1/3] text-[13px] leading-5 @max-[480px]:col-1">
-        {PARLIAMENT_AXIS_TITLE}
+        {title}
       </div>
       <div
         ref={trackRef}

@@ -1,6 +1,7 @@
 import type { MinistryIndexHolderData } from '@/api/offices/getAllMinistries'
 import type {
   MinistryPageHolderData,
+  MinistryPrintedNameData,
   MinistryRenameData,
   MinistrySeeAlsoData,
 } from '@/api/offices/getMinistry'
@@ -161,6 +162,33 @@ export function getMinistryChartLaneLabel(
   pageName: string
 ): string {
   return role === BLANK_ROLE ? pageName : role
+}
+
+export function formatMinistryNamePeriod(
+  printedName: MinistryPrintedNameData
+): string {
+  const { first_sitting_date: firstSittingDate } = printedName
+  const { last_sitting_date: lastSittingDate } = printedName
+  if (firstSittingDate === lastSittingDate) {
+    return formatSittingDate(firstSittingDate)
+  }
+  return `${formatSittingDate(firstSittingDate)}${RANGE_SEPARATOR}${formatSittingDate(lastSittingDate)}`
+}
+
+export function getMinistryNameParliamentNumbers(
+  printedName: MinistryPrintedNameData,
+  parliaments: ParliamentData[]
+): number[] {
+  const firstTime = parseISO(printedName.first_sitting_date).getTime()
+  const lastTime = parseISO(printedName.last_sitting_date).getTime()
+  return parliaments
+    .filter(
+      (parliament) =>
+        parseISO(parliament.first_sitting_date).getTime() <= lastTime &&
+        parseISO(parliament.last_sitting_date).getTime() >= firstTime
+    )
+    .map((parliament) => parliament.parliament_number)
+    .sort((first, second) => first - second)
 }
 
 export function buildMinistryChartYearLabels(

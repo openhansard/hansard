@@ -4,16 +4,14 @@ import {
   NUMBER_LOCALE,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import {
-  MINISTRY_PAGE_PATH,
-  MINISTRY_PRIME_MINISTERS_OFFICE_NAME,
-} from '@/constants/ministries/constants'
+import { MINISTRY_PRIME_MINISTERS_OFFICE_NAME } from '@/constants/ministries/constants'
 import {
   formatMinistryHolderLines,
   formatMinistryVacancy,
   formatMinistryYears,
 } from '@/lib/ministries'
 import { cn } from '@/lib/utils'
+import { Link } from '@tanstack/react-router'
 
 interface ListMinistryEntriesProps {
   headingId: string
@@ -59,12 +57,13 @@ export function ListMinistryEntries({
       <ul className="gap-x-8 text-sm leading-6 sm:columns-2 lg:columns-3">
         {entries.map((entry) => (
           <li key={entry.slug} className="break-inside-avoid pb-2">
-            <a
-              href={`${MINISTRY_PAGE_PATH}/${entry.slug}`}
+            <Link
+              to="/ministries/$ministrySlug"
+              params={{ ministrySlug: entry.slug }}
               className={cn(UNDERLINED_LINK_CLASS_NAME, 'text-base')}
             >
               {entry.name}
-            </a>
+            </Link>
             {getEntryLines(entry, isFormer).map((line) => (
               <p key={line} className="text-muted-foreground text-xs">
                 {line}

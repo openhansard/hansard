@@ -1,6 +1,7 @@
 import type { MinistryIndexHolderData } from '@/api/offices/getAllMinistries'
 import type {
   MinistryPageHolderData,
+  MinistryPrintedNameData,
   MinistryRenameData,
   MinistrySeeAlsoData,
 } from '@/api/offices/getMinistry'
@@ -16,12 +17,14 @@ import {
   buildMinistryChartYearLabels,
   formatEffectiveDatePrinted,
   formatMinistryHolderLines,
+  formatMinistryNamePeriod,
   formatMinistryRenameLine,
   formatMinistrySeeAlsoLine,
   formatMinistrySourceLine,
   formatMinistryVacancy,
   formatMinistryYears,
   getMinistryChartLaneLabel,
+  getMinistryNameParliamentNumbers,
 } from '@/lib/ministries'
 import type { OfficeChartColumn } from '@/lib/officeChart'
 import { describe, expect, it } from 'vitest'
@@ -105,6 +108,18 @@ function buildParliament(
     text_report_count: 0,
     first_sitting_date: firstSittingDate,
     last_sitting_date: firstSittingDate,
+  }
+}
+
+function buildPrintedName(
+  firstSittingDate: string,
+  lastSittingDate: string
+): MinistryPrintedNameData {
+  return {
+    name: 'Law',
+    first_sitting_date: firstSittingDate,
+    last_sitting_date: lastSittingDate,
+    renamed_to: null,
   }
 }
 
@@ -267,6 +282,36 @@ describe('getMinistryChartLaneLabel', () => {
 
   it('keeps a printed role', () => {
     expect(getMinistryChartLaneLabel(MINISTER, 'Law')).toBe(MINISTER)
+  })
+})
+
+describe('formatMinistryNamePeriod', () => {
+  it('prints two dates as a range', () => {
+    expect(
+      formatMinistryNamePeriod(buildPrintedName('1968-03-01', '1981-07-02'))
+    ).toBe('1 March 1968 to 2 July 1981')
+  })
+
+  it('prints one date when both match', () => {
+    expect(
+      formatMinistryNamePeriod(buildPrintedName('1968-03-01', '1968-03-01'))
+    ).toBe('1 March 1968')
+  })
+})
+
+describe('getMinistryNameParliamentNumbers', () => {
+  it('lists the Parliaments the name was printed in, lowest first', () => {
+    const parliaments = [
+      { ...buildParliament(13, '2016-01-15'), last_sitting_date: '2020-06-01' },
+      { ...buildParliament(12, '2011-10-10'), last_sitting_date: '2015-08-01' },
+      { ...buildParliament(14, '2020-08-31'), last_sitting_date: '2025-04-01' },
+    ]
+    expect(
+      getMinistryNameParliamentNumbers(
+        buildPrintedName('2014-02-03', '2017-05-06'),
+        parliaments
+      )
+    ).toEqual([12, 13])
   })
 })
 

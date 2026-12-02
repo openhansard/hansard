@@ -10,6 +10,7 @@ import {
   HTTP_SERVICE_UNAVAILABLE,
   NUMBER_LOCALE,
 } from '@/constants/constants'
+import { MINISTRY_NOT_FOUND_ERROR_CODE } from '@/constants/ministries/constants'
 import {
   CONSTITUENCY_SUFFIX_WORDS,
   LATEST_MEMBERSHIP_PARLIAMENT_NUMBER,
@@ -307,6 +308,11 @@ export function isNotFoundError(error: Error | null): boolean {
 export function isActNotFoundError(error: Error | null): boolean {
   if (!(error instanceof ApiError)) return false
   return hasApiErrorCode(error.body, ACT_NOT_FOUND_ERROR_CODE)
+}
+
+export function isMinistryNotFoundError(error: Error | null): boolean {
+  if (!(error instanceof ApiError)) return false
+  return hasApiErrorCode(error.body, MINISTRY_NOT_FOUND_ERROR_CODE)
 }
 
 export function getActTitle(
