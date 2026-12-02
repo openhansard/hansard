@@ -12,7 +12,7 @@ from sqlalchemy import (
     func,
     not_,
 )
-from sqlalchemy.orm import aliased, defer
+from sqlalchemy.orm import Mapped, aliased, defer
 from sqlmodel import Session, col, select
 
 from database.office_title_ministry import OfficeTitleMinistry
@@ -58,6 +58,17 @@ def _get_browse_ordering(sort: SearchSort) -> list[ColumnElement]:
     if sort == SearchSort.OLDEST:
         return [Report.sitting_date.asc(), Report.id]
     return [Report.sitting_date.desc(), Report.id]
+
+
+def _get_listed_report_ordering() -> list[ColumnElement | Mapped[int]]:
+    # NOTE: adding zero hides the order from the sitting date index, which the planner would walk, testing every report against the id list
+    unindexed_sitting_date = col(Report.sitting_date) + _NO_DURATION
+    return [
+        unindexed_sitting_date.desc(),
+        col(Report.printed_place).nulls_last(),
+        col(Report.speech_number),
+        col(Report.id),
+    ]
 
 
 def _get_report_filters(
@@ -253,21 +264,36 @@ class CRUDReport:
     def get_all_ids_by_ids(
         self, report_ids: list[int], limit: int, offset: int
     ) -> list[int]:
-        # NOTE: adding zero hides the order from the sitting date index, which the planner would walk, testing every report against the id list
-        unindexed_sitting_date = col(Report.sitting_date) + _NO_DURATION
         statement = (
             select(Report.id)
             .where(_get_is_id_any_of(report_ids))
-            .order_by(
-                unindexed_sitting_date.desc(),
-                col(Report.printed_place).nulls_last(),
-                col(Report.speech_number),
-                col(Report.id),
-            )
+            .order_by(*_get_listed_report_ordering())
             .limit(limit)
             .offset(offset)
         )
         return list(self.session.exec(statement).all())
+
+    def get_all_ids_by_ids_and_report_type(
+        self, report_ids: list[int], report_type: ReportType, limit: int, offset: int
+    ) -> list[int]:
+        statement = (
+            select(Report.id)
+            .where(_get_is_id_any_of(report_ids))
+            .where(Report.report_type == report_type)
+            .order_by(*_get_listed_report_ordering())
+            .limit(limit)
+            .offset(offset)
+        )
+        return list(self.session.exec(statement).all())
+
+    def get_report_type_to_count_by_ids(self, report_ids: list[int]) -> dict[str, int]:
+        statement = (
+            select(Report.report_type, func.count())
+            .where(_get_is_id_any_of(report_ids))
+            .group_by(Report.report_type)
+        )
+        rows = self.session.exec(statement).all()
+        return {report_type: count for report_type, count in rows}
 
     def get_all_ids_with_text_by_ids(self, report_ids: list[int]) -> list[int]:
         statement = (

@@ -90,6 +90,11 @@ class PersonReportData(BaseModel):
     speech_count: int
 
 
+class ReportTypeCountData(BaseModel):
+    report_type: str
+    count: int
+
+
 class GetPersonReportsResponse(BaseModel):
     reports: list[PersonReportData]
     page: int
@@ -97,6 +102,7 @@ class GetPersonReportsResponse(BaseModel):
     has_next_page: bool
     total_count: int
     questions_asked_count: int
+    type_counts: list[ReportTypeCountData]
 
 
 class GetAllPartiesResponse(BaseModel):

@@ -1667,7 +1667,12 @@ def _get_person_page_text_html(person_id: int) -> str:
             return _get_person_html(
                 person_service.get_person(person_id, session),
                 person_service.get_person_reports(
-                    person_id, _FIRST_PAGE, _ALL_PERSON_REPORTS_PAGE_SIZE, None, session
+                    person_id,
+                    _FIRST_PAGE,
+                    _ALL_PERSON_REPORTS_PAGE_SIZE,
+                    None,
+                    None,
+                    session,
                 ),
             )
     except PersonNotFoundException:

@@ -650,6 +650,7 @@ def _get_person_reports_response(
         has_next_page=has_next_page,
         total_count=1_234,
         questions_asked_count=0,
+        type_counts=[],
     )
 
 
@@ -688,7 +689,7 @@ def test_a_person_page_lists_memberships_and_every_report_by_parliament(
 
     response = client.get("/people/7-tan")
 
-    assert person_report_arguments == [(7, 1, 1_000_000, None)]
+    assert person_report_arguments == [(7, 1, 1_000_000, None, None)]
     assert response.status_code == status.HTTP_200_OK
     assert _get_root_contents(response.text).split("\n") == [
         "<main data-page-text>",

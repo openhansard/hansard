@@ -1,4 +1,5 @@
 import { useGetPerson } from '@/api/people/getPerson'
+import type { GetPersonReportsResponse } from '@/api/people/getPersonReports'
 import { useGetPersonReports } from '@/api/people/getPersonReports'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
@@ -26,6 +27,13 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   FILTER_ALL,
@@ -37,6 +45,8 @@ import {
   SPELLING_NOTE_NUMBER,
 } from '@/constants/people/constants'
 import { PersonBillsFilter, PersonReportFilter } from '@/constants/people/enums'
+import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
+import { ReportType } from '@/constants/reports/enums'
 import { useAllPersonBills } from '@/hooks/useAllPersonBills'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatParliament } from '@/lib/format'
@@ -61,20 +71,23 @@ const personSearchSchema = z.object({
     .union([z.enum(PersonReportFilter), z.enum(PersonBillsFilter)])
     .optional()
     .catch(undefined),
+  type: z.enum(ReportType).optional().catch(undefined),
 })
 
 export const Route = createFileRoute('/people/$personSlug')({
   validateSearch: personSearchSchema,
   component: function PagePerson() {
     const { personSlug } = Route.useParams()
-    const { filter } = Route.useSearch()
+    const { filter, type } = Route.useSearch()
     const navigate = useNavigate()
     const { personId, slug } = parsePersonSlug(personSlug)
     const person = useGetPerson({ person_id: personId })
     const reportFilter = filter === PersonBillsFilter.BILLS ? undefined : filter
+    const reportType = filter === undefined ? type : undefined
     const reports = useGetPersonReports({
       person_id: personId,
       filter: reportFilter,
+      type: reportType,
     })
     const { bills } = useAllPersonBills(personId)
     const billGroups =
@@ -125,6 +138,19 @@ export const Route = createFileRoute('/people/$personSlug')({
         search: (previous) => ({
           ...previous,
           filter: getFilterOfTab(nextTab),
+          type: undefined,
+        }),
+        resetScroll: false,
+      })
+    }
+
+    function changeType(nextType: string) {
+      void navigate({
+        to: '/people/$personSlug',
+        params: { personSlug },
+        search: (previous) => ({
+          ...previous,
+          type: nextType === FILTER_ALL ? undefined : (nextType as ReportType),
         }),
         resetScroll: false,
       })
@@ -134,6 +160,17 @@ export const Route = createFileRoute('/people/$personSlug')({
       if (nextTab === PersonReportFilter.ASKED) return PersonReportFilter.ASKED
       if (nextTab === PersonBillsFilter.BILLS) return PersonBillsFilter.BILLS
       return undefined
+    }
+
+    function getReportCount(firstPage: GetPersonReportsResponse) {
+      if (reportFilter === PersonReportFilter.ASKED) {
+        return firstPage.questions_asked_count
+      }
+      if (reportType === undefined) return firstPage.total_count
+      const typeCount = firstPage.type_counts.find(
+        (entry) => entry.report_type === reportType
+      )
+      return typeCount?.count ?? 0
     }
 
     function renderReports(personName: string) {
@@ -150,15 +187,13 @@ export const Route = createFileRoute('/people/$personSlug')({
       }
       const [firstPage] = reports.data.pages
       const personReports = reports.data.pages.flatMap((page) => page.reports)
-      const reportCount =
-        reportFilter === PersonReportFilter.ASKED
-          ? firstPage.questions_asked_count
-          : firstPage.total_count
+      const reportCount = getReportCount(firstPage)
       return (
         <div className="space-y-4">
           <ListPersonReports
             reports={personReports}
             filter={reportFilter}
+            reportType={reportType}
             personName={personName}
           />
           {reports.hasNextPage && !reports.isFetchNextPageError && (
@@ -198,7 +233,7 @@ export const Route = createFileRoute('/people/$personSlug')({
       )
     }
 
-    function renderTabCount(count: number | undefined) {
+    function renderMutedCount(count: number | undefined) {
       return count === undefined ? null : (
         <span className="text-muted-foreground tabular-nums">
           {count.toLocaleString(NUMBER_LOCALE)}
@@ -312,20 +347,48 @@ export const Route = createFileRoute('/people/$personSlug')({
             onValueChange={changeTab}
             className="gap-4"
           >
-            <TabsList className="flex-wrap group-data-[orientation=horizontal]/tabs:h-auto">
-              <TabsTrigger value={FILTER_ALL}>
-                All reports
-                {renderTabCount(firstReportsPage?.total_count)}
-              </TabsTrigger>
-              <TabsTrigger value={PersonReportFilter.ASKED}>
-                Questions asked
-                {renderTabCount(firstReportsPage?.questions_asked_count)}
-              </TabsTrigger>
-              <TabsTrigger value={PersonBillsFilter.BILLS}>
-                Bills spoken on
-                {renderTabCount(billGroups && countPersonBills(billGroups))}
-              </TabsTrigger>
-            </TabsList>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <TabsList className="flex-wrap group-data-[orientation=horizontal]/tabs:h-auto">
+                <TabsTrigger value={FILTER_ALL}>
+                  All reports
+                  {renderMutedCount(firstReportsPage?.total_count)}
+                </TabsTrigger>
+                <TabsTrigger value={PersonReportFilter.ASKED}>
+                  Questions asked
+                  {renderMutedCount(firstReportsPage?.questions_asked_count)}
+                </TabsTrigger>
+                <TabsTrigger value={PersonBillsFilter.BILLS}>
+                  Bills spoken on
+                  {renderMutedCount(billGroups && countPersonBills(billGroups))}
+                </TabsTrigger>
+              </TabsList>
+              {filter === undefined && (
+                <Select value={type ?? FILTER_ALL} onValueChange={changeType}>
+                  <SelectTrigger aria-label="Type" className="w-full sm:w-56">
+                    <SelectValue>
+                      {type === undefined
+                        ? 'All types'
+                        : REPORT_TYPE_LABELS[type]}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={FILTER_ALL}>All types</SelectItem>
+                    {(firstReportsPage?.type_counts ?? []).map((typeCount) => (
+                      <SelectItem
+                        key={typeCount.report_type}
+                        value={typeCount.report_type}
+                        className="*:[span]:last:w-full"
+                      >
+                        <span className="flex w-full justify-between gap-4">
+                          {REPORT_TYPE_LABELS[typeCount.report_type]}
+                          {renderMutedCount(typeCount.count)}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
             <TabsContent value={FILTER_ALL}>
               {renderReports(data.canonical_name)}
             </TabsContent>

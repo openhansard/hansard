@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Path, Query
 from sqlmodel import Session
 
 from database.engine import get_session
-from enums import PersonReportFilter
+from enums import PersonReportFilter, ReportType
 from schemas.person import (
     GetAllPersonsResponse,
     GetPersonReportsResponse,
@@ -51,8 +51,9 @@ def get_person_reports(
     page: int = Query(default=1, ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     page_size: int = Query(default=_DEFAULT_PAGE_SIZE, ge=1, le=_MAX_PAGE_SIZE),
     report_filter: Optional[PersonReportFilter] = Query(default=None, alias="filter"),
+    report_type: Optional[ReportType] = Query(default=None, alias="type"),
     session: Session = Depends(get_session),
 ) -> GetPersonReportsResponse:
     return person_service.get_person_reports(
-        person_id, page, page_size, report_filter, session
+        person_id, page, page_size, report_filter, report_type, session
     )

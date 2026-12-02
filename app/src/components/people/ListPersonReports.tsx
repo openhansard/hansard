@@ -3,6 +3,8 @@ import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { BadgeReportType } from '@/components/reports/BadgeReportType'
 import { NUMBER_LOCALE } from '@/constants/constants'
 import { PersonReportFilter } from '@/constants/people/enums'
+import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
+import type { ReportType } from '@/constants/reports/enums'
 import { formatParliament, formatSittingDate } from '@/lib/format'
 import { Link } from '@tanstack/react-router'
 import { FileText } from 'lucide-react'
@@ -10,15 +12,26 @@ import { FileText } from 'lucide-react'
 interface ListPersonReportsProps {
   reports: PersonReportData[]
   filter?: PersonReportFilter
+  reportType?: ReportType
   personName: string
 }
 
 export function ListPersonReports({
   reports,
   filter,
+  reportType,
   personName,
 }: ListPersonReportsProps) {
   if (reports.length === 0) {
+    if (reportType !== undefined) {
+      return (
+        <NoticeEmpty
+          icon={FileText}
+          title="No reports of this type"
+          description={`The archive has no ${REPORT_TYPE_LABELS[reportType].toLowerCase()} reports by ${personName}.`}
+        />
+      )
+    }
     if (filter === PersonReportFilter.ASKED) {
       return (
         <NoticeEmpty

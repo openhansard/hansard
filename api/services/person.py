@@ -13,7 +13,7 @@ from crud.speech import CRUDSpeech
 from database.person import Person
 from database.report import Report
 from database.speaker import Speaker
-from enums import PersonReportFilter
+from enums import PersonReportFilter, ReportType
 from exceptions.person import PersonNotFoundException
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.person import (
@@ -29,6 +29,7 @@ from schemas.person import (
     PersonMembershipData,
     PersonNameSpellingData,
     PersonReportData,
+    ReportTypeCountData,
 )
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
@@ -354,6 +355,7 @@ def get_person_reports(
     page: int,
     page_size: int,
     report_filter: Optional[PersonReportFilter],
+    report_type: Optional[ReportType],
     session: Session,
 ) -> GetPersonReportsResponse:
     person = _get_validated_person(person_id, session)
@@ -376,10 +378,21 @@ def get_person_reports(
         if report_filter == PersonReportFilter.ASKED
         else visible_report_ids
     )
-    report_ids = CRUDReport(session).get_all_ids_by_ids(
-        list(listed_report_ids),
-        limit=page_size + 1,
-        offset=(page - 1) * page_size,
+    if report_type is None:
+        report_ids = CRUDReport(session).get_all_ids_by_ids(
+            list(listed_report_ids),
+            limit=page_size + 1,
+            offset=(page - 1) * page_size,
+        )
+    else:
+        report_ids = CRUDReport(session).get_all_ids_by_ids_and_report_type(
+            list(listed_report_ids),
+            report_type,
+            limit=page_size + 1,
+            offset=(page - 1) * page_size,
+        )
+    report_type_to_count = CRUDReport(session).get_report_type_to_count_by_ids(
+        list(visible_report_ids)
     )
     page_report_ids = report_ids[:page_size]
     report_id_to_report = {
@@ -403,6 +416,12 @@ def get_person_reports(
         has_next_page=len(report_ids) > page_size,
         total_count=len(visible_report_ids),
         questions_asked_count=len(asked_report_ids),
+        type_counts=[
+            ReportTypeCountData(report_type=counted_report_type, count=count)
+            for counted_report_type, count in sorted(
+                report_type_to_count.items(), key=lambda item: (-item[1], item[0])
+            )
+        ],
     )
 
 

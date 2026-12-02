@@ -9,6 +9,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 export interface GetPersonReportsRequest {
   person_id: number
   filter?: PersonReportFilter
+  type?: ReportType
 }
 
 export interface PersonReportData {
@@ -21,6 +22,11 @@ export interface PersonReportData {
   speech_count: number
 }
 
+export interface ReportTypeCountData {
+  report_type: ReportType
+  count: number
+}
+
 export interface GetPersonReportsResponse {
   reports: PersonReportData[]
   page: number
@@ -28,6 +34,7 @@ export interface GetPersonReportsResponse {
   has_next_page: boolean
   total_count: number
   questions_asked_count: number
+  type_counts: ReportTypeCountData[]
 }
 
 async function getPersonReportsResponse(
@@ -35,13 +42,19 @@ async function getPersonReportsResponse(
   page: number
 ): Promise<GetPersonReportsResponse> {
   return apiGet<GetPersonReportsResponse>(
-    `/people/${request.person_id}/reports${buildQueryString({ page, filter: request.filter })}`
+    `/people/${request.person_id}/reports${buildQueryString({ page, filter: request.filter, type: request.type })}`
   )
 }
 
 export function useGetPersonReports(request: GetPersonReportsRequest) {
   return useInfiniteQuery({
-    queryKey: ['people', request.person_id, 'reports', request.filter],
+    queryKey: [
+      'people',
+      request.person_id,
+      'reports',
+      request.filter,
+      request.type,
+    ],
     placeholderData: (
       previousData: InfiniteData<GetPersonReportsResponse, number> | undefined,
       previousQuery

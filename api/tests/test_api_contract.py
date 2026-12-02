@@ -84,6 +84,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ),
     ("PersonReportData", f"{_PERSON_REPORTS_INTERFACES_FILE}::PersonReportData"),
     (
+        "ReportTypeCountData",
+        f"{_PERSON_REPORTS_INTERFACES_FILE}::ReportTypeCountData",
+    ),
+    (
         "GetPersonLeavePeriodsResponse",
         f"{_PERSON_LEAVE_PERIODS_INTERFACES_FILE}::GetPersonLeavePeriodsResponse",
     ),
