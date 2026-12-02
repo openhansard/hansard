@@ -4,12 +4,15 @@ import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
 import { ListPartyNotes } from '@/components/people/ListPartyNotes'
 import { TextMatchedNameSpelling } from '@/components/people/TextMatchedNameSpelling'
 import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
-import { LINK_CLASS_NAME, NUMBER_LOCALE } from '@/constants/constants'
+import {
+  ENTITY_LINK_CLASS_NAME,
+  LINK_CLASS_NAME,
+  NUMBER_LOCALE,
+} from '@/constants/constants'
 import { formatMembershipParliaments, getMembershipParties } from '@/lib/format'
 import { getPersonNameMatches } from '@/lib/personName'
 import {
   buildPersonSlug,
-  cn,
   getPersonsMembershipToPartyNote,
   isSittingMember,
 } from '@/lib/utils'
@@ -125,7 +128,7 @@ export function ListPersonMatches({
                         person.person_slug
                       ),
                     }}
-                    className={cn(LINK_CLASS_NAME, 'font-semibold')}
+                    className={ENTITY_LINK_CLASS_NAME}
                   >
                     {person.canonical_name}
                   </Link>

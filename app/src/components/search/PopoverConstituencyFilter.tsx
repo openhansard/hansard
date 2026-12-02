@@ -13,7 +13,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Spinner } from '@/components/ui/spinner'
-import { ARROW_DOWN_KEY, NUMBER_LOCALE } from '@/constants/constants'
+import { ARROW_DOWN_KEY } from '@/constants/constants'
 import {
   getConstituencies,
   getConstituencyMatches,
@@ -21,7 +21,7 @@ import {
 } from '@/lib/constituency'
 import { formatParliamentRange } from '@/lib/format'
 import { filterConstituenciesByMembership } from '@/lib/membershipFilter'
-import { cn } from '@/lib/utils'
+import { cn, formatCount } from '@/lib/utils'
 import type { MembershipFilters } from '@/types/search/interfaces'
 import { ChevronDown, TriangleAlert } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
@@ -83,7 +83,11 @@ export function PopoverConstituencyFilter({
   function renderAnnouncement() {
     if (!persons.isSuccess) return ''
     if (matches.length === 0) return noMatchesLine
-    return `${matches.length.toLocaleString(NUMBER_LOCALE)} ${matches.length === 1 ? 'constituency matches' : 'constituencies match'}`
+    return formatCount(
+      matches.length,
+      'constituency matches',
+      'constituencies match'
+    )
   }
 
   return (

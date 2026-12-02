@@ -5,7 +5,11 @@ import {
   PopoverDefinition,
 } from '@/components/layout/PopoverDefinition'
 import { HoverCardPerson } from '@/components/people/HoverCardPerson'
-import { ABSENCE_DEFINITION, NUMBER_LOCALE } from '@/constants/constants'
+import {
+  ABSENCE_DEFINITION,
+  NUMBER_LOCALE,
+  UNDERLINED_LINK_CLASS_NAME,
+} from '@/constants/constants'
 import { buildPersonSlug } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
@@ -63,7 +67,7 @@ function ListAttendanceGroup({
                         member.person_slug
                       ),
                     }}
-                    className="text-link focus-visible:decoration-ring underline underline-offset-4 outline-hidden hover:underline focus-visible:underline"
+                    className={UNDERLINED_LINK_CLASS_NAME}
                   >
                     {member.person_name}
                   </Link>

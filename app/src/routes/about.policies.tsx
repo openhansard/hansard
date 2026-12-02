@@ -22,6 +22,8 @@ import {
   REPORT_ERROR_FORM_URL,
   RESEARCHERS_FORM_HEADING_ID,
   RESEARCHERS_FORM_URL,
+  SECTION_HEADING_CLASS_NAME,
+  SECTION_HEADING_ROW_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import {
@@ -34,10 +36,6 @@ import { formatSittingDate } from '@/lib/format'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 const PAGE_TITLE = 'Policies'
-
-const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
-
-const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 
 function renderContactEmailLink() {
   return (

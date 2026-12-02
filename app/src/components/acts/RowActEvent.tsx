@@ -20,6 +20,7 @@ import {
   TIMELINE_ITEM_CLASS_NAME,
   TIMELINE_LABEL_CLASS_NAME,
   TIMELINE_TITLE_CLASS_NAME,
+  VISITED_EMPHASISED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import type { ActEvent } from '@/lib/actTimeline'
 import { formatOtherActCount, isEntryBackdated } from '@/lib/actTimeline'
@@ -72,7 +73,7 @@ export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
         <Link
           to="/reports/$reportSlug"
           params={{ reportSlug: event.report.report_slug }}
-          className="text-link visited:text-visited focus-visible:decoration-ring font-medium tabular-nums outline-hidden hover:underline focus-visible:underline"
+          className={cn(VISITED_EMPHASISED_LINK_CLASS_NAME, 'tabular-nums')}
         >
           {formatSittingDate(event.report.sitting_date)}
         </Link>

@@ -12,15 +12,13 @@ import { Button } from '@/components/ui/button'
 import {
   RESEARCHERS_FORM_HEADING_ID,
   RESEARCHERS_FORM_URL,
+  SECTION_HEADING_CLASS_NAME,
+  SECTION_HEADING_ROW_CLASS_NAME,
 } from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 
 const PAGE_TITLE = 'For researchers'
-
-const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
-
-const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 
 export const Route = createFileRoute('/researchers')({
   beforeLoad: function redirectWhileFormUnset() {

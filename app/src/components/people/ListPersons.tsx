@@ -5,10 +5,11 @@ import { ListPartyNotes } from '@/components/people/ListPartyNotes'
 import { TextMatchedNameSpelling } from '@/components/people/TextMatchedNameSpelling'
 import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
 import { TextHighlighted } from '@/components/reports/TextHighlighted'
-import { NUMBER_LOCALE } from '@/constants/constants'
+import { ENTITY_LINK_CLASS_NAME, LINK_CLASS_NAME } from '@/constants/constants'
 import { formatParliament } from '@/lib/format'
 import {
   buildPersonSlug,
+  formatCount,
   getPersonsMembershipToPartyNote,
   isSittingMember,
 } from '@/lib/utils'
@@ -44,8 +45,7 @@ export function ListPersons({
             />
           ) : (
             <p className="text-muted-foreground text-sm">
-              {persons.length.toLocaleString(NUMBER_LOCALE)}{' '}
-              {persons.length === 1 ? 'person' : 'people'}
+              {formatCount(persons.length, 'person', 'people')}
             </p>
           )}
         </div>
@@ -64,7 +64,7 @@ export function ListPersons({
                       person.person_slug
                     ),
                   }}
-                  className="text-link focus-visible:decoration-ring font-semibold outline-hidden hover:underline focus-visible:underline"
+                  className={ENTITY_LINK_CLASS_NAME}
                 >
                   <TextHighlighted
                     text={person.canonical_name}
@@ -91,7 +91,7 @@ export function ListPersons({
                         <Link
                           to="/search"
                           search={{ constituency }}
-                          className="text-link focus-visible:decoration-ring outline-hidden hover:underline focus-visible:underline"
+                          className={LINK_CLASS_NAME}
                         >
                           <TextHighlighted
                             text={constituency}

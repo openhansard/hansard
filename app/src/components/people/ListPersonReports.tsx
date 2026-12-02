@@ -1,12 +1,12 @@
 import type { PersonReportData } from '@/api/people/getPersonReports'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { BadgeReportType } from '@/components/reports/BadgeReportType'
-import { NUMBER_LOCALE } from '@/constants/constants'
+import { VISITED_EMPHASISED_LINK_CLASS_NAME } from '@/constants/constants'
 import { PersonReportFilter } from '@/constants/people/enums'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import type { ReportType } from '@/constants/reports/enums'
 import { formatParliament, formatSittingDate } from '@/lib/format'
-import { buildSpeechAnchorId } from '@/lib/utils'
+import { buildSpeechAnchorId, formatCount } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { FileText } from 'lucide-react'
 
@@ -67,7 +67,7 @@ export function ListPersonReports({
                 : buildSpeechAnchorId(report.first_speech_ordinal)
             }
             hashScrollIntoView={false}
-            className="text-link visited:text-visited focus-visible:decoration-ring font-medium outline-hidden hover:underline focus-visible:underline"
+            className={VISITED_EMPHASISED_LINK_CLASS_NAME}
           >
             {report.title}
           </Link>
@@ -83,8 +83,7 @@ export function ListPersonReports({
           />
           {report.speech_count > 0 && (
             <span className="text-muted-foreground text-sm">
-              {report.speech_count.toLocaleString(NUMBER_LOCALE)}{' '}
-              {report.speech_count === 1 ? 'paragraph' : 'paragraphs'}
+              {formatCount(report.speech_count, 'paragraph', 'paragraphs')}
             </span>
           )}
         </li>

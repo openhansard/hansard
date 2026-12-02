@@ -5,6 +5,8 @@ import { ListSpellingNote } from '@/components/people/ListSpellingNote'
 import {
   NOTES_HEADING,
   NOTES_HEADING_ID,
+  SECTION_HEADING_CLASS_NAME,
+  SECTION_HEADING_ROW_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import {
@@ -20,10 +22,6 @@ import type {
 } from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
-
-const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
-
-const NOTES_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 
 const TWICE_MARKED_REF_LETTERS = [
   SUMMARY_NOTE_REF_LETTER,
@@ -104,7 +102,7 @@ export function ListPartyNotes({
         id={NOTES_HEADING_ID}
         name={NOTES_HEADING}
         className={SECTION_HEADING_ROW_CLASS_NAME}
-        headingClassName={NOTES_HEADING_CLASS_NAME}
+        headingClassName={SECTION_HEADING_CLASS_NAME}
       />
       <ol className="text-muted-foreground max-w-prose list-decimal space-y-3 pl-5 text-sm">
         {hasSpellingNote && <ListSpellingNote nameSpellings={nameSpellings} />}

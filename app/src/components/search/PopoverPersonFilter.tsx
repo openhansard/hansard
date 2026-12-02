@@ -14,12 +14,12 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Spinner } from '@/components/ui/spinner'
-import { ARROW_DOWN_KEY, NUMBER_LOCALE } from '@/constants/constants'
+import { ARROW_DOWN_KEY } from '@/constants/constants'
 import { NO_PERSON_ID } from '@/constants/search/constants'
 import { formatMembershipSummary } from '@/lib/format'
 import { filterPersonsByMembership } from '@/lib/membershipFilter'
 import { getPersonNameMatches } from '@/lib/personName'
-import { cn, isSittingMember } from '@/lib/utils'
+import { cn, formatCount, isSittingMember } from '@/lib/utils'
 import type { MembershipFilters } from '@/types/search/interfaces'
 import { ChevronDown, TriangleAlert } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
@@ -84,7 +84,7 @@ export function PopoverPersonFilter({
   function renderAnnouncement() {
     if (!persons.isSuccess) return ''
     if (matches.length === 0) return noMatchesLine
-    return `${matches.length.toLocaleString(NUMBER_LOCALE)} ${matches.length === 1 ? 'person matches' : 'people match'}`
+    return formatCount(matches.length, 'person matches', 'people match')
   }
 
   return (

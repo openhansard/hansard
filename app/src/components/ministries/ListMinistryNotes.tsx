@@ -1,7 +1,11 @@
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
 import { LinkMinistrySource } from '@/components/ministries/LinkMinistrySource'
-import { NOTES_HEADING, NOTES_HEADING_ID } from '@/constants/constants'
+import {
+  NOTES_HEADING,
+  NOTES_HEADING_ID,
+  SECTION_HEADING_ROW_CLASS_NAME,
+} from '@/constants/constants'
 import type { MinistryFootnote } from '@/lib/ministries'
 import {
   formatMinistryNoteRenameLine,
@@ -9,8 +13,6 @@ import {
 } from '@/lib/ministries'
 import { groupFootnoteFactsBySource } from '@/lib/utils'
 import { Fragment } from 'react'
-
-const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
 
 const NOTES_HEADING_CLASS_NAME = 'font-serif text-lg lg:text-xl'
 

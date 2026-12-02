@@ -6,6 +6,7 @@ import { PopoverSpeechActions } from '@/components/reports/PopoverSpeechActions'
 import { TextTranscript } from '@/components/reports/TextTranscript'
 import { TooltipColumnNote } from '@/components/reports/TooltipColumnNote'
 import { COLUMN_MARKER_APPEARANCE_CLASS_NAME } from '@/constants/appearance/constants'
+import { ENTITY_LINK_CLASS_NAME } from '@/constants/constants'
 import {
   SPEAKER_NOT_RECORDED_LABEL,
   UNLABELLED_CREDIT_SENTENCES,
@@ -200,7 +201,7 @@ export function RowSpeech({
             params={{
               personSlug: buildPersonSlug(speech.person_id, speech.person_slug),
             }}
-            className="text-link focus-visible:decoration-ring font-semibold outline-hidden hover:underline focus-visible:underline"
+            className={ENTITY_LINK_CLASS_NAME}
           >
             {shownSpeakerName}
           </Link>

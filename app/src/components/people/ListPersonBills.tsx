@@ -1,4 +1,5 @@
 import { BadgeBudgetDebate } from '@/components/people/BadgeBudgetDebate'
+import { VISITED_EMPHASISED_LINK_CLASS_NAME } from '@/constants/constants'
 import type { MemberTimelineBill } from '@/lib/memberTimeline'
 import {
   formatPersonBillDates,
@@ -22,7 +23,7 @@ export function ListPersonBills({ bills }: ListPersonBillsProps) {
           <Link
             to="/reports/$reportSlug"
             params={{ reportSlug: firstReport.report_slug }}
-            className="text-link visited:text-visited focus-visible:decoration-ring font-medium outline-hidden hover:underline focus-visible:underline"
+            className={VISITED_EMPHASISED_LINK_CLASS_NAME}
           >
             {bill.title}
           </Link>

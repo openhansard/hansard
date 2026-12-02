@@ -16,7 +16,11 @@ import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
 import {
   ABSENCE_DEFINITION,
   CHART_GRID_CLASS_NAME,
+  CHART_LANE_CLASS_NAME,
+  CHART_LANE_NAME_CLASS_NAME,
+  CHART_LANE_ROW_LABEL_CLASS_NAME,
   CHART_TRACK_CLASS_NAME,
+  LINK_CLASS_NAME,
   NUMBER_LOCALE,
   QUESTION_DEFINITION,
 } from '@/constants/constants'
@@ -44,14 +48,6 @@ import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { Fragment, useMemo } from 'react'
 
-const LANE_CLASS_NAME = cn(
-  CHART_GRID_CLASS_NAME,
-  'border-separator border-t py-0.5'
-)
-const LANE_NAME_CLASS_NAME =
-  'col-1 row-[1/span_var(--row-count)] pr-2 text-sm leading-5 font-semibold @max-[480px]:col-span-full @max-[480px]:row-auto'
-const LANE_ROW_LABEL_CLASS_NAME =
-  'col-2 pr-2 text-[13px] leading-5 @max-[480px]:col-1 @max-[480px]:pr-1.5 @max-[480px]:text-xs'
 const ROW_LABEL_CLASS_NAME =
   'col-[1/3] pr-2 text-sm leading-5 @max-[480px]:col-1'
 const COUNT_ROW_CLASS_NAME = cn(CHART_GRID_CLASS_NAME, 'py-0.5')
@@ -121,7 +117,7 @@ function renderHeading(id: string, name: string, isFirst: boolean) {
 
 function renderNoneRow() {
   return (
-    <div className={LANE_CLASS_NAME}>
+    <div className={CHART_LANE_CLASS_NAME}>
       <div className={cn(ROW_LABEL_CLASS_NAME, 'text-muted-foreground')}>
         None
       </div>
@@ -152,7 +148,7 @@ function renderConstituencies(constituencies: string[]) {
         <Link
           to="/search"
           search={{ constituency }}
-          className="text-link focus-visible:decoration-ring outline-hidden hover:underline focus-visible:underline"
+          className={LINK_CLASS_NAME}
         >
           {constituency}
         </Link>
@@ -241,12 +237,12 @@ export function ChartPersonRecord({
     return partyLanes.map((lane, laneIndex) => (
       <div
         key={`${lane.party}-${lane.isMember}`}
-        className={LANE_CLASS_NAME}
+        className={CHART_LANE_CLASS_NAME}
         style={{ '--row-count': lane.seatRows.length } as CSSProperties}
       >
         <div
           className={cn(
-            LANE_NAME_CLASS_NAME,
+            CHART_LANE_NAME_CLASS_NAME,
             !lane.seatRows.some((row) => row.isPrinted) && 'col-[1/3]'
           )}
         >
@@ -267,7 +263,7 @@ export function ChartPersonRecord({
         {lane.seatRows.map((row, rowIndex) => (
           <Fragment key={row.constituencies.join()}>
             {row.isPrinted && (
-              <div className={LANE_ROW_LABEL_CLASS_NAME}>
+              <div className={CHART_LANE_ROW_LABEL_CLASS_NAME}>
                 {renderConstituencies(row.constituencies)}
               </div>
             )}
@@ -302,12 +298,12 @@ export function ChartPersonRecord({
     return officeLanes.map((lane, laneIndex) => (
       <div
         key={lane.name}
-        className={LANE_CLASS_NAME}
+        className={CHART_LANE_CLASS_NAME}
         style={{ '--row-count': lane.rows.length } as CSSProperties}
       >
         <div
           className={cn(
-            LANE_NAME_CLASS_NAME,
+            CHART_LANE_NAME_CLASS_NAME,
             lane.rows.every((row) => row.role === '') && 'col-[1/3]'
           )}
         >
@@ -318,7 +314,7 @@ export function ChartPersonRecord({
             {row.role !== '' && (
               <div
                 className={cn(
-                  LANE_ROW_LABEL_CLASS_NAME,
+                  CHART_LANE_ROW_LABEL_CLASS_NAME,
                   'text-muted-foreground'
                 )}
               >

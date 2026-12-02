@@ -1,7 +1,10 @@
 import type { SittingReportData } from '@/api/sittings/getSitting'
 import { BadgeReportType } from '@/components/reports/BadgeReportType'
 import { Badge } from '@/components/ui/badge'
-import { TEXT_NOT_IN_ARCHIVE_LABEL } from '@/constants/constants'
+import {
+  TEXT_NOT_IN_ARCHIVE_LABEL,
+  VISITED_EMPHASISED_LINK_CLASS_NAME,
+} from '@/constants/constants'
 import { isTextPublished } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
@@ -24,7 +27,7 @@ export function ListSittingReports({
           <Link
             to="/reports/$reportSlug"
             params={{ reportSlug: report.report_slug }}
-            className="text-link visited:text-visited focus-visible:decoration-ring font-medium outline-hidden hover:underline focus-visible:underline"
+            className={VISITED_EMPHASISED_LINK_CLASS_NAME}
           >
             {report.title}
           </Link>

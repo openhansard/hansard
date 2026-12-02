@@ -14,6 +14,8 @@ import {
   LINK_CLASS_NAME,
   NOTES_HEADING,
   NOTES_HEADING_ID,
+  SECTION_HEADING_CLASS_NAME,
+  SECTION_HEADING_ROW_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import {
@@ -29,10 +31,6 @@ import { getFootnoteRefId } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 const PAGE_TITLE = 'How Parliament works'
-
-const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
-
-const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 
 const BULLET_LIST_CLASS_NAME = 'max-w-prose list-disc space-y-2 pl-5'
 

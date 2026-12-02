@@ -1,6 +1,7 @@
 import type { ActSummaryData } from '@/api/acts/getAllActs'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
-import { ENTITY_LINK_CLASS_NAME, NUMBER_LOCALE } from '@/constants/constants'
+import { ENTITY_LINK_CLASS_NAME } from '@/constants/constants'
+import { formatCount } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { SearchX } from 'lucide-react'
 
@@ -26,8 +27,7 @@ export function ListActs({ items }: ListActsProps) {
           />
         ) : (
           <p className="text-muted-foreground text-sm">
-            {items.length.toLocaleString(NUMBER_LOCALE)}{' '}
-            {items.length === 1 ? 'Act' : 'Acts'}
+            {formatCount(items.length, 'Act', 'Acts')}
           </p>
         )}
       </div>

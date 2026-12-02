@@ -20,6 +20,8 @@ import {
 } from '@/components/ui/table'
 import {
   CONTACT_EMAIL,
+  SECTION_HEADING_CLASS_NAME,
+  SECTION_HEADING_ROW_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import {
@@ -33,10 +35,6 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 const PAGE_TITLE = 'Support the site'
 
 const BREADCRUMB_LABEL = 'Support'
-
-const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
-
-const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 
 const AMOUNT_CLASS_NAME = 'text-right tabular-nums'
 

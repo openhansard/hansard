@@ -65,6 +65,10 @@ export const DOCUMENT_TITLE_SEPARATOR = ' · '
 export const PAGE_TITLE_CLASS_NAME =
   'font-serif text-2xl font-semibold break-words outline-hidden lg:text-3xl'
 
+export const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
+
+export const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
+
 export const FIRST_PAGE = 1
 
 export const SEARCH_STALE_TIME = 5 * 60 * 1000
@@ -88,6 +92,12 @@ export const VISITED_EMPHASISED_LINK_CLASS_NAME =
 
 export const SMALL_LINK_CLASS_NAME =
   'text-link text-sm outline-hidden hover:underline focus-visible:underline focus-visible:decoration-ring'
+
+export const FOLD_SUMMARY_CLASS_NAME =
+  'focus-visible:outline-ring flex cursor-pointer list-none items-center gap-2 rounded-sm outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden'
+
+export const FOLD_CHEVRON_CLASS_NAME =
+  'text-muted-foreground size-4 shrink-0 transition-transform duration-200 group-open:rotate-180'
 
 export const NOTES_HEADING = 'Notes'
 
@@ -114,6 +124,14 @@ export const TIMELINE_TITLE_CLASS_NAME = 'min-w-0 break-words'
 
 export const CHART_GRID_CLASS_NAME =
   'grid grid-cols-[11rem_12.5rem_minmax(0,1fr)] @max-[480px]:grid-cols-[12rem_minmax(0,1fr)]'
+
+export const CHART_LANE_CLASS_NAME = `${CHART_GRID_CLASS_NAME} border-separator border-t py-0.5`
+
+export const CHART_LANE_NAME_CLASS_NAME =
+  'col-1 row-[1/span_var(--row-count)] pr-2 text-sm leading-5 font-semibold @max-[480px]:col-span-full @max-[480px]:row-auto'
+
+export const CHART_LANE_ROW_LABEL_CLASS_NAME =
+  'col-2 pr-2 text-[13px] leading-5 @max-[480px]:col-1 @max-[480px]:pr-1.5 @max-[480px]:text-xs'
 
 export const CHART_TRACK_CLASS_NAME = 'relative col-3 @max-[480px]:col-2'
 

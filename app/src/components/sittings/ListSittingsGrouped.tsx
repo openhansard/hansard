@@ -1,9 +1,10 @@
 import type { SittingData } from '@/api/sittings/getAllSittings'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { ListYearLinks } from '@/components/sittings/ListYearLinks'
-import { NUMBER_LOCALE } from '@/constants/constants'
+import { VISITED_LINK_CLASS_NAME } from '@/constants/constants'
 import { formatSittingDayMonth } from '@/lib/format'
 import { formatSittingRunLabel, groupSittingsByYear } from '@/lib/sittingYears'
+import { cn, formatCount } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { Fragment, useMemo } from 'react'
 
@@ -49,7 +50,10 @@ export function ListSittingsGrouped({
                     <Link
                       to="/sittings/$sittingDate"
                       params={{ sittingDate: sitting.sitting_date }}
-                      className="text-link visited:text-visited focus-visible:decoration-ring grid min-h-11 scroll-mt-14 grid-cols-[1fr_84px_96px] items-center gap-x-2 outline-hidden hover:underline focus-visible:underline"
+                      className={cn(
+                        VISITED_LINK_CLASS_NAME,
+                        'grid min-h-11 scroll-mt-14 grid-cols-[1fr_84px_96px] items-center gap-x-2'
+                      )}
                     >
                       <span className="font-medium">
                         {formatSittingDayMonth(sitting.sitting_date)}
@@ -64,8 +68,7 @@ export function ListSittingsGrouped({
                         )}
                       </span>
                       <span className="text-muted-foreground text-right text-sm tabular-nums">
-                        {sitting.report_count.toLocaleString(NUMBER_LOCALE)}{' '}
-                        {sitting.report_count === 1 ? 'report' : 'reports'}
+                        {formatCount(sitting.report_count, 'report', 'reports')}
                       </span>
                     </Link>
                   </li>

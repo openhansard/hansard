@@ -7,7 +7,9 @@ import { ChartColumnShades } from '@/components/layout/ChartColumnShades'
 import { ChartParliamentAxis } from '@/components/layout/ChartParliamentAxis'
 import { ChartRecordBar } from '@/components/layout/ChartRecordBar'
 import {
-  CHART_GRID_CLASS_NAME,
+  CHART_LANE_CLASS_NAME,
+  CHART_LANE_NAME_CLASS_NAME,
+  CHART_LANE_ROW_LABEL_CLASS_NAME,
   CHART_TRACK_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
@@ -36,14 +38,6 @@ import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { Fragment, useMemo } from 'react'
 
-const LANE_CLASS_NAME = cn(
-  CHART_GRID_CLASS_NAME,
-  'border-separator border-t py-0.5'
-)
-const LANE_NAME_CLASS_NAME =
-  'col-1 row-[1/span_var(--row-count)] pr-2 text-sm leading-5 font-semibold @max-[480px]:col-span-full @max-[480px]:row-auto'
-const LANE_ROW_LABEL_CLASS_NAME =
-  'col-2 pr-2 text-[13px] leading-5 @max-[480px]:col-1 @max-[480px]:pr-1.5 @max-[480px]:text-xs'
 const NO_AXIS_TITLE = ''
 
 interface ChartMinistryProps {
@@ -120,10 +114,12 @@ export function ChartMinistry({ ministry, parliaments }: ChartMinistryProps) {
     if (ministry.names.length < 2) return null
     return (
       <div
-        className={LANE_CLASS_NAME}
+        className={CHART_LANE_CLASS_NAME}
         style={{ '--row-count': ministry.names.length } as CSSProperties}
       >
-        <div className={LANE_NAME_CLASS_NAME}>{PRINTED_AS_LANE_LABEL}</div>
+        <div className={CHART_LANE_NAME_CLASS_NAME}>
+          {PRINTED_AS_LANE_LABEL}
+        </div>
         {ministry.names.map((printedName) => {
           const span = getPrintedNameBarSpan(columns, printedName)
           return (
@@ -132,7 +128,7 @@ export function ChartMinistry({ ministry, parliaments }: ChartMinistryProps) {
             >
               <div
                 className={cn(
-                  LANE_ROW_LABEL_CLASS_NAME,
+                  CHART_LANE_ROW_LABEL_CLASS_NAME,
                   'text-muted-foreground'
                 )}
               >
@@ -158,13 +154,13 @@ export function ChartMinistry({ ministry, parliaments }: ChartMinistryProps) {
     return lanes.map((lane) => (
       <div
         key={lane.role}
-        className={LANE_CLASS_NAME}
+        className={CHART_LANE_CLASS_NAME}
         style={{ '--row-count': lane.rows.length } as CSSProperties}
       >
-        <div className={LANE_NAME_CLASS_NAME}>{lane.label}</div>
+        <div className={CHART_LANE_NAME_CLASS_NAME}>{lane.label}</div>
         {lane.rows.map((row) => (
           <Fragment key={row.holder.person_id}>
-            <div className={LANE_ROW_LABEL_CLASS_NAME}>
+            <div className={CHART_LANE_ROW_LABEL_CLASS_NAME}>
               <Link
                 to="/people/$personSlug"
                 params={{

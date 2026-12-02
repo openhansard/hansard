@@ -1,6 +1,7 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
-import { NUMBER_LOCALE } from '@/constants/constants'
+import { LINK_CLASS_NAME, NUMBER_LOCALE } from '@/constants/constants'
 import { formatParliament, formatSittingDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
 interface ListParliamentsProps {
@@ -18,7 +19,7 @@ export function ListParliaments({ parliaments }: ListParliamentsProps) {
           <Link
             to="/sittings"
             search={{ parliament: parliament.parliament_number }}
-            className="text-link focus-visible:decoration-ring flex flex-col gap-1 outline-hidden hover:underline focus-visible:underline"
+            className={cn(LINK_CLASS_NAME, 'flex flex-col gap-1')}
           >
             <span className="text-base font-medium">
               {formatParliament(parliament.parliament_number)}

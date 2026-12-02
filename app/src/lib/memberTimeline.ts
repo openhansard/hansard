@@ -4,6 +4,7 @@ import type {
   PersonBillReportData,
 } from '@/api/people/getPersonBills'
 import { BillReportRole } from '@/constants/bills/enums'
+import { RANGE_SEPARATOR } from '@/constants/constants'
 import { formatSittingDate } from '@/lib/format'
 import { formatCount } from '@/lib/utils'
 
@@ -29,7 +30,7 @@ export function formatPersonBillDates(reports: PersonBillReportData[]): string {
   const lastSittingDate = reports[reports.length - 1].sitting_date
   return firstSittingDate === lastSittingDate
     ? formatSittingDate(firstSittingDate)
-    : `${formatSittingDate(firstSittingDate)} to ${formatSittingDate(lastSittingDate)}`
+    : `${formatSittingDate(firstSittingDate)}${RANGE_SEPARATOR}${formatSittingDate(lastSittingDate)}`
 }
 
 export function formatPersonBillParagraphCount(bill: PersonBillData): string {

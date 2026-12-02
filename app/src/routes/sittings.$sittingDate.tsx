@@ -19,12 +19,12 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import { LINK_CLASS_NAME, NUMBER_LOCALE } from '@/constants/constants'
+import { LINK_CLASS_NAME } from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatParliament, formatSittingDate } from '@/lib/format'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
-import { cn, isNotFoundError } from '@/lib/utils'
+import { cn, formatCount, isNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/sittings/$sittingDate')({
@@ -59,7 +59,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
     const formattedDate = formatSittingDate(data.sitting_date)
     const reportCount = data.reports.length
     const description = [
-      `${reportCount.toLocaleString(NUMBER_LOCALE)} ${reportCount === 1 ? 'report' : 'reports'}`,
+      formatCount(reportCount, 'report', 'reports'),
       formatParliament(data.parliament_number),
       `volume ${data.volume_number}`,
       data.sitting_number !== null ? `sitting ${data.sitting_number}` : '',

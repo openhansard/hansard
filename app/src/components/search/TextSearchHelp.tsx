@@ -1,4 +1,8 @@
 import {
+  FOLD_CHEVRON_CLASS_NAME,
+  FOLD_SUMMARY_CLASS_NAME,
+} from '@/constants/constants'
+import {
   SEARCH_HELP_EXAMPLES,
   SEARCH_HELP_FILTERS_TEXT,
   SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES,
@@ -24,12 +28,9 @@ export function TextSearchHelp() {
         ))}
       </dl>
       <details className="group border-separator mt-3 border-t pt-3">
-        <summary className="focus-visible:outline-ring flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+        <summary className={cn(FOLD_SUMMARY_CLASS_NAME, 'justify-between')}>
           {SEARCH_HELP_LEGAL_SHORTHAND_LABEL}
-          <ChevronDown
-            aria-hidden="true"
-            className="text-muted-foreground size-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
-          />
+          <ChevronDown aria-hidden="true" className={FOLD_CHEVRON_CLASS_NAME} />
         </summary>
         <dl className={cn(EXAMPLE_LIST_CLASS_NAME, 'mt-3')}>
           {SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES.map((example) => (
