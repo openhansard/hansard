@@ -301,6 +301,17 @@ class CRUDSpeech:
         rows = self.session.exec(statement).all()
         return {report_id: speech_count for report_id, speech_count in rows}
 
+    def get_report_id_to_first_speech_ordinal_by_membership_ids(
+        self, membership_ids: list[int]
+    ) -> dict[int, int]:
+        statement = (
+            select(Speech.report_id, func.min(Speech.ordinal))
+            .where(Speech.speaker_id.in_(membership_ids))
+            .group_by(Speech.report_id)
+        )
+        rows = self.session.exec(statement).all()
+        return {report_id: ordinal for report_id, ordinal in rows}
+
     def get_count(self) -> int:
         statement = select(func.count()).select_from(Speech)
         return self.session.exec(statement).one()

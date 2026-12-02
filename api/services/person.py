@@ -366,6 +366,9 @@ def get_person_reports(
     report_id_to_speech_count = CRUDSpeech(
         session
     ).get_report_id_to_speech_count_by_membership_ids(membership_ids)
+    report_id_to_first_speech_ordinal = CRUDSpeech(
+        session
+    ).get_report_id_to_first_speech_ordinal_by_membership_ids(membership_ids)
     taken_down_report_ids = get_taken_down_report_ids(session)
     visible_report_ids = set(report_id_to_speech_count).difference(
         taken_down_report_ids
@@ -408,6 +411,7 @@ def get_person_reports(
                 sitting_date=report_id_to_report[report_id].sitting_date.date(),
                 parliament_number=report_id_to_report[report_id].parliament_number,
                 speech_count=report_id_to_speech_count.get(report_id, 0),
+                first_speech_ordinal=report_id_to_first_speech_ordinal.get(report_id),
             )
             for report_id in page_report_ids
         ],

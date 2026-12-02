@@ -704,6 +704,7 @@ def _get_person_report(
         sitting_date=sitting_date,
         parliament_number=14,
         speech_count=3,
+        first_speech_ordinal=None,
     )
 
 

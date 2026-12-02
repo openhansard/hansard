@@ -1037,8 +1037,13 @@ def _get_membership_row_html(membership: PersonMembershipData) -> str:
 
 
 def _get_person_report_item_html(report: PersonReportData) -> str:
+    anchor = (
+        ""
+        if report.first_speech_ordinal is None
+        else f"#s{report.first_speech_ordinal}"
+    )
     return (
-        f'<li><a href="{REPORT_PATH_PREFIX}{escape(quote(report.report_slug, safe=NO_SAFE_CHARACTERS))}">'
+        f'<li><a href="{REPORT_PATH_PREFIX}{escape(quote(report.report_slug, safe=NO_SAFE_CHARACTERS))}{anchor}">'
         f"{escape(report.title)}</a>, "
         f'<time datetime="{escape(report.sitting_date.isoformat())}">'
         f"{escape(get_sitting_date_label(report.sitting_date))}</time>, "
