@@ -101,7 +101,7 @@ export const Route = createFileRoute('/about/')({
             <p
               key={paragraph.language}
               lang={paragraph.language}
-              className="min-w-0"
+              className="min-w-0 max-sm:hidden"
             >
               {paragraph.text}
             </p>
