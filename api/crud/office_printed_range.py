@@ -7,6 +7,12 @@ class CRUDOfficePrintedRange:
     def __init__(self, session: Session):
         self.session = session
 
+    def get_all(self) -> list[OfficePrintedRange]:
+        statement = select(OfficePrintedRange).order_by(
+            col(OfficePrintedRange.first_sitting_date), col(OfficePrintedRange.id)
+        )
+        return list(self.session.exec(statement).all())
+
     def get_all_by_membership_id(self, membership_id: int) -> list[OfficePrintedRange]:
         statement = (
             select(OfficePrintedRange)

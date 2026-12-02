@@ -8,6 +8,12 @@ class CRUDOfficeTitleMinistry:
     def __init__(self, session: Session):
         self.session = session
 
+    def get_all(self) -> list[OfficeTitleMinistry]:
+        statement = select(OfficeTitleMinistry).order_by(
+            col(OfficeTitleMinistry.office_printed), col(OfficeTitleMinistry.ordinal)
+        )
+        return list(self.session.exec(statement).all())
+
     def get_all_by_ministry_id(self, ministry_id: int) -> list[OfficeTitleMinistry]:
         statement = (
             select(OfficeTitleMinistry)
