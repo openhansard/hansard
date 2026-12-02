@@ -26,6 +26,8 @@ import {
   PHONE_MEDIA_QUERY,
   QUESTION_DEFINITION,
   REVISED_EDITION_DEFINITION,
+  SECTION_HEADING_CLASS_NAME,
+  SECTION_HEADING_ROW_CLASS_NAME,
   TEXT_NOT_IN_ARCHIVE_LABEL,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
@@ -57,17 +59,13 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 
-const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
-
-const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
-
 const SUBHEADING_ROW_CLASS_NAME = 'pt-4'
 
 const SUBHEADING_CLASS_NAME = 'text-lg font-semibold'
 
 const SUBSECTION_CLASS_NAME = 'space-y-2'
 
-const GAP_LIST_CLASS_NAME = 'list-disc space-y-2 pl-5'
+const GAP_LIST_CLASS_NAME = 'max-w-prose list-disc space-y-2 pl-5'
 
 const COUNTS_SKELETON_ROW_COUNT = 10
 
@@ -174,7 +172,7 @@ export const Route = createFileRoute('/about/coverage/')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             The archive holds{' '}
             {coverageData.speech_count.toLocaleString(NUMBER_LOCALE)} paragraphs
             of Parliament&apos;s written record
@@ -219,12 +217,12 @@ export const Route = createFileRoute('/about/coverage/')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             I haven&apos;t checked these counts one by one against
             Parliament&apos;s record. An attendance record is one name on a
             sitting&apos;s list of who attended.
           </p>
-          <p>
+          <p className="max-w-prose">
             People and membership counts include Governors and Presidents, whose
             entries as heads of state carry no seat.
           </p>
@@ -291,7 +289,7 @@ export const Route = createFileRoute('/about/coverage/')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             The archive copies its text from the{' '}
             <LinkExternal href={OFFICIAL_RECORD_SEARCH_URL}>
               Official Report
@@ -300,14 +298,14 @@ export const Route = createFileRoute('/about/coverage/')({
             archive splits the text at each name or role before a speech into
             speeches you can search.
           </p>
-          <p>
+          <p className="max-w-prose">
             The archive identifies speakers in two ways. First, it credits named
             speakers directly. Second, for a role such as &quot;Mr Speaker&quot;
             or &quot;The Chairman&quot;, the archive credits whoever held that
             role at the time. If the role changed hands without a note in the
             record, that credit can be wrong.
           </p>
-          <p>
+          <p className="max-w-prose">
             <LinkExternal href={HOW_THIS_WAS_BUILT_URL}>
               How this was built
             </LinkExternal>{' '}
@@ -325,7 +323,7 @@ export const Route = createFileRoute('/about/coverage/')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             Random checks found mistakes in {ERROR_SHARE_TO_PARLIAMENT_ELEVEN}{' '}
             of paragraphs in reports from 1955 to 2011, and{' '}
             {ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} in reports from 2011 to
@@ -333,12 +331,12 @@ export const Route = createFileRoute('/about/coverage/')({
             current Parliament. They cover only part of the archive, so they can
             miss mistakes, including in the current Parliament.
           </p>
-          <p>
+          <p className="max-w-prose">
             Checks against Parliament&apos;s text looked for three kinds of
             mistake: words credited to the wrong person, text lost or repeated,
             and events in the debating chamber shown as someone&apos;s words.
           </p>
-          <p>
+          <p className="max-w-prose">
             The{' '}
             <LinkExternal href={SCRAPER_REPORTS_URL}>
               check reports
@@ -363,7 +361,7 @@ export const Route = createFileRoute('/about/coverage/')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             Most gaps and errors affect reports before 10 September 2012, when
             Parliament&apos;s website moved to a newer system.
           </p>
@@ -375,7 +373,7 @@ export const Route = createFileRoute('/about/coverage/')({
               className={SUBHEADING_ROW_CLASS_NAME}
               headingClassName={SUBHEADING_CLASS_NAME}
             />
-            <p>Text has four known problems:</p>
+            <p className="max-w-prose">Text has four known problems:</p>
             <ul className={GAP_LIST_CLASS_NAME}>
               <li>
                 Report pages leave out text outside speeches, such as headings
@@ -409,7 +407,7 @@ export const Route = createFileRoute('/about/coverage/')({
               className={SUBHEADING_ROW_CLASS_NAME}
               headingClassName={SUBHEADING_CLASS_NAME}
             />
-            <p>
+            <p className="max-w-prose">
               Paragraph credits and members&apos; parties have three limits:
             </p>
             <ul className={GAP_LIST_CLASS_NAME}>
@@ -445,7 +443,7 @@ export const Route = createFileRoute('/about/coverage/')({
               className={SUBHEADING_ROW_CLASS_NAME}
               headingClassName={SUBHEADING_CLASS_NAME}
             />
-            <p>Reports and laws have three limits:</p>
+            <p className="max-w-prose">Reports and laws have three limits:</p>
             <ul className={GAP_LIST_CLASS_NAME}>
               <li>
                 Attachments such as planned spending lists sometimes have the
@@ -479,7 +477,7 @@ export const Route = createFileRoute('/about/coverage/')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>
+          <p className="max-w-prose">
             These are the archive&apos;s words for its records and its{' '}
             {reportTypeCount} types of report.
           </p>
