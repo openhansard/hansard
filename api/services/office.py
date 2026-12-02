@@ -1,6 +1,7 @@
 import re
 from dataclasses import dataclass
 from datetime import date
+from enum import IntEnum
 from string import punctuation
 from typing import Optional
 
@@ -37,8 +38,15 @@ from exceptions.office import (
 )
 from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
+from middleware.membership import get_membership_id_to_person
+from middleware.ministry_page import (
+    MinistryPage,
+    MinistryPageKind,
+    get_ministry_page_reading,
+    is_ministry_page_printed_at,
+)
+from middleware.office_lane_range import OfficeLaneRange
 from middleware.takedown import (
-    get_taken_down_report_id_candidates,
     get_taken_down_report_ids,
     is_report_slug_taken_down,
 )
@@ -50,10 +58,11 @@ from schemas.office import (
     GetMinistryResponse,
     GetPersonPrintedRangesResponse,
     GetReportOfficesResponse,
+    MinistryIndexEntryData,
+    MinistryIndexHolderData,
     MinistryQuestionData,
     MinistryReferenceData,
     MinistrySeeAlsoData,
-    MinistrySummaryData,
     MinistryTitleData,
     MinutesTitleData,
     OfficeLaneData,
@@ -74,12 +83,55 @@ _MISREAD_WORD_MAX_SITTING_COUNT = 10
 _BRACKETED_QUALIFIER = re.compile(r"\(([^()]+)\)")
 _WHITESPACE_RUN = re.compile(r"\s+")
 _QUALIFIER_SPACE = " "
+_PRIME_MINISTERS_OFFICE_NAME = "Prime Minister's Office"
+_STRUCTURE_MENU_OFFICE_NAMES = (
+    "Speaker",
+    "Deputy Speaker",
+    "Leader of the House",
+    "Deputy Leader of the House",
+    "Leader of the Opposition",
+    "Government Whip",
+    "Deputy Government Whip",
+)
+_LEADER_OF_THE_OPPOSITION_NAME = "Leader of the Opposition"
+# NOTE: PMO statements of 15 and 21 January 2026; the one date the record does not print
+_LEADER_OF_THE_OPPOSITION_VACANT_SINCE_DATE = date(2026, 1, 15)
+_PRIME_MINISTER_ROLE = "Prime Minister"
+_SENIOR_MINISTER_ROLE = "Senior Minister"
+_COORDINATING_MINISTER_ROLE = "Coordinating Minister"
+_MINISTER_IN_CHARGE_ROLE = "Minister-in-charge"
+_MINISTER_ROLE = "Minister"
+_ACTING_MINISTER_ROLE = "Acting Minister"
+_ACTING_PREFIX = "Acting "
+# NOTE: matches First and Second Deputy Prime Minister too
+_DEPUTY_PRIME_MINISTER_ROLE_SUFFIX = "Deputy Prime Minister"
 
 
 @dataclass(frozen=True)
 class _MinutesTitlePrint:
     office_printed: str
     sitting_date: date
+
+
+class _MinistryRank(IntEnum):
+    PRIME_MINISTER = 0
+    DEPUTY_PRIME_MINISTER = 1
+    SENIOR_MINISTER = 2
+    COORDINATING_MINISTER = 3
+    MINISTER = 4
+
+
+@dataclass(frozen=True)
+class _IndexHolder:
+    name: str
+    role: str
+    first_print_date: date
+
+
+@dataclass(frozen=True)
+class _RankedMinistryIndexEntry:
+    rank: _MinistryRank
+    entry: MinistryIndexEntryData
 
 
 def _get_validated_report(report_slug: str, session: Session) -> Report:
@@ -530,35 +582,269 @@ def _get_printed_range_datas(
     ]
 
 
+def _get_latest_office_lane_ranges(
+    ministry_page: MinistryPage, latest_sitting_date: date
+) -> list[OfficeLaneRange]:
+    return [
+        office_lane_range
+        for part in ministry_page.parts
+        for office_lane_range in part.lane_ranges
+        if office_lane_range.printed_range.last_sitting_date.date()
+        == latest_sitting_date
+    ]
+
+
+def _is_portfolio_role(role: str) -> bool:
+    role_without_acting = role.removeprefix(_ACTING_PREFIX)
+    return (
+        role_without_acting == _COORDINATING_MINISTER_ROLE
+        or role_without_acting == _MINISTER_IN_CHARGE_ROLE
+    )
+
+
+def _get_lane_rank(office_lane: OfficeLane) -> _MinistryRank:
+    if office_lane.name == _PRIME_MINISTERS_OFFICE_NAME:
+        if office_lane.role == _PRIME_MINISTER_ROLE:
+            return _MinistryRank.PRIME_MINISTER
+        if office_lane.role.endswith(_DEPUTY_PRIME_MINISTER_ROLE_SUFFIX):
+            return _MinistryRank.DEPUTY_PRIME_MINISTER
+        if office_lane.role == _SENIOR_MINISTER_ROLE:
+            return _MinistryRank.SENIOR_MINISTER
+    if office_lane.role == _COORDINATING_MINISTER_ROLE:
+        return _MinistryRank.COORDINATING_MINISTER
+    return _MinistryRank.MINISTER
+
+
+def _get_membership_id_to_rank(
+    latest_office_lane_ranges: list[OfficeLaneRange],
+) -> dict[int, _MinistryRank]:
+    membership_id_to_rank: dict[int, _MinistryRank] = {}
+    for office_lane_range in latest_office_lane_ranges:
+        rank = _get_lane_rank(office_lane_range.lane)
+        membership_id = office_lane_range.printed_range.speaker_id
+        membership_id_to_rank[membership_id] = min(
+            rank, membership_id_to_rank.get(membership_id, rank)
+        )
+    return membership_id_to_rank
+
+
+def _get_holder_lane_ranges(
+    ministry_page: MinistryPage, latest_office_lane_ranges: list[OfficeLaneRange]
+) -> list[OfficeLaneRange]:
+    if ministry_page.name == _PRIME_MINISTERS_OFFICE_NAME:
+        return [
+            office_lane_range
+            for office_lane_range in latest_office_lane_ranges
+            if office_lane_range.lane.role == _PRIME_MINISTER_ROLE
+            or office_lane_range.lane.role.endswith(_DEPUTY_PRIME_MINISTER_ROLE_SUFFIX)
+        ]
+    if ministry_page.kind == MinistryPageKind.PORTFOLIO:
+        return [
+            office_lane_range
+            for office_lane_range in latest_office_lane_ranges
+            if _is_portfolio_role(office_lane_range.lane.role)
+        ]
+    if ministry_page.kind == MinistryPageKind.OFFICE:
+        return latest_office_lane_ranges
+    minister_lane_ranges = [
+        office_lane_range
+        for office_lane_range in latest_office_lane_ranges
+        if office_lane_range.lane.role == _MINISTER_ROLE
+    ]
+    if len(minister_lane_ranges) > 0:
+        return minister_lane_ranges
+    return [
+        office_lane_range
+        for office_lane_range in latest_office_lane_ranges
+        if office_lane_range.lane.role == _ACTING_MINISTER_ROLE
+    ]
+
+
+def _get_index_holder_sort_key(index_holder: _IndexHolder) -> tuple[bool, date, str]:
+    return (
+        index_holder.role != _PRIME_MINISTER_ROLE,
+        index_holder.first_print_date,
+        index_holder.name,
+    )
+
+
+def _get_index_holders(
+    holder_lane_ranges: list[OfficeLaneRange],
+    membership_id_to_person: dict[int, Person],
+) -> list[MinistryIndexHolderData]:
+    holder_key_to_index_holder: dict[tuple[int, str], _IndexHolder] = {}
+    for office_lane_range in holder_lane_ranges:
+        person = membership_id_to_person.get(office_lane_range.printed_range.speaker_id)
+        if person is None:
+            continue
+        holder_key = (person.id, office_lane_range.lane.role)
+        first_print_date = office_lane_range.printed_range.first_sitting_date.date()
+        index_holder = holder_key_to_index_holder.get(holder_key)
+        if (
+            index_holder is not None
+            and index_holder.first_print_date <= first_print_date
+        ):
+            continue
+        holder_key_to_index_holder[holder_key] = _IndexHolder(
+            name=person.canonical_name,
+            role=office_lane_range.lane.role,
+            first_print_date=first_print_date,
+        )
+    return [
+        MinistryIndexHolderData(name=index_holder.name, role=index_holder.role)
+        for index_holder in sorted(
+            holder_key_to_index_holder.values(), key=_get_index_holder_sort_key
+        )
+    ]
+
+
+def _get_ministry_rank(
+    holder_lane_ranges: list[OfficeLaneRange],
+    membership_id_to_rank: dict[int, _MinistryRank],
+) -> _MinistryRank:
+    return min(
+        (
+            membership_id_to_rank[office_lane_range.printed_range.speaker_id]
+            for office_lane_range in holder_lane_ranges
+        ),
+        default=_MinistryRank.MINISTER,
+    )
+
+
+def _get_index_entry(
+    ministry_page: MinistryPage,
+    holders: list[MinistryIndexHolderData],
+    is_printed: bool,
+) -> MinistryIndexEntryData:
+    printed_ranges = [
+        office_lane_range.printed_range
+        for part in ministry_page.parts
+        for office_lane_range in part.lane_ranges
+    ]
+    is_leader_of_the_opposition_vacant = (
+        ministry_page.name == _LEADER_OF_THE_OPPOSITION_NAME and not is_printed
+    )
+    return MinistryIndexEntryData(
+        slug=ministry_page.slug,
+        name=ministry_page.name,
+        first_sitting_date=min(
+            printed_range.first_sitting_date for printed_range in printed_ranges
+        ).date(),
+        last_sitting_date=max(
+            printed_range.last_sitting_date for printed_range in printed_ranges
+        ).date(),
+        holders=holders,
+        vacant_since=(
+            _LEADER_OF_THE_OPPOSITION_VACANT_SINCE_DATE
+            if is_leader_of_the_opposition_vacant
+            else None
+        ),
+    )
+
+
+def _get_ranked_entry_sort_key(
+    ranked_entry: _RankedMinistryIndexEntry,
+) -> tuple[bool, _MinistryRank, str]:
+    return (
+        ranked_entry.entry.name != _PRIME_MINISTERS_OFFICE_NAME,
+        ranked_entry.rank,
+        ranked_entry.entry.name,
+    )
+
+
+def _get_office_entry_sort_key(entry: MinistryIndexEntryData) -> tuple[int, str]:
+    for position, office_name in enumerate(_STRUCTURE_MENU_OFFICE_NAMES):
+        if entry.name == office_name:
+            return (position, entry.name)
+    return (len(_STRUCTURE_MENU_OFFICE_NAMES), entry.name)
+
+
+def _get_former_entry_sort_key(entry: MinistryIndexEntryData) -> tuple[date, str]:
+    return (entry.first_sitting_date, entry.name)
+
+
 def get_all_ministries(session: Session) -> GetAllMinistriesResponse:
-    ministry_id_to_office_title_count = CRUDOfficeTitleMinistry(
-        session
-    ).get_ministry_id_to_office_title_count()
-    ministry_id_to_put_to_report_count = CRUDReportPutTo(
-        session
-    ).get_ministry_id_to_report_count_excluding_sprs_report_ids(
-        get_taken_down_report_id_candidates()
+    ministry_page_reading = get_ministry_page_reading(session)
+    latest_sitting_date = ministry_page_reading.latest_sitting_date
+    slug_to_latest_office_lane_ranges = {
+        ministry_page.slug: _get_latest_office_lane_ranges(
+            ministry_page, latest_sitting_date
+        )
+        for ministry_page in ministry_page_reading.ministry_pages
+    }
+    slug_to_holder_lane_ranges = {
+        ministry_page.slug: _get_holder_lane_ranges(
+            ministry_page, slug_to_latest_office_lane_ranges[ministry_page.slug]
+        )
+        for ministry_page in ministry_page_reading.ministry_pages
+    }
+    all_holder_lane_ranges = [
+        office_lane_range
+        for holder_lane_ranges in slug_to_holder_lane_ranges.values()
+        for office_lane_range in holder_lane_ranges
+    ]
+    membership_id_to_person = get_membership_id_to_person(
+        list(
+            {
+                office_lane_range.printed_range.speaker_id
+                for office_lane_range in all_holder_lane_ranges
+            }
+        ),
+        session,
     )
-    ministry_id_to_answered_by_report_count = CRUDReportParticipant(
-        session
-    ).get_ministry_id_to_report_count_by_role_excluding_report_ids(
-        ParticipantRole.ANSWERER, get_taken_down_report_ids(session)
+    membership_id_to_rank = _get_membership_id_to_rank(
+        [
+            office_lane_range
+            for latest_office_lane_ranges in slug_to_latest_office_lane_ranges.values()
+            for office_lane_range in latest_office_lane_ranges
+        ]
     )
+    ranked_ministries: list[_RankedMinistryIndexEntry] = []
+    ranked_portfolios: list[_RankedMinistryIndexEntry] = []
+    offices: list[MinistryIndexEntryData] = []
+    former_ministries: list[MinistryIndexEntryData] = []
+    former_offices: list[MinistryIndexEntryData] = []
+    for ministry_page in ministry_page_reading.ministry_pages:
+        is_printed = is_ministry_page_printed_at(ministry_page, latest_sitting_date)
+        holder_lane_ranges = slug_to_holder_lane_ranges[ministry_page.slug]
+        entry = _get_index_entry(
+            ministry_page,
+            _get_index_holders(holder_lane_ranges, membership_id_to_person),
+            is_printed,
+        )
+        if ministry_page.kind == MinistryPageKind.OFFICE:
+            if is_printed or ministry_page.name == _LEADER_OF_THE_OPPOSITION_NAME:
+                offices.append(entry)
+                continue
+            former_offices.append(entry)
+            continue
+        if not is_printed:
+            former_ministries.append(entry)
+            continue
+        ranked_entry = _RankedMinistryIndexEntry(
+            rank=_get_ministry_rank(holder_lane_ranges, membership_id_to_rank),
+            entry=entry,
+        )
+        if ministry_page.kind == MinistryPageKind.PORTFOLIO:
+            ranked_portfolios.append(ranked_entry)
+            continue
+        ranked_ministries.append(ranked_entry)
     return GetAllMinistriesResponse(
         ministries=[
-            MinistrySummaryData(
-                id=ministry.id,
-                name=ministry.name,
-                title_count=ministry_id_to_office_title_count.get(ministry.id, 0),
-                put_to_report_count=ministry_id_to_put_to_report_count.get(
-                    ministry.id, 0
-                ),
-                answered_by_report_count=ministry_id_to_answered_by_report_count.get(
-                    ministry.id, 0
-                ),
+            ranked_entry.entry
+            for ranked_entry in sorted(
+                ranked_ministries, key=_get_ranked_entry_sort_key
             )
-            for ministry in CRUDMinistry(session).get_all()
-        ]
+        ],
+        portfolios=[
+            ranked_entry.entry
+            for ranked_entry in sorted(
+                ranked_portfolios, key=_get_ranked_entry_sort_key
+            )
+        ],
+        offices=sorted(offices, key=_get_office_entry_sort_key),
+        former_ministries=sorted(former_ministries, key=_get_former_entry_sort_key),
+        former_offices=sorted(former_offices, key=_get_former_entry_sort_key),
     )
 
 

@@ -11,16 +11,26 @@ from enums import (
 )
 
 
-class MinistrySummaryData(BaseModel):
-    id: int
+class MinistryIndexHolderData(BaseModel):
     name: str
-    title_count: int
-    put_to_report_count: int
-    answered_by_report_count: int
+    role: str
+
+
+class MinistryIndexEntryData(BaseModel):
+    slug: str
+    name: str
+    first_sitting_date: date
+    last_sitting_date: date
+    holders: list[MinistryIndexHolderData]
+    vacant_since: Optional[date]
 
 
 class GetAllMinistriesResponse(BaseModel):
-    ministries: list[MinistrySummaryData]
+    ministries: list[MinistryIndexEntryData]
+    portfolios: list[MinistryIndexEntryData]
+    offices: list[MinistryIndexEntryData]
+    former_ministries: list[MinistryIndexEntryData]
+    former_offices: list[MinistryIndexEntryData]
 
 
 class MinistryTitleData(BaseModel):

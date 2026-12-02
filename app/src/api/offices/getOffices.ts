@@ -5,18 +5,6 @@ import type {
   OfficeTitleMinistrySource,
 } from '@/constants/offices/enums'
 
-export interface MinistrySummaryData {
-  id: number
-  name: string
-  title_count: number
-  put_to_report_count: number
-  answered_by_report_count: number
-}
-
-export interface GetAllMinistriesResponse {
-  ministries: MinistrySummaryData[]
-}
-
 export interface MinistryTitleData {
   office_printed: string
   source: OfficeTitleMinistrySource

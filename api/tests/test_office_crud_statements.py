@@ -6,12 +6,9 @@ from sqlalchemy.sql.expression import ClauseElement
 from sqlmodel import Session
 
 from crud.report import CRUDReport
-from crud.report_participant import CRUDReportParticipant
-from crud.report_put_to import CRUDReportPutTo
 from enums import ParticipantRole
 
 _EXCLUDED_REPORT_IDS = (7, 8)
-_EXCLUDED_SPRS_REPORT_IDS = ("x#", "y#")
 _MINISTRY_ID = 3
 _REPORT_ID_NOT_IN = "report.id NOT IN (7, 8)"
 
@@ -80,24 +77,6 @@ _OFFICE_CALLS = (
         ),
         _REPORT_ID_NOT_IN,
         id="count of reports answered by a ministry",
-    ),
-    pytest.param(
-        lambda session: CRUDReportParticipant(
-            session
-        ).get_ministry_id_to_report_count_by_role_excluding_report_ids(
-            ParticipantRole.ANSWERER, list(_EXCLUDED_REPORT_IDS)
-        ),
-        "report_participant.report_id NOT IN (7, 8)",
-        id="answered-by count per ministry",
-    ),
-    pytest.param(
-        lambda session: CRUDReportPutTo(
-            session
-        ).get_ministry_id_to_report_count_excluding_sprs_report_ids(
-            list(_EXCLUDED_SPRS_REPORT_IDS)
-        ),
-        "report_put_to.sprs_report_id NOT IN ('x#', 'y#')",
-        id="put-to count per ministry",
     ),
 )
 

@@ -1,4 +1,3 @@
-from sqlalchemy import func
 from sqlmodel import Session, col, select
 
 from database.office_title_ministry import OfficeTitleMinistry
@@ -34,12 +33,3 @@ class CRUDOfficeTitleMinistry:
             )
         )
         return list(self.session.exec(statement).all())
-
-    def get_ministry_id_to_office_title_count(self) -> dict[int, int]:
-        statement = select(col(OfficeTitleMinistry.ministry_id), func.count()).group_by(
-            col(OfficeTitleMinistry.ministry_id)
-        )
-        rows = self.session.exec(statement).all()
-        return {
-            ministry_id: office_title_count for ministry_id, office_title_count in rows
-        }
