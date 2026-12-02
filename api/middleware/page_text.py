@@ -5,6 +5,7 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 from html import escape
+from itertools import groupby
 from operator import attrgetter
 from typing import Mapping, Optional
 from urllib.parse import quote, urlencode, urlsplit
@@ -2541,7 +2542,11 @@ _MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE = (
     "Took over work from the Ministry of {name}, {date}"
 )
 _MINISTRY_SOURCE_TEMPLATE = "Source: {name}"
-_MINISTRIES_NOTES_LABEL = "Notes"
+_MINISTRIES_NOTES_HEADING = "Notes"
+# NOTE: the same as NOTES_HEADING_ID and FOOTNOTE_BACK_LINK_NAME in app/src/constants/constants.ts
+_MINISTRIES_NOTES_HEADING_ID = "notes"
+_FOOTNOTE_BACK_LINK_NAME = "Back to text"
+_FOOTNOTE_BACK_LINK_TEXT = "^"
 _MINISTRY_NUMBER_SLOT = "{number}"
 _MINISTRY_EARLIER_NAME_SLOT = "{earlier_name}"
 _MINISTRY_LATER_NAME_SLOT = "{later_name}"
@@ -2697,12 +2702,17 @@ def _get_ministry_note_id(footnote_number: int) -> str:
     return f"ministry-note-{footnote_number}"
 
 
+def _get_ministry_note_ref_id(footnote_number: int) -> str:
+    return f"{_get_ministry_note_id(footnote_number)}-ref"
+
+
 def _get_ministry_note_marker_html(footnote_number: int, name: str) -> str:
     marker_name = _MINISTRY_NOTE_MARKER_NAME_TEMPLATE.replace(
         _MINISTRY_NUMBER_SLOT, str(footnote_number)
     ).replace(_MINISTRY_NAME_SLOT, name)
     return (
-        f'<sup><a href="#{_get_ministry_note_id(footnote_number)}" '
+        f'<sup><a id="{_get_ministry_note_ref_id(footnote_number)}" '
+        f'href="#{_get_ministry_note_id(footnote_number)}" '
         f'aria-label="{escape(marker_name)}">{footnote_number}</a></sup>'
     )
 
@@ -2813,8 +2823,8 @@ def _get_ministry_source_link_html(source_url: str) -> str:
     )
 
 
-def _get_ministry_note_rename_html(rename: MinistryIndexRenameData) -> str:
-    rename_line = (
+def _get_ministry_note_rename_line(rename: MinistryIndexRenameData) -> str:
+    return (
         _MINISTRY_NOTE_RENAME_TEMPLATE.replace(
             _MINISTRY_EARLIER_NAME_SLOT, rename.earlier_name
         )
@@ -2824,21 +2834,32 @@ def _get_ministry_note_rename_html(rename: MinistryIndexRenameData) -> str:
             _get_ministry_note_date_text(rename.effective_date_printed),
         )
     )
-    return (
-        f"<li>{escape(rename_line)} "
-        f"{_get_ministry_source_link_html(rename.source_url)}</li>"
+
+
+def _get_ministry_note_source_run_html(
+    renames: list[MinistryIndexRenameData],
+) -> str:
+    rename_lines = " ".join(
+        escape(_get_ministry_note_rename_line(rename)) for rename in renames
     )
+    return f"{rename_lines} ({_get_ministry_source_link_html(renames[-1].source_url)})"
 
 
 def _get_ministry_note_item_html(
     footnote_number: int, entry: MinistryIndexEntryData
 ) -> str:
-    rename_items = "".join(
-        _get_ministry_note_rename_html(rename) for rename in entry.renames
+    back_link = (
+        f'<a href="#{_get_ministry_note_ref_id(footnote_number)}" '
+        f'aria-label="{escape(_FOOTNOTE_BACK_LINK_NAME)}">'
+        f"{_FOOTNOTE_BACK_LINK_TEXT}</a>"
+    )
+    source_runs = " ".join(
+        _get_ministry_note_source_run_html(list(renames))
+        for _, renames in groupby(entry.renames, key=attrgetter("source_url"))
     )
     return (
         f'<li id="{_get_ministry_note_id(footnote_number)}">'
-        f"<p>{escape(entry.name)}</p><ul>{rename_items}</ul></li>"
+        f"<p>{back_link} {source_runs}</p></li>"
     )
 
 
@@ -2848,7 +2869,9 @@ def _get_ministry_notes_lines(
     if entries_with_renames == []:
         return []
     return [
-        f'<section aria-label="{escape(_MINISTRIES_NOTES_LABEL)}"><ol>',
+        f'<section aria-labelledby="{_MINISTRIES_NOTES_HEADING_ID}">'
+        f'<h2 id="{_MINISTRIES_NOTES_HEADING_ID}">'
+        f"{escape(_MINISTRIES_NOTES_HEADING)}</h2><ol>",
         *[
             _get_ministry_note_item_html(footnote_number, entry)
             for footnote_number, entry in enumerate(entries_with_renames, start=1)
