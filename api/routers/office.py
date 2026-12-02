@@ -16,6 +16,7 @@ from validators.unreleased_endpoint import validate_can_read_unreleased_endpoint
 
 _DEFAULT_PAGE_SIZE = 20
 _MAX_PAGE_SIZE = 100
+_MINISTRY_SLUG_MAX_LENGTH = 100
 
 router = APIRouter(
     prefix="/offices",
@@ -31,12 +32,14 @@ def get_all_ministries(
     return office_service.get_all_ministries(session)
 
 
-@router.get("/ministries/{ministry_id}", status_code=200)
+@router.get("/ministries/{ministry_slug}", status_code=200)
 def get_ministry(
-    ministry_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
+    ministry_slug: str = Path(
+        pattern=NO_NUL_BYTE_PATTERN, max_length=_MINISTRY_SLUG_MAX_LENGTH
+    ),
     session: Session = Depends(get_session),
 ) -> GetMinistryResponse:
-    return office_service.get_ministry(ministry_id, session)
+    return office_service.get_ministry(ministry_slug, session)
 
 
 @router.get("/ministries/{ministry_id}/questions", status_code=200)

@@ -5,9 +5,9 @@ from pydantic import BaseModel
 
 from enums import (
     AttendanceOfficeSource,
+    MinistrySeeAlsoDirection,
     OfficeClass,
     OfficeMisreadNeighbourSide,
-    OfficeTitleMinistrySource,
 )
 
 
@@ -31,25 +31,6 @@ class GetAllMinistriesResponse(BaseModel):
     offices: list[MinistryIndexEntryData]
     former_ministries: list[MinistryIndexEntryData]
     former_offices: list[MinistryIndexEntryData]
-
-
-class MinistryTitleData(BaseModel):
-    office_printed: str
-    source: OfficeTitleMinistrySource
-
-
-class MinistrySeeAlsoData(BaseModel):
-    ministry_id: int
-    name: str
-    note: str
-    source_url: str
-
-
-class GetMinistryResponse(BaseModel):
-    id: int
-    name: str
-    titles: list[MinistryTitleData]
-    see_also: list[MinistrySeeAlsoData]
 
 
 class MinistryReferenceData(BaseModel):
@@ -132,6 +113,45 @@ class PersonPrintedRangesMembershipData(BaseModel):
     parliament_number: int
     is_continued_into_parliament_1: bool
     ranges: list[PrintedRangeData]
+
+
+class MinistryRenameData(BaseModel):
+    name: str
+    effective_date_printed: str
+    source_title: str
+    source_url: str
+
+
+class MinistryPrintedNameData(BaseModel):
+    name: str
+    first_sitting_date: date
+    last_sitting_date: date
+    renamed_to: Optional[MinistryRenameData]
+
+
+class MinistrySeeAlsoData(BaseModel):
+    direction: MinistrySeeAlsoDirection
+    slug: str
+    name: str
+    effective_date_printed: str
+    source_title: str
+    source_url: str
+
+
+class MinistryPageHolderData(BaseModel):
+    person_id: int
+    person_slug: str
+    name: str
+    memberships: list[PersonPrintedRangesMembershipData]
+
+
+class GetMinistryResponse(BaseModel):
+    slug: str
+    name: str
+    is_former: bool
+    names: list[MinistryPrintedNameData]
+    see_also: list[MinistrySeeAlsoData]
+    holders: list[MinistryPageHolderData]
 
 
 class GetPersonPrintedRangesResponse(BaseModel):

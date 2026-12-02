@@ -13,14 +13,6 @@ class CRUDOfficeTitleMinistry:
         )
         return list(self.session.exec(statement).all())
 
-    def get_all_by_ministry_id(self, ministry_id: int) -> list[OfficeTitleMinistry]:
-        statement = (
-            select(OfficeTitleMinistry)
-            .where(OfficeTitleMinistry.ministry_id == ministry_id)
-            .order_by(col(OfficeTitleMinistry.office_printed))
-        )
-        return list(self.session.exec(statement).all())
-
     def get_all_by_office_printeds(
         self, office_printeds: list[str]
     ) -> list[OfficeTitleMinistry]:

@@ -46,6 +46,7 @@ _PERSON_BILLS_INTERFACES_FILE = "src/api/people/getPersonBills.ts"
 _PERSON_PRINTED_RANGES_INTERFACES_FILE = "src/api/people/getPersonPrintedRanges.ts"
 _OFFICES_INTERFACES_FILE = "src/api/offices/getOffices.ts"
 _ALL_MINISTRIES_INTERFACES_FILE = "src/api/offices/getAllMinistries.ts"
+_MINISTRY_INTERFACES_FILE = "src/api/offices/getMinistry.ts"
 _ALL_DIVISIONS_INTERFACES_FILE = "src/api/divisions/getAllDivisions.ts"
 _DIVISION_INTERFACES_FILE = "src/api/divisions/getDivision.ts"
 _ALL_MINUTES_INTERFACES_FILE = "src/api/minutes/getAllMinutes.ts"
@@ -232,15 +233,23 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ),
     (
         "GetMinistryResponse",
-        f"{_OFFICES_INTERFACES_FILE}::GetMinistryResponse",
+        f"{_MINISTRY_INTERFACES_FILE}::GetMinistryResponse",
     ),
     (
-        "MinistryTitleData",
-        f"{_OFFICES_INTERFACES_FILE}::MinistryTitleData",
+        "MinistryPrintedNameData",
+        f"{_MINISTRY_INTERFACES_FILE}::MinistryPrintedNameData",
+    ),
+    (
+        "MinistryRenameData",
+        f"{_MINISTRY_INTERFACES_FILE}::MinistryRenameData",
     ),
     (
         "MinistrySeeAlsoData",
-        f"{_OFFICES_INTERFACES_FILE}::MinistrySeeAlsoData",
+        f"{_MINISTRY_INTERFACES_FILE}::MinistrySeeAlsoData",
+    ),
+    (
+        "MinistryPageHolderData",
+        f"{_MINISTRY_INTERFACES_FILE}::MinistryPageHolderData",
     ),
     (
         "GetMinistryQuestionsResponse",

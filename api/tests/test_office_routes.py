@@ -16,7 +16,7 @@ _GATE_SETTING_NAME = "is_unreleased_endpoints_enabled"
     "path",
     [
         "/offices/ministries",
-        "/offices/ministries/1",
+        "/offices/ministries/finance",
         "/offices/ministries/1/questions?by=put_to",
         "/offices/memberships/1/printed-ranges",
         "/offices/reports/any-report-slug",

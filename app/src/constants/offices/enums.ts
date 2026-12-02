@@ -16,11 +16,6 @@ export enum AttendanceOfficeSource {
   BEFORE_EX_OFFICIO_BRACKET = 'BEFORE_EX_OFFICIO_BRACKET',
 }
 
-export enum OfficeTitleMinistrySource {
-  CLOSED_LIST_RULE = 'CLOSED_LIST_RULE',
-  HAND_KEPT_TITLE = 'HAND_KEPT_TITLE',
-}
-
 export enum OfficeMisreadNeighbourSide {
   BOTH = 'BOTH',
   BEFORE = 'BEFORE',

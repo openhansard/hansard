@@ -10,7 +10,6 @@ from sqlmodel import Session
 from crud.attendance_office import CRUDAttendanceOffice
 from crud.membership import CRUDMembership
 from crud.ministry import CRUDMinistry
-from crud.ministry_see_also import CRUDMinistrySeeAlso
 from crud.minutes import CRUDMinutes
 from crud.minutes_attendance_office import CRUDMinutesAttendanceOffice
 from crud.office_printed_range import CRUDOfficePrintedRange
@@ -21,6 +20,7 @@ from crud.report_participant import CRUDReportParticipant
 from crud.report_put_to import CRUDReportPutTo
 from database.attendance_office import AttendanceOffice
 from database.ministry import Ministry
+from database.ministry_see_also import MinistrySeeAlso
 from database.office_printed_range import OfficePrintedRange
 from database.person import Person
 from database.report import Report
@@ -29,6 +29,8 @@ from database.report_put_to import ReportPutTo
 from database.speaker import Speaker
 from enums import (
     MinistryQuestionRelation,
+    MinistrySeeAlsoDirection,
+    MinistrySeeAlsoKind,
     OfficeMisreadNeighbourSide,
     ParticipantRole,
 )
@@ -42,6 +44,11 @@ from middleware.membership import get_membership_id_to_person
 from middleware.ministry_page import (
     MinistryPage,
     MinistryPageKind,
+    MinistryPagePart,
+    MinistryPageReading,
+    get_effective_date,
+    get_ministry_page_by_name_and_date,
+    get_ministry_page_by_slug,
     get_ministry_page_reading,
     is_ministry_page_printed_at,
 )
@@ -60,10 +67,12 @@ from schemas.office import (
     GetReportOfficesResponse,
     MinistryIndexEntryData,
     MinistryIndexHolderData,
+    MinistryPageHolderData,
+    MinistryPrintedNameData,
     MinistryQuestionData,
     MinistryReferenceData,
+    MinistryRenameData,
     MinistrySeeAlsoData,
-    MinistryTitleData,
     MinutesTitleData,
     OfficeLaneData,
     OfficeMisreadData,
@@ -73,6 +82,7 @@ from schemas.office import (
     PutToData,
 )
 from utils.office_lane import OfficeLane, get_office_lanes
+from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
 
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
@@ -848,43 +858,300 @@ def get_all_ministries(session: Session) -> GetAllMinistriesResponse:
     )
 
 
-def get_ministry(ministry_id: int, session: Session) -> GetMinistryResponse:
-    ministry = _get_validated_ministry(ministry_id, session)
-    ministry_see_alsos = CRUDMinistrySeeAlso(session).get_all_by_ministry_id(
-        ministry.id
+def _get_rename_data(
+    rename: MinistrySeeAlso, ministry_id_to_ministry: dict[int, Ministry]
+) -> MinistryRenameData:
+    return MinistryRenameData(
+        name=ministry_id_to_ministry[rename.see_also_ministry_id].name,
+        effective_date_printed=rename.effective_date_printed,
+        source_title=rename.source_title,
+        source_url=rename.source_url,
     )
-    see_also_ministry_id_to_ministry = {
-        see_also_ministry.id: see_also_ministry
-        for see_also_ministry in CRUDMinistry(session).get_by_ids(
-            [
-                ministry_see_also.see_also_ministry_id
-                for ministry_see_also in ministry_see_alsos
-            ]
+
+
+def _get_printed_name_data(
+    part: MinistryPagePart, ministry_id_to_ministry: dict[int, Ministry]
+) -> MinistryPrintedNameData:
+    printed_ranges = [
+        office_lane_range.printed_range for office_lane_range in part.lane_ranges
+    ]
+    return MinistryPrintedNameData(
+        name=part.name,
+        first_sitting_date=min(
+            printed_range.first_sitting_date for printed_range in printed_ranges
+        ).date(),
+        last_sitting_date=max(
+            printed_range.last_sitting_date for printed_range in printed_ranges
+        ).date(),
+        renamed_to=(
+            None
+            if part.renamed_to is None
+            else _get_rename_data(part.renamed_to, ministry_id_to_ministry)
+        ),
+    )
+
+
+def _get_ministry_page_slug_by_name_and_date(
+    ministry_page_reading: MinistryPageReading, name: str, effective_date: date
+) -> Optional[str]:
+    try:
+        return get_ministry_page_by_name_and_date(
+            ministry_page_reading, name, effective_date
+        ).slug
+    except OfficeMinistryNotFoundException:
+        return None
+
+
+def _get_see_also_effective_date(ministry_see_also: MinistrySeeAlso) -> date:
+    return get_effective_date(ministry_see_also.effective_date_printed)
+
+
+def _get_see_also_data(
+    ministry_page_reading: MinistryPageReading,
+    direction: MinistrySeeAlsoDirection,
+    other_ministry: Ministry,
+    ministry_see_also: MinistrySeeAlso,
+) -> MinistrySeeAlsoData:
+    return MinistrySeeAlsoData(
+        direction=direction,
+        slug=get_ministry_page_by_name_and_date(
+            ministry_page_reading,
+            other_ministry.name,
+            _get_see_also_effective_date(ministry_see_also),
+        ).slug,
+        name=other_ministry.name,
+        effective_date_printed=ministry_see_also.effective_date_printed,
+        source_title=ministry_see_also.source_title,
+        source_url=ministry_see_also.source_url,
+    )
+
+
+def _get_see_also_datas(
+    ministry_page_reading: MinistryPageReading, ministry_page: MinistryPage
+) -> list[MinistrySeeAlsoData]:
+    see_also_datas: list[MinistrySeeAlsoData] = []
+    formed_from_see_alsos = sorted(
+        (
+            ministry_see_also
+            for ministry_see_also in ministry_page_reading.ministry_see_alsos
+            if ministry_see_also.kind == MinistrySeeAlsoKind.FORMED_FROM
+        ),
+        key=_get_see_also_effective_date,
+    )
+    for ministry_see_also in formed_from_see_alsos:
+        from_ministry = ministry_page_reading.ministry_id_to_ministry[
+            ministry_see_also.ministry_id
+        ]
+        to_ministry = ministry_page_reading.ministry_id_to_ministry[
+            ministry_see_also.see_also_ministry_id
+        ]
+        effective_date = _get_see_also_effective_date(ministry_see_also)
+        is_from_on_page = (
+            _get_ministry_page_slug_by_name_and_date(
+                ministry_page_reading, from_ministry.name, effective_date
+            )
+            == ministry_page.slug
         )
+        is_to_on_page = (
+            _get_ministry_page_slug_by_name_and_date(
+                ministry_page_reading, to_ministry.name, effective_date
+            )
+            == ministry_page.slug
+        )
+        if is_from_on_page and is_to_on_page:
+            continue
+        if is_from_on_page:
+            see_also_datas.append(
+                _get_see_also_data(
+                    ministry_page_reading,
+                    MinistrySeeAlsoDirection.TO_OTHER,
+                    to_ministry,
+                    ministry_see_also,
+                )
+            )
+            continue
+        if is_to_on_page:
+            see_also_datas.append(
+                _get_see_also_data(
+                    ministry_page_reading,
+                    MinistrySeeAlsoDirection.FROM_OTHER,
+                    from_ministry,
+                    ministry_see_also,
+                )
+            )
+    return see_also_datas
+
+
+def _get_page_printed_range_data(
+    printed_range_data: PrintedRangeData, page_lane_names: set[str]
+) -> PrintedRangeData:
+    return PrintedRangeData(
+        office_printed=printed_range_data.office_printed,
+        office_class=printed_range_data.office_class,
+        ministries=printed_range_data.ministries,
+        lanes=[
+            office_lane_data
+            for office_lane_data in printed_range_data.lanes
+            if office_lane_data.name in page_lane_names
+        ],
+        sitting_count=printed_range_data.sitting_count,
+        first_print=printed_range_data.first_print,
+        last_print=printed_range_data.last_print,
+        misread=printed_range_data.misread,
+        minutes_titles=printed_range_data.minutes_titles,
+    )
+
+
+def _get_membership_parliament_number(membership: Speaker) -> int:
+    return membership.parliament_number
+
+
+def _get_page_membership_datas(
+    page_lane_ranges: list[OfficeLaneRange], session: Session
+) -> list[PersonPrintedRangesMembershipData]:
+    membership_ids = list(
+        {
+            office_lane_range.printed_range.speaker_id
+            for office_lane_range in page_lane_ranges
+        }
+    )
+    page_printed_range_ids = {
+        office_lane_range.printed_range.id for office_lane_range in page_lane_ranges
     }
+    page_lane_names = {
+        office_lane_range.lane.name for office_lane_range in page_lane_ranges
+    }
+    printed_ranges = CRUDOfficePrintedRange(session).get_all_by_membership_ids(
+        membership_ids
+    )
+    attendance_office_id_to_attendance_office = (
+        _get_attendance_office_id_to_attendance_office(printed_ranges, session)
+    )
+    membership_id_to_minutes_title_prints = _get_membership_id_to_minutes_title_prints(
+        membership_ids, session
+    )
+    office_printed_to_ministries = _get_office_printed_to_ministries(
+        _get_office_printeds_with_minutes_titles(
+            printed_ranges,
+            [
+                minutes_title_print
+                for minutes_title_prints in membership_id_to_minutes_title_prints.values()
+                for minutes_title_print in minutes_title_prints
+            ],
+        ),
+        session,
+    )
+    word_to_sitting_count = _get_word_to_sitting_count(session)
+    membership_id_to_printed_ranges: dict[int, list[OfficePrintedRange]] = {}
+    for printed_range in printed_ranges:
+        membership_id_to_printed_ranges.setdefault(printed_range.speaker_id, []).append(
+            printed_range
+        )
+    membership_datas: list[PersonPrintedRangesMembershipData] = []
+    for membership in sorted(
+        CRUDMembership(session).get_by_ids(membership_ids),
+        key=_get_membership_parliament_number,
+    ):
+        membership_printed_ranges = membership_id_to_printed_ranges[membership.id]
+        printed_range_datas = _get_printed_range_datas(
+            membership_printed_ranges,
+            attendance_office_id_to_attendance_office,
+            office_printed_to_ministries,
+            word_to_sitting_count,
+            membership_id_to_minutes_title_prints.get(membership.id, []),
+        )
+        page_printed_range_datas = [
+            _get_page_printed_range_data(printed_range_data, page_lane_names)
+            for printed_range, printed_range_data in zip(
+                membership_printed_ranges, printed_range_datas
+            )
+            if printed_range.id in page_printed_range_ids
+        ]
+        membership_datas.extend(
+            membership_data
+            for membership_data in _get_person_printed_ranges_membership_datas(
+                membership, page_printed_range_datas, session
+            )
+            if len(membership_data.ranges) > 0
+        )
+    return membership_datas
+
+
+def _get_ministry_page_holder_datas(
+    ministry_page: MinistryPage, session: Session
+) -> list[MinistryPageHolderData]:
+    page_lane_ranges = [
+        office_lane_range
+        for part in ministry_page.parts
+        for office_lane_range in part.lane_ranges
+    ]
+    membership_id_to_person = get_membership_id_to_person(
+        list(
+            {
+                office_lane_range.printed_range.speaker_id
+                for office_lane_range in page_lane_ranges
+            }
+        ),
+        session,
+    )
+    person_id_to_first_print_date: dict[int, date] = {}
+    for office_lane_range in page_lane_ranges:
+        person = membership_id_to_person.get(office_lane_range.printed_range.speaker_id)
+        if person is None:
+            continue
+        first_print_date = office_lane_range.printed_range.first_sitting_date.date()
+        person_id_to_first_print_date[person.id] = min(
+            first_print_date,
+            person_id_to_first_print_date.get(person.id, first_print_date),
+        )
+    person_id_to_membership_datas: dict[
+        int, list[PersonPrintedRangesMembershipData]
+    ] = {}
+    for membership_data in _get_page_membership_datas(page_lane_ranges, session):
+        person = membership_id_to_person.get(membership_data.membership_id)
+        if person is None:
+            continue
+        person_id_to_membership_datas.setdefault(person.id, []).append(membership_data)
+    person_id_to_person = {
+        person.id: person for person in membership_id_to_person.values()
+    }
+    return [
+        MinistryPageHolderData(
+            person_id=person_id,
+            person_slug=get_person_slug(person_id_to_person[person_id].canonical_name),
+            name=person_id_to_person[person_id].canonical_name,
+            memberships=person_id_to_membership_datas[person_id],
+        )
+        for _, _, person_id in sorted(
+            (
+                person_id_to_first_print_date[person_id],
+                person_id_to_person[person_id].canonical_name,
+                person_id,
+            )
+            for person_id in person_id_to_membership_datas
+        )
+    ]
+
+
+def get_ministry(ministry_slug: str, session: Session) -> GetMinistryResponse:
+    ministry_page_reading = get_ministry_page_reading(session)
+    ministry_page = get_ministry_page_by_slug(ministry_page_reading, ministry_slug)
     return GetMinistryResponse(
-        id=ministry.id,
-        name=ministry.name,
-        titles=[
-            MinistryTitleData(
-                office_printed=office_title_ministry.office_printed,
-                source=office_title_ministry.source,
+        slug=ministry_page.slug,
+        name=ministry_page.name,
+        is_former=(
+            ministry_page.kind != MinistryPageKind.OFFICE
+            and not is_ministry_page_printed_at(
+                ministry_page, ministry_page_reading.latest_sitting_date
             )
-            for office_title_ministry in CRUDOfficeTitleMinistry(
-                session
-            ).get_all_by_ministry_id(ministry.id)
+        ),
+        names=[
+            _get_printed_name_data(part, ministry_page_reading.ministry_id_to_ministry)
+            for part in ministry_page.parts
+            if len(part.lane_ranges) > 0
         ],
-        see_also=[
-            MinistrySeeAlsoData(
-                ministry_id=ministry_see_also.see_also_ministry_id,
-                name=see_also_ministry_id_to_ministry[
-                    ministry_see_also.see_also_ministry_id
-                ].name,
-                note=ministry_see_also.note,
-                source_url=ministry_see_also.source_url,
-            )
-            for ministry_see_also in ministry_see_alsos
-        ],
+        see_also=_get_see_also_datas(ministry_page_reading, ministry_page),
+        holders=_get_ministry_page_holder_datas(ministry_page, session),
     )
 
 

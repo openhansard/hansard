@@ -274,3 +274,8 @@ class MinutesFileFormat(StrEnum):
 class MinistrySeeAlsoKind(StrEnum):
     RENAMED = "RENAMED"
     FORMED_FROM = "FORMED_FROM"
+
+
+class MinistrySeeAlsoDirection(StrEnum):
+    TO_OTHER = "TO_OTHER"
+    FROM_OTHER = "FROM_OTHER"

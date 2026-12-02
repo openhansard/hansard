@@ -2,27 +2,7 @@ import type {
   AttendanceOfficeSource,
   OfficeClass,
   OfficeMisreadNeighbourSide,
-  OfficeTitleMinistrySource,
 } from '@/constants/offices/enums'
-
-export interface MinistryTitleData {
-  office_printed: string
-  source: OfficeTitleMinistrySource
-}
-
-export interface MinistrySeeAlsoData {
-  ministry_id: number
-  name: string
-  note: string
-  source_url: string
-}
-
-export interface GetMinistryResponse {
-  id: number
-  name: string
-  titles: MinistryTitleData[]
-  see_also: MinistrySeeAlsoData[]
-}
 
 export interface MinistryReferenceData {
   id: number
