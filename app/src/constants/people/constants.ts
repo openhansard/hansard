@@ -8,6 +8,10 @@ export const SPELLING_NOTE_ID = 'spelling-note'
 
 export const SPELLING_NOTE_NUMBER = 1
 
+export const SUMMARY_NOTE_REF_LETTER = 'a'
+
+export const RECORD_NOTE_REF_LETTER = 'b'
+
 export const OFFICE_CHART_ASSEMBLY_LABEL = 'Assembly'
 
 export const OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT = '{printed}'

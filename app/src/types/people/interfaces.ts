@@ -31,7 +31,6 @@ export interface SpellingNoteSegment {
 
 export interface PartyNote {
   number: number
-  label: string
   partyAffiliations: PartyAffiliationData[]
 }
 

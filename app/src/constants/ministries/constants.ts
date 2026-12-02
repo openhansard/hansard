@@ -36,8 +36,6 @@ export const MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE =
 
 export const MINISTRY_SOURCE_TEMPLATE = 'Source: {name}'
 
-export const MINISTRIES_NOTES_LABEL = 'Notes'
-
 export const MINISTRY_NUMBER_SLOT = '{number}'
 
 export const MINISTRY_EARLIER_NAME_SLOT = '{earlier_name}'

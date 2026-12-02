@@ -51,7 +51,6 @@ import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import { useAllPersonBills } from '@/hooks/useAllPersonBills'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { formatParliament } from '@/lib/format'
 import {
   countPersonBills,
   groupPersonBillsByParliament,
@@ -265,10 +264,7 @@ export const Route = createFileRoute('/people/$personSlug')({
     const nameSpellings = getNameSpellings(data)
     const otherNames = formatOtherNames(nameSpellings)
     const membershipToPartyNote = getMembershipToPartyNote(
-      data.memberships.map((membership) => ({
-        label: formatParliament(membership.parliament_number),
-        membership,
-      })),
+      data.memberships,
       nameSpellings.length > 0 ? SPELLING_NOTE_NUMBER + 1 : undefined
     )
     const firstReportsPage = reports.data?.pages[0]

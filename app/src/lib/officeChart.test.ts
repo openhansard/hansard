@@ -303,7 +303,7 @@ describe('buildOfficeChartPartyLanes', () => {
         'Nominated Member',
       ]),
     ]
-    const note = { number: 1, label: 'Parliament 6', partyAffiliations: [] }
+    const note = { number: 1, partyAffiliations: [] }
     const lanes = buildOfficeChartPartyLanes(
       memberships,
       columns,

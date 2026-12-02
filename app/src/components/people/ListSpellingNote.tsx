@@ -1,4 +1,5 @@
 import { LinkExternal } from '@/components/layout/LinkExternal'
+import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
 import { SPELLING_NOTE_ID } from '@/constants/people/constants'
 import { PersonNameSpellingKind } from '@/constants/people/enums'
@@ -38,24 +39,21 @@ export function ListSpellingNote({ nameSpellings }: ListSpellingNoteProps) {
   )
 
   return (
-    <li id={SPELLING_NOTE_ID} className="space-y-1">
-      <p className="text-foreground font-medium">Spelling</p>
-      <ul className="space-y-1">
+    <li id={SPELLING_NOTE_ID}>
+      <p>
+        <LinkFootnoteBack noteId={SPELLING_NOTE_ID} />
         {nameSpellings.map(({ spelling, note }) => (
-          <li key={spelling}>
+          <Fragment key={spelling}>
+            {' '}
             <span className="text-foreground">{`${spelling}.`}</span>{' '}
             {splitSpellingNote(note).map((segment, index) => (
               <Fragment key={index}>{renderSegment(segment)}</Fragment>
             ))}
-          </li>
+          </Fragment>
         ))}
-      </ul>
-      {hasTransliteration && (
-        <p>
-          The two are the same name, written in English letters in different
-          ways.
-        </p>
-      )}
+        {hasTransliteration &&
+          ' The two are the same name, written in English letters in different ways.'}
+      </p>
     </li>
   )
 }

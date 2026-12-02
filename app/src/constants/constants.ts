@@ -89,6 +89,12 @@ export const VISITED_EMPHASISED_LINK_CLASS_NAME =
 export const SMALL_LINK_CLASS_NAME =
   'text-link text-sm outline-hidden hover:underline focus-visible:underline focus-visible:decoration-ring'
 
+export const NOTES_HEADING = 'Notes'
+
+export const NOTES_HEADING_ID = 'notes'
+
+export const FOOTNOTE_BACK_LINK_NAME = 'Back to text'
+
 export const MARK_CLASS_NAME =
   'bg-highlight text-highlight-foreground rounded-xs px-0.5 font-semibold'
 

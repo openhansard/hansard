@@ -1,23 +1,55 @@
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
+import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
 import { ListSpellingNote } from '@/components/people/ListSpellingNote'
-import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
+import {
+  NOTES_HEADING,
+  NOTES_HEADING_ID,
+  UNDERLINED_LINK_CLASS_NAME,
+} from '@/constants/constants'
+import {
+  RECORD_NOTE_REF_LETTER,
+  SUMMARY_NOTE_REF_LETTER,
+} from '@/constants/people/constants'
 import { formatPartyAffiliationStart, formatSourceUrlHost } from '@/lib/format'
-import { getPartyNoteId } from '@/lib/utils'
+import { getPartyNoteId, groupFootnoteFactsBySource } from '@/lib/utils'
 import type {
   PartyAffiliationData,
   PartyNote,
   PersonNameSpellingData,
 } from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
+import { Fragment } from 'react'
+
+const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
+
+const NOTES_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
+
+const TWICE_MARKED_REF_LETTERS = [
+  SUMMARY_NOTE_REF_LETTER,
+  RECORD_NOTE_REF_LETTER,
+]
+
+function getPartyAffiliationSourceKey(
+  partyAffiliation: PartyAffiliationData
+): string {
+  return (
+    partyAffiliation.source_report?.report_slug ??
+    partyAffiliation.source_url ??
+    ''
+  )
+}
 
 interface ListPartyNotesProps {
   notes: PartyNote[]
   nameSpellings?: PersonNameSpellingData[]
+  summaryPartyNoteNumber?: number
 }
 
 export function ListPartyNotes({
   notes,
   nameSpellings = [],
+  summaryPartyNoteNumber,
 }: ListPartyNotesProps) {
   const hasSpellingNote = nameSpellings.length > 0
 
@@ -45,34 +77,58 @@ export function ListPartyNotes({
     return null
   }
 
+  function renderBracketedSource(partyAffiliation: PartyAffiliationData) {
+    const source = renderSource(partyAffiliation)
+    if (source === null) return null
+    return <> ({source})</>
+  }
+
+  function renderSourceRun(run: PartyAffiliationData[]) {
+    return run.map((partyAffiliation, index) => (
+      <Fragment
+        key={`${partyAffiliation.started_on}-${partyAffiliation.party}`}
+      >
+        {' '}
+        <span className="text-foreground">
+          {`${formatPartyAffiliationStart(partyAffiliation)}, ${partyAffiliation.party}.`}
+        </span>{' '}
+        {partyAffiliation.event}
+        {index === run.length - 1 && renderBracketedSource(partyAffiliation)}
+      </Fragment>
+    ))
+  }
+
   return (
-    <section
-      aria-label={hasSpellingNote ? 'Notes' : 'Party notes'}
-      className="border-separator text-muted-foreground border-t pt-4 text-sm"
-    >
-      <ol className="max-w-prose list-decimal space-y-3 pl-5">
+    <section aria-labelledby={NOTES_HEADING_ID} className="space-y-4">
+      <HeadingSection
+        id={NOTES_HEADING_ID}
+        name={NOTES_HEADING}
+        className={SECTION_HEADING_ROW_CLASS_NAME}
+        headingClassName={NOTES_HEADING_CLASS_NAME}
+      />
+      <ol className="text-muted-foreground max-w-prose list-decimal space-y-3 pl-5 text-sm">
         {hasSpellingNote && <ListSpellingNote nameSpellings={nameSpellings} />}
-        {notes.map((note) => (
-          <li
-            key={note.number}
-            id={getPartyNoteId(note.number)}
-            className="space-y-1"
-          >
-            <p className="text-foreground font-medium">{note.label}</p>
-            <ul className="space-y-1">
-              {note.partyAffiliations.map((partyAffiliation) => (
-                <li
-                  key={`${partyAffiliation.started_on}-${partyAffiliation.party}`}
-                >
-                  <span className="text-foreground">
-                    {`${formatPartyAffiliationStart(partyAffiliation)}, ${partyAffiliation.party}.`}
-                  </span>{' '}
-                  {partyAffiliation.event} {renderSource(partyAffiliation)}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
+        {notes.map((note) => {
+          const noteId = getPartyNoteId(note.number)
+          return (
+            <li key={note.number} id={noteId}>
+              <p>
+                <LinkFootnoteBack
+                  noteId={noteId}
+                  refLetters={
+                    note.number === summaryPartyNoteNumber
+                      ? TWICE_MARKED_REF_LETTERS
+                      : []
+                  }
+                />
+                {groupFootnoteFactsBySource(
+                  note.partyAffiliations,
+                  getPartyAffiliationSourceKey
+                ).flatMap(renderSourceRun)}
+              </p>
+            </li>
+          )
+        })}
       </ol>
     </section>
   )

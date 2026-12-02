@@ -1,5 +1,6 @@
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
+import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
   Breadcrumb,
@@ -11,6 +12,8 @@ import {
 } from '@/components/ui/breadcrumb'
 import {
   LINK_CLASS_NAME,
+  NOTES_HEADING,
+  NOTES_HEADING_ID,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import {
@@ -22,6 +25,7 @@ import {
 import { LATEST_MEMBERSHIP_PARLIAMENT_NUMBER } from '@/constants/people/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatSittingDate } from '@/lib/format'
+import { getFootnoteRefId } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 const PAGE_TITLE = 'How Parliament works'
@@ -33,8 +37,6 @@ const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 const BULLET_LIST_CLASS_NAME = 'list-disc space-y-2 pl-5'
 
 const NUMBERED_LIST_CLASS_NAME = 'list-decimal space-y-2 pl-7'
-
-const FOOTNOTES_LABEL = 'Footnotes'
 
 function renderReportLink(reportSlug: string, text: string) {
   return (
@@ -74,6 +76,7 @@ function renderFootnoteMarker(footnoteNumber: number) {
   return (
     <sup className="ml-1 text-xs">
       <a
+        id={getFootnoteRefId(getFootnoteId(footnoteNumber))}
         href={`#${getFootnoteId(footnoteNumber)}`}
         aria-label={`${footnoteNumber}, footnote`}
         className={LINK_CLASS_NAME}
@@ -412,28 +415,33 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
         </section>
 
-        <section
-          aria-label={FOOTNOTES_LABEL}
-          className="border-separator text-muted-foreground border-t pt-4 text-sm"
-        >
-          <ol className="max-w-prose list-decimal space-y-3 pl-5">
-            <li id={getFootnoteId(1)} className="space-y-1">
+        <section aria-labelledby={NOTES_HEADING_ID} className="space-y-4">
+          <HeadingSection
+            id={NOTES_HEADING_ID}
+            name={NOTES_HEADING}
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <ol className="text-muted-foreground max-w-prose list-decimal space-y-3 pl-5 text-sm">
+            <li id={getFootnoteId(1)}>
               <p>
-                By convention, Ministers are elected MPs from the party that
-                forms the Government. NCMPs come from outside the Government,
-                while NMPs cannot vote on Government spending Bills or a vote of
-                no confidence, making either appointment highly unusual.
+                <LinkFootnoteBack noteId={getFootnoteId(1)} /> By convention,
+                Ministers are elected MPs from the party that forms the
+                Government. NCMPs come from outside the Government, while NMPs
+                cannot vote on Government spending Bills or a vote of no
+                confidence, making either appointment highly unusual.
               </p>
             </li>
-            <li id={getFootnoteId(2)} className="space-y-1">
+            <li id={getFootnoteId(2)}>
               <p>
-                Money Bills deal only with financial matters such as taxation,
-                public spending, or Government loans, and are exempt. Bills are
-                also exempt if the Prime Minister certifies that they concern
-                defence, security, public safety, peace, or good order, or are
-                too urgent to delay in the public interest. An urgent Bill must
-                still be sent to the Presidential Council for Minority Rights
-                after it becomes an Act.
+                <LinkFootnoteBack noteId={getFootnoteId(2)} /> Money Bills deal
+                only with financial matters such as taxation, public spending,
+                or Government loans, and are exempt. Bills are also exempt if
+                the Prime Minister certifies that they concern defence,
+                security, public safety, peace, or good order, or are too urgent
+                to delay in the public interest. An urgent Bill must still be
+                sent to the Presidential Council for Minority Rights after it
+                becomes an Act.
               </p>
             </li>
           </ol>

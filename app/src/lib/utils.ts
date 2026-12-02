@@ -30,7 +30,6 @@ import {
   SEARCH_WILDCARD_ROOT_TOO_SHORT_ERROR_CODE,
 } from '@/constants/search/constants'
 import { SearchSort } from '@/constants/search/enums'
-import { formatParliament } from '@/lib/format'
 import type { PartyAffiliationData, PartyNote } from '@/types/people/interfaces'
 import { clsx, type ClassValue } from 'clsx'
 import { toast } from 'sonner'
@@ -73,18 +72,44 @@ export function getPartyNoteId(noteNumber: number): string {
   return `party-note-${noteNumber}`
 }
 
+export function getFootnoteRefId(noteId: string, refLetter = ''): string {
+  return refLetter === '' ? `${noteId}-ref` : `${noteId}-ref-${refLetter}`
+}
+
+export function groupFootnoteFactsBySource<Fact>(
+  facts: Fact[],
+  getSourceKey: (fact: Fact) => string
+): Fact[][] {
+  const runs: Fact[][] = []
+  for (const fact of facts) {
+    const lastRun = runs[runs.length - 1]
+    if (
+      lastRun !== undefined &&
+      getSourceKey(lastRun[0]) === getSourceKey(fact)
+    ) {
+      lastRun.push(fact)
+    } else {
+      runs.push([fact])
+    }
+  }
+  return runs
+}
+
+export function getNewestMembershipPartyNote<Membership>(
+  memberships: Membership[],
+  membershipToPartyNote: Map<Membership, PartyNote>
+): PartyNote | undefined {
+  return membershipToPartyNote.get(memberships[memberships.length - 1])
+}
+
 export function getMembershipToPartyNote<
   Membership extends { party_affiliations: PartyAffiliationData[] },
->(
-  entries: { label: string; membership: Membership }[],
-  firstNoteNumber = 1
-): Map<Membership, PartyNote> {
+>(memberships: Membership[], firstNoteNumber = 1): Map<Membership, PartyNote> {
   const membershipToPartyNote = new Map<Membership, PartyNote>()
-  for (const { label, membership } of entries) {
+  for (const membership of memberships) {
     if (membership.party_affiliations.length === 0) continue
     membershipToPartyNote.set(membership, {
       number: membershipToPartyNote.size + firstNoteNumber,
-      label,
       partyAffiliations: membership.party_affiliations,
     })
   }
@@ -95,12 +120,7 @@ export function getPersonsMembershipToPartyNote(
   persons: PersonData[]
 ): Map<MembershipData, PartyNote> {
   return getMembershipToPartyNote(
-    persons.flatMap((person) =>
-      person.memberships.map((membership) => ({
-        label: `${person.canonical_name}, ${formatParliament(membership.parliament_number)}`,
-        membership,
-      }))
-    )
+    persons.flatMap((person) => person.memberships)
   )
 }
 

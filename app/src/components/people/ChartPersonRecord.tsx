@@ -18,7 +18,10 @@ import {
   NUMBER_LOCALE,
   QUESTION_DEFINITION,
 } from '@/constants/constants'
-import { BILL_DEFINITION } from '@/constants/people/constants'
+import {
+  BILL_DEFINITION,
+  RECORD_NOTE_REF_LETTER,
+} from '@/constants/people/constants'
 import { useFitChartAxisLabels } from '@/hooks/useFitChartAxisLabels'
 import { isConstituency } from '@/lib/constituency'
 import type { OfficeChartColumnSpan } from '@/lib/officeChart'
@@ -33,7 +36,7 @@ import {
   getOfficeChartSeatText,
   separateOfficeChartBarSpans,
 } from '@/lib/officeChart'
-import { cn } from '@/lib/utils'
+import { cn, getNewestMembershipPartyNote } from '@/lib/utils'
 import type { PartyNote } from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
@@ -175,6 +178,10 @@ export function ChartPersonRecord({
   parliamentToBillCount,
   parliaments,
 }: ChartPersonRecordProps) {
+  const summaryPartyNote = getNewestMembershipPartyNote(
+    memberships,
+    membershipToPartyNote
+  )
   const officeLanes = useMemo(
     () => buildOfficeChartLanes(officeMemberships),
     [officeMemberships]
@@ -244,7 +251,15 @@ export function ChartPersonRecord({
           {lane.party}
           {!lane.isMember && ' (not a member)'}
           {lane.notes.map((note) => (
-            <TextPartyNoteMarker key={note.number} partyNote={note} />
+            <TextPartyNoteMarker
+              key={note.number}
+              partyNote={note}
+              refLetter={
+                note.number === summaryPartyNote?.number
+                  ? RECORD_NOTE_REF_LETTER
+                  : undefined
+              }
+            />
           ))}
         </div>
         {lane.seatRows.map((row, rowIndex) => (

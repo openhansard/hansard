@@ -15,6 +15,7 @@ import {
   countPersonBillsByParliament,
   groupPersonBillsByParliament,
 } from '@/lib/personBills'
+import { getNewestMembershipPartyNote } from '@/lib/utils'
 import type {
   PartyNote,
   PersonNameSpellingData,
@@ -97,6 +98,10 @@ export function SectionPersonRecord({
       <ListPartyNotes
         notes={[...membershipToPartyNote.values()]}
         nameSpellings={nameSpellings}
+        summaryPartyNoteNumber={
+          getNewestMembershipPartyNote(memberships, membershipToPartyNote)
+            ?.number
+        }
       />
       <TextHandAliasNote
         personName={personName}
