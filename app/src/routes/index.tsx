@@ -15,7 +15,7 @@ const HOME_LINKS = [
   },
   {
     title: 'Find a person',
-    description: 'Speeches, questions and offices held',
+    description: 'Speeches, questions, and offices held',
     to: '/people',
   },
   {

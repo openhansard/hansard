@@ -28,7 +28,7 @@ export function ListPersonReports({
       return (
         <NoticeEmpty
           icon={FileText}
-          title="No reports of this type"
+          title="No reports match this type"
           description={`The archive has no ${REPORT_TYPE_LABELS[reportType].toLowerCase()} reports by ${personName}.`}
         />
       )

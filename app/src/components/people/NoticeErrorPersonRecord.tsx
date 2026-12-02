@@ -11,7 +11,7 @@ export function NoticeErrorPersonRecord({
 }: NoticeErrorPersonRecordProps) {
   return (
     <NoticeError
-      title="Couldn't load the memberships, offices and activity"
+      title="Couldn't load the memberships, offices, and activity"
       description="Try again in a moment."
       onRetry={onRetry}
       isRetrying={isRetrying}
