@@ -30,7 +30,7 @@ export function RowTimelineAct({
         params={{ ssoCode }}
         className={cn(
           READING_CLASS_NAME,
-          'text-link visited:text-visited hover:bg-muted active:bg-muted focus-visible:outline-ring outline-hidden focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid'
+          'text-link hover:bg-muted active:bg-muted focus-visible:outline-ring outline-hidden focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid'
         )}
       >
         {inForceDate !== null && (
@@ -43,7 +43,7 @@ export function RowTimelineAct({
         </span>
         <span
           className={cn(
-            'min-w-0 font-medium break-words',
+            'min-w-0 font-semibold break-words',
             inForceDate !== null ? 'basis-full' : 'flex-1'
           )}
         >
