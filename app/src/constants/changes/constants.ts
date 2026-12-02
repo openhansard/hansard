@@ -126,4 +126,91 @@ export const SITE_CHANGES: SiteChange[] = [
       },
     ],
   },
+  {
+    date: '2026-10-24',
+    heading: 'Column numbers in reports and citations',
+    body: 'Older reports show printed column numbers where the archive has them, and Cite includes the column number for a paragraph. To see the numbers beside the text, turn on Column numbers under Appearance.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: {
+            reportSlug:
+              '00069452-ZZ.00058799-ZZ_1#id010_19830323_S0003_T00042-budget',
+          },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-10-24',
+    heading: 'Search with only excluded words',
+    body: 'With a person or constituency filter, you can search for `-housing` to find paragraphs without that word. You no longer need to include a word to search for as well.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/search',
+          search: { q: '-housing', person: 101 },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-10-23',
+    heading: 'Text size and page width settings',
+    body: 'Use Appearance in the header to choose small, standard, or large text and a standard or wide page. The menu also has Automatic, Light, and Dark colour settings.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'matter-adj-1774' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-10-23',
+    heading: 'Open search results at the matching paragraph',
+    body: 'Opening a search result takes you to the matching paragraph in the report, so you can read it in context without finding it again.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({ to: '/search', search: { q: 'transport' } }),
+      },
+    ],
+  },
+  {
+    date: '2026-10-22',
+    heading: 'Search for exact word forms',
+    body: 'Put a word in quotes to find only that form: `"housing"` leaves out house. This works in speech text and report titles; words without quotes still match other forms.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({ to: '/search', search: { q: '"housing"' } }),
+      },
+    ],
+  },
+  {
+    date: '2026-10-21',
+    heading: 'Find Members and speeches by constituency',
+    body: 'Find Members by constituency on the people page, or search for speeches by whoever represented a constituency on the date of the speech. Both pages have a constituency picker. On the search page, choosing a Parliament narrows the people and constituencies you can select.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/search',
+          search: { q: 'housing', constituency: 'sengkang' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-10-20',
+    heading: 'Open Hansard opens to the public',
+    body: "I opened Open Hansard to the public. You can search debates of the Legislative Assembly and Parliament of Singapore since 22 April 1955, browse sittings and reports, and read a Member's speeches.",
+    examples: [],
+  },
 ]
