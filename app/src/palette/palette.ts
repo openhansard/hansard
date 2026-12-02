@@ -890,6 +890,12 @@ export const TOKENS: readonly Token[] = [
     dark: 'panelling-80',
   },
   {
+    name: 'vote-no',
+    group: 'accents',
+    light: 'crest-gold-58',
+    dark: 'crest-gold',
+  },
+  {
     name: 'border',
     group: 'borders',
     light: 'table-timber-58',

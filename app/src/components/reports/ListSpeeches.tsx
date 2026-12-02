@@ -4,6 +4,7 @@ import type {
   SpeechData,
   SpeechLinkData,
 } from '@/api/reports/getReport'
+import { ChartDivisionVotes } from '@/components/reports/ChartDivisionVotes'
 import { NoticeHighlighting } from '@/components/reports/NoticeHighlighting'
 import { NoticeSpeechLink } from '@/components/reports/NoticeSpeechLink'
 import { RowPicture } from '@/components/reports/RowPicture'
@@ -123,6 +124,9 @@ export function ListSpeeches({
         const divisionNote = report.division_notes.find(
           (note) => note.count_line_ordinal === speech.ordinal
         )
+        const division = report.divisions.find(
+          (candidate) => candidate.count_line_ordinal === speech.ordinal
+        )
         return (
           <Fragment key={speech.ordinal}>
             {speech.ordinal === movedSpeechOrdinal && (
@@ -155,6 +159,13 @@ export function ListSpeeches({
                 buildDivisionNoteText(divisionNote, report.speeches)
               }
             />
+            {division && (
+              <ChartDivisionVotes
+                key={`${report.report_slug}-${division.count_line_ordinal}`}
+                division={division}
+                hasColumnMarkers={hasColumnMarkers}
+              />
+            )}
             {renderPictures(picturePlacement.afterOrdinal.get(speech.ordinal))}
           </Fragment>
         )

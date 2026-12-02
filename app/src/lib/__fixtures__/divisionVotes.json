@@ -1,0 +1,2584 @@
+{
+  "2": [
+    {
+      "printed_name": "Ang Wei Neng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 329,
+      "person_slug": "ang-wei-neng",
+      "person_name": "Ang Wei Neng"
+    },
+    {
+      "printed_name": "Chua Kheng Wee Louis",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 421,
+      "person_slug": "chua-kheng-wee-louis",
+      "person_name": "Chua Kheng Wee Louis"
+    },
+    {
+      "printed_name": "Baey Yam Keng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 286,
+      "person_slug": "baey-yam-keng",
+      "person_name": "Baey Yam Keng"
+    },
+    {
+      "printed_name": "Gerald Giam Yean Song",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 342,
+      "person_slug": "gerald-giam-yean-song",
+      "person_name": "Gerald Giam Yean Song"
+    },
+    {
+      "printed_name": "Chan Chun Sing",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 330,
+      "person_slug": "chan-chun-sing",
+      "person_name": "Chan Chun Sing"
+    },
+    {
+      "printed_name": "He Ting Ru",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 428,
+      "person_slug": "he-ting-ru",
+      "person_name": "He Ting Ru"
+    },
+    {
+      "printed_name": "Cheryl Chan Wei Ling",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 378,
+      "person_slug": "cheryl-chan-wei-ling",
+      "person_name": "Cheryl Chan Wei Ling"
+    },
+    {
+      "printed_name": "Sylvia Lim",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 315,
+      "person_slug": "sylvia-lim",
+      "person_name": "Sylvia Lim"
+    },
+    {
+      "printed_name": "Chee Hong Tat",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 379,
+      "person_slug": "chee-hong-tat",
+      "person_name": "Chee Hong Tat"
+    },
+    {
+      "printed_name": "Muhamad Faisal Abdul Manap",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 355,
+      "person_slug": "muhamad-faisal-bin-abdul-manap",
+      "person_name": "Muhamad Faisal Bin Abdul Manap"
+    },
+    {
+      "printed_name": "Edward Chia Bing Hui",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 423,
+      "person_slug": "edward-chia-bing-hui",
+      "person_name": "Edward Chia Bing Hui"
+    },
+    {
+      "printed_name": "Dennis Tan Lip Fong",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 383,
+      "person_slug": "dennis-tan-lip-fong",
+      "person_name": "Dennis Tan Lip Fong"
+    },
+    {
+      "printed_name": "Chong Kee Hiong",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 381,
+      "person_slug": "chong-kee-hiong",
+      "person_name": "Chong Kee Hiong"
+    },
+    {
+      "printed_name": "Pritam Singh",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 360,
+      "person_slug": "pritam-singh",
+      "person_name": "Pritam Singh"
+    },
+    {
+      "printed_name": "Desmond Choo",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 384,
+      "person_slug": "desmond-choo",
+      "person_name": "Desmond Choo"
+    },
+    {
+      "printed_name": "Eric Chua",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 424,
+      "person_slug": "eric-chua",
+      "person_name": "Eric Chua"
+    },
+    {
+      "printed_name": "Darryl David",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 382,
+      "person_slug": "darryl-david",
+      "person_name": "Darryl David"
+    },
+    {
+      "printed_name": "Christopher de Souza",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 289,
+      "person_slug": "christopher-de-souza",
+      "person_name": "Christopher de Souza"
+    },
+    {
+      "printed_name": "Foo Mee Har",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 340,
+      "person_slug": "foo-mee-har",
+      "person_name": "Foo Mee Har"
+    },
+    {
+      "printed_name": "Grace Fu Hai Yien",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 293,
+      "person_slug": "grace-fu-hai-yien",
+      "person_name": "Grace Fu Hai Yien"
+    },
+    {
+      "printed_name": "Gan Kim Yong",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 255,
+      "person_slug": "gan-kim-yong",
+      "person_name": "Gan Kim Yong"
+    },
+    {
+      "printed_name": "Gan Siow Huang",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 425,
+      "person_slug": "gan-siow-huang",
+      "person_name": "Gan Siow Huang"
+    },
+    {
+      "printed_name": "Gan Thiam Poh",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 341,
+      "person_slug": "gan-thiam-poh",
+      "person_name": "Gan Thiam Poh"
+    },
+    {
+      "printed_name": "Derrick Goh",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 426,
+      "person_slug": "derrick-goh",
+      "person_name": "Derrick Goh"
+    },
+    {
+      "printed_name": "Heng Chee How",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 258,
+      "person_slug": "heng-chee-how",
+      "person_name": "Heng Chee How"
+    },
+    {
+      "printed_name": "Heng Swee Keat",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 343,
+      "person_slug": "heng-swee-keat",
+      "person_name": "Heng Swee Keat"
+    },
+    {
+      "printed_name": "Shawn Huang Wei Zhong",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 448,
+      "person_slug": "shawn-huang-wei-zhong",
+      "person_name": "Shawn Huang Wei Zhong"
+    },
+    {
+      "printed_name": "Indranee Rajah",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 260,
+      "person_slug": "indranee-rajah",
+      "person_name": "Indranee Rajah"
+    },
+    {
+      "printed_name": "Janil Puthucheary",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 345,
+      "person_slug": "janil-puthucheary",
+      "person_name": "Janil Puthucheary"
+    },
+    {
+      "printed_name": "Amy Khor Lean Suan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 262,
+      "person_slug": "amy-khor-lean-suan",
+      "person_name": "Amy Khor Lean Suan"
+    },
+    {
+      "printed_name": "Koh Poh Koon",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 391,
+      "person_slug": "koh-poh-koon",
+      "person_name": "Koh Poh Koon"
+    },
+    {
+      "printed_name": "Kwek Hian Chuan, Henry",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 393,
+      "person_slug": "kwek-hian-chuan-henry",
+      "person_name": "Kwek Hian Chuan Henry"
+    },
+    {
+      "printed_name": "Desmond Lee",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 336,
+      "person_slug": "desmond-lee",
+      "person_name": "Desmond Lee"
+    },
+    {
+      "printed_name": "Lee Hsien Loong",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 149,
+      "person_slug": "lee-hsien-loong",
+      "person_name": "Lee Hsien Loong"
+    },
+    {
+      "printed_name": "Leong Mun Wai",
+      "vote_choice": "AYE",
+      "party": "Progress Singapore Party",
+      "is_party_uncertain": false,
+      "person_id": 432,
+      "person_slug": "leong-mun-wai",
+      "person_name": "Leong Mun Wai"
+    },
+    {
+      "printed_name": "Liang Eng Hwa",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 304,
+      "person_slug": "liang-eng-hwa",
+      "person_name": "Liang Eng Hwa"
+    },
+    {
+      "printed_name": "Lim Biow Chuan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 305,
+      "person_slug": "lim-biow-chuan",
+      "person_name": "Lim Biow Chuan"
+    },
+    {
+      "printed_name": "Lim Wee Kiak",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 306,
+      "person_slug": "lim-wee-kiak",
+      "person_name": "Lim Wee Kiak"
+    },
+    {
+      "printed_name": "Low Yen Ling",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 353,
+      "person_slug": "low-yen-ling",
+      "person_name": "Low Yen Ling"
+    },
+    {
+      "printed_name": "Masagos Zulkifli B M M",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 308,
+      "person_slug": "masagos-zulkifli-bin-masagos-mohamad",
+      "person_name": "Masagos Zulkifli Bin Masagos Mohamad"
+    },
+    {
+      "printed_name": "Mohamad Maliki Bin Osman",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 269,
+      "person_slug": "mohamad-maliki-bin-osman",
+      "person_name": "Mohamad Maliki Bin Osman"
+    },
+    {
+      "printed_name": "Mohd Fahmi Bin Aliman",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 435,
+      "person_slug": "mohd-fahmi-bin-aliman",
+      "person_name": "Mohd Fahmi Bin Aliman"
+    },
+    {
+      "printed_name": "Muhammad Faishal Ibrahim",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 309,
+      "person_slug": "muhammad-faishal-ibrahim",
+      "person_name": "Muhammad Faishal Ibrahim"
+    },
+    {
+      "printed_name": "Murali Pillai",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 398,
+      "person_slug": "murali-pillai",
+      "person_name": "Murali Pillai"
+    },
+    {
+      "printed_name": "Nadia Ahmad Samdin",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 436,
+      "person_slug": "nadia-ahmad-samdin",
+      "person_name": "Nadia Ahmad Samdin"
+    },
+    {
+      "printed_name": "Ng Eng Hen",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 271,
+      "person_slug": "ng-eng-hen",
+      "person_name": "Ng Eng Hen"
+    },
+    {
+      "printed_name": "Ng Ling Ling",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 437,
+      "person_slug": "ng-ling-ling",
+      "person_name": "Ng Ling Ling"
+    },
+    {
+      "printed_name": "Louis Ng Kok Kwang",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 399,
+      "person_slug": "louis-ng-kok-kwang",
+      "person_name": "Louis Ng Kok Kwang"
+    },
+    {
+      "printed_name": "Rachel Ong",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 442,
+      "person_slug": "rachel-ong",
+      "person_name": "Rachel Ong"
+    },
+    {
+      "printed_name": "Ong Ye Kung",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 402,
+      "person_slug": "ong-ye-kung",
+      "person_name": "Ong Ye Kung"
+    },
+    {
+      "printed_name": "Joan Pereira",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 390,
+      "person_slug": "joan-pereira",
+      "person_name": "Joan Pereira"
+    },
+    {
+      "printed_name": "Denise Phua Lay Peng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 290,
+      "person_slug": "denise-phua-lay-peng",
+      "person_name": "Denise Phua Lay Peng"
+    },
+    {
+      "printed_name": "Hazel Poa",
+      "vote_choice": "AYE",
+      "party": "Progress Singapore Party",
+      "is_party_uncertain": false,
+      "person_id": 440,
+      "person_slug": "hazel-poa",
+      "person_name": "Hazel Poa"
+    },
+    {
+      "printed_name": "Poh Li San",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 441,
+      "person_slug": "poh-li-san",
+      "person_name": "Poh Li San"
+    },
+    {
+      "printed_name": "Rahayu Mahzam",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 405,
+      "person_slug": "rahayu-mahzam",
+      "person_name": "Rahayu Mahzam"
+    },
+    {
+      "printed_name": "Saktiandi Supaat",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 406,
+      "person_slug": "saktiandi-supaat",
+      "person_name": "Saktiandi Supaat"
+    },
+    {
+      "printed_name": "Seah Kian Peng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 312,
+      "person_slug": "seah-kian-peng",
+      "person_name": "Seah Kian Peng"
+    },
+    {
+      "printed_name": "K Shanmugam",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 170,
+      "person_slug": "k-shanmugam",
+      "person_name": "K Shanmugam"
+    },
+    {
+      "printed_name": "Sharael Taha",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 447,
+      "person_slug": "sharael-taha",
+      "person_name": "Sharael Taha"
+    },
+    {
+      "printed_name": "Sim Ann",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 362,
+      "person_slug": "sim-ann",
+      "person_name": "Sim Ann"
+    },
+    {
+      "printed_name": "Sitoh Yih Pin",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 363,
+      "person_slug": "sitoh-yih-pin",
+      "person_name": "Sitoh Yih Pin"
+    },
+    {
+      "printed_name": "Hany Soh",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 427,
+      "person_slug": "hany-soh",
+      "person_name": "Hany Soh"
+    },
+    {
+      "printed_name": "Sun Xueling",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 407,
+      "person_slug": "sun-xueling",
+      "person_name": "Sun Xueling"
+    },
+    {
+      "printed_name": "Alvin Tan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 415,
+      "person_slug": "alvin-tan",
+      "person_name": "Alvin Tan"
+    },
+    {
+      "printed_name": "Carrie Tan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 449,
+      "person_slug": "carrie-tan",
+      "person_name": "Carrie Tan"
+    },
+    {
+      "printed_name": "Desmond Tan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 422,
+      "person_slug": "desmond-tan",
+      "person_name": "Desmond Tan"
+    },
+    {
+      "printed_name": "Tan Kiat How",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 451,
+      "person_slug": "tan-kiat-how",
+      "person_name": "Tan Kiat How"
+    },
+    {
+      "printed_name": "Tan See Leng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 452,
+      "person_slug": "tan-see-leng",
+      "person_name": "Tan See Leng"
+    },
+    {
+      "printed_name": "Tan Wu Meng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 408,
+      "person_slug": "tan-wu-meng",
+      "person_name": "Tan Wu Meng"
+    },
+    {
+      "printed_name": "Patrick Tay Teck Guan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 358,
+      "person_slug": "patrick-tay-teck-guan",
+      "person_name": "Patrick Tay Teck Guan"
+    },
+    {
+      "printed_name": "Teo Chee Hean",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 202,
+      "person_slug": "teo-chee-hean",
+      "person_name": "Teo Chee Hean"
+    },
+    {
+      "printed_name": "Tin Pei Ling",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 371,
+      "person_slug": "tin-pei-ling",
+      "person_name": "Tin Pei Ling"
+    },
+    {
+      "printed_name": "Edwin Tong Chun Fai",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 337,
+      "person_slug": "edwin-tong-chun-fai",
+      "person_name": "Edwin Tong Chun Fai"
+    },
+    {
+      "printed_name": "Vikram Nair",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 372,
+      "person_slug": "vikram-nair",
+      "person_name": "Vikram Nair"
+    },
+    {
+      "printed_name": "Vivian Balakrishnan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 283,
+      "person_slug": "vivian-balakrishnan",
+      "person_name": "Vivian Balakrishnan"
+    },
+    {
+      "printed_name": "Wan Rizal",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 454,
+      "person_slug": "wan-rizal",
+      "person_name": "Wan Rizal"
+    },
+    {
+      "printed_name": "Don Wee",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 455,
+      "person_slug": "don-wee",
+      "person_name": "Don Wee"
+    },
+    {
+      "printed_name": "Lawrence Wong",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 349,
+      "person_slug": "lawrence-wong",
+      "person_name": "Lawrence Wong"
+    },
+    {
+      "printed_name": "Xie Yao Quan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 456,
+      "person_slug": "xie-yao-quan",
+      "person_name": "Xie Yao Quan"
+    },
+    {
+      "printed_name": "Alex Yam Ziming",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 327,
+      "person_slug": "alex-yam-ziming",
+      "person_name": "Alex Yam Ziming"
+    },
+    {
+      "printed_name": "Yeo Wan Ling",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 457,
+      "person_slug": "yeo-wan-ling",
+      "person_name": "Yeo Wan Ling"
+    },
+    {
+      "printed_name": "Yip Hon Weng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 458,
+      "person_slug": "yip-hon-weng",
+      "person_name": "Yip Hon Weng"
+    },
+    {
+      "printed_name": "Melvin Yong Yik Chye",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 396,
+      "person_slug": "melvin-yong-yik-chye",
+      "person_name": "Melvin Yong Yik Chye"
+    },
+    {
+      "printed_name": "Zaqy Mohamad",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 326,
+      "person_slug": "zaqy-mohamad",
+      "person_name": "Zaqy Mohamad"
+    },
+    {
+      "printed_name": "Zhulkarnain Abdul Rahim",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 459,
+      "person_slug": "zhulkarnain-abdul-rahim",
+      "person_name": "Zhulkarnain Abdul Rahim"
+    }
+  ],
+  "32": [
+    {
+      "printed_name": "Amrin Amin",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 376,
+      "person_slug": "amrin-amin",
+      "person_name": "Amrin Amin"
+    },
+    {
+      "printed_name": "Chen Show Mao",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 331,
+      "person_slug": "chen-show-mao",
+      "person_name": "Chen Show Mao"
+    },
+    {
+      "printed_name": "Ong, Anthea",
+      "vote_choice": "ABSTAIN",
+      "party": "Nominated Member of Parliament",
+      "is_party_uncertain": false,
+      "person_id": 401,
+      "person_slug": "anthea-ong",
+      "person_name": "Anthea Ong"
+    },
+    {
+      "printed_name": "Ang Hin Kee",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 328,
+      "person_slug": "ang-hin-kee",
+      "person_name": "Ang Hin Kee"
+    },
+    {
+      "printed_name": "Goh Pei Siong, Daniel",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 388,
+      "person_slug": "daniel-goh-pei-siong",
+      "person_name": "Daniel Goh Pei Siong"
+    },
+    {
+      "printed_name": "Quay, Irene",
+      "vote_choice": "ABSTAIN",
+      "party": null,
+      "is_party_uncertain": false,
+      "person_id": null,
+      "person_slug": null,
+      "person_name": null
+    },
+    {
+      "printed_name": "Ang Wei Neng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 329,
+      "person_slug": "ang-wei-neng",
+      "person_name": "Ang Wei Neng"
+    },
+    {
+      "printed_name": "Muhamad Faisal Abdul Manap",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 355,
+      "person_slug": "muhamad-faisal-bin-abdul-manap",
+      "person_name": "Muhamad Faisal Bin Abdul Manap"
+    },
+    {
+      "printed_name": "Theseira, Walter",
+      "vote_choice": "ABSTAIN",
+      "party": "Nominated Member of Parliament",
+      "is_party_uncertain": false,
+      "person_id": 410,
+      "person_slug": "walter-theseira",
+      "person_name": "Walter Theseira"
+    },
+    {
+      "printed_name": "Chan Wei Ling, Cheryl",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 378,
+      "person_slug": "cheryl-chan-wei-ling",
+      "person_name": "Cheryl Chan Wei Ling"
+    },
+    {
+      "printed_name": "Lim, Sylvia",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 315,
+      "person_slug": "sylvia-lim",
+      "person_name": "Sylvia Lim"
+    },
+    {
+      "printed_name": "Chan Chun Sing",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 330,
+      "person_slug": "chan-chun-sing",
+      "person_name": "Chan Chun Sing"
+    },
+    {
+      "printed_name": "Low Thia Khiang",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 199,
+      "person_slug": "low-thia-khiang",
+      "person_name": "Low Thia Khiang"
+    },
+    {
+      "printed_name": "Chee Hong Tat",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 379,
+      "person_slug": "chee-hong-tat",
+      "person_name": "Chee Hong Tat"
+    },
+    {
+      "printed_name": "Perera, Leon",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 403,
+      "person_slug": "leon-perera",
+      "person_name": "Leon Perera"
+    },
+    {
+      "printed_name": "Cheng Li Hui",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 380,
+      "person_slug": "cheng-li-hui",
+      "person_name": "Cheng Li Hui"
+    },
+    {
+      "printed_name": "Png Eng Huat",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 359,
+      "person_slug": "png-eng-huat",
+      "person_name": "Png Eng Huat"
+    },
+    {
+      "printed_name": "Chia Shi-Lu",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 332,
+      "person_slug": "chia-shi-lu",
+      "person_name": "Chia Shi-Lu"
+    },
+    {
+      "printed_name": "Pritam Singh",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 360,
+      "person_slug": "pritam-singh",
+      "person_name": "Pritam Singh"
+    },
+    {
+      "printed_name": "Chong, Charles",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 165,
+      "person_slug": "charles-chong",
+      "person_name": "Charles Chong"
+    },
+    {
+      "printed_name": "Tan Lip Fong, Dennis",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 383,
+      "person_slug": "dennis-tan-lip-fong",
+      "person_name": "Dennis Tan Lip Fong"
+    },
+    {
+      "printed_name": "Chong Kee Hiong",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 381,
+      "person_slug": "chong-kee-hiong",
+      "person_name": "Chong Kee Hiong"
+    },
+    {
+      "printed_name": "Choo, Desmond",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 384,
+      "person_slug": "desmond-choo",
+      "person_name": "Desmond Choo"
+    },
+    {
+      "printed_name": "Darryl David",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 382,
+      "person_slug": "darryl-david",
+      "person_name": "Darryl David"
+    },
+    {
+      "printed_name": "De Souza, Christopher",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 289,
+      "person_slug": "christopher-de-souza",
+      "person_name": "Christopher de Souza"
+    },
+    {
+      "printed_name": "Duraisamy, Arasu",
+      "vote_choice": "AYE",
+      "party": "Nominated Member of Parliament",
+      "is_party_uncertain": false,
+      "person_id": 385,
+      "person_slug": "arasu-duraisamy",
+      "person_name": "Arasu Duraisamy"
+    },
+    {
+      "printed_name": "Foo Chee Keng, Cedric",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 252,
+      "person_slug": "cedric-foo-chee-keng",
+      "person_name": "Cedric Foo Chee Keng"
+    },
+    {
+      "printed_name": "Gan Kim Yong",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 255,
+      "person_slug": "gan-kim-yong",
+      "person_name": "Gan Kim Yong"
+    },
+    {
+      "printed_name": "Gan Thiam Poh",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 341,
+      "person_slug": "gan-thiam-poh",
+      "person_name": "Gan Thiam Poh"
+    },
+    {
+      "printed_name": "Goh Chok Tong",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 101,
+      "person_slug": "goh-chok-tong",
+      "person_name": "Goh Chok Tong"
+    },
+    {
+      "printed_name": "Heng Chee How",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 258,
+      "person_slug": "heng-chee-how",
+      "person_name": "Heng Chee How"
+    },
+    {
+      "printed_name": "Indranee Rajah",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 260,
+      "person_slug": "indranee-rajah",
+      "person_name": "Indranee Rajah"
+    },
+    {
+      "printed_name": "Intan Azura Mokhtar",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 344,
+      "person_slug": "intan-azura-mokhtar",
+      "person_name": "Intan Azura Mokhtar"
+    },
+    {
+      "printed_name": "Iswaran, S",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 221,
+      "person_slug": "s-iswaran",
+      "person_name": "S Iswaran"
+    },
+    {
+      "printed_name": "Janil Puthucheary",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 345,
+      "person_slug": "janil-puthucheary",
+      "person_name": "Janil Puthucheary"
+    },
+    {
+      "printed_name": "Khaw Boon Wan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 261,
+      "person_slug": "khaw-boon-wan",
+      "person_name": "Khaw Boon Wan"
+    },
+    {
+      "printed_name": "Khor Lean Suan, Amy",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 262,
+      "person_slug": "amy-khor-lean-suan",
+      "person_name": "Amy Khor Lean Suan"
+    },
+    {
+      "printed_name": "Kwek Hian Chuan, Henry",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 393,
+      "person_slug": "kwek-hian-chuan-henry",
+      "person_name": "Kwek Hian Chuan Henry"
+    },
+    {
+      "printed_name": "Lam Pin Min",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 299,
+      "person_slug": "lam-pin-min",
+      "person_name": "Lam Pin Min"
+    },
+    {
+      "printed_name": "Lee Bee Wah",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 300,
+      "person_slug": "lee-bee-wah",
+      "person_name": "Lee Bee Wah"
+    },
+    {
+      "printed_name": "Lee Hsien Loong",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 149,
+      "person_slug": "lee-hsien-loong",
+      "person_name": "Lee Hsien Loong"
+    },
+    {
+      "printed_name": "Lim Biow Chuan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 305,
+      "person_slug": "lim-biow-chuan",
+      "person_name": "Lim Biow Chuan"
+    },
+    {
+      "printed_name": "Lim Hng Kiang",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 197,
+      "person_slug": "lim-hng-kiang",
+      "person_name": "Lim Hng Kiang"
+    },
+    {
+      "printed_name": "Lim Sun Sun",
+      "vote_choice": "AYE",
+      "party": "Nominated Member of Parliament",
+      "is_party_uncertain": false,
+      "person_id": 394,
+      "person_slug": "lim-sun-sun",
+      "person_name": "Lim Sun Sun"
+    },
+    {
+      "printed_name": "Lim Swee Say",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 225,
+      "person_slug": "lim-swee-say",
+      "person_name": "Lim Swee Say"
+    },
+    {
+      "printed_name": "Lim Wee Kiak",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 306,
+      "person_slug": "lim-wee-kiak",
+      "person_name": "Lim Wee Kiak"
+    },
+    {
+      "printed_name": "Low Yen Ling",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 353,
+      "person_slug": "low-yen-ling",
+      "person_name": "Low Yen Ling"
+    },
+    {
+      "printed_name": "Masagos Zulkifli B M M",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 308,
+      "person_slug": "masagos-zulkifli-bin-masagos-mohamad",
+      "person_name": "Masagos Zulkifli Bin Masagos Mohamad"
+    },
+    {
+      "printed_name": "Mohamad Maliki Osman",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 269,
+      "person_slug": "mohamad-maliki-bin-osman",
+      "person_name": "Mohamad Maliki Bin Osman"
+    },
+    {
+      "printed_name": "Mohamed Irshad",
+      "vote_choice": "AYE",
+      "party": "Nominated Member of Parliament",
+      "is_party_uncertain": false,
+      "person_id": 397,
+      "person_slug": "mohamed-irshad",
+      "person_name": "Mohamed Irshad"
+    },
+    {
+      "printed_name": "Muhammad Faishal Ibrahim",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 309,
+      "person_slug": "muhammad-faishal-ibrahim",
+      "person_name": "Muhammad Faishal Ibrahim"
+    },
+    {
+      "printed_name": "Murali Pillai",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 398,
+      "person_slug": "murali-pillai",
+      "person_name": "Murali Pillai"
+    },
+    {
+      "printed_name": "Neo, Lily",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 226,
+      "person_slug": "lily-neo",
+      "person_name": "Lily Neo"
+    },
+    {
+      "printed_name": "Ng Chee Meng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 400,
+      "person_slug": "ng-chee-meng",
+      "person_name": "Ng Chee Meng"
+    },
+    {
+      "printed_name": "Ng Eng Hen",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 271,
+      "person_slug": "ng-eng-hen",
+      "person_name": "Ng Eng Hen"
+    },
+    {
+      "printed_name": "Ng Kok Kwang, Louis",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 399,
+      "person_slug": "louis-ng-kok-kwang",
+      "person_name": "Louis Ng Kok Kwang"
+    },
+    {
+      "printed_name": "Ong Teng Koon",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 357,
+      "person_slug": "ong-teng-koon",
+      "person_name": "Ong Teng Koon"
+    },
+    {
+      "printed_name": "Ong Ye Kung",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 402,
+      "person_slug": "ong-ye-kung",
+      "person_name": "Ong Ye Kung"
+    },
+    {
+      "printed_name": "Pereira, Joan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 390,
+      "person_slug": "joan-pereira",
+      "person_name": "Joan Pereira"
+    },
+    {
+      "printed_name": "Phua Lay Peng, Denise",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 290,
+      "person_slug": "denise-phua-lay-peng",
+      "person_name": "Denise Phua Lay Peng"
+    },
+    {
+      "printed_name": "Rahayu Mahzam",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 405,
+      "person_slug": "rahayu-mahzam",
+      "person_name": "Rahayu Mahzam"
+    },
+    {
+      "printed_name": "Saktiandi Supaat",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 406,
+      "person_slug": "saktiandi-supaat",
+      "person_name": "Saktiandi Supaat"
+    },
+    {
+      "printed_name": "Seah Kian Peng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 312,
+      "person_slug": "seah-kian-peng",
+      "person_name": "Seah Kian Peng"
+    },
+    {
+      "printed_name": "Shanmugam, K",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 170,
+      "person_slug": "k-shanmugam",
+      "person_name": "K Shanmugam"
+    },
+    {
+      "printed_name": "Sim Ann",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 362,
+      "person_slug": "sim-ann",
+      "person_name": "Sim Ann"
+    },
+    {
+      "printed_name": "Sitoh Yih Pin",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 363,
+      "person_slug": "sitoh-yih-pin",
+      "person_name": "Sitoh Yih Pin"
+    },
+    {
+      "printed_name": "Sun Xueling",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 407,
+      "person_slug": "sun-xueling",
+      "person_name": "Sun Xueling"
+    },
+    {
+      "printed_name": "Tan Wu Meng",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 408,
+      "person_slug": "tan-wu-meng",
+      "person_name": "Tan Wu Meng"
+    },
+    {
+      "printed_name": "Tay Teck Guan, Patrick",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 358,
+      "person_slug": "patrick-tay-teck-guan",
+      "person_name": "Patrick Tay Teck Guan"
+    },
+    {
+      "printed_name": "Teo Chee Hean",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 202,
+      "person_slug": "teo-chee-hean",
+      "person_name": "Teo Chee Hean"
+    },
+    {
+      "printed_name": "Teo, Josephine",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 296,
+      "person_slug": "josephine-teo",
+      "person_name": "Josephine Teo"
+    },
+    {
+      "printed_name": "Teo Ser Luck",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 318,
+      "person_slug": "teo-ser-luck",
+      "person_name": "Teo Ser Luck"
+    },
+    {
+      "printed_name": "Tharman Shanmugaratnam",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 282,
+      "person_slug": "tharman-shanmugaratnam",
+      "person_name": "Tharman Shanmugaratnam"
+    },
+    {
+      "printed_name": "Tin Pei Ling",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 371,
+      "person_slug": "tin-pei-ling",
+      "person_name": "Tin Pei Ling"
+    },
+    {
+      "printed_name": "Tong Chun Fai, Edwin",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 337,
+      "person_slug": "edwin-tong-chun-fai",
+      "person_name": "Edwin Tong Chun Fai"
+    },
+    {
+      "printed_name": "Vikram Nair",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 372,
+      "person_slug": "vikram-nair",
+      "person_name": "Vikram Nair"
+    },
+    {
+      "printed_name": "Vivian Balakrishnan",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 283,
+      "person_slug": "vivian-balakrishnan",
+      "person_name": "Vivian Balakrishnan"
+    },
+    {
+      "printed_name": "Wong, Lawrence",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 349,
+      "person_slug": "lawrence-wong",
+      "person_name": "Lawrence Wong"
+    },
+    {
+      "printed_name": "Yaacob Ibrahim",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 241,
+      "person_slug": "yaacob-ibrahim",
+      "person_name": "Yaacob Ibrahim"
+    },
+    {
+      "printed_name": "Yam Ziming, Alex",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 327,
+      "person_slug": "alex-yam-ziming",
+      "person_name": "Alex Yam Ziming"
+    },
+    {
+      "printed_name": "Yee Chia Hsing",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 411,
+      "person_slug": "yee-chia-hsing",
+      "person_name": "Yee Chia Hsing"
+    },
+    {
+      "printed_name": "Yong Yik Chye, Melvin",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 396,
+      "person_slug": "melvin-yong-yik-chye",
+      "person_name": "Melvin Yong Yik Chye"
+    },
+    {
+      "printed_name": "Zainal Sapari",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 375,
+      "person_slug": "zainal-sapari",
+      "person_name": "Zainal Sapari"
+    },
+    {
+      "printed_name": "Zaqy Mohamad",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 326,
+      "person_slug": "zaqy-mohamad",
+      "person_name": "Zaqy Mohamad"
+    }
+  ],
+  "49": [
+    {
+      "printed_name": "Loo Choon Yong",
+      "vote_choice": "AYE",
+      "party": "Nominated Member of Parliament",
+      "is_party_uncertain": false,
+      "person_id": 266,
+      "person_slug": "loo-choon-yong",
+      "person_name": "Loo Choon Yong"
+    },
+    {
+      "printed_name": "Low, Penny",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 267,
+      "person_slug": "penny-low",
+      "person_name": "Penny Low"
+    },
+    {
+      "printed_name": "Mehta, Kalyani K.",
+      "vote_choice": "AYE",
+      "party": "Nominated Member of Parliament",
+      "is_party_uncertain": false,
+      "person_id": 297,
+      "person_slug": "kalyani-k-mehta",
+      "person_name": "Kalyani K. Mehta"
+    },
+    {
+      "printed_name": "Low Thia Khiang",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 199,
+      "person_slug": "low-thia-khiang",
+      "person_name": "Low Thia Khiang"
+    },
+    {
+      "printed_name": "Eunice Elizabeth Olsen",
+      "vote_choice": "AYE",
+      "party": "Nominated Member of Parliament",
+      "is_party_uncertain": false,
+      "person_id": 249,
+      "person_slug": "eunice-elizabeth-olsen",
+      "person_name": "Eunice Elizabeth Olsen"
+    },
+    {
+      "printed_name": "Mah Bow Tan",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 176,
+      "person_slug": "mah-bow-tan",
+      "person_name": "Mah Bow Tan"
+    },
+    {
+      "printed_name": "Siew Kum Hong",
+      "vote_choice": "AYE",
+      "party": "Nominated Member of Parliament",
+      "is_party_uncertain": false,
+      "person_id": 313,
+      "person_slug": "siew-kum-hong",
+      "person_name": "Siew Kum Hong"
+    },
+    {
+      "printed_name": "Masagos Zulkifli B M M",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 308,
+      "person_slug": "masagos-zulkifli-bin-masagos-mohamad",
+      "person_name": "Masagos Zulkifli Bin Masagos Mohamad"
+    },
+    {
+      "printed_name": "Thio Li-ann",
+      "vote_choice": "AYE",
+      "party": "Nominated Member of Parliament",
+      "is_party_uncertain": false,
+      "person_id": 320,
+      "person_slug": "thio-li-ann",
+      "person_name": "Thio Li-ann"
+    },
+    {
+      "printed_name": "Mohd Maliki Bin Osman",
+      "vote_choice": "NO",
+      "party": null,
+      "is_party_uncertain": false,
+      "person_id": null,
+      "person_slug": null,
+      "person_name": null
+    },
+    {
+      "printed_name": "Muhammad Faishal Ibrahim",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 309,
+      "person_slug": "muhammad-faishal-ibrahim",
+      "person_name": "Muhammad Faishal Ibrahim"
+    },
+    {
+      "printed_name": "Ng Eng Hen",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 271,
+      "person_slug": "ng-eng-hen",
+      "person_name": "Ng Eng Hen"
+    },
+    {
+      "printed_name": "Baey Yam Keng",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 286,
+      "person_slug": "baey-yam-keng",
+      "person_name": "Baey Yam Keng"
+    },
+    {
+      "printed_name": "Ong Ah Heng",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 227,
+      "person_slug": "ong-ah-heng",
+      "person_name": "Ong Ah Heng"
+    },
+    {
+      "printed_name": "Balaji Sadasivan",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 279,
+      "person_slug": "balaji-sadasivan",
+      "person_name": "Balaji Sadasivan"
+    },
+    {
+      "printed_name": "Ong Seh Hong",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 275,
+      "person_slug": "ong-seh-hong",
+      "person_name": "Ong Seh Hong"
+    },
+    {
+      "printed_name": "Chan Soo Sen",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 211,
+      "person_slug": "chan-soo-sen",
+      "person_name": "Chan Soo Sen"
+    },
+    {
+      "printed_name": "Palmer, Michael",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 310,
+      "person_slug": "michael-palmer",
+      "person_name": "Michael Palmer"
+    },
+    {
+      "printed_name": "Chong, Charles",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 165,
+      "person_slug": "charles-chong",
+      "person_name": "Charles Chong"
+    },
+    {
+      "printed_name": "Phua, Cynthia",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 277,
+      "person_slug": "cynthia-phua",
+      "person_name": "Cynthia Phua"
+    },
+    {
+      "printed_name": "Christopher de Souza",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 289,
+      "person_slug": "christopher-de-souza",
+      "person_name": "Christopher de Souza"
+    },
+    {
+      "printed_name": "Phua Lay Peng, Denise",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 290,
+      "person_slug": "denise-phua-lay-peng",
+      "person_name": "Denise Phua Lay Peng"
+    },
+    {
+      "printed_name": "Fatimah Lateef",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 291,
+      "person_slug": "fatimah-lateef",
+      "person_name": "Fatimah Lateef"
+    },
+    {
+      "printed_name": "Fong, Arthur",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 251,
+      "person_slug": "arthur-fong",
+      "person_name": "Arthur Fong"
+    },
+    {
+      "printed_name": "Foo Chee Keng, Cedric",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 252,
+      "person_slug": "cedric-foo-chee-keng",
+      "person_name": "Cedric Foo Chee Keng"
+    },
+    {
+      "printed_name": "Fu Hai Yien, Grace",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 293,
+      "person_slug": "grace-fu-hai-yien",
+      "person_name": "Grace Fu Hai Yien"
+    },
+    {
+      "printed_name": "Gan Kim Yong",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 255,
+      "person_slug": "gan-kim-yong",
+      "person_name": "Gan Kim Yong"
+    },
+    {
+      "printed_name": "Hawazi Daipi",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 219,
+      "person_slug": "hawazi-daipi",
+      "person_name": "Hawazi Daipi"
+    },
+    {
+      "printed_name": "Heng Chee How",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 258,
+      "person_slug": "heng-chee-how",
+      "person_name": "Heng Chee How"
+    },
+    {
+      "printed_name": "Ho Peng Kee",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 189,
+      "person_slug": "ho-peng-kee",
+      "person_name": "Ho Peng Kee"
+    },
+    {
+      "printed_name": "Hri Kumar Nair",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 294,
+      "person_slug": "hri-kumar-nair",
+      "person_name": "Hri Kumar Nair"
+    },
+    {
+      "printed_name": "Inderjit Singh",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 220,
+      "person_slug": "inderjit-singh",
+      "person_name": "Inderjit Singh"
+    },
+    {
+      "printed_name": "Jayakumar, S.",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 122,
+      "person_slug": "s-jayakumar",
+      "person_name": "S Jayakumar"
+    },
+    {
+      "printed_name": "Khaw Boon Wan",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 261,
+      "person_slug": "khaw-boon-wan",
+      "person_name": "Khaw Boon Wan"
+    },
+    {
+      "printed_name": "Khor Lean Suan, Amy",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 262,
+      "person_slug": "amy-khor-lean-suan",
+      "person_name": "Amy Khor Lean Suan"
+    },
+    {
+      "printed_name": "Lam Pin Min",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 299,
+      "person_slug": "lam-pin-min",
+      "person_name": "Lam Pin Min"
+    },
+    {
+      "printed_name": "Lee, Ellen",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 301,
+      "person_slug": "ellen-lee",
+      "person_name": "Ellen Lee"
+    },
+    {
+      "printed_name": "Lee Hsien Loong",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 149,
+      "person_slug": "lee-hsien-loong",
+      "person_name": "Lee Hsien Loong"
+    },
+    {
+      "printed_name": "Liang Eng Hwa",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 304,
+      "person_slug": "liang-eng-hwa",
+      "person_name": "Liang Eng Hwa"
+    },
+    {
+      "printed_name": "Lim Biow Chuan",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 305,
+      "person_slug": "lim-biow-chuan",
+      "person_name": "Lim Biow Chuan"
+    },
+    {
+      "printed_name": "Lim Boon Heng",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 127,
+      "person_slug": "lim-boon-heng",
+      "person_name": "Lim Boon Heng"
+    },
+    {
+      "printed_name": "Lim Hwee Hua",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 224,
+      "person_slug": "lim-hwee-hua",
+      "person_name": "Lim Hwee Hua"
+    },
+    {
+      "printed_name": "Lim Siang Keat, Raymond",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 265,
+      "person_slug": "raymond-lim-siang-keat",
+      "person_name": "Raymond Lim Siang Keat"
+    },
+    {
+      "printed_name": "Lim Swee Say",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 225,
+      "person_slug": "lim-swee-say",
+      "person_name": "Lim Swee Say"
+    },
+    {
+      "printed_name": "Lim, Sylvia",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": false,
+      "person_id": 315,
+      "person_slug": "sylvia-lim",
+      "person_name": "Sylvia Lim"
+    },
+    {
+      "printed_name": "Lim Wee Kiak",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 306,
+      "person_slug": "lim-wee-kiak",
+      "person_name": "Lim Wee Kiak"
+    },
+    {
+      "printed_name": "Seah Kian Peng",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 312,
+      "person_slug": "seah-kian-peng",
+      "person_name": "Seah Kian Peng"
+    },
+    {
+      "printed_name": "Seng Han Thong",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 232,
+      "person_slug": "seng-han-thong",
+      "person_name": "Seng Han Thong"
+    },
+    {
+      "printed_name": "Shanmugam, K.",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 170,
+      "person_slug": "k-shanmugam",
+      "person_name": "K Shanmugam"
+    },
+    {
+      "printed_name": "Sin Boon Ann",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 233,
+      "person_slug": "sin-boon-ann",
+      "person_name": "Sin Boon Ann"
+    },
+    {
+      "printed_name": "Tan Chin Siong, Sam",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 317,
+      "person_slug": "sam-tan-chin-siong",
+      "person_name": "Sam Tan Chin Siong"
+    },
+    {
+      "printed_name": "Tan Soon Neo, Jessica",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 295,
+      "person_slug": "jessica-tan-soon-neo",
+      "person_name": "Jessica Tan Soon Neo"
+    },
+    {
+      "printed_name": "Teo Chee Hean",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 202,
+      "person_slug": "teo-chee-hean",
+      "person_name": "Teo Chee Hean"
+    },
+    {
+      "printed_name": "Teo Ho Pin",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 238,
+      "person_slug": "teo-ho-pin",
+      "person_name": "Teo Ho Pin"
+    },
+    {
+      "printed_name": "Teo, Josephine",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 296,
+      "person_slug": "josephine-teo",
+      "person_name": "Josephine Teo"
+    },
+    {
+      "printed_name": "Teo Ser Luck",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 318,
+      "person_slug": "teo-ser-luck",
+      "person_name": "Teo Ser Luck"
+    },
+    {
+      "printed_name": "Vivian Balakrishnan",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 283,
+      "person_slug": "vivian-balakrishnan",
+      "person_name": "Vivian Balakrishnan"
+    },
+    {
+      "printed_name": "Wee Siew Kim",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 284,
+      "person_slug": "wee-siew-kim",
+      "person_name": "Wee Siew Kim"
+    },
+    {
+      "printed_name": "Wong Kan Seng",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 157,
+      "person_slug": "wong-kan-seng",
+      "person_name": "Wong Kan Seng"
+    },
+    {
+      "printed_name": "Yaacob Ibrahim",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 241,
+      "person_slug": "yaacob-ibrahim",
+      "person_name": "Yaacob Ibrahim"
+    },
+    {
+      "printed_name": "Yao Chih, Matthias",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 207,
+      "person_slug": "matthias-yao-chih",
+      "person_name": "Matthias Yao Chih"
+    },
+    {
+      "printed_name": "Yeo, Alvin",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 324,
+      "person_slug": "alvin-yeo",
+      "person_name": "Alvin Yeo"
+    },
+    {
+      "printed_name": "Yeo Guat Kwang",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 242,
+      "person_slug": "yeo-guat-kwang",
+      "person_name": "Yeo Guat Kwang"
+    },
+    {
+      "printed_name": "Yu-Foo Yee Shoon",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 160,
+      "person_slug": "yu-foo-yee-shoon",
+      "person_name": "Yu-Foo Yee Shoon"
+    },
+    {
+      "printed_name": "Zainudin Nordin",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 285,
+      "person_slug": "zainudin-nordin",
+      "person_name": "Zainudin Nordin"
+    },
+    {
+      "printed_name": "Zainul Abidin Rasheed",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 243,
+      "person_slug": "zainul-abidin-rasheed",
+      "person_name": "Zainul Abidin Rasheed"
+    },
+    {
+      "printed_name": "Zaqy Mohamad",
+      "vote_choice": "NO",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 326,
+      "person_slug": "zaqy-mohamad",
+      "person_name": "Zaqy Mohamad"
+    }
+  ],
+  "142": [
+    {
+      "printed_name": "Buang bin Omar Junid.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 7,
+      "person_slug": "buang-bin-omar-junid",
+      "person_name": "Buang Bin Omar Junid"
+    },
+    {
+      "printed_name": "Abdul Hamid bin Haji Jumat.",
+      "vote_choice": "NO",
+      "party": "United Malays National Organisation",
+      "is_party_uncertain": false,
+      "person_id": 520,
+      "person_slug": "abdul-hamid-bin-haji-jumat",
+      "person_name": "Abdul Hamid Bin Haji Jumat"
+    },
+    {
+      "printed_name": "Byrne, K. M.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 503,
+      "person_slug": "k-m-byrne",
+      "person_name": "K.M. Byrne"
+    },
+    {
+      "printed_name": "Ahmad Jabri bin Mohammad Akib.",
+      "vote_choice": "NO",
+      "party": "United Malays National Organisation",
+      "is_party_uncertain": false,
+      "person_id": 532,
+      "person_slug": "ahmad-jabri-bin-mohammad-akib",
+      "person_name": "Ahmad Jabri Bin Mohammad Akib"
+    },
+    {
+      "printed_name": "Chan Chee Seng.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 8,
+      "person_slug": "chan-chee-seng",
+      "person_name": "Chan Chee Seng"
+    },
+    {
+      "printed_name": "Chan Choy Siong, Madam.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 9,
+      "person_slug": "chan-choy-siong",
+      "person_name": "Chan Choy Siong"
+    },
+    {
+      "printed_name": "Bani, S. T.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 4,
+      "person_slug": "s-t-bani",
+      "person_name": "S.T. Bani"
+    },
+    {
+      "printed_name": "Chan Sun Wing.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 10,
+      "person_slug": "chan-sun-wing",
+      "person_name": "Chan Sun Wing"
+    },
+    {
+      "printed_name": "Chor Yeok Eng.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 14,
+      "person_slug": "chor-yeok-eng",
+      "person_name": "Chor Yeok Eng"
+    },
+    {
+      "printed_name": "Fung Yin Ching, Miss.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 514,
+      "person_slug": "fung-yin-ching",
+      "person_name": "Fung Yin Ching"
+    },
+    {
+      "printed_name": "Goh Chew Chua.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 505,
+      "person_slug": "goh-chew-chua",
+      "person_name": "Goh Chew Chua"
+    },
+    {
+      "printed_name": "Hoe Puay Choo, Madam.",
+      "vote_choice": "NO",
+      "party": "Independent",
+      "is_party_uncertain": false,
+      "person_id": 533,
+      "person_slug": "hoe-puay-choo",
+      "person_name": "Hoe Puay Choo"
+    },
+    {
+      "printed_name": "Kandasamy, G.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 521,
+      "person_slug": "g-kandasamy",
+      "person_name": "G. Kandasamy"
+    },
+    {
+      "printed_name": "Koh, C. H.",
+      "vote_choice": "NO",
+      "party": "Independent",
+      "is_party_uncertain": false,
+      "person_id": 527,
+      "person_slug": "c-h-koh",
+      "person_name": "C.H. Koh"
+    },
+    {
+      "printed_name": "Lee Khoon Choy.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 28,
+      "person_slug": "lee-khoon-choy",
+      "person_name": "Lee Khoon Choy"
+    },
+    {
+      "printed_name": "Lee Siew Choh.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 171,
+      "person_slug": "lee-siew-choh",
+      "person_name": "Lee Siew Choh"
+    },
+    {
+      "printed_name": "Lee Teck Him.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 30,
+      "person_slug": "lee-teck-him",
+      "person_name": "Lee Teck Him"
+    },
+    {
+      "printed_name": "Leong Keng Seng.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 529,
+      "person_slug": "leong-keng-seng",
+      "person_name": "Leong Keng Seng"
+    },
+    {
+      "printed_name": "Lim Cheng Lock.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 32,
+      "person_slug": "lim-cheng-lock",
+      "person_name": "Lim Cheng Lock"
+    },
+    {
+      "printed_name": "Lim Yew Hock.",
+      "vote_choice": "NO",
+      "party": "Singapore People's Alliance",
+      "is_party_uncertain": false,
+      "person_id": 500,
+      "person_slug": "lim-yew-hock",
+      "person_name": "Lim Yew Hock"
+    },
+    {
+      "printed_name": "Lingam, S. V.",
+      "vote_choice": "AYE",
+      "party": "United People's Party",
+      "is_party_uncertain": true,
+      "person_id": 36,
+      "person_slug": "s-v-lingam",
+      "person_name": "S.V. Lingam"
+    },
+    {
+      "printed_name": "Lin You Eng.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 528,
+      "person_slug": "lin-you-eng",
+      "person_name": "Lin You Eng"
+    },
+    {
+      "printed_name": "Mammen, John.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 506,
+      "person_slug": "john-mammen",
+      "person_name": "John Mammen"
+    },
+    {
+      "printed_name": "Mohd. Ariff bin Suradi.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 39,
+      "person_slug": "mohd-ariff-bin-suradi",
+      "person_name": "Mohd Ariff Bin Suradi"
+    },
+    {
+      "printed_name": "M. Ismail Rahim.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 530,
+      "person_slug": "m-ismail-rahim",
+      "person_name": "M. Ismail Rahim"
+    },
+    {
+      "printed_name": "Low Por Tuck.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 507,
+      "person_slug": "low-por-tuck",
+      "person_name": "Low Por Tuck"
+    },
+    {
+      "printed_name": "Ong Pang Boon.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 43,
+      "person_slug": "ong-pang-boon",
+      "person_name": "Ong Pang Boon"
+    },
+    {
+      "printed_name": "Marshall, David.",
+      "vote_choice": "NO",
+      "party": "Workers' Party",
+      "is_party_uncertain": true,
+      "person_id": 499,
+      "person_slug": "david-marshall",
+      "person_name": "David Marshall"
+    },
+    {
+      "printed_name": "Rajaratnam, S.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 47,
+      "person_slug": "s-rajaratnam",
+      "person_name": "S Rajaratnam"
+    },
+    {
+      "printed_name": "Ng Teng Kian.",
+      "vote_choice": "NO",
+      "party": "United People's Party",
+      "is_party_uncertain": false,
+      "person_id": 524,
+      "person_slug": "ng-teng-kian",
+      "person_name": "Ng Teng Kian"
+    },
+    {
+      "printed_name": "Ramaswamy, S.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 49,
+      "person_slug": "s-ramaswamy",
+      "person_name": "S. Ramaswamy"
+    },
+    {
+      "printed_name": "Ong Chang Sam.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 531,
+      "person_slug": "ong-chang-sam",
+      "person_name": "Ong Chang Sam"
+    },
+    {
+      "printed_name": "Sahorah binte Ahmat,",
+      "vote_choice": "AYE",
+      "party": null,
+      "is_party_uncertain": false,
+      "person_id": null,
+      "person_slug": null,
+      "person_name": null
+    },
+    {
+      "printed_name": "Ong Eng Guan.",
+      "vote_choice": "NO",
+      "party": "United People's Party",
+      "is_party_uncertain": false,
+      "person_id": 511,
+      "person_slug": "ong-eng-guan",
+      "person_name": "Ong Eng Guan"
+    },
+    {
+      "printed_name": "Madam. Tan Kia Gan.",
+      "vote_choice": "AYE",
+      "party": null,
+      "is_party_uncertain": false,
+      "person_id": null,
+      "person_slug": null,
+      "person_name": null
+    },
+    {
+      "printed_name": "Seow Peck Leng, Mrs.",
+      "vote_choice": "NO",
+      "party": "Singapore People's Alliance",
+      "is_party_uncertain": false,
+      "person_id": 525,
+      "person_slug": "seow-peck-leng",
+      "person_name": "Seow Peck Leng"
+    },
+    {
+      "printed_name": "Toh Chin Chye.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 58,
+      "person_slug": "toh-chin-chye",
+      "person_name": "Toh Chin Chye"
+    },
+    {
+      "printed_name": "Sheng Nam Chin.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 522,
+      "person_slug": "sheng-nam-chin",
+      "person_name": "Sheng Nam Chin"
+    },
+    {
+      "printed_name": "Wee Toon Boon.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 59,
+      "person_slug": "wee-toon-boon",
+      "person_name": "Wee Toon Boon"
+    },
+    {
+      "printed_name": "Tan Cheng Tong.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 53,
+      "person_slug": "tan-cheng-tong",
+      "person_name": "Tan Cheng Tong"
+    },
+    {
+      "printed_name": "Yaacob bin Mohamed",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 61,
+      "person_slug": "yaacob-bin-mohamed",
+      "person_name": "Yaacob Bin Mohamed"
+    },
+    {
+      "printed_name": "Tee Kim Leng. Al-Haj.",
+      "vote_choice": "NO",
+      "party": null,
+      "is_party_uncertain": false,
+      "person_id": null,
+      "person_slug": null,
+      "person_name": null
+    },
+    {
+      "printed_name": "Yong Nyuk Lin.",
+      "vote_choice": "AYE",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 63,
+      "person_slug": "yong-nyuk-lin",
+      "person_name": "Yong Nyuk Lin"
+    },
+    {
+      "printed_name": "Teo Hock Guan.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 523,
+      "person_slug": "teo-hock-guan",
+      "person_name": "Teo Hock Guan"
+    },
+    {
+      "printed_name": "Thio Chan Bee.",
+      "vote_choice": "NO",
+      "party": "Singapore People's Alliance",
+      "is_party_uncertain": false,
+      "person_id": 516,
+      "person_slug": "thio-chan-bee",
+      "person_name": "Thio Chan Bee"
+    },
+    {
+      "printed_name": "Wong Soon Fong.",
+      "vote_choice": "NO",
+      "party": "Barisan Sosialis",
+      "is_party_uncertain": false,
+      "person_id": 60,
+      "person_slug": "wong-soon-fong",
+      "person_name": "Wong Soon Fong"
+    },
+    {
+      "printed_name": "Goh Keng Swee.",
+      "vote_choice": "PAIRED",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 19,
+      "person_slug": "goh-keng-swee",
+      "person_name": "Goh Keng Swee"
+    },
+    {
+      "printed_name": "Lee Kuan Yew.",
+      "vote_choice": "PAIRED",
+      "party": "People's Action Party",
+      "is_party_uncertain": false,
+      "person_id": 29,
+      "person_slug": "lee-kuan-yew",
+      "person_name": "Lee Kuan Yew"
+    },
+    {
+      "printed_name": "Mohd. Ali bin Alwi.",
+      "vote_choice": "PAIRED",
+      "party": null,
+      "is_party_uncertain": false,
+      "person_id": null,
+      "person_slug": null,
+      "person_name": null
+    },
+    {
+      "printed_name": "Rajah, A. P.",
+      "vote_choice": "PAIRED",
+      "party": "Singapore People's Alliance",
+      "is_party_uncertain": false,
+      "person_id": 2,
+      "person_slug": "a-p-rajah",
+      "person_name": "A.P. Rajah"
+    }
+  ]
+}

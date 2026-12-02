@@ -122,6 +122,7 @@
   --color-chart-shade: var(--chart-shade);
   --color-chart-bar: var(--chart-bar);
   --color-chart-bar-hover: var(--chart-bar-hover);
+  --color-vote-no: var(--vote-no);
   --color-tag: var(--tag);
   --color-tag-foreground: var(--tag-foreground);
   --color-border: var(--border);

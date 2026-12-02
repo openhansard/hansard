@@ -1,6 +1,10 @@
 import { apiGet } from '@/api/client'
 import type { BillReportPart, BillStage } from '@/constants/bills/enums'
 import type {
+  DivisionVoteChoice,
+  DivisionVoteListSource,
+} from '@/constants/divisions/enums'
+import type {
   ColumnNote,
   PictureKind,
   ReportType,
@@ -81,6 +85,24 @@ export interface ReportDivisionNoteData {
   non_chair_speech_ordinal: number | null
 }
 
+export interface ReportDivisionVoteData {
+  printed_name: string
+  vote_choice: DivisionVoteChoice
+  party: string | null
+  is_party_uncertain: boolean
+  person_id: number | null
+  person_slug: string | null
+  person_name: string | null
+}
+
+export interface ReportDivisionData {
+  count_line_ordinal: number
+  list_source: DivisionVoteListSource
+  minutes_sitting_date: string | null
+  minutes_file_url: string | null
+  votes: ReportDivisionVoteData[]
+}
+
 export interface TypedTableData {
   caption: string
   header_rows: string[][]
@@ -121,6 +143,7 @@ export interface GetReportResponse {
   next_report: ReferencedReportData | null
   bill: ReportBillData | null
   division_notes: ReportDivisionNoteData[]
+  divisions: ReportDivisionData[]
   pictures: ReportPictureData[]
 }
 
