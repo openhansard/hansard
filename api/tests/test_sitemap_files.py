@@ -33,7 +33,16 @@ def test_the_sitemap_index_lists_the_first_file_of_each_kind(
 
 
 @pytest.mark.parametrize(
-    "path", ["/", "/people", "/sittings", "/acts", "/ministries", "/about/coverage"]
+    "path",
+    [
+        "/",
+        "/people",
+        "/sittings",
+        "/acts",
+        "/ministries",
+        "/about/coverage",
+        "/about/policies",
+    ],
 )
 def test_the_pages_sitemap_lists_each_main_page(
     sitemap_client: TestClient, path: str
