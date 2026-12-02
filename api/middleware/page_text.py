@@ -106,6 +106,7 @@ from utils.search_query import (
     is_query_only_excluded_words,
 )
 from utils.site_address import (
+    ACT_PATH_PREFIX,
     MINISTRY_PATH_PREFIX,
     NO_SAFE_CHARACTERS,
     REPORT_PATH_PREFIX,
@@ -596,6 +597,218 @@ _SNIPPET_MARK_START = "<mark>"
 _SNIPPET_MARK_END = "</mark>"
 # NOTE: parseSearchParams in app/src/lib/searchParams.ts reads a quoted JSON string back as the text inside it when that text is itself JSON, so wrapping any value JSON can parse keeps it as typed; the app's own links wrap fewer values, and both forms open the same highlight
 _APP_JSON_VALUE_START = re.compile(r"^(?:\s|[\"\[{\d-]|fa|nu|tr)")
+# NOTE: the same as HOW_PARLIAMENT_WORKS_LAST_REVISED, OFFICIAL_REPORTS_URL, ORDER_PAPER_URL and LEARNING_RESOURCES_URL in app/src/constants/howParliamentWorks/constants.ts
+_HOW_PARLIAMENT_WORKS_LAST_REVISED_DATE = date(2026, 11, 17)
+_OFFICIAL_REPORTS_URL = (
+    "https://www.parliament.gov.sg/parliamentary-business/official-reports"
+)
+_ORDER_PAPER_URL = "https://www.parliament.gov.sg/parliamentary-business/order-paper"
+_LEARNING_RESOURCES_URL = (
+    "https://www.parliament.gov.sg/visit-learn/educational-resources"
+)
+_SPEECH_ORDINAL_PARAMETER = "s"
+_SPEECH_ANCHOR_PARAMETER = "q"
+_HOW_PARLIAMENT_WORKS_LINK_SLOT = "{link}"
+_HOW_PARLIAMENT_WORKS_NOTE_SLOT = "{note}"
+_HOW_PARLIAMENT_WORKS_NOTE_ID_PREFIX = "footnote-"
+_HOW_PARLIAMENT_WORKS_NOTE_MARKER_NAME_SUFFIX = ", footnote"
+_ACTIVE_MOBILITY_QUESTION_PATH = f"{REPORT_PATH_PREFIX}oral-answer-2079"
+_ACTIVE_MOBILITY_STATEMENT_PATH = f"{REPORT_PATH_PREFIX}ministerial-statement-1196"
+# NOTE: the copy of app/src/routes/about.how-parliament-works.tsx, word for word; each paragraph is its text with {link} where each of its links goes and {note} where its footnote marker goes, then its links as (address, words) and its footnote number
+_HOW_PARLIAMENT_WORKS_PARLIAMENT_PARAGRAPHS = (
+    (
+        "Parliament makes laws, decides what the Government may spend, and holds the Government to account. Members of Parliament (MPs) debate these matters.",
+        (),
+        None,
+    ),
+)
+_HOW_PARLIAMENT_WORKS_HANSARD_PARAGRAPHS = (
+    (
+        "The Hansard is the official written record of Parliament's debates. In Singapore, it is called the {link}. Its records go back to 1955, when Parliament was known as the Legislative Assembly.",
+        ((_OFFICIAL_REPORTS_URL, _OFFICIAL_REPORT_LABEL),),
+        None,
+    ),
+    (
+        "Parliament publishes each sitting's report within seven working days of the sitting. Before the sitting, it publishes the {link}, the day's agenda.",
+        ((_ORDER_PAPER_URL, "Order Paper"),),
+        None,
+    ),
+)
+_HOW_PARLIAMENT_WORKS_MPS_INTRODUCTION = "There are three types of MP:"
+_HOW_PARLIAMENT_WORKS_MP_TYPES = (
+    "Elected MPs win seats at a general election or a by-election. Each represents a Single Member Constituency (SMC) or, as part of a team, a Group Representation Constituency (GRC). A GRC team includes at least one member of a minority community.",
+    "Non-Constituency MPs (NCMPs) are drawn from opposition candidates with the highest vote shares among those who did not win their constituencies.",
+    "Nominated MPs (NMPs) are appointed by the President to bring independent, non-partisan views to Parliament. A committee of Parliament selects the nominees.",
+)
+_HOW_PARLIAMENT_WORKS_MPS_PARAGRAPHS = (
+    (
+        "Elected MPs, including {link}, bring their constituents' concerns to Parliament.",
+        (
+            (
+                f"{_PEOPLE_PATH}?{urlencode(((_PARLIAMENT_PARAMETER, _LATEST_MEMBERSHIP_PARLIAMENT_NUMBER),))}",
+                "your MP",
+            ),
+        ),
+        None,
+    ),
+    (
+        "The Constitution provides for Ministers to be appointed from among MPs, without excluding NCMPs or NMPs.{note}",
+        (),
+        1,
+    ),
+)
+_HOW_PARLIAMENT_WORKS_LAWS_INTRODUCTION = (
+    "A Bill is a proposed law. It goes through three readings in Parliament:"
+)
+_HOW_PARLIAMENT_WORKS_READINGS = (
+    "At the first reading, the Bill's title is read out without debate.",
+    "At the second reading, MPs debate the Bill's main ideas. Parliament usually then forms a committee of all MPs to go through the Bill. Any MP can propose a change to the Bill's wording, called an amendment. The committee votes on each amendment.",
+    "At the third reading, only minor corrections can be made to the Bill. Parliament then votes on whether to pass it.",
+)
+_HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
+    (
+        "{link} and {link} are examples of these stages.",
+        (
+            (
+                f"{REPORT_PATH_PREFIX}bill-intro-205",
+                "The Active Mobility Bill's first reading",
+            ),
+            (f"{REPORT_PATH_PREFIX}bill-281", "its later readings"),
+        ),
+        None,
+    ),
+    (
+        "Most Bills are then referred to the Presidential Council for Minority Rights.{note} Once the President approves a Bill, it becomes an Act, as the Active Mobility Bill became {link}. An Act is published in the Government Gazette and takes effect on publication or on the date stated there.",
+        ((f"{ACT_PATH_PREFIX}AMA2017", "the Active Mobility Act 2017"),),
+        2,
+    ),
+    (
+        "An Act often sets out the main law and leaves some details to be filled in later, without passing a new Act. These details are called subsidiary legislation. The Active Mobility Bill, for example, left the speed limit on footpaths to subsidiary legislation. Ministers and government agencies make subsidiary legislation using powers given to them by an Act.",
+        (),
+        None,
+    ),
+    (
+        "Subsidiary legislation doesn't go through the three readings, but it must be presented to Parliament. It generally takes effect on publication in the Government Gazette, unless another date is provided. MPs can question Ministers about it in Parliament, through oral or written questions, and the Minister or agency that made it can amend or revoke it.",
+        (),
+        None,
+    ),
+)
+_HOW_PARLIAMENT_WORKS_SPENDING_PARAGRAPHS = (
+    (
+        "The Minister for Finance usually presents the annual Budget in February, before the financial year begins on 1 April. Parliament debates and votes on the Government's financial policy.",
+        (),
+        None,
+    ),
+    (
+        "Parliament then sits as the Committee of Supply to consider and vote on each ministry's request for funds. An MP may, for example, {link} as a way to debate its work.",
+        (
+            (
+                f"{REPORT_PATH_PREFIX}budget-1155",
+                "propose a $100 cut to a ministry's budget",
+            ),
+        ),
+        None,
+    ),
+    (
+        "At the end, Parliament passes the Supply Bill, which sets how much each ministry may spend in the coming financial year.",
+        (),
+        None,
+    ),
+)
+_HOW_PARLIAMENT_WORKS_ACCOUNT_PARAGRAPHS = (
+    (
+        "MPs can hold the Government to account through questions and motions.",
+        (),
+        None,
+    ),
+    (
+        "First, MPs ask Ministers questions about the Government's work. Question Time is the period at the start of most sittings when Ministers answer questions aloud and MPs can ask follow-up questions. MPs can also request written answers, which are published in the Official Report.",
+        (),
+        None,
+    ),
+    (
+        "In November 2019, for example, one MP asked {link}. In reply, the Government {link}.",
+        (
+            (
+                f"{_ACTIVE_MOBILITY_QUESTION_PATH}?{urlencode(((_SPEECH_ORDINAL_PARAMETER, 1), (_SPEECH_ANCHOR_PARAMETER, 'asked the minister for transport a what are')))}",
+                "what the Ministry of Transport would do to make footpaths as safe as they were before personal mobility devices were allowed on them",
+            ),
+            (
+                f"{_ACTIVE_MOBILITY_QUESTION_PATH}?{urlencode(((_SPEECH_ORDINAL_PARAMETER, 15), (_SPEECH_ANCHOR_PARAMETER, 'like france japan and many other countries we')))}",
+                "announced that e-scooters would be banned from footpaths from the next day",
+            ),
+        ),
+        None,
+    ),
+    (
+        "MPs can also question a Minister after a ministerial statement. A Minister chooses when to make one, on a matter of public importance such as a Government policy or decision, and MPs can ask for clarification but cannot debate it.",
+        (),
+        None,
+    ),
+    (
+        "In August 2019, for example, a ministerial statement announced {link}. MPs then asked {link}, and {link}.",
+        (
+            (
+                f"{_ACTIVE_MOBILITY_STATEMENT_PATH}?{urlencode(((_SPEECH_ORDINAL_PARAMETER, 16), (_SPEECH_ANCHOR_PARAMETER, 'we will bring forward by six months the')))}",
+                "an earlier deadline for personal mobility devices to meet a fire and electrical safety standard",
+            ),
+            (
+                f"{_ACTIVE_MOBILITY_STATEMENT_PATH}?{urlencode(((_SPEECH_ORDINAL_PARAMETER, 52), (_SPEECH_ANCHOR_PARAMETER, 'mr speaker sir i thank the senior minister')))}",
+                "whether more could be done about fires involving the devices",
+            ),
+            (
+                f"{_ACTIVE_MOBILITY_STATEMENT_PATH}?{urlencode(((_SPEECH_ORDINAL_PARAMETER, 61), (_SPEECH_ANCHOR_PARAMETER, 'the other question i have for the senior')))}",
+                "whether shops selling devices that failed the safety standard could be punished more heavily",
+            ),
+        ),
+        None,
+    ),
+    (
+        "Second, MPs can propose motions for Parliament to decide on. A motion is a proposal for Parliament to act or express an opinion. Through motions, Parliament can endorse or criticise Government policies, or express an opinion on other matters. During the debate, any MP can propose an amendment to the motion. Parliament votes on each amendment first, then on the motion.",
+        (),
+        None,
+    ),
+    (
+        "In February 2013, for example, the Deputy Prime Minister proposed {link}. After five days of debate, Parliament {link}.",
+        (
+            (
+                f"{REPORT_PATH_PREFIX}motion-86?{urlencode(((_SPEECH_ORDINAL_PARAMETER, 2), (_SPEECH_ANCHOR_PARAMETER, 'that this house endorses paper cmd 1 of')))}",
+                "a motion to endorse a Government plan for Singapore's population",
+            ),
+            (
+                f"{REPORT_PATH_PREFIX}motion-106?{urlencode(((_SPEECH_ORDINAL_PARAMETER, 174), (_SPEECH_ANCHOR_PARAMETER, 'there are 77 ayes 13 noes and one')))}",
+                "amended the motion and agreed to it by 77 votes to 13",
+            ),
+        ),
+        None,
+    ),
+)
+_HOW_PARLIAMENT_WORKS_YOU_PARAGRAPHS = (
+    (
+        "Parliament's decisions shape the rules you live under and how public money is spent. If you walk or ride on footpaths, {link} concerns rules that affect you.",
+        (
+            (
+                f"{REPORT_PATH_PREFIX}bill-428",
+                "the debate on extending the ban to all motorised personal mobility devices",
+            ),
+        ),
+        None,
+    ),
+    (
+        "Parliament's {link} explain more about MPs and how laws are made.",
+        ((_LEARNING_RESOURCES_URL, "learning resources"),),
+        None,
+    ),
+    (
+        "In all, the Hansard records what MPs asked, what Ministers said, and what Parliament decided.",
+        (),
+        None,
+    ),
+)
+_HOW_PARLIAMENT_WORKS_NOTES = (
+    "By convention, Ministers are elected MPs from the party that forms the Government. NCMPs come from outside the Government, while NMPs cannot vote on Government spending Bills or a vote of no confidence, making either appointment highly unusual.",
+    "Money Bills deal only with financial matters such as taxation, public spending, or Government loans, and are exempt. Bills are also exempt if the Prime Minister certifies that they concern defence, security, public safety, peace, or good order, or are too urgent to delay in the public interest. An urgent Bill must still be sent to the Presidential Council for Minority Rights after it becomes an Act.",
+)
 _COVERAGE_NOTE = (
     "This is an unofficial, English-only archive of Singapore's "
     "parliamentary debates since 1955."
@@ -1303,6 +1516,117 @@ def _get_policies_html(contact_email: Optional[str], is_analytics_enabled: bool)
             *_get_policies_privacy_counting_lines(is_analytics_enabled),
             f"<p>{escape(_LAST_REVISED_PREFIX)}"
             f"{escape(get_sitting_date_label(_POLICIES_LAST_REVISED_DATE))}.</p>",
+            "</main>",
+        ]
+    )
+
+
+def _get_how_parliament_works_note_id(footnote_number: int) -> str:
+    return f"{_HOW_PARLIAMENT_WORKS_NOTE_ID_PREFIX}{footnote_number}"
+
+
+def _get_how_parliament_works_note_ref_id(footnote_number: int) -> str:
+    return f"{_get_how_parliament_works_note_id(footnote_number)}-ref"
+
+
+def _get_how_parliament_works_note_marker_html(footnote_number: int) -> str:
+    return (
+        f'<sup><a id="{_get_how_parliament_works_note_ref_id(footnote_number)}" '
+        f'href="#{_get_how_parliament_works_note_id(footnote_number)}" '
+        f'aria-label="{footnote_number}{_HOW_PARLIAMENT_WORKS_NOTE_MARKER_NAME_SUFFIX}">'
+        f"{footnote_number}</a></sup>"
+    )
+
+
+def _get_how_parliament_works_paragraph_html(
+    paragraph: tuple[str, tuple[tuple[str, str], ...], Optional[int]],
+) -> str:
+    text, links, footnote_number = paragraph
+    text_parts = escape(text).split(_HOW_PARLIAMENT_WORKS_LINK_SLOT)
+    linked_text_html = text_parts[0] + "".join(
+        f"{_get_link_html(href, link_text)}{text_part}"
+        for (href, link_text), text_part in zip(links, text_parts[1:], strict=True)
+    )
+    if footnote_number is None:
+        return f"<p>{linked_text_html}</p>"
+    marker_html = _get_how_parliament_works_note_marker_html(footnote_number)
+    return f"<p>{linked_text_html.replace(_HOW_PARLIAMENT_WORKS_NOTE_SLOT, marker_html)}</p>"
+
+
+def _get_how_parliament_works_paragraph_lines(
+    paragraphs: tuple[tuple[str, tuple[tuple[str, str], ...], Optional[int]], ...],
+) -> list[str]:
+    return [
+        _get_how_parliament_works_paragraph_html(paragraph) for paragraph in paragraphs
+    ]
+
+
+def _get_how_parliament_works_note_item_html(footnote_number: int, note: str) -> str:
+    back_link = (
+        f'<a href="#{_get_how_parliament_works_note_ref_id(footnote_number)}" '
+        f'aria-label="{escape(_FOOTNOTE_BACK_LINK_NAME)}">'
+        f"{_FOOTNOTE_BACK_LINK_TEXT}</a>"
+    )
+    return (
+        f'<li id="{_get_how_parliament_works_note_id(footnote_number)}">'
+        f"<p>{back_link} {escape(note)}</p></li>"
+    )
+
+
+def _get_how_parliament_works_html() -> str:
+    return _LINE_SEPARATOR.join(
+        [
+            _PAGE_TEXT_START,
+            f"<h1>{escape(_HOW_PARLIAMENT_WORKS_LABEL)}</h1>",
+            '<h2 id="parliament">What does Parliament do?</h2>',
+            *_get_how_parliament_works_paragraph_lines(
+                _HOW_PARLIAMENT_WORKS_PARLIAMENT_PARAGRAPHS
+            ),
+            '<h2 id="hansard">What is the Hansard?</h2>',
+            *_get_how_parliament_works_paragraph_lines(
+                _HOW_PARLIAMENT_WORKS_HANSARD_PARAGRAPHS
+            ),
+            '<h2 id="mps">Who are MPs?</h2>',
+            f"<p>{escape(_HOW_PARLIAMENT_WORKS_MPS_INTRODUCTION)}</p>",
+            *_get_list_lines(_HOW_PARLIAMENT_WORKS_MP_TYPES),
+            *_get_how_parliament_works_paragraph_lines(
+                _HOW_PARLIAMENT_WORKS_MPS_PARAGRAPHS
+            ),
+            '<h2 id="laws">How are laws made?</h2>',
+            f"<p>{escape(_HOW_PARLIAMENT_WORKS_LAWS_INTRODUCTION)}</p>",
+            "<ol>",
+            *[
+                f"<li>{escape(reading)}</li>"
+                for reading in _HOW_PARLIAMENT_WORKS_READINGS
+            ],
+            "</ol>",
+            *_get_how_parliament_works_paragraph_lines(
+                _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS
+            ),
+            '<h2 id="spending">How does Parliament decide Government spending?</h2>',
+            *_get_how_parliament_works_paragraph_lines(
+                _HOW_PARLIAMENT_WORKS_SPENDING_PARAGRAPHS
+            ),
+            '<h2 id="account">How is the Government held to account?</h2>',
+            *_get_how_parliament_works_paragraph_lines(
+                _HOW_PARLIAMENT_WORKS_ACCOUNT_PARAGRAPHS
+            ),
+            '<h2 id="you">What does this mean for you?</h2>',
+            *_get_how_parliament_works_paragraph_lines(
+                _HOW_PARLIAMENT_WORKS_YOU_PARAGRAPHS
+            ),
+            f'<section aria-labelledby="{_NOTES_HEADING_ID}">'
+            f'<h2 id="{_NOTES_HEADING_ID}">'
+            f"{escape(_NOTES_HEADING)}</h2><ol>",
+            *[
+                _get_how_parliament_works_note_item_html(footnote_number, note)
+                for footnote_number, note in enumerate(
+                    _HOW_PARLIAMENT_WORKS_NOTES, start=1
+                )
+            ],
+            "</ol></section>",
+            f"<p>{escape(_LAST_REVISED_PREFIX)}"
+            f"{escape(get_sitting_date_label(_HOW_PARLIAMENT_WORKS_LAST_REVISED_DATE))}.</p>",
             "</main>",
         ]
     )
@@ -2542,9 +2866,9 @@ _MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE = (
     "Took over work from the Ministry of {name}, {date}"
 )
 _MINISTRY_SOURCE_TEMPLATE = "Source: {name}"
-_MINISTRIES_NOTES_HEADING = "Notes"
+_NOTES_HEADING = "Notes"
 # NOTE: the same as NOTES_HEADING_ID and FOOTNOTE_BACK_LINK_NAME in app/src/constants/constants.ts
-_MINISTRIES_NOTES_HEADING_ID = "notes"
+_NOTES_HEADING_ID = "notes"
 _FOOTNOTE_BACK_LINK_NAME = "Back to text"
 _FOOTNOTE_BACK_LINK_TEXT = "^"
 _MINISTRY_NUMBER_SLOT = "{number}"
@@ -2869,9 +3193,9 @@ def _get_ministry_notes_lines(
     if entries_with_renames == []:
         return []
     return [
-        f'<section aria-labelledby="{_MINISTRIES_NOTES_HEADING_ID}">'
-        f'<h2 id="{_MINISTRIES_NOTES_HEADING_ID}">'
-        f"{escape(_MINISTRIES_NOTES_HEADING)}</h2><ol>",
+        f'<section aria-labelledby="{_NOTES_HEADING_ID}">'
+        f'<h2 id="{_NOTES_HEADING_ID}">'
+        f"{escape(_NOTES_HEADING)}</h2><ol>",
         *[
             _get_ministry_note_item_html(footnote_number, entry)
             for footnote_number, entry in enumerate(entries_with_renames, start=1)
@@ -3352,6 +3676,8 @@ def get_page_text_html(
         return _get_policies_html(
             settings.contact_email, settings.goatcounter_site_url is not None
         )
+    if path == _HOW_PARLIAMENT_WORKS_PATH:
+        return _get_how_parliament_works_html()
     if path == _PEOPLE_PATH:
         return _get_people_page_text_html()
     if path == _SITTINGS_PATH:
