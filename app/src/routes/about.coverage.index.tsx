@@ -1,6 +1,11 @@
 import { useGetCoverage } from '@/api/coverage/getCoverage'
 import { NoticeErrorCoverage } from '@/components/coverage/NoticeErrorCoverage'
+import { SkeletonCoverageSection } from '@/components/coverage/SkeletonCoverageSection'
 import { SkeletonCoverageSummary } from '@/components/coverage/SkeletonCoverageSummary'
+import { TableCoverageCounts } from '@/components/coverage/TableCoverageCounts'
+import { TableCoverageYears } from '@/components/coverage/TableCoverageYears'
+import { HeadingSection } from '@/components/layout/HeadingSection'
+import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
   Breadcrumb,
@@ -10,18 +15,48 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { ACT_SOURCE_NAME } from '@/constants/acts/constants'
 import {
+  ABSENCE_DEFINITION,
+  BACKDATED_DEFINITION,
   CONTACT_EMAIL,
   LINK_CLASS_NAME,
+  NUMBER_LOCALE,
   OFFICIAL_RECORD_SEARCH_URL,
+  QUESTION_DEFINITION,
+  REVISED_EDITION_DEFINITION,
+  TEXT_NOT_IN_ARCHIVE_LABEL,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import { COVERAGE_SUMMARY_GRID_CLASS_NAME } from '@/constants/coverage/constants'
+import {
+  CORRECTIONS_LOG_URL,
+  COVERAGE_SUMMARY_GRID_CLASS_NAME,
+  DATA_LOSS_REGISTER_URL,
+  ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN,
+  ERROR_SHARE_TO_PARLIAMENT_ELEVEN,
+  HOW_THIS_WAS_BUILT_URL,
+  METHODS_ANNEX_SECTION_ID,
+  METHODS_ATTRIBUTION_HEADING_ID,
+  METHODS_LAST_REVISED,
+  METHODS_TERMS_SECTION_ID,
+  OFFICE_DATES_DEFINITION,
+  SCRAPER_REPORTS_URL,
+} from '@/constants/coverage/constants'
+import {
+  LOST_CHARACTER,
+  REPORT_TYPE_DESCRIPTIONS,
+  REPORT_TYPE_GROUPS,
+  REPORT_TYPE_LABELS,
+} from '@/constants/reports/constants'
+import { ReportType } from '@/constants/reports/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useScrollToLinkedSectionOnLoad } from '@/hooks/useScrollToLinkedSectionOnLoad'
 import { getCoverageSummaryParagraphs } from '@/lib/coverageSummary'
+import { formatSittingDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
+import { Fragment } from 'react'
 
 const LIST_LINK_CLASS_NAME = cn(
   LINK_CLASS_NAME,
@@ -31,10 +66,32 @@ const LIST_LINK_CLASS_NAME = cn(
 const LINK_GROUP_HEADING_CLASS_NAME =
   'text-foreground mb-1 text-sm font-semibold'
 
+const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
+
+const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
+
+const SUBHEADING_ROW_CLASS_NAME = 'pt-4'
+
+const SUBHEADING_CLASS_NAME = 'text-lg font-semibold'
+
+const SUBSECTION_CLASS_NAME = 'space-y-2'
+
+const GAP_LIST_CLASS_NAME = 'list-disc space-y-2 pl-5'
+
+const COUNTS_SKELETON_ROW_COUNT = 10
+
+const TERM_LIST_CLASS_NAME =
+  'grid md:grid-cols-[14rem_1fr] md:gap-x-6 md:gap-y-3'
+
+const TERM_CLASS_NAME = 'font-medium not-first:mt-5 md:not-first:mt-0'
+
+const DEFINITION_CLASS_NAME = 'mt-1 max-w-prose md:mt-0'
+
 export const Route = createFileRoute('/about/coverage/')({
   component: function PageCoverage() {
     useDocumentTitle('Coverage')
     const coverage = useGetCoverage()
+    useScrollToLinkedSectionOnLoad(coverage.isLoading)
 
     function retryCoverage() {
       void coverage.refetch()
@@ -82,6 +139,108 @@ export const Route = createFileRoute('/about/coverage/')({
       )
     }
 
+    function renderHoldings() {
+      if (coverage.isLoading)
+        return <SkeletonCoverageSection tableRowCount={0} isSectionHeading />
+      if (coverage.isLoadingError || !coverage.data) return null
+
+      const coverageData = coverage.data
+      const linkedSpeechShare = (
+        coverageData.linked_speech_count / coverageData.speech_count
+      ).toLocaleString(NUMBER_LOCALE, {
+        style: 'percent',
+        maximumFractionDigits: 0,
+      })
+
+      return (
+        <section aria-labelledby="counts" className="space-y-4">
+          <HeadingSection
+            id="counts"
+            name="What the archive holds"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p>
+            The archive holds{' '}
+            {coverageData.speech_count.toLocaleString(NUMBER_LOCALE)} paragraphs
+            of Parliament&apos;s written record
+            {coverageData.text_first_sitting_date !== null &&
+              coverageData.text_last_sitting_date !== null &&
+              ` from ${formatSittingDate(coverageData.text_first_sitting_date)} to ${formatSittingDate(coverageData.text_last_sitting_date)}`}
+            . It credits about {linkedSpeechShare} of those paragraphs to a
+            named person. See the{' '}
+            <Link
+              to="/about/coverage"
+              hash={METHODS_ANNEX_SECTION_ID}
+              className={UNDERLINED_LINK_CLASS_NAME}
+            >
+              full counts and counts by year
+            </Link>
+            .
+          </p>
+        </section>
+      )
+    }
+
+    function renderAnnex() {
+      if (coverage.isLoading)
+        return (
+          <SkeletonCoverageSection
+            tableRowCount={COUNTS_SKELETON_ROW_COUNT}
+            isSectionHeading
+          />
+        )
+      if (coverage.isLoadingError || !coverage.data) return null
+
+      const coverageData = coverage.data
+
+      return (
+        <section
+          aria-labelledby={METHODS_ANNEX_SECTION_ID}
+          className="space-y-4"
+        >
+          <HeadingSection
+            id={METHODS_ANNEX_SECTION_ID}
+            name="Full counts"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p>
+            I haven&apos;t checked the counts one by one against
+            Parliament&apos;s record.
+          </p>
+          <p>
+            A sitting is a day Parliament met, and a report is one piece of
+            business that day, such as a question and its answer. A paragraph is
+            one paragraph as Parliament&apos;s record prints it. A person counts
+            once, however long they served. A membership is one person&apos;s
+            seat in one Parliament, the term between general elections. The
+            people and membership counts also include Governors and Presidents,
+            who were never members. An attendance record is one name on a
+            sitting&apos;s list of who attended.
+          </p>
+          <TableCoverageCounts coverage={coverageData} />
+          {coverageData.first_sitting_date !== null &&
+            coverageData.last_sitting_date !== null && (
+              <>
+                <HeadingSection
+                  id="years"
+                  name="By year"
+                  level="h3"
+                  className={SUBHEADING_ROW_CLASS_NAME}
+                  headingClassName={SUBHEADING_CLASS_NAME}
+                />
+                <TableCoverageYears
+                  years={coverageData.years}
+                  firstSittingDate={coverageData.first_sitting_date}
+                  lastSittingDate={coverageData.last_sitting_date}
+                />
+              </>
+            )}
+        </section>
+      )
+    }
+
     return (
       <div className="space-y-8">
         <PageHeader
@@ -112,24 +271,6 @@ export const Route = createFileRoute('/about/coverage/')({
         {renderSummary()}
 
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-          <section aria-labelledby="archive-links-heading">
-            <h2
-              id="archive-links-heading"
-              className={LINK_GROUP_HEADING_CLASS_NAME}
-            >
-              The archive
-            </h2>
-            <ul>
-              <li>
-                <Link
-                  to="/about/coverage/methods"
-                  className={LIST_LINK_CLASS_NAME}
-                >
-                  Methods
-                </Link>
-              </li>
-            </ul>
-          </section>
           <section aria-labelledby="parliament-links-heading">
             <h2
               id="parliament-links-heading"
@@ -157,7 +298,275 @@ export const Route = createFileRoute('/about/coverage/')({
           </section>
         </div>
 
+        {renderHoldings()}
+
+        <section aria-labelledby="text-gathered" className="space-y-4">
+          <HeadingSection
+            id="text-gathered"
+            name="How the archive was made"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p>
+            The archive copies its text from the Official Report, the written
+            record Parliament publishes on its website. The record prints a
+            name, called a speaker label, before each speech, and the archive
+            splits the text into speeches at each label. A speech is one or more
+            paragraphs by one person.
+          </p>
+          <p>
+            When the label says who spoke, the archive credits the speech to
+            that person. If the label gives only a role, such as &quot;Mr
+            Speaker&quot; or &quot;The Chairman&quot;, the archive credits the
+            person who held that role at the time. If the role changed hands and
+            the record doesn&apos;t say so, that credit can be wrong.
+          </p>
+          <p>
+            For the tools I used and how the work ran, read{' '}
+            <LinkExternal href={HOW_THIS_WAS_BUILT_URL}>
+              How this was built
+            </LinkExternal>
+            .
+          </p>
+        </section>
+
+        <section
+          aria-labelledby={METHODS_ATTRIBUTION_HEADING_ID}
+          className="space-y-4"
+        >
+          <HeadingSection
+            id={METHODS_ATTRIBUTION_HEADING_ID}
+            name="How accurate it is"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p>
+            Checks of paragraphs picked at random found mistakes in{' '}
+            {ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs in reports from
+            1955 to 2011, and in {ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} of
+            paragraphs in reports from 2011 to 2025. They found none in the
+            paragraphs checked from the current Parliament. The checks compared
+            each paragraph with Parliament&apos;s text and looked for three
+            kinds of mistake: words credited to the wrong person, text lost or
+            repeated, and something that happened in the chamber shown as
+            someone&apos;s words.
+          </p>
+          <p>
+            The{' '}
+            <LinkExternal href={SCRAPER_REPORTS_URL}>
+              check reports
+            </LinkExternal>{' '}
+            give the full findings. The{' '}
+            <LinkExternal href={CORRECTIONS_LOG_URL}>
+              corrections log
+            </LinkExternal>{' '}
+            lists every mistake I&apos;ve fixed, and the{' '}
+            <LinkExternal href={DATA_LOSS_REGISTER_URL}>
+              data-loss register
+            </LinkExternal>{' '}
+            lists what the archive changes or leaves out when it copies
+            Parliament&apos;s text.
+          </p>
+        </section>
+
+        <section aria-labelledby="gaps" className="space-y-4">
+          <HeadingSection
+            id="gaps"
+            name="What's missing or could be wrong"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p>
+            Most of these affect reports from before 10 September 2012, when
+            Parliament&apos;s website moved to a newer system.
+          </p>
+          <div className={SUBSECTION_CLASS_NAME}>
+            <HeadingSection
+              id="missing-text"
+              name="Missing or damaged text"
+              level="h3"
+              className={SUBHEADING_ROW_CLASS_NAME}
+              headingClassName={SUBHEADING_CLASS_NAME}
+            />
+            <ul className={GAP_LIST_CLASS_NAME}>
+              <li>
+                Report pages leave out text that isn&apos;t part of a speech,
+                such as headings and the lines before the first speaker. This is
+                about 1.2% of the text from before 10 September 2012.
+              </li>
+              <li>
+                In 149 reports from before that date, some words run together,
+                so a search for either word can miss the passage.
+              </li>
+              <li>
+                Parliament&apos;s copy of some older reports lost characters,
+                mostly fractions such as ½ and ¾. The archive shows each lost
+                character as {LOST_CHARACTER}, because the true character
+                isn&apos;t known.
+              </li>
+              <li>
+                Parliament&apos;s copy of some older reports misreads letters in
+                office titles. About 70 of the 1,519 office bars on Member
+                pages, from 1957 to 2006, show these titles. The attendance list
+                of 27 March 1985, for example, reads &quot;Prime Ministdr&quot;
+                for Lee Kuan Yew; the sittings before and after read &quot;Prime
+                Minister&quot;.
+              </li>
+            </ul>
+          </div>
+          <div className={SUBSECTION_CLASS_NAME}>
+            <HeadingSection
+              id="who-spoke"
+              name="Who spoke"
+              level="h3"
+              className={SUBHEADING_ROW_CLASS_NAME}
+              headingClassName={SUBHEADING_CLASS_NAME}
+            />
+            <ul className={GAP_LIST_CLASS_NAME}>
+              <li>
+                About 9,000 paragraphs are labelled &quot;The Chairman&quot;
+                with no name, so the archive can&apos;t credit them to a person.
+              </li>
+              <li>
+                19 reports don&apos;t yet have the latest corrections to who
+                said what.
+              </li>
+              <li>
+                A member&apos;s party is the one they stood for at the election
+                that won them their seat. If they changed party during that
+                Parliament, a note beside the party gives the date, what
+                happened, and a source. Without a note, the change doesn&apos;t
+                show.
+              </li>
+            </ul>
+          </div>
+          <div className={SUBSECTION_CLASS_NAME}>
+            <HeadingSection
+              id="incomplete-details"
+              name="Incomplete details"
+              level="h3"
+              className={SUBHEADING_ROW_CLASS_NAME}
+              headingClassName={SUBHEADING_CLASS_NAME}
+            />
+            <ul className={GAP_LIST_CLASS_NAME}>
+              <li>
+                Some documents attached to the record, such as the lists of
+                planned spending, have the type &quot;
+                {REPORT_TYPE_LABELS[ReportType.SPEAKER]}&quot;.
+              </li>
+              <li>
+                An Act is a law Parliament has passed, and a Bill is a proposed
+                law. The links from each Act&apos;s page to its Bills come from
+                copies of {ACT_SOURCE_NAME} taken between July and December
+                2024, so later changes to the law aren&apos;t listed yet.
+              </li>
+              <li>
+                As of 30 November 2026, Parliament&apos;s online list is missing
+                at least two Select Committee reports that the debates show were
+                presented. Bill timelines use that list, so a missing
+                &quot;Select Committee report&quot; row doesn&apos;t mean the
+                committee never reported.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby={METHODS_TERMS_SECTION_ID}
+          className="space-y-4"
+        >
+          <HeadingSection
+            id={METHODS_TERMS_SECTION_ID}
+            name="Terms"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p>
+            These are the words the archive uses for its records, and the{' '}
+            {Object.keys(REPORT_TYPE_DESCRIPTIONS).length.toLocaleString(
+              NUMBER_LOCALE
+            )}{' '}
+            types of report.
+          </p>
+          <div className={SUBSECTION_CLASS_NAME}>
+            <HeadingSection
+              id="record"
+              name="The record"
+              level="h3"
+              className={SUBHEADING_ROW_CLASS_NAME}
+              headingClassName={SUBHEADING_CLASS_NAME}
+            />
+            <dl className={TERM_LIST_CLASS_NAME}>
+              <dt className={TERM_CLASS_NAME}>Sitting</dt>
+              <dd className={DEFINITION_CLASS_NAME}>A day Parliament met.</dd>
+              <dt className={TERM_CLASS_NAME}>Report</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                One piece of business in a sitting, such as one question and its
+                answer, or one stage of a Bill.
+              </dd>
+              <dt className={TERM_CLASS_NAME}>{TEXT_NOT_IN_ARCHIVE_LABEL}</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                Parliament&apos;s website lists the report, but the archive
+                couldn&apos;t get its text. Only the title and details are here.
+              </dd>
+              <dt className={TERM_CLASS_NAME}>Absent</dt>
+              <dd className={DEFINITION_CLASS_NAME}>{ABSENCE_DEFINITION}</dd>
+              <dt className={TERM_CLASS_NAME}>Parliamentary question (PQ)</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                A question a member asks a minister. Three types of report hold
+                a question and its answer:{' '}
+                {REPORT_TYPE_LABELS[ReportType.ORAL_ANSWER]},{' '}
+                {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER]}, and{' '}
+                {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER_NA]}. A question
+                counts for the member who asked it. If another member read out
+                an absent member&apos;s question for them, it still counts for
+                the absent member, and the question&apos;s page names the member
+                who read it. When a minister answers several questions together,
+                each member who asked one gets a count.
+              </dd>
+              <dt className={TERM_CLASS_NAME}>Questions asked</dt>
+              <dd className={DEFINITION_CLASS_NAME}>{QUESTION_DEFINITION}</dd>
+              <dt className={TERM_CLASS_NAME}>Office dates</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                {OFFICE_DATES_DEFINITION}
+              </dd>
+              <dt className={TERM_CLASS_NAME}>Revised Edition</dt>
+              <dd className={DEFINITION_CLASS_NAME}>
+                {REVISED_EDITION_DEFINITION}
+              </dd>
+              <dt className={TERM_CLASS_NAME}>Backdated</dt>
+              <dd className={DEFINITION_CLASS_NAME}>{BACKDATED_DEFINITION}</dd>
+            </dl>
+          </div>
+          {REPORT_TYPE_GROUPS.map((group) => (
+            <div key={group.id} className={SUBSECTION_CLASS_NAME}>
+              <HeadingSection
+                id={group.id}
+                name={group.heading}
+                level="h3"
+                className={SUBHEADING_ROW_CLASS_NAME}
+                headingClassName={SUBHEADING_CLASS_NAME}
+              />
+              <dl className={TERM_LIST_CLASS_NAME}>
+                {group.reportTypes.map((reportType) => (
+                  <Fragment key={reportType}>
+                    <dt className={TERM_CLASS_NAME}>
+                      {REPORT_TYPE_LABELS[reportType]}
+                    </dt>
+                    <dd className={DEFINITION_CLASS_NAME}>
+                      {REPORT_TYPE_DESCRIPTIONS[reportType]}
+                    </dd>
+                  </Fragment>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </section>
+
+        {renderAnnex()}
+
         <div className="border-separator text-muted-foreground space-y-2 border-t pt-6 text-sm">
+          <p>Last revised {formatSittingDate(METHODS_LAST_REVISED)}.</p>
           {CONTACT_EMAIL && (
             <p>
               To report an error, email{' '}

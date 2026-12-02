@@ -76,8 +76,8 @@ export const Route = createFileRoute('/researchers')({
             each to a person when the speaker label is enough to tell who spoke.
           </p>
           <p>
-            Data quality and methods has the sitting and report counts by year,
-            the sample check and the known gaps.
+            The coverage page has the sitting and report counts by year, the
+            sample check and the known gaps.
           </p>
         </section>
 

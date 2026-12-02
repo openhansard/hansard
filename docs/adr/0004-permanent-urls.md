@@ -27,3 +27,5 @@ Note, 22 November 2026. An address with a trailing slash, such as `/people/` or 
 ## Amendment, 2 Dec 2026
 
 Ministry, portfolio and office pages live at `/ministries/<slug>`, with the slug built from the stored name by `api/utils/ministry_slug.py`. A name that was folded into a later one has a slug that answers its chain head's page, and the app replaces the address with the head's. No id goes in the URL, because ministry ids change on a scraper rebuild.
+
+Note, 2 December 2026. The Methods page merged into Coverage. `/about/coverage/methods` and `/coverage/methods` answer a permanent redirect to `/about/coverage`. A browser keeps the `#` anchor across a redirect whose target has none, and the sections kept their ids, so a link to `#terms`, `#attribution`, `#gaps` or `#annex` still lands on its section.

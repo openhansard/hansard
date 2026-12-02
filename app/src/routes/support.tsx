@@ -188,11 +188,8 @@ export const Route = createFileRoute('/support')({
           <p>
             It won&apos;t buy a say in what the site shows. Speeches are
             credited by the rules on the{' '}
-            <Link
-              to="/about/coverage/methods"
-              className={UNDERLINED_LINK_CLASS_NAME}
-            >
-              methods page
+            <Link to="/about/coverage" className={UNDERLINED_LINK_CLASS_NAME}>
+              coverage page
             </Link>
             , whoever pays for the server.
           </p>

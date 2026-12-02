@@ -37,7 +37,7 @@ export function PopoverDefinition({
         <p>{definition}</p>
         {termsLinkLabel && (
           <Link
-            to="/about/coverage/methods"
+            to="/about/coverage"
             hash={METHODS_TERMS_SECTION_ID}
             className={LINK_CLASS_NAME}
           >

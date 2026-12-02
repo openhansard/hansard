@@ -30,15 +30,17 @@ def page_client() -> TestClient:
     [
         ("/how-parliament-works", "/about/how-parliament-works"),
         ("/coverage", "/about/coverage"),
-        ("/coverage/methods", "/about/coverage/methods"),
+        ("/coverage/methods", "/about/coverage"),
         ("/palette", "/about/palette"),
         ("/how-parliament-works/", "/about/how-parliament-works"),
         ("/coverage/", "/about/coverage"),
-        ("/coverage/methods/", "/about/coverage/methods"),
+        ("/coverage/methods/", "/about/coverage"),
         ("/palette/", "/about/palette"),
+        ("/about/coverage/methods", "/about/coverage"),
+        ("/about/coverage/methods/", "/about/coverage"),
     ],
 )
-def test_an_old_page_path_answers_a_permanent_redirect_to_its_about_path(
+def test_an_old_page_path_answers_a_permanent_redirect_to_its_new_path(
     page_client: TestClient, path: str, moved_path: str
 ) -> None:
     response = page_client.get(path)
@@ -52,7 +54,7 @@ def test_the_redirect_keeps_the_query_string(page_client: TestClient) -> None:
 
     assert response.status_code == status.HTTP_301_MOVED_PERMANENTLY
     assert response.headers["location"] == (
-        "/about/coverage/methods?ref=mail&q=carbon+tax%26levy"
+        "/about/coverage?ref=mail&q=carbon+tax%26levy"
     )
 
 
@@ -62,7 +64,6 @@ def test_the_redirect_keeps_the_query_string(page_client: TestClient) -> None:
         "/",
         "/api/coverage",
         "/about/coverage",
-        "/about/coverage/methods",
         "/coverage/methods/terms",
         "/coverages",
         "/palette-photos/chamber.jpg",

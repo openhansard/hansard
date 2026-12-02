@@ -199,11 +199,11 @@ export const Route = createFileRoute('/about/policies')({
             mistakes, including in the current Parliament. I explain how the
             checks were done on{' '}
             <Link
-              to="/about/coverage/methods"
+              to="/about/coverage"
               hash={METHODS_ATTRIBUTION_HEADING_ID}
               className={UNDERLINED_LINK_CLASS_NAME}
             >
-              Data quality and methods
+              the coverage page
             </Link>
             .
           </p>

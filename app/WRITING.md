@@ -13,7 +13,7 @@ Work in this order. Find the page's reader, apply the nine principles, apply the
 - Keep every `{...}` placeholder in the text. Text inside a condition such as `{CONTACT_EMAIL && (...)}` is hidden when the value is empty, so the sentences around it must still read without it.
 - On Home and About, you may cut words but add no new sentence. Royce wants both pages minimal: "I like the minimalism of our current website. This adds more stuff to our front page which I am quite opposed to." (14 Nov 2026)
 - Keep URLs, section anchors, and layout. You change words only.
-- If you cut a fact from a page, list it in your reply with the page it belongs on, usually Data quality and methods, so it can move there instead of being lost.
+- If you cut a fact from a page, list it in your reply with the page it belongs on, usually Coverage, so it can move there instead of being lost.
 
 ## Who reads each page
 
@@ -21,11 +21,11 @@ Royce named these readers on 14 Nov 2026.
 
 | Reader                                     | Pages                                                                                                                                                                                                                                   | What they already know                                                                                     |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Someone who knows nothing about Parliament | Home `/`, How Parliament works `/about/how-parliament-works`, About `/about`, Policies `/about/policies`, Coverage `/about/coverage`, Data quality and methods `/about/coverage/methods`                                                | Nothing. They don't know what an MP, a Bill, a sitting, or the Hansard is.                                 |
+| Someone who knows nothing about Parliament | Home `/`, How Parliament works `/about/how-parliament-works`, About `/about`, Policies `/about/policies`, Coverage `/about/coverage`                                                                                                    | Nothing. They don't know what an MP, a Bill, a sitting, or the Hansard is.                                 |
 | A researcher or journalist                 | For researchers `/researchers`                                                                                                                                                                                                          | How Parliament works. They want to know how the archive was made, how far to trust it, and how to cite it. |
 | Anyone at all                              | Interface text on every page: the header, footer, buttons, labels, notices, tooltips, empty and error states, and `aria-label` values. That includes the record pages under `/search`, `/sittings`, `/people`, `/acts`, and `/reports`. | Anything from nothing to everything. Write so a newcomer can follow and an expert isn't slowed down.       |
 
-Policies holds the long text that was on About until 14 Nov 2026, so it keeps About's reader. Data quality and methods moved to the lay reader on 14 Nov 2026: "Write for the layman. Someone who has no idea how statistics, law, legislation works, with very limited vocabulary."
+Policies holds the long text that was on About until 14 Nov 2026, so it keeps About's reader. Data quality and methods moved to the lay reader on 14 Nov 2026: "Write for the layman. Someone who has no idea how statistics, law, legislation works, with very limited vocabulary." It merged into Coverage on 2 Dec 2026.
 
 Interface text also follows the Copy section of `app/STYLE.md`, and a brief for interface text pastes that section in with this guide. Principles 3, 5, and 7 apply to page prose only. A label such as "Link copied" or "Couldn't load the speeches" needs no named actor.
 
@@ -33,7 +33,7 @@ Interface text also follows the Copy section of `app/STYLE.md`, and a brief for 
 
 ### Explanatory pages
 
-About, Policies, How Parliament works, Data quality and methods, For researchers, and `docs/corrections.md` are the explanatory pages. They are prose that Royce writes to the reader. Their job is to explain and to make promises a person stands behind, so the rules under Voice apply to them and to no other page. Home and Coverage are mostly links and counts, so they follow the interface text rules on first person.
+About, Policies, How Parliament works, Coverage, For researchers, and `docs/corrections.md` are the explanatory pages. They are prose that Royce writes to the reader. Their job is to explain and to make promises a person stands behind, so the rules under Voice apply to them and to no other page. Home is mostly links and counts, so it follows the interface text rules on first person.
 
 ## Principles
 
@@ -86,7 +86,7 @@ Answer only what this reader would ask. Rule 4 cuts the rest.
 
 ### 4. Cut what the reader doesn't need or can work out
 
-Ask two things of every sentence. Would this page's reader miss it if it went? Could they work it out from what the page already says? If they wouldn't miss it, or could work it out, cut it. On a lay page, cut detail that would go over a newcomer's head, and list the fact for Data quality and methods. A block so long that nobody will read it gets cut until someone will.
+Ask two things of every sentence. Would this page's reader miss it if it went? Could they work it out from what the page already says? If they wouldn't miss it, or could work it out, cut it. On a lay page, cut detail that would go over a newcomer's head, and list the fact for Coverage. A block so long that nobody will read it gets cut until someone will.
 
 > "so what?" (14 Nov 2026, on a sentence about how the record prints each speech)
 
@@ -219,10 +219,10 @@ Royce, 14 Nov 2026: "Footnotes are to be used sparingly. Using footnotes to expl
 
 Royce ruled the first three on 14 Nov 2026. The fourth repeats `app/STYLE.md`.
 
-- Terms on Data quality and methods stays the one glossary of the archive's words.
+- Terms on Coverage stays the one glossary of the archive's words.
 - An explanatory page defines a term the first time it uses it, in that sentence or the next (rule 2).
-- Any other page a lay reader sees, such as Home or Coverage, uses a plain word in place of a term it would have to define.
-- Interface text links a term to Terms on Data quality and methods, or opens its definition on a tap, and never explains it in brackets.
+- Any other page a lay reader sees, such as Home, uses a plain word in place of a term it would have to define.
+- Interface text links a term to Terms on Coverage, or opens its definition on a tap, and never explains it in brackets.
 - (inferred) Describe the thing first, then give its name: "...leaves some details to be filled in later, without passing a new Act. These details are called subsidiary legislation."
 - (inferred) When a plain word does the job and the term isn't needed again, drop the term. "Assents" became "approves".
 - Write a body's full name each time, unless the page has already given a short name for it. "What council?" (14 Nov 2026) turned "sent to the Council" into "sent to the Presidential Council for Minority Rights".
@@ -233,7 +233,7 @@ Royce ruled the first three on 14 Nov 2026. The fourth repeats `app/STYLE.md`.
 - On a page for lay readers, give a rate as a percentage, the form readers already know. "Let's do percentages instead" (7 Nov 2026). He asked the same of his resume on 6 Nov 2026: "Do percentage."
   - Before: "In reports from 1955 to 2011, 7 paragraphs in 10,000 had one of these mistakes."
   - After: "In reports from 1955 to 2011, 0.07% of paragraphs had one of these mistakes."
-- On a lay page, give the finding and what it means for the reader. Confidence limits and sample sizes belong in the check reports that Data quality and methods links to, not on any page (rule 4).
+- On a lay page, give the finding and what it means for the reader. Confidence limits and sample sizes belong in the check reports that Coverage links to, not on any page (rule 4).
   - Before: "...7 paragraphs in 10,000 had one of these errors, and very likely no more than 12. [...] "Very likely" here means at 95% confidence. The checks picked paragraphs at random..."
   - After: "These checks cover only part of the archive, so they can miss mistakes, including in the current Parliament."
 - When text says something happens, say when (rule 3).
@@ -261,7 +261,7 @@ Run this on each page you change, in order, and fix what fails before you move o
 
 1. Name the page's reader from the table. If the page isn't in the table, stop and ask.
 2. Under each heading, does the first sentence answer the heading?
-3. Mark every word a newcomer might not know, including short names and marks on the screen. On an explanatory page, is each defined where it first appears? On Home or Coverage, is it replaced by a plain word? In interface text, does it link to Terms?
+3. Mark every word a newcomer might not know, including short names and marks on the screen. On an explanatory page, is each defined where it first appears? On Home, is it replaced by a plain word? In interface text, does it link to Terms?
 4. In page prose, does any sentence leave who, when, or where open? Replace "some", "others", "it", and "the authority" with who they mean when the text you were given says who. Otherwise list the question in your reply.
 5. For each sentence, would the reader miss it, and could they work it out from what the page already says? Cut it if they wouldn't miss it or could work it out.
 6. Before a list of kinds or ways, does a sentence say how many? Does every paragraph in a "First, Second" set have its marker? Does a closing summary open with a word such as "In all,"?

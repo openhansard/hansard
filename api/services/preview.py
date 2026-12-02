@@ -77,7 +77,6 @@ _SITTING_PATH = re.compile(r"^/sittings/(\d{4}-\d{2}-\d{2})$")
 _HOME_PATH = "/"
 _UNTITLED_PAGE_PATHS = ("/design", "/about/palette", "/researchers")
 _COVERAGE_PATH = "/about/coverage"
-_METHODS_PATH = "/about/coverage/methods"
 _ABOUT_PATH = "/about"
 _POLICIES_PATH = "/about/policies"
 _SEARCH_PATH = "/search"
@@ -89,7 +88,6 @@ _SUPPORT_PATH = "/support"
 _CHANGES_PATH = "/about/changes"
 _MINISTRIES_PATH = "/ministries"
 _COVERAGE_TITLE = "What the archive covers"
-_METHODS_TITLE = "Data quality and methods"
 _ABOUT_TITLE = "About Open Hansard"
 _POLICIES_TITLE = "Policies"
 _SEARCH_TITLE = "Search"
@@ -160,8 +158,6 @@ def _get_fixed_page_title(path: str) -> Optional[str]:
         return _HOME_TITLE
     if path == _COVERAGE_PATH:
         return _COVERAGE_TITLE
-    if path == _METHODS_PATH:
-        return _METHODS_TITLE
     if path == _ABOUT_PATH:
         return _ABOUT_TITLE
     if path == _POLICIES_PATH:
