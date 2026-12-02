@@ -1,6 +1,7 @@
 import { useGetAllMinistries } from '@/api/offices/getAllMinistries'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ListMinistryEntries } from '@/components/ministries/ListMinistryEntries'
+import { ListMinistryNotes } from '@/components/ministries/ListMinistryNotes'
 import { NoticeErrorMinistries } from '@/components/ministries/NoticeErrorMinistries'
 import { SkeletonMinistries } from '@/components/ministries/SkeletonMinistries'
 import {
@@ -22,6 +23,7 @@ import {
   PORTFOLIOS_HEADING,
 } from '@/constants/ministries/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { getMinistryFootnotes } from '@/lib/ministries'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 
@@ -45,6 +47,7 @@ export const Route = createFileRoute('/ministries/')({
         )
       }
       const { data } = ministries
+      const footnotes = getMinistryFootnotes(data)
       const formerCount =
         data.former_ministries.length + data.former_offices.length
       return (
@@ -54,18 +57,21 @@ export const Route = createFileRoute('/ministries/')({
             heading={MINISTRIES_HEADING}
             entries={data.ministries}
             isFormer={false}
+            footnotes={footnotes}
           />
           <ListMinistryEntries
             headingId="portfolios"
             heading={PORTFOLIOS_HEADING}
             entries={data.portfolios}
             isFormer={false}
+            footnotes={footnotes}
           />
           <ListMinistryEntries
             headingId="offices"
             heading={OFFICES_HEADING}
             entries={data.offices}
             isFormer={false}
+            footnotes={footnotes}
           />
           {formerCount > 0 && (
             <details className="group border-separator border-t pt-3">
@@ -83,16 +89,19 @@ export const Route = createFileRoute('/ministries/')({
                   heading={FORMER_MINISTRIES_HEADING}
                   entries={data.former_ministries}
                   isFormer
+                  footnotes={footnotes}
                 />
                 <ListMinistryEntries
                   headingId="former-offices"
                   heading={FORMER_OFFICES_HEADING}
                   entries={data.former_offices}
                   isFormer
+                  footnotes={footnotes}
                 />
               </div>
             </details>
           )}
+          <ListMinistryNotes footnotes={footnotes} />
         </div>
       )
     }

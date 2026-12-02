@@ -1,4 +1,9 @@
-import type { MinistryIndexHolderData } from '@/api/offices/getAllMinistries'
+import type {
+  GetAllMinistriesResponse,
+  MinistryIndexEntryData,
+  MinistryIndexHolderData,
+  MinistryIndexRenameData,
+} from '@/api/offices/getAllMinistries'
 import type {
   MinistryPageHolderData,
   MinistryPrintedNameData,
@@ -18,12 +23,16 @@ import {
   formatEffectiveDatePrinted,
   formatMinistryHolderLines,
   formatMinistryNamePeriod,
+  formatMinistryNoteMarkerName,
+  formatMinistryNoteOpening,
+  formatMinistryNoteRenameLine,
   formatMinistryRenameLine,
   formatMinistrySeeAlsoLine,
   formatMinistrySourceLine,
   formatMinistryVacancy,
   formatMinistryYears,
   getMinistryChartLaneLabel,
+  getMinistryFootnotes,
   getMinistryNameParliamentNumbers,
 } from '@/lib/ministries'
 import type { OfficeChartColumn } from '@/lib/officeChart'
@@ -126,6 +135,48 @@ function buildPrintedName(
 
 function buildColumn(parliamentNumber: number): OfficeChartColumn {
   return { parliamentNumber, firstDay: 0, lastDay: 1 }
+}
+
+function buildIndexRename(
+  earlierName: string,
+  laterName: string,
+  effectiveDatePrinted: string
+): MinistryIndexRenameData {
+  return {
+    earlier_name: earlierName,
+    later_name: laterName,
+    effective_date_printed: effectiveDatePrinted,
+    source_title: 'MSE, Our History',
+    source_url: 'https://example.sg/mse',
+  }
+}
+
+function buildIndexEntry(
+  name: string,
+  renames: MinistryIndexRenameData[]
+): MinistryIndexEntryData {
+  return {
+    slug: name.toLowerCase(),
+    name,
+    first_sitting_date: '2020-01-01',
+    last_sitting_date: '2026-11-04',
+    holders: [],
+    vacant_since: null,
+    renames,
+  }
+}
+
+function buildMinistriesResponse(
+  groups: Partial<GetAllMinistriesResponse>
+): GetAllMinistriesResponse {
+  return {
+    ministries: [],
+    portfolios: [],
+    offices: [],
+    former_ministries: [],
+    former_offices: [],
+    ...groups,
+  }
 }
 
 describe('formatMinistryHolderLines', () => {
@@ -410,5 +461,96 @@ describe('buildMinistryChartLanes', () => {
         (chartRange) => chartRange.range.first_print.sitting_date
       )
     ).toEqual(['2012-01-02', '2015-01-02'])
+  })
+})
+
+describe('formatMinistryNoteRenameLine', () => {
+  it('prints a year as in {year}', () => {
+    expect(
+      formatMinistryNoteRenameLine(
+        buildIndexRename('Labour and Welfare', 'Labour', '1959')
+      )
+    ).toBe('Labour and Welfare was renamed Labour in 1959.')
+  })
+
+  it('prints a month as in {month} {year}', () => {
+    expect(
+      formatMinistryNoteRenameLine(
+        buildIndexRename(
+          'Environment',
+          'Environment and Water Resources',
+          '2004-09'
+        )
+      )
+    ).toBe(
+      'Environment was renamed Environment and Water Resources in September 2004.'
+    )
+  })
+
+  it('prints a full date as on {day} {month} {year}', () => {
+    expect(
+      formatMinistryNoteRenameLine(
+        buildIndexRename(
+          'Environment and Water Resources',
+          'Sustainability and the Environment',
+          '2020-07-27'
+        )
+      )
+    ).toBe(
+      'Environment and Water Resources was renamed Sustainability and the Environment on 27 July 2020.'
+    )
+  })
+})
+
+describe('formatMinistryNoteOpening', () => {
+  it('names the entry', () => {
+    expect(formatMinistryNoteOpening('Manpower')).toBe(
+      'Earlier names of Manpower:'
+    )
+  })
+})
+
+describe('formatMinistryNoteMarkerName', () => {
+  it('carries the number and the entry name', () => {
+    expect(
+      formatMinistryNoteMarkerName(2, 'Sustainability and the Environment')
+    ).toBe('Note 2: earlier names of Sustainability and the Environment')
+  })
+})
+
+describe('getMinistryFootnotes', () => {
+  const rename = buildIndexRename('Labour', 'Manpower', '1998-04-01')
+
+  it('numbers only entries with renames, in the order they sit on the page', () => {
+    const response = buildMinistriesResponse({
+      ministries: [
+        buildIndexEntry('Finance', []),
+        buildIndexEntry('Manpower', [rename]),
+        buildIndexEntry('Transport', [rename]),
+      ],
+      portfolios: [buildIndexEntry('Trade Relations', [rename])],
+      former_ministries: [buildIndexEntry('Communications', [rename])],
+    })
+    expect(
+      getMinistryFootnotes(response).map((footnote) => [
+        footnote.number,
+        footnote.entry.name,
+      ])
+    ).toEqual([
+      [1, 'Manpower'],
+      [2, 'Transport'],
+      [3, 'Trade Relations'],
+      [4, 'Communications'],
+    ])
+  })
+
+  it('returns nothing when no entry has a rename', () => {
+    expect(
+      getMinistryFootnotes(
+        buildMinistriesResponse({
+          ministries: [buildIndexEntry('Finance', [])],
+        })
+      )
+    ).toEqual([])
   })
 })

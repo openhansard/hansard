@@ -1,4 +1,9 @@
-import type { MinistryIndexHolderData } from '@/api/offices/getAllMinistries'
+import type {
+  GetAllMinistriesResponse,
+  MinistryIndexEntryData,
+  MinistryIndexHolderData,
+  MinistryIndexRenameData,
+} from '@/api/offices/getAllMinistries'
 import type {
   MinistryPageHolderData,
   MinistryPrintedNameData,
@@ -10,9 +15,17 @@ import { RANGE_SEPARATOR } from '@/constants/constants'
 import {
   MINISTRY_ACTING_PREFIX,
   MINISTRY_DATE_SLOT,
+  MINISTRY_EARLIER_NAME_SLOT,
   MINISTRY_HOLDER_ROLE_SEPARATOR,
+  MINISTRY_LATER_NAME_SLOT,
   MINISTRY_NAME_LIST_OXFORD_LAST_SEPARATOR,
   MINISTRY_NAME_SLOT,
+  MINISTRY_NOTE_DATE_IN_PREFIX,
+  MINISTRY_NOTE_DATE_ON_PREFIX,
+  MINISTRY_NOTE_MARKER_NAME_TEMPLATE,
+  MINISTRY_NOTE_OPENING_TEMPLATE,
+  MINISTRY_NOTE_RENAME_TEMPLATE,
+  MINISTRY_NUMBER_SLOT,
   MINISTRY_RENAMED_TEMPLATE,
   MINISTRY_ROLE_ORDER,
   MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE,
@@ -39,6 +52,11 @@ const BLANK_ROLE = ''
 export interface MinistryChartRow {
   holder: MinistryPageHolderData
   chartRanges: OfficeChartRange[]
+}
+
+export interface MinistryFootnote {
+  number: number
+  entry: MinistryIndexEntryData
 }
 
 export interface MinistryChartLane {
@@ -129,6 +147,65 @@ export function formatMinistryRenameLine(rename: MinistryRenameData): string {
     MINISTRY_DATE_SLOT,
     formatEffectiveDatePrinted(rename.effective_date_printed)
   )
+}
+
+function getMinistryNoteDatePrefix(effectiveDatePrinted: string): string {
+  const isReducedPrecision =
+    effectiveDatePrinted.length === YEAR_TEXT_LENGTH ||
+    effectiveDatePrinted.length === MONTH_TEXT_LENGTH
+  return isReducedPrecision
+    ? MINISTRY_NOTE_DATE_IN_PREFIX
+    : MINISTRY_NOTE_DATE_ON_PREFIX
+}
+
+export function formatMinistryNoteRenameLine(
+  rename: MinistryIndexRenameData
+): string {
+  return MINISTRY_NOTE_RENAME_TEMPLATE.replace(
+    MINISTRY_EARLIER_NAME_SLOT,
+    rename.earlier_name
+  )
+    .replace(MINISTRY_LATER_NAME_SLOT, rename.later_name)
+    .replace(
+      MINISTRY_DATE_SLOT,
+      `${getMinistryNoteDatePrefix(rename.effective_date_printed)}${formatEffectiveDatePrinted(rename.effective_date_printed)}`
+    )
+}
+
+export function formatMinistryNoteOpening(name: string): string {
+  return MINISTRY_NOTE_OPENING_TEMPLATE.replace(MINISTRY_NAME_SLOT, name)
+}
+
+export function formatMinistryNoteMarkerName(
+  number: number,
+  name: string
+): string {
+  return MINISTRY_NOTE_MARKER_NAME_TEMPLATE.replace(
+    MINISTRY_NUMBER_SLOT,
+    String(number)
+  ).replace(MINISTRY_NAME_SLOT, name)
+}
+
+export function getMinistryNoteId(number: number): string {
+  return `ministry-note-${number}`
+}
+
+export function getMinistryNoteMarkerId(number: number): string {
+  return `ministry-note-marker-${number}`
+}
+
+export function getMinistryFootnotes(
+  response: GetAllMinistriesResponse
+): MinistryFootnote[] {
+  return [
+    ...response.ministries,
+    ...response.portfolios,
+    ...response.offices,
+    ...response.former_ministries,
+    ...response.former_offices,
+  ]
+    .filter((entry) => entry.renames.length > 0)
+    .map((entry, index) => ({ number: index + 1, entry }))
 }
 
 function getMinistrySeeAlsoTemplate(

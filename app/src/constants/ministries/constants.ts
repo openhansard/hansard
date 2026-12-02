@@ -37,6 +37,28 @@ export const MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE =
 
 export const MINISTRY_SOURCE_TEMPLATE = 'Source: {name}'
 
+export const MINISTRIES_NOTES_HEADING = 'Notes'
+
+export const MINISTRIES_NOTES_HEADING_ID = 'ministry-notes'
+
+export const MINISTRY_NUMBER_SLOT = '{number}'
+
+export const MINISTRY_EARLIER_NAME_SLOT = '{earlier_name}'
+
+export const MINISTRY_LATER_NAME_SLOT = '{later_name}'
+
+export const MINISTRY_NOTE_OPENING_TEMPLATE = 'Earlier names of {name}:'
+
+export const MINISTRY_NOTE_RENAME_TEMPLATE =
+  '{earlier_name} was renamed {later_name} {date}.'
+
+export const MINISTRY_NOTE_MARKER_NAME_TEMPLATE =
+  'Note {number}: earlier names of {name}'
+
+export const MINISTRY_NOTE_DATE_IN_PREFIX = 'in '
+
+export const MINISTRY_NOTE_DATE_ON_PREFIX = 'on '
+
 export const MINISTRY_NOT_FOUND_ERROR_CODE = 'office.ministry_not_found'
 
 export const MINISTRY_PRIME_MINISTERS_OFFICE_NAME = "Prime Minister's Office"
