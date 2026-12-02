@@ -8,14 +8,17 @@ export function SkeletonSearchResults({
   rowCount,
 }: SkeletonSearchResultsProps) {
   return (
-    <div className="space-y-4" aria-busy="true">
+    <ol aria-busy="true">
       {Array.from({ length: rowCount }, (_, index) => (
-        <div key={index} className="border-separator space-y-2 border-t pt-4">
+        <li
+          key={index}
+          className="border-separator space-y-2 border-b py-4 last:border-b-0"
+        >
           <Skeleton className="h-5 w-full max-w-md" />
           <Skeleton className="h-4 w-48" />
           <Skeleton className="h-4 w-full" />
-        </div>
+        </li>
       ))}
-    </div>
+    </ol>
   )
 }

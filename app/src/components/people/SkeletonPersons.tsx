@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-const FILTER_WIDTHS = ['sm:w-72', 'sm:w-56']
+const FILTER_WIDTHS = ['sm:w-72', 'sm:w-80']
 
 const PERSON_ROW_COUNT = 8
 

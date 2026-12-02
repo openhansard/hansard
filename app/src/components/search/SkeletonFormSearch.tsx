@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-const FILTER_WIDTHS = ['sm:w-56', 'sm:w-56', 'sm:w-44', 'sm:w-44', 'sm:w-56']
+const FILTER_WIDTHS = ['sm:w-72', 'sm:w-56', 'sm:w-44', 'sm:w-44', 'sm:w-56']
 
 export function SkeletonFormSearch() {
   return (

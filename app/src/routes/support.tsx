@@ -99,7 +99,10 @@ export const Route = createFileRoute('/support')({
               </TableHeader>
               <TableBody>
                 {HOSTING_COST_ROWS.map((row) => (
-                  <TableRow key={row.part}>
+                  <TableRow
+                    key={row.part}
+                    className="border-separator bg-background h-12 border-b py-4 last:border-b-0"
+                  >
                     <TableHead
                       scope="row"
                       className="text-foreground h-auto py-2 whitespace-normal"
