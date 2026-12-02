@@ -6,11 +6,16 @@ from sqlmodel import Session
 from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
 from crud.division import CRUDDivision
+from crud.division_vote import CRUDDivisionVote
+from crud.minutes import CRUDMinutes
+from crud.minutes_division import CRUDMinutesDivision
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.report_link import CRUDReportLink
 from crud.report_picture import CRUDReportPicture
 from crud.speech import CRUDSpeech
+from database.division_vote import DivisionVote
+from database.minutes import Minutes
 from database.person import Person
 from database.report import Report
 from database.report_asker import ReportAsker
@@ -19,6 +24,7 @@ from database.report_picture import ReportPicture
 from database.speech import Speech
 from enums import (
     DivisionListStatus,
+    DivisionVoteListSource,
     ReportLinkRelation,
     ReportLinkType,
     ReportType,
@@ -45,7 +51,9 @@ from schemas.report import (
     ReportBillData,
     ReportBillReportData,
     ReportColumnRangeData,
+    ReportDivisionData,
     ReportDivisionNoteData,
+    ReportDivisionVoteData,
     ReportPictureData,
     SpeechData,
     SpeechLinkData,
@@ -423,6 +431,121 @@ def _get_division_note_data(
     return division_notes
 
 
+def _get_division_vote_data(
+    vote: DivisionVote, membership_id_to_person: dict[int, Person]
+) -> ReportDivisionVoteData:
+    person = (
+        None
+        if vote.speaker_id is None
+        else membership_id_to_person.get(vote.speaker_id)
+    )
+    if person is None:
+        return ReportDivisionVoteData(
+            printed_name=vote.printed_name,
+            vote_choice=vote.vote_choice,
+            party=vote.party,
+            is_party_uncertain=vote.is_party_uncertain,
+            person_id=None,
+            person_slug=None,
+            person_name=None,
+        )
+    return ReportDivisionVoteData(
+        printed_name=vote.printed_name,
+        vote_choice=vote.vote_choice,
+        party=vote.party,
+        is_party_uncertain=vote.is_party_uncertain,
+        person_id=person.id,
+        person_slug=get_person_slug(person.canonical_name),
+        person_name=person.canonical_name,
+    )
+
+
+def _get_division_id_to_paired_minutes(
+    division_ids: list[int], session: Session
+) -> dict[int, Minutes]:
+    division_id_to_minutes_id: dict[int, int] = {}
+    for minutes_division in CRUDMinutesDivision(session).get_all_by_division_ids(
+        division_ids
+    ):
+        division_id_to_minutes_id.setdefault(
+            minutes_division.division_id, minutes_division.minutes_id
+        )
+    minutes_id_to_minutes = {
+        minutes.id: minutes
+        for minutes in CRUDMinutes(session).get_by_ids(
+            sorted(set(division_id_to_minutes_id.values()))
+        )
+    }
+    return {
+        division_id: minutes_id_to_minutes[minutes_id]
+        for division_id, minutes_id in division_id_to_minutes_id.items()
+    }
+
+
+def _get_division_data(
+    count_line_ordinal: int,
+    votes: list[DivisionVote],
+    membership_id_to_person: dict[int, Person],
+    minutes: Optional[Minutes],
+) -> ReportDivisionData:
+    hansard_votes = [
+        vote for vote in votes if vote.list_source == DivisionVoteListSource.HANSARD
+    ]
+    if hansard_votes:
+        return ReportDivisionData(
+            count_line_ordinal=count_line_ordinal,
+            list_source=DivisionVoteListSource.HANSARD,
+            minutes_sitting_date=None,
+            minutes_file_url=None,
+            votes=[
+                _get_division_vote_data(vote, membership_id_to_person)
+                for vote in hansard_votes
+            ],
+        )
+    return ReportDivisionData(
+        count_line_ordinal=count_line_ordinal,
+        list_source=DivisionVoteListSource.MINUTES,
+        minutes_sitting_date=None if minutes is None else minutes.sitting_date,
+        minutes_file_url=None if minutes is None else minutes.file_url,
+        votes=[
+            _get_division_vote_data(vote, membership_id_to_person) for vote in votes
+        ],
+    )
+
+
+def _get_report_division_data(
+    report_id: str, session: Session
+) -> list[ReportDivisionData]:
+    divisions = [
+        division
+        for division in CRUDDivision(session).get_all_by_sprs_report_id(report_id)
+        if division.speech_ordinal is not None
+        and division.list_status != DivisionListStatus.COUNTS_DISAGREE
+    ]
+    if not divisions:
+        return []
+    division_ids = [division.id for division in divisions]
+    votes = CRUDDivisionVote(session).get_all_by_division_ids(division_ids)
+    division_id_to_votes: dict[int, list[DivisionVote]] = {}
+    for vote in votes:
+        division_id_to_votes.setdefault(vote.division_id, []).append(vote)
+    membership_id_to_person = get_membership_id_to_person(
+        sorted({vote.speaker_id for vote in votes if vote.speaker_id is not None}),
+        session,
+    )
+    division_id_to_minutes = _get_division_id_to_paired_minutes(division_ids, session)
+    return [
+        _get_division_data(
+            division.speech_ordinal,
+            division_id_to_votes[division.id],
+            membership_id_to_person,
+            division_id_to_minutes.get(division.id),
+        )
+        for division in divisions
+        if division.id in division_id_to_votes and division.speech_ordinal is not None
+    ]
+
+
 def _get_old_address_reports(requested_slug: str, session: Session) -> list[Report]:
     if _ENCODED_FRAGMENT_SEPARATOR in requested_slug:
         return CRUDReport(session).get_all_by_report_ids(
@@ -543,6 +666,7 @@ def get_report(
         next_report=_get_sitting_neighbour_data(sitting_reports, report_index + 1),
         bill=_get_report_bill_data(report, session),
         division_notes=_get_division_note_data(report.report_id, speeches, session),
+        divisions=_get_report_division_data(report.report_id, session),
         pictures=[
             _get_report_picture_data(picture)
             for picture in CRUDReportPicture(session).get_all_by_report_id(report.id)

@@ -7,6 +7,8 @@ from enums import (
     BillReportPart,
     BillStage,
     ColumnNote,
+    DivisionVoteChoice,
+    DivisionVoteListSource,
     PictureKind,
     SpeechKind,
     SpeechLinkStatus,
@@ -98,6 +100,24 @@ class ReportPictureData(BaseModel):
     typed_copy: Optional[TypedCopyData]
 
 
+class ReportDivisionVoteData(BaseModel):
+    printed_name: str
+    vote_choice: DivisionVoteChoice
+    party: Optional[str]
+    is_party_uncertain: bool
+    person_id: Optional[int]
+    person_slug: Optional[str]
+    person_name: Optional[str]
+
+
+class ReportDivisionData(BaseModel):
+    count_line_ordinal: int
+    list_source: DivisionVoteListSource
+    minutes_sitting_date: Optional[date]
+    minutes_file_url: Optional[str]
+    votes: list[ReportDivisionVoteData]
+
+
 class GetReportResponse(BaseModel):
     report_slug: str
     title: str
@@ -118,6 +138,7 @@ class GetReportResponse(BaseModel):
     next_report: Optional[ReferencedReportData]
     bill: Optional[ReportBillData]
     division_notes: list[ReportDivisionNoteData]
+    divisions: list[ReportDivisionData]
     pictures: list[ReportPictureData]
 
 

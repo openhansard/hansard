@@ -136,6 +136,11 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         "ReportDivisionNoteData",
         f"{_REPORT_INTERFACES_FILE}::ReportDivisionNoteData",
     ),
+    ("ReportDivisionData", f"{_REPORT_INTERFACES_FILE}::ReportDivisionData"),
+    (
+        "ReportDivisionVoteData",
+        f"{_REPORT_INTERFACES_FILE}::ReportDivisionVoteData",
+    ),
     ("ReportPictureData", f"{_REPORT_INTERFACES_FILE}::ReportPictureData"),
     ("TypedCopyData", f"{_REPORT_INTERFACES_FILE}::TypedCopyData"),
     ("TypedTableData", f"{_REPORT_INTERFACES_FILE}::TypedTableData"),

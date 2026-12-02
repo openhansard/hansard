@@ -1632,7 +1632,7 @@ CREATE INDEX ix_division_vote_division_id ON division_vote (division_id);
 
 Rows in the copy (planner estimate): 11,062. Index sizes there: `ix_division_vote_division_id` 200 kB.
 
-Needed by `GET /divisions/{division_id}`, which lists a division's vote rows by `division_id` and sorts them by list source and ordinal. The planner reads `ix_division_vote_division_id` and sorts; `uq_division_vote_division_id_list_source_ordinal` has the same leading column and the sort order, and the planner chooses the smaller index at 150 rows. `ix_division_vote_speaker_id` is read by no API statement yet.
+Needed by `GET /divisions/{division_id}`, which lists a division's vote rows by `division_id` and sorts them by list source and ordinal. The planner reads `ix_division_vote_division_id` and sorts; `uq_division_vote_division_id_list_source_ordinal` has the same leading column and the sort order, and the planner chooses the smaller index at 150 rows. `GET /reports/{report_slug}` reads the vote rows of all the report's divisions with `division_id IN (...)` in one statement, ordered by `division_id`, list source and ordinal; the planner uses the same `ix_division_vote_division_id`. `ix_division_vote_speaker_id` is read by no API statement yet.
 
 ```sql
 -- division_votes_by_division_id (GET /divisions/{division_id}; division 47, 150 rows)

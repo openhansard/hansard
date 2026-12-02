@@ -53,6 +53,14 @@ class CRUDDivision:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_by_sprs_report_id(self, sprs_report_id: str) -> list[Division]:
+        statement = (
+            select(Division)
+            .where(Division.sprs_report_id == sprs_report_id)
+            .order_by(col(Division.speech_ordinal), col(Division.id))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_all_filtered(
         self,
         parliament_number: Optional[int],
