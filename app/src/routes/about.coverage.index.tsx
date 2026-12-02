@@ -23,6 +23,7 @@ import {
   CONTACT_EMAIL,
   NUMBER_LOCALE,
   OFFICIAL_RECORD_SEARCH_URL,
+  PHONE_MEDIA_QUERY,
   QUESTION_DEFINITION,
   REVISED_EDITION_DEFINITION,
   TEXT_NOT_IN_ARCHIVE_LABEL,
@@ -49,10 +50,12 @@ import {
 } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useScrollToLinkedSectionOnLoad } from '@/hooks/useScrollToLinkedSectionOnLoad'
 import { formatSittingDate } from '@/lib/format'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Fragment } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { Fragment, type ReactNode } from 'react'
 
 const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
 
@@ -75,11 +78,44 @@ const TERM_CLASS_NAME = 'font-medium not-first:mt-5 md:not-first:mt-0'
 
 const DEFINITION_CLASS_NAME = 'mt-1 max-w-prose md:mt-0'
 
+const REPORT_TYPES_FOLD_SUMMARY = 'Report types'
+
+const YEARS_FOLD_SUMMARY = 'Counts by year'
+
+const YEARS_SECTION_ID = 'years'
+
 export const Route = createFileRoute('/about/coverage/')({
   component: function PageCoverage() {
     useDocumentTitle('Coverage')
     const coverage = useGetCoverage()
     useScrollToLinkedSectionOnLoad(coverage.isLoading)
+    const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
+    const reportTypeCount = Object.keys(
+      REPORT_TYPE_DESCRIPTIONS
+    ).length.toLocaleString(NUMBER_LOCALE)
+
+    function renderFoldedOnPhone(
+      summary: string,
+      sectionIds: readonly string[],
+      content: ReactNode
+    ) {
+      if (!isPhone) return content
+      return (
+        <details
+          open={sectionIds.includes(window.location.hash.slice(1))}
+          className="group border-separator border-t pt-3"
+        >
+          <summary className="focus-visible:outline-ring flex w-fit cursor-pointer list-none items-center gap-2 rounded-sm text-sm outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+            {summary}
+            <ChevronDown
+              aria-hidden="true"
+              className="text-muted-foreground size-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
+            />
+          </summary>
+          <div className="mt-4 space-y-4">{content}</div>
+        </details>
+      )
+    }
 
     function retryCoverage() {
       void coverage.refetch()
@@ -194,10 +230,13 @@ export const Route = createFileRoute('/about/coverage/')({
           </p>
           <TableCoverageCounts coverage={coverageData} />
           {coverageData.first_sitting_date !== null &&
-            coverageData.last_sitting_date !== null && (
+            coverageData.last_sitting_date !== null &&
+            renderFoldedOnPhone(
+              YEARS_FOLD_SUMMARY,
+              [YEARS_SECTION_ID],
               <>
                 <HeadingSection
-                  id="years"
+                  id={YEARS_SECTION_ID}
                   name="By year"
                   level="h3"
                   className={SUBHEADING_ROW_CLASS_NAME}
@@ -442,10 +481,7 @@ export const Route = createFileRoute('/about/coverage/')({
           />
           <p>
             These are the archive&apos;s words for its records and its{' '}
-            {Object.keys(REPORT_TYPE_DESCRIPTIONS).length.toLocaleString(
-              NUMBER_LOCALE
-            )}{' '}
-            types of report.
+            {reportTypeCount} types of report.
           </p>
           <div className={SUBSECTION_CLASS_NAME}>
             <HeadingSection
@@ -525,29 +561,33 @@ export const Route = createFileRoute('/about/coverage/')({
               <dd className={DEFINITION_CLASS_NAME}>{BACKDATED_DEFINITION}</dd>
             </dl>
           </div>
-          {REPORT_TYPE_GROUPS.map((group) => (
-            <div key={group.id} className={SUBSECTION_CLASS_NAME}>
-              <HeadingSection
-                id={group.id}
-                name={group.heading}
-                level="h3"
-                className={SUBHEADING_ROW_CLASS_NAME}
-                headingClassName={SUBHEADING_CLASS_NAME}
-              />
-              <dl className={TERM_LIST_CLASS_NAME}>
-                {group.reportTypes.map((reportType) => (
-                  <Fragment key={reportType}>
-                    <dt className={TERM_CLASS_NAME}>
-                      {REPORT_TYPE_LABELS[reportType]}
-                    </dt>
-                    <dd className={DEFINITION_CLASS_NAME}>
-                      {REPORT_TYPE_DESCRIPTIONS[reportType]}
-                    </dd>
-                  </Fragment>
-                ))}
-              </dl>
-            </div>
-          ))}
+          {renderFoldedOnPhone(
+            `${REPORT_TYPES_FOLD_SUMMARY} (${reportTypeCount})`,
+            REPORT_TYPE_GROUPS.map((group) => group.id),
+            REPORT_TYPE_GROUPS.map((group) => (
+              <div key={group.id} className={SUBSECTION_CLASS_NAME}>
+                <HeadingSection
+                  id={group.id}
+                  name={group.heading}
+                  level="h3"
+                  className={SUBHEADING_ROW_CLASS_NAME}
+                  headingClassName={SUBHEADING_CLASS_NAME}
+                />
+                <dl className={TERM_LIST_CLASS_NAME}>
+                  {group.reportTypes.map((reportType) => (
+                    <Fragment key={reportType}>
+                      <dt className={TERM_CLASS_NAME}>
+                        {REPORT_TYPE_LABELS[reportType]}
+                      </dt>
+                      <dd className={DEFINITION_CLASS_NAME}>
+                        {REPORT_TYPE_DESCRIPTIONS[reportType]}
+                      </dd>
+                    </Fragment>
+                  ))}
+                </dl>
+              </div>
+            ))
+          )}
         </section>
 
         {renderAnnex()}
