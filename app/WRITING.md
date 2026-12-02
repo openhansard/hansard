@@ -241,10 +241,8 @@ On explanatory pages:
 - Write as "I", with no name. About is the one page that names Royce ("I'm Royce, and I run the site on my own"), because that is where a reader goes to find out who runs the site. No other page introduces him or carries a byline.
   > "is it neccesary to mention my name? I don't like plastering my name around my webpage. Feels very vain" (15 Nov 2026)
 - Never write "we", since one person runs the site. Things the software does keep the archive or the site as their subject ("The archive splits each report into speeches").
-- Keep the reason that the reader can't work out alone. Over-explaining is a fault of toasts, notices, and labels, but on these pages the reason is often the point, so keep the "because" that says why a rule exists or what a figure means. Cut a reason the page already makes plain. "It is the authoritative text" went from About (14 Nov 2026), because the sentences before it already said the site isn't official and to quote Parliament's Official Report.
+- Keep a reason the reader can't work out alone, and cut one the page already makes plain. Royce ruled this on 2 Dec 2026 (round 85). Over-explaining is a fault of toasts, notices, and labels, but on these pages the reason is often the point, so keep the "because" that says why a rule exists or what a figure means. "It is the authoritative text" went from About (14 Nov 2026), because the sentences before it already said the site isn't official and to quote Parliament's Official Report.
 - (inferred) How Parliament works is about Parliament, not about Royce or the site, so it has no "I" (rule 8).
-
-<!-- pending ruling: app/STYLE.md said "Keep the reason... keep the 'because' that says why a rule exists", and on 14 Nov Royce cut "It is the authoritative text" from About as implied. Recommendation: keep a reason the reader can't work out, and cut one the page already makes plain, as written above. -->
 
 Everywhere else:
 
