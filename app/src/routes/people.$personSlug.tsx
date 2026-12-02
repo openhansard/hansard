@@ -1,4 +1,6 @@
+import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetPerson } from '@/api/people/getPerson'
+import { useGetPersonPrintedRanges } from '@/api/people/getPersonPrintedRanges'
 import type { GetPersonReportsResponse } from '@/api/people/getPersonReports'
 import { useGetPersonReports } from '@/api/people/getPersonReports'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
@@ -55,6 +57,7 @@ import {
   groupPersonBillsByParliament,
 } from '@/lib/personBills'
 import { formatOtherNames, getNameSpellings } from '@/lib/personName'
+import { formatLatestPrintedOffice } from '@/lib/personSummary'
 import {
   buildPersonSlug,
   getMembershipToPartyNote,
@@ -82,6 +85,8 @@ export const Route = createFileRoute('/people/$personSlug')({
     const navigate = useNavigate()
     const { personId, slug } = parsePersonSlug(personSlug)
     const person = useGetPerson({ person_id: personId })
+    const printedRanges = useGetPersonPrintedRanges({ person_id: personId })
+    const parliaments = useGetAllParliaments()
     const reportFilter = filter === PersonBillsFilter.BILLS ? undefined : filter
     const reportType = filter === undefined ? type : undefined
     const reports = useGetPersonReports({
@@ -267,6 +272,11 @@ export const Route = createFileRoute('/people/$personSlug')({
       nameSpellings.length > 0 ? SPELLING_NOTE_NUMBER + 1 : undefined
     )
     const firstReportsPage = reports.data?.pages[0]
+    const latestOffice = formatLatestPrintedOffice(
+      data.memberships,
+      printedRanges.data?.memberships ?? [],
+      parliaments.data?.parliaments ?? []
+    )
 
     return (
       <div className="space-y-8">
@@ -277,6 +287,7 @@ export const Route = createFileRoute('/people/$personSlug')({
             <TextPersonSummary
               memberships={data.memberships}
               membershipToPartyNote={membershipToPartyNote}
+              latestOffice={latestOffice}
             />
           }
           belowDescription={
