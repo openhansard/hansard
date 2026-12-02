@@ -1,7 +1,6 @@
 import { useGetCoverage } from '@/api/coverage/getCoverage'
 import { NoticeErrorCoverage } from '@/components/coverage/NoticeErrorCoverage'
 import { SkeletonCoverageSummary } from '@/components/coverage/SkeletonCoverageSummary'
-import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
   Breadcrumb,
@@ -13,14 +12,24 @@ import {
 } from '@/components/ui/breadcrumb'
 import {
   CONTACT_EMAIL,
-  NUMBER_LOCALE,
+  LINK_CLASS_NAME,
   OFFICIAL_RECORD_SEARCH_URL,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import { ORIENTATION_PARAGRAPHS } from '@/constants/coverage/constants'
+import { COVERAGE_SUMMARY_GRID_CLASS_NAME } from '@/constants/coverage/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { formatSittingDate } from '@/lib/format'
+import { getCoverageSummaryParagraphs } from '@/lib/coverageSummary'
+import { cn } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { ArrowUpRight } from 'lucide-react'
+
+const LIST_LINK_CLASS_NAME = cn(
+  LINK_CLASS_NAME,
+  'inline-block py-1 any-pointer-coarse:py-2'
+)
+
+const LINK_GROUP_HEADING_CLASS_NAME =
+  'text-foreground mb-1 text-sm font-semibold'
 
 export const Route = createFileRoute('/about/coverage/')({
   component: function PageCoverage() {
@@ -49,16 +58,27 @@ export const Route = createFileRoute('/about/coverage/')({
       )
         return null
 
+      const paragraphs = getCoverageSummaryParagraphs({
+        firstSittingDate: coverageData.first_sitting_date,
+        lastSittingDate: coverageData.last_sitting_date,
+        reportCount: coverageData.report_count,
+        sittingCount: coverageData.sitting_count,
+        paragraphCount: coverageData.speech_count,
+        personCount: coverageData.person_count,
+      })
+
       return (
-        <p>
-          The archive covers the Legislative Assembly and Parliament from{' '}
-          {formatSittingDate(coverageData.first_sitting_date)} to{' '}
-          {formatSittingDate(coverageData.last_sitting_date)}, with{' '}
-          {coverageData.report_count.toLocaleString(NUMBER_LOCALE)} reports from{' '}
-          {coverageData.sitting_count.toLocaleString(NUMBER_LOCALE)} sittings,{' '}
-          {coverageData.speech_count.toLocaleString(NUMBER_LOCALE)} paragraphs
-          and {coverageData.person_count.toLocaleString(NUMBER_LOCALE)} people.
-        </p>
+        <div id="about-the-text" className={COVERAGE_SUMMARY_GRID_CLASS_NAME}>
+          {paragraphs.map((paragraph) => (
+            <p
+              key={paragraph.language}
+              lang={paragraph.language}
+              className="min-w-0"
+            >
+              {paragraph.text}
+            </p>
+          ))}
+        </div>
       )
     }
 
@@ -89,51 +109,52 @@ export const Route = createFileRoute('/about/coverage/')({
           }
         />
 
-        <div className="grid gap-4 lg:grid-cols-[3fr_2fr] lg:gap-12">
-          <div className="min-w-0 space-y-4">
-            <p>
-              This is an unofficial, English-only archive of Singapore&apos;s
-              parliamentary debates since 1955.{' '}
-              <Link to="/search" className={UNDERLINED_LINK_CLASS_NAME}>
-                Search the debates
-              </Link>{' '}
-              or{' '}
-              <Link to="/people" className={UNDERLINED_LINK_CLASS_NAME}>
-                look up a person
-              </Link>{' '}
-              to read what they said.
-            </p>
+        {renderSummary()}
 
-            {renderSummary()}
-
-            <p id="about-the-text">
-              The archive copies text from the Parliament of Singapore&apos;s{' '}
-              <LinkExternal href={OFFICIAL_RECORD_SEARCH_URL}>
-                Official Report
-              </LinkExternal>
-              . The copy can differ, so check the Official Report before
-              quoting.
-            </p>
-
-            <p>
-              <Link
-                to="/about/coverage/methods"
-                className={UNDERLINED_LINK_CLASS_NAME}
-              >
-                Data quality and methods
-              </Link>{' '}
-              explains how far to trust the text, and lists the full counts and
-              known gaps.
-            </p>
-          </div>
-
-          <div className="min-w-0 space-y-3 text-sm">
-            {ORIENTATION_PARAGRAPHS.map((paragraph) => (
-              <p key={paragraph.language} lang={paragraph.language}>
-                {paragraph.text}
-              </p>
-            ))}
-          </div>
+        <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
+          <section aria-labelledby="archive-links-heading">
+            <h2
+              id="archive-links-heading"
+              className={LINK_GROUP_HEADING_CLASS_NAME}
+            >
+              The archive
+            </h2>
+            <ul>
+              <li>
+                <Link
+                  to="/about/coverage/methods"
+                  className={LIST_LINK_CLASS_NAME}
+                >
+                  Methods
+                </Link>
+              </li>
+            </ul>
+          </section>
+          <section aria-labelledby="parliament-links-heading">
+            <h2
+              id="parliament-links-heading"
+              className={LINK_GROUP_HEADING_CLASS_NAME}
+            >
+              Parliament
+            </h2>
+            <ul>
+              <li>
+                <a
+                  href={OFFICIAL_RECORD_SEARCH_URL}
+                  className={LIST_LINK_CLASS_NAME}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Official Report
+                  <ArrowUpRight
+                    aria-hidden
+                    className="text-muted-foreground ml-1 inline size-3 align-[-1px]"
+                  />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            </ul>
+          </section>
         </div>
 
         <div className="border-separator text-muted-foreground space-y-2 border-t pt-6 text-sm">

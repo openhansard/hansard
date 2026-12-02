@@ -9,7 +9,7 @@ Work in this order. Find the page's reader, apply the nine principles, apply the
 - Keep every fact, figure, date, name, and link target. Don't add a claim that the text you were given doesn't already make. When rule 3 or rule 9 asks for a who, a when, or a scope that the text doesn't state, don't supply it from memory. List the question in your reply instead.
 - Keep Parliament's own words exactly as the record prints them, including any quote from a debate.
 - Keep these words as they are, because each one names something specific: the archive's terms (Person, Membership, Speaker label, Presiding officer, Report, Sitting, Paragraph), the labels in the header and footer, and the names of each era, such as Legislative Assembly and Yang di-Pertuan Negara. A count of paragraphs stays "paragraphs" and never becomes "speeches".
-- Leave the Chinese, Malay, and Tamil paragraphs on Coverage untouched.
+- Leave the four-language paragraphs on About and Coverage untouched, the English included. Each page's four paragraphs carry the same facts at about the same length, so changing one means rewriting and measuring all four.
 - Keep every `{...}` placeholder in the text. Text inside a condition such as `{CONTACT_EMAIL && (...)}` is hidden when the value is empty, so the sentences around it must still read without it.
 - On Home and About, you may cut words but add no new sentence. Royce wants both pages minimal: "I like the minimalism of our current website. This adds more stuff to our front page which I am quite opposed to." (14 Nov 2026)
 - Keep URLs, section anchors, and layout. You change words only.
