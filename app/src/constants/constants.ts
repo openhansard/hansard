@@ -108,6 +108,11 @@ export const TIMELINE_LABEL_CLASS_NAME = 'text-muted-foreground text-sm'
 
 export const TIMELINE_TITLE_CLASS_NAME = 'min-w-0 break-words'
 
+export const CHART_GRID_CLASS_NAME =
+  'grid grid-cols-[11rem_12.5rem_minmax(0,1fr)] @max-[480px]:grid-cols-[12rem_minmax(0,1fr)]'
+
+export const CHART_TRACK_CLASS_NAME = 'relative col-3 @max-[480px]:col-2'
+
 export const LOWEST_PERSON_ID = 1
 
 export const MOUSE_POINTER_TYPE = 'mouse'

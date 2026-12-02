@@ -126,7 +126,7 @@ function getDay(sittingDate: string): number {
   return Date.UTC(year, month - 1, day)
 }
 
-function getChartRanges(
+export function getOfficeChartRanges(
   memberships: PersonPrintedRangesMembershipData[]
 ): OfficeChartRange[] {
   return memberships
@@ -147,7 +147,7 @@ export function buildOfficeChartLanes(
   memberships: PersonPrintedRangesMembershipData[]
 ): OfficeChartLane[] {
   const laneToRoleToRanges = new Map<string, Map<string, OfficeChartRange[]>>()
-  for (const chartRange of getChartRanges(memberships)) {
+  for (const chartRange of getOfficeChartRanges(memberships)) {
     for (const lane of chartRange.range.lanes) {
       const roleToRanges =
         laneToRoleToRanges.get(lane.name) ??
@@ -172,7 +172,7 @@ export function buildOfficeChartColumns(
   recordParliamentNumbers: number[],
   parliaments: ParliamentData[]
 ): OfficeChartColumn[] {
-  const chartRanges = getChartRanges(memberships)
+  const chartRanges = getOfficeChartRanges(memberships)
   const parliamentNumbers = [
     ...chartRanges.map((chartRange) => chartRange.parliamentNumber),
     ...recordParliamentNumbers,
