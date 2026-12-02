@@ -15,6 +15,7 @@ _MINISTERS = "Ministers"
 _MINISTER_OF_STATE = "Minister of State"
 _MINISTRY = "Ministry"
 _SENIOR = "Senior"
+_HOUSE_OFFICES = ("Leader of the House", "Government Whip")
 _MISPRINT_RANK_WORDS = (_MINISTER, _SENIOR, _DEPUTY)
 _PARLIAMENTARY_SECRETARY_MISPRINT_RATIO = 0.8
 _MINISTRY_MISPRINT_COVERAGE = 0.5
@@ -31,6 +32,10 @@ _DEPUTY_PRIME_MINISTER_CLAUSE = re.compile(
     r"\b(first |second )?deputy\.? prime\b", re.IGNORECASE
 )
 _SUBORDINATE_CLAUSE = re.compile(r"[\s.]*to ?the\b")
+_HOUSE_OFFICE_CLAUSE = re.compile(
+    r"\b(acting |deputy )?(leader of the house|government ?whip)\b", re.IGNORECASE
+)
+_TRAILING_SUBORDINATE_CLAUSE = re.compile(r"\bto ?the\s*$")
 _COVERING = re.compile(r"\(covering\)", re.IGNORECASE)
 _WORD = re.compile(r"[A-Za-z]+")
 _JOINED_RANK_WORD = re.compile(r"\b(Prime|Senior|Deputy)(?=[A-Z])")
@@ -218,6 +223,25 @@ def _get_deputy_prime_minister_lanes(rank_text: str) -> list[OfficeLane]:
     ]
 
 
+def _get_house_office_name(house_office_match: re.Match[str]) -> str:
+    rank_prefix, printed_office = house_office_match.groups()
+    house_office = next(
+        office
+        for office in _HOUSE_OFFICES
+        if office.replace(" ", "").lower() == printed_office.replace(" ", "").lower()
+    )
+    return f"{(rank_prefix or '').capitalize()}{house_office}"
+
+
+def _get_house_office_lanes(rank_text: str) -> list[OfficeLane]:
+    return [
+        OfficeLane(name=_get_house_office_name(house_office_match), role="")
+        for house_office_match in _HOUSE_OFFICE_CLAUSE.finditer(rank_text)
+        if _TRAILING_SUBORDINATE_CLAUSE.search(rank_text, 0, house_office_match.start())
+        is None
+    ]
+
+
 def _get_office_clause_lanes(
     rank_text: str, role_matches: list[re.Match[str]]
 ) -> list[OfficeLane]:
@@ -240,16 +264,20 @@ def get_office_lanes(
 ) -> list[OfficeLane]:
     rank_text = _get_rank_text(office_printed)
     role_matches = list(_ROLE.finditer(rank_text))
-    lanes = [
-        OfficeLane(
-            name=ministry_name,
-            role=_get_ministry_role(rank_text, role_matches, ministry_name),
+    lanes = (
+        [
+            OfficeLane(
+                name=ministry_name,
+                role=_get_ministry_role(rank_text, role_matches, ministry_name),
+            )
+            for ministry_name in ministry_names
+        ]
+        + (
+            []
+            if _is_subordinate_title(rank_text, role_matches)
+            else _get_office_clause_lanes(rank_text, role_matches)
         )
-        for ministry_name in ministry_names
-    ] + (
-        []
-        if _is_subordinate_title(rank_text, role_matches)
-        else _get_office_clause_lanes(rank_text, role_matches)
+        + _get_house_office_lanes(rank_text)
     )
     if lanes:
         return list(dict.fromkeys(lanes))

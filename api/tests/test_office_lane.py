@@ -58,7 +58,8 @@ def test_a_deputy_prime_minister_clause_is_a_row_under_the_prime_ministers_offic
 
 def test_the_misprint_minster_still_reads_as_deputy_prime_minister() -> None:
     assert get_office_lanes("Deputy Prime Minster and Leader of the House", []) == [
-        OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Deputy Prime Minister")
+        OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Deputy Prime Minister"),
+        OfficeLane(name="Leader of the House", role=""),
     ]
     assert get_office_lanes(
         "Second Deputy Prime Minster (Foreign Affairs)", [_FOREIGN_AFFAIRS]
@@ -155,6 +156,91 @@ def test_a_covering_clause_keeps_covering_in_its_rank() -> None:
         OfficeLane(name="Finance", role="Minister (Covering)"),
         OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Deputy Prime Minister"),
     ]
+
+
+@pytest.mark.parametrize(
+    "office_printed, ministry_names, lanes",
+    [
+        (
+            "Minister, Prime Minister's Office, Second Minister for Finance, and National Development, and Leader of the House",
+            [_PRIME_MINISTERS_OFFICE, "Finance", "National Development"],
+            [
+                OfficeLane(name=_PRIME_MINISTERS_OFFICE, role="Minister"),
+                OfficeLane(name="Finance", role="Second Minister"),
+                OfficeLane(name="National Development", role="Second Minister"),
+                OfficeLane(name="Leader of the House", role=""),
+            ],
+        ),
+        (
+            "Senior Minister of State for Education, and Sustainability and the Environment, and Government Whip",
+            ["Education", "Sustainability and the Environment"],
+            [
+                OfficeLane(name="Education", role="Senior Minister of State"),
+                OfficeLane(
+                    name="Sustainability and the Environment",
+                    role="Senior Minister of State",
+                ),
+                OfficeLane(name="Government Whip", role=""),
+            ],
+        ),
+        (
+            "Second Minister for Foreign Affairs and Home Affairs, and Deputy Government Whip",
+            [_FOREIGN_AFFAIRS, _HOME_AFFAIRS],
+            [
+                OfficeLane(name=_FOREIGN_AFFAIRS, role="Second Minister"),
+                OfficeLane(name=_HOME_AFFAIRS, role="Second Minister"),
+                OfficeLane(name="Deputy Government Whip", role=""),
+            ],
+        ),
+        (
+            "Acting Minister-in-charge of Muslim Affairs, Senior Minister of State for Defence and Deputy Leader of the House",
+            ["Muslim Affairs", "Defence"],
+            [
+                OfficeLane(name="Muslim Affairs", role="Acting Minister-in-charge"),
+                OfficeLane(name="Defence", role="Senior Minister of State"),
+                OfficeLane(name="Deputy Leader of the House", role=""),
+            ],
+        ),
+        (
+            "Parliamentary Secretary to the Minister for Home Affairs and Acting Government Whip",
+            [_HOME_AFFAIRS],
+            [
+                OfficeLane(name=_HOME_AFFAIRS, role="Parliamentary Secretary"),
+                OfficeLane(name="Acting Government Whip", role=""),
+            ],
+        ),
+        (
+            "Minister for Information, Communications and the Arts and GovernmentWhip",
+            ["Information, Communications and the Arts"],
+            [
+                OfficeLane(
+                    name="Information, Communications and the Arts", role="Minister"
+                ),
+                OfficeLane(name="Government Whip", role=""),
+            ],
+        ),
+    ],
+)
+def test_a_house_office_clause_heads_a_lane_named_for_the_office(
+    office_printed: str, ministry_names: list[str], lanes: list[OfficeLane]
+) -> None:
+    assert get_office_lanes(office_printed, ministry_names) == lanes
+
+
+@pytest.mark.parametrize(
+    "office_printed",
+    [
+        "Deputy Government Whip",
+        "Deputy Leader of the House",
+        "Parliamentary Secretary to the Leader of the House",
+    ],
+)
+def test_a_house_office_gives_no_lane_for_the_office_it_qualifies(
+    office_printed: str,
+) -> None:
+    lane_names = [lane.name for lane in get_office_lanes(office_printed, [])]
+    assert "Leader of the House" not in lane_names
+    assert "Government Whip" not in lane_names
 
 
 def test_a_parliamentary_secretary_keeps_the_rank_under_every_ministry() -> None:
