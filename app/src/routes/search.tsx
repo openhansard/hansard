@@ -29,7 +29,6 @@ import { NoticeErrorSearchWildcardInNegatedProximity } from '@/components/search
 import { NoticeErrorSearchWildcardRootTooShort } from '@/components/search/NoticeErrorSearchWildcardRootTooShort'
 import { NoticeSearchActNotFound } from '@/components/search/NoticeSearchActNotFound'
 import { NoticeSearchConstituencyNotFound } from '@/components/search/NoticeSearchConstituencyNotFound'
-import { NoticeSearchWordsTooLong } from '@/components/search/NoticeSearchWordsTooLong'
 import { SkeletonFormSearch } from '@/components/search/SkeletonFormSearch'
 import { SkeletonSearchResults } from '@/components/search/SkeletonSearchResults'
 import { TextSearchNote } from '@/components/search/TextSearchNote'
@@ -53,6 +52,7 @@ import {
   REPORTS_HEADING,
   SEARCH_WORDS_INPUT_ID,
   SEARCH_WORDS_MAX_LENGTH,
+  SEARCH_WORDS_TOO_LONG_NOTICE,
   SPEECH_MATCHES_HEADING,
   SPEECHES_HEADING,
   TITLE_MATCHES_HEADING,
@@ -609,7 +609,11 @@ export const Route = createFileRoute('/search')({
         />
         {renderForm()}
         <ListActiveFilters onClearFilters={clearFilters} />
-        {isWordsTooLong && <NoticeSearchWordsTooLong />}
+        {isWordsTooLong && (
+          <p className="text-destructive text-sm">
+            {SEARCH_WORDS_TOO_LONG_NOTICE}
+          </p>
+        )}
         {!isWordsTooLong && (
           <ListPersonMatches words={words} hasPerson={hasPerson} />
         )}
