@@ -32,9 +32,8 @@ export function RowSiteChange({ change }: RowSiteChangeProps) {
       )}
     >
       <div className="max-w-prose min-w-0 basis-full space-y-2">
-        <p className={TIMELINE_LABEL_CLASS_NAME}>
-          <span className="tabular-nums">{formatSittingDate(change.date)}</span>
-          <span className="ml-3">{change.topic}</span>
+        <p className={cn(TIMELINE_LABEL_CLASS_NAME, 'tabular-nums')}>
+          {formatSittingDate(change.date)}
         </p>
         <h2 className="font-serif text-xl lg:text-2xl">{change.heading}</h2>
         <p>
