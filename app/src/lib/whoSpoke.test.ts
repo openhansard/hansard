@@ -1,0 +1,173 @@
+import type { GetReportResponse, SpeechData } from '@/api/reports/getReport'
+import { ReportType, SpeechKind } from '@/constants/reports/enums'
+import {
+  getPrintedBesideName,
+  getWhoSpokeEntries,
+  isWhoSpokeShown,
+} from '@/lib/whoSpoke'
+import { describe, expect, it } from 'vitest'
+
+function buildSpeech(
+  ordinal: number,
+  speakerLabel: string,
+  personSlug = '',
+  personName = '',
+  kind: SpeechKind | null = SpeechKind.SPEECH
+): SpeechData {
+  return {
+    ordinal,
+    speaker_label: speakerLabel,
+    language_note: null,
+    transcript: '',
+    kind,
+    person_id: personSlug === '' ? null : ordinal,
+    person_slug: personSlug,
+    person_name: personName,
+    is_shared_role_credit: false,
+    anchor: `anchor ${ordinal}`,
+    column_start: null,
+    column_note: null,
+    column_suggested: null,
+  }
+}
+
+function buildReport(
+  speeches: SpeechData[],
+  reportType = ReportType.MOTION
+): GetReportResponse {
+  return { speeches, report_type: reportType } as GetReportResponse
+}
+
+describe('getPrintedBesideName', () => {
+  it('takes the constituency or seat from the last bracket of a name label', () => {
+    expect(getPrintedBesideName('Mr Pritam Singh (Aljunied)')).toBe('Aljunied')
+    expect(getPrintedBesideName('Mr Mark Lee (Nominated Member)')).toBe(
+      'Nominated Member'
+    )
+  })
+
+  it('takes the office that opens an office label', () => {
+    expect(
+      getPrintedBesideName('The Minister for Home Affairs (Mr Ong Pang Boon)')
+    ).toBe('The Minister for Home Affairs')
+    expect(getPrintedBesideName('The Prime Minister')).toBe(
+      'The Prime Minister'
+    )
+  })
+
+  it('gives nothing for a bare name', () => {
+    expect(getPrintedBesideName('Dr Goh Keng Swee')).toBe('')
+    expect(getPrintedBesideName('An hon. Member')).toBe('')
+  })
+})
+
+describe('getWhoSpokeEntries', () => {
+  it('lists each Member once, in the order they first spoke, at that paragraph', () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(1, 'Mr Speaker', 'seah-kian-peng', 'Seah Kian Peng'),
+      buildSpeech(
+        2,
+        'Mr Pritam Singh (Aljunied)',
+        'pritam-singh',
+        'Pritam Singh'
+      ),
+      buildSpeech(3, 'Order read.', '', '', SpeechKind.PROCEDURAL),
+      buildSpeech(4, 'Ms He Ting Ru (Sengkang)', 'he-ting-ru', 'He Ting Ru'),
+      buildSpeech(
+        5,
+        'Mr Pritam Singh (Aljunied)',
+        'pritam-singh',
+        'Pritam Singh'
+      ),
+    ])
+    expect(entries).toEqual([
+      {
+        ordinal: 2,
+        anchor: 'anchor 2',
+        name: 'Pritam Singh',
+        printedBesideName: 'Aljunied',
+        isLinked: true,
+      },
+      {
+        ordinal: 4,
+        anchor: 'anchor 4',
+        name: 'He Ting Ru',
+        printedBesideName: 'Sengkang',
+        isLinked: true,
+      },
+    ])
+  })
+
+  it('leaves out the presiding officer under each of the labels the record prints', () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(1, 'The Chairman'),
+      buildSpeech(2, 'The Chairman (Mr Mammen)', 'john-mammen', 'John Mammen'),
+      buildSpeech(3, 'Mr Deputy Speaker', 'de-souza', 'Christopher de Souza'),
+      buildSpeech(4, 'Madam Speaker', 'halimah', 'Halimah Yacob'),
+      buildSpeech(
+        5,
+        'The Prime Minister (Mr Lee Kuan Yew)',
+        'lky',
+        'Lee Kuan Yew'
+      ),
+    ])
+    expect(entries.map((entry) => entry.name)).toEqual(['Lee Kuan Yew'])
+  })
+
+  it('keeps an unlinked speaker as printed, once, and skips a row with no speaker', () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(1, 'An hon. Member'),
+      buildSpeech(2, ''),
+      buildSpeech(3, 'An hon. Member'),
+    ])
+    expect(entries).toEqual([
+      {
+        ordinal: 1,
+        anchor: 'anchor 1',
+        name: 'An hon. Member',
+        printedBesideName: '',
+        isLinked: false,
+      },
+    ])
+  })
+})
+
+describe('isWhoSpokeShown', () => {
+  const twoMembers = [
+    buildSpeech(1, 'Mr A (Aljunied)', 'a', 'A'),
+    buildSpeech(2, 'Mr B (Sengkang)', 'b', 'B'),
+  ]
+  const longDebate = [
+    ...twoMembers,
+    ...Array.from({ length: 99 }, (_, index) =>
+      buildSpeech(index + 3, 'Mr A (Aljunied)', 'a', 'A')
+    ),
+  ]
+
+  it('shows the control on a debate of more than 100 paragraphs with more than one Member', () => {
+    const report = buildReport(longDebate)
+    expect(isWhoSpokeShown(report, getWhoSpokeEntries(report.speeches))).toBe(
+      true
+    )
+  })
+
+  it('shows nothing at 100 paragraphs', () => {
+    const report = buildReport(longDebate.slice(0, 100))
+    expect(isWhoSpokeShown(report, getWhoSpokeEntries(report.speeches))).toBe(
+      false
+    )
+  })
+
+  it('shows nothing when one Member spoke, or on a written answer', () => {
+    const oneMember = buildReport(
+      longDebate.filter((speech) => speech.person_slug === 'a')
+    )
+    expect(
+      isWhoSpokeShown(oneMember, getWhoSpokeEntries(oneMember.speeches))
+    ).toBe(false)
+    const written = buildReport(longDebate, ReportType.WRITTEN_ANSWER)
+    expect(isWhoSpokeShown(written, getWhoSpokeEntries(written.speeches))).toBe(
+      false
+    )
+  })
+})

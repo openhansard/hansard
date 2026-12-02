@@ -3,6 +3,7 @@ import { ButtonCopyCitation } from '@/components/reports/ButtonCopyCitation'
 import { ListReportMetadata } from '@/components/reports/ListReportMetadata'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { PopoverTimeline } from '@/components/reports/PopoverTimeline'
+import { PopoverWhoSpoke } from '@/components/reports/PopoverWhoSpoke'
 import { TextAskedBy } from '@/components/reports/TextAskedBy'
 import {
   Breadcrumb,
@@ -23,6 +24,7 @@ import { isTimelineShown } from '@/lib/billTimeline'
 import { buildReportCitation } from '@/lib/citation'
 import { formatSittingDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { getWhoSpokeEntries, isWhoSpokeShown } from '@/lib/whoSpoke'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 
@@ -33,6 +35,8 @@ interface SectionReportHeaderProps {
 export function SectionReportHeader({ report }: SectionReportHeaderProps) {
   const timelineBill =
     report.bill !== null && isTimelineShown(report.bill) ? report.bill : null
+  const whoSpokeEntries = getWhoSpokeEntries(report.speeches)
+  const hasWhoSpoke = isWhoSpokeShown(report, whoSpokeEntries)
   return (
     <div className={REPORT_HEADER_CLASS_NAME}>
       <Breadcrumb
@@ -81,14 +85,23 @@ export function SectionReportHeader({ report }: SectionReportHeaderProps) {
         <div className="mt-2">
           <ListReportMetadata report={report} />
         </div>
-        {timelineBill !== null && (
-          <div className="mt-3 sm:hidden">
-            <PopoverTimeline
-              key={report.report_slug}
-              bill={timelineBill}
-              reportSlug={report.report_slug}
-              align="start"
-            />
+        {(timelineBill !== null || hasWhoSpoke) && (
+          <div className="mt-3 flex gap-2 sm:hidden">
+            {timelineBill !== null && (
+              <PopoverTimeline
+                key={report.report_slug}
+                bill={timelineBill}
+                reportSlug={report.report_slug}
+                align="start"
+              />
+            )}
+            {hasWhoSpoke && (
+              <PopoverWhoSpoke
+                entries={whoSpokeEntries}
+                reportSlug={report.report_slug}
+                align="start"
+              />
+            )}
           </div>
         )}
       </div>
@@ -103,6 +116,15 @@ export function SectionReportHeader({ report }: SectionReportHeaderProps) {
             <PopoverTimeline
               key={report.report_slug}
               bill={timelineBill}
+              reportSlug={report.report_slug}
+              align="end"
+            />
+          </div>
+        )}
+        {hasWhoSpoke && (
+          <div className="max-sm:hidden">
+            <PopoverWhoSpoke
+              entries={whoSpokeEntries}
               reportSlug={report.report_slug}
               align="end"
             />
