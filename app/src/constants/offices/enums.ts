@@ -26,3 +26,8 @@ export enum OfficeMisreadNeighbourSide {
   BEFORE = 'BEFORE',
   AFTER = 'AFTER',
 }
+
+export enum MinistrySeeAlsoDirection {
+  TO_OTHER = 'TO_OTHER',
+  FROM_OTHER = 'FROM_OTHER',
+}
