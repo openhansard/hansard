@@ -1103,6 +1103,7 @@ A footnote copies the notes on the people pages (`components/people/ListPartyNot
 - The notes sit in a `<section>` with an `aria-label` and no visible heading, classed `border-separator text-muted-foreground border-t pt-4 text-sm`, around `<ol className="max-w-prose list-decimal space-y-3 pl-5">`.
 - Each note is an `<li className="space-y-1">` with its id: a label in `<p className="text-foreground font-medium">`, then `<ul className="space-y-1">` with one `<li>` per fact. The fact sits in `<span className="text-foreground">`, any muted words follow it, and the source comes last.
 - The source is one link: `Hansard` to the report page when the source is a report on this site, otherwise the host without `www.` (`formatSourceUrlHost`) through `LinkExternal`. The source's title is not printed.
+- A note that is one paragraph with no label or source is a plain `<p>` in the note's `li`, in the section's muted colour, as the closing line of `ListSpellingNote` is. How Parliament works has two such notes.
 
 ### House choices where sources disagree
 
