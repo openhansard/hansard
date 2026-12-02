@@ -5,6 +5,7 @@ import type { GetPersonReportsResponse } from '@/api/people/getPersonReports'
 import { useGetPersonReports } from '@/api/people/getPersonReports'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
+import { NoticeErrorLoadMore } from '@/components/layout/NoticeErrorLoadMore'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
@@ -220,12 +221,28 @@ export const Route = createFileRoute('/people/$personSlug')({
     }
 
     function renderBills(personName: string) {
-      if (bills.isLoadingError || bills.isFetchNextPageError) {
+      if (bills.isLoadingError) {
         return (
           <NoticeErrorPersonBills
             onRetry={retryBills}
-            isRetrying={bills.isRefetching || bills.isFetchingNextPage}
+            isRetrying={bills.isRefetching}
           />
+        )
+      }
+      if (bills.isFetchNextPageError && bills.data) {
+        return (
+          <div className="space-y-4">
+            <ListPersonBillsByParliament
+              groups={groupPersonBillsByParliament(
+                bills.data.pages.flatMap((page) => page.bills)
+              )}
+              personName={personName}
+            />
+            <NoticeErrorLoadMore
+              onRetry={retryBills}
+              isRetrying={bills.isFetchingNextPage}
+            />
+          </div>
         )
       }
       if (billGroups === undefined) return <SkeletonReportRows />
