@@ -2,6 +2,7 @@ import type { ReportMatchData } from '@/api/search/getSearchReports'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { BadgeReportType } from '@/components/reports/BadgeReportType'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
+import { Badge } from '@/components/ui/badge'
 import {
   TEXT_NOT_IN_ARCHIVE_LABEL,
   VISITED_LINK_CLASS_NAME,
@@ -98,7 +99,11 @@ export function ListReportMatches({
                     isTextPublished(
                       result.report_type,
                       result.sitting_date
-                    ) && <span>{TEXT_NOT_IN_ARCHIVE_LABEL}</span>}
+                    ) && (
+                      <Badge variant="outline">
+                        {TEXT_NOT_IN_ARCHIVE_LABEL}
+                      </Badge>
+                    )}
                 </div>
               </li>
             ))}
