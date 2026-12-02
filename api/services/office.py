@@ -982,8 +982,18 @@ def _get_see_also_datas(
     return see_also_datas
 
 
+def _is_office_lane_data_on_page(
+    office_lane_data: OfficeLaneData, page_office_lanes: list[OfficeLane]
+) -> bool:
+    return any(
+        page_office_lane.name == office_lane_data.name
+        and page_office_lane.role == office_lane_data.role
+        for page_office_lane in page_office_lanes
+    )
+
+
 def _get_page_printed_range_data(
-    printed_range_data: PrintedRangeData, page_lane_names: set[str]
+    printed_range_data: PrintedRangeData, page_office_lanes: list[OfficeLane]
 ) -> PrintedRangeData:
     return PrintedRangeData(
         office_printed=printed_range_data.office_printed,
@@ -992,7 +1002,7 @@ def _get_page_printed_range_data(
         lanes=[
             office_lane_data
             for office_lane_data in printed_range_data.lanes
-            if office_lane_data.name in page_lane_names
+            if _is_office_lane_data_on_page(office_lane_data, page_office_lanes)
         ],
         sitting_count=printed_range_data.sitting_count,
         first_print=printed_range_data.first_print,
@@ -1015,12 +1025,11 @@ def _get_page_membership_datas(
             for office_lane_range in page_lane_ranges
         }
     )
-    page_printed_range_ids = {
-        office_lane_range.printed_range.id for office_lane_range in page_lane_ranges
-    }
-    page_lane_names = {
-        office_lane_range.lane.name for office_lane_range in page_lane_ranges
-    }
+    printed_range_id_to_page_office_lanes: dict[int, list[OfficeLane]] = {}
+    for office_lane_range in page_lane_ranges:
+        printed_range_id_to_page_office_lanes.setdefault(
+            office_lane_range.printed_range.id, []
+        ).append(office_lane_range.lane)
     printed_ranges = CRUDOfficePrintedRange(session).get_all_by_membership_ids(
         membership_ids
     )
@@ -1061,11 +1070,14 @@ def _get_page_membership_datas(
             membership_id_to_minutes_title_prints.get(membership.id, []),
         )
         page_printed_range_datas = [
-            _get_page_printed_range_data(printed_range_data, page_lane_names)
+            _get_page_printed_range_data(
+                printed_range_data,
+                printed_range_id_to_page_office_lanes[printed_range.id],
+            )
             for printed_range, printed_range_data in zip(
                 membership_printed_ranges, printed_range_datas
             )
-            if printed_range.id in page_printed_range_ids
+            if printed_range.id in printed_range_id_to_page_office_lanes
         ]
         membership_datas.extend(
             membership_data
