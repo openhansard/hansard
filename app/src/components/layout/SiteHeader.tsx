@@ -19,7 +19,7 @@ export function SiteHeader() {
 
   if (isPhone) {
     return (
-      <header className="bg-band border-band-edge border-b">
+      <header className="bg-band border-band-edge border-b print:hidden">
         <div className="flex items-center gap-2 px-5 py-3">
           {wordmark}
           <div className="ml-auto">
@@ -31,7 +31,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="bg-band border-band-edge border-b">
+    <header className="bg-band border-band-edge border-b print:hidden">
       <div className="max-w-page-xl mx-auto flex w-full flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3 sm:px-6 md:px-7">
         {wordmark}
         <nav

@@ -3,6 +3,7 @@ import { useGetSitting } from '@/api/sittings/getSitting'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { TextPrintedAddress } from '@/components/layout/TextPrintedAddress'
 import { TextSource } from '@/components/layout/TextSource'
 import { ListAttendance } from '@/components/sittings/ListAttendance'
 import { ListSittingReports } from '@/components/sittings/ListSittingReports'
@@ -76,19 +77,21 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
               {description}
               <a
                 href="#attendance"
-                className={cn(LINK_CLASS_NAME, 'block w-fit')}
+                className={cn(LINK_CLASS_NAME, 'block w-fit print:hidden')}
               >
                 Attendance
               </a>
             </>
           }
           titleAction={
-            <ButtonCopyLink
-              path={`/sittings/${encodeURIComponent(data.sitting_date)}`}
-            />
+            <span className="print:hidden">
+              <ButtonCopyLink
+                path={`/sittings/${encodeURIComponent(data.sitting_date)}`}
+              />
+            </span>
           }
           breadcrumb={
-            <Breadcrumb>
+            <Breadcrumb className="print:hidden">
               <BreadcrumbList>
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
@@ -142,6 +145,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           sittingDate={data.sitting_date}
           officialRecordUrl={buildSittingRecordUrl(data.sitting_date)}
         />
+        <TextPrintedAddress />
       </div>
     )
   },

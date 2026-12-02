@@ -44,6 +44,7 @@ function buildPaletteCss(): string {
       HEADER,
       `:root,\n.light {\n  color-scheme: light;\n${named}\n${light}\n}`,
       `.dark {\n  color-scheme: dark;\n${dark}\n}`,
+      `@media print {\n  .dark {\n    color-scheme: light;\n${light.replace(/^/gm, '  ')}\n  }\n}`,
     ].join('\n\n') + '\n'
   )
 }

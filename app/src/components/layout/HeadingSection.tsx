@@ -57,7 +57,7 @@ export function HeadingSection({
       >
         {children}
       </Heading>
-      <div className="-my-1 hidden opacity-0 transition-opacity duration-150 group-focus-within/heading:opacity-100 group-hover/heading:opacity-100 pointer-fine:flex">
+      <div className="-my-1 hidden opacity-0 transition-opacity duration-150 group-focus-within/heading:opacity-100 group-hover/heading:opacity-100 print:hidden pointer-fine:flex">
         <ButtonCopyLink
           path={`${pagePath}#${id}`}
           label={`Copy link to ${name}`}

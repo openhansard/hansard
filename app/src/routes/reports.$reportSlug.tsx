@@ -2,6 +2,7 @@ import { ApiError } from '@/api/client'
 import type { GetReportResponse } from '@/api/reports/getReport'
 import { useGetReport } from '@/api/reports/getReport'
 import { useGetReportMatchedWords } from '@/api/reports/getReportMatchedWords'
+import { TextPrintedAddress } from '@/components/layout/TextPrintedAddress'
 import { TextSource } from '@/components/layout/TextSource'
 import { ListReportNeighbours } from '@/components/reports/ListReportNeighbours'
 import { ListSpeeches } from '@/components/reports/ListSpeeches'
@@ -140,6 +141,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
           }
         />
         <TextReportProblem title={data.title} />
+        <TextPrintedAddress />
       </div>
     )
   },

@@ -20,7 +20,7 @@ export function TextSource({
       : `${sourceName}, ${formatSittingDate(sittingDate)}`
 
   return (
-    <p className="text-muted-foreground text-sm">
+    <p className="print-source text-muted-foreground text-sm">
       Source:{' '}
       {officialRecordUrl === null ? (
         sourceText

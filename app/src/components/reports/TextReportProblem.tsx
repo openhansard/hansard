@@ -17,7 +17,7 @@ function buildReportProblemHref(title: string): string {
 
 export function TextReportProblem({ title }: TextReportProblemProps) {
   return CONTACT_EMAIL ? (
-    <p className="text-sm">
+    <p className="text-sm print:hidden">
       <a
         href={buildReportProblemHref(title)}
         className={UNDERLINED_LINK_CLASS_NAME}

@@ -182,3 +182,68 @@
   --input: var(--table-timber-62);
   --ring: var(--crest-gold-66);
 }
+
+@media print {
+  .dark {
+    color-scheme: light;
+    --background: var(--floor-carpet-96);
+    --foreground: var(--panelling-24);
+    --card: var(--flag-white);
+    --card-foreground: var(--panelling-24);
+    --popover: var(--flag-white);
+    --popover-foreground: var(--panelling-24);
+    --primary: var(--panelling);
+    --primary-foreground: var(--flag-white);
+    --secondary: var(--table-timber-90);
+    --secondary-foreground: var(--panelling-24);
+    --muted: var(--table-timber-93);
+    --muted-foreground: var(--table-timber-43);
+    --accent: var(--table-timber-88);
+    --accent-foreground: var(--panelling-24);
+    --destructive: var(--crest-red);
+    --destructive-foreground: var(--flag-white);
+    --success: var(--lawn);
+    --success-foreground: var(--flag-white);
+    --warning: var(--gold-lace-50);
+    --warning-foreground: var(--flag-white);
+    --info: var(--sky-blue-40);
+    --info-foreground: var(--flag-white);
+    --separator: var(--table-timber-83);
+    --overlay: var(--panelling-20);
+    --primary-rest: var(--panelling-shade);
+    --primary-hover: var(--panelling-mid);
+    --primary-active: var(--panelling);
+    --primary-border: var(--panelling);
+    --primary-rest-border: var(--panelling-shade);
+    --link: var(--panelling);
+    --visited: var(--orchid-lilac-44);
+    --secondary-hover: var(--table-timber-87);
+    --secondary-active: var(--table-timber-84);
+    --destructive-hover: var(--crest-red-48);
+    --destructive-active: var(--crest-red-43);
+    --highlight: var(--table-timber-83);
+    --highlight-foreground: var(--panelling-24);
+    --tag: var(--panelling);
+    --tag-foreground: var(--flag-white);
+    --band: var(--panelling);
+    --band-foreground: var(--flag-white);
+    --band-hover: var(--panelling-mid);
+    --band-active: var(--panelling-shade);
+    --band-ring: var(--crest-gold);
+    --band-border: var(--panelling-80);
+    --band-edge: var(--panelling);
+    --status: var(--lawn-94);
+    --status-foreground: var(--lawn-42);
+    --status-border: var(--lawn);
+    --budget: var(--gold-lace-94);
+    --budget-foreground: var(--gold-lace-42);
+    --budget-border: var(--gold-lace-50);
+    --chart-shade: var(--floor-carpet-timber-93);
+    --chart-bar: var(--panelling);
+    --chart-bar-hover: var(--table-timber);
+    --vote-no: var(--crest-gold-58);
+    --border: var(--table-timber-58);
+    --input: var(--table-timber-58);
+    --ring: var(--crest-gold-58);
+  }
+}

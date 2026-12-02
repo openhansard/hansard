@@ -35,7 +35,9 @@ export function SectionReportHeader({ report }: SectionReportHeaderProps) {
     report.bill !== null && isTimelineShown(report.bill) ? report.bill : null
   return (
     <div className={REPORT_HEADER_CLASS_NAME}>
-      <Breadcrumb className={REPORT_HEADER_TRAIL_CLASS_NAME}>
+      <Breadcrumb
+        className={cn(REPORT_HEADER_TRAIL_CLASS_NAME, 'print:hidden')}
+      >
         <BreadcrumbList>
           <BreadcrumbItem className="max-sm:hidden">
             <BreadcrumbLink asChild>
@@ -90,7 +92,12 @@ export function SectionReportHeader({ report }: SectionReportHeaderProps) {
           </div>
         )}
       </div>
-      <div className={cn(REPORT_HEADER_ACTION_CLASS_NAME, 'flex gap-2')}>
+      <div
+        className={cn(
+          REPORT_HEADER_ACTION_CLASS_NAME,
+          'flex gap-2 print:hidden'
+        )}
+      >
         {timelineBill !== null && (
           <div className="max-sm:hidden">
             <PopoverTimeline

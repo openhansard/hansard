@@ -11,7 +11,7 @@ export const Route = createRootRoute({
       <div className="flex min-h-screen flex-col">
         <a
           href="#main"
-          className="bg-background text-link focus-visible:outline-ring sr-only rounded-sm px-4 py-2 outline-hidden focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid"
+          className="bg-background text-link focus-visible:outline-ring sr-only rounded-sm px-4 py-2 outline-hidden focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid print:hidden"
         >
           Skip to content
         </a>

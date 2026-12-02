@@ -30,7 +30,7 @@ export function ActionBarSpeechCopy(props: SpeechActionContext) {
     <div
       onPointerEnter={showSpeechLinkInAddress}
       onFocus={showSpeechLinkInAddress}
-      className="hidden shrink-0 items-start opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 sm:flex any-pointer-coarse:opacity-100"
+      className="hidden shrink-0 items-start opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 sm:flex print:hidden any-pointer-coarse:opacity-100"
     >
       <Tooltip>
         <TooltipTrigger asChild>

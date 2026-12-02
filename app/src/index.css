@@ -137,6 +137,12 @@
   }
 }
 
+@media print {
+  .print-source a[href]::after {
+    content: ' (' attr(href) ')';
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;

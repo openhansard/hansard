@@ -38,7 +38,7 @@ export function ButtonJumpToTop() {
       aria-label="Top of page"
       onClick={jumpToTop}
       className={cn(
-        'fixed right-4 z-40 shadow-md sm:right-6 sm:bottom-6',
+        'fixed right-4 z-40 shadow-md sm:right-6 sm:bottom-6 print:hidden',
         JUMP_TO_TOP_PHONE_LIFT_CLASS_NAME
       )}
     >

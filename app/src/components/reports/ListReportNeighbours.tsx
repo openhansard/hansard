@@ -54,7 +54,7 @@ export function ListReportNeighbours({
   nextReport,
 }: ListReportNeighboursProps) {
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 sm:gap-8">
+    <ul className="grid gap-5 sm:grid-cols-2 sm:gap-8 print:hidden">
       <RowNeighbour
         label={PREVIOUS_REPORT_LABEL}
         sittingDate={sittingDate}

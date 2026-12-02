@@ -22,7 +22,7 @@ export function SiteFooter() {
             </Link>
           </p>
           {lastCheckedDate !== null && (
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground print:hidden">
               Last checked for new sittings {formatSittingDate(lastCheckedDate)}
               .
             </p>
