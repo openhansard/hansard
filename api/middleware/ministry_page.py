@@ -15,14 +15,11 @@ from middleware.office_lane_range import (
     OfficeLaneRange,
     get_lane_name_to_office_lane_ranges,
 )
+from utils.effective_date import get_effective_date
 from utils.ministry_slug import get_ministry_slug
 
 _PORTFOLIO_ROLES = ("Coordinating Minister", "Minister-in-charge")
 _ACTING_PREFIX = "Acting "
-_YEAR_TEXT_LENGTH = 4
-_MONTH_TEXT_LENGTH = 7
-_FIRST_MONTH = 1
-_FIRST_DAY = 1
 
 
 class MinistryPageKind(StrEnum):
@@ -63,15 +60,6 @@ class _ChainPart:
     start_date: Optional[date]
     end_date: Optional[date]
     renamed_to: Optional[MinistrySeeAlso]
-
-
-def get_effective_date(effective_date_printed: str) -> date:
-    if len(effective_date_printed) == _YEAR_TEXT_LENGTH:
-        return date(int(effective_date_printed), _FIRST_MONTH, _FIRST_DAY)
-    if len(effective_date_printed) == _MONTH_TEXT_LENGTH:
-        year_text, month_text = effective_date_printed.split("-")
-        return date(int(year_text), int(month_text), _FIRST_DAY)
-    return date.fromisoformat(effective_date_printed)
 
 
 def _get_rename_date(rename: MinistrySeeAlso) -> date:
@@ -339,20 +327,34 @@ def get_ministry_page_reading(session: Session) -> MinistryPageReading:
     )
 
 
+@dataclass(frozen=True)
+class _PagePart:
+    ministry_page: MinistryPage
+    part: MinistryPagePart
+
+
+def _get_page_parts(ministry_pages: list[MinistryPage]) -> list[_PagePart]:
+    return [
+        _PagePart(ministry_page=ministry_page, part=part)
+        for ministry_page in ministry_pages
+        for part in ministry_page.parts
+    ]
+
+
 def _get_latest_part_page_by_slug(
     ministry_pages: list[MinistryPage], slug: str
 ) -> Optional[MinistryPage]:
-    latest_page: Optional[MinistryPage] = None
-    latest_start_date = date.min
-    for ministry_page in ministry_pages:
-        for part in ministry_page.parts:
-            if get_ministry_slug(part.name) != slug:
-                continue
-            start_date = _get_start_date(part.start_date)
-            if latest_page is None or start_date > latest_start_date:
-                latest_page = ministry_page
-                latest_start_date = start_date
-    return latest_page
+    slug_page_parts = [
+        page_part
+        for page_part in _get_page_parts(ministry_pages)
+        if get_ministry_slug(page_part.part.name) == slug
+    ]
+    if len(slug_page_parts) == 0:
+        return None
+    return max(
+        slug_page_parts,
+        key=lambda page_part: _get_start_date(page_part.part.start_date),
+    ).ministry_page
 
 
 def get_ministry_page_by_slug(
@@ -372,26 +374,22 @@ def get_ministry_page_by_slug(
 def get_ministry_page_by_name_and_date(
     ministry_page_reading: MinistryPageReading, name: str, effective_date: date
 ) -> MinistryPage:
-    nearest_page: Optional[MinistryPage] = None
-    nearest_days = 0
-    nearest_start_date = date.min
-    for ministry_page in ministry_page_reading.ministry_pages:
-        for part in ministry_page.parts:
-            if part.name != name:
-                continue
-            days = _get_days_to_window(part.start_date, part.end_date, effective_date)
-            start_date = _get_start_date(part.start_date)
-            if (
-                nearest_page is None
-                or days < nearest_days
-                or (days == nearest_days and start_date < nearest_start_date)
-            ):
-                nearest_page = ministry_page
-                nearest_days = days
-                nearest_start_date = start_date
-    if nearest_page is None:
+    name_page_parts = [
+        page_part
+        for page_part in _get_page_parts(ministry_page_reading.ministry_pages)
+        if page_part.part.name == name
+    ]
+    if len(name_page_parts) == 0:
         raise OfficeMinistryNotFoundException
-    return nearest_page
+    return min(
+        name_page_parts,
+        key=lambda page_part: (
+            _get_days_to_window(
+                page_part.part.start_date, page_part.part.end_date, effective_date
+            ),
+            _get_start_date(page_part.part.start_date),
+        ),
+    ).ministry_page
 
 
 def is_ministry_page_printed_at(

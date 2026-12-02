@@ -40,7 +40,6 @@ from exceptions.search import (
     SearchWildcardRootTooShortException,
 )
 from exceptions.sitting import SittingNotFoundException
-from middleware.ministry_page import get_effective_date
 from schemas.act import ActEntryData, ActEntryReportData, GetActResponse
 from schemas.coverage import GetCoverageResponse
 from schemas.office import (
@@ -96,6 +95,7 @@ from services import report as report_service
 from services import search as search_service
 from services import sitting as sitting_service
 from settings import settings
+from utils.effective_date import get_effective_date
 from utils.law_name import get_law_name
 from utils.search_query import (
     MIN_WILDCARD_ROOT_LETTER_COUNT,

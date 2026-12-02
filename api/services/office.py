@@ -46,7 +46,6 @@ from middleware.ministry_page import (
     MinistryPageKind,
     MinistryPagePart,
     MinistryPageReading,
-    get_effective_date,
     get_ministry_page_by_name_and_date,
     get_ministry_page_by_slug,
     get_ministry_page_reading,
@@ -81,6 +80,7 @@ from schemas.office import (
     PrintEvidenceData,
     PutToData,
 )
+from utils.effective_date import get_effective_date
 from utils.office_lane import OfficeLane, get_office_lanes
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
