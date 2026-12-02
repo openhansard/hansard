@@ -177,6 +177,8 @@ _COVERAGE_METHODS_SUFFIX = (
     " explains how far to trust the text, and lists the full counts and known gaps."
 )
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
+_SUPPORT_PATH = "/support"
+_SUPPORT_LINK_TEXT = "Support the site"
 _PEOPLE_TITLE = "People"
 _LATEST_MEMBERSHIP_PARLIAMENT_NUMBER = 15
 _SITTING_MEMBER_MARK = " (Sitting MP)"
@@ -890,6 +892,7 @@ def _get_coverage_html(
             f"{escape(_COVERAGE_METHODS_SUFFIX)}</p>",
             *_get_orientation_lines(),
             *_get_coverage_report_an_error_lines(contact_email),
+            f"<p>{_get_link_html(_SUPPORT_PATH, _SUPPORT_LINK_TEXT)}</p>",
             "</main>",
         ]
     )

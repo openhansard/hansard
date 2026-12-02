@@ -1,0 +1,232 @@
+import { HeadingSection } from '@/components/layout/HeadingSection'
+import { LinkExternal } from '@/components/layout/LinkExternal'
+import { PageHeader } from '@/components/layout/PageHeader'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  CONTACT_EMAIL,
+  UNDERLINED_LINK_CLASS_NAME,
+} from '@/constants/constants'
+import {
+  HOSTING_COST_ROWS,
+  HOSTING_COST_TOTAL,
+  SPONSORS_PROFILE_URL,
+} from '@/constants/support/constants'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { createFileRoute, Link } from '@tanstack/react-router'
+
+const PAGE_TITLE = 'Support the site'
+
+const BREADCRUMB_LABEL = 'Support'
+
+const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
+
+const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
+
+const AMOUNT_CLASS_NAME = 'text-right tabular-nums'
+
+export const Route = createFileRoute('/support')({
+  component: function PageSupport() {
+    useDocumentTitle(PAGE_TITLE)
+
+    return (
+      <div className="space-y-8">
+        <PageHeader
+          title={PAGE_TITLE}
+          breadcrumb={
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link to="/">Home</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link to="/about">About</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{BREADCRUMB_LABEL}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          }
+        />
+
+        <p>
+          Open Hansard costs about US$36 a month to run. If you find the site
+          useful and want to chip in, you can{' '}
+          <LinkExternal href={SPONSORS_PROFILE_URL}>
+            sponsor it on GitHub
+          </LinkExternal>
+          .
+        </p>
+
+        <section aria-labelledby="costs" className="space-y-4">
+          <HeadingSection
+            id="costs"
+            name="What it costs"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <div className="max-w-xl">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Part</TableHead>
+                  <TableHead scope="col" className="text-right">
+                    US$ a month
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {HOSTING_COST_ROWS.map((row) => (
+                  <TableRow key={row.part}>
+                    <TableHead
+                      scope="row"
+                      className="text-foreground h-auto py-2 whitespace-normal"
+                    >
+                      {row.part}
+                      <span className="text-muted-foreground block font-normal">
+                        {row.detail}
+                      </span>
+                    </TableHead>
+                    <TableCell className={AMOUNT_CLASS_NAME}>
+                      {row.monthlyCost}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+              <TableFooter>
+                <TableRow>
+                  <TableCell>Total</TableCell>
+                  <TableCell className={AMOUNT_CLASS_NAME}>
+                    {HOSTING_COST_TOTAL}
+                  </TableCell>
+                </TableRow>
+              </TableFooter>
+            </Table>
+          </div>
+        </section>
+
+        <section aria-labelledby="who-can-sponsor" className="space-y-4">
+          <HeadingSection
+            id="who-can-sponsor"
+            name="Who can sponsor"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p>To keep the site neutral, I follow three rules for funding:</p>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>
+              I accept sponsorships from Singapore citizens as individuals,
+              wherever they live.
+            </li>
+            <li>
+              I don&apos;t take money from companies, other organisations,
+              political parties, Members of Parliament, election candidates, or
+              anyone giving on their behalf.
+            </li>
+            <li>
+              I cap contributions at US$10 a month or US$120 a calendar year
+              (January to December) per person, counting monthly and one-time
+              gifts together.
+            </li>
+          </ul>
+          <p>
+            GitHub lets you enter any amount and doesn&apos;t tell me whether
+            you&apos;re a citizen or who you work for, so I rely on you to keep
+            to these rules.
+          </p>
+          <p>
+            I&apos;ll cancel any sponsorship that breaks these rules. Since
+            GitHub doesn&apos;t offer refunds, email{' '}
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className={UNDERLINED_LINK_CLASS_NAME}
+            >
+              {CONTACT_EMAIL}
+            </a>{' '}
+            to arrange one. I&apos;ll return the full amount if you&apos;re
+            ineligible to sponsor. If you&apos;ve exceeded the cap, I&apos;ll
+            return just the amount above it. I&apos;ll give any money left
+            unclaimed four months after payment to the Singapore Book Council, a
+            registered charity, when I publish the next financial statement.
+          </p>
+        </section>
+
+        <section aria-labelledby="what-sponsors-get" className="space-y-4">
+          <HeadingSection
+            id="what-sponsors-get"
+            name="What sponsors get"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p>My heartfelt appreciation for keeping this site alive.</p>
+          <p>
+            Your sponsorship keeps it free for the next person who wants to see
+            what their MP said, or how a bill was debated.
+          </p>
+          <p>
+            It won&apos;t buy a say in what the site shows. Speeches are
+            credited by the rules on the{' '}
+            <Link
+              to="/about/coverage/methods"
+              className={UNDERLINED_LINK_CLASS_NAME}
+            >
+              methods page
+            </Link>
+            , whoever pays for the server.
+          </p>
+        </section>
+
+        <section aria-labelledby="where-the-money-goes" className="space-y-4">
+          <HeadingSection
+            id="where-the-money-goes"
+            name="Where the money goes"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p>
+            I keep six months of hosting, about US$216, in reserve. I use it to
+            cover the bill if sponsors drop off, and the first few months if the
+            database ever needs a bigger plan.
+          </p>
+          <p>
+            Once the reserve is full and sponsorships cover the monthly bill,
+            I&apos;ll close new sponsorships. I&apos;ll reopen them only when
+            the reserve falls below six months. I&apos;ll keep accepting
+            existing monthly sponsorships while new ones are closed, so the
+            balance can run a little over six months. If sponsors drop off,
+            I&apos;ll use the reserve to pay the difference first.
+          </p>
+          <p>
+            Every January I&apos;ll post a financial statement covering five
+            things: what came in, what hosting cost, what I sent back, what I
+            gave to the Singapore Book Council, and the balance alongside the
+            cost of six months of hosting. I&apos;ll include the charity&apos;s
+            receipt for any money I gave.
+          </p>
+        </section>
+      </div>
+    )
+  },
+})

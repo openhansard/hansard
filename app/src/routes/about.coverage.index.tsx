@@ -136,18 +136,25 @@ export const Route = createFileRoute('/about/coverage/')({
           </div>
         </div>
 
-        {CONTACT_EMAIL && (
-          <p className="border-separator text-muted-foreground border-t pt-6 text-sm">
-            To report an error, email{' '}
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className={UNDERLINED_LINK_CLASS_NAME}
-            >
-              {CONTACT_EMAIL}
-            </a>
-            .
+        <div className="border-separator text-muted-foreground space-y-2 border-t pt-6 text-sm">
+          {CONTACT_EMAIL && (
+            <p>
+              To report an error, email{' '}
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className={UNDERLINED_LINK_CLASS_NAME}
+              >
+                {CONTACT_EMAIL}
+              </a>
+              .
+            </p>
+          )}
+          <p>
+            <Link to="/support" className={UNDERLINED_LINK_CLASS_NAME}>
+              Support the site
+            </Link>
           </p>
-        )}
+        </div>
       </div>
     )
   },
