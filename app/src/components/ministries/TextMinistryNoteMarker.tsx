@@ -3,7 +3,6 @@ import type { MinistryFootnote } from '@/lib/ministries'
 import {
   formatMinistryNoteMarkerName,
   getMinistryNoteId,
-  getMinistryNoteMarkerId,
 } from '@/lib/ministries'
 
 interface TextMinistryNoteMarkerProps {
@@ -16,7 +15,6 @@ export function TextMinistryNoteMarker({
   return (
     <sup className="ml-1 text-xs">
       <a
-        id={getMinistryNoteMarkerId(footnote.number)}
         href={`#${getMinistryNoteId(footnote.number)}`}
         aria-label={formatMinistryNoteMarkerName(
           footnote.number,

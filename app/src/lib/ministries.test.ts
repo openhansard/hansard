@@ -23,9 +23,7 @@ import {
   formatEffectiveDatePrinted,
   formatMinistryHolderLines,
   formatMinistryNamePeriod,
-  formatMinistryNoteBackLinkName,
   formatMinistryNoteMarkerName,
-  formatMinistryNoteOpening,
   formatMinistryNoteRenameLine,
   formatMinistryRenameLine,
   formatMinistrySeeAlsoLine,
@@ -35,6 +33,7 @@ import {
   getMinistryChartLaneLabel,
   getMinistryFootnotes,
   getMinistryNameParliamentNumbers,
+  getMinistrySourceReportSlug,
 } from '@/lib/ministries'
 import type { OfficeChartColumn } from '@/lib/officeChart'
 import { describe, expect, it } from 'vitest'
@@ -147,7 +146,6 @@ function buildIndexRename(
     earlier_name: earlierName,
     later_name: laterName,
     effective_date_printed: effectiveDatePrinted,
-    source_title: 'MSE, Our History',
     source_url: 'https://example.sg/mse',
   }
 }
@@ -503,14 +501,6 @@ describe('formatMinistryNoteRenameLine', () => {
   })
 })
 
-describe('formatMinistryNoteOpening', () => {
-  it('names the entry', () => {
-    expect(formatMinistryNoteOpening('Manpower')).toBe(
-      'Earlier names of Manpower:'
-    )
-  })
-})
-
 describe('formatMinistryNoteMarkerName', () => {
   it('carries the number and the entry name', () => {
     expect(
@@ -519,11 +509,21 @@ describe('formatMinistryNoteMarkerName', () => {
   })
 })
 
-describe('formatMinistryNoteBackLinkName', () => {
-  it('carries the number and the entry name', () => {
+describe('getMinistrySourceReportSlug', () => {
+  it('reads the report slug of a source on this site', () => {
     expect(
-      formatMinistryNoteBackLinkName(5, 'Sustainability and the Environment')
-    ).toBe('Note 5: back to Sustainability and the Environment')
+      getMinistrySourceReportSlug(
+        'https://openhansard.sg/reports/00069385-ZZ.00057429-ZZ_1%23id009_19790323_S0002_T00041-bill'
+      )
+    ).toBe('00069385-ZZ.00057429-ZZ_1#id009_19790323_S0002_T00041-bill')
+  })
+
+  it('answers null for a source on another site', () => {
+    expect(
+      getMinistrySourceReportSlug(
+        'https://www.mse.gov.sg/about-us/our-history/'
+      )
+    ).toBeNull()
   })
 })
 

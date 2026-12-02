@@ -1,18 +1,15 @@
-import { HeadingSection } from '@/components/layout/HeadingSection'
+import type { MinistryIndexRenameData } from '@/api/offices/getAllMinistries'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
-import {
-  MINISTRIES_NOTES_HEADING,
-  MINISTRIES_NOTES_HEADING_ID,
-} from '@/constants/ministries/constants'
+import { MINISTRIES_NOTES_LABEL } from '@/constants/ministries/constants'
+import { formatSourceUrlHost } from '@/lib/format'
 import type { MinistryFootnote } from '@/lib/ministries'
 import {
-  formatMinistryNoteBackLinkName,
-  formatMinistryNoteOpening,
   formatMinistryNoteRenameLine,
   getMinistryNoteId,
-  getMinistryNoteMarkerId,
+  getMinistrySourceReportSlug,
 } from '@/lib/ministries'
+import { Link } from '@tanstack/react-router'
 
 interface ListMinistryNotesProps {
   footnotes: MinistryFootnote[]
@@ -21,48 +18,51 @@ interface ListMinistryNotesProps {
 export function ListMinistryNotes({ footnotes }: ListMinistryNotesProps) {
   if (footnotes.length === 0) return null
 
+  function renderSource(rename: MinistryIndexRenameData) {
+    const reportSlug = getMinistrySourceReportSlug(rename.source_url)
+    if (reportSlug !== null) {
+      return (
+        <Link
+          to="/reports/$reportSlug"
+          params={{ reportSlug }}
+          className={UNDERLINED_LINK_CLASS_NAME}
+        >
+          Hansard
+        </Link>
+      )
+    }
+    return (
+      <LinkExternal href={rename.source_url}>
+        {formatSourceUrlHost(rename.source_url)}
+      </LinkExternal>
+    )
+  }
+
   return (
     <section
-      aria-labelledby={MINISTRIES_NOTES_HEADING_ID}
-      className="space-y-2"
+      aria-label={MINISTRIES_NOTES_LABEL}
+      className="border-separator text-muted-foreground border-t pt-4 text-sm"
     >
-      <HeadingSection
-        id={MINISTRIES_NOTES_HEADING_ID}
-        name={MINISTRIES_NOTES_HEADING}
-        headingClassName="font-serif text-lg lg:text-xl"
-      />
-      <ol className="space-y-4 text-sm leading-6">
+      <ol className="max-w-prose list-decimal space-y-3 pl-5">
         {footnotes.map((footnote) => (
           <li
             key={footnote.number}
             id={getMinistryNoteId(footnote.number)}
-            className="flex scroll-mt-4 gap-2"
+            className="space-y-1"
           >
-            <a
-              href={`#${getMinistryNoteMarkerId(footnote.number)}`}
-              aria-label={formatMinistryNoteBackLinkName(
-                footnote.number,
-                footnote.entry.name
-              )}
-              className={UNDERLINED_LINK_CLASS_NAME}
-            >
-              {footnote.number}
-            </a>
-            <div className="space-y-2">
-              <p>{formatMinistryNoteOpening(footnote.entry.name)}</p>
+            <p className="text-foreground font-medium">{footnote.entry.name}</p>
+            <ul className="space-y-1">
               {footnote.entry.renames.map((rename) => (
-                <div
+                <li
                   key={`${rename.earlier_name}-${rename.effective_date_printed}`}
                 >
-                  <p>{formatMinistryNoteRenameLine(rename)}</p>
-                  <p className="text-muted-foreground">
-                    <LinkExternal href={rename.source_url}>
-                      {rename.source_title}
-                    </LinkExternal>
-                  </p>
-                </div>
+                  <span className="text-foreground">
+                    {formatMinistryNoteRenameLine(rename)}
+                  </span>{' '}
+                  {renderSource(rename)}
+                </li>
               ))}
-            </div>
+            </ul>
           </li>
         ))}
       </ol>

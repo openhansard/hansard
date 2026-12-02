@@ -20,17 +20,17 @@ import {
   MINISTRY_LATER_NAME_SLOT,
   MINISTRY_NAME_LIST_OXFORD_LAST_SEPARATOR,
   MINISTRY_NAME_SLOT,
-  MINISTRY_NOTE_BACK_LINK_NAME_TEMPLATE,
   MINISTRY_NOTE_DATE_IN_PREFIX,
   MINISTRY_NOTE_DATE_ON_PREFIX,
   MINISTRY_NOTE_MARKER_NAME_TEMPLATE,
-  MINISTRY_NOTE_OPENING_TEMPLATE,
   MINISTRY_NOTE_RENAME_TEMPLATE,
   MINISTRY_NUMBER_SLOT,
   MINISTRY_RENAMED_TEMPLATE,
   MINISTRY_ROLE_ORDER,
   MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE,
   MINISTRY_SEE_ALSO_TO_OTHER_TEMPLATE,
+  MINISTRY_SOURCE_REPORT_PATH_PREFIX,
+  MINISTRY_SOURCE_SITE_HOST,
   MINISTRY_SOURCE_TEMPLATE,
   MINISTRY_VACANT_TEMPLATE,
   OXFORD_COMMA_NAME_COUNT,
@@ -173,10 +173,6 @@ export function formatMinistryNoteRenameLine(
     )
 }
 
-export function formatMinistryNoteOpening(name: string): string {
-  return MINISTRY_NOTE_OPENING_TEMPLATE.replace(MINISTRY_NAME_SLOT, name)
-}
-
 export function formatMinistryNoteMarkerName(
   number: number,
   name: string
@@ -187,22 +183,21 @@ export function formatMinistryNoteMarkerName(
   ).replace(MINISTRY_NAME_SLOT, name)
 }
 
-export function formatMinistryNoteBackLinkName(
-  number: number,
-  name: string
-): string {
-  return MINISTRY_NOTE_BACK_LINK_NAME_TEMPLATE.replace(
-    MINISTRY_NUMBER_SLOT,
-    String(number)
-  ).replace(MINISTRY_NAME_SLOT, name)
+export function getMinistrySourceReportSlug(sourceUrl: string): string | null {
+  const url = new URL(sourceUrl)
+  if (
+    url.hostname !== MINISTRY_SOURCE_SITE_HOST ||
+    !url.pathname.startsWith(MINISTRY_SOURCE_REPORT_PATH_PREFIX)
+  ) {
+    return null
+  }
+  return decodeURIComponent(
+    url.pathname.slice(MINISTRY_SOURCE_REPORT_PATH_PREFIX.length)
+  )
 }
 
 export function getMinistryNoteId(number: number): string {
   return `ministry-note-${number}`
-}
-
-export function getMinistryNoteMarkerId(number: number): string {
-  return `ministry-note-marker-${number}`
 }
 
 export function getMinistryFootnotes(

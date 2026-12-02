@@ -729,7 +729,6 @@ def _get_index_rename_data(
         earlier_name=ministry_id_to_ministry[rename.ministry_id].name,
         later_name=ministry_id_to_ministry[rename.see_also_ministry_id].name,
         effective_date_printed=rename.effective_date_printed,
-        source_title=rename.source_title,
         source_url=rename.source_url,
     )
 

@@ -6,7 +6,7 @@ from enum import StrEnum
 from html import escape
 from operator import attrgetter
 from typing import Mapping, Optional
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
@@ -1800,15 +1800,18 @@ _MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE = (
     "Took over work from the Ministry of {name}, {date}"
 )
 _MINISTRY_SOURCE_TEMPLATE = "Source: {name}"
-_MINISTRIES_NOTES_HEADING = "Notes"
+_MINISTRIES_NOTES_LABEL = "Notes"
 _MINISTRY_NUMBER_SLOT = "{number}"
 _MINISTRY_EARLIER_NAME_SLOT = "{earlier_name}"
 _MINISTRY_LATER_NAME_SLOT = "{later_name}"
-_MINISTRY_NOTE_OPENING_TEMPLATE = "Earlier names of {name}:"
 _MINISTRY_NOTE_RENAME_TEMPLATE = "{earlier_name} was renamed {later_name} {date}."
 _MINISTRY_NOTE_MARKER_NAME_TEMPLATE = "Note {number}: earlier names of {name}"
 _MINISTRY_NOTE_DATE_IN_PREFIX = "in "
 _MINISTRY_NOTE_DATE_ON_PREFIX = "on "
+_MINISTRY_SOURCE_SITE_HOST = "openhansard.sg"
+_MINISTRY_SOURCE_REPORT_PATH_PREFIX = "/reports/"
+_MINISTRY_SOURCE_REPORT_LINK_TEXT = "Hansard"
+_MINISTRY_SOURCE_HOST_WWW_PREFIX = "www."
 _MINISTRY_PRIME_MINISTERS_OFFICE_NAME = "Prime Minister's Office"
 _MINISTRY_ACTING_PREFIX = "Acting "
 _MINISTRY_HOLDER_ROLE_SEPARATOR = ", "
@@ -1953,17 +1956,12 @@ def _get_ministry_note_id(footnote_number: int) -> str:
     return f"ministry-note-{footnote_number}"
 
 
-def _get_ministry_note_marker_id(footnote_number: int) -> str:
-    return f"ministry-note-marker-{footnote_number}"
-
-
 def _get_ministry_note_marker_html(footnote_number: int, name: str) -> str:
     marker_name = _MINISTRY_NOTE_MARKER_NAME_TEMPLATE.replace(
         _MINISTRY_NUMBER_SLOT, str(footnote_number)
     ).replace(_MINISTRY_NAME_SLOT, name)
     return (
-        f'<sup><a id="{_get_ministry_note_marker_id(footnote_number)}" '
-        f'href="#{_get_ministry_note_id(footnote_number)}" '
+        f'<sup><a href="#{_get_ministry_note_id(footnote_number)}" '
         f'aria-label="{escape(marker_name)}">{footnote_number}</a></sup>'
     )
 
@@ -2062,6 +2060,18 @@ def _get_ministry_note_date_text(effective_date_printed: str) -> str:
     return f"{prefix}{_get_effective_date_printed_text(effective_date_printed)}"
 
 
+def _get_ministry_note_source_html(source_url: str) -> str:
+    source_address = urlsplit(source_url)
+    if (
+        source_address.netloc == _MINISTRY_SOURCE_SITE_HOST
+        and source_address.path.startswith(_MINISTRY_SOURCE_REPORT_PATH_PREFIX)
+    ):
+        return _get_link_html(source_address.path, _MINISTRY_SOURCE_REPORT_LINK_TEXT)
+    return _get_link_html(
+        source_url, source_address.netloc.removeprefix(_MINISTRY_SOURCE_HOST_WWW_PREFIX)
+    )
+
+
 def _get_ministry_note_rename_html(rename: MinistryIndexRenameData) -> str:
     rename_line = (
         _MINISTRY_NOTE_RENAME_TEMPLATE.replace(
@@ -2074,22 +2084,20 @@ def _get_ministry_note_rename_html(rename: MinistryIndexRenameData) -> str:
         )
     )
     return (
-        f"<p>{escape(rename_line)}</p>"
-        f"<p>{_get_link_html(rename.source_url, rename.source_title)}</p>"
+        f"<li>{escape(rename_line)} "
+        f"{_get_ministry_note_source_html(rename.source_url)}</li>"
     )
 
 
 def _get_ministry_note_item_html(
     footnote_number: int, entry: MinistryIndexEntryData
 ) -> str:
-    opening = _MINISTRY_NOTE_OPENING_TEMPLATE.replace(_MINISTRY_NAME_SLOT, entry.name)
     rename_items = "".join(
         _get_ministry_note_rename_html(rename) for rename in entry.renames
     )
     return (
         f'<li id="{_get_ministry_note_id(footnote_number)}">'
-        f'<a href="#{_get_ministry_note_marker_id(footnote_number)}">'
-        f"{footnote_number}</a><p>{escape(opening)}</p>{rename_items}</li>"
+        f"<p>{escape(entry.name)}</p><ul>{rename_items}</ul></li>"
     )
 
 
@@ -2099,13 +2107,12 @@ def _get_ministry_notes_lines(
     if entries_with_renames == []:
         return []
     return [
-        f"<h2>{escape(_MINISTRIES_NOTES_HEADING)}</h2>",
-        "<ol>",
+        f'<section aria-label="{escape(_MINISTRIES_NOTES_LABEL)}"><ol>',
         *[
             _get_ministry_note_item_html(footnote_number, entry)
             for footnote_number, entry in enumerate(entries_with_renames, start=1)
         ],
-        "</ol>",
+        "</ol></section>",
     ]
 
 
