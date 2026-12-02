@@ -17,11 +17,14 @@ from enums import (
     ActHistoryEntryKind,
     BillStage,
     ColumnNote,
+    MinistrySeeAlsoDirection,
+    OfficeMisreadNeighbourSide,
     PictureKind,
     ReportType,
     SearchSort,
 )
 from exceptions.act import ActNotFoundException
+from exceptions.office import OfficeMinistryNotFoundException
 from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
 from exceptions.search import (
@@ -37,8 +40,22 @@ from exceptions.search import (
     SearchWildcardRootTooShortException,
 )
 from exceptions.sitting import SittingNotFoundException
+from middleware.ministry_page import get_effective_date
 from schemas.act import ActEntryData, ActEntryReportData, GetActResponse
 from schemas.coverage import GetCoverageResponse
+from schemas.office import (
+    GetAllMinistriesResponse,
+    GetMinistryResponse,
+    MinistryIndexEntryData,
+    MinistryIndexHolderData,
+    MinistryPageHolderData,
+    MinistryPrintedNameData,
+    MinistryRenameData,
+    MinistrySeeAlsoData,
+    MinutesTitleData,
+    OfficeMisreadData,
+    PrintedRangeData,
+)
 from schemas.parliament import ParliamentData
 from schemas.person import (
     GetPersonReportsResponse,
@@ -72,6 +89,7 @@ from schemas.sitting import (
 )
 from services import act as act_service
 from services import coverage as coverage_service
+from services import office as office_service
 from services import parliament as parliament_service
 from services import person as person_service
 from services import report as report_service
@@ -85,6 +103,7 @@ from utils.search_query import (
     is_query_only_excluded_words,
 )
 from utils.site_address import (
+    MINISTRY_PATH_PREFIX,
     NO_SAFE_CHARACTERS,
     REPORT_PATH_PREFIX,
     SITTING_PATH_PREFIX,
@@ -1752,6 +1771,515 @@ def _get_act_page_text_html(sso_code: str) -> str:
         return _NO_PAGE_TEXT
 
 
+_MINISTRIES_PATH = "/ministries"
+_MINISTRY_PATH = re.compile(r"^/ministries/([^/]+)$")
+_MINISTRIES_TITLE = "Ministries"
+_MINISTRIES_HEADING = "Ministries"
+_PORTFOLIOS_HEADING = "Portfolios"
+_OFFICES_HEADING = "Offices held today"
+_MINISTRIES_FOLD_SUMMARY = "Ministries, portfolios, and offices no longer printed"
+_FORMER_MINISTRIES_HEADING = "Former ministries and portfolios"
+_FORMER_OFFICES_HEADING = "Offices no longer printed"
+_FORMER_LABEL = "Former"
+_PRINTED_AS_HEADING = "Printed as"
+_SEE_ALSO_HEADING = "See also"
+_MINISTRY_NAME_SLOT = "{name}"
+_MINISTRY_DATE_SLOT = "{date}"
+_MINISTRY_VACANT_TEMPLATE = "Vacant since {date}"
+_MINISTRY_RENAMED_TEMPLATE = "Renamed Ministry of {name}, {date}"
+_MINISTRY_SEE_ALSO_TO_OTHER_TEMPLATE = (
+    "Work taken over by the new Ministry of {name}, {date}"
+)
+_MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE = (
+    "Took over work from the Ministry of {name}, {date}"
+)
+_MINISTRY_SOURCE_TEMPLATE = "Source: {name}"
+_MINISTRY_PRIME_MINISTERS_OFFICE_NAME = "Prime Minister's Office"
+_MINISTRY_ACTING_PREFIX = "Acting "
+_MINISTRY_HOLDER_ROLE_SEPARATOR = ", "
+_MINISTRY_NAME_LIST_OXFORD_LAST_SEPARATOR = ", and "
+_MINISTRY_OXFORD_COMMA_NAME_COUNT = 3
+_MINISTRY_YEAR_TEXT_LENGTH = 4
+_MINISTRY_MONTH_TEXT_LENGTH = 7
+_MINISTRY_BLANK_ROLE = ""
+_MINISTRY_ROLE_ORDER = (
+    "Prime Minister",
+    "Deputy Prime Minister",
+    "First Deputy Prime Minister",
+    "Second Deputy Prime Minister",
+    "Minister",
+    "Acting Minister",
+    "Minister (Covering)",
+    "Second Minister",
+    "Coordinating Minister",
+    "Senior Minister",
+    "Minister Mentor",
+    "Senior Minister of State",
+    "Minister of State",
+    "Senior Parliamentary Secretary",
+    "Parliamentary Secretary",
+    "Minister-in-charge",
+    "Acting Minister-in-charge",
+    "Assistant Minister",
+    "",
+)
+_OFFICE_NOTE_PRINTED_SLOT = "{printed}"
+_OFFICE_NOTE_READING_SLOT = "{reading}"
+_OFFICE_NOTE_COUNT_SLOT = "{n}"
+_OFFICE_NOTE_TOTAL_SLOT = "{m}"
+_OFFICE_NOTE_MINUTES_SLOT = "{minutes}"
+_OFFICE_MISREAD_NOTE_BOTH_SIDES = "Parliament's copy reads '{printed}' here. The sittings before and after read '{reading}'."
+_OFFICE_MISREAD_NOTE_BEFORE = (
+    "Parliament's copy reads '{printed}' here. The sittings before read '{reading}'."
+)
+_OFFICE_MISREAD_NOTE_AFTER = (
+    "Parliament's copy reads '{printed}' here. The sittings after read '{reading}'."
+)
+_OFFICE_MINUTES_NOTE_OPENING = "Parliament's copy reads '{printed}' here."
+_OFFICE_MINUTES_NOTE_SOME = "Parliament's minutes for {n} of these {m} sittings, the Votes and Proceedings, read '{minutes}'."
+_OFFICE_MINUTES_NOTE_ONE = "Parliament's minutes for this sitting, the Votes and Proceedings, read '{minutes}'."
+_OFFICE_NOTE_SEPARATOR = " "
+_DATE_RANGE_SEPARATOR = " to "
+_MIN_PRINTED_NAME_COUNT = 2
+
+
+def _get_ministry_link_html(slug: str, name: str) -> str:
+    return _get_link_html(
+        f"{MINISTRY_PATH_PREFIX}{quote(slug, safe=NO_SAFE_CHARACTERS)}", name
+    )
+
+
+def _get_template_with_link_html(template: str, link_slot: str, link_html: str) -> str:
+    before_link, _, after_link = template.partition(link_slot)
+    return f"{escape(before_link)}{link_html}{escape(after_link)}"
+
+
+def _get_ministry_date_range_text(first_date: date, last_date: date) -> str:
+    if first_date == last_date:
+        return get_sitting_date_label(first_date)
+    return f"{get_sitting_date_label(first_date)}{_DATE_RANGE_SEPARATOR}{get_sitting_date_label(last_date)}"
+
+
+def _get_ministry_years_text(first_date: date, last_date: date) -> str:
+    if first_date.year == last_date.year:
+        return str(first_date.year)
+    return f"{first_date.year}{_DATE_RANGE_SEPARATOR}{last_date.year}"
+
+
+def _get_effective_date_printed_text(effective_date_printed: str) -> str:
+    if len(effective_date_printed) == _MINISTRY_YEAR_TEXT_LENGTH:
+        return effective_date_printed
+    effective_date = get_effective_date(effective_date_printed)
+    if len(effective_date_printed) == _MINISTRY_MONTH_TEXT_LENGTH:
+        return f"{effective_date:%B} {effective_date.year}"
+    return get_sitting_date_label(effective_date)
+
+
+def _join_ministry_names(names: list[str]) -> str:
+    joined_names = ""
+    for index, name in enumerate(names):
+        is_oxford_last = (
+            len(names) >= _MINISTRY_OXFORD_COMMA_NAME_COUNT and index == len(names) - 1
+        )
+        separator = (
+            _MINISTRY_NAME_LIST_OXFORD_LAST_SEPARATOR
+            if is_oxford_last
+            else _get_name_list_separator(index, len(names))
+        )
+        joined_names = f"{joined_names}{separator}{name}"
+    return joined_names
+
+
+def _get_ministry_role_group_line(role: str, names: list[str]) -> str:
+    joined_names = _join_ministry_names(names)
+    if not role.startswith(_MINISTRY_ACTING_PREFIX):
+        return joined_names
+    return f"{joined_names}{_MINISTRY_HOLDER_ROLE_SEPARATOR}{role}"
+
+
+def _get_ministry_holder_lines(
+    holders: list[MinistryIndexHolderData], is_prime_ministers_office: bool
+) -> list[str]:
+    if is_prime_ministers_office:
+        return [
+            f"{holder.name}{_MINISTRY_HOLDER_ROLE_SEPARATOR}{holder.role}"
+            for holder in holders
+        ]
+    role_to_names: dict[str, list[str]] = {}
+    for holder in holders:
+        role_to_names.setdefault(holder.role, []).append(holder.name)
+    return [
+        _get_ministry_role_group_line(role, names)
+        for role, names in role_to_names.items()
+    ]
+
+
+def _get_ministry_entry_lines(
+    entry: MinistryIndexEntryData, is_former: bool
+) -> list[str]:
+    if is_former:
+        return [
+            _get_ministry_years_text(entry.first_sitting_date, entry.last_sitting_date)
+        ]
+    holder_lines = _get_ministry_holder_lines(
+        entry.holders, entry.name == _MINISTRY_PRIME_MINISTERS_OFFICE_NAME
+    )
+    if entry.vacant_since is None:
+        return holder_lines
+    return [
+        *holder_lines,
+        _MINISTRY_VACANT_TEMPLATE.replace(
+            _MINISTRY_DATE_SLOT, get_sitting_date_label(entry.vacant_since)
+        ),
+    ]
+
+
+def _get_ministry_entry_item_html(
+    entry: MinistryIndexEntryData, is_former: bool
+) -> str:
+    line_items = "".join(
+        f"<p>{escape(line)}</p>" for line in _get_ministry_entry_lines(entry, is_former)
+    )
+    return f"<li>{_get_ministry_link_html(entry.slug, entry.name)}{line_items}</li>"
+
+
+def _get_ministry_group_lines(
+    heading_level: int,
+    heading: str,
+    entries: list[MinistryIndexEntryData],
+    is_former: bool,
+) -> list[str]:
+    if entries == []:
+        return []
+    return [
+        f"<h{heading_level}>{escape(heading)} ({len(entries):,})</h{heading_level}>",
+        "<ul>",
+        *[_get_ministry_entry_item_html(entry, is_former) for entry in entries],
+        "</ul>",
+    ]
+
+
+def _get_ministry_fold_lines(response: GetAllMinistriesResponse) -> list[str]:
+    former_count = len(response.former_ministries) + len(response.former_offices)
+    if former_count == 0:
+        return []
+    return [
+        f"<h2>{escape(_MINISTRIES_FOLD_SUMMARY)} ({former_count:,})</h2>",
+        *_get_ministry_group_lines(
+            3, _FORMER_MINISTRIES_HEADING, response.former_ministries, True
+        ),
+        *_get_ministry_group_lines(
+            3, _FORMER_OFFICES_HEADING, response.former_offices, True
+        ),
+    ]
+
+
+def _get_ministries_html(response: GetAllMinistriesResponse) -> str:
+    return _LINE_SEPARATOR.join(
+        [
+            _PAGE_TEXT_START,
+            f"<h1>{escape(_MINISTRIES_TITLE)}</h1>",
+            *_get_ministry_group_lines(
+                2, _MINISTRIES_HEADING, response.ministries, False
+            ),
+            *_get_ministry_group_lines(
+                2, _PORTFOLIOS_HEADING, response.portfolios, False
+            ),
+            *_get_ministry_group_lines(2, _OFFICES_HEADING, response.offices, False),
+            *_get_ministry_fold_lines(response),
+            "</main>",
+        ]
+    )
+
+
+def _get_ministry_rename_line(rename: MinistryRenameData) -> str:
+    return _MINISTRY_RENAMED_TEMPLATE.replace(_MINISTRY_NAME_SLOT, rename.name).replace(
+        _MINISTRY_DATE_SLOT,
+        _get_effective_date_printed_text(rename.effective_date_printed),
+    )
+
+
+def _get_ministry_source_html(source_title: str, source_url: str) -> str:
+    return _get_template_with_link_html(
+        _MINISTRY_SOURCE_TEMPLATE,
+        _MINISTRY_NAME_SLOT,
+        _get_link_html(source_url, source_title),
+    )
+
+
+def _get_ministry_printed_name_item_html(printed_name: MinistryPrintedNameData) -> str:
+    renamed_to = printed_name.renamed_to
+    rename_lines = (
+        []
+        if renamed_to is None
+        else [
+            f"<p>{escape(_get_ministry_rename_line(renamed_to))}</p>",
+            f"<p>{_get_ministry_source_html(renamed_to.source_title, renamed_to.source_url)}</p>",
+        ]
+    )
+    return "".join(
+        [
+            "<li>",
+            f"<p>{escape(printed_name.name)}</p>",
+            f"<p>{escape(_get_ministry_date_range_text(printed_name.first_sitting_date, printed_name.last_sitting_date))}</p>",
+            *rename_lines,
+            "</li>",
+        ]
+    )
+
+
+def _get_ministry_printed_as_lines(response: GetMinistryResponse) -> list[str]:
+    if len(response.names) < _MIN_PRINTED_NAME_COUNT:
+        return []
+    return [
+        f"<h2>{escape(_PRINTED_AS_HEADING)}</h2>",
+        "<ul>",
+        *[_get_ministry_printed_name_item_html(name) for name in response.names],
+        "</ul>",
+    ]
+
+
+def _get_office_misread_note_template(
+    neighbour_side: OfficeMisreadNeighbourSide,
+) -> str:
+    if neighbour_side == OfficeMisreadNeighbourSide.BOTH:
+        return _OFFICE_MISREAD_NOTE_BOTH_SIDES
+    if neighbour_side == OfficeMisreadNeighbourSide.BEFORE:
+        return _OFFICE_MISREAD_NOTE_BEFORE
+    return _OFFICE_MISREAD_NOTE_AFTER
+
+
+def _get_office_misread_note(office_printed: str, misread: OfficeMisreadData) -> str:
+    return (
+        _get_office_misread_note_template(misread.neighbour_side)
+        .replace(_OFFICE_NOTE_PRINTED_SLOT, office_printed)
+        .replace(_OFFICE_NOTE_READING_SLOT, misread.neighbour_office_printed)
+    )
+
+
+def _get_office_minutes_sentence(
+    minutes_title: MinutesTitleData, sitting_count: int
+) -> str:
+    if sitting_count == 1:
+        return _OFFICE_MINUTES_NOTE_ONE.replace(
+            _OFFICE_NOTE_MINUTES_SLOT, minutes_title.office_printed
+        )
+    return (
+        _OFFICE_MINUTES_NOTE_SOME.replace(
+            _OFFICE_NOTE_COUNT_SLOT, f"{minutes_title.sitting_count:,}"
+        )
+        .replace(_OFFICE_NOTE_TOTAL_SLOT, f"{sitting_count:,}")
+        .replace(_OFFICE_NOTE_MINUTES_SLOT, minutes_title.office_printed)
+    )
+
+
+def _get_office_range_note(printed_range: PrintedRangeData) -> str:
+    sentences: list[str] = []
+    if printed_range.misread is not None:
+        sentences.append(
+            _get_office_misread_note(
+                printed_range.office_printed, printed_range.misread
+            )
+        )
+    if printed_range.minutes_titles != [] and printed_range.misread is None:
+        sentences.append(
+            _OFFICE_MINUTES_NOTE_OPENING.replace(
+                _OFFICE_NOTE_PRINTED_SLOT, printed_range.office_printed
+            )
+        )
+    for minutes_title in printed_range.minutes_titles:
+        sentences.append(
+            _get_office_minutes_sentence(minutes_title, printed_range.sitting_count)
+        )
+    return _OFFICE_NOTE_SEPARATOR.join(sentences)
+
+
+def _get_ministry_range_item_html(printed_range: PrintedRangeData) -> str:
+    note = _get_office_range_note(printed_range)
+    note_html = "" if note == "" else f"<p>{escape(note)}</p>"
+    period = _get_ministry_date_range_text(
+        printed_range.first_print.sitting_date, printed_range.last_print.sitting_date
+    )
+    return "".join(
+        [
+            "<li>",
+            f"<p>{escape(printed_range.office_printed)}</p>",
+            f"<p>{escape(period)}</p>",
+            note_html,
+            "</li>",
+        ]
+    )
+
+
+@dataclass(frozen=True)
+class _MinistryLaneRow:
+    holder: MinistryPageHolderData
+    printed_ranges: list[PrintedRangeData]
+
+
+def _get_printed_range_first_print_date(printed_range: PrintedRangeData) -> date:
+    return printed_range.first_print.sitting_date
+
+
+def _get_ministry_lane_row_sort_key(lane_row: _MinistryLaneRow) -> tuple[date, str]:
+    return (
+        lane_row.printed_ranges[0].first_print.sitting_date,
+        lane_row.holder.name,
+    )
+
+
+def _get_ministry_role_to_lane_rows(
+    holders: list[MinistryPageHolderData],
+) -> dict[str, list[_MinistryLaneRow]]:
+    role_to_lane_rows: dict[str, list[_MinistryLaneRow]] = {}
+    for holder in holders:
+        role_to_printed_ranges: dict[str, list[PrintedRangeData]] = {}
+        for printed_range in sorted(
+            (
+                printed_range
+                for membership in holder.memberships
+                for printed_range in membership.ranges
+            ),
+            key=_get_printed_range_first_print_date,
+        ):
+            for lane in printed_range.lanes:
+                role_to_printed_ranges.setdefault(lane.role, []).append(printed_range)
+        for role, printed_ranges in role_to_printed_ranges.items():
+            role_to_lane_rows.setdefault(role, []).append(
+                _MinistryLaneRow(holder=holder, printed_ranges=printed_ranges)
+            )
+    return role_to_lane_rows
+
+
+def _get_ministry_role_rank(role: str) -> int:
+    if role == _MINISTRY_BLANK_ROLE:
+        return len(_MINISTRY_ROLE_ORDER)
+    try:
+        return _MINISTRY_ROLE_ORDER.index(role)
+    except ValueError:
+        return len(_MINISTRY_ROLE_ORDER) - 1
+
+
+def _get_ministry_role_sort_key(role: str) -> tuple[int, str]:
+    return (_get_ministry_role_rank(role), role)
+
+
+def _get_ministry_lane_row_item_html(lane_row: _MinistryLaneRow) -> str:
+    holder = lane_row.holder
+    holder_link_html = _get_link_html(
+        f"{_PEOPLE_PATH}/{holder.person_id}-{holder.person_slug}", holder.name
+    )
+    return "".join(
+        [
+            "<li>",
+            holder_link_html,
+            "<ul>",
+            *[
+                _get_ministry_range_item_html(printed_range)
+                for printed_range in lane_row.printed_ranges
+            ],
+            "</ul>",
+            "</li>",
+        ]
+    )
+
+
+def _get_ministry_lane_lines(response: GetMinistryResponse) -> list[str]:
+    role_to_lane_rows = _get_ministry_role_to_lane_rows(response.holders)
+    lane_lines: list[str] = []
+    for role in sorted(role_to_lane_rows, key=_get_ministry_role_sort_key):
+        label = response.name if role == _MINISTRY_BLANK_ROLE else role
+        lane_lines.extend(
+            [
+                f"<h2>{escape(label)}</h2>",
+                "<ul>",
+                *[
+                    _get_ministry_lane_row_item_html(lane_row)
+                    for lane_row in sorted(
+                        role_to_lane_rows[role], key=_get_ministry_lane_row_sort_key
+                    )
+                ],
+                "</ul>",
+            ]
+        )
+    return lane_lines
+
+
+def _get_ministry_see_also_item_html(see_also: MinistrySeeAlsoData) -> str:
+    template = (
+        _MINISTRY_SEE_ALSO_TO_OTHER_TEMPLATE
+        if see_also.direction == MinistrySeeAlsoDirection.TO_OTHER
+        else _MINISTRY_SEE_ALSO_FROM_OTHER_TEMPLATE
+    )
+    line_html = _get_template_with_link_html(
+        template.replace(
+            _MINISTRY_DATE_SLOT,
+            _get_effective_date_printed_text(see_also.effective_date_printed),
+        ),
+        _MINISTRY_NAME_SLOT,
+        _get_ministry_link_html(see_also.slug, see_also.name),
+    )
+    return (
+        f"<li><p>{line_html}</p>"
+        f"<p>{_get_link_html(see_also.source_url, see_also.source_title)}</p></li>"
+    )
+
+
+def _get_ministry_see_also_lines(response: GetMinistryResponse) -> list[str]:
+    if response.see_also == []:
+        return []
+    return [
+        f"<h2>{escape(_SEE_ALSO_HEADING)}</h2>",
+        "<ul>",
+        *[_get_ministry_see_also_item_html(see_also) for see_also in response.see_also],
+        "</ul>",
+    ]
+
+
+def _get_ministry_former_lines(response: GetMinistryResponse) -> list[str]:
+    if not response.is_former:
+        return []
+    return [f"<p>{escape(_FORMER_LABEL)}</p>"]
+
+
+def _get_ministry_html(response: GetMinistryResponse) -> str:
+    return _LINE_SEPARATOR.join(
+        [
+            _PAGE_TEXT_START,
+            f"<h1>{escape(response.name)}</h1>",
+            *_get_ministry_former_lines(response),
+            *_get_ministry_printed_as_lines(response),
+            *_get_ministry_lane_lines(response),
+            *_get_ministry_see_also_lines(response),
+            "</main>",
+        ]
+    )
+
+
+def _get_ministries_page_text_html() -> str:
+    if not settings.is_unreleased_endpoints_enabled:
+        return _NO_PAGE_TEXT
+    try:
+        with Session(engine) as session:
+            return _get_ministries_html(office_service.get_all_ministries(session))
+    except SQLAlchemyError:
+        return _NO_PAGE_TEXT
+
+
+def _get_ministry_page_text_html(ministry_slug: str) -> str:
+    if not settings.is_unreleased_endpoints_enabled:
+        return _NO_PAGE_TEXT
+    try:
+        with Session(engine) as session:
+            return _get_ministry_html(
+                office_service.get_ministry(ministry_slug, session)
+            )
+    except OfficeMinistryNotFoundException:
+        return _NO_PAGE_TEXT
+    except SQLAlchemyError:
+        return _NO_PAGE_TEXT
+
+
 def _get_coverage_page_text_html() -> str:
     try:
         with Session(engine) as session, Session(engine) as refresh_run_session:
@@ -1919,6 +2447,11 @@ def get_page_text_html(
     act_match = _ACT_PATH.match(path)
     if act_match is not None and preview.is_found:
         return _get_act_page_text_html(act_match.group(1))
+    if path == _MINISTRIES_PATH:
+        return _get_ministries_page_text_html()
+    ministry_match = _MINISTRY_PATH.match(path)
+    if ministry_match is not None and preview.is_found:
+        return _get_ministry_page_text_html(ministry_match.group(1))
     return _NO_PAGE_TEXT
 
 
