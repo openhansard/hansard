@@ -1097,13 +1097,14 @@ Most of this app is written by Claude, and Claude's defaults with shadcn and Tai
 
 ### Footnotes
 
-A footnote copies the notes on the people pages (`components/people/ListPartyNotes.tsx` and `TextPartyNoteMarker.tsx`), Royce's standard of 2 Dec 2026, as the Ministries index does (`components/ministries/ListMinistryNotes.tsx`).
+A footnote follows Wikipedia's form, Royce's pick of 2 Dec 2026 (inbox round 85, draft 3), as the people pages (`components/people/ListPartyNotes.tsx`), the Ministries index (`components/ministries/ListMinistryNotes.tsx`) and How Parliament works do.
 
-- The marker is a `<sup className="ml-1 text-xs">` around a link to the note's id, with `LINK_CLASS_NAME` and an `aria-label` that names the note. The marker carries no id, and the note links nothing back.
-- The notes sit in a `<section>` with an `aria-label` and no visible heading, classed `border-separator text-muted-foreground border-t pt-4 text-sm`, around `<ol className="max-w-prose list-decimal space-y-3 pl-5">`.
-- Each note is an `<li className="space-y-1">` with its id: a label in `<p className="text-foreground font-medium">`, then `<ul className="space-y-1">` with one `<li>` per fact. The fact sits in `<span className="text-foreground">`, any muted words follow it, and the source comes last.
+- The marker is a `<sup className="ml-1 text-xs">` around a link to the note's id, with `LINK_CLASS_NAME`, an `aria-label` that names the note, and an id from `getFootnoteRefId` that the note links back to.
+- The notes sit in a `<section>` labelled by a `HeadingSection` named Notes (`NOTES_HEADING`), whose row is classed `border-separator border-b pb-1` and whose heading takes the size of the page's own section headings: `font-serif text-xl lg:text-2xl` on person pages, the people index, search and How Parliament works, and `font-serif text-lg lg:text-xl` on the Ministries index. The section is `space-y-4` around `<ol className="text-muted-foreground max-w-prose list-decimal space-y-3 pl-5 text-sm">`.
+- Each note is an `<li>` with its id, holding one `<p>` and no title. It opens with `LinkFootnoteBack`, a `^` that links back to the marker. Where two markers point at one note, as the header and the record chart do on a person page, the `^` is plain and a small italic a and b link to each marker.
+- Each fact sits in `<span className="text-foreground">`, any muted words follow it, and its source follows in brackets. Facts in a row that share a source show it once, after the last of them (`groupFootnoteFactsBySource`).
 - The source is one link: `Hansard` to the report page when the source is a report on this site, otherwise the host without `www.` (`formatSourceUrlHost`) through `LinkExternal`. The source's title is not printed.
-- A note that is one paragraph with no label or source is a plain `<p>` in the note's `li`, in the section's muted colour, as the closing line of `ListSpellingNote` is. How Parliament works has two such notes.
+- A note with no source is the `^` and its paragraph, as on How Parliament works.
 
 ### House choices where sources disagree
 
