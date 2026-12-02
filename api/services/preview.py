@@ -236,7 +236,7 @@ def _get_names_label(names: list[str]) -> str:
     return f"{_NAME_SEPARATOR.join(names[:-1])}{_LAST_NAME_SEPARATOR}{names[-1]}"
 
 
-def _get_ranked_speaker_names(report_id: int, session: Session) -> list[str]:
+def _get_speaker_names_in_speaking_order(report_id: int, session: Session) -> list[str]:
     debate_speeches = [
         speech
         for speech in CRUDSpeech(session).get_all_by_report_id(report_id)
@@ -247,21 +247,12 @@ def _get_ranked_speaker_names(report_id: int, session: Session) -> list[str]:
         list({speech.speaker_id for speech in debate_speeches}), session
     )
     person_id_to_name: dict[int, str] = {}
-    person_id_to_paragraph_count: dict[int, int] = {}
     for speech in debate_speeches:
         person = membership_id_to_person.get(speech.speaker_id)
         if person is None:
             continue
         person_id_to_name[person.id] = person.canonical_name
-        person_id_to_paragraph_count[person.id] = (
-            person_id_to_paragraph_count.get(person.id, 0) + 1
-        )
-    ranked_person_ids = sorted(
-        person_id_to_paragraph_count,
-        key=lambda person_id: person_id_to_paragraph_count[person_id],
-        reverse=True,
-    )
-    return [person_id_to_name[person_id] for person_id in ranked_person_ids]
+    return list(person_id_to_name.values())
 
 
 def _get_speakers_sentence(speaker_names: list[str]) -> str:
@@ -280,10 +271,10 @@ def _get_report_description(
         or first_speech.speaker is None
         or first_speech.speaker == _EMPTY_LABEL
     ):
-        ranked_speaker_names = _get_ranked_speaker_names(report_id, session)
-        if not ranked_speaker_names:
+        speaker_names = _get_speaker_names_in_speaking_order(report_id, session)
+        if not speaker_names:
             return f"From the sitting of {sitting_date_label}."
-        return _get_speakers_sentence(ranked_speaker_names)
+        return _get_speakers_sentence(speaker_names)
     return get_paragraph_quote(first_speech.speaker, first_speech.transcript)
 
 
