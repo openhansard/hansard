@@ -23,6 +23,7 @@ import {
   formatEffectiveDatePrinted,
   formatMinistryHolderLines,
   formatMinistryNamePeriod,
+  formatMinistryNoteBackLinkName,
   formatMinistryNoteMarkerName,
   formatMinistryNoteOpening,
   formatMinistryNoteRenameLine,
@@ -515,6 +516,14 @@ describe('formatMinistryNoteMarkerName', () => {
     expect(
       formatMinistryNoteMarkerName(2, 'Sustainability and the Environment')
     ).toBe('Note 2: earlier names of Sustainability and the Environment')
+  })
+})
+
+describe('formatMinistryNoteBackLinkName', () => {
+  it('carries the number and the entry name', () => {
+    expect(
+      formatMinistryNoteBackLinkName(5, 'Sustainability and the Environment')
+    ).toBe('Note 5: back to Sustainability and the Environment')
   })
 })
 

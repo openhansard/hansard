@@ -7,6 +7,7 @@ import {
 } from '@/constants/ministries/constants'
 import type { MinistryFootnote } from '@/lib/ministries'
 import {
+  formatMinistryNoteBackLinkName,
   formatMinistryNoteOpening,
   formatMinistryNoteRenameLine,
   getMinistryNoteId,
@@ -39,6 +40,10 @@ export function ListMinistryNotes({ footnotes }: ListMinistryNotesProps) {
           >
             <a
               href={`#${getMinistryNoteMarkerId(footnote.number)}`}
+              aria-label={formatMinistryNoteBackLinkName(
+                footnote.number,
+                footnote.entry.name
+              )}
               className={UNDERLINED_LINK_CLASS_NAME}
             >
               {footnote.number}

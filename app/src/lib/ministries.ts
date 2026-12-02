@@ -20,6 +20,7 @@ import {
   MINISTRY_LATER_NAME_SLOT,
   MINISTRY_NAME_LIST_OXFORD_LAST_SEPARATOR,
   MINISTRY_NAME_SLOT,
+  MINISTRY_NOTE_BACK_LINK_NAME_TEMPLATE,
   MINISTRY_NOTE_DATE_IN_PREFIX,
   MINISTRY_NOTE_DATE_ON_PREFIX,
   MINISTRY_NOTE_MARKER_NAME_TEMPLATE,
@@ -181,6 +182,16 @@ export function formatMinistryNoteMarkerName(
   name: string
 ): string {
   return MINISTRY_NOTE_MARKER_NAME_TEMPLATE.replace(
+    MINISTRY_NUMBER_SLOT,
+    String(number)
+  ).replace(MINISTRY_NAME_SLOT, name)
+}
+
+export function formatMinistryNoteBackLinkName(
+  number: number,
+  name: string
+): string {
+  return MINISTRY_NOTE_BACK_LINK_NAME_TEMPLATE.replace(
     MINISTRY_NUMBER_SLOT,
     String(number)
   ).replace(MINISTRY_NAME_SLOT, name)

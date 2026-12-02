@@ -55,6 +55,9 @@ export const MINISTRY_NOTE_RENAME_TEMPLATE =
 export const MINISTRY_NOTE_MARKER_NAME_TEMPLATE =
   'Note {number}: earlier names of {name}'
 
+export const MINISTRY_NOTE_BACK_LINK_NAME_TEMPLATE =
+  'Note {number}: back to {name}'
+
 export const MINISTRY_NOTE_DATE_IN_PREFIX = 'in '
 
 export const MINISTRY_NOTE_DATE_ON_PREFIX = 'on '
