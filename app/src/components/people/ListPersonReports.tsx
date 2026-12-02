@@ -6,6 +6,7 @@ import { PersonReportFilter } from '@/constants/people/enums'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import type { ReportType } from '@/constants/reports/enums'
 import { formatParliament, formatSittingDate } from '@/lib/format'
+import { buildSpeechAnchorId } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { FileText } from 'lucide-react'
 
@@ -60,6 +61,12 @@ export function ListPersonReports({
           <Link
             to="/reports/$reportSlug"
             params={{ reportSlug: report.report_slug }}
+            hash={
+              report.first_speech_ordinal === null
+                ? undefined
+                : buildSpeechAnchorId(report.first_speech_ordinal)
+            }
+            hashScrollIntoView={false}
             className="text-link visited:text-visited focus-visible:decoration-ring font-medium outline-hidden hover:underline focus-visible:underline"
           >
             {report.title}

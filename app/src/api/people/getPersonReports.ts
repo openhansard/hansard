@@ -20,6 +20,7 @@ export interface PersonReportData {
   sitting_date: string
   parliament_number: number
   speech_count: number
+  first_speech_ordinal: number | null
 }
 
 export interface ReportTypeCountData {
