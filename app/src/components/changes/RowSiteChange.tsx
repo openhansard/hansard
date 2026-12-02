@@ -31,17 +31,17 @@ export function RowSiteChange({ change }: RowSiteChangeProps) {
         SITE_CHANGE_ITEM_CLASS_NAME
       )}
     >
-      <div className="min-w-0 basis-full space-y-2">
+      <div className="max-w-prose min-w-0 basis-full space-y-2">
         <p className={TIMELINE_LABEL_CLASS_NAME}>
           <span className="tabular-nums">{formatSittingDate(change.date)}</span>
           <span className="ml-3">{change.topic}</span>
         </p>
-        <h2 className="font-serif text-xl">{change.heading}</h2>
+        <h2 className="font-serif text-xl lg:text-2xl">{change.heading}</h2>
         <p>
           <TextSiteChange text={change.body} />
         </p>
         {hasExamples && (
-          <p className="flex flex-wrap gap-x-4 gap-y-1">
+          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {change.examples.map((example) => (
               <Link
                 key={example.label}
