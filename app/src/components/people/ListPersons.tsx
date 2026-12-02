@@ -29,25 +29,26 @@ export function ListPersons({
   namePattern,
   constituencyPattern,
 }: ListPersonsProps) {
-  if (persons.length === 0) {
-    return (
-      <NoticeEmpty
-        icon={Users}
-        title="No people match these filters"
-        description="Try fewer filters or a different spelling."
-      />
-    )
-  }
-
   const membershipToPartyNote = getPersonsMembershipToPartyNote(persons)
 
+  // NOTE: one status region holds the count or the empty notice, so a screen reader hears the change when the typed name stops matching.
   return (
     <>
       <div className="space-y-2">
-        <p aria-live="polite" className="text-muted-foreground text-sm">
-          {persons.length.toLocaleString(NUMBER_LOCALE)}{' '}
-          {persons.length === 1 ? 'person' : 'people'}
-        </p>
+        <div role="status">
+          {persons.length === 0 ? (
+            <NoticeEmpty
+              icon={Users}
+              title="No people match these filters"
+              description="Try fewer filters or a different spelling."
+            />
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              {persons.length.toLocaleString(NUMBER_LOCALE)}{' '}
+              {persons.length === 1 ? 'person' : 'people'}
+            </p>
+          )}
+        </div>
         <ul>
           {persons.map((person) => (
             <li

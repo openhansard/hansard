@@ -13,23 +13,24 @@ interface ListActsProps {
   items: ActListItem[]
 }
 
+// NOTE: one status region holds the count or the empty notice, so a screen reader hears the change when the typed words stop matching.
 export function ListActs({ items }: ListActsProps) {
-  if (items.length === 0) {
-    return (
-      <NoticeEmpty
-        icon={SearchX}
-        title="No Acts match"
-        description="Try fewer words, a different spelling or the short code."
-      />
-    )
-  }
-
   return (
     <div className="space-y-2">
-      <p aria-live="polite" className="text-muted-foreground text-sm">
-        {items.length.toLocaleString(NUMBER_LOCALE)}{' '}
-        {items.length === 1 ? 'Act' : 'Acts'}
-      </p>
+      <div role="status">
+        {items.length === 0 ? (
+          <NoticeEmpty
+            icon={SearchX}
+            title="No Acts match"
+            description="Try fewer words, a different spelling or the short code."
+          />
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            {items.length.toLocaleString(NUMBER_LOCALE)}{' '}
+            {items.length === 1 ? 'Act' : 'Acts'}
+          </p>
+        )}
+      </div>
       <ul>
         {items.map(({ act, isCodeMatch }) => (
           <li
