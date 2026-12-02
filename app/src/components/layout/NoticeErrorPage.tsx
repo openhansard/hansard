@@ -1,39 +1,27 @@
-import { PageHeader } from '@/components/layout/PageHeader'
-import { Button } from '@/components/ui/button'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { NoticeError } from '@/components/layout/NoticeError'
 import type { ErrorComponentProps } from '@tanstack/react-router'
-import { Link, useRouter } from '@tanstack/react-router'
-import { ChevronLeft, RotateCw } from 'lucide-react'
-
-const ERROR_PAGE_TITLE = 'Page did not load'
+import { useRouter } from '@tanstack/react-router'
+import { useState } from 'react'
 
 export function NoticeErrorPage({ reset }: ErrorComponentProps) {
   const router = useRouter()
-  useDocumentTitle(ERROR_PAGE_TITLE)
+  const [isRetrying, setIsRetrying] = useState<boolean>(false)
 
   function retry() {
+    setIsRetrying(true)
     reset()
-    void router.invalidate()
+    void router.invalidate().finally(function stopRetrying() {
+      setIsRetrying(false)
+    })
   }
 
   return (
-    <div role="alert" className="space-y-8">
-      <PageHeader
-        title="This page did not load"
-        description="Try again in a moment, or return to the home page."
-      />
-      <div className="flex flex-row flex-wrap items-center gap-4">
-        <Button variant="outline" asChild>
-          <Link to="/">
-            <ChevronLeft />
-            Back to home
-          </Link>
-        </Button>
-        <Button variant="default" onClick={retry}>
-          <RotateCw />
-          Try again
-        </Button>
-      </div>
-    </div>
+    <NoticeError
+      title="Couldn't load this page"
+      description="Try again in a moment, or return to the home page."
+      onRetry={retry}
+      isRetrying={isRetrying}
+      level="h1"
+    />
   )
 }

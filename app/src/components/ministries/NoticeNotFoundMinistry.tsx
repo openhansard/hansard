@@ -5,7 +5,7 @@ import {
   NOTICE_NOT_FOUND_MINISTRY_TITLE,
 } from '@/constants/ministries/constants'
 import { Link } from '@tanstack/react-router'
-import { SearchX } from 'lucide-react'
+import { ChevronLeft, SearchX } from 'lucide-react'
 
 export function NoticeNotFoundMinistry() {
   return (
@@ -13,9 +13,13 @@ export function NoticeNotFoundMinistry() {
       icon={SearchX}
       title={NOTICE_NOT_FOUND_MINISTRY_TITLE}
       description={NOTICE_NOT_FOUND_MINISTRY_DESCRIPTION}
+      level="h1"
       action={
         <Button variant="outline" asChild>
-          <Link to="/">Back to home</Link>
+          <Link to="/">
+            <ChevronLeft />
+            Back to home
+          </Link>
         </Button>
       }
     />

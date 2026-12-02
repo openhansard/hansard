@@ -12,6 +12,7 @@ export function NoticeErrorAct({ onRetry, isRetrying }: NoticeErrorActProps) {
       description="Try again in a moment."
       onRetry={onRetry}
       isRetrying={isRetrying}
+      level="h1"
     />
   )
 }

@@ -1,3 +1,4 @@
+import { HeadingNotice } from '@/components/layout/HeadingNotice'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Link } from '@tanstack/react-router'
@@ -8,6 +9,7 @@ interface NoticeErrorProps {
   description: string
   onRetry: () => void
   isRetrying: boolean
+  level?: 'h1' | 'h2'
 }
 
 export function NoticeError({
@@ -15,6 +17,7 @@ export function NoticeError({
   description,
   onRetry,
   isRetrying,
+  level,
 }: NoticeErrorProps) {
   return (
     <div
@@ -27,7 +30,7 @@ export function NoticeError({
           aria-hidden="true"
           className="text-destructive"
         />
-        <h2 className="text-foreground text-base font-semibold">{title}</h2>
+        <HeadingNotice title={title} level={level} />
         <p className="text-muted-foreground max-w-100 text-sm">{description}</p>
       </div>
       <div className="flex flex-row flex-wrap items-center justify-center gap-4">

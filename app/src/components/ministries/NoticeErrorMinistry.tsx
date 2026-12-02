@@ -19,6 +19,7 @@ export function NoticeErrorMinistry({
       description={NOTICE_ERROR_MINISTRY_DESCRIPTION}
       onRetry={onRetry}
       isRetrying={isRetrying}
+      level="h1"
     />
   )
 }
