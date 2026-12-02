@@ -2,8 +2,7 @@ export const MINISTRY_TITLE_SUFFIX = "roles and holders in Parliament's records"
 
 export const MINISTRIES_TITLE = 'Ministries'
 
-export const MINISTRIES_FOLD_SUMMARY =
-  'Ministries, portfolios, and offices no longer printed'
+export const MINISTRIES_FOLD_SUMMARY = 'No longer printed'
 
 export const FORMER_MINISTRIES_HEADING = 'Former ministries and portfolios'
 
