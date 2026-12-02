@@ -36,7 +36,7 @@ export function ListMinistrySeeAlso({ seeAlsos }: ListMinistrySeeAlsoProps) {
       <HeadingSection
         id={SEE_ALSO_HEADING_ID}
         name={SEE_ALSO_HEADING}
-        headingClassName="font-serif text-lg lg:text-xl"
+        headingClassName="font-serif text-xl lg:text-2xl"
       />
       <ul>
         {seeAlsos.map((seeAlso) => (
