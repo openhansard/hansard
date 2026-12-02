@@ -81,5 +81,4 @@ export const NOTICE_ERROR_MINISTRY_DESCRIPTION = 'Try again in a moment.'
 
 export const NOTICE_NOT_FOUND_MINISTRY_TITLE = 'Page not found'
 
-export const NOTICE_NOT_FOUND_MINISTRY_DESCRIPTION =
-  'No ministry, portfolio, or office page has this address.'
+export const NOTICE_NOT_FOUND_MINISTRY_DESCRIPTION = 'No page has this address.'
