@@ -23,7 +23,7 @@ export function ListActs({ items }: ListActsProps) {
           <NoticeEmpty
             icon={SearchX}
             title="No Acts match"
-            description="Try fewer words, a different spelling or the short code."
+            description="Try fewer words, a different spelling, or the short code."
           />
         ) : (
           <p className="text-muted-foreground text-sm">
