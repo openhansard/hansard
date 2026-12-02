@@ -94,7 +94,7 @@ export const SMALL_LINK_CLASS_NAME =
 export const MARK_CLASS_NAME =
   'bg-highlight text-highlight-foreground rounded-xs px-0.5 font-semibold'
 
-// NOTE: an Act's events sit on a rail with no dividers between them, the one exception to "Records are rows" in STYLE.md. A filled marker has a debate to read.
+// NOTE: an Act's events and the site's changes sit on a rail with no dividers between them, the two exceptions to "Records are rows" in STYLE.md. A filled marker has a page to open.
 export const TIMELINE_ITEM_CLASS_NAME =
   'before:bg-border relative flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2 pl-8 [--marker-top:20px] before:absolute before:inset-y-0 before:left-[5px] before:w-px first:before:top-(--marker-top) last:before:bottom-[calc(100%-var(--marker-top))] after:absolute after:rounded-full'
 

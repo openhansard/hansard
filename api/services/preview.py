@@ -78,6 +78,7 @@ _SITTINGS_PATH = "/sittings"
 _ACTS_PATH = "/acts"
 _HOW_PARLIAMENT_WORKS_PATH = "/about/how-parliament-works"
 _SUPPORT_PATH = "/support"
+_CHANGES_PATH = "/about/changes"
 _COVERAGE_TITLE = "What the archive covers"
 _METHODS_TITLE = "Data quality and methods"
 _ABOUT_TITLE = "About Open Hansard"
@@ -88,6 +89,7 @@ _SITTINGS_TITLE = "Sittings"
 _ACTS_TITLE = "Acts"
 _HOW_PARLIAMENT_WORKS_TITLE = "How Parliament works"
 _SUPPORT_TITLE = "Support the site"
+_CHANGES_TITLE = "What's new"
 _SPEECH_ORDINAL_PARAMETER = "s"
 _SPEECH_ANCHOR_PARAMETER = "q"
 _REPORT_WORD = "report"
@@ -162,6 +164,8 @@ def _get_fixed_page_title(path: str) -> Optional[str]:
         return _HOW_PARLIAMENT_WORKS_TITLE
     if path == _SUPPORT_PATH:
         return _SUPPORT_TITLE
+    if path == _CHANGES_PATH:
+        return _CHANGES_TITLE
     return None
 
 

@@ -157,6 +157,8 @@ _POLICIES_PATH = "/about/policies"
 _POLICIES_LABEL = "Policies"
 _PRIVACY_PATH = "/about/policies#privacy"
 _PRIVACY_LABEL = "Privacy"
+_CHANGES_PATH = "/about/changes"
+_CHANGES_LABEL = "What's new"
 _PALETTE_PATH = "/about/palette"
 _PALETTE_LABEL = "Palette"
 _GITHUB_LABEL = "GitHub"
@@ -876,6 +878,7 @@ def _get_about_html(contact_email: Optional[str]) -> str:
             "<ul>",
             _get_link_item_html(_POLICIES_PATH, _POLICIES_LABEL),
             _get_link_item_html(_PRIVACY_PATH, _PRIVACY_LABEL),
+            _get_link_item_html(_CHANGES_PATH, _CHANGES_LABEL),
             _get_link_item_html(_SUPPORT_PATH, _SUPPORT_LINK_TEXT),
             _get_link_item_html(_PALETTE_PATH, _PALETTE_LABEL),
             _get_link_item_html(_SOURCE_CODE_URL, _GITHUB_LABEL),
