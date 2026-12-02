@@ -186,12 +186,8 @@ Check the scope of each claim. Name the body that actually acts, and include eve
   > "Shorter sentences. We can do a fullstop here and then continue the explanation" (14 Nov 2026, on a 41-word sentence)
   - Before: "Most MPs are elected at a general election, either alone for a Single Member Constituency (SMC) or, since 1988, as a team for a Group Representation Constituency (GRC), where at least one of the team must come from a minority community."
   - After: "Elected MPs win seats at a general election or a by-election. Each represents a Single Member Constituency (SMC) or, as part of a team, a Group Representation Constituency (GRC). A GRC team includes at least one member of a minority community."
-- On explanatory pages, write paragraphs, not telegrams. Vary sentence length, let some sentences run past 20 words, and keep the word that links one sentence to the next. The 15 to 25 word average in plain-language guides is a ceiling to check against, not a target. A run of short sentences of one length with nothing joining them reads as machine-written ([Wikipedia, Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing); [digital.gov, write short sentences](https://digital.gov/guides/plain-language/writing/clear-short)). The draft of How Parliament works that Royce called "excellent" averages 14 words a sentence, and 11 of its 61 sentences run past 20 words.
-  - Before: "Royce fixes it and lists each fix in the corrections log, newest first."
-  - After: "Tell me and I'll fix it. Each fix goes in the corrections log, newest first, so you can see what changed and when."
 - In interface text, keep to one idea per sentence. On AutomationHub, on 4 Nov 2026, he called a prompt that chained three clauses "very clunky".
-
-<!-- pending ruling: Royce's "Shorter sentences. We can do a fullstop here" (14 Nov) can be read against app/STYLE.md's "Write paragraphs, not telegrams... let some sentences run past 20 words". Recommendation: both hold. Split where a second idea follows a comma, and keep a long sentence that carries one idea and its reason. The r6 figures above show he approved that mix. -->
+- Short sentences are the one rule for all site copy, explanatory pages included. Royce ruled it on 2 Dec 2026 (round 85, "short sentences"). Split wherever a second idea follows a comma. No allowance remains for long sentences.
 
 ### Commas and punctuation
 
@@ -272,5 +268,5 @@ Run this on each page you change, in order, and fix what fails before you move o
 11. Does every list of three or more have the Oxford comma?
 12. For each footnote, can the main text carry it instead? If not, is it one exception in two sentences or fewer? Interface text has none.
 13. On a lay page, are rates given as percentages? Does it carry confidence limits or sample sizes, which belong in the check reports?
-14. On an explanatory page, is it "I", never "we", with no name outside About? Read each paragraph aloud. If it sounds like a telegram, join the sentences that share a subject or a cause. If a sentence adds a second idea after a comma, split it.
+14. On an explanatory page, is it "I", never "we", with no name outside About? If a sentence adds a second idea after a comma, split it.
 15. Is every fact, figure, date, name, link target, placeholder, and kept word unchanged? On Home and About, did you add no sentence? List every fact you cut and every question you couldn't answer from the text.
