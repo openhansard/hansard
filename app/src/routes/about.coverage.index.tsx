@@ -138,7 +138,7 @@ export const Route = createFileRoute('/about/coverage/')({
         return null
 
       return (
-        <p id="about-the-text">
+        <p id="about-the-text" className="max-w-prose">
           The archive covers debates of the Legislative Assembly and Parliament
           from {formatSittingDate(coverageData.first_sitting_date)} to{' '}
           {formatSittingDate(coverageData.last_sitting_date)}, with{' '}
