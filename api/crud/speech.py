@@ -303,11 +303,11 @@ class CRUDSpeech:
 
     def get_report_id_to_first_speech_ordinal_by_membership_ids(
         self, membership_ids: list[int]
-    ) -> dict[int, int]:
+    ) -> dict[Optional[int], int]:
         statement = (
             select(Speech.report_id, func.min(Speech.ordinal))
-            .where(Speech.speaker_id.in_(membership_ids))
-            .group_by(Speech.report_id)
+            .where(col(Speech.speaker_id).in_(membership_ids))
+            .group_by(col(Speech.report_id))
         )
         rows = self.session.exec(statement).all()
         return {report_id: ordinal for report_id, ordinal in rows}
