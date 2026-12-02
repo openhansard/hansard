@@ -188,7 +188,7 @@ _POLICIES_COVERAGE_ATTRIBUTION_PATH = f"{_COVERAGE_PATH}#attribution"
 _POLICIES_GOATCOUNTER_URL = "https://www.goatcounter.com/"
 _POLICIES_WHY_PARAGRAPHS = (
     "I've always been curious about what MPs have said over the years. Do they still stand by what they said ten or twenty years ago? Have their views changed? Are there issues they've been particularly passionate about? I wanted to read their speeches and answer those questions for myself.",
-    "The speeches are public on Parliament's website, but they aren't linked to the people who gave them, which makes it difficult to follow an MP across decades. I think people would take more interest in politics if the parliamentary record were easier to explore. I've spent the past three years building this, mostly for fun.",
+    "The speeches are public on Parliament's website, but they aren't linked to the people who gave them, which makes it difficult to follow an MP across decades. I built it to make Singapore's parliamentary record easier for anyone to look through. I've spent the past three years building this, mostly for fun.",
 )
 _POLICIES_CONCLUSIONS_PARAGRAPHS = (
     "Open Hansard makes it easier to find and read what MPs have said in Parliament. What you make of their words is up to you.",

@@ -99,9 +99,9 @@ export const Route = createFileRoute('/about/policies')({
           <p>
             The speeches are public on Parliament&apos;s website, but they
             aren&apos;t linked to the people who gave them, which makes it
-            difficult to follow an MP across decades. I think people would take
-            more interest in politics if the parliamentary record were easier to
-            explore. I&apos;ve spent the past three years building this, mostly
+            difficult to follow an MP across decades. I built it to make
+            Singapore&apos;s parliamentary record easier for anyone to look
+            through. I&apos;ve spent the past three years building this, mostly
             for fun.
           </p>
         </section>
