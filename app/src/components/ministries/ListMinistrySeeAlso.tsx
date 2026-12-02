@@ -1,6 +1,6 @@
 import type { MinistrySeeAlsoData } from '@/api/offices/getMinistry'
 import { HeadingSection } from '@/components/layout/HeadingSection'
-import { LinkExternal } from '@/components/layout/LinkExternal'
+import { LinkMinistrySource } from '@/components/ministries/LinkMinistrySource'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
 import { SEE_ALSO_HEADING } from '@/constants/ministries/constants'
 import { formatMinistrySeeAlsoLine } from '@/lib/ministries'
@@ -38,16 +38,15 @@ export function ListMinistrySeeAlso({ seeAlsos }: ListMinistrySeeAlsoProps) {
         name={SEE_ALSO_HEADING}
         headingClassName="font-serif text-lg lg:text-xl"
       />
-      <ul className="space-y-3 text-sm leading-6">
+      <ul>
         {seeAlsos.map((seeAlso) => (
           <li
             key={`${seeAlso.direction}-${seeAlso.slug}-${seeAlso.effective_date_printed}`}
+            className="border-separator space-y-1 border-b py-3 last:border-b-0"
           >
             <p>{renderSeeAlsoLine(seeAlso)}</p>
-            <p className="text-muted-foreground">
-              <LinkExternal href={seeAlso.source_url}>
-                {seeAlso.source_title}
-              </LinkExternal>
+            <p className="text-muted-foreground text-sm">
+              <LinkMinistrySource sourceUrl={seeAlso.source_url} />
             </p>
           </li>
         ))}

@@ -142,7 +142,6 @@ class MinistrySeeAlsoData(BaseModel):
     slug: str
     name: str
     effective_date_printed: str
-    source_title: str
     source_url: str
 
 

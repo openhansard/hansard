@@ -102,7 +102,6 @@ function buildSeeAlso(
     slug: 'community-development-youth-and-sports',
     name: 'Community Development, Youth and Sports',
     effective_date_printed: effectiveDatePrinted,
-    source_title: 'Ministry history',
     source_url: 'https://example.sg/history',
   }
 }

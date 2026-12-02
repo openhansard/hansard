@@ -22,7 +22,6 @@ export interface MinistrySeeAlsoData {
   slug: string
   name: string
   effective_date_printed: string
-  source_title: string
   source_url: string
 }
 

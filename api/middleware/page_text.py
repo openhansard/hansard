@@ -2060,7 +2060,7 @@ def _get_ministry_note_date_text(effective_date_printed: str) -> str:
     return f"{prefix}{_get_effective_date_printed_text(effective_date_printed)}"
 
 
-def _get_ministry_note_source_html(source_url: str) -> str:
+def _get_ministry_source_link_html(source_url: str) -> str:
     source_address = urlsplit(source_url)
     if (
         source_address.netloc == _MINISTRY_SOURCE_SITE_HOST
@@ -2085,7 +2085,7 @@ def _get_ministry_note_rename_html(rename: MinistryIndexRenameData) -> str:
     )
     return (
         f"<li>{escape(rename_line)} "
-        f"{_get_ministry_note_source_html(rename.source_url)}</li>"
+        f"{_get_ministry_source_link_html(rename.source_url)}</li>"
     )
 
 
@@ -2383,7 +2383,7 @@ def _get_ministry_see_also_item_html(see_also: MinistrySeeAlsoData) -> str:
     )
     return (
         f"<li><p>{line_html}</p>"
-        f"<p>{_get_link_html(see_also.source_url, see_also.source_title)}</p></li>"
+        f"<p>{_get_ministry_source_link_html(see_also.source_url)}</p></li>"
     )
 
 

@@ -1,15 +1,10 @@
-import type { MinistryIndexRenameData } from '@/api/offices/getAllMinistries'
-import { LinkExternal } from '@/components/layout/LinkExternal'
-import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
+import { LinkMinistrySource } from '@/components/ministries/LinkMinistrySource'
 import { MINISTRIES_NOTES_LABEL } from '@/constants/ministries/constants'
-import { formatSourceUrlHost } from '@/lib/format'
 import type { MinistryFootnote } from '@/lib/ministries'
 import {
   formatMinistryNoteRenameLine,
   getMinistryNoteId,
-  getMinistrySourceReportSlug,
 } from '@/lib/ministries'
-import { Link } from '@tanstack/react-router'
 
 interface ListMinistryNotesProps {
   footnotes: MinistryFootnote[]
@@ -17,26 +12,6 @@ interface ListMinistryNotesProps {
 
 export function ListMinistryNotes({ footnotes }: ListMinistryNotesProps) {
   if (footnotes.length === 0) return null
-
-  function renderSource(rename: MinistryIndexRenameData) {
-    const reportSlug = getMinistrySourceReportSlug(rename.source_url)
-    if (reportSlug !== null) {
-      return (
-        <Link
-          to="/reports/$reportSlug"
-          params={{ reportSlug }}
-          className={UNDERLINED_LINK_CLASS_NAME}
-        >
-          Hansard
-        </Link>
-      )
-    }
-    return (
-      <LinkExternal href={rename.source_url}>
-        {formatSourceUrlHost(rename.source_url)}
-      </LinkExternal>
-    )
-  }
 
   return (
     <section
@@ -59,7 +34,7 @@ export function ListMinistryNotes({ footnotes }: ListMinistryNotesProps) {
                   <span className="text-foreground">
                     {formatMinistryNoteRenameLine(rename)}
                   </span>{' '}
-                  {renderSource(rename)}
+                  <LinkMinistrySource sourceUrl={rename.source_url} />
                 </li>
               ))}
             </ul>

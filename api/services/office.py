@@ -945,7 +945,6 @@ def _get_see_also_data(
         ).slug,
         name=other_ministry.name,
         effective_date_printed=ministry_see_also.effective_date_printed,
-        source_title=ministry_see_also.source_title,
         source_url=ministry_see_also.source_url,
     )
 
