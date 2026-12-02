@@ -134,11 +134,13 @@ export const Route = createFileRoute('/support')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p>To keep the site neutral, I follow three rules for funding:</p>
+          <p>
+            To keep Open Hansard independent, I follow three rules for funding:
+          </p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
-              I accept sponsorships from Singapore citizens as individuals,
-              wherever they live.
+              I accept sponsorships only from Singapore citizens giving as
+              individuals, wherever they live.
             </li>
             <li>
               I don&apos;t take money from companies, other organisations,
@@ -183,7 +185,7 @@ export const Route = createFileRoute('/support')({
           <p>My heartfelt appreciation for keeping this site alive.</p>
           <p>
             Your sponsorship keeps it free for the next person who wants to see
-            what their MP said, or how a bill was debated.
+            what their MP said, or how a Bill was debated.
           </p>
           <p>
             It won&apos;t buy a say in what the site shows. Speeches are
@@ -212,15 +214,14 @@ export const Route = createFileRoute('/support')({
             I&apos;ll close new sponsorships. I&apos;ll reopen them only when
             the reserve falls below six months. I&apos;ll keep accepting
             existing monthly sponsorships while new ones are closed, so the
-            balance can run a little over six months. If sponsors drop off,
-            I&apos;ll use the reserve to pay the difference first.
+            balance can run a little over six months.
           </p>
           <p>
-            Every January I&apos;ll post a financial statement covering five
-            things: what came in, what hosting cost, what I sent back, what I
-            gave to the Singapore Book Council, and the balance alongside the
-            cost of six months of hosting. I&apos;ll include the charity&apos;s
-            receipt for any money I gave.
+            Every January I&apos;ll post a financial statement covering what
+            came in, what hosting cost, what I sent back, what I gave to the
+            Singapore Book Council, and the balance alongside the cost of six
+            months of hosting. I&apos;ll include the charity&apos;s receipt for
+            any money I gave.
           </p>
         </section>
       </div>
