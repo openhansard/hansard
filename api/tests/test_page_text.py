@@ -22,7 +22,7 @@ from exceptions.search import (
 )
 from exceptions.sitting import SittingNotFoundException
 from middleware import frontend
-from schemas.coverage import GetCoverageResponse
+from schemas.coverage import GetCoverageResponse, YearCoverageData
 from schemas.parliament import GetAllParliamentsResponse, ParliamentData
 from schemas.person import (
     GetPersonReportsResponse,
@@ -428,7 +428,17 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         text_first_sitting_date=date(1955, 4, 22),
         text_last_sitting_date=date(2026, 8, 4),
         attendance_last_sitting_date=date(2026, 8, 4),
-        years=[],
+        years=[
+            YearCoverageData(
+                year=1955, sitting_count=10, report_count=1200, text_report_count=1200
+            ),
+            YearCoverageData(
+                year=1965, sitting_count=1000, report_count=2000, text_report_count=1990
+            ),
+            YearCoverageData(
+                year=2026, sitting_count=30, report_count=2100, text_report_count=2100
+            ),
+        ],
         attribution=None,
     )
     monkeypatch.setattr(settings, "contact_email", "contact@openhansard.sg")
@@ -455,15 +465,65 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     assert "从1955年4月22日至2026年8月4日期间" in lines[4]
     assert lines[5].startswith('<p lang="ta">')
     assert "22 ஏப்ரல் 1955 முதல் 4 ஆகஸ்ட் 2026 வரை" in lines[5]
-    assert lines[6:] == [
-        "<h2>The archive</h2>",
-        "<ul>",
-        '<li><a href="/about/coverage/methods">Methods</a></li>',
-        "</ul>",
-        "<h2>Parliament</h2>",
+    assert lines[6:10] == [
+        '<h2 id="parliament-links-heading">Parliament</h2>',
         "<ul>",
         '<li><a href="https://sprs.parl.gov.sg/search/">Official Report</a></li>',
         "</ul>",
+    ]
+    assert [line for line in lines if line.startswith("<h2")] == [
+        '<h2 id="parliament-links-heading">Parliament</h2>',
+        '<h2 id="counts">What the archive holds</h2>',
+        '<h2 id="text-gathered">How the archive was made</h2>',
+        '<h2 id="attribution">How accurate it is</h2>',
+        '<h2 id="gaps">What&#x27;s missing or could be wrong</h2>',
+        '<h2 id="terms">Terms</h2>',
+        '<h2 id="annex">Full counts</h2>',
+    ]
+    assert [line for line in lines if line.startswith("<h3")] == [
+        '<h3 id="missing-text">Missing or damaged text</h3>',
+        '<h3 id="who-spoke">Who spoke</h3>',
+        '<h3 id="incomplete-details">Incomplete details</h3>',
+        '<h3 id="record">The record</h3>',
+        '<h3 id="questions">Questions</h3>',
+        '<h3 id="bills-and-money">Bills and money</h3>',
+        '<h3 id="statements">Statements</h3>',
+        '<h3 id="proceedings">Proceedings and occasions</h3>',
+        '<h3 id="years">By year</h3>',
+    ]
+    assert not any("/about/coverage/methods" in line for line in lines)
+    assert (
+        "<p>The archive holds 1,119,813 paragraphs of Parliament&#x27;s written "
+        "record from 22 April 1955 to 4 August 2026. It credits about 90% of those "
+        "paragraphs to a named person. See the "
+        '<a href="/about/coverage#annex">full counts and counts by year</a>.</p>'
+    ) in lines
+    assert (
+        "<p>These are the words the archive uses for its records, and the 23 types of report.</p>"
+        in lines
+    )
+    assert "<dt>Parliamentary question (PQ)</dt>" in lines
+    assert "<dt>Presiding officer&#x27;s statement</dt>" in lines
+    assert (
+        "<li>Parliament&#x27;s copy of some older reports lost characters, mostly "
+        "fractions such as ½ and ¾. The archive shows each lost character as \ufffd, "
+        "because the true character isn&#x27;t known.</li>"
+    ) in lines
+    assert '<tr><th scope="row">Paragraphs</th><td>1,119,813</td></tr>' in lines
+    assert (
+        '<tr><th scope="row">1955<br>From 22 April</th><td>10</td><td>1,200</td>'
+        "<td>1,200</td><td></td></tr>"
+    ) in lines
+    assert (
+        '<tr><th scope="row">1965<br>Legislative Assembly to 16 June, Parliament '
+        "from 8 December</th><td>1,000</td><td>2,000</td><td>1,990</td><td>10</td></tr>"
+    ) in lines
+    assert (
+        '<tr><th scope="row">2026<br>To 4 August</th><td>30</td><td>2,100</td>'
+        "<td>2,100</td><td></td></tr>"
+    ) in lines
+    assert lines[-4:] == [
+        "<p>Last revised 1 December 2026.</p>",
         '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
         'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
         '<p><a href="/support">Support the site</a></p>',

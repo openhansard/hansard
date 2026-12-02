@@ -2,6 +2,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 from html import escape
 from operator import attrgetter
@@ -41,7 +42,7 @@ from exceptions.search import (
 )
 from exceptions.sitting import SittingNotFoundException
 from schemas.act import ActEntryData, ActEntryReportData, GetActResponse
-from schemas.coverage import GetCoverageResponse
+from schemas.coverage import GetCoverageResponse, YearCoverageData
 from schemas.office import (
     GetAllMinistriesResponse,
     GetMinistryResponse,
@@ -170,8 +171,6 @@ _COVERAGE_LABEL = "Coverage"
 _HOW_PARLIAMENT_WORKS_PATH = "/about/how-parliament-works"
 _HOW_PARLIAMENT_WORKS_LABEL = "How Parliament works"
 _OFFICIAL_REPORT_LABEL = "Official Report"
-_METHODS_PATH = "/about/coverage/methods"
-_METHODS_LABEL = "Methods"
 _POLICIES_PATH = "/about/policies"
 _POLICIES_LABEL = "Policies"
 _CHANGES_PATH = "/about/changes"
@@ -296,6 +295,223 @@ _TAMIL_MONTH_NAMES = (
     "டிசம்பர்",
 )
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
+_COVERAGE_LAST_REVISED_PREFIX = "Last revised "
+# NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
+_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 1)
+_COVERAGE_PARLIAMENT_LINKS_HEADING_ID = "parliament-links-heading"
+_COVERAGE_PARLIAMENT_LINKS_HEADING = "Parliament"
+# NOTE: the same as METHODS_ANNEX_SECTION_ID, METHODS_ATTRIBUTION_HEADING_ID and METHODS_TERMS_SECTION_ID in app/src/constants/coverage/constants.ts
+_COVERAGE_ANNEX_SECTION_ID = "annex"
+_COVERAGE_ATTRIBUTION_SECTION_ID = "attribution"
+_COVERAGE_TERMS_SECTION_ID = "terms"
+_COVERAGE_COUNTS_SECTION_ID = "counts"
+_COVERAGE_COUNTS_HEADING = "What the archive holds"
+_COVERAGE_HOLDINGS_PREFIX = "The archive holds "
+_COVERAGE_HOLDINGS_AMOUNT_SUFFIX = " paragraphs of Parliament's written record"
+_COVERAGE_HOLDINGS_RANGE = " from {first} to {last}"
+_COVERAGE_HOLDINGS_SHARE_PREFIX = ". It credits about "
+_COVERAGE_HOLDINGS_SHARE_SUFFIX = " of those paragraphs to a named person. See the "
+_COVERAGE_HOLDINGS_ANNEX_LINK_LABEL = "full counts and counts by year"
+_PERCENT_FACTOR = Decimal(100)
+_WHOLE_NUMBER = Decimal(1)
+_COVERAGE_TEXT_GATHERED_SECTION_ID = "text-gathered"
+_COVERAGE_TEXT_GATHERED_HEADING = "How the archive was made"
+_COVERAGE_TEXT_GATHERED_PARAGRAPHS = (
+    "The archive copies its text from the Official Report, the written record Parliament publishes on its website. The record prints a name, called a speaker label, before each speech, and the archive splits the text into speeches at each label. A speech is one or more paragraphs by one person.",
+    'When the label says who spoke, the archive credits the speech to that person. If the label gives only a role, such as "Mr Speaker" or "The Chairman", the archive credits the person who held that role at the time. If the role changed hands and the record doesn\'t say so, that credit can be wrong.',
+)
+_COVERAGE_HOW_THIS_WAS_BUILT_PREFIX = "For the tools I used and how the work ran, read "
+_COVERAGE_HOW_THIS_WAS_BUILT_LABEL = "How this was built"
+# NOTE: the same as HOW_THIS_WAS_BUILT_URL in app/src/constants/coverage/constants.ts
+_COVERAGE_HOW_THIS_WAS_BUILT_URL = (
+    f"{_SOURCE_CODE_URL}/blob/master/docs/how-this-was-built.md"
+)
+_COVERAGE_ATTRIBUTION_HEADING = "How accurate it is"
+# NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN and ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
+_COVERAGE_ATTRIBUTION_FIRST_PARAGRAPH = "Checks of paragraphs picked at random found mistakes in 0.07% of paragraphs in reports from 1955 to 2011, and in 0.02% of paragraphs in reports from 2011 to 2025. They found none in the paragraphs checked from the current Parliament. The checks compared each paragraph with Parliament's text and looked for three kinds of mistake: words credited to the wrong person, text lost or repeated, and something that happened in the chamber shown as someone's words."
+_COVERAGE_SCRAPER_SOURCE_CODE_URL = "https://github.com/roycehoe/hansard-scraper"
+# NOTE: the same as SCRAPER_REPORTS_URL and DATA_LOSS_REGISTER_URL in app/src/constants/coverage/constants.ts
+_COVERAGE_CHECK_REPORTS_URL = (
+    f"{_COVERAGE_SCRAPER_SOURCE_CODE_URL}/tree/master/docs/report"
+)
+_COVERAGE_DATA_LOSS_REGISTER_URL = (
+    f"{_COVERAGE_SCRAPER_SOURCE_CODE_URL}/blob/master/docs/data-loss-register.md"
+)
+_COVERAGE_CHECK_REPORTS_PREFIX = "The "
+_COVERAGE_CHECK_REPORTS_LABEL = "check reports"
+_COVERAGE_CORRECTIONS_LOG_PREFIX = " give the full findings. The "
+_COVERAGE_CORRECTIONS_LOG_LABEL = "corrections log"
+_COVERAGE_DATA_LOSS_REGISTER_PREFIX = " lists every mistake I've fixed, and the "
+_COVERAGE_DATA_LOSS_REGISTER_LABEL = "data-loss register"
+_COVERAGE_DATA_LOSS_REGISTER_SUFFIX = (
+    " lists what the archive changes or leaves out when it copies Parliament's text."
+)
+_COVERAGE_GAPS_SECTION_ID = "gaps"
+_COVERAGE_GAPS_HEADING = "What's missing or could be wrong"
+_COVERAGE_GAPS_PARAGRAPH = "Most of these affect reports from before 10 September 2012, when Parliament's website moved to a newer system."
+# NOTE: the same as LOST_CHARACTER in app/src/constants/reports/constants.ts
+_COVERAGE_LOST_CHARACTER = "�"
+# NOTE: each subsection is the gap list of the same id in app/src/routes/about.coverage.index.tsx; {lost_character}, {speaker_type_label} and {act_source_name} are filled in when it prints
+_COVERAGE_GAP_SUBSECTIONS = (
+    (
+        "missing-text",
+        "Missing or damaged text",
+        (
+            "Report pages leave out text that isn't part of a speech, such as headings and the lines before the first speaker. This is about 1.2% of the text from before 10 September 2012.",
+            "In 149 reports from before that date, some words run together, so a search for either word can miss the passage.",
+            "Parliament's copy of some older reports lost characters, mostly fractions such as ½ and ¾. The archive shows each lost character as {lost_character}, because the true character isn't known.",
+            'Parliament\'s copy of some older reports misreads letters in office titles. About 70 of the 1,519 office bars on Member pages, from 1957 to 2006, show these titles. The attendance list of 27 March 1985, for example, reads "Prime Ministdr" for Lee Kuan Yew; the sittings before and after read "Prime Minister".',
+        ),
+    ),
+    (
+        "who-spoke",
+        "Who spoke",
+        (
+            'About 9,000 paragraphs are labelled "The Chairman" with no name, so the archive can\'t credit them to a person.',
+            "19 reports don't yet have the latest corrections to who said what.",
+            "A member's party is the one they stood for at the election that won them their seat. If they changed party during that Parliament, a note beside the party gives the date, what happened, and a source. Without a note, the change doesn't show.",
+        ),
+    ),
+    (
+        "incomplete-details",
+        "Incomplete details",
+        (
+            'Some documents attached to the record, such as the lists of planned spending, have the type "{speaker_type_label}".',
+            "An Act is a law Parliament has passed, and a Bill is a proposed law. The links from each Act's page to its Bills come from copies of {act_source_name} taken between July and December 2024, so later changes to the law aren't listed yet.",
+            "As of 30 November 2026, Parliament's online list is missing at least two Select Committee reports that the debates show were presented. Bill timelines use that list, so a missing \"Select Committee report\" row doesn't mean the committee never reported.",
+        ),
+    ),
+)
+_COVERAGE_TERMS_HEADING = "Terms"
+_COVERAGE_TERMS_PREFIX = (
+    "These are the words the archive uses for its records, and the "
+)
+_COVERAGE_TERMS_SUFFIX = " types of report."
+_COVERAGE_RECORD_TERMS_ID = "record"
+_COVERAGE_RECORD_TERMS_HEADING = "The record"
+# NOTE: the same as TEXT_NOT_IN_ARCHIVE_LABEL, ABSENCE_DEFINITION, QUESTION_DEFINITION, OFFICE_DATES_DEFINITION, REVISED_EDITION_DEFINITION and BACKDATED_DEFINITION in app/src/constants/constants.ts and app/src/constants/coverage/constants.ts; {oral_answer}, {written_answer} and {written_answer_na} are filled in when it prints
+_COVERAGE_RECORD_TERMS = (
+    ("Sitting", "A day Parliament met."),
+    (
+        "Report",
+        "One piece of business in a sitting, such as one question and its answer, or one stage of a Bill.",
+    ),
+    (
+        "Text not in this archive",
+        "Parliament's website lists the report, but the archive couldn't get its text. Only the title and details are here.",
+    ),
+    (
+        "Absent",
+        "The sitting's list of who attended marks the member as absent. An absence can have many causes, such as leave or official duties.",
+    ),
+    (
+        "Parliamentary question (PQ)",
+        "A question a member asks a minister. Three types of report hold a question and its answer: {oral_answer}, {written_answer}, and {written_answer_na}. A question counts for the member who asked it. If another member read out an absent member's question for them, it still counts for the absent member, and the question's page names the member who read it. When a minister answers several questions together, each member who asked one gets a count.",
+    ),
+    (
+        "Questions asked",
+        "A question a member asks a minister, either aloud at Question Time, the part of a sitting set aside for questions, or in writing. Ministers answer questions, and the Speaker and Deputy Speakers run the sitting, so members in those roles ask few or none.",
+    ),
+    (
+        "Office dates",
+        "The first and last sittings whose attendance list prints this office beside the name. They are not the dates of appointment or of leaving office.",
+    ),
+    (
+        "Revised Edition",
+        "A new copy of an Act with every change made to it up to then written into the text.",
+    ),
+    (
+        "Backdated",
+        "The law takes effect from a date earlier than the day its Bill, the proposed law, was first read in Parliament.",
+    ),
+)
+# NOTE: the same as REPORT_TYPE_GROUPS in app/src/constants/reports/constants.ts
+_COVERAGE_REPORT_TYPE_GROUPS = (
+    (
+        "questions",
+        "Questions",
+        (
+            ReportType.ORAL_ANSWER,
+            ReportType.WRITTEN_ANSWER,
+            ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
+        ),
+    ),
+    (
+        "bills-and-money",
+        "Bills and money",
+        (
+            ReportType.BILL,
+            ReportType.BILL_INTRODUCTION,
+            ReportType.ASSENT_TO_BILLS_PASSED,
+            ReportType.BUDGET,
+        ),
+    ),
+    (
+        "statements",
+        "Statements",
+        (
+            ReportType.MINISTERIAL_STATEMENT,
+            ReportType.CLARIFICATION,
+            ReportType.WRITTEN_STATEMENT,
+            ReportType.PERSONAL_EXPLANATION,
+            ReportType.SPEAKER,
+            ReportType.DEPUTY_SPEAKER,
+        ),
+    ),
+    (
+        "proceedings",
+        "Proceedings and occasions",
+        (
+            ReportType.MOTION,
+            ReportType.ADJOURNMENT_MATTER,
+            ReportType.POINT_OF_ORDER,
+            ReportType.PETITION,
+            ReportType.PRESIDENT_ADDRESS,
+            ReportType.YANG_DI_MESSAGE,
+            ReportType.ADMIN_OATHS,
+            ReportType.TRIBUTE,
+            ReportType.OBITUARY_SPEECH,
+            ReportType.MISCELLANEOUS,
+        ),
+    ),
+)
+_COVERAGE_ANNEX_HEADING = "Full counts"
+_COVERAGE_ANNEX_PARAGRAPHS = (
+    "I haven't checked the counts one by one against Parliament's record.",
+    "A sitting is a day Parliament met, and a report is one piece of business that day, such as a question and its answer. A paragraph is one paragraph as Parliament's record prints it. A person counts once, however long they served. A membership is one person's seat in one Parliament, the term between general elections. The people and membership counts also include Governors and Presidents, who were never members. An attendance record is one name on a sitting's list of who attended.",
+)
+_COVERAGE_COUNTS_CAPTION = "Archive counts"
+_COVERAGE_COUNTS_HEADER_ROW_HTML = (
+    '<tr><th scope="col">Measure</th><th scope="col">Count</th></tr>'
+)
+_COVERAGE_COUNT_LABELS = (
+    "Reports",
+    "Reports with text",
+    "Paragraphs",
+    "Paragraphs credited to a named person",
+    "People",
+    "Memberships",
+    "Sittings",
+    "Attendance records",
+    "Attendance records credited to a named person",
+)
+_COVERAGE_YEARS_ID = "years"
+_COVERAGE_YEARS_HEADING = "By year"
+_COVERAGE_YEARS_CAPTION = "Sittings and reports by year"
+_COVERAGE_YEARS_HEADER_ROW_HTML = (
+    '<tr><th scope="col">Year</th><th scope="col">Sittings</th>'
+    '<th scope="col">Reports</th><th scope="col">With text</th>'
+    '<th scope="col">Without text</th></tr>'
+)
+# NOTE: the same as CHANGEOVER_YEAR, LEGISLATIVE_ASSEMBLY_LAST_SITTING and PARLIAMENT_ONE_FIRST_SITTING in app/src/constants/coverage/constants.ts
+_COVERAGE_CHANGEOVER_YEAR = 1965
+_COVERAGE_LEGISLATIVE_ASSEMBLY_LAST_SITTING_DATE = date(1965, 6, 16)
+_COVERAGE_PARLIAMENT_ONE_FIRST_SITTING_DATE = date(1965, 12, 8)
+_COVERAGE_CHANGEOVER_NOTE = (
+    "{legislative_assembly} to {assembly_last}, Parliament from {parliament_first}"
+)
+_COVERAGE_FIRST_YEAR_NOTE_PREFIX = "From "
+_COVERAGE_LAST_YEAR_NOTE_PREFIX = "To "
 _SUPPORT_PATH = "/support"
 _SUPPORT_LINK_TEXT = "Support the site"
 _PEOPLE_TITLE = "People"
@@ -1134,6 +1350,349 @@ def _get_coverage_report_an_error_lines(contact_email: Optional[str]) -> list[st
     ]
 
 
+# NOTE: the same words as REPORT_TYPE_DESCRIPTIONS in app/src/constants/reports/constants.ts
+def _get_report_type_description(report_type: ReportType) -> str:
+    if report_type == ReportType.ORAL_ANSWER:
+        return "A member's question asked in a sitting and answered aloud by a minister during Question Time."
+    if report_type == ReportType.WRITTEN_ANSWER:
+        return "A question a member sent in for a written reply, with the minister's reply."
+    if report_type == ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION:
+        return "A question a member sent in to be answered aloud. Question Time ran out before it was reached, so the minister replied in writing."
+    if report_type == ReportType.CLARIFICATION:
+        return "A correction or addition someone makes aloud to something said earlier."
+    if report_type == ReportType.MOTION:
+        return "A proposal put to Parliament to debate and decide on, including proposals to end a sitting."
+    if report_type == ReportType.ADJOURNMENT_MATTER:
+        return "A short debate a member raises at the end of a sitting."
+    if report_type == ReportType.BILL:
+        return "A Bill's first, second, or third reading. A Bill is a proposed law, and each reading is one stage of Parliament's work on it."
+    if report_type == ReportType.BILL_INTRODUCTION:
+        return "A notice that a Bill was brought before Parliament."
+    if report_type == ReportType.MINISTERIAL_STATEMENT:
+        return (
+            "A statement a minister makes to Parliament, not in answer to a question."
+        )
+    if report_type == ReportType.WRITTEN_STATEMENT:
+        return "A written correction to something a minister or other office holder said earlier, shared with the permission of the person running the sitting."
+    if report_type == ReportType.BUDGET:
+        return "Parliament's debate on Government spending, including the Committee of Supply, where it debates each ministry's spending."
+    if report_type == ReportType.SPEAKER:
+        return "A statement or decision by the presiding officer, the person running the sitting."
+    if report_type == ReportType.DEPUTY_SPEAKER:
+        return "A statement by the Deputy Speaker."
+    if report_type == ReportType.PERSONAL_EXPLANATION:
+        return "A member explaining or correcting something that concerns them, with the permission of the person running the sitting."
+    if report_type == ReportType.POINT_OF_ORDER:
+        return "A member asking the person running the sitting to decide whether Parliament is following its rules."
+    if report_type == ReportType.TRIBUTE:
+        return "Words honouring a member or a public figure."
+    if report_type == ReportType.PRESIDENT_ADDRESS:
+        return "The President's speech at the opening of a session, a period of Parliament's work, with the debate on it and each ministry's written plans."
+    if report_type == ReportType.PETITION:
+        return "A formal written request presented to Parliament."
+    if report_type == ReportType.ADMIN_OATHS:
+        return "Members taking the Oath of Allegiance or making the Affirmation of Allegiance, a formal promise of loyalty."
+    if report_type == ReportType.OBITUARY_SPEECH:
+        return "Speeches marking the death of a member or a public figure."
+    if report_type == ReportType.YANG_DI_MESSAGE:
+        return "A message from Singapore's head of state between 1959 and 1965, when the role was called the Yang di-Pertuan Negara."
+    if report_type == ReportType.MISCELLANEOUS:
+        return "Records that fit no other type."
+    return "The record that Singapore's head of state approved Bills Parliament had passed."
+
+
+def _get_coverage_section_heading_html(heading_id: str, heading: str) -> str:
+    return f'<h2 id="{escape(heading_id)}">{escape(heading)}</h2>'
+
+
+def _get_coverage_subsection_heading_html(heading_id: str, heading: str) -> str:
+    return f'<h3 id="{escape(heading_id)}">{escape(heading)}</h3>'
+
+
+def _get_coverage_paragraph_lines(paragraphs: tuple[str, ...]) -> list[str]:
+    return [f"<p>{escape(paragraph)}</p>" for paragraph in paragraphs]
+
+
+def _get_coverage_list_lines(items: tuple[str, ...]) -> list[str]:
+    return ["<ul>", *[f"<li>{escape(item)}</li>" for item in items], "</ul>"]
+
+
+def _get_coverage_percent_label(numerator: int, denominator: int) -> str:
+    share = Decimal(repr(numerator / denominator)) * _PERCENT_FACTOR
+    return f"{share.quantize(_WHOLE_NUMBER, rounding=ROUND_HALF_UP)}%"
+
+
+def _get_coverage_text_date_range(coverage: GetCoverageResponse) -> str:
+    first_sitting_date = coverage.text_first_sitting_date
+    last_sitting_date = coverage.text_last_sitting_date
+    if first_sitting_date is None or last_sitting_date is None:
+        return ""
+    return _COVERAGE_HOLDINGS_RANGE.format(
+        first=get_sitting_date_label(first_sitting_date),
+        last=get_sitting_date_label(last_sitting_date),
+    )
+
+
+def _get_coverage_holdings_lines(coverage: GetCoverageResponse) -> list[str]:
+    annex_link_html = _get_link_html(
+        f"{_COVERAGE_PATH}#{_COVERAGE_ANNEX_SECTION_ID}",
+        _COVERAGE_HOLDINGS_ANNEX_LINK_LABEL,
+    )
+    return [
+        _get_coverage_section_heading_html(
+            _COVERAGE_COUNTS_SECTION_ID, _COVERAGE_COUNTS_HEADING
+        ),
+        f"<p>{escape(_COVERAGE_HOLDINGS_PREFIX)}{coverage.speech_count:,}"
+        f"{escape(_COVERAGE_HOLDINGS_AMOUNT_SUFFIX)}"
+        f"{escape(_get_coverage_text_date_range(coverage))}"
+        f"{escape(_COVERAGE_HOLDINGS_SHARE_PREFIX)}"
+        f"{_get_coverage_percent_label(coverage.linked_speech_count, coverage.speech_count)}"
+        f"{escape(_COVERAGE_HOLDINGS_SHARE_SUFFIX)}{annex_link_html}.</p>",
+    ]
+
+
+def _get_coverage_text_gathered_lines() -> list[str]:
+    return [
+        _get_coverage_section_heading_html(
+            _COVERAGE_TEXT_GATHERED_SECTION_ID, _COVERAGE_TEXT_GATHERED_HEADING
+        ),
+        *_get_coverage_paragraph_lines(_COVERAGE_TEXT_GATHERED_PARAGRAPHS),
+        f"<p>{escape(_COVERAGE_HOW_THIS_WAS_BUILT_PREFIX)}"
+        f"{_get_link_html(_COVERAGE_HOW_THIS_WAS_BUILT_URL, _COVERAGE_HOW_THIS_WAS_BUILT_LABEL)}.</p>",
+    ]
+
+
+def _get_coverage_attribution_lines() -> list[str]:
+    return [
+        _get_coverage_section_heading_html(
+            _COVERAGE_ATTRIBUTION_SECTION_ID, _COVERAGE_ATTRIBUTION_HEADING
+        ),
+        f"<p>{escape(_COVERAGE_ATTRIBUTION_FIRST_PARAGRAPH)}</p>",
+        f"<p>{escape(_COVERAGE_CHECK_REPORTS_PREFIX)}"
+        f"{_get_link_html(_COVERAGE_CHECK_REPORTS_URL, _COVERAGE_CHECK_REPORTS_LABEL)}"
+        f"{escape(_COVERAGE_CORRECTIONS_LOG_PREFIX)}"
+        f"{_get_link_html(_POLICIES_CORRECTIONS_LOG_URL, _COVERAGE_CORRECTIONS_LOG_LABEL)}"
+        f"{escape(_COVERAGE_DATA_LOSS_REGISTER_PREFIX)}"
+        f"{_get_link_html(_COVERAGE_DATA_LOSS_REGISTER_URL, _COVERAGE_DATA_LOSS_REGISTER_LABEL)}"
+        f"{escape(_COVERAGE_DATA_LOSS_REGISTER_SUFFIX)}</p>",
+    ]
+
+
+def _get_coverage_gap_subsection_lines(
+    subsection_id: str, heading: str, items: tuple[str, ...]
+) -> list[str]:
+    return [
+        _get_coverage_subsection_heading_html(subsection_id, heading),
+        *_get_coverage_list_lines(
+            tuple(
+                item.format(
+                    lost_character=_COVERAGE_LOST_CHARACTER,
+                    speaker_type_label=_get_report_type_label(ReportType.SPEAKER),
+                    act_source_name=_ACT_SOURCE_NAME,
+                )
+                for item in items
+            )
+        ),
+    ]
+
+
+def _get_coverage_gaps_lines() -> list[str]:
+    return [
+        _get_coverage_section_heading_html(
+            _COVERAGE_GAPS_SECTION_ID, _COVERAGE_GAPS_HEADING
+        ),
+        f"<p>{escape(_COVERAGE_GAPS_PARAGRAPH)}</p>",
+        *[
+            line
+            for subsection_id, heading, items in _COVERAGE_GAP_SUBSECTIONS
+            for line in _get_coverage_gap_subsection_lines(
+                subsection_id, heading, items
+            )
+        ],
+    ]
+
+
+def _get_coverage_term_lines(terms: tuple[tuple[str, str], ...]) -> list[str]:
+    return [
+        "<dl>",
+        *[
+            line
+            for term, definition in terms
+            for line in (f"<dt>{escape(term)}</dt>", f"<dd>{escape(definition)}</dd>")
+        ],
+        "</dl>",
+    ]
+
+
+def _get_coverage_record_terms() -> tuple[tuple[str, str], ...]:
+    return tuple(
+        (
+            term,
+            definition.format(
+                oral_answer=_get_report_type_label(ReportType.ORAL_ANSWER),
+                written_answer=_get_report_type_label(ReportType.WRITTEN_ANSWER),
+                written_answer_na=_get_report_type_label(
+                    ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION
+                ),
+            ),
+        )
+        for term, definition in _COVERAGE_RECORD_TERMS
+    )
+
+
+def _get_coverage_report_type_group_lines(
+    group_id: str, heading: str, report_types: tuple[ReportType, ...]
+) -> list[str]:
+    return [
+        _get_coverage_subsection_heading_html(group_id, heading),
+        *_get_coverage_term_lines(
+            tuple(
+                (
+                    _get_report_type_label(report_type),
+                    _get_report_type_description(report_type),
+                )
+                for report_type in report_types
+            )
+        ),
+    ]
+
+
+def _get_coverage_terms_lines() -> list[str]:
+    return [
+        _get_coverage_section_heading_html(
+            _COVERAGE_TERMS_SECTION_ID, _COVERAGE_TERMS_HEADING
+        ),
+        f"<p>{escape(_COVERAGE_TERMS_PREFIX)}{len(ReportType):,}"
+        f"{escape(_COVERAGE_TERMS_SUFFIX)}</p>",
+        _get_coverage_subsection_heading_html(
+            _COVERAGE_RECORD_TERMS_ID, _COVERAGE_RECORD_TERMS_HEADING
+        ),
+        *_get_coverage_term_lines(_get_coverage_record_terms()),
+        *[
+            line
+            for group_id, heading, report_types in _COVERAGE_REPORT_TYPE_GROUPS
+            for line in _get_coverage_report_type_group_lines(
+                group_id, heading, report_types
+            )
+        ],
+    ]
+
+
+def _get_coverage_counts_table_lines(coverage: GetCoverageResponse) -> list[str]:
+    counts = (
+        coverage.report_count,
+        coverage.text_report_count,
+        coverage.speech_count,
+        coverage.linked_speech_count,
+        coverage.person_count,
+        coverage.membership_count,
+        coverage.sitting_count,
+        coverage.attendance_count,
+        coverage.linked_attendance_count,
+    )
+    return [
+        "<table>",
+        f"<caption>{escape(_COVERAGE_COUNTS_CAPTION)}</caption>",
+        "<thead>",
+        _COVERAGE_COUNTS_HEADER_ROW_HTML,
+        "</thead>",
+        "<tbody>",
+        *[
+            f'<tr><th scope="row">{escape(label)}</th><td>{count:,}</td></tr>'
+            for label, count in zip(_COVERAGE_COUNT_LABELS, counts)
+        ],
+        "</tbody>",
+        "</table>",
+    ]
+
+
+def _get_coverage_day_month_label(sitting_date: date) -> str:
+    return f"{sitting_date.day} {sitting_date:%B}"
+
+
+def _get_coverage_year_note(
+    year: int, first_sitting_date: date, last_sitting_date: date
+) -> Optional[str]:
+    if year == _COVERAGE_CHANGEOVER_YEAR:
+        return _COVERAGE_CHANGEOVER_NOTE.format(
+            legislative_assembly=_LEGISLATIVE_ASSEMBLY_LABEL,
+            assembly_last=_get_coverage_day_month_label(
+                _COVERAGE_LEGISLATIVE_ASSEMBLY_LAST_SITTING_DATE
+            ),
+            parliament_first=_get_coverage_day_month_label(
+                _COVERAGE_PARLIAMENT_ONE_FIRST_SITTING_DATE
+            ),
+        )
+    if year == first_sitting_date.year:
+        return (
+            f"{_COVERAGE_FIRST_YEAR_NOTE_PREFIX}"
+            f"{_get_coverage_day_month_label(first_sitting_date)}"
+        )
+    if year == last_sitting_date.year:
+        return (
+            f"{_COVERAGE_LAST_YEAR_NOTE_PREFIX}"
+            f"{_get_coverage_day_month_label(last_sitting_date)}"
+        )
+    return None
+
+
+def _get_coverage_year_row_html(
+    year: YearCoverageData, first_sitting_date: date, last_sitting_date: date
+) -> str:
+    year_note = _get_coverage_year_note(
+        year.year, first_sitting_date, last_sitting_date
+    )
+    year_note_html = "" if year_note is None else f"<br>{escape(year_note)}"
+    without_text_count = year.report_count - year.text_report_count
+    without_text_label = f"{without_text_count:,}" if without_text_count > 0 else ""
+    return (
+        f'<tr><th scope="row">{year.year}{year_note_html}</th>'
+        f"<td>{year.sitting_count:,}</td><td>{year.report_count:,}</td>"
+        f"<td>{year.text_report_count:,}</td><td>{without_text_label}</td></tr>"
+    )
+
+
+def _get_coverage_years_lines(
+    coverage: GetCoverageResponse, first_sitting_date: date, last_sitting_date: date
+) -> list[str]:
+    return [
+        _get_coverage_subsection_heading_html(
+            _COVERAGE_YEARS_ID, _COVERAGE_YEARS_HEADING
+        ),
+        "<table>",
+        f"<caption>{escape(_COVERAGE_YEARS_CAPTION)}</caption>",
+        "<thead>",
+        _COVERAGE_YEARS_HEADER_ROW_HTML,
+        "</thead>",
+        "<tbody>",
+        *[
+            _get_coverage_year_row_html(year, first_sitting_date, last_sitting_date)
+            for year in coverage.years
+        ],
+        "</tbody>",
+        "</table>",
+    ]
+
+
+def _get_coverage_annex_years_lines(coverage: GetCoverageResponse) -> list[str]:
+    first_sitting_date = coverage.first_sitting_date
+    last_sitting_date = coverage.last_sitting_date
+    if first_sitting_date is None or last_sitting_date is None:
+        return []
+    return _get_coverage_years_lines(coverage, first_sitting_date, last_sitting_date)
+
+
+def _get_coverage_annex_lines(coverage: GetCoverageResponse) -> list[str]:
+    return [
+        _get_coverage_section_heading_html(
+            _COVERAGE_ANNEX_SECTION_ID, _COVERAGE_ANNEX_HEADING
+        ),
+        *_get_coverage_paragraph_lines(_COVERAGE_ANNEX_PARAGRAPHS),
+        *_get_coverage_counts_table_lines(coverage),
+        *_get_coverage_annex_years_lines(coverage),
+    ]
+
+
 def _get_coverage_html(
     coverage: GetCoverageResponse, contact_email: Optional[str]
 ) -> str:
@@ -1142,14 +1701,21 @@ def _get_coverage_html(
             _PAGE_TEXT_START,
             f"<h1>{escape(_COVERAGE_TITLE)}</h1>",
             *_get_coverage_summary_lines(coverage),
-            "<h2>The archive</h2>",
-            "<ul>",
-            _get_link_item_html(_METHODS_PATH, _METHODS_LABEL),
-            "</ul>",
-            "<h2>Parliament</h2>",
+            _get_coverage_section_heading_html(
+                _COVERAGE_PARLIAMENT_LINKS_HEADING_ID,
+                _COVERAGE_PARLIAMENT_LINKS_HEADING,
+            ),
             "<ul>",
             _get_link_item_html(_OFFICIAL_RECORD_SEARCH_URL, _OFFICIAL_REPORT_LABEL),
             "</ul>",
+            *_get_coverage_holdings_lines(coverage),
+            *_get_coverage_text_gathered_lines(),
+            *_get_coverage_attribution_lines(),
+            *_get_coverage_gaps_lines(),
+            *_get_coverage_terms_lines(),
+            *_get_coverage_annex_lines(coverage),
+            f"<p>{escape(_COVERAGE_LAST_REVISED_PREFIX)}"
+            f"{escape(get_sitting_date_label(_COVERAGE_LAST_REVISED_DATE))}.</p>",
             *_get_coverage_report_an_error_lines(contact_email),
             f"<p>{_get_link_html(_SUPPORT_PATH, _SUPPORT_LINK_TEXT)}</p>",
             "</main>",
