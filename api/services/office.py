@@ -46,6 +46,7 @@ from middleware.ministry_page import (
     MinistryPageKind,
     MinistryPagePart,
     MinistryPageReading,
+    fill_ministry_page_reading_cache,
     get_ministry_page_by_name_and_date,
     get_ministry_page_by_slug,
     get_ministry_page_reading,
@@ -116,6 +117,10 @@ _ACTING_MINISTER_ROLE = "Acting Minister"
 _ACTING_PREFIX = "Acting "
 # NOTE: matches First and Second Deputy Prime Minister too
 _DEPUTY_PRIME_MINISTER_ROLE_SUFFIX = "Deputy Prime Minister"
+# NOTE: replaced whole and never mutated, so a request thread never reads a half-written answer
+_cached_all_ministries: Optional[GetAllMinistriesResponse] = None
+# NOTE: keyed by each page's own slug; replaced whole and never mutated, so a request thread never reads a half-built map
+_cached_ministry_slug_to_ministry_response: dict[str, GetMinistryResponse] = {}
 
 
 @dataclass(frozen=True)
@@ -791,7 +796,7 @@ def _get_former_entry_sort_key(entry: MinistryIndexEntryData) -> tuple[date, str
     return (entry.first_sitting_date, entry.name)
 
 
-def get_all_ministries(session: Session) -> GetAllMinistriesResponse:
+def _get_uncached_all_ministries(session: Session) -> GetAllMinistriesResponse:
     ministry_page_reading = get_ministry_page_reading(session)
     latest_sitting_date = ministry_page_reading.latest_sitting_date
     slug_to_latest_office_lane_ranges = {
@@ -1164,9 +1169,11 @@ def _get_ministry_page_holder_datas(
     ]
 
 
-def get_ministry(ministry_slug: str, session: Session) -> GetMinistryResponse:
-    ministry_page_reading = get_ministry_page_reading(session)
-    ministry_page = get_ministry_page_by_slug(ministry_page_reading, ministry_slug)
+def _get_uncached_ministry(
+    ministry_page: MinistryPage,
+    ministry_page_reading: MinistryPageReading,
+    session: Session,
+) -> GetMinistryResponse:
     return GetMinistryResponse(
         slug=ministry_page.slug,
         name=ministry_page.name,
@@ -1184,6 +1191,40 @@ def get_ministry(ministry_slug: str, session: Session) -> GetMinistryResponse:
         see_also=_get_see_also_datas(ministry_page_reading, ministry_page),
         holders=_get_ministry_page_holder_datas(ministry_page, session),
     )
+
+
+def fill_ministry_caches(session: Session) -> None:
+    global _cached_ministry_slug_to_ministry_response, _cached_all_ministries
+    fill_ministry_page_reading_cache(session)
+    ministry_page_reading = get_ministry_page_reading(session)
+    _cached_ministry_slug_to_ministry_response = {
+        ministry_page.slug: _get_uncached_ministry(
+            ministry_page, ministry_page_reading, session
+        )
+        for ministry_page in ministry_page_reading.ministry_pages
+    }
+    _cached_all_ministries = _get_uncached_all_ministries(session)
+
+
+def get_all_ministries(session: Session) -> GetAllMinistriesResponse:
+    global _cached_all_ministries
+    cached_all_ministries = _cached_all_ministries
+    if cached_all_ministries is not None:
+        return cached_all_ministries
+    uncached_all_ministries = _get_uncached_all_ministries(session)
+    _cached_all_ministries = uncached_all_ministries
+    return uncached_all_ministries
+
+
+def get_ministry(ministry_slug: str, session: Session) -> GetMinistryResponse:
+    ministry_page_reading = get_ministry_page_reading(session)
+    ministry_page = get_ministry_page_by_slug(ministry_page_reading, ministry_slug)
+    cached_ministry_response = _cached_ministry_slug_to_ministry_response.get(
+        ministry_page.slug
+    )
+    if cached_ministry_response is not None:
+        return cached_ministry_response
+    return _get_uncached_ministry(ministry_page, ministry_page_reading, session)
 
 
 def get_ministry_questions(

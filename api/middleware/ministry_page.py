@@ -54,6 +54,10 @@ class MinistryPageReading:
     ministry_see_alsos: list[MinistrySeeAlso]
 
 
+# NOTE: replaced whole and never mutated, so a request thread never reads a half-written reading
+_cached_ministry_page_reading: Optional[MinistryPageReading] = None
+
+
 # NOTE: compared by identity, because one name can have several parts and the parts of a chain share no key
 @dataclass(frozen=True, eq=False)
 class _ChainPart:
@@ -261,7 +265,7 @@ def _get_office_page(
     )
 
 
-def get_ministry_page_reading(session: Session) -> MinistryPageReading:
+def _get_uncached_ministry_page_reading(session: Session) -> MinistryPageReading:
     lane_name_to_office_lane_ranges = get_lane_name_to_office_lane_ranges(session)
     ministries = CRUDMinistry(session).get_all()
     ministry_see_alsos = CRUDMinistrySeeAlso(session).get_all()
@@ -329,6 +333,21 @@ def get_ministry_page_reading(session: Session) -> MinistryPageReading:
         ministry_id_to_ministry=ministry_id_to_ministry,
         ministry_see_alsos=ministry_see_alsos,
     )
+
+
+def fill_ministry_page_reading_cache(session: Session) -> None:
+    global _cached_ministry_page_reading
+    _cached_ministry_page_reading = _get_uncached_ministry_page_reading(session)
+
+
+def get_ministry_page_reading(session: Session) -> MinistryPageReading:
+    global _cached_ministry_page_reading
+    cached_ministry_page_reading = _cached_ministry_page_reading
+    if cached_ministry_page_reading is not None:
+        return cached_ministry_page_reading
+    uncached_ministry_page_reading = _get_uncached_ministry_page_reading(session)
+    _cached_ministry_page_reading = uncached_ministry_page_reading
+    return uncached_ministry_page_reading
 
 
 @dataclass(frozen=True)

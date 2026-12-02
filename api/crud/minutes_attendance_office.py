@@ -1,3 +1,6 @@
+from typing import Optional
+
+from sqlalchemy import func
 from sqlmodel import Session, col, select
 
 from database.minutes_attendance_office import MinutesAttendanceOffice
@@ -20,3 +23,7 @@ class CRUDMinutesAttendanceOffice:
             )
         )
         return list(self.session.exec(statement).all())
+
+    def get_max_id(self) -> Optional[int]:
+        statement = select(func.max(col(MinutesAttendanceOffice.id)))
+        return self.session.exec(statement).one()
