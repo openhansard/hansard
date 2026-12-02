@@ -34,7 +34,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
       useGetSitting({ sitting_date: sittingDate })
     const refresh = useGetRefresh()
     useDocumentTitle(
-      data ? `Sitting of ${formatSittingDate(data.sitting_date)}` : 'Sitting'
+      data && `Sitting of ${formatSittingDate(data.sitting_date)}`
     )
 
     function retrySitting() {
