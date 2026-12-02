@@ -126,10 +126,4 @@ export const SITE_CHANGES: SiteChange[] = [
       },
     ],
   },
-  {
-    date: '2026-10-27',
-    heading: 'New address for Open Hansard',
-    body: 'I moved the site from hansard.fancybinary.sg to openhansard.sg. Every old address redirects to the same page at the new address.',
-    examples: [],
-  },
 ]
