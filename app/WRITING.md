@@ -187,7 +187,7 @@ Check the scope of each claim. Name the body that actually acts, and include eve
   - Before: "Most MPs are elected at a general election, either alone for a Single Member Constituency (SMC) or, since 1988, as a team for a Group Representation Constituency (GRC), where at least one of the team must come from a minority community."
   - After: "Elected MPs win seats at a general election or a by-election. Each represents a Single Member Constituency (SMC) or, as part of a team, a Group Representation Constituency (GRC). A GRC team includes at least one member of a minority community."
 - In interface text, keep to one idea per sentence. On AutomationHub, on 4 Nov 2026, he called a prompt that chained three clauses "very clunky".
-- Short sentences are the one rule for all site copy, explanatory pages included. Royce ruled it on 2 Dec 2026 (round 85, "short sentences"). Split wherever a second idea follows a comma. No allowance remains for long sentences.
+- Short sentences are the one rule for all site copy, explanatory pages included. Royce ruled it on 2 Dec 2026 (round 85, "short sentences"). No allowance remains for long sentences.
 
 ### Commas and punctuation
 
@@ -218,7 +218,7 @@ Royce ruled the first three on 14 Nov 2026. The fourth repeats `app/STYLE.md`.
 - Terms on Coverage stays the one glossary of the archive's words.
 - An explanatory page defines a term the first time it uses it, in that sentence or the next (rule 2).
 - Any other page a lay reader sees, such as Home, uses a plain word in place of a term it would have to define.
-- Interface text links a term to Terms on Coverage, or opens its definition on a tap, and never explains it in brackets. A dotted-underlined term always opens its definition in a popover on tap (`PopoverDefinition`), never in a tooltip on hover. Royce picked this on 2 Dec 2026 (round 85).
+- Interface text links a term to Terms on Coverage, or opens its definition on a tap, and never explains it in brackets. A dotted-underlined term always opens its definition in a popover on tap (`PopoverDefinition`), never in a tooltip on hover. A note beside a printed value is not a term and keeps its tooltip. Royce picked this on 2 Dec 2026 (round 85).
 - (inferred) Describe the thing first, then give its name: "...leaves some details to be filled in later, without passing a new Act. These details are called subsidiary legislation."
 - (inferred) When a plain word does the job and the term isn't needed again, drop the term. "Assents" became "approves".
 - Write a body's full name each time, unless the page has already given a short name for it. "What council?" (14 Nov 2026) turned "sent to the Council" into "sent to the Presidential Council for Minority Rights".
