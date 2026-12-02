@@ -14,7 +14,7 @@ I'm Royce Hoe. I run the site and read each report myself.
 
 In scope:
 
-- openhansard.sg and its API under /api, and hansard.fancybinary.sg, which redirects to it.
+- openhansard.sg and its API under /api.
 - The code in this repository and the workflow that deploys it.
 
 Out of scope:
