@@ -182,7 +182,7 @@ Check the scope of each claim. Name the body that actually acts, and include eve
 
 ### Sentences
 
-- Split a sentence where a second idea is added after a comma, and keep the linking word ("because", "but", "so") when you split.
+- Split a sentence where a second idea is added after a comma, and keep the linking word ("because", "but", "so") when you split. One shape stays whole: an admission and its consequence joined by "and", as in "I have political views of my own, and they would inevitably influence any analysis I published." Split there, the first clause reads as biography and the second as a separate announcement. "So" and "because" still split.
   > "Shorter sentences. We can do a fullstop here and then continue the explanation" (14 Nov 2026, on a 41-word sentence)
   - Before: "Most MPs are elected at a general election, either alone for a Single Member Constituency (SMC) or, since 1988, as a team for a Group Representation Constituency (GRC), where at least one of the team must come from a minority community."
   - After: "Elected MPs win seats at a general election or a by-election. Each represents a Single Member Constituency (SMC) or, as part of a team, a Group Representation Constituency (GRC). A GRC team includes at least one member of a minority community."
