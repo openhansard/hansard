@@ -643,7 +643,7 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         and "displays of &quot;Search is busy&quot;." in line
         for line in lines
     )
-    assert lines[-2] == "<p>Last revised 2 December 2026.</p>"
+    assert lines[-2] == "<p>Last revised 3 December 2026.</p>"
 
 
 def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
@@ -671,7 +671,7 @@ def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
         for line in lines
     )
     assert lines[-3].startswith("<p>The site sets no cookies of its own.")
-    assert lines[-2] == "<p>Last revised 2 December 2026.</p>"
+    assert lines[-2] == "<p>Last revised 3 December 2026.</p>"
 
 
 def test_the_app_page_has_the_empty_root_the_server_fills() -> None:

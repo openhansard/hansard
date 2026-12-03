@@ -179,7 +179,7 @@ _CHANGES_PATH = "/about/changes"
 _CHANGES_LABEL = "What's new"
 _GITHUB_LABEL = "GitHub"
 _POLICIES_TITLE = "Policies"
-_POLICIES_LAST_REVISED_DATE = date(2026, 12, 2)
+_POLICIES_LAST_REVISED_DATE = date(2026, 12, 3)
 _LAST_REVISED_PREFIX = "Last revised "
 # NOTE: the same as CORRECTIONS_LOG_URL in app/src/constants/coverage/constants.ts
 _CORRECTIONS_LOG_URL = f"{_SOURCE_CODE_URL}/blob/master/docs/corrections.md"
@@ -195,7 +195,7 @@ _POLICIES_WHY_PARAGRAPHS = (
 _POLICIES_CONCLUSIONS_PARAGRAPH = "The site doesn't rank MPs, compare parties, or interpret the record because my political views would inevitably influence any analysis I published."
 _POLICIES_WHOSE_PARAGRAPHS = (
     "The words belong to the Parliament of Singapore, which publishes them as the Official Report on its website. The archive copies that text. The site's code is open source under the MIT licence, which doesn't cover Parliament's text.",
-    "The archive keeps speech text and office titles as Parliament's online copy prints them, faults included. Parliament's printed record numbers its columns of text. I add notes beside two kinds of value I think are wrong: column numbers out of step with neighbouring numbers and misread office titles on a Member's Offices chart.",
+    "The archive keeps speech text and office titles as Parliament's online copy reads them, faults included. Parliament's printed record numbers its columns of text. I add notes beside two kinds of value I think are wrong: column numbers out of step with neighbouring numbers and misread office titles on a Member's Offices chart.",
 )
 _POLICIES_NAMES_PARAGRAPHS = (
     "The site uses one form for each member's name, constituency (the area they represent), and party. Names put the given name first and omit titles such as Dr or Mdm. Elected Members' names use the Elections Department's spellings; constituencies use its division names. Member pages list other spellings found in the record.",
@@ -205,7 +205,7 @@ _POLICIES_NAMES_PARAGRAPHS = (
 # NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN and ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
 _ERROR_SHARE_TO_PARLIAMENT_ELEVEN = "0.07%"
 _ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = "0.02%"
-_POLICIES_ERRORS_PREFIX = "I'll fix text that doesn't match the Official Report and speeches credited to the wrong person. Errors in Parliament's text stay as printed. The "
+_POLICIES_ERRORS_PREFIX = "I'll fix text that doesn't match the Official Report and speeches credited to the wrong person. Errors in Parliament's text stay as Parliament's copy reads them. The "
 _POLICIES_ERRORS_LOG_LABEL = "corrections log"
 _POLICIES_ERRORS_LOG_SUFFIX = (
     " lists every fix, newest first, with what changed and when. "

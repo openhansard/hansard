@@ -127,7 +127,7 @@ export const Route = createFileRoute('/about/policies')({
           </p>
           <p className="max-w-prose">
             The archive keeps speech text and office titles as Parliament&apos;s
-            online copy prints them, faults included. Parliament&apos;s printed
+            online copy reads them, faults included. Parliament&apos;s printed
             record numbers its columns of text. I add notes beside two kinds of
             value I think are wrong: column numbers out of step with
             neighbouring numbers and misread office titles on a Member&apos;s
@@ -178,7 +178,7 @@ export const Route = createFileRoute('/about/policies')({
           <p className="max-w-prose">
             I&apos;ll fix text that doesn&apos;t match the Official Report and
             speeches credited to the wrong person. Errors in Parliament&apos;s
-            text stay as printed. The{' '}
+            text stay as Parliament&apos;s copy reads them. The{' '}
             <LinkExternal href={CORRECTIONS_LOG_URL}>
               corrections log
             </LinkExternal>{' '}
