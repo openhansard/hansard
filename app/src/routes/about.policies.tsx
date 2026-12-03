@@ -406,7 +406,7 @@ export const Route = createFileRoute('/about/policies')({
           )}
         </section>
 
-        <p className="text-muted-foreground border-separator border-t pt-6 text-sm">
+        <p className="text-muted-foreground border-separator border-t pt-4 text-sm">
           Last revised {formatSittingDate(POLICIES_LAST_REVISED)}.
         </p>
       </div>

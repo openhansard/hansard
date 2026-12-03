@@ -590,7 +590,7 @@ export const Route = createFileRoute('/about/coverage/')({
 
         {renderAnnex()}
 
-        <div className="border-separator text-muted-foreground space-y-2 border-t pt-6 text-sm">
+        <div className="border-separator text-muted-foreground space-y-2 border-t pt-4 text-sm">
           <p>Last revised {formatSittingDate(METHODS_LAST_REVISED)}.</p>
           {CONTACT_EMAIL && (
             <p>
