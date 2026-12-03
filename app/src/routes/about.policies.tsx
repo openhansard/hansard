@@ -106,9 +106,10 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            The site doesn&apos;t rank MPs, compare parties, or interpret the
-            record because my political views would inevitably influence any
-            analysis I published.
+            I have political views of my own, and they would inevitably
+            influence any analysis I published. For that reason, the site does
+            not rank MPs, compare political parties, or offer interpretations of
+            the parliamentary record.
           </p>
         </section>
 

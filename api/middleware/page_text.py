@@ -192,7 +192,7 @@ _POLICIES_WHY_PARAGRAPHS = (
     "I built the site to read what Members of Parliament (MPs) have said over the years. I wanted to know whether they still stood by words from ten or twenty years ago, whether their views had changed, and which issues they cared about most.",
     "Their speeches are public on Parliament's website, but aren't linked to the people who gave them. That makes following an MP across decades difficult. I've spent the past three years building this, mostly for fun, to make Singapore's parliamentary record easier for anyone to look through.",
 )
-_POLICIES_CONCLUSIONS_PARAGRAPH = "The site doesn't rank MPs, compare parties, or interpret the record because my political views would inevitably influence any analysis I published."
+_POLICIES_CONCLUSIONS_PARAGRAPH = "I have political views of my own, and they would inevitably influence any analysis I published. For that reason, the site does not rank MPs, compare political parties, or offer interpretations of the parliamentary record."
 _POLICIES_WHOSE_PARAGRAPHS = (
     "The words belong to the Parliament of Singapore, which publishes them as the Official Report on its website. The archive copies that text. The site's code is open source under the MIT licence, which doesn't cover Parliament's text.",
     "The archive keeps speech text and office titles as Parliament's online copy reads them, faults included. Parliament's printed record numbers its columns of text. I add notes beside two kinds of value I think are wrong: column numbers out of step with neighbouring numbers and misread office titles on a Member's Offices chart.",
