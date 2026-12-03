@@ -22,7 +22,7 @@ export function ListSittingReports({
       {reports.map((report) => (
         <li
           key={report.report_slug}
-          className="border-separator flex flex-wrap items-center gap-x-3 gap-y-1 border-b py-3 last:border-b-0"
+          className="border-separator flex flex-col gap-1 border-b py-3 last:border-b-0"
         >
           <Link
             to="/reports/$reportSlug"
@@ -31,19 +31,17 @@ export function ListSittingReports({
           >
             {report.title}
           </Link>
-          {report.subtitle !== '' && (
-            <span className="text-muted-foreground text-sm">
-              {report.subtitle}
-            </span>
-          )}
-          <BadgeReportType
-            reportType={report.report_type}
-            variant="tag-quiet"
-          />
-          {!report.is_text_available &&
-            isTextPublished(report.report_type, sittingDate) && (
-              <Badge variant="outline">{TEXT_NOT_IN_ARCHIVE_LABEL}</Badge>
-            )}
+          <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            {report.subtitle !== '' && <span>{report.subtitle}</span>}
+            <BadgeReportType
+              reportType={report.report_type}
+              variant="tag-quiet"
+            />
+            {!report.is_text_available &&
+              isTextPublished(report.report_type, sittingDate) && (
+                <Badge variant="outline">{TEXT_NOT_IN_ARCHIVE_LABEL}</Badge>
+              )}
+          </span>
         </li>
       ))}
     </ol>

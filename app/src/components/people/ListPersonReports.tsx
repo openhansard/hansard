@@ -59,7 +59,7 @@ export function ListPersonReports({
       {reports.map((report) => (
         <li
           key={report.report_slug}
-          className="border-separator flex flex-wrap items-center gap-x-3 gap-y-1 border-b py-3 last:border-b-0"
+          className="border-separator flex flex-col gap-1 border-b py-3 last:border-b-0"
         >
           <Link
             to="/reports/$reportSlug"
@@ -74,21 +74,19 @@ export function ListPersonReports({
           >
             {report.title}
           </Link>
-          <span className="text-muted-foreground text-sm">
-            {formatSittingDate(report.sitting_date)}
+          <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span>{formatSittingDate(report.sitting_date)}</span>
+            <span>{formatParliament(report.parliament_number)}</span>
+            <BadgeReportType
+              reportType={report.report_type}
+              variant="tag-quiet"
+            />
+            {report.speech_count > 0 && (
+              <span>
+                {formatCount(report.speech_count, 'paragraph', 'paragraphs')}
+              </span>
+            )}
           </span>
-          <span className="text-muted-foreground text-sm">
-            {formatParliament(report.parliament_number)}
-          </span>
-          <BadgeReportType
-            reportType={report.report_type}
-            variant="tag-quiet"
-          />
-          {report.speech_count > 0 && (
-            <span className="text-muted-foreground text-sm">
-              {formatCount(report.speech_count, 'paragraph', 'paragraphs')}
-            </span>
-          )}
         </li>
       ))}
     </ol>
