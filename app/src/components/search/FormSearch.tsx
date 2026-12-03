@@ -1,5 +1,6 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
+import { TextConstituencyHint } from '@/components/people/TextConstituencyHint'
 import { FormSearchSort } from '@/components/search/FormSearchSort'
 import { PopoverConstituencyFilter } from '@/components/search/PopoverConstituencyFilter'
 import { PopoverFieldHint } from '@/components/search/PopoverFieldHint'
@@ -33,7 +34,6 @@ import {
 import { REPORT_TYPE_DROPDOWN_OPTIONS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import {
-  CONSTITUENCY_HINT_TEXT,
   FIRST_SITTING_DATE,
   SEARCH_DATE_OUT_OF_RANGE_ERROR,
   SEARCH_FORM_ID,
@@ -288,7 +288,7 @@ export function FormSearch({
           <PopoverFieldHint
             icon={Info}
             label="Constituency boundaries"
-            hint={CONSTITUENCY_HINT_TEXT}
+            hint={<TextConstituencyHint />}
           />
         </div>
         <Controller
