@@ -1,7 +1,11 @@
+import { apiGet } from '@/api/client'
+import { DIVISION_PAGE_SIZE } from '@/constants/divisions/constants'
 import type {
   DivisionCountSource,
   DivisionListStatus,
 } from '@/constants/divisions/enums'
+import { buildQueryString } from '@/lib/utils'
+import { useQuery } from '@tanstack/react-query'
 
 export interface DivisionData {
   id: number
@@ -26,4 +30,22 @@ export interface GetAllDivisionsResponse {
   page_size: number
   has_next_page: boolean
   total_count: number
+}
+
+async function getEveryDivision(): Promise<DivisionData[]> {
+  const divisions: DivisionData[] = []
+  for (let page = 1; ; page += 1) {
+    const response = await apiGet<GetAllDivisionsResponse>(
+      `/divisions${buildQueryString({ page, page_size: DIVISION_PAGE_SIZE })}`
+    )
+    divisions.push(...response.divisions)
+    if (!response.has_next_page) return divisions
+  }
+}
+
+export function useGetAllDivisions() {
+  return useQuery({
+    queryKey: ['divisions', 'list'],
+    queryFn: getEveryDivision,
+  })
 }
