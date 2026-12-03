@@ -16,7 +16,6 @@ _MAX_PAGE_SIZE = 100
 router = APIRouter(
     prefix="/divisions",
     tags=["divisions"],
-    dependencies=[Depends(validate_can_read_unreleased_endpoint)],
 )
 
 
@@ -39,7 +38,11 @@ def get_all_divisions(
     )
 
 
-@router.get("/{division_id}", status_code=200)
+@router.get(
+    "/{division_id}",
+    status_code=200,
+    dependencies=[Depends(validate_can_read_unreleased_endpoint)],
+)
 def get_division(
     division_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     session: Session = Depends(get_session),

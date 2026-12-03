@@ -9,7 +9,7 @@ _GATE_SETTING_NAME = "is_unreleased_endpoints_enabled"
 
 
 @pytest.mark.parametrize(
-    "path", ["/divisions", "/divisions/1", "/minutes", "/minutes?status=TEXT_STORED"]
+    "path", ["/divisions/1", "/minutes", "/minutes?status=TEXT_STORED"]
 )
 def test_a_division_or_minutes_endpoint_answers_404_while_the_setting_is_off(
     path: str, monkeypatch: pytest.MonkeyPatch
@@ -22,7 +22,7 @@ def test_a_division_or_minutes_endpoint_answers_404_while_the_setting_is_off(
     assert response.json()["detail"]["error_code"] == ErrorCode.ENDPOINT_NOT_FOUND
 
 
-@pytest.mark.parametrize("path", ["/divisions", "/divisions/1", "/minutes"])
+@pytest.mark.parametrize("path", ["/divisions/1", "/minutes"])
 def test_a_query_parameter_cannot_turn_a_division_or_minutes_endpoint_on(
     path: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
