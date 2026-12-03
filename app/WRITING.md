@@ -4,6 +4,8 @@ This guide is for anyone who writes or rewrites text on openhansard.sg. Royce ow
 
 Work in this order. Find the page's reader, apply the ten principles, apply the mechanics, then run the checklist at the end on every page you change.
 
+When a rule makes a passage read awkwardly, first rewrite the passage so it keeps the rule's purpose. If the conflict remains, write the departure and list it in your reply, with the rule and your reason. Never drop a rule without saying so. Royce adopted this on 3 Dec 2026 from an outside review of Policies, so that he rules on principles and not on sentences a writer could have fixed.
+
 ## What you must not change
 
 - Keep every fact, figure, date, name, and link target. Don't add a claim that the text you were given doesn't already make. When rule 3 or rule 9 asks for a who, a when, or a scope that the text doesn't state, don't supply it from memory. List the question in your reply instead.
@@ -66,6 +68,14 @@ On a page for someone who knows nothing about Parliament, assume the reader has 
 - Before: "Some receive oral answers at Question Time, when MPs can ask follow-up questions."
 - After: "Question Time is the period at the start of most sittings when Ministers answer questions aloud and MPs can ask follow-up questions."
 
+The rule covers words that belong to Parliament, the law, or the archive. Royce set two lighter treatments on 3 Dec 2026, after an outside review of Policies found glosses that read like a lesson:
+
+- An everyday web word, such as cookie, browser, or IP address, takes no definition. Where it matters, say what the thing means for the reader, such as what a cookie is for or who receives the address.
+- A named product or service, such as Cloudflare, GitHub, or VoiceOver, takes a few words on its role when the role matters to the reader ("VoiceOver, the Mac screen reader"). Don't explain how it works.
+
+- Before: "Cloudflare and DigitalOcean, which hosts the site, see each request's IP address, your device's address on the internet."
+- After: "Cloudflare and DigitalOcean, which hosts the site, receive each visitor's IP address."
+
 ### 3. Answer the next question
 
 After each sentence, ask what this page's reader would ask next. Usually it is who does this, when, where, or what makes it happen. Answer it in the text when the text you were given already holds the answer. When it doesn't, list the question in your reply and don't make up the answer. Every sentence names who acts. Words such as "some", "others", "it", and "the authority" don't tell the reader who.
@@ -98,6 +108,8 @@ Ask two things of every sentence. Would this page's reader miss it if it went? C
 > "If no one is going to read it because it is a hunk of text, then we keep this page minimal" (14 Nov 2026, on About)
 
 He made the same mark on another product, AutomationHub, on 4 Nov 2026: "This is all very obvious stuff. Remove."
+
+Being accurate doesn't earn a detail its place. Keep a detail because it helps the reader understand the site, use it, or know what to expect from it. Give each matter space in proportion to how much it matters to the reader. How the archive treats Parliament's text deserves more room than which apps' link previews are counted. On Policies, state the promise and what the reader sees. How the software keeps the promise belongs in the ADR or `docs/` page that records it, so cut it from the page and name that file in your reply. Royce adopted this on 3 Dec 2026 from an outside review of Policies, which found every section given the same weight.
 
 - Before: "This is not an official Parliament site. If you're quoting a debate in print or citing it in a court document, use the Official Report on Parliament's website because it is the authoritative text. Report pages here link to Parliament's copy of the same report so you can check it."
 - After: "This is not an official Parliament site. When quoting or citing a debate, use Parliament's Official Report."
@@ -228,7 +240,7 @@ Royce, 14 Nov 2026: "Footnotes are to be used sparingly. Using footnotes to expl
 Royce ruled the first three on 14 Nov 2026. The fourth repeats `app/STYLE.md`.
 
 - Terms on Coverage stays the one glossary of the archive's words.
-- An explanatory page defines a term the first time it uses it, in that sentence or the next (rule 2).
+- An explanatory page defines a term of Parliament, the law, or the archive the first time it uses it, in that sentence or the next (rule 2). Web words and named services take the lighter treatment rule 2 gives them.
 - Any other page a lay reader sees, such as Home, uses a plain word in place of a term it would have to define.
 - Interface text links a term to Terms on Coverage, or opens its definition on a tap, and never explains it in brackets. A dotted-underlined term always opens its definition in a popover on tap (`PopoverDefinition`), never in a tooltip on hover. A note beside a printed value is not a term and keeps its tooltip. Royce picked this on 2 Dec 2026 (round 85).
 - (inferred) Describe the thing first, then give its name: "...leaves some details to be filled in later, without passing a new Act. These details are called subsidiary legislation."
@@ -267,9 +279,9 @@ Run this on each page you change, in order, and fix what fails before you move o
 
 1. Name the page's reader from the table. If the page isn't in the table, stop and ask.
 2. Under each heading, does the first sentence answer the heading?
-3. Mark every word a newcomer might not know, including short names and marks on the screen. On an explanatory page, is each defined where it first appears? On Home, is it replaced by a plain word? In interface text, does it link to Terms?
+3. Mark every word a newcomer might not know, including short names and marks on the screen. On an explanatory page, is each defined where it first appears? On Home, is it replaced by a plain word? In interface text, does it link to Terms? Is any web word or named service explained more than rule 2 allows?
 4. In page prose, does any sentence leave who, when, or where open? Replace "some", "others", "it", and "the authority" with who they mean when the text you were given says who. Otherwise list the question in your reply.
-5. For each sentence, would the reader miss it, and could they work it out from what the page already says? Cut it if they wouldn't miss it or could work it out.
+5. For each sentence, would the reader miss it, and could they work it out from what the page already says? Cut it if they wouldn't miss it or could work it out. Does each section take space in proportion to how much it matters to the reader?
 6. Before a list of kinds or ways, does a sentence say how many? Does every paragraph in a "First, Second" set have its marker? Does a closing summary open with a word such as "In all,"?
 7. Do sentences, paragraphs, and labels that do the same job start the same way?
 8. Is each example one or two sentences, real, linked to the exact speech or report, and free of any side-taking? Does the link text say what was asked, announced, or decided?
