@@ -120,31 +120,3 @@ jobs:
         scope: RUN_TIME
         type: SECRET
         value: ${HEALTHCHECKS_PING_URL}
-  - name: recheck
-    kind: SCHEDULED
-    github:
-      repo: openhansard/hansard-scraper
-      branch: master
-      deploy_on_push: true
-    dockerfile_path: Dockerfile
-    run_command: sh recheck.sh
-    instance_size_slug: apps-s-1vcpu-1gb
-    schedule:
-      cron: "30 18 * * *"
-      time_zone: UTC
-    envs:
-      - key: DATABASE_URL
-        scope: RUN_TIME
-        type: SECRET
-        value: ${SCRAPER_DATABASE_URL}
-      - key: TELEGRAM_BOT_TOKEN
-        scope: RUN_TIME
-        type: SECRET
-        value: ${TELEGRAM_BOT_TOKEN}
-      - key: TELEGRAM_CHAT_ID
-        scope: RUN_TIME
-        type: SECRET
-        value: ${TELEGRAM_CHAT_ID}
-      - key: CRAWL_GAP_SECONDS
-        scope: RUN_TIME
-        value: "5"
