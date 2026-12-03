@@ -145,10 +145,6 @@ jobs:
         scope: RUN_TIME
         type: SECRET
         value: ${TELEGRAM_CHAT_ID}
-      - key: HEALTHCHECKS_RECHECK_PING_URL
-        scope: RUN_TIME
-        type: SECRET
-        value: ${HEALTHCHECKS_RECHECK_PING_URL}
       - key: CRAWL_GAP_SECONDS
         scope: RUN_TIME
         value: "5"
