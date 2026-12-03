@@ -541,7 +541,7 @@ _POLICIES_SECTION_HEADINGS = (
     "<h2>Names, constituencies, and parties</h2>",
     "<h2>Errors and corrections</h2>",
     "<h2>Citing the record</h2>",
-    "<h2>Linking to a page</h2>",
+    "<h2>Linking to the site</h2>",
     "<h2>Removing a report</h2>",
     "<h2>Automated access</h2>",
     "<h2>Who runs the site</h2>",
@@ -623,25 +623,18 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         "<p>Copying the whole archive through the site is not allowed, and there is "
         "no bulk download yet.</p>"
     ) in lines
-    assert any(
-        line.endswith(
-            "no daily screen-reader user has tested the site. To report a problem, "
-            f"email {_POLICIES_EMAIL_LINK}.</p>"
-        )
-        for line in lines
-    )
-    assert any(
-        line.startswith(
-            '<p>The site counts visits with <a href="https://www.goatcounter.com/">'
-            "GoatCounter</a>, which stores no IP addresses or other personal data."
-        )
-        for line in lines
-    )
-    assert any(
-        line.startswith("<p>The site counts uses of Copy link, Cite, and links in")
-        and "displays of &quot;Search is busy&quot;." in line
-        for line in lines
-    )
+    assert (
+        f"<p>To report an accessibility issue, email {_POLICIES_EMAIL_LINK}.</p>"
+    ) in lines
+    assert (
+        '<p>The site uses <a href="https://www.goatcounter.com/">GoatCounter</a> to '
+        "collect anonymous statistics about visits and site usage. Search terms, "
+        "copied text, and IP addresses are not stored by GoatCounter.</p>"
+    ) in lines
+    assert (
+        "<p>Your browser stores the date of your last visit to help count returning "
+        "visitors. This date is never sent to the site.</p>"
+    ) in lines
     assert lines[-2] == "<p>Last revised 3 December 2026.</p>"
 
 
@@ -666,10 +659,9 @@ def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
         "GitHub, where issues are public.</p>"
     ) in lines
     assert any(
-        line.endswith("no daily screen-reader user has tested the site.</p>")
-        for line in lines
+        line.endswith("keyboard navigation and VoiceOver.</p>") for line in lines
     )
-    assert lines[-3].startswith("<p>The site sets no cookies of its own.")
+    assert lines[-3].startswith("<p>Open Hansard sets no cookies of its own.")
     assert lines[-2] == "<p>Last revised 3 December 2026.</p>"
 
 

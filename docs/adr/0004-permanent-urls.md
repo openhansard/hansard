@@ -32,3 +32,5 @@ Note, 2 December 2026. The Methods page merged into Coverage. `/about/coverage/m
 
 
 Note, 2 December 2026. The Coverage and Policies rewrite split "Citing and linking" on /about/policies in two. "Citing the record" keeps the `#citing-and-linking` anchor, and the checked paragraph link is now described under "Linking to a page" (`#linking`).
+
+Note, 3 December 2026. Royce rewrote that section and renamed it "Linking to the site", keeping the `#linking` anchor. It now states the promise and what a reader sees, and no longer describes how the link works. This record, its 18 October 2026 amendment above, is the one place that describes the 8-word check and the limit of older `#s{ordinal}` links.

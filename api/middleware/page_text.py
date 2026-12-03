@@ -222,7 +222,7 @@ _POLICIES_CITING_COLUMN_PREFIX = "For a court document citing a report before 10
 _POLICIES_CITING_COLUMN_SUFFIX = ' and add its printed column number. For reports from that date onwards, there is no column number to add. The copied citation is complete as it stands: "Singapore Parliamentary Debates, Official Report", the sitting\'s date in brackets, then "vol" and the volume number.'
 _POLICIES_LINKING_PARAGRAPHS = (
     "Links to reports and sittings never change.",
-    "A paragraph link carries its number and first 8 words. When the link opens, the site checks those words. If the paragraph moved within the report, the link opens its new place and says so. If no paragraph starts with those words, the link opens the report and says the paragraph is no longer there. Older links ending in #s12 carry no words to check, so an archive update can make them open a different paragraph.",
+    "Paragraph links continue to work if a paragraph moves within a report. If the paragraph can no longer be found, the link opens the report instead.",
 )
 _POLICIES_REMOVAL_INTRODUCTION = "Anyone can ask me to remove a report."
 _POLICIES_REMOVAL_EMAIL_PREFIX = "Email "
@@ -232,15 +232,17 @@ _POLICIES_REMOVAL_TAKEDOWN_PARAGRAPH = f"If Parliament asks, I'll remove it with
 _POLICIES_ACCESS_RATE_PREFIX = "Scripts and crawlers may read the site and its API at one request per second or slower. This limit applies to each person or organisation across all their scripts together. Send a User-Agent header identifying who runs the script or crawler and how to contact them, such as "
 _POLICIES_ACCESS_RATE_EXAMPLE = "research-bot (+name@example.org)"
 _POLICIES_ACCESS_BULK_PARAGRAPH = "Copying the whole archive through the site is not allowed, and there is no bulk download yet."
-_POLICIES_WHO_RUNS_PARAGRAPH = "The scraper is scheduled to check for new records daily, although keeping it running still means paying for hosting and updating it when Parliament's website changes. I'm currently the only person with access to the hosting and database accounts, which leaves the project dependent on me for that upkeep. I've made the scraper and the site public under the MIT licence so that someone else could rebuild the database from Parliament's website and run their own copy if I stop maintaining this one."
-_POLICIES_ACCESSIBILITY_STANDARD_PARAGRAPH = "I aim to meet WCAG 2.2 at level AA, a standard for making websites usable by people with disabilities. Before each update, a script checks text, border, and focus ring colours for enough contrast against their intended backgrounds. After each update, an automated checker tests the live home page, a report, and a search."
-_POLICIES_ACCESSIBILITY_TESTING_PARAGRAPH = "I've tested those three pages with the keyboard alone and VoiceOver, the Mac screen reader, and found no problems. Automated checks find only some problems, and no daily screen-reader user has tested the site."
-_POLICIES_ACCESSIBILITY_EMAIL_PREFIX = " To report a problem, email "
-_POLICIES_PRIVACY_COOKIES_PARAGRAPH = "The site sets no cookies of its own. A cookie is a small file kept in your browser. Cloudflare, the network in front of the site, sets one cookie, __cf_bm, to tell bots from people; it lasts 30 minutes. Cloudflare and DigitalOcean, which hosts the site, see each request's IP address, your device's address on the internet."
-_POLICIES_PRIVACY_COUNTING_PREFIX = "The site counts visits with "
+_POLICIES_WHO_RUNS_PARAGRAPHS = (
+    "I maintain Open Hansard independently.",
+    "The source code is public under the MIT licence, so anyone can rebuild and run their own copy of the site.",
+)
+_POLICIES_ACCESSIBILITY_PARAGRAPH = "I aim to meet WCAG 2.2 Level AA. The site undergoes automated accessibility checks with every update and has been tested using keyboard navigation and VoiceOver."
+_POLICIES_ACCESSIBILITY_EMAIL_PREFIX = "To report an accessibility issue, email "
+_POLICIES_PRIVACY_COOKIES_PARAGRAPH = "Open Hansard sets no cookies of its own. Cloudflare sets a 30-minute cookie to distinguish bots from people. Cloudflare and DigitalOcean receive visitors' IP addresses."
+_POLICIES_PRIVACY_COUNTING_PREFIX = "The site uses "
 _POLICIES_PRIVACY_COUNTING_LABEL = "GoatCounter"
-_POLICIES_PRIVACY_COUNTING_SUFFIX = ", which stores no IP addresses or other personal data. It records the page address, the site the visitor came from, the browser, the screen size, and the country and region. Search words are never sent."
-_POLICIES_PRIVACY_EVENTS_PARAGRAPH = "The site counts uses of Copy link, Cite, and links in search notes, without copied text or search words. It also counts displays of \"Search is busy\". The site keeps your last visit's date in your browser to count return visits, without sending the date or anything identifying you. When WhatsApp, Telegram, or another app fetches a link preview, the site counts it under the page address and app's name."
+_POLICIES_PRIVACY_COUNTING_SUFFIX = " to collect anonymous statistics about visits and site usage. Search terms, copied text, and IP addresses are not stored by GoatCounter."
+_POLICIES_PRIVACY_LAST_VISIT_PARAGRAPH = "Your browser stores the date of your last visit to help count returning visitors. This date is never sent to the site."
 _COVERAGE_TITLE = "What the archive covers"
 # NOTE: the same words as the summary in app/src/routes/about.coverage.index.tsx
 _COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report."
@@ -1390,14 +1392,13 @@ def _get_policies_removal_introduction_html(contact_email: Optional[str]) -> str
     )
 
 
-def _get_policies_accessibility_testing_html(contact_email: Optional[str]) -> str:
+def _get_policies_accessibility_email_lines(contact_email: Optional[str]) -> list[str]:
     if contact_email is None:
-        return f"<p>{escape(_POLICIES_ACCESSIBILITY_TESTING_PARAGRAPH)}</p>"
-    return (
-        f"<p>{escape(_POLICIES_ACCESSIBILITY_TESTING_PARAGRAPH)}"
-        f"{escape(_POLICIES_ACCESSIBILITY_EMAIL_PREFIX)}"
+        return []
+    return [
+        f"<p>{escape(_POLICIES_ACCESSIBILITY_EMAIL_PREFIX)}"
         f"{_get_email_link_html(contact_email)}.</p>"
-    )
+    ]
 
 
 def _get_policies_privacy_counting_lines(is_analytics_enabled: bool) -> list[str]:
@@ -1409,7 +1410,7 @@ def _get_policies_privacy_counting_lines(is_analytics_enabled: bool) -> list[str
             _get_link_html(_POLICIES_GOATCOUNTER_URL, _POLICIES_PRIVACY_COUNTING_LABEL),
             _POLICIES_PRIVACY_COUNTING_SUFFIX,
         ),
-        f"<p>{escape(_POLICIES_PRIVACY_EVENTS_PARAGRAPH)}</p>",
+        f"<p>{escape(_POLICIES_PRIVACY_LAST_VISIT_PARAGRAPH)}</p>",
     ]
 
 
@@ -1440,7 +1441,7 @@ def _get_policies_html(contact_email: Optional[str], is_analytics_enabled: bool)
                 _get_link_html(_OFFICIAL_RECORD_SEARCH_URL, _OFFICIAL_REPORT_LABEL),
                 _POLICIES_CITING_COLUMN_SUFFIX,
             ),
-            "<h2>Linking to a page</h2>",
+            "<h2>Linking to the site</h2>",
             *_get_paragraph_lines(_POLICIES_LINKING_PARAGRAPHS),
             "<h2>Removing a report</h2>",
             _get_policies_removal_introduction_html(contact_email),
@@ -1451,10 +1452,10 @@ def _get_policies_html(contact_email: Optional[str], is_analytics_enabled: bool)
             "<!--/email_off-->.</p>",
             f"<p>{escape(_POLICIES_ACCESS_BULK_PARAGRAPH)}</p>",
             "<h2>Who runs the site</h2>",
-            f"<p>{escape(_POLICIES_WHO_RUNS_PARAGRAPH)}</p>",
+            *_get_paragraph_lines(_POLICIES_WHO_RUNS_PARAGRAPHS),
             "<h2>Accessibility</h2>",
-            f"<p>{escape(_POLICIES_ACCESSIBILITY_STANDARD_PARAGRAPH)}</p>",
-            _get_policies_accessibility_testing_html(contact_email),
+            f"<p>{escape(_POLICIES_ACCESSIBILITY_PARAGRAPH)}</p>",
+            *_get_policies_accessibility_email_lines(contact_email),
             "<h2>Privacy</h2>",
             f"<p>{escape(_POLICIES_PRIVACY_COOKIES_PARAGRAPH)}</p>",
             *_get_policies_privacy_counting_lines(is_analytics_enabled),

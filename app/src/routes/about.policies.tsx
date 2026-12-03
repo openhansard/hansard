@@ -243,7 +243,7 @@ export const Route = createFileRoute('/about/policies')({
         <section aria-labelledby="linking" className="space-y-4">
           <HeadingSection
             id="linking"
-            name="Linking to a page"
+            name="Linking to the site"
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
@@ -251,13 +251,9 @@ export const Route = createFileRoute('/about/policies')({
             Links to reports and sittings never change.
           </p>
           <p className="max-w-prose">
-            A paragraph link carries its number and first 8 words. When the link
-            opens, the site checks those words. If the paragraph moved within
-            the report, the link opens its new place and says so. If no
-            paragraph starts with those words, the link opens the report and
-            says the paragraph is no longer there. Older links ending in #s12
-            carry no words to check, so an archive update can make them open a
-            different paragraph.
+            Paragraph links continue to work if a paragraph moves within a
+            report. If the paragraph can no longer be found, the link opens the
+            report instead.
           </p>
         </section>
 
@@ -329,15 +325,10 @@ export const Route = createFileRoute('/about/policies')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
+          <p className="max-w-prose">I maintain Open Hansard independently.</p>
           <p className="max-w-prose">
-            The scraper is scheduled to check for new records daily, although
-            keeping it running still means paying for hosting and updating it
-            when Parliament&apos;s website changes. I&apos;m currently the only
-            person with access to the hosting and database accounts, which
-            leaves the project dependent on me for that upkeep. I&apos;ve made
-            the scraper and the site public under the MIT licence so that
-            someone else could rebuild the database from Parliament&apos;s
-            website and run their own copy if I stop maintaining this one.
+            The source code is public under the MIT licence, so anyone can
+            rebuild and run their own copy of the site.
           </p>
         </section>
 
@@ -349,21 +340,16 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            I aim to meet WCAG 2.2 at level AA, a standard for making websites
-            usable by people with disabilities. Before each update, a script
-            checks text, border, and focus ring colours for enough contrast
-            against their intended backgrounds. After each update, an automated
-            checker tests the live home page, a report, and a search.
+            I aim to meet WCAG 2.2 Level AA. The site undergoes automated
+            accessibility checks with every update and has been tested using
+            keyboard navigation and VoiceOver.
           </p>
-          <p className="max-w-prose">
-            I&apos;ve tested those three pages with the keyboard alone and
-            VoiceOver, the Mac screen reader, and found no problems. Automated
-            checks find only some problems, and no daily screen-reader user has
-            tested the site.
-            {CONTACT_EMAIL && (
-              <> To report a problem, email {renderContactEmailLink()}.</>
-            )}
-          </p>
+          {CONTACT_EMAIL && (
+            <p className="max-w-prose">
+              To report an accessibility issue, email {renderContactEmailLink()}
+              .
+            </p>
+          )}
         </section>
 
         <section
@@ -377,33 +363,24 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            The site sets no cookies of its own. A cookie is a small file kept
-            in your browser. Cloudflare, the network in front of the site, sets
-            one cookie, __cf_bm, to tell bots from people; it lasts 30 minutes.
-            Cloudflare and DigitalOcean, which hosts the site, see each
-            request&apos;s IP address, your device&apos;s address on the
-            internet.
+            Open Hansard sets no cookies of its own. Cloudflare sets a 30-minute
+            cookie to distinguish bots from people. Cloudflare and DigitalOcean
+            receive visitors&apos; IP addresses.
           </p>
           {ANALYTICS_URL && (
             <>
               <p className="max-w-prose">
-                The site counts visits with{' '}
+                The site uses{' '}
                 <LinkExternal href={ANALYTICS_SITE_URL}>
                   GoatCounter
-                </LinkExternal>
-                , which stores no IP addresses or other personal data. It
-                records the page address, the site the visitor came from, the
-                browser, the screen size, and the country and region. Search
-                words are never sent.
+                </LinkExternal>{' '}
+                to collect anonymous statistics about visits and site usage.
+                Search terms, copied text, and IP addresses are not stored by
+                GoatCounter.
               </p>
               <p className="max-w-prose">
-                The site counts uses of Copy link, Copy citation, and links in
-                search notes, without copied text or search words. It also
-                counts displays of &quot;Search is busy&quot;. The site keeps
-                your last visit&apos;s date in your browser to count return
-                visits, without sending the date or anything identifying you.
-                When WhatsApp, Telegram, or another app fetches a link preview,
-                the site counts it under the page address and app&apos;s name.
+                Your browser stores the date of your last visit to help count
+                returning visitors. This date is never sent to the site.
               </p>
             </>
           )}
