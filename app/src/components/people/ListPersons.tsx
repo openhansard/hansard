@@ -1,11 +1,17 @@
 import type { PersonData } from '@/api/people/getAllPersons'
+import { HeadingSection } from '@/components/layout/HeadingSection'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
 import { ListPartyNotes } from '@/components/people/ListPartyNotes'
 import { TextMatchedNameSpelling } from '@/components/people/TextMatchedNameSpelling'
 import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
 import { TextHighlighted } from '@/components/reports/TextHighlighted'
-import { ENTITY_LINK_CLASS_NAME, LINK_CLASS_NAME } from '@/constants/constants'
+import {
+  ENTITY_LINK_CLASS_NAME,
+  LINK_CLASS_NAME,
+  SECTION_HEADING_CLASS_NAME,
+  SECTION_HEADING_ROW_CLASS_NAME,
+} from '@/constants/constants'
 import { formatParliament } from '@/lib/format'
 import {
   buildPersonSlug,
@@ -24,6 +30,21 @@ interface ListPersonsProps {
   constituencyPattern: RegExp | undefined
 }
 
+const LETTER_HEADING_ID_PREFIX = 'letter-'
+
+function groupPersonsByLetter(
+  persons: PersonData[]
+): Map<string, PersonData[]> {
+  const letterToPersons = new Map<string, PersonData[]>()
+  for (const person of persons) {
+    const letter = person.canonical_name.charAt(0).toUpperCase()
+    const letterPersons = letterToPersons.get(letter) ?? []
+    letterPersons.push(person)
+    letterToPersons.set(letter, letterPersons)
+  }
+  return letterToPersons
+}
+
 export function ListPersons({
   persons,
   typedName,
@@ -32,10 +53,98 @@ export function ListPersons({
 }: ListPersonsProps) {
   const membershipToPartyNote = getPersonsMembershipToPartyNote(persons)
 
+  // NOTE: a typed name narrows the list to a few people, and a letter heading over every one or two of them spreads the matches down the page, so the matches stay one list.
+  const isNameTyped = typedName.trim() !== ''
+
+  function renderPerson(person: PersonData) {
+    return (
+      <li
+        key={person.person_id}
+        className="border-separator space-y-1 border-b py-2 last:border-b-0"
+      >
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Link
+            to="/people/$personSlug"
+            params={{
+              personSlug: buildPersonSlug(person.person_id, person.person_slug),
+            }}
+            className={ENTITY_LINK_CLASS_NAME}
+          >
+            <TextHighlighted
+              text={person.canonical_name}
+              pattern={namePattern}
+            />
+          </Link>
+          {isSittingMember(person.memberships) && <BadgeSittingMember />}
+        </div>
+        <TextMatchedNameSpelling
+          typedName={typedName}
+          person={person}
+          namePattern={namePattern}
+        />
+        <p className="text-muted-foreground text-sm">
+          {person.memberships.map((membership, index) => (
+            <Fragment
+              key={`${membership.parliament_number}-${membership.party}`}
+            >
+              {index > 0 && '; '}
+              {formatParliament(membership.parliament_number)}
+              {membership.constituencies.map((constituency) => (
+                <Fragment key={constituency}>
+                  {', '}
+                  <Link
+                    to="/search"
+                    search={{ constituency }}
+                    className={LINK_CLASS_NAME}
+                  >
+                    <TextHighlighted
+                      text={constituency}
+                      pattern={constituencyPattern}
+                    />
+                  </Link>
+                </Fragment>
+              ))}
+              {`, ${membership.party}`}
+              <TextPartyNoteMarker
+                partyNote={membershipToPartyNote.get(membership)}
+              />
+            </Fragment>
+          ))}
+        </p>
+      </li>
+    )
+  }
+
   // NOTE: one status region holds the count or the empty notice, so a screen reader hears the change when the typed name stops matching.
   return (
     <>
       <div className="space-y-2">
+        {isNameTyped ? (
+          <ul>{persons.map(renderPerson)}</ul>
+        ) : (
+          <div className="space-y-8">
+            {[...groupPersonsByLetter(persons)].map(
+              ([letter, letterPersons]) => {
+                const headingId = `${LETTER_HEADING_ID_PREFIX}${letter}`
+                return (
+                  <section
+                    key={letter}
+                    aria-labelledby={headingId}
+                    className="space-y-2"
+                  >
+                    <HeadingSection
+                      id={headingId}
+                      name={letter}
+                      className={SECTION_HEADING_ROW_CLASS_NAME}
+                      headingClassName={SECTION_HEADING_CLASS_NAME}
+                    />
+                    <ul>{letterPersons.map(renderPerson)}</ul>
+                  </section>
+                )
+              }
+            )}
+          </div>
+        )}
         <div role="status">
           {persons.length === 0 ? (
             <NoticeEmpty
@@ -49,67 +158,6 @@ export function ListPersons({
             </p>
           )}
         </div>
-        <ul>
-          {persons.map((person) => (
-            <li
-              key={person.person_id}
-              className="border-separator space-y-1 border-b py-3 last:border-b-0"
-            >
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Link
-                  to="/people/$personSlug"
-                  params={{
-                    personSlug: buildPersonSlug(
-                      person.person_id,
-                      person.person_slug
-                    ),
-                  }}
-                  className={ENTITY_LINK_CLASS_NAME}
-                >
-                  <TextHighlighted
-                    text={person.canonical_name}
-                    pattern={namePattern}
-                  />
-                </Link>
-                {isSittingMember(person.memberships) && <BadgeSittingMember />}
-              </div>
-              <TextMatchedNameSpelling
-                typedName={typedName}
-                person={person}
-                namePattern={namePattern}
-              />
-              <p className="text-muted-foreground text-sm">
-                {person.memberships.map((membership, index) => (
-                  <Fragment
-                    key={`${membership.parliament_number}-${membership.party}`}
-                  >
-                    {index > 0 && '; '}
-                    {formatParliament(membership.parliament_number)}
-                    {membership.constituencies.map((constituency) => (
-                      <Fragment key={constituency}>
-                        {', '}
-                        <Link
-                          to="/search"
-                          search={{ constituency }}
-                          className={LINK_CLASS_NAME}
-                        >
-                          <TextHighlighted
-                            text={constituency}
-                            pattern={constituencyPattern}
-                          />
-                        </Link>
-                      </Fragment>
-                    ))}
-                    {`, ${membership.party}`}
-                    <TextPartyNoteMarker
-                      partyNote={membershipToPartyNote.get(membership)}
-                    />
-                  </Fragment>
-                ))}
-              </p>
-            </li>
-          ))}
-        </ul>
       </div>
       <ListPartyNotes notes={[...membershipToPartyNote.values()]} />
     </>

@@ -3,7 +3,9 @@ import { cn } from '@/lib/utils'
 
 const FILTER_WIDTHS = ['sm:w-72', 'sm:w-80']
 
-const PERSON_ROW_COUNT = 8
+const LETTER_GROUP_COUNT = 2
+
+const PERSON_ROW_COUNT = 4
 
 export function SkeletonPersons() {
   return (
@@ -38,18 +40,27 @@ export function SkeletonPersons() {
         <Skeleton className="hidden h-9 w-16 min-[32rem]:block" />
       </div>
       <div className="space-y-2">
-        <Skeleton className="h-4 w-20" />
-        <ol>
-          {Array.from({ length: PERSON_ROW_COUNT }, (_, index) => (
-            <li
-              key={index}
-              className="border-separator space-y-1 border-b py-3 last:border-b-0"
-            >
-              <Skeleton className="h-5 w-48" />
-              <Skeleton className="h-4 w-full max-w-md" />
-            </li>
+        <div className="space-y-8">
+          {Array.from({ length: LETTER_GROUP_COUNT }, (_, groupIndex) => (
+            <div key={groupIndex} className="space-y-2">
+              <div className="border-separator border-b pb-1">
+                <Skeleton className="h-7 w-8" />
+              </div>
+              <ol>
+                {Array.from({ length: PERSON_ROW_COUNT }, (_, index) => (
+                  <li
+                    key={index}
+                    className="border-separator space-y-1 border-b py-2 last:border-b-0"
+                  >
+                    <Skeleton className="h-5 w-48" />
+                    <Skeleton className="h-4 w-full max-w-md" />
+                  </li>
+                ))}
+              </ol>
+            </div>
           ))}
-        </ol>
+        </div>
+        <Skeleton className="h-4 w-20" />
       </div>
     </div>
   )
