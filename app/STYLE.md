@@ -485,11 +485,6 @@ const [isOpen, setIsOpen] = useState<boolean>(false)
 When the trigger sits inside a clickable parent (e.g. a table row), always call `e.stopPropagation()` on the trigger to prevent the row click from firing as well:
 
 ```tsx
-function stopRowClick(event: MouseEvent) {
-  event.stopPropagation()
-}
-
-// ...
 <DialogTrigger asChild>
   <button onClick={stopRowClick}>
     <Trash2 size={20} />
