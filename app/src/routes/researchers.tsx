@@ -86,10 +86,7 @@ export const Route = createFileRoute('/researchers')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p className="max-w-prose">
-            There is no bulk download yet, but I&apos;ll offer one once enough
-            researchers ask for it.
-          </p>
+          <p className="max-w-prose">The archive has no bulk download.</p>
         </section>
 
         <section
