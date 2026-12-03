@@ -2,7 +2,7 @@
 
 This guide is for anyone who writes or rewrites text on openhansard.sg. Royce owns the site, and every principle here comes from a comment he made on a draft. Each principle gives the instruction, quotes his comment with its date, and shows a passage before and after the change he asked for. A rule marked (inferred) rests on a pattern in drafts he approved, not on words he wrote.
 
-Work in this order. Find the page's reader, apply the nine principles, apply the mechanics, then run the checklist at the end on every page you change.
+Work in this order. Find the page's reader, apply the ten principles, apply the mechanics, then run the checklist at the end on every page you change.
 
 ## What you must not change
 
@@ -178,6 +178,17 @@ Check the scope of each claim. Name the body that actually acts, and include eve
 - Before: "Through motions, Parliament can endorse or criticise Government policies."
 - After: "Through motions, Parliament can endorse or criticise Government policies, or express an opinion on other matters."
 
+### 10. Own the limit before the rule
+
+A rule or promise opens with "I" and the limit behind it only when three things hold. A reader who found the fact out would hold it against the site. The rule is the remedy that a ruling, an ADR or Royce's own published text records, and it costs him something. The sentence gives the fact and never its content: that he has views, not which. Then the paragraph opens with "I", states the fact flat, with no hedge and no excuse, and gives the rule as its consequence. When any of the three fails, keep the archive or Parliament as the subject and give the recorded reason or none. Use it once in a section, on the explanatory pages only, where Voice allows "I". The first sentence under the heading still answers the heading.
+
+> "there is something almost noble, selfless, and humble when, before explaining a principle, starting with the word "I". There is a clear signal of taking responsibility for what comes. Then, it is followed by an unabashed description of ones own flaws: the tendency to take sides when it comes to politics. Which at first glance might seem like a flaw, but is actually something that all humans have. Then, stating a policy to counteract this human flaw that I have chosen." (3 Dec 2026)
+
+- Before: "The site doesn't rank MPs, compare parties, or interpret the record because my political views would inevitably influence any analysis I published."
+- After: "I have political views of my own, and they would inevitably influence any analysis I published. For that reason, the site does not rank MPs, compare political parties, or offer interpretations of the parliamentary record."
+
+Reversed, the rule reads as a limitation with an excuse attached. An admission that fails the first two tests reads as candour put on for show. A brief gives the writer the recorded reason and never asks the writer to supply one.
+
 ## Mechanics
 
 ### Sentences
@@ -268,3 +279,4 @@ Run this on each page you change, in order, and fix what fails before you move o
 13. On a lay page, are rates given as percentages? Does it carry confidence limits or sample sizes, which belong in the check reports?
 14. On an explanatory page, is it "I", never "we", with no name outside About? If a sentence adds a second idea after a comma, split it.
 15. Is every fact, figure, date, name, link target, placeholder, and kept word unchanged? On Home and About, did you add no sentence? List every fact you cut and every question you couldn't answer from the text.
+16. Does any paragraph open with "I" and a limit? If so, do the three tests of principle 10 hold, and does the rule's reason trace to a ruling, an ADR or Royce's own text?
