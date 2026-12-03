@@ -19,17 +19,35 @@ import {
 } from '@/components/ui/breadcrumb'
 import { FILTER_ALL } from '@/constants/constants'
 import { DivisionCountFilter } from '@/constants/divisions/enums'
+import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
+import { ReportType } from '@/constants/reports/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { formatCount, mapFilterToSearchValue } from '@/lib/utils'
+import {
+  formatCount,
+  isEveryWordMatched,
+  mapFilterToSearchValue,
+  splitIntoWords,
+} from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Vote } from 'lucide-react'
+import { useState } from 'react'
 import { z } from 'zod'
 
 const divisionsSearchSchema = z.object({
+  title: z.string().optional(),
   parliament: z.coerce.number().int().min(0).optional(),
+  type: z.enum(ReportType).optional().catch(undefined),
   noes: z.enum(DivisionCountFilter).optional().catch(undefined),
   abstentions: z.enum(DivisionCountFilter).optional().catch(undefined),
 })
+
+interface DivisionFilters {
+  titleWords: string[]
+  parliament: number | undefined
+  type: ReportType | undefined
+  noes: DivisionCountFilter | undefined
+  abstentions: DivisionCountFilter | undefined
+}
 
 function isMatchingCount(
   count: number | null,
@@ -40,17 +58,20 @@ function isMatchingCount(
   return countFilter === DivisionCountFilter.WITH ? hasCount : !hasCount
 }
 
-function filterDivisions(
-  divisions: DivisionData[],
-  parliament: number | undefined,
-  noes: DivisionCountFilter | undefined,
-  abstentions: DivisionCountFilter | undefined
-): DivisionData[] {
-  return divisions.filter(
-    (division) =>
-      (parliament === undefined || division.parliament_number === parliament) &&
-      isMatchingCount(division.noes, noes) &&
-      isMatchingCount(division.abstentions, abstentions)
+function isMatchingDivision(
+  division: DivisionData,
+  filters: DivisionFilters
+): boolean {
+  return (
+    isEveryWordMatched(
+      filters.titleWords,
+      splitIntoWords(division.report_title ?? '')
+    ) &&
+    (filters.parliament === undefined ||
+      division.parliament_number === filters.parliament) &&
+    (filters.type === undefined || division.report_type === filters.type) &&
+    isMatchingCount(division.noes, filters.noes) &&
+    isMatchingCount(division.abstentions, filters.abstentions)
   )
 }
 
@@ -66,14 +87,30 @@ function getParliamentsWithDivisions(
     .sort((first, second) => second.parliament_number - first.parliament_number)
 }
 
+function getReportTypesWithDivisions(divisions: DivisionData[]): ReportType[] {
+  const reportTypes = new Set(divisions.map((division) => division.report_type))
+  return (Object.keys(REPORT_TYPE_LABELS) as ReportType[]).filter(
+    (reportType) => reportTypes.has(reportType)
+  )
+}
+
 export const Route = createFileRoute('/divisions')({
   validateSearch: divisionsSearchSchema,
   component: function PageDivisions() {
     useDocumentTitle('Divisions')
-    const { parliament, noes, abstentions } = Route.useSearch()
+    const { title, parliament, type, noes, abstentions } = Route.useSearch()
     const navigate = useNavigate()
     const parliaments = useGetAllParliaments()
     const divisions = useGetAllDivisions()
+    // The router commits a search change a microtask after navigate, too late
+    // for a controlled input, so the typed words live in state and are reset
+    // only when the URL words change from elsewhere, such as the Clear link.
+    const [typedTitle, setTypedTitle] = useState<string>(title ?? '')
+    const [lastUrlTitle, setLastUrlTitle] = useState<string | undefined>(title)
+    if (title !== lastUrlTitle) {
+      setLastUrlTitle(title)
+      setTypedTitle(title ?? '')
+    }
     const isLoading = parliaments.isLoading || divisions.isLoading
     const isLoadingError =
       parliaments.isLoadingError || divisions.isLoadingError
@@ -86,11 +123,14 @@ export const Route = createFileRoute('/divisions')({
 
     function applyFilters(values: FormFilterDivisionsValues) {
       const parliamentValue = mapFilterToSearchValue(values.parliament)
+      setTypedTitle(values.title)
       void navigate({
         to: '/divisions',
         search: {
+          title: values.title.trim() === '' ? undefined : values.title,
           parliament:
             parliamentValue === undefined ? undefined : Number(parliamentValue),
+          type: mapFilterToSearchValue(values.type) as ReportType | undefined,
           noes: mapFilterToSearchValue(values.noes) as
             DivisionCountFilter | undefined,
           abstentions: mapFilterToSearchValue(values.abstentions) as
@@ -110,18 +150,24 @@ export const Route = createFileRoute('/divisions')({
           />
         )
       }
-      const shownDivisions = filterDivisions(
-        divisions.data,
+      const filters: DivisionFilters = {
+        titleWords: splitIntoWords(typedTitle),
         parliament,
+        type,
         noes,
-        abstentions
+        abstentions,
+      }
+      const shownDivisions = divisions.data.filter((division) =>
+        isMatchingDivision(division, filters)
       )
       return (
         <div className="space-y-6">
           <FormFilterDivisions
             values={{
+              title: typedTitle,
               parliament:
                 parliament === undefined ? FILTER_ALL : String(parliament),
+              type: type ?? FILTER_ALL,
               noes: noes ?? FILTER_ALL,
               abstentions: abstentions ?? FILTER_ALL,
             }}
@@ -129,6 +175,7 @@ export const Route = createFileRoute('/divisions')({
               parliaments.data.parliaments,
               divisions.data
             )}
+            reportTypes={getReportTypesWithDivisions(divisions.data)}
             onChange={applyFilters}
           />
           <ListDivisionsByParliament divisions={shownDivisions} />
@@ -137,7 +184,7 @@ export const Route = createFileRoute('/divisions')({
               <NoticeEmpty
                 icon={Vote}
                 title="No divisions match these filters"
-                description="Try fewer filters."
+                description="Try fewer filters or a different spelling."
               />
             ) : (
               <p className="text-muted-foreground text-sm">
