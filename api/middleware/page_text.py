@@ -333,7 +333,7 @@ _COVERAGE_GAP_SUBSECTIONS = (
         "Reports and laws have three limits:",
         (
             'Attachments such as planned spending lists sometimes have the type "{speaker_type_label}", for statements by the presiding officer, the person running the sitting.',
-            "Links from each Act (a law Parliament passed) to its Bills (proposed laws) use copies of {act_source_name} from July to December 2024. Later changes aren't listed yet.",
+            "Links from 526 Acts to their Bills use copies of {act_source_name} taken on 13 November 2026. Changes made after that date aren't listed.",
             "As of 30 November 2026, Parliament's online list lacks at least two Select Committee reports that the debates show were presented. Bill timelines use that list, so a missing \"Select Committee report\" row doesn't mean the committee never reported.",
         ),
     ),

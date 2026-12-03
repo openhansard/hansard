@@ -451,9 +451,9 @@ export const Route = createFileRoute('/about/coverage/')({
                 sitting.
               </li>
               <li>
-                Links from each Act (a law Parliament passed) to its Bills
-                (proposed laws) use copies of {ACT_SOURCE_NAME} from July to
-                December 2024. Later changes aren&apos;t listed yet.
+                Links from 526 Acts to their Bills use copies of{' '}
+                {ACT_SOURCE_NAME} taken on 13 November 2026. Changes made after
+                that date aren&apos;t listed.
               </li>
               <li>
                 As of 30 November 2026, Parliament&apos;s online list lacks at
