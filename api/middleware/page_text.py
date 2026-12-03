@@ -636,7 +636,12 @@ _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
         None,
     ),
     (
-        "An MP can claim a division to have each MP's vote counted. The record then lists every name under Aye, No, or abstained. An MP who disagrees can instead ask for their dissent to be recorded under their name without a division.",
+        "Any MP may call for a division, which records how each MP voted: Aye, No or abstained. An MP may also have their dissent recorded by name without a division.",
+        (),
+        None,
+    ),
+    (
+        "Constitutional amendments require a two-thirds majority at both the second and third readings. The Chair therefore calls a division even if no MP objects.",
         (),
         None,
     ),
