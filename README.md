@@ -29,12 +29,15 @@ I had a few uses in mind: looking up what your MP has said, following politician
 
 You can start with a person, a sitting or a subject and follow the links between them:
 
-- [Find your MP](https://openhansard.sg/people?constituency=Ang%20Mo%20Kio&parliament=15) by choosing a constituency on the people page, starting with the latest Parliament.
-- [A person's page](https://openhansard.sg/people/399-louis-ng-kok-kwang) brings together the Parliaments they sat in, their attendance and their contributions, with links to the reports they contributed to.
+- [Find your MP](https://openhansard.sg/people?constituency=Ang%20Mo%20Kio&parliament=15) by choosing a constituency on People, starting with the latest Parliament. "Find your constituency" beside the constituency filter on People and Search opens the Elections Department's postal code lookup.
+- [A person's page](https://openhansard.sg/people/399-louis-ng-kok-kwang) brings together the Parliaments they sat in, their attendance, and their contributions. Its tabs are All reports, Questions asked, and Bills spoken on. You can narrow All reports by report type. The Bills spoken on tab lists the Bills they spoke on, each with its debates.
 - [A report](https://openhansard.sg/reports/written-answer-16079) groups the text into speeches, with links to speakers where they've been identified. The transcript keeps its original spelling, even when a misspelt speaker label links to the right person.
-- [A speech link](https://openhansard.sg/reports/written-answer-16079?s=1&q=asked+the+minister+for+manpower+a+apart+from) takes you straight to a contribution. Copy link, Cite and Report an error sit on each paragraph so you can share it, quote it or flag a problem where you found it.
+- [A speech link](https://openhansard.sg/reports/written-answer-16079?s=1&q=asked+the+minister+for+manpower+a+apart+from) takes you straight to a contribution. Each paragraph has Copy link, Copy citation, Embed, and Report an error.
 - [A sitting](https://openhansard.sg/sittings/2024-03-06) puts the day's reports beside its lists of members present and absent.
-- [Search](https://openhansard.sg/search?q=heat%20stress) lets you follow a subject through speeches and report titles, then narrow it by Parliament, date, report type, person or constituency.
+- [Search](https://openhansard.sg/search?q=heat%20stress) looks through speeches and report titles. You can narrow it by Parliament, date, report type, person, or constituency. It also reads legal search shorthand: quotes for a phrase, OR for alternatives, NOT or a leading minus to leave a word out, and ! or a trailing * for any ending. Use w/5 or /5 for words within five of each other, or /p for the same paragraph. Try [hawker w/5 rent](https://openhansard.sg/search?q=hawker%20w/5%20rent).
+- [An Act's page](https://openhansard.sg/acts/PDPA2012) lists the Bills that made and amended it, their readings, and links to the debates.
+- [Ministries](https://openhansard.sg/ministries) lists the names and titles of Singapore's ministries, portfolios, and offices as Parliament's attendance lists print them.
+- [A report with a recorded vote](https://openhansard.sg/reports/00075604-WA.00072155-ZZ_1) shows the vote counts and how each member voted, where Hansard printed their names. Lists of reports mark it with a Division badge.
 
 ## Status
 
