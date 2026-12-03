@@ -112,37 +112,48 @@ export const Route = createFileRoute('/reports/$reportSlug')({
     }
 
     return (
-      <div className="space-y-8">
-        <div className="space-y-6">
-          <SectionReportHeader
-            report={data}
-            officialRecordUrl={
-              isReportTextUnavailable(data) ? null : data.official_record_url
-            }
+      <>
+        <div className="space-y-8">
+          <div className="space-y-6">
+            <SectionReportHeader
+              report={data}
+              officialRecordUrl={
+                isReportTextUnavailable(data) ? null : data.official_record_url
+              }
+            />
+            {renderBody(
+              data,
+              highlightTerms,
+              matchedWordsResponse?.words ?? []
+            )}
+          </div>
+          {data.referenced_written_answer !== null && (
+            <NoticeReferencedReport
+              label={REFERENCED_WRITTEN_ANSWER_LABEL}
+              report={data.referenced_written_answer}
+            />
+          )}
+          {data.referencing_oral_answer !== null && (
+            <NoticeReferencedReport
+              label={REFERENCING_ORAL_ANSWER_LABEL}
+              report={data.referencing_oral_answer}
+            />
+          )}
+          <ListReportNeighbours
+            sittingDate={data.sitting_date}
+            previousReport={data.previous_report}
+            nextReport={data.next_report}
           />
-          {renderBody(data, highlightTerms, matchedWordsResponse?.words ?? [])}
+          <div className="border-separator space-y-1 border-t pt-4">
+            <TextSource
+              sittingDate={data.sitting_date}
+              officialRecordUrl={null}
+            />
+            <TextReportProblem title={data.title} />
+          </div>
         </div>
-        {data.referenced_written_answer !== null && (
-          <NoticeReferencedReport
-            label={REFERENCED_WRITTEN_ANSWER_LABEL}
-            report={data.referenced_written_answer}
-          />
-        )}
-        {data.referencing_oral_answer !== null && (
-          <NoticeReferencedReport
-            label={REFERENCING_ORAL_ANSWER_LABEL}
-            report={data.referencing_oral_answer}
-          />
-        )}
-        <ListReportNeighbours
-          sittingDate={data.sitting_date}
-          previousReport={data.previous_report}
-          nextReport={data.next_report}
-        />
-        <TextSource sittingDate={data.sitting_date} officialRecordUrl={null} />
-        <TextReportProblem title={data.title} />
         <TextPrintedAddress />
-      </div>
+      </>
     )
   },
 })
