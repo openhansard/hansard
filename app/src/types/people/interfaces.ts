@@ -36,6 +36,7 @@ export interface PartyNote {
 
 export interface HandAliasSource {
   url: string
+  title: string
 }
 
 export interface HandAliasNote {

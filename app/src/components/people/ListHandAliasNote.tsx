@@ -2,7 +2,7 @@ import { LinkExternal } from '@/components/layout/LinkExternal'
 import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
 import { HAND_ALIAS_NOTE_ID } from '@/constants/people/constants'
-import { formatSittingDate, formatSourceUrlHost } from '@/lib/format'
+import { formatSittingDate } from '@/lib/format'
 import type { HandAliasNote } from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
@@ -36,9 +36,7 @@ export function ListHandAliasNote({
         {handAliasNote.sources.map((source, index) => (
           <Fragment key={source.url}>
             {index > 0 && SOURCE_SEPARATOR}
-            <LinkExternal href={source.url}>
-              {formatSourceUrlHost(source.url)}
-            </LinkExternal>
+            <LinkExternal href={source.url}>{source.title}</LinkExternal>
           </Fragment>
         ))}
         )

@@ -90,9 +90,11 @@ export const PERSON_ID_TO_HAND_ALIAS_NOTE: Partial<
     sources: [
       {
         url: 'https://en.wikipedia.org/wiki/Fong_Sip_Chee',
+        title: 'Fong Sip Chee',
       },
       {
         url: 'https://en.wikipedia.org/wiki/3rd_Legislative_Assembly_of_Singapore',
+        title: '3rd Legislative Assembly of Singapore',
       },
     ],
   },
