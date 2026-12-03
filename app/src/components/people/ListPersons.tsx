@@ -53,9 +53,6 @@ export function ListPersons({
 }: ListPersonsProps) {
   const membershipToPartyNote = getPersonsMembershipToPartyNote(persons)
 
-  // NOTE: a typed name narrows the list to a few people, and a letter heading over every one or two of them spreads the matches down the page, so the matches stay one list.
-  const isNameTyped = typedName.trim() !== ''
-
   function renderPerson(person: PersonData) {
     return (
       <li
@@ -119,32 +116,26 @@ export function ListPersons({
   return (
     <>
       <div className="space-y-2">
-        {isNameTyped ? (
-          <ul>{persons.map(renderPerson)}</ul>
-        ) : (
-          <div className="space-y-8">
-            {[...groupPersonsByLetter(persons)].map(
-              ([letter, letterPersons]) => {
-                const headingId = `${LETTER_HEADING_ID_PREFIX}${letter}`
-                return (
-                  <section
-                    key={letter}
-                    aria-labelledby={headingId}
-                    className="space-y-2"
-                  >
-                    <HeadingSection
-                      id={headingId}
-                      name={letter}
-                      className={SECTION_HEADING_ROW_CLASS_NAME}
-                      headingClassName={SECTION_HEADING_CLASS_NAME}
-                    />
-                    <ul>{letterPersons.map(renderPerson)}</ul>
-                  </section>
-                )
-              }
-            )}
-          </div>
-        )}
+        <div className="space-y-8">
+          {[...groupPersonsByLetter(persons)].map(([letter, letterPersons]) => {
+            const headingId = `${LETTER_HEADING_ID_PREFIX}${letter}`
+            return (
+              <section
+                key={letter}
+                aria-labelledby={headingId}
+                className="space-y-2"
+              >
+                <HeadingSection
+                  id={headingId}
+                  name={letter}
+                  className={SECTION_HEADING_ROW_CLASS_NAME}
+                  headingClassName={SECTION_HEADING_CLASS_NAME}
+                />
+                <ul>{letterPersons.map(renderPerson)}</ul>
+              </section>
+            )
+          })}
+        </div>
         <div role="status">
           {persons.length === 0 ? (
             <NoticeEmpty
