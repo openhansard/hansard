@@ -198,28 +198,31 @@ _POLICIES_WHOSE_PARAGRAPHS = (
     "The archive keeps speech text and office titles as Parliament's online copy reads them, faults included. Parliament's printed record numbers its columns of text. I add notes beside two kinds of value I think are wrong: column numbers out of step with neighbouring numbers and misread office titles on a Member's Offices chart.",
 )
 _POLICIES_NAMES_PARAGRAPHS = (
-    "The site uses one form for each member's name, constituency (the area they represent), and party. Names put the given name first and omit titles such as Dr or Mdm. Elected Members' names use the Elections Department's spellings; constituencies use its division names. Member pages list other spellings found in the record.",
-    "Parties are those on the ballot at the election that seated the Member. A Speaker who holds a seat shows that party. If a member changes party during that Parliament, a note beside the party gives the date, what happened, and a source.",
-    'A Nominated Member, appointed rather than elected, shows "Nominated Member of Parliament", as Parliament\'s list of Members does. "Non-partisan" is kept for Presidents, and for the Speaker and the nominated and official Members of the Legislative Assembly before 1963.',
+    "The site uses the Elections Department's spellings for elected Members and its names for constituencies. Member pages list other spellings found in the record.",
+    "A Member's party is the one they stood for at the election. Changes in party during that Parliament are noted and sourced.",
 )
 # NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN and ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
 _ERROR_SHARE_TO_PARLIAMENT_ELEVEN = "0.07%"
 _ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = "0.02%"
-_POLICIES_ERRORS_PREFIX = "I'll fix text that doesn't match the Official Report and speeches credited to the wrong person. Errors in Parliament's text stay as Parliament's copy reads them. The "
+_POLICIES_ERRORS_PARAGRAPH = "I'll fix text that doesn't match the Official Report and speeches credited to the wrong person. Errors in Parliament's own text are left unchanged."
+_POLICIES_ERRORS_LOG_PREFIX = "The "
 _POLICIES_ERRORS_LOG_LABEL = "corrections log"
-_POLICIES_ERRORS_LOG_SUFFIX = (
-    " lists every fix, newest first, with what changed and when. "
-)
+_POLICIES_ERRORS_LOG_SUFFIX = " lists every fix. "
 _POLICIES_ERRORS_COVERAGE_LABEL = "Coverage"
-_POLICIES_ERRORS_COVERAGE_SUFFIX = " explains the accuracy checks and their limits."
-_POLICIES_ERRORS_FORM_PREFIX = "You can report an error through the "
-_POLICIES_ERRORS_FORM_LABEL = "Report an error form"
-_POLICIES_ERRORS_FORM_SUFFIX = " on GitHub, where issues are public."
-_POLICIES_ERRORS_EMAIL_PREFIX = ' There are also two email options: "Report an error" on a paragraph, report page, or Member page opens an email with the link filled in, or you can email '
-_POLICIES_ERRORS_EMAIL_SUFFIX = " directly."
-_POLICIES_CITING_PARAGRAPH = "Cite on a paragraph copies its citation, a link to the paragraph here, and a link to the Official Report. The copied citation includes the printed column number where one exists, even if the site marks it as a likely misprint. Copy citation on a report adds no column number."
-_POLICIES_CITING_COLUMN_PREFIX = "For a court document citing a report before 10 September 2012, you should include the printed column number where one exists. If the citation has none, find the passage in the "
-_POLICIES_CITING_COLUMN_SUFFIX = ' and add its printed column number. For reports from that date onwards, there is no column number to add. The copied citation is complete as it stands: "Singapore Parliamentary Debates, Official Report", the sitting\'s date in brackets, then "vol" and the volume number.'
+_POLICIES_ERRORS_COVERAGE_SUFFIX = (
+    " explains how I check the record and the limits of those checks."
+)
+_POLICIES_ERRORS_REPORT_PREFIX = "To report an error, "
+_POLICIES_ERRORS_REPORT_BUTTON = 'use "Report an error" on the relevant page, '
+_POLICIES_ERRORS_FORM_LABEL = "open a public issue on GitHub"
+_POLICIES_ERRORS_EMAIL_PREFIX = ", or email "
+_POLICIES_CITING_PARAGRAPH = 'Use "Copy citation" on a paragraph or report to copy its citation and links to the record.'
+_POLICIES_CITING_COLUMN_PREFIX = (
+    "For court documents, include the column number as printed in the "
+)
+_POLICIES_CITING_COLUMN_SUFFIX = (
+    ", where one exists. Reports from 10 September 2012 onwards have no column numbers."
+)
 _POLICIES_LINKING_PARAGRAPHS = (
     "Links to reports and sittings never change.",
     "Paragraph links continue to work if a paragraph moves within a report. If the paragraph can no longer be found, the link opens the report instead.",
@@ -1371,17 +1374,17 @@ def _get_policies_link_paragraph_html(prefix: str, link_html: str, suffix: str) 
 
 
 def _get_policies_report_an_error_html(contact_email: Optional[str]) -> str:
-    form_html = (
-        f"{escape(_POLICIES_ERRORS_FORM_PREFIX)}"
-        f"{_get_link_html(_POLICIES_REPORT_ERROR_FORM_URL, _POLICIES_ERRORS_FORM_LABEL)}"
-        f"{escape(_POLICIES_ERRORS_FORM_SUFFIX)}"
+    form_link_html = _get_link_html(
+        _POLICIES_REPORT_ERROR_FORM_URL, _POLICIES_ERRORS_FORM_LABEL
     )
     if contact_email is None:
-        return f"<p>{form_html}</p>"
+        return f"<p>{escape(_POLICIES_ERRORS_REPORT_PREFIX)}{form_link_html}.</p>"
     return (
-        f"<p>{form_html}{escape(_POLICIES_ERRORS_EMAIL_PREFIX)}"
-        f"{_get_email_link_html(contact_email)}"
-        f"{escape(_POLICIES_ERRORS_EMAIL_SUFFIX)}</p>"
+        f"<p>{escape(_POLICIES_ERRORS_REPORT_PREFIX)}"
+        f"{escape(_POLICIES_ERRORS_REPORT_BUTTON)}"
+        f"{form_link_html}"
+        f"{escape(_POLICIES_ERRORS_EMAIL_PREFIX)}"
+        f"{_get_email_link_html(contact_email)}.</p>"
     )
 
 
@@ -1432,7 +1435,8 @@ def _get_policies_html(contact_email: Optional[str], is_analytics_enabled: bool)
             "<h2>Names, constituencies, and parties</h2>",
             *_get_paragraph_lines(_POLICIES_NAMES_PARAGRAPHS),
             "<h2>Errors and corrections</h2>",
-            f"<p>{escape(_POLICIES_ERRORS_PREFIX)}"
+            f"<p>{escape(_POLICIES_ERRORS_PARAGRAPH)}</p>",
+            f"<p>{escape(_POLICIES_ERRORS_LOG_PREFIX)}"
             f"{_get_link_html(_CORRECTIONS_LOG_URL, _POLICIES_ERRORS_LOG_LABEL)}"
             f"{escape(_POLICIES_ERRORS_LOG_SUFFIX)}"
             f"{_get_link_html(_POLICIES_COVERAGE_ATTRIBUTION_PATH, _POLICIES_ERRORS_COVERAGE_LABEL)}"

@@ -147,25 +147,13 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            The site uses one form for each member&apos;s name, constituency
-            (the area they represent), and party. Names put the given name first
-            and omit titles such as Dr or Mdm. Elected Members&apos; names use
-            the Elections Department&apos;s spellings; constituencies use its
-            division names. Member pages list other spellings found in the
-            record.
+            The site uses the Elections Department&apos;s spellings for elected
+            Members and its names for constituencies. Member pages list other
+            spellings found in the record.
           </p>
           <p className="max-w-prose">
-            Parties are those on the ballot at the election that seated the
-            Member. A Speaker who holds a seat shows that party. If a member
-            changes party during that Parliament, a note beside the party gives
-            the date, what happened, and a source.
-          </p>
-          <p className="max-w-prose">
-            A Nominated Member, appointed rather than elected, shows
-            &quot;Nominated Member of Parliament&quot;, as Parliament&apos;s
-            list of Members does. &quot;Non-partisan&quot; is kept for
-            Presidents, and for the Speaker and the nominated and official
-            Members of the Legislative Assembly before 1963.
+            A Member&apos;s party is the one they stood for at the election.
+            Changes in party during that Parliament are noted and sourced.
           </p>
         </section>
 
@@ -179,11 +167,14 @@ export const Route = createFileRoute('/about/policies')({
           <p className="max-w-prose">
             I&apos;ll fix text that doesn&apos;t match the Official Report and
             speeches credited to the wrong person. Errors in Parliament&apos;s
-            text stay as Parliament&apos;s copy reads them. The{' '}
+            own text are left unchanged.
+          </p>
+          <p className="max-w-prose">
+            The{' '}
             <LinkExternal href={CORRECTIONS_LOG_URL}>
               corrections log
             </LinkExternal>{' '}
-            lists every fix, newest first, with what changed and when.{' '}
+            lists every fix.{' '}
             <Link
               to="/about/coverage"
               hash={METHODS_ATTRIBUTION_HEADING_ID}
@@ -191,23 +182,17 @@ export const Route = createFileRoute('/about/policies')({
             >
               Coverage
             </Link>{' '}
-            explains the accuracy checks and their limits.
+            explains how I check the record and the limits of those checks.
           </p>
           <p className="max-w-prose">
-            You can report an error through the{' '}
-            <LinkExternal href={REPORT_ERROR_FORM_URL}>
-              Report an error form
-            </LinkExternal>{' '}
-            on GitHub, where issues are public.
+            To report an error,{' '}
             {CONTACT_EMAIL && (
-              <>
-                {' '}
-                There are also two email options: &quot;Report an error&quot; on
-                a paragraph, report page, or Member page opens an email with the
-                link filled in, or you can email {renderContactEmailLink()}{' '}
-                directly.
-              </>
+              <>use &quot;Report an error&quot; on the relevant page, </>
             )}
+            <LinkExternal href={REPORT_ERROR_FORM_URL}>
+              open a public issue on GitHub
+            </LinkExternal>
+            {CONTACT_EMAIL && <>, or email {renderContactEmailLink()}</>}.
           </p>
         </section>
 
@@ -219,24 +204,16 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            Copy citation on a paragraph copies its citation, a link to the
-            paragraph here, and a link to the Official Report. The copied
-            citation includes the printed column number where one exists, even
-            if the site marks it as a likely misprint. Copy citation on a report
-            adds no column number.
+            Use &quot;Copy citation&quot; on a paragraph or report to copy its
+            citation and links to the record.
           </p>
           <p className="max-w-prose">
-            For a court document citing a report before 10 September 2012, you
-            should include the printed column number where one exists. If the
-            citation has none, find the passage in the{' '}
+            For court documents, include the column number as printed in the{' '}
             <LinkExternal href={OFFICIAL_RECORD_SEARCH_URL}>
               Official Report
-            </LinkExternal>{' '}
-            and add its printed column number. For reports from that date
-            onwards, there is no column number to add. The copied citation is
-            complete as it stands: &quot;Singapore Parliamentary Debates,
-            Official Report&quot;, the sitting&apos;s date in brackets, then
-            &quot;vol&quot; and the volume number.
+            </LinkExternal>
+            , where one exists. Reports from 10 September 2012 onwards have no
+            column numbers.
           </p>
         </section>
 

@@ -573,29 +573,28 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         "twenty years ago, whether their views had changed, and which issues they "
         "cared about most.</p>"
     ) in lines
-    assert any(
-        line.startswith("<p>I&#x27;ll fix text that doesn&#x27;t match the Official")
-        and '<a href="https://github.com/openhansard/hansard/blob/master/docs/'
-        'corrections.md">corrections log</a> lists every fix, newest first, with '
-        'what changed and when. <a href="/about/coverage#attribution">Coverage</a> '
-        "explains the accuracy checks and their limits.</p>"
-        in line
-        for line in lines
-    )
     assert (
-        '<p>You can report an error through the <a href="https://github.com/openhansard/'
-        'hansard/issues/new?template=report-an-error.yml">Report an error form</a> on '
-        "GitHub, where issues are public. There are also two email options: "
-        "&quot;Report an error&quot; on a paragraph, report page, or Member page opens "
-        "an email with the link filled in, or you can email "
-        f"{_POLICIES_EMAIL_LINK} directly.</p>"
+        "<p>I&#x27;ll fix text that doesn&#x27;t match the Official Report and "
+        "speeches credited to the wrong person. Errors in Parliament&#x27;s own text "
+        "are left unchanged.</p>"
     ) in lines
-    assert any(
-        ' find the passage in the <a href="https://sprs.parl.gov.sg/search/">'
-        "Official Report</a> and add its printed column number. For reports from "
-        "that date onwards, there is no column number to add." in line
-        for line in lines
-    )
+    assert (
+        '<p>The <a href="https://github.com/openhansard/hansard/blob/master/docs/'
+        'corrections.md">corrections log</a> lists every fix. '
+        '<a href="/about/coverage#attribution">Coverage</a> explains how I check the '
+        "record and the limits of those checks.</p>"
+    ) in lines
+    assert (
+        "<p>To report an error, use &quot;Report an error&quot; on the relevant page, "
+        '<a href="https://github.com/openhansard/hansard/issues/new?template=report-an-'
+        'error.yml">open a public issue on GitHub</a>, or email '
+        f"{_POLICIES_EMAIL_LINK}.</p>"
+    ) in lines
+    assert (
+        "<p>For court documents, include the column number as printed in the "
+        '<a href="https://sprs.parl.gov.sg/search/">Official Report</a>, where one '
+        "exists. Reports from 10 September 2012 onwards have no column numbers.</p>"
+    ) in lines
     assert (
         "<p>Anyone can ask me to remove a report. Email "
         f"{_POLICIES_EMAIL_LINK} with the report&#x27;s address and tell me who you "
@@ -656,9 +655,8 @@ def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
     assert "GoatCounter" not in "\n".join(lines)
     assert "<p>Anyone can ask me to remove a report.</p>" in lines
     assert (
-        '<p>You can report an error through the <a href="https://github.com/openhansard/'
-        'hansard/issues/new?template=report-an-error.yml">Report an error form</a> on '
-        "GitHub, where issues are public.</p>"
+        '<p>To report an error, <a href="https://github.com/openhansard/hansard/issues/'
+        'new?template=report-an-error.yml">open a public issue on GitHub</a>.</p>'
     ) in lines
     assert any(
         line.endswith("keyboard navigation and VoiceOver.</p>") for line in lines
