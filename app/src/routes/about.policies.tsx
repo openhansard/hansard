@@ -255,6 +255,10 @@ export const Route = createFileRoute('/about/policies')({
             report. If the paragraph can no longer be found, the link opens the
             report instead.
           </p>
+          <p className="max-w-prose">
+            Older links ending in #s12 can open a different paragraph after an
+            archive update.
+          </p>
         </section>
 
         <section aria-labelledby="removal" className="space-y-4">
@@ -277,10 +281,15 @@ export const Route = createFileRoute('/about/policies')({
           <p className="max-w-prose">
             If Parliament asks, I&apos;ll remove it within{' '}
             {TAKEDOWN_DEADLINE_WORKING_DAYS} working days without asking for a
-            reason. For anyone else, I&apos;ll decide whether to remove it. The
-            page at that address will say &quot;Report removed&quot;, and the
-            report will disappear from search, its sitting&apos;s list, and the
-            pages of the people who spoke in it.
+            reason. For other requests, I&apos;ll weigh the harm the report
+            causes someone named in it against its value as part of the public
+            record. I&apos;ll decide each case.
+          </p>
+          <p className="max-w-prose">
+            If I remove a report here, that doesn&apos;t remove
+            Parliament&apos;s copy. If I remove the report here, the page will
+            say &quot;Report removed&quot;. The report will disappear from
+            search and the pages of the people who spoke in it.
           </p>
         </section>
 

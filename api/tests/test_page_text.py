@@ -604,14 +604,16 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
     assert any(
         "within 2 working days without asking for a reason" in line for line in lines
     )
-    assert any(
-        line.endswith(
-            "The page at that address will say &quot;Report removed&quot;, and the "
-            "report will disappear from search, its sitting&#x27;s list, and the pages "
-            "of the people who spoke in it.</p>"
-        )
-        for line in lines
-    )
+    assert (
+        "<p>If I remove a report here, that doesn&#x27;t remove Parliament&#x27;s "
+        "copy. If I remove the report here, the page will say &quot;Report "
+        "removed&quot;. The report will disappear from search and the pages of the "
+        "people who spoke in it.</p>"
+    ) in lines
+    assert (
+        "<p>Older links ending in #s12 can open a different paragraph after an "
+        "archive update.</p>"
+    ) in lines
     assert any(
         line.endswith(
             ", such as <!--email_off--><code>research-bot (+name@example.org)</code>"

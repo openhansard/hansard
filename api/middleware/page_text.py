@@ -223,12 +223,16 @@ _POLICIES_CITING_COLUMN_SUFFIX = ' and add its printed column number. For report
 _POLICIES_LINKING_PARAGRAPHS = (
     "Links to reports and sittings never change.",
     "Paragraph links continue to work if a paragraph moves within a report. If the paragraph can no longer be found, the link opens the report instead.",
+    "Older links ending in #s12 can open a different paragraph after an archive update.",
 )
 _POLICIES_REMOVAL_INTRODUCTION = "Anyone can ask me to remove a report."
 _POLICIES_REMOVAL_EMAIL_PREFIX = "Email "
 _POLICIES_REMOVAL_EMAIL_SUFFIX = " with the report's address and tell me who you are."
 _POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS = 2
-_POLICIES_REMOVAL_TAKEDOWN_PARAGRAPH = f"If Parliament asks, I'll remove it within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days without asking for a reason. For anyone else, I'll decide whether to remove it. The page at that address will say \"Report removed\", and the report will disappear from search, its sitting's list, and the pages of the people who spoke in it."
+_POLICIES_REMOVAL_TAKEDOWN_PARAGRAPHS = (
+    f"If Parliament asks, I'll remove it within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days without asking for a reason. For other requests, I'll weigh the harm the report causes someone named in it against its value as part of the public record. I'll decide each case.",
+    "If I remove a report here, that doesn't remove Parliament's copy. If I remove the report here, the page will say \"Report removed\". The report will disappear from search and the pages of the people who spoke in it.",
+)
 _POLICIES_ACCESS_RATE_PREFIX = "Scripts and crawlers may read the site and its API at one request per second or slower. This limit applies to each person or organisation across all their scripts together. Send a User-Agent header identifying who runs the script or crawler and how to contact them, such as "
 _POLICIES_ACCESS_RATE_EXAMPLE = "research-bot (+name@example.org)"
 _POLICIES_ACCESS_BULK_PARAGRAPH = "Copying the whole archive through the site is not allowed, and there is no bulk download yet."
@@ -1445,7 +1449,7 @@ def _get_policies_html(contact_email: Optional[str], is_analytics_enabled: bool)
             *_get_paragraph_lines(_POLICIES_LINKING_PARAGRAPHS),
             "<h2>Removing a report</h2>",
             _get_policies_removal_introduction_html(contact_email),
-            f"<p>{escape(_POLICIES_REMOVAL_TAKEDOWN_PARAGRAPH)}</p>",
+            *_get_paragraph_lines(_POLICIES_REMOVAL_TAKEDOWN_PARAGRAPHS),
             "<h2>Automated access</h2>",
             f"<p>{escape(_POLICIES_ACCESS_RATE_PREFIX)}"
             f"<!--email_off--><code>{escape(_POLICIES_ACCESS_RATE_EXAMPLE)}</code>"
