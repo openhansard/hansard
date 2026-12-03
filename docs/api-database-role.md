@@ -113,16 +113,6 @@ GRANT SELECT ON select_committee_report_bill TO hansard_api;
 
 Every report page of a Bill debate and every Act page with a Bill reads them, so a database without the grants fails those pages once the API sends the field. Check it as `hansard_api` with `SELECT count(*) FROM select_committee_report;`.
 
-## The minutes run
-
-`GET /refresh` sends the day the home minutes run last read Parliament's minutes index, from the scraper's `minutes_run` table (migration `4e3d2c747f49`). The grant is the column grant from "Write role SQL" in the scraper's `docs/refresh.md`, and leaves out `halt_reason` and `failure_reason` as the `refresh_run` grant does. The API's `MinutesRun` model reads the four granted columns. Royce runs it as the owner role after the migration:
-
-```sql
-GRANT SELECT (id, started_at, finished_at, status) ON minutes_run TO hansard_api;
-```
-
-Until the grant is in place, `GET /refresh` answers `minutes_last_checked_date` as null and the site shows no minutes line. Check it as `hansard_api`: `SELECT status FROM minutes_run LIMIT 1;` returns a row or none, and `SELECT failure_reason FROM minutes_run LIMIT 1;` fails with "permission denied for table minutes_run".
-
 ## Check the role
 
 Connect as `hansard_api` and run:

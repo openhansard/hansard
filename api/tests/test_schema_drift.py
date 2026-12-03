@@ -23,7 +23,6 @@ from database.ministry_see_also import MinistrySeeAlso
 from database.minutes import Minutes
 from database.minutes_attendance_office import MinutesAttendanceOffice
 from database.minutes_division import MinutesDivision
-from database.minutes_run import MinutesRun
 from database.office_printed_range import OfficePrintedRange
 from database.office_title_ministry import OfficeTitleMinistry
 from database.party_affiliation import PartyAffiliation
@@ -70,7 +69,6 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         Minutes,
         MinutesAttendanceOffice,
         MinutesDivision,
-        MinutesRun,
         OfficePrintedRange,
         OfficeTitleMinistry,
         PartyAffiliation,

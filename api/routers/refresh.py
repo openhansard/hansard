@@ -9,8 +9,5 @@ router = APIRouter(prefix="/refresh", tags=["refresh"])
 
 
 @router.get("", status_code=200)
-def get_refresh(
-    session: Session = Depends(get_session),
-    minutes_run_session: Session = Depends(get_session, use_cache=False),
-) -> GetRefreshResponse:
-    return refresh_service.get_refresh(session, minutes_run_session)
+def get_refresh(session: Session = Depends(get_session)) -> GetRefreshResponse:
+    return refresh_service.get_refresh(session)

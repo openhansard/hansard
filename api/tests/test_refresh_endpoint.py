@@ -176,5 +176,4 @@ def test_the_refresh_response_is_empty_without_a_succeeded_run(
     assert response.json() == {
         "latest_sitting_date": None,
         "last_checked_date": None,
-        "minutes_last_checked_date": None,
     }

@@ -24,4 +24,3 @@ class RefreshRunFiguresData(BaseModel):
 class GetRefreshResponse(BaseModel):
     latest_sitting_date: Optional[date]
     last_checked_date: Optional[date]
-    minutes_last_checked_date: Optional[date]
