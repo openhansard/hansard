@@ -1,7 +1,7 @@
 import type { PersonReportData } from '@/api/people/getPersonReports'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
-import { BadgeDivision } from '@/components/reports/BadgeDivision'
 import { BadgeReportType } from '@/components/reports/BadgeReportType'
+import { PopoverDivision } from '@/components/reports/PopoverDivision'
 import { VISITED_EMPHASISED_LINK_CLASS_NAME } from '@/constants/constants'
 import { PersonReportFilter } from '@/constants/people/enums'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
@@ -88,7 +88,7 @@ export function ListPersonReports({
               </span>
             )}
             {report.division_count > 0 && (
-              <BadgeDivision divisionCount={report.division_count} />
+              <PopoverDivision divisionCount={report.division_count} />
             )}
           </span>
         </li>

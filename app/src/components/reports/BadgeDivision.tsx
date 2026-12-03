@@ -3,11 +3,15 @@ import { formatCount } from '@/lib/utils'
 
 interface BadgeDivisionProps {
   divisionCount: number
+  className?: string
 }
 
-export function BadgeDivision({ divisionCount }: BadgeDivisionProps) {
+export function BadgeDivision({
+  divisionCount,
+  className,
+}: BadgeDivisionProps) {
   return (
-    <Badge variant="warning">
+    <Badge variant="warning" className={className}>
       {divisionCount === 1
         ? 'Division'
         : formatCount(divisionCount, 'division', 'divisions')}

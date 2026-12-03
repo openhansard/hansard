@@ -21,6 +21,7 @@ import {
   ABSENCE_DEFINITION,
   BACKDATED_DEFINITION,
   CONTACT_EMAIL,
+  DIVISION_DEFINITION,
   NUMBER_LOCALE,
   OFFICIAL_RECORD_SEARCH_URL,
   PHONE_MEDIA_QUERY,
@@ -551,6 +552,10 @@ export const Route = createFileRoute('/about/coverage/')({
               <div className={TERM_ROW_CLASS_NAME}>
                 <dt className={TERM_CLASS_NAME}>Absent</dt>
                 <dd className={DEFINITION_CLASS_NAME}>{ABSENCE_DEFINITION}</dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Division</dt>
+                <dd className={DEFINITION_CLASS_NAME}>{DIVISION_DEFINITION}</dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
                 <dt className={TERM_CLASS_NAME}>Parliamentary question (PQ)</dt>

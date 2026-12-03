@@ -1,6 +1,6 @@
 import type { SittingReportData } from '@/api/sittings/getSitting'
-import { BadgeDivision } from '@/components/reports/BadgeDivision'
 import { BadgeReportType } from '@/components/reports/BadgeReportType'
+import { PopoverDivision } from '@/components/reports/PopoverDivision'
 import { Badge } from '@/components/ui/badge'
 import {
   TEXT_NOT_IN_ARCHIVE_LABEL,
@@ -43,7 +43,7 @@ export function ListSittingReports({
                 <Badge variant="outline">{TEXT_NOT_IN_ARCHIVE_LABEL}</Badge>
               )}
             {report.division_count > 0 && (
-              <BadgeDivision divisionCount={report.division_count} />
+              <PopoverDivision divisionCount={report.division_count} />
             )}
           </span>
         </li>

@@ -343,7 +343,7 @@ _COVERAGE_TERMS_PREFIX = "These are the archive's words for its records and its 
 _COVERAGE_TERMS_SUFFIX = " types of report."
 _COVERAGE_RECORD_TERMS_ID = "record"
 _COVERAGE_RECORD_TERMS_HEADING = "The record"
-# NOTE: the same as TEXT_NOT_IN_ARCHIVE_LABEL, ABSENCE_DEFINITION, QUESTION_DEFINITION, OFFICE_DATES_DEFINITION, REVISED_EDITION_DEFINITION and BACKDATED_DEFINITION in app/src/constants/constants.ts and app/src/constants/coverage/constants.ts; {oral_answer}, {written_answer} and {written_answer_na} are filled in when it prints
+# NOTE: the same as TEXT_NOT_IN_ARCHIVE_LABEL, ABSENCE_DEFINITION, DIVISION_DEFINITION, QUESTION_DEFINITION, OFFICE_DATES_DEFINITION, REVISED_EDITION_DEFINITION and BACKDATED_DEFINITION in app/src/constants/constants.ts and app/src/constants/coverage/constants.ts; {oral_answer}, {written_answer} and {written_answer_na} are filled in when it prints
 _COVERAGE_RECORD_TERMS = (
     ("Sitting", "A day Parliament met."),
     (
@@ -369,6 +369,10 @@ _COVERAGE_RECORD_TERMS = (
     (
         "Absent",
         "The sitting's list of who attended marks the member as absent. An absence can have many causes, such as leave or official duties.",
+    ),
+    (
+        "Division",
+        "A vote in which each MP's vote is recorded by name. Any MP can call for one, or the Chair for a Bill that changes the Constitution.",
     ),
     (
         "Parliamentary question (PQ)",

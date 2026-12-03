@@ -1,7 +1,7 @@
 import type { ReportMatchData } from '@/api/search/getSearchReports'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
-import { BadgeDivision } from '@/components/reports/BadgeDivision'
 import { BadgeReportType } from '@/components/reports/BadgeReportType'
+import { PopoverDivision } from '@/components/reports/PopoverDivision'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -107,7 +107,7 @@ export function ListReportMatches({
                       </Badge>
                     )}
                   {result.division_count > 0 && (
-                    <BadgeDivision divisionCount={result.division_count} />
+                    <PopoverDivision divisionCount={result.division_count} />
                   )}
                 </div>
               </li>
