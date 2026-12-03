@@ -570,7 +570,7 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
     ]
     assert (
         "<p>I built the site to read what Members of Parliament (MPs) have said over "
-        "the years. I wanted to know whether they still stood by words from ten or "
+        "the years. I wanted to know for myself whether they still stood by words from ten or "
         "twenty years ago, whether their views had changed, and which issues they "
         "cared about most.</p>"
     ) in lines

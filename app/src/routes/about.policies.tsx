@@ -85,9 +85,9 @@ export const Route = createFileRoute('/about/policies')({
           />
           <p className="max-w-prose">
             I built the site to read what Members of Parliament (MPs) have said
-            over the years. I wanted to know whether they still stood by words
-            from ten or twenty years ago, whether their views had changed, and
-            which issues they cared about most.
+            over the years. I wanted to know for myself whether they still stood
+            by words from ten or twenty years ago, whether their views had
+            changed, and which issues they cared about most.
           </p>
           <p className="max-w-prose">
             Their speeches are public on Parliament&apos;s website, but
