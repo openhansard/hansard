@@ -237,7 +237,7 @@ export function RowSpeech({
           COLUMN_MARKER_APPEARANCE_CLASS_NAME
         )}
       >
-        col. {columnStart}
+        col {columnStart}
       </span>
     )
   }

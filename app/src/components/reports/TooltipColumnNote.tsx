@@ -66,7 +66,7 @@ export function TooltipColumnNote({
           )}
           onClick={openOnClick}
         >
-          col. {columnStart}
+          col {columnStart}
           <span className="sr-only">, {COLUMN_NOTE_LABELS[columnNote]}</span>
         </button>
       </TooltipTrigger>
