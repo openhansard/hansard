@@ -330,12 +330,14 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            I run the site alone, and no one else has access to the hosting or
-            database. Each day, the site adds new days of debates by itself, as
-            long as hosting is paid for and Parliament&apos;s website
-            doesn&apos;t change. The site&apos;s code and the program that
-            copies Parliament&apos;s text are public on GitHub, so anyone can
-            rebuild the archive from Parliament&apos;s website.
+            The scraper is scheduled to check for new records daily, although
+            keeping it running still means paying for hosting and updating it
+            when Parliament&apos;s website changes. I&apos;m currently the only
+            person with access to the hosting and database accounts, which
+            leaves the project dependent on me for that upkeep. I&apos;ve made
+            the scraper and the site public under the MIT licence so that
+            someone else could rebuild the database from Parliament&apos;s
+            website and run their own copy if I stop maintaining this one.
           </p>
         </section>
 
