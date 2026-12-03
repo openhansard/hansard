@@ -14,6 +14,7 @@ from starlette.types import Scope
 
 from database.engine import engine
 from middleware.page_text import get_index_html_with_page_text, get_page_text_html
+from middleware.person_redirect import get_old_person_address_url
 from middleware.report_redirect import get_old_report_address_url
 from schemas.preview import PreviewData
 from services import preview as preview_service
@@ -129,6 +130,14 @@ class FrontendFiles(StaticFiles):
             if old_report_address_url is not None:
                 return RedirectResponse(
                     old_report_address_url,
+                    status_code=status.HTTP_301_MOVED_PERMANENTLY,
+                )
+            old_person_address_url = await run_in_threadpool(
+                get_old_person_address_url, scope[_PATH_KEY], request.url.query
+            )
+            if old_person_address_url is not None:
+                return RedirectResponse(
+                    old_person_address_url,
                     status_code=status.HTTP_301_MOVED_PERMANENTLY,
                 )
         page_text_html = await run_in_threadpool(
