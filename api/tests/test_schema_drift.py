@@ -28,6 +28,7 @@ from database.office_title_ministry import OfficeTitleMinistry
 from database.party_affiliation import PartyAffiliation
 from database.person import Person
 from database.person_name_spelling import PersonNameSpelling
+from database.person_redirect import PersonRedirect
 from database.refresh_run import RefreshRun
 from database.report import Report
 from database.report_asker import ReportAsker
@@ -74,6 +75,7 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         PartyAffiliation,
         Person,
         PersonNameSpelling,
+        PersonRedirect,
         RefreshRun,
         Report,
         ReportAsker,
