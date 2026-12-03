@@ -4,6 +4,7 @@ from typing import Optional
 from sqlmodel import Session
 
 from crud.attendance import CRUDAttendance
+from crud.division import CRUDDivision
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.sitting import CRUDSitting
@@ -98,6 +99,11 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
             [report.id for report in reports]
         )
     )
+    sprs_report_id_to_division_count = CRUDDivision(
+        session
+    ).get_sprs_report_id_to_count_by_sprs_report_ids(
+        [report.report_id for report in reports]
+    )
     attendances = CRUDAttendance(session).get_all_by_sitting_id(sitting.id)
     membership_ids = sorted(
         {
@@ -124,6 +130,9 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
                 report_type=report.report_type,
                 speech_number=report.speech_number,
                 is_text_available=report.id in report_ids_with_text,
+                division_count=sprs_report_id_to_division_count.get(
+                    report.report_id, 0
+                ),
             )
             for report in reports
             if not is_report_slug_taken_down(report.report_id)

@@ -1,5 +1,6 @@
 import type { PersonReportData } from '@/api/people/getPersonReports'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
+import { BadgeDivision } from '@/components/reports/BadgeDivision'
 import { BadgeReportType } from '@/components/reports/BadgeReportType'
 import { VISITED_EMPHASISED_LINK_CLASS_NAME } from '@/constants/constants'
 import { PersonReportFilter } from '@/constants/people/enums'
@@ -85,6 +86,9 @@ export function ListPersonReports({
               <span>
                 {formatCount(report.speech_count, 'paragraph', 'paragraphs')}
               </span>
+            )}
+            {report.division_count > 0 && (
+              <BadgeDivision divisionCount={report.division_count} />
             )}
           </span>
         </li>

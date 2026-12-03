@@ -11,6 +11,7 @@ class SittingReportData(BaseModel):
     report_type: str
     speech_number: int
     is_text_available: bool
+    division_count: int
 
 
 class AttendanceData(BaseModel):

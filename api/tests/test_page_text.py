@@ -694,6 +694,7 @@ def _get_sitting_report(
         report_type="bill",
         speech_number=1,
         is_text_available=True,
+        division_count=0,
     )
 
 
@@ -899,6 +900,7 @@ def _get_person_report(
         parliament_number=14,
         speech_count=3,
         first_speech_ordinal=None,
+        division_count=0,
     )
 
 
@@ -1401,6 +1403,7 @@ def _get_report_match(report_slug: str, title: str) -> ReportMatchData:
         parliament_number=14,
         is_text_available=True,
         snippet="",
+        division_count=0,
     )
 
 

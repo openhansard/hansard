@@ -40,6 +40,7 @@ class ReportMatchData(BaseModel):
     parliament_number: int
     is_text_available: bool
     snippet: str
+    division_count: int
 
 
 class SearchReportsResponse(BaseModel):

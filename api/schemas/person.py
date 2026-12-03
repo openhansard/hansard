@@ -89,6 +89,7 @@ class PersonReportData(BaseModel):
     parliament_number: int
     speech_count: int
     first_speech_ordinal: Optional[int]
+    division_count: int
 
 
 class ReportTypeCountData(BaseModel):

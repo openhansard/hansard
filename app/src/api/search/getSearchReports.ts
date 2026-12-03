@@ -23,6 +23,7 @@ export interface ReportMatchData {
   parliament_number: number
   is_text_available: boolean
   snippet: string
+  division_count: number
 }
 
 export interface GetSearchReportsResponse {

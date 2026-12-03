@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
+from crud.division import CRUDDivision
 from crud.membership import CRUDMembership
 from crud.report import CRUDReport
 from crud.speech import CRUDSpeech
@@ -692,6 +693,11 @@ def search_reports(
         report_ids_with_text = set(
             CRUDReport(session).get_all_ids_with_text_by_ids(report_ids)
         )
+        sprs_report_id_to_division_count = CRUDDivision(
+            session
+        ).get_sprs_report_id_to_count_by_sprs_report_ids(
+            [report.report_id for report in page_reports]
+        )
         results = [
             ReportMatchData(
                 report_slug=get_report_slug(report.report_id),
@@ -701,6 +707,9 @@ def search_reports(
                 parliament_number=report.parliament_number,
                 is_text_available=report.id in report_ids_with_text,
                 snippet=report_id_to_headline.get(report.id, ""),
+                division_count=sprs_report_id_to_division_count.get(
+                    report.report_id, 0
+                ),
             )
             for report in page_reports
         ]

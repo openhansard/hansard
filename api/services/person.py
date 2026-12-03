@@ -3,6 +3,7 @@ from typing import Optional
 from sqlmodel import Session
 
 from crud.attendance import CRUDAttendance
+from crud.division import CRUDDivision
 from crud.membership import CRUDMembership
 from crud.party_affiliation import CRUDPartyAffiliation
 from crud.person import CRUDPerson
@@ -401,6 +402,11 @@ def get_person_reports(
     report_id_to_report = {
         report.id: report for report in CRUDReport(session).get_by_ids(page_report_ids)
     }
+    sprs_report_id_to_division_count = CRUDDivision(
+        session
+    ).get_sprs_report_id_to_count_by_sprs_report_ids(
+        [report.report_id for report in report_id_to_report.values()]
+    )
     return GetPersonReportsResponse(
         reports=[
             PersonReportData(
@@ -412,6 +418,9 @@ def get_person_reports(
                 parliament_number=report_id_to_report[report_id].parliament_number,
                 speech_count=report_id_to_speech_count.get(report_id, 0),
                 first_speech_ordinal=report_id_to_first_speech_ordinal.get(report_id),
+                division_count=sprs_report_id_to_division_count.get(
+                    report_id_to_report[report_id].report_id, 0
+                ),
             )
             for report_id in page_report_ids
         ],

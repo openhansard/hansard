@@ -53,6 +53,17 @@ class CRUDDivision:
         )
         return list(self.session.exec(statement).all())
 
+    def get_sprs_report_id_to_count_by_sprs_report_ids(
+        self, sprs_report_ids: list[str]
+    ) -> dict[Optional[str], int]:
+        statement = (
+            select(Division.sprs_report_id, func.count())
+            .where(col(Division.sprs_report_id).in_(sprs_report_ids))
+            .group_by(col(Division.sprs_report_id))
+        )
+        rows = self.session.exec(statement).all()
+        return {sprs_report_id: count for sprs_report_id, count in rows}
+
     def get_all_by_sprs_report_id(self, sprs_report_id: str) -> list[Division]:
         statement = (
             select(Division)

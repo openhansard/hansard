@@ -1,5 +1,6 @@
 import type { ReportMatchData } from '@/api/search/getSearchReports'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
+import { BadgeDivision } from '@/components/reports/BadgeDivision'
 import { BadgeReportType } from '@/components/reports/BadgeReportType'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
 import { Badge } from '@/components/ui/badge'
@@ -105,6 +106,9 @@ export function ListReportMatches({
                         {TEXT_NOT_IN_ARCHIVE_LABEL}
                       </Badge>
                     )}
+                  {result.division_count > 0 && (
+                    <BadgeDivision divisionCount={result.division_count} />
+                  )}
                 </div>
               </li>
             ))}

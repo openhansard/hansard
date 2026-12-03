@@ -13,6 +13,7 @@ export interface SittingReportData {
   report_type: ReportType
   speech_number: number
   is_text_available: boolean
+  division_count: number
 }
 
 export interface AttendanceData {

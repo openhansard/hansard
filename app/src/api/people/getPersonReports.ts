@@ -21,6 +21,7 @@ export interface PersonReportData {
   parliament_number: number
   speech_count: number
   first_speech_ordinal: number | null
+  division_count: number
 }
 
 export interface ReportTypeCountData {
