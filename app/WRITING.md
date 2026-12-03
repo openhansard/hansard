@@ -14,6 +14,7 @@ Work in this order. Find the page's reader, apply the ten principles, apply the 
 - On Home and About, you may cut words but add no new sentence. Royce wants both pages minimal: "I like the minimalism of our current website. This adds more stuff to our front page which I am quite opposed to." (14 Nov 2026)
 - Keep URLs, section anchors, and layout. You change words only.
 - If you cut a fact from a page, list it in your reply with the page it belongs on, usually Coverage, so it can move there instead of being lost.
+- When a brief or a pass would reorder, cut or merge a sentence Royce wrote, in a ruling's comment or in chat, it names that sentence and holds it for him as an item. The mechanics (Oxford comma, quotes, spelling) still apply to his words, as he ruled on 30 Nov 2026 for the Support refund paragraph. On 3 Dec 2026 a Policies rewrite reordered and cut his 2 Dec text under approved structural advice that never named his sentences.
 
 ## Who reads each page
 
