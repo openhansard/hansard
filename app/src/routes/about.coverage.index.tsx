@@ -57,7 +57,7 @@ import { useScrollToLinkedSectionOnLoad } from '@/hooks/useScrollToLinkedSection
 import { formatSittingDate } from '@/lib/format'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
-import { Fragment, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 const SUBHEADING_ROW_CLASS_NAME = 'pt-4'
 
@@ -69,12 +69,14 @@ const GAP_LIST_CLASS_NAME = 'max-w-prose list-disc space-y-2 pl-5'
 
 const COUNTS_SKELETON_ROW_COUNT = 10
 
-const TERM_LIST_CLASS_NAME =
-  'grid md:grid-cols-[14rem_1fr] md:gap-x-6 md:gap-y-3'
+const TERM_LIST_CLASS_NAME = 'max-w-prose'
 
-const TERM_CLASS_NAME = 'font-medium not-first:mt-5 md:not-first:mt-0'
+const TERM_ROW_CLASS_NAME =
+  'border-separator flex flex-col gap-1 border-b py-3 last:border-b-0'
 
-const DEFINITION_CLASS_NAME = 'mt-1 max-w-prose md:mt-0'
+const TERM_CLASS_NAME = 'font-medium'
+
+const DEFINITION_CLASS_NAME = 'text-muted-foreground text-sm'
 
 const REPORT_TYPES_FOLD_SUMMARY = 'Report types'
 
@@ -486,73 +488,107 @@ export const Route = createFileRoute('/about/coverage/')({
               headingClassName={SUBHEADING_CLASS_NAME}
             />
             <dl className={TERM_LIST_CLASS_NAME}>
-              <dt className={TERM_CLASS_NAME}>Sitting</dt>
-              <dd className={DEFINITION_CLASS_NAME}>A day Parliament met.</dd>
-              <dt className={TERM_CLASS_NAME}>Report</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                One piece of business in a sitting, such as a question and its
-                answer, or one stage of a Bill.
-              </dd>
-              <dt className={TERM_CLASS_NAME}>Paragraph</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                One paragraph as Parliament&apos;s record prints it.
-              </dd>
-              <dt className={TERM_CLASS_NAME}>Speech</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                One or more paragraphs by one person.
-              </dd>
-              <dt className={TERM_CLASS_NAME}>Person</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                One person in the archive, counted once however long they
-                served.
-              </dd>
-              <dt className={TERM_CLASS_NAME}>Membership</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                One person&apos;s entry for one Parliament, the term between
-                general elections. It lists a member&apos;s seat; Governors and
-                Presidents have entries without seats to credit their speeches,
-                including those who previously held seats.
-              </dd>
-              <dt className={TERM_CLASS_NAME}>Speaker label</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                The name or role Parliament&apos;s record prints before a speech
-                to say who spoke.
-              </dd>
-              <dt className={TERM_CLASS_NAME}>Presiding officer</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                The person running the sitting.
-              </dd>
-              <dt className={TERM_CLASS_NAME}>{TEXT_NOT_IN_ARCHIVE_LABEL}</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                Parliament&apos;s website lists the report, but the archive
-                couldn&apos;t get its text. Only the title and details are here.
-              </dd>
-              <dt className={TERM_CLASS_NAME}>Absent</dt>
-              <dd className={DEFINITION_CLASS_NAME}>{ABSENCE_DEFINITION}</dd>
-              <dt className={TERM_CLASS_NAME}>Parliamentary question (PQ)</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                A question a member asks a minister. Three report types hold a
-                question and its answer:{' '}
-                {REPORT_TYPE_LABELS[ReportType.ORAL_ANSWER]},{' '}
-                {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER]}, and{' '}
-                {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER_NA]}. The question
-                counts for the member who asked it, even if another member reads
-                it for them while they are absent. The question&apos;s page
-                names the member who read it. When a minister answers several
-                questions together, each member who asked one gets a count.
-              </dd>
-              <dt className={TERM_CLASS_NAME}>Questions asked</dt>
-              <dd className={DEFINITION_CLASS_NAME}>{QUESTION_DEFINITION}</dd>
-              <dt className={TERM_CLASS_NAME}>Office dates</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                {OFFICE_DATES_DEFINITION}
-              </dd>
-              <dt className={TERM_CLASS_NAME}>Revised Edition</dt>
-              <dd className={DEFINITION_CLASS_NAME}>
-                {REVISED_EDITION_DEFINITION}
-              </dd>
-              <dt className={TERM_CLASS_NAME}>Backdated</dt>
-              <dd className={DEFINITION_CLASS_NAME}>{BACKDATED_DEFINITION}</dd>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Sitting</dt>
+                <dd className={DEFINITION_CLASS_NAME}>A day Parliament met.</dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Report</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  One piece of business in a sitting, such as a question and its
+                  answer, or one stage of a Bill.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Paragraph</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  One paragraph as Parliament&apos;s record prints it.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Speech</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  One or more paragraphs by one person.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Person</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  One person in the archive, counted once however long they
+                  served.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Membership</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  One person&apos;s entry for one Parliament, the term between
+                  general elections. It lists a member&apos;s seat; Governors
+                  and Presidents have entries without seats to credit their
+                  speeches, including those who previously held seats.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Speaker label</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  The name or role Parliament&apos;s record prints before a
+                  speech to say who spoke.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Presiding officer</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  The person running the sitting.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>{TEXT_NOT_IN_ARCHIVE_LABEL}</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  Parliament&apos;s website lists the report, but the archive
+                  couldn&apos;t get its text. Only the title and details are
+                  here.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Absent</dt>
+                <dd className={DEFINITION_CLASS_NAME}>{ABSENCE_DEFINITION}</dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Parliamentary question (PQ)</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  A question a member asks a minister. Three report types hold a
+                  question and its answer:{' '}
+                  {REPORT_TYPE_LABELS[ReportType.ORAL_ANSWER]},{' '}
+                  {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER]}, and{' '}
+                  {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER_NA]}. The
+                  question counts for the member who asked it, even if another
+                  member reads it for them while they are absent. The
+                  question&apos;s page names the member who read it. When a
+                  minister answers several questions together, each member who
+                  asked one gets a count.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Questions asked</dt>
+                <dd className={DEFINITION_CLASS_NAME}>{QUESTION_DEFINITION}</dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Office dates</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  {OFFICE_DATES_DEFINITION}
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Revised Edition</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  {REVISED_EDITION_DEFINITION}
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt className={TERM_CLASS_NAME}>Backdated</dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  {BACKDATED_DEFINITION}
+                </dd>
+              </div>
             </dl>
           </div>
           {renderFoldedOnPhone(
@@ -569,14 +605,14 @@ export const Route = createFileRoute('/about/coverage/')({
                 />
                 <dl className={TERM_LIST_CLASS_NAME}>
                   {group.reportTypes.map((reportType) => (
-                    <Fragment key={reportType}>
+                    <div key={reportType} className={TERM_ROW_CLASS_NAME}>
                       <dt className={TERM_CLASS_NAME}>
                         {REPORT_TYPE_LABELS[reportType]}
                       </dt>
                       <dd className={DEFINITION_CLASS_NAME}>
                         {REPORT_TYPE_DESCRIPTIONS[reportType]}
                       </dd>
-                    </Fragment>
+                    </div>
                   ))}
                 </dl>
               </div>
