@@ -16,6 +16,7 @@ I keep the background to Open Hansard here: how I built it, why I made particula
 | [security.md](security.md) | A look at what the site exposes, the protections around it, and what's outside their scope. | Reviewers and anyone changing how the site is secured or deployed |
 | [required-indexes.md](required-indexes.md) | The database indexes behind the API's queries, with definitions, query plans and past performance measurements to help investigate slow requests. | Anyone changing queries or the database |
 | [database-upgrade.md](database-upgrade.md) | What would persuade me to pay for a larger database, and what to try before that. | Me, or anyone maintaining the site |
+| [restore.md](restore.md) | How to copy the production database into another Postgres server and check the site runs on it, with a log of each drill. | Me, or anyone maintaining the site |
 | [palette.md](palette.md) | Where the site's colours came from and how their contrast was checked, with earlier choices kept for reference. | Anyone working with the site's colours |
 | [palette-preview.html](palette-preview.html) | A browser preview for seeing the palette's colours together in light and dark themes. | Anyone working with the site's colours |
 | [palette-v2-preview.html](palette-v2-preview.html) | A preview of the changes proposed to the first palette, kept alongside the history in [palette.md](palette.md). | Anyone looking through the colour choices |
