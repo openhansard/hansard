@@ -2,6 +2,27 @@
 
 How to copy the production database into another Postgres server and check that the site runs on the copy. This is the path if the DigitalOcean account or the provider is lost.
 
+## Weekly backups
+
+The private repo `openhansard/hansard-backups` holds a dump of production from every Sunday at 00:17 Singapore time. A GitHub Actions workflow there takes it and attaches it to a release named `production-YYYY-MM-DD`, then keeps the 4 newest releases and the first of each of the last 12 months. Download one with `gh release download production-YYYY-MM-DD -R openhansard/hansard-backups` and restore it as below. A dump over 2 GB comes in parts, which `cat` joins.
+
+The workflow logs in as `hansard_backup`, because `hansard_readonly` cannot read the sequences. The role was made on 3 December 2026 with this SQL, run as the owner:
+
+```sql
+CREATE ROLE hansard_backup LOGIN CONNECTION LIMIT 2 PASSWORD '<set when made>';
+ALTER ROLE hansard_backup SET default_transaction_read_only = on;
+GRANT CONNECT ON DATABASE <database> TO hansard_backup;
+GRANT USAGE ON SCHEMA public TO hansard_backup;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO hansard_backup;
+GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO hansard_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE <owner> IN SCHEMA public GRANT SELECT ON TABLES TO hansard_backup;
+ALTER DEFAULT PRIVILEGES FOR ROLE <owner> IN SCHEMA public GRANT SELECT ON SEQUENCES TO hansard_backup;
+```
+
+The last two lines let it read the tables and sequences that the owner creates later, so a new scraper table needs no grant. Its password is in the backups repo's Actions secrets and in the desktop's env file. Change it in both.
+
+The dump holds a share lock on every table while it runs, so keep Sunday from 00:00 to 02:00 Singapore time clear of migrations and supervised writes.
+
 ## Take a dump
 
 - Use pg_dump 17. Production runs PostgreSQL 17, and an older pg_dump refuses a newer server. The `postgres:17` image has it.
