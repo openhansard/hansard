@@ -7,8 +7,8 @@ from services import refresh as refresh_service
 
 
 def test_no_run_gives_the_empty_response() -> None:
-    assert refresh_service._get_refresh_response(None) == GetRefreshResponse(
-        latest_sitting_date=None, last_checked_date=None
+    assert refresh_service._get_refresh_response(None, None) == GetRefreshResponse(
+        latest_sitting_date=None, last_checked_date=None, minutes_last_checked_date=None
     )
 
 
@@ -21,7 +21,7 @@ def test_dates_come_from_the_run_in_singapore_time() -> None:
         status=RefreshRunStatus.SUCCEEDED,
     )
 
-    response = refresh_service._get_refresh_response(run)
+    response = refresh_service._get_refresh_response(run, None)
 
     assert response.latest_sitting_date == date(2026, 10, 14)
     assert response.last_checked_date == date(2026, 10, 19)

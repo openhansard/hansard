@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 export interface GetRefreshResponse {
   latest_sitting_date: string | null
   last_checked_date: string | null
+  minutes_last_checked_date: string | null
 }
 
 async function getRefreshResponse(): Promise<GetRefreshResponse> {
