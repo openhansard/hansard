@@ -141,6 +141,7 @@ export function FormFilterPersons({
           constituency: '',
         }}
         isSeatTypeListed
+        canChooseAnyConstituency
         onChange={changeConstituency}
       />
     </div>

@@ -859,7 +859,7 @@ Disable all form inputs while `isPending` — not just the submit button. This p
 
 A filter or sort control applies as soon as its value changes, with no Apply button. A date field applies on blur, and only when its value changed. Free-text words sent to the API wait for Enter or the Search button. Words that filter a list already loaded in the page, such as Name on /people, apply as they are typed, and those boxes have no Search button. On a phone, where filters sit in a sheet over the results, the sheet's "Show results" button applies them. On /people they apply as they change, so the button only closes the sheet.
 
-The two filter forms differ on purpose. Search keeps its constituency field without the Find your constituency link People has (`TextConstituencyHint`), and the clear controls stay different: an outline Clear search button that People always shows (`FormFilterPersons`), and a Clear filters link beside the active-filter chips on Search (`ListActiveFilters`). Royce rejected aligning them on 2 Dec 2026 (round 85).
+The two filter forms differ on purpose. Search keeps its constituency field without the Find your constituency link People has (`TextConstituencyHint`), and the clear controls stay different: an outline Clear search button that People always shows (`FormFilterPersons`), and a Clear filters link beside the active-filter chips on Search (`ListActiveFilters`). Royce rejected aligning them on 2 Dec 2026 (round 85). On People a chosen constituency is removed through an Any constituency row at the top of its list, shown only once one is chosen (`canChooseAnyConstituency`). On Search the constituency chip removes it. Royce's pick of 3 Dec 2026 (round 92, draft 1).
 
 ---
 

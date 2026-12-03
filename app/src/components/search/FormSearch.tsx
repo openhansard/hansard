@@ -300,6 +300,7 @@ export function FormSearch({
               value={field.value}
               filters={membershipFilters}
               isSeatTypeListed={false}
+              canChooseAnyConstituency={false}
               onChange={onChange}
             />
           )}

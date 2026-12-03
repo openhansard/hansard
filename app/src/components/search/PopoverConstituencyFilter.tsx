@@ -27,11 +27,14 @@ import { ChevronDown, TriangleAlert } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { useState } from 'react'
 
+const ANY_CONSTITUENCY_LABEL = 'Any constituency'
+
 interface PopoverConstituencyFilterProps {
   id: string
   value: string
   filters: MembershipFilters
   isSeatTypeListed: boolean
+  canChooseAnyConstituency: boolean
   onChange: (constituency: string) => void
 }
 
@@ -40,6 +43,7 @@ export function PopoverConstituencyFilter({
   value,
   filters,
   isSeatTypeListed,
+  canChooseAnyConstituency,
   onChange,
 }: PopoverConstituencyFilterProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false)
@@ -63,6 +67,11 @@ export function PopoverConstituencyFilter({
         : 'No constituencies match this name'
   const emptyLine =
     persons.isSuccess && matches.length === 0 ? `${noMatchesLine}.` : null
+  const isAnyConstituencyListed =
+    canChooseAnyConstituency && value !== '' && typedName.trim() === ''
+  const listedParliamentNumbers = listedConstituencies.flatMap(
+    (constituency) => constituency.parliamentNumbers
+  )
 
   function changeOpen(isNextOpen: boolean) {
     setIsOpen(isNextOpen)
@@ -78,6 +87,10 @@ export function PopoverConstituencyFilter({
   function chooseConstituency(constituency: string) {
     changeOpen(false)
     onChange(constituency)
+  }
+
+  function chooseAnyConstituency() {
+    chooseConstituency('')
   }
 
   function renderAnnouncement() {
@@ -104,7 +117,7 @@ export function PopoverConstituencyFilter({
           <span
             className={cn('truncate', value === '' && 'text-muted-foreground')}
           >
-            {value === '' ? 'Any constituency' : value}
+            {value === '' ? ANY_CONSTITUENCY_LABEL : value}
           </span>
           <ChevronDown aria-hidden="true" className="text-muted-foreground" />
         </Button>
@@ -120,6 +133,20 @@ export function PopoverConstituencyFilter({
             onValueChange={setTypedName}
           />
           <CommandList>
+            {isAnyConstituencyListed && (
+              <CommandItem
+                value={ANY_CONSTITUENCY_LABEL}
+                onSelect={chooseAnyConstituency}
+                className="flex-col items-start gap-0"
+              >
+                <span>{ANY_CONSTITUENCY_LABEL}</span>
+                {listedParliamentNumbers.length > 0 && (
+                  <span className="text-muted-foreground text-xs">
+                    {formatParliamentRange(listedParliamentNumbers)}
+                  </span>
+                )}
+              </CommandItem>
+            )}
             {matches.map((constituency) => (
               <CommandItem
                 key={constituency.name}
