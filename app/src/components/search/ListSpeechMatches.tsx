@@ -99,8 +99,8 @@ export function ListSpeechMatches({
           <TextMatchCount
             totalCount={totalCount}
             isTotalCapped={isTotalCapped}
-            singularNoun={hasWords ? 'speech match' : 'speech'}
-            pluralNoun={hasWords ? 'speech matches' : 'speeches'}
+            singularNoun={hasWords ? 'paragraph match' : 'paragraph'}
+            pluralNoun={hasWords ? 'paragraph matches' : 'paragraphs'}
             hasWords={hasWords}
             exactWord={exactWord}
             sortControl={sortControl}
