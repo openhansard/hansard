@@ -141,12 +141,8 @@ export const Route = createFileRoute('/about/coverage/')({
         <p id="about-the-text" className="max-w-prose">
           The archive covers debates of the Legislative Assembly and Parliament
           from {formatSittingDate(coverageData.first_sitting_date)} to{' '}
-          {formatSittingDate(coverageData.last_sitting_date)}, with{' '}
-          {coverageData.report_count.toLocaleString(NUMBER_LOCALE)} reports from{' '}
-          {coverageData.sitting_count.toLocaleString(NUMBER_LOCALE)} sittings,{' '}
-          {coverageData.speech_count.toLocaleString(NUMBER_LOCALE)} paragraphs
-          and {coverageData.person_count.toLocaleString(NUMBER_LOCALE)} people.
-          It copies text from Parliament&apos;s Official Report.
+          {formatSittingDate(coverageData.last_sitting_date)}. It copies text
+          from Parliament&apos;s Official Report.
         </p>
       )
     }
@@ -173,14 +169,14 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            The archive holds{' '}
-            {coverageData.speech_count.toLocaleString(NUMBER_LOCALE)} paragraphs
-            of Parliament&apos;s written record
-            {coverageData.text_first_sitting_date !== null &&
-              coverageData.text_last_sitting_date !== null &&
-              ` from ${formatSittingDate(coverageData.text_first_sitting_date)} to ${formatSittingDate(coverageData.text_last_sitting_date)}`}
-            . It credits about {linkedSpeechShare} of these paragraphs to a
-            named person. See the{' '}
+            The archive includes{' '}
+            {coverageData.report_count.toLocaleString(NUMBER_LOCALE)} reports
+            from {coverageData.sitting_count.toLocaleString(NUMBER_LOCALE)}{' '}
+            sittings, {coverageData.speech_count.toLocaleString(NUMBER_LOCALE)}{' '}
+            paragraphs, and{' '}
+            {coverageData.person_count.toLocaleString(NUMBER_LOCALE)} people. It
+            credits about {linkedSpeechShare} of these paragraphs to a named
+            person. See the{' '}
             <Link
               to="/about/coverage"
               hash={METHODS_ANNEX_SECTION_ID}

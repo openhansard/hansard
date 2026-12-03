@@ -455,8 +455,7 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "<main data-page-text>",
         "<h1>What the archive covers</h1>",
         "<p>The archive covers debates of the Legislative Assembly and "
-        "Parliament from 22 April 1955 to 4 August 2026, with 46,963 reports from "
-        "1,760 sittings, 1,119,813 paragraphs and 573 people. It copies text from "
+        "Parliament from 22 April 1955 to 4 August 2026. It copies text from "
         "Parliament&#x27;s Official Report.</p>",
     ]
     assert [line for line in lines if line.startswith("<h2")] == [
@@ -480,8 +479,8 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     ]
     assert not any("/about/coverage/methods" in line for line in lines)
     assert (
-        "<p>The archive holds 1,119,813 paragraphs of Parliament&#x27;s written "
-        "record from 22 April 1955 to 4 August 2026. It credits about 90% of these "
+        "<p>The archive includes 46,963 reports from 1,760 sittings, 1,119,813 "
+        "paragraphs, and 573 people. It credits about 90% of these "
         "paragraphs to a named person. See the "
         '<a href="/about/coverage#annex">full counts and counts by year</a>.</p>'
     ) in lines
@@ -523,7 +522,7 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "<td>2,100</td><td></td></tr>"
     ) in lines
     assert lines[-4:] == [
-        "<p>Last revised 2 December 2026.</p>",
+        "<p>Last revised 3 December 2026.</p>",
         '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
         'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
         '<p><a href="/support">Support the site</a></p>',

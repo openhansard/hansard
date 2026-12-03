@@ -243,20 +243,18 @@ _POLICIES_PRIVACY_COUNTING_SUFFIX = ", which stores no IP addresses or other per
 _POLICIES_PRIVACY_EVENTS_PARAGRAPH = "The site counts uses of Copy link, Cite, and links in search notes, without copied text or search words. It also counts displays of \"Search is busy\". The site keeps your last visit's date in your browser to count return visits, without sending the date or anything identifying you. When WhatsApp, Telegram, or another app fetches a link preview, the site counts it under the page address and app's name."
 _COVERAGE_TITLE = "What the archive covers"
 # NOTE: the same words as the summary in app/src/routes/about.coverage.index.tsx
-_COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}, with {reports} reports from {sittings} sittings, {paragraphs} paragraphs and {people} people. It copies text from Parliament's Official Report."
+_COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report."
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
-_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 2)
+_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 3)
 # NOTE: the same as METHODS_ANNEX_SECTION_ID, METHODS_ATTRIBUTION_HEADING_ID and METHODS_TERMS_SECTION_ID in app/src/constants/coverage/constants.ts
 _COVERAGE_ANNEX_SECTION_ID = "annex"
 _COVERAGE_ATTRIBUTION_SECTION_ID = "attribution"
 _COVERAGE_TERMS_SECTION_ID = "terms"
 _COVERAGE_COUNTS_SECTION_ID = "counts"
 _COVERAGE_COUNTS_HEADING = "What the archive holds"
-_COVERAGE_HOLDINGS_PREFIX = "The archive holds "
-_COVERAGE_HOLDINGS_AMOUNT_SUFFIX = " paragraphs of Parliament's written record"
-_COVERAGE_HOLDINGS_RANGE = " from {first} to {last}"
-_COVERAGE_HOLDINGS_SHARE_PREFIX = ". It credits about "
+_COVERAGE_HOLDINGS_COUNTS_TEMPLATE = "The archive includes {reports} reports from {sittings} sittings, {paragraphs} paragraphs, and {people} people."
+_COVERAGE_HOLDINGS_SHARE_PREFIX = " It credits about "
 _COVERAGE_HOLDINGS_SHARE_SUFFIX = " of these paragraphs to a named person. See the "
 _COVERAGE_HOLDINGS_ANNEX_LINK_LABEL = "full counts and counts by year"
 _PERCENT_FACTOR = Decimal(100)
@@ -1586,10 +1584,6 @@ def _get_coverage_summary_lines(coverage: GetCoverageResponse) -> list[str]:
     summary = _COVERAGE_SUMMARY_TEMPLATE.format(
         first=get_sitting_date_label(first_sitting_date),
         last=get_sitting_date_label(last_sitting_date),
-        reports=f"{coverage.report_count:,}",
-        sittings=f"{coverage.sitting_count:,}",
-        paragraphs=f"{coverage.speech_count:,}",
-        people=f"{coverage.person_count:,}",
     )
     return [f"<p>{escape(summary)}</p>"]
 
@@ -1667,14 +1661,12 @@ def _get_coverage_percent_label(numerator: int, denominator: int) -> str:
     return f"{share.quantize(_WHOLE_NUMBER, rounding=ROUND_HALF_UP)}%"
 
 
-def _get_coverage_text_date_range(coverage: GetCoverageResponse) -> str:
-    first_sitting_date = coverage.text_first_sitting_date
-    last_sitting_date = coverage.text_last_sitting_date
-    if first_sitting_date is None or last_sitting_date is None:
-        return ""
-    return _COVERAGE_HOLDINGS_RANGE.format(
-        first=get_sitting_date_label(first_sitting_date),
-        last=get_sitting_date_label(last_sitting_date),
+def _get_coverage_holdings_counts(coverage: GetCoverageResponse) -> str:
+    return _COVERAGE_HOLDINGS_COUNTS_TEMPLATE.format(
+        reports=f"{coverage.report_count:,}",
+        sittings=f"{coverage.sitting_count:,}",
+        paragraphs=f"{coverage.speech_count:,}",
+        people=f"{coverage.person_count:,}",
     )
 
 
@@ -1689,9 +1681,7 @@ def _get_coverage_holdings_lines(coverage: GetCoverageResponse) -> list[str]:
         _get_coverage_section_heading_html(
             _COVERAGE_COUNTS_SECTION_ID, _COVERAGE_COUNTS_HEADING
         ),
-        f"<p>{escape(_COVERAGE_HOLDINGS_PREFIX)}{coverage.speech_count:,}"
-        f"{escape(_COVERAGE_HOLDINGS_AMOUNT_SUFFIX)}"
-        f"{escape(_get_coverage_text_date_range(coverage))}"
+        f"<p>{escape(_get_coverage_holdings_counts(coverage))}"
         f"{escape(_COVERAGE_HOLDINGS_SHARE_PREFIX)}"
         f"{_get_coverage_percent_label(coverage.linked_speech_count, coverage.speech_count)}"
         f"{escape(_COVERAGE_HOLDINGS_SHARE_SUFFIX)}{annex_link_html}.</p>",
