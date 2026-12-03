@@ -8,6 +8,7 @@ from crud.membership import CRUDMembership
 from crud.party_affiliation import CRUDPartyAffiliation
 from crud.person import CRUDPerson
 from crud.person_name_spelling import CRUDPersonNameSpelling
+from crud.person_redirect import CRUDPersonRedirect
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.speech import CRUDSpeech
@@ -34,6 +35,7 @@ from schemas.person import (
 )
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
+from utils.site_address import PERSON_PATH_PREFIX
 
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
 _NAME_SUFFIX_SEPARATOR = ","
@@ -440,3 +442,13 @@ def get_person_reports(
 
 def get_all_parties(session: Session) -> GetAllPartiesResponse:
     return GetAllPartiesResponse(parties=CRUDMembership(session).get_all_parties())
+
+
+def get_person_path_of_old_id(old_person_id: int, session: Session) -> Optional[str]:
+    person_redirect = CRUDPersonRedirect(session).get(old_person_id)
+    if person_redirect is None:
+        return None
+    person = CRUDPerson(session).get(person_redirect.person_id)
+    if person is None:
+        return None
+    return f"{PERSON_PATH_PREFIX}{person.id}-{get_person_slug(person.canonical_name)}"
