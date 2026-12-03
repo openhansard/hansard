@@ -40,9 +40,9 @@ You can start with a person, a sitting or a subject and follow the links between
 
 I opened the site to the public on 20 October 2026. It is an unofficial project, and the Official Report on [SPRS](https://sprs.parl.gov.sg/search/) remains the authoritative record. Each report links back there so readers can check my work against the source.
 
-The records come from my separate [hansard-scraper](https://github.com/roycehoe/hansard-scraper) project. The [coverage page](https://openhansard.sg/about/coverage) tracks what's available, while the [methods](https://openhansard.sg/about/coverage#text-gathered) explain how I build the connections and where gaps remain.
+The records come from my separate [hansard-scraper](https://github.com/openhansard/hansard-scraper) project. The [coverage page](https://openhansard.sg/about/coverage) tracks what's available, while the [methods](https://openhansard.sg/about/coverage#text-gathered) explain how I build the connections and where gaps remain.
 
-The site is non-partisan on purpose. It sorts the record so you can browse it, and it publishes no analysis of its own, such as comparisons between parties, rankings of members, or a verdict on how a member's views changed. The site's colour scheme avoids party colours for the same reason. The scraper's [vision](https://github.com/roycehoe/hansard-scraper/blob/master/docs/vision.md#scope) sets out where that line sits.
+The site is non-partisan on purpose. It sorts the record so you can browse it, and it publishes no analysis of its own, such as comparisons between parties, rankings of members, or a verdict on how a member's views changed. The site's colour scheme avoids party colours for the same reason. The scraper's [vision](https://github.com/openhansard/hansard-scraper/blob/master/docs/vision.md#scope) sets out where that line sits.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/report-dark.png">
@@ -51,7 +51,7 @@ The site is non-partisan on purpose. It sorts the record so you can browse it, a
 
 ## Report an error
 
-If you find something wrong, email me at contact@openhansard.sg. The "Report an error" action on each paragraph fills in its speech's address for you, which helps me find the passage you mean. If you prefer to report it publicly, use the [Report an error form](https://github.com/roycehoe/hansard/issues/new?template=report-an-error.yml).
+If you find something wrong, email me at contact@openhansard.sg. The "Report an error" action on each paragraph fills in its speech's address for you, which helps me find the passage you mean. If you prefer to report it publicly, use the [Report an error form](https://github.com/openhansard/hansard/issues/new?template=report-an-error.yml).
 
 ## Who runs it
 
@@ -73,7 +73,7 @@ I want to see where the site makes sense to someone else and where it gets in th
 
 ### Run it locally
 
-To work on the site, you'll need Node 24 with pnpm, Python 3.15 with uv, and a copy of the scraper's database. Start with the [hansard-scraper setup guide](https://github.com/roycehoe/hansard-scraper#setup) to build the database, then use a [read-only account](docs/api-database-role.md) for the API.
+To work on the site, you'll need Node 24 with pnpm, Python 3.15 with uv, and a copy of the scraper's database. Start with the [hansard-scraper setup guide](https://github.com/openhansard/hansard-scraper#setup) to build the database, then use a [read-only account](docs/api-database-role.md) for the API.
 
 In one terminal, start from this repository's root and run the API. Replace the example connection details with those for your database; the URL format matches [api/.env.example](api/.env.example).
 

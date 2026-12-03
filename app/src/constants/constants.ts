@@ -1,11 +1,11 @@
 export const OFFICIAL_RECORD_SEARCH_URL = 'https://sprs.parl.gov.sg/search/'
 
-export const SOURCE_CODE_URL = 'https://github.com/roycehoe/hansard'
+export const SOURCE_CODE_URL = 'https://github.com/openhansard/hansard'
 
 export const REPORT_ERROR_FORM_URL = `${SOURCE_CODE_URL}/issues/new?template=report-an-error.yml`
 
 export const SCRAPER_SOURCE_CODE_URL =
-  'https://github.com/roycehoe/hansard-scraper'
+  'https://github.com/openhansard/hansard-scraper'
 
 export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL ?? ''
 

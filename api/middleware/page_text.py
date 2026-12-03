@@ -161,7 +161,7 @@ _ABOUT_INTRODUCTION = (
     "Malay, Mandarin or Tamil appear here in the Official Report's English translation, "
     "marked with the language used."
 )
-_SOURCE_CODE_URL = "https://github.com/roycehoe/hansard"
+_SOURCE_CODE_URL = "https://github.com/openhansard/hansard"
 _ORIENTATION_CHINESE = "Open Hansard 是一个非官方的档案库，以英语作为唯一的收录语言，收录自1955年4月22日以来新加坡立法议会及国会的辩论内容。这个档案库从国会的《正式议事记录》复制文字，在每一位新的发言者开始讲话的地方，将每一份议事记录分成不同的发言；如果能够辨认出讲话的人是谁，就将有关发言与作出这段发言的人关联起来。使用马来语、华语或淡米尔语发表的讲话，在这里呈现的是《正式议事记录》所刊载的英语翻译，并标明讲话时所使用的语言。"
 _ORIENTATION_MALAY = "Open Hansard ialah arkib tidak rasmi berbahasa Inggeris sahaja bagi perbahasan Dewan Perundangan dan Parlimen Singapura sejak 22 April 1955. Arkib ini menyalin teks Laporan Rasmi Parlimen, membahagi setiap laporan ketika penutur bertukar, dan memautkan ucapan kepada penuturnya jika dikenal pasti. Ucapan bahasa Melayu, Mandarin atau Tamil dipaparkan dalam terjemahan Inggeris Laporan Rasmi dengan bahasa asal dinyatakan."
 _ORIENTATION_TAMIL = "Open Hansard அதிகாரப்பூர்வமற்ற காப்பகம். இதில் 22 ஏப்ரல் 1955 முதல் சிங்கப்பூர் சட்டசபை, நாடாளுமன்ற விவாதங்கள் ஆங்கிலத்தில் மட்டும் உள்ளன. நாடாளுமன்ற அதிகாரத்துவ அறிக்கையை நகலெடுத்து, ஒவ்வொன்றையும் பேசுபவர் மாறும்போது பிரித்து, அடையாளம் தெரிந்தவருடன் உரையை இணைக்கிறது. மலாய், மாண்டரின், தமிழ் உரைகள் அதன் ஆங்கில மொழிபெயர்ப்பில் மொழிக் குறிப்புடன் உள்ளன."
@@ -275,7 +275,7 @@ _COVERAGE_HOW_THIS_WAS_BUILT_URL = (
 _COVERAGE_ATTRIBUTION_HEADING = "How accurate it is"
 _COVERAGE_ATTRIBUTION_FIRST_PARAGRAPH = f"Random checks found mistakes in {_ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs in reports from 1955 to 2011, and {_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} in reports from 2011 to 2025. The checks found none in the paragraphs checked from the current Parliament. They cover only part of the archive, so they can miss mistakes, including in the current Parliament."
 _COVERAGE_ATTRIBUTION_KINDS_PARAGRAPH = "Checks against Parliament's text looked for three kinds of mistake: words credited to the wrong person, text lost or repeated, and events in the debating chamber shown as someone's words."
-_SCRAPER_SOURCE_CODE_URL = "https://github.com/roycehoe/hansard-scraper"
+_SCRAPER_SOURCE_CODE_URL = "https://github.com/openhansard/hansard-scraper"
 # NOTE: the same as SCRAPER_REPORTS_URL and DATA_LOSS_REGISTER_URL in app/src/constants/coverage/constants.ts
 _COVERAGE_CHECK_REPORTS_URL = f"{_SCRAPER_SOURCE_CODE_URL}/tree/master/docs/report"
 _COVERAGE_DATA_LOSS_REGISTER_URL = (

@@ -4,7 +4,7 @@ Repo root. Thin by design: orientation plus the few facts that sit between the t
 
 ## What this is
 
-Open Hansard is a web app at openhansard.sg for browsing Singapore Parliament Hansard records. The data comes from the Postgres database that `roycehoe/hansard-scraper` builds and owns. This repo reads it and never writes to it.
+Open Hansard is a web app at openhansard.sg for browsing Singapore Parliament Hansard records. The data comes from the Postgres database that `openhansard/hansard-scraper` builds and owns. This repo reads it and never writes to it.
 
 ## Layout
 
@@ -50,7 +50,7 @@ Runtimes: Node 24 and pnpm from asdf (`.tool-versions` at the root), Python 3.15
 
 ## Cross-subsystem facts
 
-- **The scraper owns the schema.** Every table and every Alembic migration lives in `roycehoe/hansard-scraper`. `api/` has no Alembic, connects through a read-only Postgres role, and declares its own SQLModel class for each table it reads. It does not import the scraper's models. See `docs/adr/0001-read-only-api.md`.
+- **The scraper owns the schema.** Every table and every Alembic migration lives in `openhansard/hansard-scraper`. `api/` has no Alembic, connects through a read-only Postgres role, and declares its own SQLModel class for each table it reads. It does not import the scraper's models. See `docs/adr/0001-read-only-api.md`.
 - **No shared type generation.** Request and response shapes are declared twice: TypeScript interfaces in `app/`, Pydantic schemas in `api/`. Change an API contract, update both sides by hand.
 - **No government identity marks.** The palette borrows colours from Parliament House and national insignia, never the artwork, and the footer says the site is unofficial. See `docs/adr/0002-no-government-identity-marks.md`.
 - **No analysis of the record.** The site sorts the record and counts only within one item: one report, sitting, division or person. It compares no parties, orders no list of people or parties by a count, and says nothing about how a member's views changed, whether on a page, in the API or in a file sent to a researcher. The party breakdown of one division is in scope, and paragraphs per party across a Parliament are not. A proposal near the line goes to Royce as Hold, never Do. See `docs/adr/0015-no-analysis-of-the-record.md` and the scraper's `docs/vision.md`, Scope.

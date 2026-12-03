@@ -25,7 +25,7 @@ I decide what comes down. When Parliament asks for a report to be removed, I tak
 The list lives in the `TAKEDOWN_REPORT_SLUGS` GitHub secret, so it never appears in the public repo. Every deploy copies it into the `web` component's encrypted environment variable. It holds report slugs separated by commas, such as `written-answer-11589,oral-answer-2041`. Spaces around a comma don't matter. Each change works from a phone, in a mobile browser:
 
 1. Copy the report's slug. It is the part of the address after `/reports/` and before any `?`. A slug copied from the address bar with `%23` in it works as it is.
-2. Sign in at github.com and open the `roycehoe/hansard` repository, then Settings, then Secrets and variables, then Actions.
+2. Sign in at github.com and open the `openhansard/hansard` repository, then Settings, then Secrets and variables, then Actions.
 3. Tap the pencil beside `TAKEDOWN_REPORT_SLUGS`.
 4. Replace the value with every slug already hidden plus the new one, separated by commas. A secret can't be read back, so copy the list from the private note in step 7. Tap Update secret.
 5. Open the Actions tab, then the latest CI run on `master`, and tap Re-run all jobs. The checks and the deploy take about 4 minutes. Wait until the `deploy` job shows a green tick.

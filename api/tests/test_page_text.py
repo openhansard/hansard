@@ -576,7 +576,7 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
     ) in lines
     assert any(
         line.startswith("<p>I&#x27;ll fix text that doesn&#x27;t match the Official")
-        and '<a href="https://github.com/roycehoe/hansard/blob/master/docs/'
+        and '<a href="https://github.com/openhansard/hansard/blob/master/docs/'
         'corrections.md">corrections log</a> lists every fix, newest first, with '
         'what changed and when. <a href="/about/coverage#attribution">Coverage</a> '
         "explains the accuracy checks and their limits.</p>"
@@ -584,7 +584,7 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         for line in lines
     )
     assert (
-        '<p>You can report an error through the <a href="https://github.com/roycehoe/'
+        '<p>You can report an error through the <a href="https://github.com/openhansard/'
         'hansard/issues/new?template=report-an-error.yml">Report an error form</a> on '
         "GitHub, where issues are public. There are also two email options: "
         "&quot;Report an error&quot; on a paragraph, report page, or Member page opens "
@@ -662,7 +662,7 @@ def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
     assert "GoatCounter" not in "\n".join(lines)
     assert "<p>Anyone can ask me to remove a report.</p>" in lines
     assert (
-        '<p>You can report an error through the <a href="https://github.com/roycehoe/'
+        '<p>You can report an error through the <a href="https://github.com/openhansard/'
         'hansard/issues/new?template=report-an-error.yml">Report an error form</a> on '
         "GitHub, where issues are public.</p>"
     ) in lines

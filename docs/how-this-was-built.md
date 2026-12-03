@@ -20,7 +20,7 @@ The repository started at 19:11 on 13 October 2026. Up to commit `3f9a5ba`, made
 
 Every commit carries my name, and the repository's rule leaves out attribution trailers. That means git alone can't tell you which lines I typed and which came from an agent; this page explains how I used AI.
 
-The data comes from [roycehoe/hansard-scraper](https://github.com/roycehoe/hansard-scraper), a separate repository with its own history. It starts in August 2025, goes almost silent from September 2025 to May 2026, and has 397 commits in October 2026, up to its commit `25e3979` on 19 October.
+The data comes from [openhansard/hansard-scraper](https://github.com/openhansard/hansard-scraper), a separate repository with its own history. It starts in August 2025, goes almost silent from September 2025 to May 2026, and has 397 commits in October 2026, up to its commit `25e3979` on 19 October.
 
 ## How the work ran
 

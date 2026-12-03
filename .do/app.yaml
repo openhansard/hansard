@@ -27,7 +27,7 @@ alerts:
 services:
   - name: web
     github:
-      repo: roycehoe/hansard
+      repo: openhansard/hansard
       branch: master
       # CI deploys this service (.github/workflows/ci.yml, deploy job)
       deploy_on_push: false
@@ -94,7 +94,7 @@ jobs:
   - name: refresh
     kind: SCHEDULED
     github:
-      repo: roycehoe/hansard-scraper
+      repo: openhansard/hansard-scraper
       branch: master
       deploy_on_push: true
     dockerfile_path: Dockerfile

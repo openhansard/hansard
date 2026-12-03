@@ -6,7 +6,7 @@ The site has no accounts, takes no uploads and writes nothing to the database. I
 
 ## The database
 
-The API reads the database that `roycehoe/hansard-scraper` builds and never writes to it ([ADR 0001](adr/0001-read-only-api.md)). Two controls hold that. Every connection sets `default_transaction_read_only=on` and a statement timeout, 30 seconds for pages and 10 for search (`api/database/engine.py`). Any statement can switch that option off, so the second control is a Postgres role with `SELECT` and nothing else, which Royce creates on the remote database by hand ([api-database-role.md](api-database-role.md)). The role has no grant on the raw response tables or on the failure columns of `refresh_run`.
+The API reads the database that `openhansard/hansard-scraper` builds and never writes to it ([ADR 0001](adr/0001-read-only-api.md)). Two controls hold that. Every connection sets `default_transaction_read_only=on` and a statement timeout, 30 seconds for pages and 10 for search (`api/database/engine.py`). Any statement can switch that option off, so the second control is a Postgres role with `SELECT` and nothing else, which Royce creates on the remote database by hand ([api-database-role.md](api-database-role.md)). The role has no grant on the raw response tables or on the failure columns of `refresh_run`.
 
 The API has no raw SQL. Queries use SQLModel expressions, which bind every value as a parameter. Search parameters have length and range limits (`api/routers/search.py`).
 
