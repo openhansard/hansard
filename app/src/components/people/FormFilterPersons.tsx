@@ -23,6 +23,11 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { FILTER_ALL, PHONE_MEDIA_QUERY } from '@/constants/constants'
+import {
+  LATEST_MEMBERSHIP_PARLIAMENT_NUMBER,
+  SITTING_MPS_FILTER,
+  SITTING_MPS_LABEL,
+} from '@/constants/people/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { formatParliament, formatParliamentOption } from '@/lib/format'
 import { Link } from '@tanstack/react-router'
@@ -40,6 +45,13 @@ function getParliamentOptionLabel(
   return parliament === undefined
     ? formatParliament(parliamentNumber)
     : formatParliamentOption(parliament)
+}
+
+function getParliamentNumberFilter(parliament: string): number | undefined {
+  if (parliament === FILTER_ALL) return undefined
+  if (parliament === SITTING_MPS_FILTER)
+    return LATEST_MEMBERSHIP_PARLIAMENT_NUMBER
+  return Number(parliament)
 }
 
 function countActiveFilters(values: FormFilterPersonsValues): number {
@@ -124,10 +136,7 @@ export function FormFilterPersons({
         id="filter-persons-constituency"
         value={values.constituency}
         filters={{
-          parliamentNumber:
-            values.parliament === FILTER_ALL
-              ? undefined
-              : Number(values.parliament),
+          parliamentNumber: getParliamentNumberFilter(values.parliament),
           personId: undefined,
           constituency: '',
         }}
@@ -146,6 +155,9 @@ export function FormFilterPersons({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={FILTER_ALL}>All Parliaments</SelectItem>
+          <SelectItem value={SITTING_MPS_FILTER}>
+            {SITTING_MPS_LABEL}
+          </SelectItem>
           {parliamentNumbers.map((parliamentNumber) => (
             <SelectItem key={parliamentNumber} value={String(parliamentNumber)}>
               {getParliamentOptionLabel(parliaments, parliamentNumber)}

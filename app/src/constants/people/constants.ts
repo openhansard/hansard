@@ -2,6 +2,11 @@ import type { HandAliasNote } from '@/types/people/interfaces'
 
 export const LATEST_MEMBERSHIP_PARLIAMENT_NUMBER = 15
 
+// The Parliament select's value for the people the Sitting MP badge marks.
+export const SITTING_MPS_FILTER = 'sitting'
+
+export const SITTING_MPS_LABEL = 'Sitting MPs'
+
 export const PERSON_TITLE_SUFFIX = 'speeches in Parliament'
 
 export const SPELLING_NOTE_ID = 'spelling-note'
