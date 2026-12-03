@@ -113,6 +113,16 @@ GRANT SELECT ON select_committee_report_bill TO hansard_api;
 
 Every report page of a Bill debate and every Act page with a Bill reads them, so a database without the grants fails those pages once the API sends the field. Check it as `hansard_api` with `SELECT count(*) FROM select_committee_report;`.
 
+## Person redirects
+
+`/people/{id}` answers a 301 for a person id that a scraper merge removed. The lookup reads `person_redirect`, which the scraper's migration `b5e8d2c4a7f1` creates and stage 9 fills. The API's `PersonRedirect` model reads two columns and leaves out `old_canonical_name` and `created_at`, so the grant names them, as the `report_link` grant does. Run it as the owner role once the migration is applied. Until it runs, the lookup fails and an old address answers 404, as it did before; no other page reads the table.
+
+```sql
+GRANT SELECT (old_person_id, person_id) ON person_redirect TO hansard_api;
+```
+
+Check it as `hansard_api`: `SELECT old_person_id, person_id FROM person_redirect LIMIT 1;` runs (no rows until a merge), and `SELECT old_canonical_name FROM person_redirect LIMIT 1;` fails with "permission denied for table person_redirect". The scraper's own roles need nothing: only stage 9 writes the table, as the owner, and `hansard_backup` reads it through the owner's default privileges (`docs/restore.md`).
+
 ## Check the role
 
 Connect as `hansard_api` and run:
