@@ -31,3 +31,8 @@ export enum MinutesDivisionPairing {
   TIED = 'TIED',
   ABSTENTIONS_DIFFER = 'ABSTENTIONS_DIFFER',
 }
+
+export enum DivisionCountFilter {
+  WITH = 'with',
+  WITHOUT = 'without',
+}
