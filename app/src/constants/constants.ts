@@ -44,7 +44,7 @@ export const ABSENCE_DEFINITION =
   "The sitting's list of who attended marks the member as absent. An absence can have many causes, such as leave or official duties."
 
 export const DIVISION_DEFINITION =
-  "A vote in which each MP's vote is recorded by name. Any MP can call for one, or the Chair for a Bill that changes the Constitution."
+  "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A division is required for changes to the Constitution."
 
 export const BACKDATED_DEFINITION =
   'The law takes effect from a date earlier than the day its Bill, the proposed law, was first read in Parliament.'

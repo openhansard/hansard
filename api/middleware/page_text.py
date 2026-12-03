@@ -372,7 +372,7 @@ _COVERAGE_RECORD_TERMS = (
     ),
     (
         "Division",
-        "A vote in which each MP's vote is recorded by name. Any MP can call for one, or the Chair for a Bill that changes the Constitution.",
+        "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A division is required for changes to the Constitution.",
     ),
     (
         "Parliamentary question (PQ)",
