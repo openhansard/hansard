@@ -219,11 +219,11 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            Cite on a paragraph copies its citation, a link to the paragraph
-            here, and a link to the Official Report. The copied citation
-            includes the printed column number where one exists, even if the
-            site marks it as a likely misprint. Copy citation on a report adds
-            no column number.
+            Copy citation on a paragraph copies its citation, a link to the
+            paragraph here, and a link to the Official Report. The copied
+            citation includes the printed column number where one exists, even
+            if the site marks it as a likely misprint. Copy citation on a report
+            adds no column number.
           </p>
           <p className="max-w-prose">
             For a court document citing a report before 10 September 2012, you
@@ -397,13 +397,13 @@ export const Route = createFileRoute('/about/policies')({
                 words are never sent.
               </p>
               <p className="max-w-prose">
-                The site counts uses of Copy link, Cite, and links in search
-                notes, without copied text or search words. It also counts
-                displays of &quot;Search is busy&quot;. The site keeps your last
-                visit&apos;s date in your browser to count return visits,
-                without sending the date or anything identifying you. When
-                WhatsApp, Telegram, or another app fetches a link preview, the
-                site counts it under the page address and app&apos;s name.
+                The site counts uses of Copy link, Copy citation, and links in
+                search notes, without copied text or search words. It also
+                counts displays of &quot;Search is busy&quot;. The site keeps
+                your last visit&apos;s date in your browser to count return
+                visits, without sending the date or anything identifying you.
+                When WhatsApp, Telegram, or another app fetches a link preview,
+                the site counts it under the page address and app&apos;s name.
               </p>
             </>
           )}

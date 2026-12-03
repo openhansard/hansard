@@ -54,12 +54,12 @@ export function ActionBarSpeechCopy(props: SpeechActionContext) {
               variant="quiet"
               size="icon-sm"
               onClick={copySpeechCitation}
-              aria-label={`Cite paragraph ${ordinal}`}
+              aria-label={`Copy citation for paragraph ${ordinal}`}
             >
               <Quote aria-hidden="true" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Cite</TooltipContent>
+          <TooltipContent>Copy citation</TooltipContent>
         </Tooltip>
       )}
       <Tooltip>

@@ -105,7 +105,7 @@ export function PopoverSpeechActions(props: SpeechActionContext) {
               onClick={copyCitationAndClose}
             >
               <Quote aria-hidden="true" />
-              Cite
+              Copy citation
             </Button>
           )}
           <Button
