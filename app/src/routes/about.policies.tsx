@@ -290,7 +290,7 @@ export const Route = createFileRoute('/about/policies')({
           </p>
           <p className="max-w-prose">
             Copying the whole archive through the site is not allowed, and there
-            is no bulk download yet.
+            is no bulk download.
             {RESEARCHERS_FORM_URL && (
               <>
                 {' '}

@@ -238,7 +238,7 @@ _POLICIES_REMOVAL_TAKEDOWN_PARAGRAPHS = (
 )
 _POLICIES_ACCESS_RATE_PREFIX = "Scripts and crawlers may read the site and its API at one request per second or slower. This limit applies to each person or organisation across all their scripts together. Send a User-Agent header identifying who runs the script or crawler and how to contact them, such as "
 _POLICIES_ACCESS_RATE_EXAMPLE = "research-bot (+name@example.org)"
-_POLICIES_ACCESS_BULK_PARAGRAPH = "Copying the whole archive through the site is not allowed, and there is no bulk download yet."
+_POLICIES_ACCESS_BULK_PARAGRAPH = "Copying the whole archive through the site is not allowed, and there is no bulk download."
 _POLICIES_WHO_RUNS_PARAGRAPHS = (
     "I maintain Open Hansard independently.",
     "The source code is public under the MIT licence, so anyone can rebuild and run their own copy of the site.",
