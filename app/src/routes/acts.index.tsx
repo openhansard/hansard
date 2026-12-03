@@ -4,6 +4,7 @@ import { FormFilterActs } from '@/components/acts/FormFilterActs'
 import { ListActs, type ActListItem } from '@/components/acts/ListActs'
 import { NoticeErrorActs } from '@/components/acts/NoticeErrorActs'
 import { SkeletonActs } from '@/components/acts/SkeletonActs'
+import { TableActsYears } from '@/components/acts/TableActsYears'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
   Breadcrumb,
@@ -13,6 +14,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ACTS_INDEX_TAB_LABELS } from '@/constants/acts/constants'
+import { ActsIndexTab } from '@/constants/acts/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getCodeLetters, isEveryWordMatched, splitIntoWords } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
@@ -21,6 +25,7 @@ import { z } from 'zod'
 
 const actsSearchSchema = z.object({
   title: z.string().optional(),
+  view: z.enum(ActsIndexTab).optional().catch(undefined),
 })
 
 function filterActs(acts: ActSummaryData[], typedText: string): ActListItem[] {
@@ -41,7 +46,8 @@ export const Route = createFileRoute('/acts/')({
   validateSearch: actsSearchSchema,
   component: function PageActs() {
     useDocumentTitle('Acts')
-    const { title } = Route.useSearch()
+    const { title, view } = Route.useSearch()
+    const activeTab = view ?? ActsIndexTab.A_TO_Z
     const navigate = useNavigate()
     const acts = useGetAllActs({})
     const [typedTitle, setTypedTitle] = useState<string>(title ?? '')
@@ -54,22 +60,58 @@ export const Route = createFileRoute('/acts/')({
       setTypedTitle(nextTitle)
       void navigate({
         to: '/acts',
-        search: { title: nextTitle.trim() === '' ? undefined : nextTitle },
+        search: (previous) => ({
+          ...previous,
+          title: nextTitle.trim() === '' ? undefined : nextTitle,
+        }),
         replace: true,
       })
     }
 
+    function changeTab(nextTab: string) {
+      void navigate({
+        to: '/acts',
+        search: (previous) => ({
+          ...previous,
+          view:
+            nextTab === ActsIndexTab.A_TO_Z
+              ? undefined
+              : (nextTab as ActsIndexTab),
+        }),
+        resetScroll: false,
+      })
+    }
+
     function renderBody() {
-      if (acts.isLoading) return <SkeletonActs />
+      if (acts.isLoading) return <SkeletonActs tab={activeTab} />
       if (acts.isLoadingError || !acts.data) {
         return (
           <NoticeErrorActs onRetry={retryActs} isRetrying={acts.isRefetching} />
         )
       }
+      const items = filterActs(acts.data.acts, typedTitle)
       return (
         <div className="space-y-6">
           <FormFilterActs value={typedTitle} onChange={changeTitle} />
-          <ListActs items={filterActs(acts.data.acts, typedTitle)} />
+          <Tabs value={activeTab} onValueChange={changeTab} className="gap-4">
+            <TabsList
+              variant="line"
+              className="flex-wrap group-data-[orientation=horizontal]/tabs:h-auto"
+            >
+              <TabsTrigger value={ActsIndexTab.A_TO_Z}>
+                {ACTS_INDEX_TAB_LABELS[ActsIndexTab.A_TO_Z]}
+              </TabsTrigger>
+              <TabsTrigger value={ActsIndexTab.BY_YEAR}>
+                {ACTS_INDEX_TAB_LABELS[ActsIndexTab.BY_YEAR]}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value={ActsIndexTab.A_TO_Z}>
+              <ListActs items={items} />
+            </TabsContent>
+            <TabsContent value={ActsIndexTab.BY_YEAR}>
+              <TableActsYears items={items} />
+            </TabsContent>
+          </Tabs>
         </div>
       )
     }
