@@ -48,6 +48,7 @@ const ABOUT_LINK_COLUMNS = [
     {
       id: 'site-links-heading',
       heading: 'The site',
+      listClassName: 'gap-x-8 sm:columns-2',
       links: [
         { label: 'Coverage', to: '/about/coverage' },
         { label: 'Policies', to: '/about/policies' },
@@ -119,7 +120,11 @@ export const Route = createFileRoute('/about/')({
                   >
                     {group.heading}
                   </h2>
-                  <ul>
+                  <ul
+                    className={cn(
+                      'listClassName' in group && group.listClassName
+                    )}
+                  >
                     {group.links.map((link) => (
                       <li key={link.label}>
                         {'href' in link ? (
