@@ -1,6 +1,7 @@
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
+import { ListHandAliasNote } from '@/components/people/ListHandAliasNote'
 import { ListSpellingNote } from '@/components/people/ListSpellingNote'
 import {
   NOTES_HEADING,
@@ -16,6 +17,7 @@ import {
 import { formatPartyAffiliationStart, formatSourceUrlHost } from '@/lib/format'
 import { getPartyNoteId, groupFootnoteFactsBySource } from '@/lib/utils'
 import type {
+  HandAliasNote,
   PartyAffiliationData,
   PartyNote,
   PersonNameSpellingData,
@@ -42,16 +44,22 @@ interface ListPartyNotesProps {
   notes: PartyNote[]
   nameSpellings?: PersonNameSpellingData[]
   summaryPartyNoteNumber?: number
+  personName?: string
+  handAliasNote?: HandAliasNote
 }
 
 export function ListPartyNotes({
   notes,
   nameSpellings = [],
   summaryPartyNoteNumber,
+  personName = '',
+  handAliasNote,
 }: ListPartyNotesProps) {
   const hasSpellingNote = nameSpellings.length > 0
 
-  if (notes.length === 0 && !hasSpellingNote) return null
+  if (notes.length === 0 && !hasSpellingNote && handAliasNote === undefined) {
+    return null
+  }
 
   function renderSource(partyAffiliation: PartyAffiliationData) {
     if (partyAffiliation.source_report !== null) {
@@ -127,6 +135,12 @@ export function ListPartyNotes({
             </li>
           )
         })}
+        {handAliasNote !== undefined && (
+          <ListHandAliasNote
+            personName={personName}
+            handAliasNote={handAliasNote}
+          />
+        )}
       </ol>
     </section>
   )

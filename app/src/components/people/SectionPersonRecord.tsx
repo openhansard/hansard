@@ -8,8 +8,6 @@ import { ChartPersonRecord } from '@/components/people/ChartPersonRecord'
 import { ListPartyNotes } from '@/components/people/ListPartyNotes'
 import { NoticeErrorPersonRecord } from '@/components/people/NoticeErrorPersonRecord'
 import { SkeletonPersonRecord } from '@/components/people/SkeletonPersonRecord'
-import { TextHandAliasNote } from '@/components/people/TextHandAliasNote'
-import { PERSON_ID_TO_HAND_ALIAS_NOTE } from '@/constants/people/constants'
 import { useAllPersonBills } from '@/hooks/useAllPersonBills'
 import {
   countPersonBillsByParliament,
@@ -17,6 +15,7 @@ import {
 } from '@/lib/personBills'
 import { getNewestMembershipPartyNote } from '@/lib/utils'
 import type {
+  HandAliasNote,
   PartyNote,
   PersonNameSpellingData,
 } from '@/types/people/interfaces'
@@ -28,6 +27,7 @@ interface SectionPersonRecordProps {
   parliamentCounts: ParliamentCountData[]
   nameSpellings: PersonNameSpellingData[]
   membershipToPartyNote: Map<PersonMembershipData, PartyNote>
+  handAliasNote: HandAliasNote | undefined
 }
 
 export function SectionPersonRecord({
@@ -37,6 +37,7 @@ export function SectionPersonRecord({
   parliamentCounts,
   nameSpellings,
   membershipToPartyNote,
+  handAliasNote,
 }: SectionPersonRecordProps) {
   const printedRanges = useGetPersonPrintedRanges({ person_id: personId })
   const parliaments = useGetAllParliaments()
@@ -102,10 +103,8 @@ export function SectionPersonRecord({
           getNewestMembershipPartyNote(memberships, membershipToPartyNote)
             ?.number
         }
-      />
-      <TextHandAliasNote
         personName={personName}
-        handAliasNote={PERSON_ID_TO_HAND_ALIAS_NOTE[personId]}
+        handAliasNote={handAliasNote}
       />
     </div>
   )

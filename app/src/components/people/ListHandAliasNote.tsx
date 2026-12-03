@@ -1,26 +1,28 @@
 import { LinkExternal } from '@/components/layout/LinkExternal'
+import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
-import { formatSittingDate } from '@/lib/format'
+import { HAND_ALIAS_NOTE_ID } from '@/constants/people/constants'
+import { formatSittingDate, formatSourceUrlHost } from '@/lib/format'
 import type { HandAliasNote } from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
 
 const SOURCE_SEPARATOR = '; '
 
-interface TextHandAliasNoteProps {
+interface ListHandAliasNoteProps {
   personName: string
-  handAliasNote: HandAliasNote | undefined
+  handAliasNote: HandAliasNote
 }
 
-export function TextHandAliasNote({
+export function ListHandAliasNote({
   personName,
   handAliasNote,
-}: TextHandAliasNoteProps) {
-  if (handAliasNote === undefined) return null
-
+}: ListHandAliasNoteProps) {
   return (
-    <div className="border-separator border-t pt-4">
-      <p className="text-muted-foreground max-w-prose text-sm">
+    <li id={HAND_ALIAS_NOTE_ID}>
+      <p>
+        <LinkFootnoteBack noteId={HAND_ALIAS_NOTE_ID} />{' '}
+        <span className="text-foreground">{`${handAliasNote.printedName}.`}</span>{' '}
         The attendance list of{' '}
         <Link
           to="/sittings/$sittingDate"
@@ -29,17 +31,18 @@ export function TextHandAliasNote({
         >
           {formatSittingDate(handAliasNote.sittingDate)}
         </Link>{' '}
-        prints &quot;{handAliasNote.printedName}&quot;. The record never says
-        that this is {personName}. The entry was linked to this page by hand.
-        Sources:{' '}
+        prints this name. The record never says that this is {personName}. The
+        entry was linked to this page by hand. (
         {handAliasNote.sources.map((source, index) => (
           <Fragment key={source.url}>
             {index > 0 && SOURCE_SEPARATOR}
-            <LinkExternal href={source.url}>{source.label}</LinkExternal>
+            <LinkExternal href={source.url}>
+              {formatSourceUrlHost(source.url)}
+            </LinkExternal>
           </Fragment>
         ))}
-        .
+        )
       </p>
-    </div>
+    </li>
   )
 }

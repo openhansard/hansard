@@ -17,6 +17,7 @@ import { NoticeErrorPersonReports } from '@/components/people/NoticeErrorPersonR
 import { NoticeNotFoundPerson } from '@/components/people/NoticeNotFoundPerson'
 import { SectionPersonRecord } from '@/components/people/SectionPersonRecord'
 import { SkeletonPerson } from '@/components/people/SkeletonPerson'
+import { TextHandAliasNoteMarker } from '@/components/people/TextHandAliasNoteMarker'
 import { TextPersonSummary } from '@/components/people/TextPersonSummary'
 import { TextSpellingNoteMarker } from '@/components/people/TextSpellingNoteMarker'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
@@ -44,6 +45,7 @@ import {
   NUMBER_LOCALE,
 } from '@/constants/constants'
 import {
+  PERSON_ID_TO_HAND_ALIAS_NOTE,
   PERSON_TITLE_SUFFIX,
   SPELLING_NOTE_NUMBER,
 } from '@/constants/people/constants'
@@ -280,10 +282,13 @@ export const Route = createFileRoute('/people/$personSlug')({
     const nameVariants = data.name_variants.join('; ')
     const nameSpellings = getNameSpellings(data)
     const otherNames = formatOtherNames(nameSpellings)
+    const firstPartyNoteNumber =
+      nameSpellings.length > 0 ? SPELLING_NOTE_NUMBER + 1 : 1
     const membershipToPartyNote = getMembershipToPartyNote(
       data.memberships,
-      nameSpellings.length > 0 ? SPELLING_NOTE_NUMBER + 1 : undefined
+      firstPartyNoteNumber
     )
+    const handAliasNote = PERSON_ID_TO_HAND_ALIAS_NOTE[data.person_id]
     const firstReportsPage = reports.data?.pages[0]
     const latestOffice = formatLatestPrintedOffice(
       data.memberships,
@@ -294,7 +299,16 @@ export const Route = createFileRoute('/people/$personSlug')({
     return (
       <div className="space-y-8">
         <PageHeader
-          title={data.canonical_name}
+          title={
+            <>
+              {data.canonical_name}
+              {handAliasNote !== undefined && (
+                <TextHandAliasNoteMarker
+                  number={firstPartyNoteNumber + membershipToPartyNote.size}
+                />
+              )}
+            </>
+          }
           badge={isSittingMember(data.memberships) && <BadgeSittingMember />}
           description={
             <TextPersonSummary
@@ -351,6 +365,7 @@ export const Route = createFileRoute('/people/$personSlug')({
           parliamentCounts={data.parliament_counts}
           nameSpellings={nameSpellings}
           membershipToPartyNote={membershipToPartyNote}
+          handAliasNote={handAliasNote}
         />
         <TextReportProblem title={data.canonical_name} />
         <section aria-labelledby="reports" className="space-y-4">

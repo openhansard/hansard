@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import type { ReactNode } from 'react'
 
 interface PageHeaderProps {
-  title: string
+  title: ReactNode
   description?: ReactNode
   belowDescription?: ReactNode
   breadcrumb?: ReactNode

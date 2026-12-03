@@ -6,6 +6,8 @@ export const PERSON_TITLE_SUFFIX = 'speeches in Parliament'
 
 export const SPELLING_NOTE_ID = 'spelling-note'
 
+export const HAND_ALIAS_NOTE_ID = 'hand-alias-note'
+
 export const SPELLING_NOTE_NUMBER = 1
 
 export const SUMMARY_NOTE_REF_LETTER = 'a'
@@ -87,11 +89,9 @@ export const PERSON_ID_TO_HAND_ALIAS_NOTE: Partial<
     printedName: 'Mr Andrew Fong (Stamford)',
     sources: [
       {
-        label: 'Wikipedia, Fong Sip Chee',
         url: 'https://en.wikipedia.org/wiki/Fong_Sip_Chee',
       },
       {
-        label: 'Wikipedia, 3rd Legislative Assembly of Singapore',
         url: 'https://en.wikipedia.org/wiki/3rd_Legislative_Assembly_of_Singapore',
       },
     ],
