@@ -64,6 +64,7 @@ def _get_division_data(
         parliament_number=division.parliament_number,
         report_slug=None if report is None else get_report_slug(report.report_id),
         report_title=None if report is None else report.title,
+        report_type=None if report is None else report.report_type,
         speech_ordinal=division.speech_ordinal,
         count_source=division.count_source,
         printed_counts=division.printed_counts,

@@ -18,6 +18,7 @@ class DivisionData(BaseModel):
     parliament_number: int
     report_slug: Optional[str]
     report_title: Optional[str]
+    report_type: Optional[str]
     speech_ordinal: Optional[int]
     count_source: DivisionCountSource
     printed_counts: str

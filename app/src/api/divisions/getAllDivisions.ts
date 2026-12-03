@@ -4,6 +4,7 @@ import type {
   DivisionCountSource,
   DivisionListStatus,
 } from '@/constants/divisions/enums'
+import type { ReportType } from '@/constants/reports/enums'
 import { buildQueryString } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 
@@ -13,6 +14,7 @@ export interface DivisionData {
   parliament_number: number
   report_slug: string | null
   report_title: string | null
+  report_type: ReportType | null
   speech_ordinal: number | null
   count_source: DivisionCountSource
   printed_counts: string
