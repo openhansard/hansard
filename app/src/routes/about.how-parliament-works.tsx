@@ -225,6 +225,17 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             </li>
           </ol>
           <p className="max-w-prose">
+            Parliament decides most questions on the voices: MPs call out
+            &quot;Aye&quot; or &quot;No&quot;. The record does not name who
+            voted which way.
+          </p>
+          <p className="max-w-prose">
+            An MP can claim a division to have each MP&apos;s vote counted. The
+            record then lists every name under Aye, No, or abstained. An MP who
+            disagrees can instead ask for their dissent to be recorded under
+            their name without a division.
+          </p>
+          <p className="max-w-prose">
             {renderReportLink(
               'bill-intro-205',
               "The Active Mobility Bill's first reading"

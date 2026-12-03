@@ -631,6 +631,16 @@ _HOW_PARLIAMENT_WORKS_READINGS = (
 )
 _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
     (
+        'Parliament decides most questions on the voices: MPs call out "Aye" or "No". The record does not name who voted which way.',
+        (),
+        None,
+    ),
+    (
+        "An MP can claim a division to have each MP's vote counted. The record then lists every name under Aye, No, or abstained. An MP who disagrees can instead ask for their dissent to be recorded under their name without a division.",
+        (),
+        None,
+    ),
+    (
         "{link} and {link} are examples of these stages.",
         (
             (
