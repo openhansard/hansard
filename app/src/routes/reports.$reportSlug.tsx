@@ -114,7 +114,12 @@ export const Route = createFileRoute('/reports/$reportSlug')({
     return (
       <div className="space-y-8">
         <div className="space-y-6">
-          <SectionReportHeader report={data} />
+          <SectionReportHeader
+            report={data}
+            officialRecordUrl={
+              isReportTextUnavailable(data) ? null : data.official_record_url
+            }
+          />
           {renderBody(data, highlightTerms, matchedWordsResponse?.words ?? [])}
         </div>
         {data.referenced_written_answer !== null && (
@@ -134,12 +139,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
           previousReport={data.previous_report}
           nextReport={data.next_report}
         />
-        <TextSource
-          sittingDate={data.sitting_date}
-          officialRecordUrl={
-            isReportTextUnavailable(data) ? null : data.official_record_url
-          }
-        />
+        <TextSource sittingDate={data.sitting_date} officialRecordUrl={null} />
         <TextReportProblem title={data.title} />
         <TextPrintedAddress />
       </div>

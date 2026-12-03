@@ -1,4 +1,5 @@
 import type { GetReportResponse } from '@/api/reports/getReport'
+import { LinkExternal } from '@/components/layout/LinkExternal'
 import { ButtonCopyCitation } from '@/components/reports/ButtonCopyCitation'
 import { ListReportMetadata } from '@/components/reports/ListReportMetadata'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
@@ -30,9 +31,13 @@ import { ChevronLeft } from 'lucide-react'
 
 interface SectionReportHeaderProps {
   report: GetReportResponse
+  officialRecordUrl: string | null
 }
 
-export function SectionReportHeader({ report }: SectionReportHeaderProps) {
+export function SectionReportHeader({
+  report,
+  officialRecordUrl,
+}: SectionReportHeaderProps) {
   const timelineBill =
     report.bill !== null && isTimelineShown(report.bill) ? report.bill : null
   const whoSpokeEntries = getWhoSpokeEntries(report.speeches)
@@ -82,8 +87,11 @@ export function SectionReportHeader({ report }: SectionReportHeaderProps) {
           </p>
         )}
         <TextAskedBy askers={report.askers} />
-        <div className="mt-2">
+        <div className="print-source text-muted-foreground mt-2 flex flex-wrap gap-x-5 text-sm">
           <ListReportMetadata report={report} />
+          {officialRecordUrl !== null && (
+            <LinkExternal href={officialRecordUrl}>source</LinkExternal>
+          )}
         </div>
         {(timelineBill !== null || hasWhoSpoke) && (
           <div className="mt-3 flex gap-2 sm:hidden">
