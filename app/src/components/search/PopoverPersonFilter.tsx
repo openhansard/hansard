@@ -98,7 +98,12 @@ export function PopoverPersonFilter({
           className="w-full"
           onKeyDown={openOnArrowDown}
         >
-          <span className={cn(value === undefined && 'text-muted-foreground')}>
+          <span
+            className={cn(
+              'truncate',
+              value === undefined && 'text-muted-foreground'
+            )}
+          >
             {getTriggerLabel()}
           </span>
           <ChevronDown aria-hidden="true" className="text-muted-foreground" />

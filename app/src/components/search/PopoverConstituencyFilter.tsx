@@ -101,7 +101,9 @@ export function PopoverConstituencyFilter({
           className="w-full"
           onKeyDown={openOnArrowDown}
         >
-          <span className={cn(value === '' && 'text-muted-foreground')}>
+          <span
+            className={cn('truncate', value === '' && 'text-muted-foreground')}
+          >
             {value === '' ? 'Any constituency' : value}
           </span>
           <ChevronDown aria-hidden="true" className="text-muted-foreground" />
