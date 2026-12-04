@@ -362,7 +362,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "parliamentary-question",
                 "Parliamentary question (PQ)",
-                "A question a member asks a minister. Three report types hold a question and its answer: {oral_answer}, {written_answer}, and {written_answer_na}. The question counts for the member who asked it, even if another member reads it for them while they are absent. The question's page names the member who read it. When a minister answers several questions together, each member who asked one gets a count.",
+                "A question a member asks a minister. Members ask aloud at Question Time or in writing. Question Time is the part of a sitting set aside for questions. Three report types hold a question and its answer: {oral_answer}, {written_answer}, and {written_answer_na}.",
             ),
             (
                 "division",
@@ -413,7 +413,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "questions-asked",
                 "Questions asked",
-                "A question a member asks a minister, either aloud at Question Time, the part of a sitting set aside for questions, or in writing. Ministers answer questions, and the Speaker and Deputy Speakers run the sitting, so members in those roles ask few or none.",
+                "The count of question reports naming this person as an asker in each Parliament. A report can hold several questions answered together. Each listed member gets one count for that report. An absent member keeps the count when another member reads their question. The question's page names the reader. Ministers answer questions. The Speaker and Deputy Speakers run sittings. So members in those roles ask few or none.",
             ),
         ),
     ),

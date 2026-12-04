@@ -539,16 +539,13 @@ export const Route = createFileRoute('/about/coverage/')({
                   Parliamentary question (PQ)
                 </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
-                  A question a member asks a minister. Three report types hold a
+                  A question a member asks a minister. Members ask aloud at
+                  Question Time or in writing. Question Time is the part of a
+                  sitting set aside for questions. Three report types hold a
                   question and its answer:{' '}
                   {renderReportTypeLink(ReportType.ORAL_ANSWER)},{' '}
                   {renderReportTypeLink(ReportType.WRITTEN_ANSWER)}, and{' '}
-                  {renderReportTypeLink(ReportType.WRITTEN_ANSWER_NA)}. The
-                  question counts for the member who asked it, even if another
-                  member reads it for them while they are absent. The
-                  question&apos;s page names the member who read it. When a
-                  minister answers several questions together, each member who
-                  asked one gets a count.
+                  {renderReportTypeLink(ReportType.WRITTEN_ANSWER_NA)}.
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
