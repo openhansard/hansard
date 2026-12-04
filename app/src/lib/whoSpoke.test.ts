@@ -137,35 +137,42 @@ describe('isWhoSpokeShown', () => {
     buildSpeech(1, 'Mr A (Aljunied)', 'a', 'A'),
     buildSpeech(2, 'Mr B (Sengkang)', 'b', 'B'),
   ]
-  const longDebate = [
+  const threeMembers = [
     ...twoMembers,
-    ...Array.from({ length: 99 }, (_, index) =>
-      buildSpeech(index + 3, 'Mr A (Aljunied)', 'a', 'A')
-    ),
+    buildSpeech(3, 'Mr C (Hougang)', 'c', 'C'),
   ]
 
-  it('shows the control on a debate of more than 100 paragraphs with more than one Member', () => {
-    const report = buildReport(longDebate)
+  it('shows the control on a short report with three Members', () => {
+    const report = buildReport(threeMembers)
     expect(isWhoSpokeShown(report, getWhoSpokeEntries(report.speeches))).toBe(
       true
     )
   })
 
-  it('shows nothing at 100 paragraphs', () => {
-    const report = buildReport(longDebate.slice(0, 100))
+  it('shows nothing with two Members, however long the report', () => {
+    const report = buildReport([
+      ...twoMembers,
+      ...Array.from({ length: 200 }, (_, index) =>
+        buildSpeech(index + 3, 'Mr A (Aljunied)', 'a', 'A')
+      ),
+    ])
     expect(isWhoSpokeShown(report, getWhoSpokeEntries(report.speeches))).toBe(
       false
     )
   })
 
-  it('shows nothing when one Member spoke, or on a written answer', () => {
-    const oneMember = buildReport(
-      longDebate.filter((speech) => speech.person_slug === 'a')
+  it('leaves the presiding officer out of the count', () => {
+    const report = buildReport([
+      buildSpeech(1, 'Mr Speaker', 'speaker', 'Speaker'),
+      ...twoMembers,
+    ])
+    expect(isWhoSpokeShown(report, getWhoSpokeEntries(report.speeches))).toBe(
+      false
     )
-    expect(
-      isWhoSpokeShown(oneMember, getWhoSpokeEntries(oneMember.speeches))
-    ).toBe(false)
-    const written = buildReport(longDebate, ReportType.WRITTEN_ANSWER)
+  })
+
+  it('shows nothing on a written answer', () => {
+    const written = buildReport(threeMembers, ReportType.WRITTEN_ANSWER)
     expect(isWhoSpokeShown(written, getWhoSpokeEntries(written.speeches))).toBe(
       false
     )

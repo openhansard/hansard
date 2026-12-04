@@ -1,5 +1,5 @@
 import type { GetReportResponse, SpeechData } from '@/api/reports/getReport'
-import { WHO_SPOKE_PARAGRAPH_THRESHOLD } from '@/constants/reports/constants'
+import { WHO_SPOKE_MIN_MEMBER_COUNT } from '@/constants/reports/constants'
 import { ReportType, SpeechKind } from '@/constants/reports/enums'
 
 export interface WhoSpokeEntry {
@@ -52,13 +52,13 @@ export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
   return entries
 }
 
+// NOTE: three Members at any length, since two are most often an oral answer's asker and Minister, both on the first screen and the asker already in the header. Royce's ruling of 4 Dec 2026.
 export function isWhoSpokeShown(
   report: GetReportResponse,
   entries: WhoSpokeEntry[]
 ): boolean {
   return (
-    report.speeches.length > WHO_SPOKE_PARAGRAPH_THRESHOLD &&
-    entries.length > 1 &&
+    entries.length >= WHO_SPOKE_MIN_MEMBER_COUNT &&
     !WRITTEN_ANSWER_TYPES.includes(report.report_type)
   )
 }
