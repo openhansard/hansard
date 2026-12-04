@@ -1,7 +1,112 @@
+import { ActsIndexTab } from '@/constants/acts/enums'
 import type { SiteChange } from '@/types/changes/interfaces'
 import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
+  {
+    date: '2026-12-04',
+    heading: 'Who spoke in a report',
+    body: 'Use "Who spoke" in the report header to list Members in the order they first spoke and follow a linked name to their first paragraph. The button appears on reports with three or more Members speaking, excluding the presiding officer, but not on written answers.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'oral-answer-4258' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-03',
+    heading: 'Division tags on report lists',
+    body: 'Report lists on sitting pages, Member pages, and Search mark reports that went to a division with a gold tag. Tap the tag to read its definition. All dotted-underlined terms now open on tap, so you can read their definitions on a phone too.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/sittings/$sittingDate',
+          params: { sittingDate: '2025-02-04' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-03',
+    heading: 'Find sitting MPs on People',
+    body: 'Choose "Sitting MPs" under Parliament on the People page to list Members of the current Parliament. Names appear under letter headings, including when you search by name. Choose "Any constituency" to clear a constituency without losing your other filters.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/people',
+          search: { sitting: 'true', constituency: 'Sengkang' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-03',
+    heading: 'Browse Acts by year',
+    body: 'The "By year" tab on Acts lists Acts by the year in their title, newest first. You can filter the table by title and open an Act\'s page from its row.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/acts',
+          search: { view: ActsIndexTab.BY_YEAR },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-02',
+    heading: 'Browse ministries and their office holders',
+    body: 'Open Ministries from the site navigation to browse the index and see who holds each office today. Each ministry has a page showing its office holders across Parliaments. Where a ministry has changed name, the chart shows its earlier names as printed in the record.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/ministries/$ministrySlug',
+          params: { ministrySlug: 'transport' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-02',
+    heading: 'Votes by party in reports',
+    body: 'Where the archive has a division\'s list of names, "Votes by party" below the count in the report shows how each party voted. Open a row to see the Members\' names, with Ayes and Noes listed separately when a party voted both ways.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: '00004766-WA.00002617-WA_1' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-02',
+    heading: "Open reports at a Member's first paragraph",
+    body: 'Opening a report from "All reports" or "Questions asked" on a Member\'s page takes you to their first paragraph in it. You can start reading their contribution without searching through the report.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/people/$personSlug',
+          params: { personSlug: '170-k-shanmugam' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-02',
+    heading: 'Print reports and sitting pages',
+    body: "Report and sitting pages now print without the menus and buttons. The printout shows the page's web address at the foot, so you can find it online again.",
+    examples: [],
+  },
   {
     date: '2026-12-02',
     heading: "Filter a Member's reports by type",
