@@ -2051,7 +2051,7 @@ def _get_membership_row_html(membership: PersonMembershipData) -> str:
     )
 
 
-# NOTE: no <time> here, unlike the other pages. Zotero, which Wikipedia's Cite button uses, takes the first <time datetime> as the page's date, and a person page has no date of its own, so a <time> would date it by its newest report
+# NOTE: no <time> here, unlike the report, sitting and search pages. Zotero, which Wikipedia's Cite button uses, takes the first <time datetime> as the page's date, and a person page has no date of its own, so a <time> would date it by its newest report
 def _get_person_report_item_html(report: PersonReportData) -> str:
     anchor = (
         ""
@@ -2290,11 +2290,9 @@ def _is_act_entry_backdated(entry: ActEntryData) -> bool:
     return entry.commencement_date < reports[0].sitting_date
 
 
+# NOTE: no <time> here, as on person pages. Zotero, which Wikipedia's Cite button uses, takes the first <time datetime> as the page's date, and an Act page has no date of its own, so a <time> would date it by its newest event
 def _get_act_date_html(event_date: date) -> str:
-    return (
-        f'<time datetime="{escape(event_date.isoformat())}">'
-        f"{escape(get_sitting_date_label(event_date))}</time>"
-    )
+    return escape(get_sitting_date_label(event_date))
 
 
 def _get_other_act_count_text(act_count: int) -> str:
