@@ -2051,6 +2051,7 @@ def _get_membership_row_html(membership: PersonMembershipData) -> str:
     )
 
 
+# NOTE: no <time> here, unlike the other pages. Zotero, which Wikipedia's Cite button uses, takes the first <time datetime> as the page's date, and a person page has no date of its own, so a <time> would date it by its newest report
 def _get_person_report_item_html(report: PersonReportData) -> str:
     anchor = (
         ""
@@ -2060,8 +2061,7 @@ def _get_person_report_item_html(report: PersonReportData) -> str:
     return (
         f'<li><a href="{REPORT_PATH_PREFIX}{escape(quote(report.report_slug, safe=NO_SAFE_CHARACTERS))}{anchor}">'
         f"{escape(report.title)}</a>, "
-        f'<time datetime="{escape(report.sitting_date.isoformat())}">'
-        f"{escape(get_sitting_date_label(report.sitting_date))}</time>, "
+        f"{escape(get_sitting_date_label(report.sitting_date))}, "
         f"{escape(_get_report_type_label(report.report_type))}</li>"
     )
 

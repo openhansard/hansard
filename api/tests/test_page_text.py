@@ -971,10 +971,9 @@ def test_a_person_page_lists_memberships_and_every_report_by_parliament(
         "<h3>Parliament 14</h3>",
         "<p>2 reports</p>",
         "<ol>",
-        '<li><a href="/reports/bill-818">SUPPLY BILL</a>, '
-        '<time datetime="2020-01-01">1 January 2020</time>, Bill</li>',
+        '<li><a href="/reports/bill-818">SUPPLY BILL</a>, 1 January 2020, Bill</li>',
         '<li><a href="/reports/00069110-ZZ_1%23id004-budget">BUDGET &lt;i&gt;</a>, '
-        '<time datetime="2019-03-01">1 March 2019</time>, Bill</li>',
+        "1 March 2019, Bill</li>",
         "</ol>",
         "</main>",
     ]
