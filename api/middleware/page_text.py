@@ -255,7 +255,7 @@ _COVERAGE_TITLE = "What the archive covers"
 _COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report."
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
-_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 3)
+_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 5)
 # NOTE: the same as METHODS_ANNEX_SECTION_ID, METHODS_ATTRIBUTION_HEADING_ID and METHODS_TERMS_SECTION_ID in app/src/constants/coverage/constants.ts
 _COVERAGE_ANNEX_SECTION_ID = "annex"
 _COVERAGE_ATTRIBUTION_SECTION_ID = "attribution"
@@ -341,58 +341,97 @@ _COVERAGE_GAP_SUBSECTIONS = (
 _COVERAGE_TERMS_HEADING = "Terms"
 _COVERAGE_TERMS_PREFIX = "These are the archive's words for its records and its "
 _COVERAGE_TERMS_SUFFIX = " types of report."
-_COVERAGE_RECORD_TERMS_ID = "record"
-_COVERAGE_RECORD_TERMS_HEADING = "The record"
-# NOTE: the same as TEXT_NOT_IN_ARCHIVE_LABEL, ABSENCE_DEFINITION, DIVISION_DEFINITION, QUESTION_DEFINITION, OFFICE_DATES_DEFINITION, REVISED_EDITION_DEFINITION and BACKDATED_DEFINITION in app/src/constants/constants.ts and app/src/constants/coverage/constants.ts; {oral_answer}, {written_answer} and {written_answer_na} are filled in when it prints
-_COVERAGE_RECORD_TERMS = (
-    ("Sitting", "A day Parliament met."),
+# NOTE: the same as TEXT_NOT_IN_ARCHIVE_LABEL, ABSENCE_DEFINITION, DIVISION_DEFINITION, QUESTION_DEFINITION, OFFICE_DATES_DEFINITION, REVISED_EDITION_DEFINITION and BACKDATED_DEFINITION in app/src/constants/constants.ts and app/src/constants/coverage/constants.ts; {oral_answer}, {written_answer} and {written_answer_na} are filled in with links to their report type rows when it prints
+_COVERAGE_RECORD_TERM_GROUPS = (
     (
-        "Report",
-        "One piece of business in a sitting, such as a question and its answer, or one stage of a Bill.",
-    ),
-    ("Paragraph", "One paragraph as Parliament's record prints it."),
-    ("Speech", "One or more paragraphs by one person."),
-    ("Person", "One person in the archive, counted once however long they served."),
-    (
-        "Membership",
-        "One person's entry for one Parliament, the term between general elections. It lists a member's seat; Governors and Presidents have entries without seats to credit their speeches, including those who previously held seats.",
-    ),
-    (
-        "Speaker label",
-        "The name or role Parliament's record prints before a speech to say who spoke.",
-    ),
-    ("Presiding officer", "The person running the sitting."),
-    (
-        "Text not in this archive",
-        "Parliament's website lists the report, but the archive couldn't get its text. Only the title and details are here.",
-    ),
-    (
-        "Absent",
-        "The sitting's list of who attended marks the member as absent. An absence can have many causes, such as leave or official duties.",
-    ),
-    (
-        "Division",
-        "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A division is required for changes to the Constitution.",
-    ),
-    (
-        "Parliamentary question (PQ)",
-        "A question a member asks a minister. Three report types hold a question and its answer: {oral_answer}, {written_answer}, and {written_answer_na}. The question counts for the member who asked it, even if another member reads it for them while they are absent. The question's page names the member who read it. When a minister answers several questions together, each member who asked one gets a count.",
+        "record",
+        "The record",
+        (
+            ("sitting", "Sitting", "A day Parliament met."),
+            (
+                "report",
+                "Report",
+                "One piece of business in a sitting, such as a question and its answer, or one stage of a Bill.",
+            ),
+            (
+                "paragraph",
+                "Paragraph",
+                "One paragraph as Parliament's record prints it.",
+            ),
+            ("speech", "Speech", "One or more paragraphs by one person."),
+            (
+                "parliamentary-question",
+                "Parliamentary question (PQ)",
+                "A question a member asks a minister. Three report types hold a question and its answer: {oral_answer}, {written_answer}, and {written_answer_na}. The question counts for the member who asked it, even if another member reads it for them while they are absent. The question's page names the member who read it. When a minister answers several questions together, each member who asked one gets a count.",
+            ),
+            (
+                "division",
+                "Division",
+                "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A division is required for changes to the Constitution.",
+            ),
+            (
+                "text-not-in-this-archive",
+                "Text not in this archive",
+                "Parliament's website lists the report, but the archive couldn't get its text. Only the title and details are here.",
+            ),
+        ),
     ),
     (
-        "Questions asked",
-        "A question a member asks a minister, either aloud at Question Time, the part of a sitting set aside for questions, or in writing. Ministers answer questions, and the Speaker and Deputy Speakers run the sitting, so members in those roles ask few or none.",
+        "people",
+        "People",
+        (
+            (
+                "person",
+                "Person",
+                "One person in the archive, counted once however long they served.",
+            ),
+            (
+                "membership",
+                "Membership",
+                "One person's entry for one Parliament, the term between general elections. It lists a member's seat; Governors and Presidents have entries without seats to credit their speeches, including those who previously held seats.",
+            ),
+            (
+                "speaker-label",
+                "Speaker label",
+                "The name or role Parliament's record prints before a speech to say who spoke.",
+            ),
+            (
+                "presiding-officer",
+                "Presiding officer",
+                "The person running the sitting.",
+            ),
+            (
+                "office-dates",
+                "Office dates",
+                "The first and last sittings whose attendance list prints this office beside the name. They are not the dates of appointment or of leaving office.",
+            ),
+            (
+                "absent",
+                "Absent",
+                "The sitting's list of who attended marks the member as absent. An absence can have many causes, such as leave or official duties.",
+            ),
+            (
+                "questions-asked",
+                "Questions asked",
+                "A question a member asks a minister, either aloud at Question Time, the part of a sitting set aside for questions, or in writing. Ministers answer questions, and the Speaker and Deputy Speakers run the sitting, so members in those roles ask few or none.",
+            ),
+        ),
     ),
     (
-        "Office dates",
-        "The first and last sittings whose attendance list prints this office beside the name. They are not the dates of appointment or of leaving office.",
-    ),
-    (
-        "Revised Edition",
-        "A new copy of an Act with every change made to it up to then written into the text.",
-    ),
-    (
-        "Backdated",
-        "The law takes effect from a date earlier than the day its Bill, the proposed law, was first read in Parliament.",
+        "acts",
+        "Acts",
+        (
+            (
+                "revised-edition",
+                "Revised Edition",
+                "A new copy of an Act with every change made to it up to then written into the text.",
+            ),
+            (
+                "backdated",
+                "Backdated",
+                "The law takes effect from a date earlier than the day its Bill, the proposed law, was first read in Parliament.",
+            ),
+        ),
     ),
 )
 # NOTE: the same as REPORT_TYPE_GROUPS in app/src/constants/reports/constants.ts
@@ -1787,32 +1826,53 @@ def _get_coverage_gaps_lines() -> list[str]:
     ]
 
 
-def _get_coverage_term_lines(terms: tuple[tuple[str, str], ...]) -> list[str]:
+def _get_coverage_term_lines(terms: tuple[tuple[str, str, str], ...]) -> list[str]:
     return [
         "<dl>",
         *[
             line
-            for term, definition in terms
-            for line in (f"<dt>{escape(term)}</dt>", f"<dd>{escape(definition)}</dd>")
+            for term_id, term, definition_html in terms
+            for line in (
+                f'<dt id="{escape(term_id)}">{escape(term)}</dt>',
+                f"<dd>{definition_html}</dd>",
+            )
         ],
         "</dl>",
     ]
 
 
-def _get_coverage_record_terms() -> tuple[tuple[str, str], ...]:
-    return tuple(
-        (
-            term,
-            definition.format(
-                oral_answer=_get_report_type_label(ReportType.ORAL_ANSWER),
-                written_answer=_get_report_type_label(ReportType.WRITTEN_ANSWER),
-                written_answer_na=_get_report_type_label(
-                    ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION
-                ),
-            ),
-        )
-        for term, definition in _COVERAGE_RECORD_TERMS
+def _get_coverage_report_type_link_html(report_type: ReportType) -> str:
+    return _get_link_html(
+        f"{_COVERAGE_PATH}#{report_type}", _get_report_type_label(report_type)
     )
+
+
+def _get_coverage_record_term_group_lines(
+    group_id: str, heading: str, terms: tuple[tuple[str, str, str], ...]
+) -> list[str]:
+    return [
+        _get_coverage_subsection_heading_html(group_id, heading),
+        *_get_coverage_term_lines(
+            tuple(
+                (
+                    term_id,
+                    term,
+                    escape(definition).format(
+                        oral_answer=_get_coverage_report_type_link_html(
+                            ReportType.ORAL_ANSWER
+                        ),
+                        written_answer=_get_coverage_report_type_link_html(
+                            ReportType.WRITTEN_ANSWER
+                        ),
+                        written_answer_na=_get_coverage_report_type_link_html(
+                            ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION
+                        ),
+                    ),
+                )
+                for term_id, term, definition in terms
+            )
+        ),
+    ]
 
 
 def _get_coverage_report_type_group_lines(
@@ -1823,8 +1883,9 @@ def _get_coverage_report_type_group_lines(
         *_get_coverage_term_lines(
             tuple(
                 (
+                    report_type,
                     _get_report_type_label(report_type),
-                    _get_report_type_description(report_type),
+                    escape(_get_report_type_description(report_type)),
                 )
                 for report_type in report_types
             )
@@ -1839,10 +1900,11 @@ def _get_coverage_terms_lines() -> list[str]:
         ),
         f"<p>{escape(_COVERAGE_TERMS_PREFIX)}{len(ReportType):,}"
         f"{escape(_COVERAGE_TERMS_SUFFIX)}</p>",
-        _get_coverage_subsection_heading_html(
-            _COVERAGE_RECORD_TERMS_ID, _COVERAGE_RECORD_TERMS_HEADING
-        ),
-        *_get_coverage_term_lines(_get_coverage_record_terms()),
+        *[
+            line
+            for group_id, heading, terms in _COVERAGE_RECORD_TERM_GROUPS
+            for line in _get_coverage_record_term_group_lines(group_id, heading, terms)
+        ],
         *[
             line
             for group_id, heading, report_types in _COVERAGE_REPORT_TYPE_GROUPS

@@ -4,14 +4,18 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { LINK_CLASS_NAME } from '@/constants/constants'
-import { METHODS_TERMS_SECTION_ID } from '@/constants/coverage/constants'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+
+interface TermsLink {
+  label: string
+  hash: string
+}
 
 interface PopoverDefinitionProps {
   children: ReactNode
   definition: string
-  termsLinkLabel?: string
+  termsLink?: TermsLink
 }
 
 export const DEFINED_TERM_CLASS_NAME =
@@ -20,7 +24,7 @@ export const DEFINED_TERM_CLASS_NAME =
 export function PopoverDefinition({
   children,
   definition,
-  termsLinkLabel,
+  termsLink,
 }: PopoverDefinitionProps) {
   return (
     <Popover>
@@ -35,13 +39,13 @@ export function PopoverDefinition({
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 space-y-2 text-sm">
         <p>{definition}</p>
-        {termsLinkLabel && (
+        {termsLink && (
           <Link
             to="/about/coverage"
-            hash={METHODS_TERMS_SECTION_ID}
+            hash={termsLink.hash}
             className={LINK_CLASS_NAME}
           >
-            {termsLinkLabel}
+            {termsLink.label}
           </Link>
         )}
       </PopoverContent>

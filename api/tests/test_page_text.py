@@ -471,6 +471,8 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         '<h3 id="who-spoke">Speakers and people</h3>',
         '<h3 id="incomplete-details">Reports and laws</h3>',
         '<h3 id="record">The record</h3>',
+        '<h3 id="people">People</h3>',
+        '<h3 id="acts">Acts</h3>',
         '<h3 id="questions">Questions</h3>',
         '<h3 id="bills-and-money">Bills and money</h3>',
         '<h3 id="statements">Statements</h3>',
@@ -500,9 +502,9 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "<p>These are the archive&#x27;s words for its records and its 23 types of "
         "report.</p>"
     ) in lines
-    assert "<dt>Membership</dt>" in lines
-    assert "<dt>Parliamentary question (PQ)</dt>" in lines
-    assert "<dt>Presiding officer&#x27;s statement</dt>" in lines
+    assert '<dt id="membership">Membership</dt>' in lines
+    assert '<dt id="parliamentary-question">Parliamentary question (PQ)</dt>' in lines
+    assert '<dt id="speaker">Presiding officer&#x27;s statement</dt>' in lines
     assert (
         "<li>Parliament&#x27;s copy of some older reports lost characters, mostly "
         "fractions such as ½ and ¾. The archive shows \ufffd for each unknown "
@@ -522,7 +524,7 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "<td>2,100</td><td></td></tr>"
     ) in lines
     assert lines[-4:] == [
-        "<p>Last revised 3 December 2026.</p>",
+        "<p>Last revised 5 December 2026.</p>",
         '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
         'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
         '<p><a href="/support">Support the site</a></p>',

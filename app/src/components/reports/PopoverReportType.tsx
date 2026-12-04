@@ -25,7 +25,7 @@ export function PopoverReportType({ reportType }: PopoverReportTypeProps) {
   return definition ? (
     <PopoverDefinition
       definition={definition}
-      termsLinkLabel={REPORT_TYPES_LINK_LABEL}
+      termsLink={{ label: REPORT_TYPES_LINK_LABEL, hash: reportType }}
     >
       {badge}
     </PopoverDefinition>

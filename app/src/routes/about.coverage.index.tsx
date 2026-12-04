@@ -41,6 +41,7 @@ import {
   METHODS_ANNEX_SECTION_ID,
   METHODS_ATTRIBUTION_HEADING_ID,
   METHODS_LAST_REVISED,
+  METHODS_QUESTIONS_ASKED_TERM_ID,
   METHODS_TERMS_SECTION_ID,
   OFFICE_DATES_DEFINITION,
   SCRAPER_REPORTS_URL,
@@ -56,7 +57,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useScrollToLinkedSectionOnLoad } from '@/hooks/useScrollToLinkedSectionOnLoad'
 import { formatSittingDate } from '@/lib/format'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useLocation } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -75,7 +76,7 @@ const TERM_LIST_CLASS_NAME = 'max-w-prose'
 const TERM_ROW_CLASS_NAME =
   'border-separator flex flex-col gap-1 border-b py-3 last:border-b-0'
 
-const TERM_CLASS_NAME = 'font-medium'
+const TERM_CLASS_NAME = 'scroll-mt-4 font-medium'
 
 const DEFINITION_CLASS_NAME = 'text-muted-foreground text-sm'
 
@@ -91,6 +92,7 @@ export const Route = createFileRoute('/about/coverage/')({
     const coverage = useGetCoverage()
     useScrollToLinkedSectionOnLoad(coverage.isLoading)
     const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
+    const hash = useLocation({ select: (location) => location.hash })
     const reportTypeCount = Object.keys(
       REPORT_TYPE_DESCRIPTIONS
     ).length.toLocaleString(NUMBER_LOCALE)
@@ -103,7 +105,7 @@ export const Route = createFileRoute('/about/coverage/')({
       if (!isPhone) return content
       return (
         <details
-          open={sectionIds.includes(window.location.hash.slice(1))}
+          open={sectionIds.includes(hash)}
           className="group border-separator border-t pt-3"
         >
           <summary className="focus-visible:outline-ring flex w-fit cursor-pointer list-none items-center gap-2 rounded-sm text-sm outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
@@ -115,6 +117,18 @@ export const Route = createFileRoute('/about/coverage/')({
           </summary>
           <div className="mt-4 space-y-4">{content}</div>
         </details>
+      )
+    }
+
+    function renderReportTypeLink(reportType: ReportType) {
+      return (
+        <Link
+          to="/about/coverage"
+          hash={reportType}
+          className={UNDERLINED_LINK_CLASS_NAME}
+        >
+          {REPORT_TYPE_LABELS[reportType]}
+        </Link>
       )
     }
 
@@ -490,81 +504,46 @@ export const Route = createFileRoute('/about/coverage/')({
             />
             <dl className={TERM_LIST_CLASS_NAME}>
               <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Sitting</dt>
+                <dt id="sitting" className={TERM_CLASS_NAME}>
+                  Sitting
+                </dt>
                 <dd className={DEFINITION_CLASS_NAME}>A day Parliament met.</dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Report</dt>
+                <dt id="report" className={TERM_CLASS_NAME}>
+                  Report
+                </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
                   One piece of business in a sitting, such as a question and its
                   answer, or one stage of a Bill.
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Paragraph</dt>
+                <dt id="paragraph" className={TERM_CLASS_NAME}>
+                  Paragraph
+                </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
                   One paragraph as Parliament&apos;s record prints it.
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Speech</dt>
+                <dt id="speech" className={TERM_CLASS_NAME}>
+                  Speech
+                </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
                   One or more paragraphs by one person.
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Person</dt>
-                <dd className={DEFINITION_CLASS_NAME}>
-                  One person in the archive, counted once however long they
-                  served.
-                </dd>
-              </div>
-              <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Membership</dt>
-                <dd className={DEFINITION_CLASS_NAME}>
-                  One person&apos;s entry for one Parliament, the term between
-                  general elections. It lists a member&apos;s seat; Governors
-                  and Presidents have entries without seats to credit their
-                  speeches, including those who previously held seats.
-                </dd>
-              </div>
-              <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Speaker label</dt>
-                <dd className={DEFINITION_CLASS_NAME}>
-                  The name or role Parliament&apos;s record prints before a
-                  speech to say who spoke.
-                </dd>
-              </div>
-              <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Presiding officer</dt>
-                <dd className={DEFINITION_CLASS_NAME}>
-                  The person running the sitting.
-                </dd>
-              </div>
-              <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>{TEXT_NOT_IN_ARCHIVE_LABEL}</dt>
-                <dd className={DEFINITION_CLASS_NAME}>
-                  Parliament&apos;s website lists the report, but the archive
-                  couldn&apos;t get its text. Only the title and details are
-                  here.
-                </dd>
-              </div>
-              <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Absent</dt>
-                <dd className={DEFINITION_CLASS_NAME}>{ABSENCE_DEFINITION}</dd>
-              </div>
-              <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Division</dt>
-                <dd className={DEFINITION_CLASS_NAME}>{DIVISION_DEFINITION}</dd>
-              </div>
-              <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Parliamentary question (PQ)</dt>
+                <dt id="parliamentary-question" className={TERM_CLASS_NAME}>
+                  Parliamentary question (PQ)
+                </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
                   A question a member asks a minister. Three report types hold a
                   question and its answer:{' '}
-                  {REPORT_TYPE_LABELS[ReportType.ORAL_ANSWER]},{' '}
-                  {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER]}, and{' '}
-                  {REPORT_TYPE_LABELS[ReportType.WRITTEN_ANSWER_NA]}. The
+                  {renderReportTypeLink(ReportType.ORAL_ANSWER)},{' '}
+                  {renderReportTypeLink(ReportType.WRITTEN_ANSWER)}, and{' '}
+                  {renderReportTypeLink(ReportType.WRITTEN_ANSWER_NA)}. The
                   question counts for the member who asked it, even if another
                   member reads it for them while they are absent. The
                   question&apos;s page names the member who read it. When a
@@ -573,23 +552,115 @@ export const Route = createFileRoute('/about/coverage/')({
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Questions asked</dt>
-                <dd className={DEFINITION_CLASS_NAME}>{QUESTION_DEFINITION}</dd>
+                <dt id="division" className={TERM_CLASS_NAME}>
+                  Division
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>{DIVISION_DEFINITION}</dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Office dates</dt>
+                <dt id="text-not-in-this-archive" className={TERM_CLASS_NAME}>
+                  {TEXT_NOT_IN_ARCHIVE_LABEL}
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  Parliament&apos;s website lists the report, but the archive
+                  couldn&apos;t get its text. Only the title and details are
+                  here.
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <div className={SUBSECTION_CLASS_NAME}>
+            <HeadingSection
+              id="people"
+              name="People"
+              level="h3"
+              className={SUBHEADING_ROW_CLASS_NAME}
+              headingClassName={SUBHEADING_CLASS_NAME}
+            />
+            <dl className={TERM_LIST_CLASS_NAME}>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt id="person" className={TERM_CLASS_NAME}>
+                  Person
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  One person in the archive, counted once however long they
+                  served.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt id="membership" className={TERM_CLASS_NAME}>
+                  Membership
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  One person&apos;s entry for one Parliament, the term between
+                  general elections. It lists a member&apos;s seat; Governors
+                  and Presidents have entries without seats to credit their
+                  speeches, including those who previously held seats.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt id="speaker-label" className={TERM_CLASS_NAME}>
+                  Speaker label
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  The name or role Parliament&apos;s record prints before a
+                  speech to say who spoke.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt id="presiding-officer" className={TERM_CLASS_NAME}>
+                  Presiding officer
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  The person running the sitting.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt id="office-dates" className={TERM_CLASS_NAME}>
+                  Office dates
+                </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
                   {OFFICE_DATES_DEFINITION}
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Revised Edition</dt>
+                <dt id="absent" className={TERM_CLASS_NAME}>
+                  Absent
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>{ABSENCE_DEFINITION}</dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt
+                  id={METHODS_QUESTIONS_ASKED_TERM_ID}
+                  className={TERM_CLASS_NAME}
+                >
+                  Questions asked
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>{QUESTION_DEFINITION}</dd>
+              </div>
+            </dl>
+          </div>
+          <div className={SUBSECTION_CLASS_NAME}>
+            <HeadingSection
+              id="acts"
+              name="Acts"
+              level="h3"
+              className={SUBHEADING_ROW_CLASS_NAME}
+              headingClassName={SUBHEADING_CLASS_NAME}
+            />
+            <dl className={TERM_LIST_CLASS_NAME}>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt id="revised-edition" className={TERM_CLASS_NAME}>
+                  Revised Edition
+                </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
                   {REVISED_EDITION_DEFINITION}
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
-                <dt className={TERM_CLASS_NAME}>Backdated</dt>
+                <dt id="backdated" className={TERM_CLASS_NAME}>
+                  Backdated
+                </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
                   {BACKDATED_DEFINITION}
                 </dd>
@@ -598,7 +669,10 @@ export const Route = createFileRoute('/about/coverage/')({
           </div>
           {renderFoldedOnPhone(
             `${REPORT_TYPES_FOLD_SUMMARY} (${reportTypeCount})`,
-            REPORT_TYPE_GROUPS.map((group) => group.id),
+            REPORT_TYPE_GROUPS.flatMap((group) => [
+              group.id,
+              ...group.reportTypes,
+            ]),
             REPORT_TYPE_GROUPS.map((group) => (
               <div key={group.id} className={SUBSECTION_CLASS_NAME}>
                 <HeadingSection
@@ -611,7 +685,7 @@ export const Route = createFileRoute('/about/coverage/')({
                 <dl className={TERM_LIST_CLASS_NAME}>
                   {group.reportTypes.map((reportType) => (
                     <div key={reportType} className={TERM_ROW_CLASS_NAME}>
-                      <dt className={TERM_CLASS_NAME}>
+                      <dt id={reportType} className={TERM_CLASS_NAME}>
                         {REPORT_TYPE_LABELS[reportType]}
                       </dt>
                       <dd className={DEFINITION_CLASS_NAME}>

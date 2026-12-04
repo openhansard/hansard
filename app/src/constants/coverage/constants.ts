@@ -1,11 +1,13 @@
 import { SCRAPER_SOURCE_CODE_URL, SOURCE_CODE_URL } from '@/constants/constants'
 
-export const METHODS_LAST_REVISED = '2026-12-03'
+export const METHODS_LAST_REVISED = '2026-12-05'
 
 export const OFFICE_DATES_DEFINITION =
   'The first and last sittings whose attendance list prints this office beside the name. They are not the dates of appointment or of leaving office.'
 
 export const METHODS_TERMS_SECTION_ID = 'terms'
+
+export const METHODS_QUESTIONS_ASKED_TERM_ID = 'questions-asked'
 
 export const METHODS_ATTRIBUTION_HEADING_ID = 'attribution'
 
