@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Optional
 
 import pytest
 from sqlmodel import Session
@@ -26,6 +27,11 @@ class _StubCRUDReport:
         self, excluded_report_ids: list[str]
     ) -> list[Report]:
         return [Report(report_id="with-text-report", sitting_date=datetime(2024, 1, 9))]
+
+    def get_person_id_to_last_sitting_date_not_in_report_ids(
+        self, excluded_report_ids: list[str]
+    ) -> dict[Optional[int], datetime]:
+        return {}
 
 
 class _StubCRUDPerson:

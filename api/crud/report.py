@@ -19,6 +19,7 @@ from database.office_title_ministry import OfficeTitleMinistry
 from database.report import Report
 from database.report_participant import ReportParticipant
 from database.report_put_to import ReportPutTo
+from database.speaker import Speaker
 from database.speech import Speech
 from enums import ParticipantRole, ReportType, SearchSort
 from utils.sitting_date import ONE_DAY
@@ -369,6 +370,20 @@ class CRUDReport:
             parliament_number: last_sitting_date
             for parliament_number, last_sitting_date in rows
         }
+
+    def get_person_id_to_last_sitting_date_not_in_report_ids(
+        self, excluded_report_ids: list[str]
+    ) -> dict[Optional[int], datetime]:
+        statement = (
+            select(Speaker.person_id, func.max(Report.sitting_date))
+            .select_from(Speech)
+            .join(Report, col(Report.id) == col(Speech.report_id))
+            .join(Speaker, col(Speaker.id) == col(Speech.speaker_id))
+            .where(col(Report.report_id).not_in(excluded_report_ids))
+            .group_by(col(Speaker.person_id))
+        )
+        rows = self.session.exec(statement).all()
+        return {person_id: last_sitting_date for person_id, last_sitting_date in rows}
 
     def get_sitting_date_to_volume_number_by_parliament_number(
         self, parliament_number: int

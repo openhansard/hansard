@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Optional
 from urllib.parse import quote
@@ -36,8 +36,10 @@ _PAGE_PATHS = (
     "/about/how-parliament-works",
     "/about/policies",
 )
-# NOTE: the day the server began writing each report's text into its page, which changed every report page; a later change that rewrites every report page moves this date on
-_REPORT_PAGES_LAST_REWRITTEN_DATE = date(2026, 11, 12)
+# NOTE: the last day a change rewrote every report page, when the page text gained volume and column numbers; the next change that rewrites every report page moves this date on
+_REPORT_PAGES_LAST_REWRITTEN_DATE = date(2026, 11, 21)
+# NOTE: the last day a change rewrote every person page, when the page text began listing all of a person's reports; the next change that rewrites every person page moves this date on
+_PERSON_PAGES_LAST_REWRITTEN_DATE = date(2026, 11, 21)
 # NOTE: a crawler obeys only the most specific group that names it, so the fetchers a person sends, which these groups name, may open /search while other crawlers may not
 _ROBOTS_TXT_LINES = (
     "User-agent: *",
@@ -67,15 +69,27 @@ class _SitemapKind(StrEnum):
     REPORTS = "reports"
 
 
+def _get_person_page_last_modified_date(last_sitting_date: Optional[datetime]) -> date:
+    if last_sitting_date is None:
+        return _PERSON_PAGES_LAST_REWRITTEN_DATE
+    return max(last_sitting_date.date(), _PERSON_PAGES_LAST_REWRITTEN_DATE)
+
+
 def _get_kind_to_sitemap_urls(
     site_origin: str, session: Session
 ) -> dict[_SitemapKind, list[SitemapUrl]]:
+    taken_down_report_id_candidates = get_taken_down_report_id_candidates()
     sitting_dates = CRUDReport(session).get_all_sitting_dates()
     persons = CRUDPerson(session).get_all()
+    person_id_to_last_sitting_date = CRUDReport(
+        session
+    ).get_person_id_to_last_sitting_date_not_in_report_ids(
+        taken_down_report_id_candidates
+    )
     acts = CRUDAct(session).get_all()
     ministry_pages = get_ministry_page_reading(session).ministry_pages
     reports = CRUDReport(session).get_all_with_text_not_in_report_ids(
-        get_taken_down_report_id_candidates()
+        taken_down_report_id_candidates
     )
     return {
         _SitemapKind.PAGES: [
@@ -91,7 +105,9 @@ def _get_kind_to_sitemap_urls(
         _SitemapKind.PEOPLE: [
             SitemapUrl(
                 f"{site_origin}{PERSON_PATH_PREFIX}{person.id}-{get_person_slug(person.canonical_name)}",
-                None,
+                _get_person_page_last_modified_date(
+                    person_id_to_last_sitting_date.get(person.id)
+                ),
             )
             for person in persons
         ],
