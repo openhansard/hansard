@@ -322,3 +322,33 @@ def test_a_sitting_with_no_printing_of_its_own_gives_no_note(
     name_to_leave_note = _get_name_to_leave_note()
 
     assert name_to_leave_note[_ABSENT_NAME] is None
+
+
+@pytest.mark.parametrize(
+    ("last_present_sitting_date", "is_noted"),
+    ((date(2026, 10, 1), True), (date(2026, 10, 20), False)),
+)
+def test_a_grant_with_no_stored_start_starts_at_its_earliest_printing(
+    last_present_sitting_date: date,
+    is_noted: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, _GATE_SETTING_NAME, True)
+    _set_sitting_reads(monkeypatch, last_present_sitting_date)
+    _set_leave_reads(
+        monkeypatch,
+        1,
+        [
+            _get_printing(1, date(2026, 11, 3), 1, 10, _ABSENT_MEMBERSHIP_ID),
+            _get_printing(2, date(2026, 10, 7), 1, 10, _ABSENT_MEMBERSHIP_ID),
+        ],
+        [
+            LeavePeriod(
+                id=10, start_date=None, end_date=None, end_text="Till further notice"
+            )
+        ],
+    )
+
+    name_to_leave_note = _get_name_to_leave_note()
+
+    assert (name_to_leave_note[_ABSENT_NAME] is not None) is is_noted
