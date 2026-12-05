@@ -3,13 +3,12 @@ import { SkeletonPersonRecord } from '@/components/people/SkeletonPersonRecord'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
 import { Skeleton } from '@/components/ui/skeleton'
 
+const PERSON_SUMMARY_LINE_COUNT = 2
+
 export function SkeletonPerson() {
   return (
     <div className="space-y-8">
-      <SkeletonPageHeader
-        hasDescription
-        belowDescription={<Skeleton className="h-5 w-40" />}
-      />
+      <SkeletonPageHeader descriptionLineCount={PERSON_SUMMARY_LINE_COUNT} />
       <SkeletonPersonRecord />
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2">

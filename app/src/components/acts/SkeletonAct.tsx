@@ -7,7 +7,7 @@ export function SkeletonAct() {
   return (
     <div className="space-y-8">
       <SkeletonPageHeader
-        hasDescription={false}
+        descriptionLineCount={0}
         belowDescription={<Skeleton className="h-5 w-56" />}
       />
       <div className="space-y-4">

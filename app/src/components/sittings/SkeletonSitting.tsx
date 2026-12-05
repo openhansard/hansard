@@ -2,6 +2,8 @@ import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
 import { Skeleton } from '@/components/ui/skeleton'
 
+const SITTING_DESCRIPTION_LINE_COUNT = 2
+
 // Runs of ten squares for the Present and Absent rows, near a recent sitting's 90 present and 20 absent
 const ATTENDANCE_ROW_RUN_COUNTS = [9, 2]
 
@@ -9,8 +11,7 @@ export function SkeletonSitting() {
   return (
     <div className="min-h-screen space-y-8">
       <SkeletonPageHeader
-        hasDescription
-        belowDescription={<Skeleton className="h-5 w-24" />}
+        descriptionLineCount={SITTING_DESCRIPTION_LINE_COUNT}
       />
       <div className="space-y-2">
         <Skeleton className="h-7 w-28" />
