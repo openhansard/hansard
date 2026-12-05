@@ -59,6 +59,13 @@ export enum SpeechLinkStatus {
   MISSING = 'missing',
 }
 
+export enum ReportLinkRelation {
+  CORRECTS = 'corrects',
+  CORRECTED_BY = 'corrected_by',
+  REFERS_TO = 'refers_to',
+  CONTINUES = 'continues',
+}
+
 export enum SpeakerLabelSource {
   PRINTED = 'printed',
   CREDITED_WITHOUT_LABEL = 'credited-without-label',
