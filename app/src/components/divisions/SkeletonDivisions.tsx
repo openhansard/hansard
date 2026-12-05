@@ -32,7 +32,7 @@ export function SkeletonDivisions() {
       <div className="space-y-8">
         <div className="space-y-2">
           <Skeleton className="h-7 w-32" />
-          <SkeletonReportRows hasTypeBadge={false} />
+          <SkeletonReportRows hasTypeBadge={false} hasQuestionLine />
         </div>
       </div>
     </div>
