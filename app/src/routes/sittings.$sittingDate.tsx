@@ -1,8 +1,10 @@
 import { useGetRefresh } from '@/api/refresh/getRefresh'
 import { useGetSitting } from '@/api/sittings/getSitting'
+import { useGetSittingAttachedFiles } from '@/api/sittings/getSittingAttachedFiles'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
+import { ListAttachedFiles } from '@/components/layout/ListAttachedFiles'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TextSource } from '@/components/layout/TextSource'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
@@ -12,6 +14,7 @@ import { NoticeAttendanceUnavailable } from '@/components/sittings/NoticeAttenda
 import { NoticeErrorSitting } from '@/components/sittings/NoticeErrorSitting'
 import { NoticeNotFoundSitting } from '@/components/sittings/NoticeNotFoundSitting'
 import { SkeletonSitting } from '@/components/sittings/SkeletonSitting'
+import { SkeletonSittingSource } from '@/components/sittings/SkeletonSittingSource'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -20,7 +23,12 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import {
+  ATTACHED_FILES_HEADING,
+  ATTACHED_FILES_HEADING_ID,
+} from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { buildSittingAttachedFileLines } from '@/lib/attachedFiles'
 import { formatParliament, formatSittingDate } from '@/lib/format'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
@@ -33,6 +41,8 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
     const { sittingDate } = Route.useParams()
     const { data, isLoading, isLoadingError, error, refetch, isRefetching } =
       useGetSitting({ sitting_date: sittingDate })
+    const { data: attachedFilesResponse, isLoading: isLoadingFiles } =
+      useGetSittingAttachedFiles({ sitting_date: sittingDate })
     const refresh = useGetRefresh()
     useDocumentTitle(
       data && `Sitting of ${formatSittingDate(data.sitting_date)}`
@@ -69,6 +79,9 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
     ]
       .filter((part) => part !== '')
       .join(', ')
+    const attachedFiles = buildSittingAttachedFileLines(
+      attachedFilesResponse?.files ?? []
+    )
 
     return (
       <div className="max-w-[70ch] space-y-8">
@@ -149,13 +162,30 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             sittingDate={data.sitting_date}
           />
         </section>
-        <div className="border-separator space-y-1 border-t pt-4">
-          <TextSource
-            sittingDate={data.sitting_date}
-            officialRecordUrl={null}
-          />
-          <TextReportProblem title={`Sitting of ${formattedDate}`} />
-        </div>
+        {attachedFiles.length > 0 && (
+          <section
+            aria-labelledby={ATTACHED_FILES_HEADING_ID}
+            className="space-y-2"
+          >
+            <HeadingSection
+              id={ATTACHED_FILES_HEADING_ID}
+              name={ATTACHED_FILES_HEADING}
+              headingClassName="font-serif text-xl lg:text-2xl"
+            />
+            <ListAttachedFiles files={attachedFiles} />
+          </section>
+        )}
+        {isLoadingFiles ? (
+          <SkeletonSittingSource />
+        ) : (
+          <div className="border-separator space-y-1 border-t pt-4">
+            <TextSource
+              sittingDate={data.sitting_date}
+              officialRecordUrl={null}
+            />
+            <TextReportProblem title={`Sitting of ${formattedDate}`} />
+          </div>
+        )}
       </div>
     )
   },
