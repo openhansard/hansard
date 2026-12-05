@@ -78,6 +78,9 @@ export const SEARCH_STALE_TIME = 5 * 60 * 1000
 
 export const COVERAGE_STALE_TIME_MILLISECONDS = 60 * 60 * 1000
 
+// NOTE: the API and the browser hold each list for an hour, so asking again sooner gets the same answer. Asking on every visit built a long list such as People two more times, once as the request began and once as it ended. Keeping a list an hour after its page closes also lets Back restore the reader's place. After the default five minutes the list is dropped, the page first renders its skeleton, and Back lands near the top.
+export const LIST_CACHE_TIME_MILLISECONDS = 60 * 60 * 1000
+
 export const LINK_CLASS_NAME =
   'text-link outline-hidden hover:underline focus-visible:underline focus-visible:decoration-ring'
 

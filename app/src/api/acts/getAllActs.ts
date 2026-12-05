@@ -1,4 +1,5 @@
 import { apiGet } from '@/api/client'
+import { LIST_CACHE_TIME_MILLISECONDS } from '@/constants/constants'
 import { useQuery } from '@tanstack/react-query'
 
 export interface ActSummaryData {
@@ -21,5 +22,6 @@ export function useGetAllActs(request: GetAllActsRequest | undefined) {
     queryKey: ['acts', 'list'],
     queryFn: getAllActsResponse,
     enabled: !!request,
+    gcTime: LIST_CACHE_TIME_MILLISECONDS,
   })
 }

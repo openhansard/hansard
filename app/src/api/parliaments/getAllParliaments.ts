@@ -1,4 +1,5 @@
 import { apiGet } from '@/api/client'
+import { LIST_CACHE_TIME_MILLISECONDS } from '@/constants/constants'
 import { useQuery } from '@tanstack/react-query'
 
 export interface ParliamentData {
@@ -22,5 +23,7 @@ export function useGetAllParliaments() {
   return useQuery({
     queryKey: ['parliaments'],
     queryFn: getAllParliamentsResponse,
+    staleTime: LIST_CACHE_TIME_MILLISECONDS,
+    gcTime: LIST_CACHE_TIME_MILLISECONDS,
   })
 }

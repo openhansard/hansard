@@ -1,4 +1,5 @@
 import { apiGet } from '@/api/client'
+import { LIST_CACHE_TIME_MILLISECONDS } from '@/constants/constants'
 import { buildQueryString } from '@/lib/utils'
 import type {
   PartyAffiliationData,
@@ -57,5 +58,7 @@ export function useGetAllPersons(request: GetAllPersonsRequest | undefined) {
     ],
     queryFn: () => getAllPersonsResponse(request!),
     enabled: !!request,
+    staleTime: LIST_CACHE_TIME_MILLISECONDS,
+    gcTime: LIST_CACHE_TIME_MILLISECONDS,
   })
 }
