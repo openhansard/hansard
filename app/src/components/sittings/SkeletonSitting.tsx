@@ -14,11 +14,11 @@ export function SkeletonSitting() {
         descriptionLineCount={SITTING_DESCRIPTION_LINE_COUNT}
       />
       <div className="space-y-2">
-        <Skeleton className="h-7 w-28" />
+        <Skeleton className="h-7 w-28 lg:h-8" />
         <SkeletonReportRows />
       </div>
       <div className="space-y-4">
-        <Skeleton className="h-7 w-36" />
+        <Skeleton className="h-7 w-36 lg:h-8" />
         <div className="@container max-w-[70ch] min-w-0">
           <div className="bg-card border-separator rounded-lg border px-3 py-3 @lg:px-4">
             <div className="grid gap-y-3 @lg:grid-cols-[fit-content(15rem)_minmax(0,1fr)_auto_1rem] @lg:gap-x-4 @lg:gap-y-2">
@@ -42,6 +42,9 @@ export function SkeletonSitting() {
             </div>
           </div>
         </div>
+      </div>
+      <div className="border-separator space-y-1 border-t pt-4">
+        <Skeleton className="h-5 w-64" />
       </div>
     </div>
   )
