@@ -129,15 +129,33 @@ def test_a_list_running_to_the_end_of_the_report_gives_no_quote() -> None:
     [
         (
             _MANUAL_VOTE_REPORT_SLUG,
-            [{"count_line_ordinal": 44, "non_chair_speech_ordinal": 127}],
+            [
+                {
+                    "count_line_ordinal": 44,
+                    "non_chair_speech_ordinal": 127,
+                    "is_list_before_count_line": False,
+                }
+            ],
         ),
         (
             _CHAIR_ONLY_REPORT_SLUG,
-            [{"count_line_ordinal": 161, "non_chair_speech_ordinal": None}],
+            [
+                {
+                    "count_line_ordinal": 161,
+                    "non_chair_speech_ordinal": None,
+                    "is_list_before_count_line": False,
+                }
+            ],
         ),
         (
             _LIST_TO_THE_END_REPORT_SLUG,
-            [{"count_line_ordinal": 100, "non_chair_speech_ordinal": None}],
+            [
+                {
+                    "count_line_ordinal": 100,
+                    "non_chair_speech_ordinal": None,
+                    "is_list_before_count_line": False,
+                }
+            ],
         ),
     ],
 )

@@ -23,6 +23,7 @@ from database.report_link import ReportLink
 from database.report_picture import ReportPicture
 from database.speech import Speech
 from enums import (
+    DivisionCountSource,
     DivisionListStatus,
     DivisionVoteListSource,
     ReportLinkRelation,
@@ -426,6 +427,8 @@ def _get_division_note_data(
                 non_chair_speech_ordinal=_get_non_chair_speech_ordinal_after_division_list(
                     division.speech_ordinal, speeches
                 ),
+                is_list_before_count_line=division.count_source
+                == DivisionCountSource.SPOKEN_TOTAL,
             )
         )
     return division_notes

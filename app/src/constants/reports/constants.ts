@@ -288,8 +288,10 @@ export const COLUMN_NOTE_LABELS: Record<ColumnNote, string> = {
   [ColumnNote.PRINTED_WITH_L_FOR_1]: 'printed with a letter l',
 }
 
-export const DIVISION_COUNTS_DISAGREE_NOTE_TEXT =
+export const DIVISION_COUNTS_DISAGREE_LIST_BELOW_NOTE_TEXT =
   "The names listed below don't add up to these counts."
+export const DIVISION_COUNTS_DISAGREE_LIST_ABOVE_NOTE_TEXT =
+  "The names listed above don't add up to these counts."
 export const DIVISION_COUNTS_DISAGREE_NO_REASON_TEXT =
   "The record doesn't say why."
 

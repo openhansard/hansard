@@ -73,6 +73,7 @@ class ReportBillData(BaseModel):
 class ReportDivisionNoteData(BaseModel):
     count_line_ordinal: int
     non_chair_speech_ordinal: Optional[int]
+    is_list_before_count_line: bool
 
 
 class ReportColumnRangeData(BaseModel):

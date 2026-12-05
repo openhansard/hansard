@@ -83,6 +83,7 @@ export interface ReportBillData {
 export interface ReportDivisionNoteData {
   count_line_ordinal: number
   non_chair_speech_ordinal: number | null
+  is_list_before_count_line: boolean
 }
 
 export interface ReportDivisionVoteData {
