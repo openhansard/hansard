@@ -109,6 +109,7 @@ class ReportDivisionVoteData(BaseModel):
     person_id: Optional[int]
     person_slug: Optional[str]
     person_name: Optional[str]
+    constituency: str
 
 
 class ReportDivisionData(BaseModel):

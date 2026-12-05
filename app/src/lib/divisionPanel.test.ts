@@ -23,6 +23,7 @@ function buildVote(
     person_id: personName === null ? null : 1,
     person_slug: personName === null ? null : 'slug',
     person_name: personName,
+    constituency: '',
   }
 }
 

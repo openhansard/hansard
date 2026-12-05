@@ -167,7 +167,7 @@ Shared buffer hits rose, to 12,336 from 1,619 for the Bishan-Toa Payoh page, bec
 CREATE INDEX ix_attendance_sitting_id ON attendance (sitting_id);
 ```
 
-Needed by `GET /sittings/{sitting_date}`.
+Needed by `GET /sittings/{sitting_date}`, and by `GET /reports/{report_slug}` for the seat on each division vote, which joins `sitting` by date and reads that sitting's rows through this index.
 
 ```sql
 -- attendance_by_sitting_id (GET /sittings/{sitting_date})

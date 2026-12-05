@@ -94,6 +94,7 @@ export interface ReportDivisionVoteData {
   person_id: number | null
   person_slug: string | null
   person_name: string | null
+  constituency: string
 }
 
 export interface ReportDivisionData {

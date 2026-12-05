@@ -29,6 +29,9 @@ _HANSARD_ONLY_DIVISION_ID = 1
 _NO_VOTES_DIVISION_ID = 4
 _NO_ORDINAL_DIVISION_ID = 5
 _LINKED_MEMBERSHIP_ID = 40
+_SITTING_DATE = date(2025, 2, 4)
+_SITTING_DATE_TEXT = "4-2-2025"
+_LINKED_SEAT = "Bishan-Toa Payoh GRC"
 
 
 def _get_division(division_id: int, speech_ordinal: Optional[int]) -> Division:
@@ -149,12 +152,34 @@ class _FakeCRUDMinutes:
         ]
 
 
+class _FakeCRUDAttendance:
+    def __init__(self, session: Session):
+        self.session = session
+
+    def get_membership_id_to_location_name_by_sitting_date(
+        self, sitting_date_text: str
+    ) -> dict[int, str]:
+        assert sitting_date_text == _SITTING_DATE_TEXT
+        return {_LINKED_MEMBERSHIP_ID: _LINKED_SEAT}
+
+
+class _FakeCRUDAttendanceWithoutLinkedMember:
+    def __init__(self, session: Session):
+        self.session = session
+
+    def get_membership_id_to_location_name_by_sitting_date(
+        self, sitting_date_text: str
+    ) -> dict[int, str]:
+        return {}
+
+
 @pytest.fixture(autouse=True)
 def _fake_reads(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(report_service, "CRUDDivision", _FakeCRUDDivision)
     monkeypatch.setattr(report_service, "CRUDDivisionVote", _FakeCRUDDivisionVote)
     monkeypatch.setattr(report_service, "CRUDMinutesDivision", _FakeCRUDMinutesDivision)
     monkeypatch.setattr(report_service, "CRUDMinutes", _FakeCRUDMinutes)
+    monkeypatch.setattr(report_service, "CRUDAttendance", _FakeCRUDAttendance)
 
     def get_membership_id_to_person(
         membership_ids: list[int], session: Session
@@ -168,7 +193,11 @@ def _fake_reads(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _get_divisions() -> dict[int, Any]:
-    divisions = report_service._get_report_division_data(_REPORT_ID, None)  # type: ignore[arg-type]
+    divisions = report_service._get_report_division_data(
+        _REPORT_ID,
+        _SITTING_DATE,
+        None,  # type: ignore[arg-type]
+    )
     return {division.count_line_ordinal: division for division in divisions}
 
 
@@ -217,3 +246,23 @@ def test_a_division_with_no_vote_rows_gets_no_entry() -> None:
 
 def test_a_division_with_no_speech_ordinal_gets_no_entry() -> None:
     assert len(_get_divisions()) == 3
+
+
+def test_a_linked_vote_carries_the_seat_its_sitting_prints() -> None:
+    linked, unlinked, _absent = _get_divisions()[_COUNT_LINE_ORDINAL].votes
+
+    assert linked.constituency == _LINKED_SEAT
+    assert unlinked.constituency == ""
+
+
+def test_a_linked_member_missing_from_the_sitting_list_gets_no_seat(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        report_service, "CRUDAttendance", _FakeCRUDAttendanceWithoutLinkedMember
+    )
+
+    linked = _get_divisions()[_COUNT_LINE_ORDINAL].votes[0]
+
+    assert linked.person_id == 7
+    assert linked.constituency == ""

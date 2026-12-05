@@ -1,3 +1,4 @@
+from datetime import date
 from itertools import dropwhile
 from typing import Optional
 
@@ -5,6 +6,7 @@ from sqlmodel import Session
 
 from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
+from crud.attendance import CRUDAttendance
 from crud.division import CRUDDivision
 from crud.division_vote import CRUDDivisionVote
 from crud.minutes import CRUDMinutes
@@ -73,6 +75,7 @@ from utils.search_query import (
     get_stemmed_websearch_query,
     get_wildcard_words_pattern,
 )
+from utils.sitting_date import get_sitting_date_text
 from utils.speaker_label import is_chair_speaker_label, is_shared_role_speaker_label
 from utils.speech_link import get_linked_speech_ordinal, get_speech_anchor
 
@@ -435,14 +438,11 @@ def _get_division_note_data(
 
 
 def _get_division_vote_data(
-    vote: DivisionVote, membership_id_to_person: dict[int, Person]
+    vote: DivisionVote,
+    membership_id_to_person: dict[int, Person],
+    membership_id_to_location_name: dict[int, str],
 ) -> ReportDivisionVoteData:
-    person = (
-        None
-        if vote.speaker_id is None
-        else membership_id_to_person.get(vote.speaker_id)
-    )
-    if person is None:
+    if vote.speaker_id is None or vote.speaker_id not in membership_id_to_person:
         return ReportDivisionVoteData(
             printed_name=vote.printed_name,
             vote_choice=vote.vote_choice,
@@ -451,7 +451,9 @@ def _get_division_vote_data(
             person_id=None,
             person_slug=None,
             person_name=None,
+            constituency="",
         )
+    person = membership_id_to_person[vote.speaker_id]
     return ReportDivisionVoteData(
         printed_name=vote.printed_name,
         vote_choice=vote.vote_choice,
@@ -460,6 +462,7 @@ def _get_division_vote_data(
         person_id=person.id,
         person_slug=get_person_slug(person.canonical_name),
         person_name=person.canonical_name,
+        constituency=membership_id_to_location_name.get(vote.speaker_id, ""),
     )
 
 
@@ -489,6 +492,7 @@ def _get_division_data(
     count_line_ordinal: int,
     votes: list[DivisionVote],
     membership_id_to_person: dict[int, Person],
+    membership_id_to_location_name: dict[int, str],
     minutes: Optional[Minutes],
 ) -> ReportDivisionData:
     hansard_votes = [
@@ -501,7 +505,9 @@ def _get_division_data(
             minutes_sitting_date=None,
             minutes_file_url=None,
             votes=[
-                _get_division_vote_data(vote, membership_id_to_person)
+                _get_division_vote_data(
+                    vote, membership_id_to_person, membership_id_to_location_name
+                )
                 for vote in hansard_votes
             ],
         )
@@ -511,13 +517,16 @@ def _get_division_data(
         minutes_sitting_date=None if minutes is None else minutes.sitting_date,
         minutes_file_url=None if minutes is None else minutes.file_url,
         votes=[
-            _get_division_vote_data(vote, membership_id_to_person) for vote in votes
+            _get_division_vote_data(
+                vote, membership_id_to_person, membership_id_to_location_name
+            )
+            for vote in votes
         ],
     )
 
 
 def _get_report_division_data(
-    report_id: str, session: Session
+    report_id: str, sitting_date: date, session: Session
 ) -> list[ReportDivisionData]:
     divisions = [
         division
@@ -536,12 +545,18 @@ def _get_report_division_data(
         sorted({vote.speaker_id for vote in votes if vote.speaker_id is not None}),
         session,
     )
+    membership_id_to_location_name = CRUDAttendance(
+        session
+    ).get_membership_id_to_location_name_by_sitting_date(
+        get_sitting_date_text(sitting_date)
+    )
     division_id_to_minutes = _get_division_id_to_paired_minutes(division_ids, session)
     return [
         _get_division_data(
             division.speech_ordinal,
             division_id_to_votes[division.id],
             membership_id_to_person,
+            membership_id_to_location_name,
             division_id_to_minutes.get(division.id),
         )
         for division in divisions
@@ -669,7 +684,9 @@ def get_report(
         next_report=_get_sitting_neighbour_data(sitting_reports, report_index + 1),
         bill=_get_report_bill_data(report, session),
         division_notes=_get_division_note_data(report.report_id, speeches, session),
-        divisions=_get_report_division_data(report.report_id, session),
+        divisions=_get_report_division_data(
+            report.report_id, report.sitting_date.date(), session
+        ),
         pictures=[
             _get_report_picture_data(picture)
             for picture in CRUDReportPicture(session).get_all_by_report_id(report.id)
