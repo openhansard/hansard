@@ -13,6 +13,12 @@ from enums import (
 )
 
 
+class DivisionQuestionData(BaseModel):
+    text: str
+    source: DivisionQuestionSource
+    referred_text: Optional[str]
+
+
 class DivisionData(BaseModel):
     id: int
     sitting_date: date
@@ -29,9 +35,7 @@ class DivisionData(BaseModel):
     absent: Optional[int]
     paired: Optional[int]
     list_status: DivisionListStatus
-    question_text: Optional[str]
-    question_source: DivisionQuestionSource
-    question_referred_text: Optional[str]
+    question: Optional[DivisionQuestionData]
 
 
 class GetAllDivisionsResponse(BaseModel):

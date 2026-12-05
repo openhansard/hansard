@@ -9,6 +9,12 @@ import type { ReportType } from '@/constants/reports/enums'
 import { buildQueryString } from '@/lib/utils'
 import { useQuery } from '@tanstack/react-query'
 
+export interface DivisionQuestionData {
+  text: string
+  source: DivisionQuestionSource
+  referred_text: string | null
+}
+
 export interface DivisionData {
   id: number
   sitting_date: string
@@ -25,9 +31,7 @@ export interface DivisionData {
   absent: number | null
   paired: number | null
   list_status: DivisionListStatus
-  question_text: string | null
-  question_source: DivisionQuestionSource
-  question_referred_text: string | null
+  question: DivisionQuestionData | null
 }
 
 export interface GetAllDivisionsResponse {

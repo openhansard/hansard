@@ -42,6 +42,7 @@ from exceptions.report import (
     ReportTakenDownException,
 )
 from middleware.bill_part import get_report_bill, get_report_bill_part
+from middleware.division_question import get_division_question_data
 from middleware.membership import get_membership_id_to_person
 from middleware.search_slot import hold_search_slot
 from middleware.select_committee_report import get_bill_id_to_select_committee_reports
@@ -519,9 +520,7 @@ def _get_division_data(
             list_source=DivisionVoteListSource.HANSARD,
             minutes_sitting_date=None,
             minutes_file_url=None,
-            question_text=division.question_text,
-            question_source=division.question_source,
-            question_referred_text=division.question_referred_text,
+            question=get_division_question_data(division),
             votes=[
                 _get_division_vote_data(
                     vote, membership_id_to_person, membership_id_to_location_name
@@ -534,9 +533,7 @@ def _get_division_data(
         list_source=DivisionVoteListSource.MINUTES,
         minutes_sitting_date=None if minutes is None else minutes.sitting_date,
         minutes_file_url=None if minutes is None else minutes.file_url,
-        question_text=division.question_text,
-        question_source=division.question_source,
-        question_referred_text=division.question_referred_text,
+        question=get_division_question_data(division),
         votes=[
             _get_division_vote_data(
                 vote, membership_id_to_person, membership_id_to_location_name

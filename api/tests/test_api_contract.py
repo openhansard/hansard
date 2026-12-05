@@ -329,6 +329,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_ALL_DIVISIONS_INTERFACES_FILE}::GetAllDivisionsResponse",
     ),
     ("DivisionData", f"{_ALL_DIVISIONS_INTERFACES_FILE}::DivisionData"),
+    (
+        "DivisionQuestionData",
+        f"{_ALL_DIVISIONS_INTERFACES_FILE}::DivisionQuestionData",
+    ),
     ("GetDivisionResponse", f"{_DIVISION_INTERFACES_FILE}::GetDivisionResponse"),
     ("DivisionVoteData", f"{_DIVISION_INTERFACES_FILE}::DivisionVoteData"),
     (

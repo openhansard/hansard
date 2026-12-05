@@ -13,6 +13,7 @@ from database.division import Division
 from database.report import Report
 from exceptions.division import DivisionNotFoundException
 from exceptions.report import ReportTakenDownException
+from middleware.division_question import get_division_question_data
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.division import (
     DivisionData,
@@ -74,9 +75,7 @@ def _get_division_data(
         absent=division.absent,
         paired=division.paired,
         list_status=division.list_status,
-        question_text=division.question_text,
-        question_source=division.question_source,
-        question_referred_text=division.question_referred_text,
+        question=get_division_question_data(division),
     )
 
 
