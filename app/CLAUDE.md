@@ -98,7 +98,7 @@ The server answers 404 for any path that is not a client route, from its own lis
 
 ### API layer
 
-`src/api/client.ts` is the only HTTP client. It is a typed `fetch` wrapper exporting `apiGet<T>(path, init?)`, `apiPost<T>(path, body, init?)` and matching helpers for the other methods. Each returns the parsed JSON body typed as `T`. On a non-2xx response it throws `ApiError`, which carries `status` and `body`. There is no axios in this project and none should be added.
+`src/api/client.ts` is the only HTTP client. It is a typed `fetch` wrapper exporting `apiGet<T>(path, init?)`. The site is read-only, so it has no helper for other methods. It returns the parsed JSON body typed as `T`. On a non-2xx response it throws `ApiError`, which carries `status` and `body`. There is no axios in this project and none should be added.
 
 Server state goes through TanStack Query hooks, one file and one exported hook per endpoint, grouped by feature folder under `src/api/`. For hook shape, query keys, request and response interfaces, unwrapping, cache invalidation and conditional queries, follow the STYLE.md section "API Hooks".
 

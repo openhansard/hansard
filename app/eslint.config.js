@@ -77,8 +77,7 @@ export default tseslint.config(
         'error',
         {
           name: 'fetch',
-          message:
-            'STYLE.md "HTTP Client": use apiGet/apiPost from @/api/client.',
+          message: 'STYLE.md "HTTP Client": use apiGet from @/api/client.',
         },
       ],
       'no-restricted-syntax': ['error', ...SHARED_SYNTAX_RULES],

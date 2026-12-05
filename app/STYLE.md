@@ -116,7 +116,7 @@ Always PascalCase — `GetSittingMetadataRequest`, not `getSittingMetadataReques
 
 ### Response Unwrapping
 
-The `apiGet` / `apiPost` wrappers in `@/api/client` already return the parsed JSON body typed as `T`. Return that value directly from the async function, and pass the response interface as the type argument. Never wrap the body in another `data` property of your own, and never reshape it via `select` in the hook — the hook's `data` should be immediately the right type without an extra transformation step.
+The `apiGet` wrapper in `@/api/client` already returns the parsed JSON body typed as `T`. Return that value directly from the async function, and pass the response interface as the type argument. Never wrap the body in another `data` property of your own, and never reshape it via `select` in the hook — the hook's `data` should be immediately the right type without an extra transformation step.
 
 ```typescript
 // Good — the wrapper returns the body, typed
@@ -184,7 +184,7 @@ export function useGetSavedSearch(request: GetSavedSearchRequest) {
 
 ### HTTP Client
 
-Always use the typed `fetch` wrapper from `@/api/client` (`apiGet<T>`, `apiPost<T>` and the rest) — never call `fetch` directly and never add another HTTP library. The wrapper resolves the base URL from `VITE_API_URL`, parses the JSON body as `T`, and throws an `ApiError` (with `status` and `body`) on any non-2xx response. Code that bypasses it loses all of that silently.
+Always use the typed `fetch` wrapper from `@/api/client` (`apiGet<T>`) — never call `fetch` directly and never add another HTTP library. The wrapper resolves the base URL from `VITE_API_URL`, parses the JSON body as `T`, and throws an `ApiError` (with `status` and `body`) on any non-2xx response. Code that bypasses it loses all of that silently.
 
 ### `mutationKey`
 
@@ -1477,12 +1477,12 @@ const REQUEST_TIMEOUT =
   Number(import.meta.env.VITE_SEARCH_QUERY_TIMEOUT) ||
   REQUEST_TIMEOUT_15_MINUTES
 
-await apiPost<SearchResponse>('/endpoint', data, {
+await apiGet<SearchResponse>('/endpoint', {
   signal: AbortSignal.timeout(REQUEST_TIMEOUT),
 })
 
 // Bad — magic number buried at the call site
-await apiPost<SearchResponse>('/endpoint', data, {
+await apiGet<SearchResponse>('/endpoint', {
   signal: AbortSignal.timeout(900000),
 })
 ```

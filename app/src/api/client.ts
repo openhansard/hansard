@@ -16,21 +16,11 @@ export class ApiError extends Error {
   }
 }
 
-async function sendRequest<T>(
-  method: string,
+export async function apiGet<T>(
   path: string,
-  body?: unknown,
   init?: RequestInit
 ): Promise<T> {
-  const headers = new Headers(init?.headers)
-  if (body !== undefined) headers.set('Content-Type', 'application/json')
-
-  const res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  })
+  const res = await fetch(`${API_URL}${path}`, init)
 
   if (!res.ok) {
     const text = await res.text()
@@ -45,28 +35,4 @@ async function sendRequest<T>(
 
   if (res.status === HTTP_NO_CONTENT) return undefined as T
   return res.json()
-}
-
-export function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
-  return sendRequest<T>('GET', path, undefined, init)
-}
-
-export function apiPost<T>(
-  path: string,
-  body: unknown,
-  init?: RequestInit
-): Promise<T> {
-  return sendRequest<T>('POST', path, body, init)
-}
-
-export function apiPut<T>(
-  path: string,
-  body: unknown,
-  init?: RequestInit
-): Promise<T> {
-  return sendRequest<T>('PUT', path, body, init)
-}
-
-export function apiDelete<T>(path: string, init?: RequestInit): Promise<T> {
-  return sendRequest<T>('DELETE', path, undefined, init)
 }
