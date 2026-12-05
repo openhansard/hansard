@@ -60,6 +60,7 @@ import {
 import { SearchSort, SearchTab } from '@/constants/search/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { usePersonMatches } from '@/hooks/usePersonMatches'
 import { getNamedAct } from '@/lib/actName'
 import { getToday } from '@/lib/format'
 import { getNamedPerson } from '@/lib/personName'
@@ -156,6 +157,7 @@ export const Route = createFileRoute('/search')({
       hasWords && parliament === undefined && !from && !to
         ? getTrailingYear(words, getIsoDateYear(today))
         : undefined
+    const { isLoadingPersonMatches } = usePersonMatches(words, hasPerson)
     const canNamePerson = hasWords && !hasPerson && !hasSearchOperator(words)
     const allPersons = useGetAllPersons(canNamePerson ? {} : undefined)
     const namedPerson =
@@ -404,7 +406,7 @@ export const Route = createFileRoute('/search')({
     }
 
     function renderSpeeches() {
-      if (speeches.isLoading)
+      if (speeches.isLoading || isLoadingPersonMatches)
         return (
           <SkeletonSearchResults
             rowCount={SEARCH_SKELETON_ROW_COUNT}
@@ -484,7 +486,7 @@ export const Route = createFileRoute('/search')({
     }
 
     function renderReports() {
-      if (reports.isLoading)
+      if (reports.isLoading || isLoadingPersonMatches)
         return (
           <SkeletonSearchResults
             rowCount={SEARCH_SKELETON_ROW_COUNT}

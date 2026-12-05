@@ -1,5 +1,4 @@
 import type { MembershipData, PersonData } from '@/api/people/getAllPersons'
-import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
 import { ListPartyNotes } from '@/components/people/ListPartyNotes'
 import { TextMatchedNameSpelling } from '@/components/people/TextMatchedNameSpelling'
@@ -9,6 +8,7 @@ import {
   LINK_CLASS_NAME,
   NUMBER_LOCALE,
 } from '@/constants/constants'
+import { usePersonMatches } from '@/hooks/usePersonMatches'
 import { formatMembershipParliaments, getMembershipParties } from '@/lib/format'
 import { getPersonNameMatches } from '@/lib/personName'
 import {
@@ -21,11 +21,7 @@ import { Fragment } from 'react'
 
 const PERSON_MATCHES_HEADING = 'People'
 
-const PERSON_MATCHES_MIN_WORDS_LENGTH = 2
-
 const PERSON_MATCHES_MAX_LISTED = 3
-
-const SEARCH_OPERATOR_PATTERN = /"|\sOR\s|(^|\s)-/
 
 function getPersonsMergedById(
   first: PersonData[],
@@ -66,22 +62,14 @@ export function ListPersonMatches({
   words,
   hasPerson,
 }: ListPersonMatchesProps) {
-  const canMatchPeople =
-    !hasPerson &&
-    words.length >= PERSON_MATCHES_MIN_WORDS_LENGTH &&
-    !SEARCH_OPERATOR_PATTERN.test(words)
-  const allPersons = useGetAllPersons(canMatchPeople ? {} : undefined)
-  const personsByConstituency = useGetAllPersons(
-    canMatchPeople ? { constituency: words } : undefined
-  )
+  const {
+    canMatchPeople,
+    allPersons,
+    personsByConstituency,
+    isLoadingPersonMatches,
+  } = usePersonMatches(words, hasPerson)
 
-  if (
-    !canMatchPeople ||
-    allPersons.isLoading ||
-    personsByConstituency.isLoading
-  ) {
-    return null
-  }
+  if (!canMatchPeople || isLoadingPersonMatches) return null
   const personsByName = getPersonsMatchingName(
     allPersons.data?.persons ?? [],
     words
