@@ -605,7 +605,7 @@ _SNIPPET_MARK_END = "</mark>"
 # NOTE: parseSearchParams in app/src/lib/searchParams.ts reads a quoted JSON string back as the text inside it when that text is itself JSON, so wrapping any value JSON can parse keeps it as typed; the app's own links wrap fewer values, and both forms open the same highlight
 _APP_JSON_VALUE_START = re.compile(r"^(?:\s|[\"\[{\d-]|fa|nu|tr)")
 # NOTE: the same as HOW_PARLIAMENT_WORKS_LAST_REVISED, OFFICIAL_REPORTS_URL, ORDER_PAPER_URL and LEARNING_RESOURCES_URL in app/src/constants/howParliamentWorks/constants.ts
-_HOW_PARLIAMENT_WORKS_LAST_REVISED_DATE = date(2026, 11, 17)
+_HOW_PARLIAMENT_WORKS_LAST_REVISED_DATE = date(2026, 12, 5)
 _OFFICIAL_REPORTS_URL = (
     "https://www.parliament.gov.sg/parliamentary-business/official-reports"
 )
