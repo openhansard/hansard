@@ -1,6 +1,6 @@
 import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
-import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
 import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 
 const SITTING_DESCRIPTION_LINE_COUNT = 1
 
@@ -9,9 +9,15 @@ const SITTING_PHONE_DESCRIPTION_LINE_COUNT = 3
 // Runs of ten squares for the Present and Absent rows, near a recent sitting's 90 present and 20 absent
 const ATTENDANCE_ROW_RUN_COUNTS = [9, 2]
 
+const REPORT_RUN_LINE_WIDTHS = [
+  ['w-3/5'],
+  ['w-4/5', 'w-2/3', 'w-3/4', 'w-1/2', 'w-3/5'],
+  ['w-2/3', 'w-1/2', 'w-3/4'],
+]
+
 export function SkeletonSitting() {
   return (
-    <div className="min-h-screen space-y-8">
+    <div className="min-h-screen max-w-[70ch] space-y-8">
       <SkeletonPageHeader
         descriptionLineCount={SITTING_DESCRIPTION_LINE_COUNT}
         phoneDescriptionLineCount={SITTING_PHONE_DESCRIPTION_LINE_COUNT}
@@ -44,7 +50,18 @@ export function SkeletonSitting() {
       </div>
       <div className="space-y-2">
         <Skeleton className="h-7 w-28 lg:h-8" />
-        <SkeletonReportRows />
+        <div className="space-y-4">
+          {REPORT_RUN_LINE_WIDTHS.map((lineWidths, runIndex) => (
+            <div key={runIndex}>
+              <Skeleton className="mb-1 h-5 w-32" />
+              <div className="space-y-1">
+                {lineWidths.map((lineWidth, lineIndex) => (
+                  <Skeleton key={lineIndex} className={cn('h-5', lineWidth)} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
       <div className="border-separator space-y-1 border-t pt-4">
         <Skeleton className="h-5 w-64" />

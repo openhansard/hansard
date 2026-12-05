@@ -71,7 +71,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
       .join(', ')
 
     return (
-      <div className="space-y-8">
+      <div className="max-w-[70ch] space-y-8">
         <PageHeader
           title={`Sitting of ${formattedDate}`}
           description={
