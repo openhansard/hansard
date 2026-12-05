@@ -34,7 +34,7 @@ export function ListYearColumn({
     <nav
       ref={columnRef}
       aria-label="Years"
-      className="sticky top-0 hidden max-h-screen [scrollbar-width:none] overflow-y-auto pt-1 pb-4 md:block"
+      className="sticky top-8 hidden max-h-[calc(100vh-2rem)] [scrollbar-width:none] overflow-y-auto pb-4 md:block"
     >
       {groupYearsByDecade(years).map((decadeYears) => (
         <ol
