@@ -20,8 +20,8 @@ interface AttachedFileSource {
   failed_check_date: string | null
 }
 
-export function canListAttachedFiles(sittingDate: string | undefined): boolean {
-  return !!sittingDate && sittingDate >= ATTACHED_FILES_FIRST_SITTING
+export function canListAttachedFiles(sittingDate: string): boolean {
+  return sittingDate >= ATTACHED_FILES_FIRST_SITTING
 }
 
 export function buildAttachedFileFailedCheckNote(
@@ -55,8 +55,10 @@ function buildAttachedFileLines(
 }
 
 export function buildReportAttachedFileLines(
-  pointers: AttachedFilePointerData[]
+  pointers: AttachedFilePointerData[],
+  sittingDate: string
 ): AttachedFileLine[] {
+  if (!canListAttachedFiles(sittingDate)) return []
   const filesByUrl = new Map<string, AttachedFileSource>()
   for (const pointer of pointers) {
     if (

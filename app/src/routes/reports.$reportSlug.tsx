@@ -28,7 +28,10 @@ import {
 } from '@/constants/reports/constants'
 import { SEARCH_WORDS_MAX_LENGTH } from '@/constants/search/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { buildReportAttachedFileLines } from '@/lib/attachedFiles'
+import {
+  buildReportAttachedFileLines,
+  canListAttachedFiles,
+} from '@/lib/attachedFiles'
 import { formatSittingDate } from '@/lib/format'
 import { parseHighlightTerms } from '@/lib/highlight'
 import type { TranscriptLinkRange } from '@/lib/reportLinks'
@@ -106,10 +109,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
     const { data: linksResponse, isLoading: isLoadingLinks } =
       useGetReportLinks({ report_slug: reportSlug })
     const { data: attachedFilesResponse, isLoading: isLoadingFiles } =
-      useGetReportAttachedFiles({
-        report_slug: reportSlug,
-        sitting_date: data?.sitting_date,
-      })
+      useGetReportAttachedFiles({ report_slug: reportSlug })
     useDocumentTitle(
       data &&
         `${formatReportPageTitle(data)}, ${formatSittingDate(data.sitting_date)}, ${REPORT_RECORD_NAME}`
@@ -143,8 +143,11 @@ export const Route = createFileRoute('/reports/$reportSlug')({
       data.referencing_oral_answer !== null ||
       reportLinkPlacement.linksBelowReport.length > 0
     const attachedFiles = buildReportAttachedFileLines(
-      attachedFilesResponse?.pointers ?? []
+      attachedFilesResponse?.pointers ?? [],
+      data.sitting_date
     )
+    const isWaitingForAttachedFiles =
+      isLoadingFiles && canListAttachedFiles(data.sitting_date)
 
     return (
       <div className="space-y-8">
@@ -162,7 +165,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
             reportLinkPlacement.rangesByOrdinal
           )}
         </div>
-        {isLoadingLinks || isLoadingFiles ? (
+        {isLoadingLinks || isWaitingForAttachedFiles ? (
           <SkeletonReportEnd />
         ) : (
           <>

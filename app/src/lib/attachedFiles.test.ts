@@ -25,6 +25,7 @@ const MALIKI_PART_1_FILE_NAME =
   '(Malay)_3 Mar 2025 - Reply (MFA) Maliki Osman - Part 1.pdf'
 const MALIKI_PART_2_FILE_NAME =
   '(Malay)_Maliki Osman, Reply (MFA) - 3 Mar 2025 - Part 2.pdf'
+const SITTING_DATE = '2025-03-03'
 const FAILED_CHECK_NOTE =
   "Parliament's site did not serve this file when checked on 29 November 2026."
 
@@ -73,10 +74,9 @@ describe('canListAttachedFiles', () => {
     expect(canListAttachedFiles('2025-03-03')).toBe(true)
   })
 
-  it('lists nothing before 10 September 2012 or before the date is known', () => {
+  it('lists nothing before 10 September 2012', () => {
     expect(canListAttachedFiles('2012-09-09')).toBe(false)
     expect(canListAttachedFiles('1965-12-08')).toBe(false)
-    expect(canListAttachedFiles(undefined)).toBe(false)
   })
 })
 
@@ -90,51 +90,60 @@ describe('buildAttachedFileFailedCheckNote', () => {
 
 describe('buildReportAttachedFileLines', () => {
   it('lists each file once, in the order the text first points to it', () => {
-    const lines = buildReportAttachedFileLines([
-      buildPointer(
-        1,
-        SIM_ANN_URL,
-        buildFile('Vernacular Speech by Ms Sim Ann', 'Sim Ann.pdf')
-      ),
-      buildPointer(2, ANNEX_URL, buildFile('Annex 1', 'Annex 1.pdf')),
-      buildPointer(
-        3,
-        SIM_ANN_URL,
-        buildFile('Vernacular Speech by Ms Sim Ann', 'Sim Ann.pdf')
-      ),
-    ])
+    const lines = buildReportAttachedFileLines(
+      [
+        buildPointer(
+          1,
+          SIM_ANN_URL,
+          buildFile('Vernacular Speech by Ms Sim Ann', 'Sim Ann.pdf')
+        ),
+        buildPointer(2, ANNEX_URL, buildFile('Annex 1', 'Annex 1.pdf')),
+        buildPointer(
+          3,
+          SIM_ANN_URL,
+          buildFile('Vernacular Speech by Ms Sim Ann', 'Sim Ann.pdf')
+        ),
+      ],
+      SITTING_DATE
+    )
 
     expect(lines.map((line) => line.url)).toEqual([SIM_ANN_URL, ANNEX_URL])
   })
 
   it('leaves out a pointer tied to no file or with no address', () => {
-    const lines = buildReportAttachedFileLines([
-      buildPointer(1, SIM_ANN_URL, null),
-      buildPointer(2, null, buildFile('Annex 1', 'Annex 1.pdf')),
-      buildPointer(3, ANNEX_URL, buildFile('Annex 1', 'Annex 1.pdf')),
-    ])
+    const lines = buildReportAttachedFileLines(
+      [
+        buildPointer(1, SIM_ANN_URL, null),
+        buildPointer(2, null, buildFile('Annex 1', 'Annex 1.pdf')),
+        buildPointer(3, ANNEX_URL, buildFile('Annex 1', 'Annex 1.pdf')),
+      ],
+      SITTING_DATE
+    )
 
     expect(lines.map((line) => line.url)).toEqual([ANNEX_URL])
   })
 
   it('names the file only when two files share a printed title', () => {
-    const lines = buildReportAttachedFileLines([
-      buildPointer(
-        1,
-        SIM_ANN_URL,
-        buildFile('Vernacular Speech by Ms Sim Ann', 'Sim Ann.pdf')
-      ),
-      buildPointer(
-        2,
-        MALIKI_PART_1_URL,
-        buildFile(MALIKI_TITLE, MALIKI_PART_1_FILE_NAME)
-      ),
-      buildPointer(
-        3,
-        MALIKI_PART_2_URL,
-        buildFile(MALIKI_TITLE, MALIKI_PART_2_FILE_NAME)
-      ),
-    ])
+    const lines = buildReportAttachedFileLines(
+      [
+        buildPointer(
+          1,
+          SIM_ANN_URL,
+          buildFile('Vernacular Speech by Ms Sim Ann', 'Sim Ann.pdf')
+        ),
+        buildPointer(
+          2,
+          MALIKI_PART_1_URL,
+          buildFile(MALIKI_TITLE, MALIKI_PART_1_FILE_NAME)
+        ),
+        buildPointer(
+          3,
+          MALIKI_PART_2_URL,
+          buildFile(MALIKI_TITLE, MALIKI_PART_2_FILE_NAME)
+        ),
+      ],
+      SITTING_DATE
+    )
 
     expect(lines.map((line) => line.fileName)).toEqual([
       null,
@@ -144,18 +153,21 @@ describe('buildReportAttachedFileLines', () => {
   })
 
   it('counts a file pointed to twice as one when checking for shared titles', () => {
-    const lines = buildReportAttachedFileLines([
-      buildPointer(
-        1,
-        MALIKI_PART_1_URL,
-        buildFile(MALIKI_TITLE, MALIKI_PART_1_FILE_NAME)
-      ),
-      buildPointer(
-        2,
-        MALIKI_PART_1_URL,
-        buildFile(MALIKI_TITLE, MALIKI_PART_1_FILE_NAME)
-      ),
-    ])
+    const lines = buildReportAttachedFileLines(
+      [
+        buildPointer(
+          1,
+          MALIKI_PART_1_URL,
+          buildFile(MALIKI_TITLE, MALIKI_PART_1_FILE_NAME)
+        ),
+        buildPointer(
+          2,
+          MALIKI_PART_1_URL,
+          buildFile(MALIKI_TITLE, MALIKI_PART_1_FILE_NAME)
+        ),
+      ],
+      SITTING_DATE
+    )
 
     expect(lines).toEqual([
       {
@@ -168,20 +180,32 @@ describe('buildReportAttachedFileLines', () => {
   })
 
   it('notes a file whose address failed its latest check', () => {
-    const lines = buildReportAttachedFileLines([
-      buildPointer(
-        1,
-        MALIKI_PART_1_URL,
-        buildFile(MALIKI_TITLE, MALIKI_PART_1_FILE_NAME),
-        '2026-11-29'
-      ),
-      buildPointer(2, ANNEX_URL, buildFile('Annex 1', 'Annex 1.pdf')),
-    ])
+    const lines = buildReportAttachedFileLines(
+      [
+        buildPointer(
+          1,
+          MALIKI_PART_1_URL,
+          buildFile(MALIKI_TITLE, MALIKI_PART_1_FILE_NAME),
+          '2026-11-29'
+        ),
+        buildPointer(2, ANNEX_URL, buildFile('Annex 1', 'Annex 1.pdf')),
+      ],
+      SITTING_DATE
+    )
 
     expect(lines.map((line) => line.failedCheckNoteText)).toEqual([
       FAILED_CHECK_NOTE,
       null,
     ])
+  })
+
+  it('lists nothing for a report before 10 September 2012', () => {
+    const lines = buildReportAttachedFileLines(
+      [buildPointer(1, ANNEX_URL, buildFile('Annex 1', 'Annex 1.pdf'))],
+      '2012-09-09'
+    )
+
+    expect(lines).toEqual([])
   })
 })
 
