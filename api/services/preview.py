@@ -79,7 +79,6 @@ _UNTITLED_PAGE_PATHS = (
     "/design",
     "/about/palette",
     "/researchers",
-    "/sittings-dev",
 )
 _COVERAGE_PATH = "/about/coverage"
 _ABOUT_PATH = "/about"

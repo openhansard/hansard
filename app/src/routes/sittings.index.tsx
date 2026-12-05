@@ -1,11 +1,13 @@
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
-import { useGetAllSittings } from '@/api/sittings/getAllSittings'
+import { useGetAllSittingsByYear } from '@/api/sittings/getAllSittingsByYear'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { ListParliaments } from '@/components/sittings/ListParliaments'
-import { ListSittingsGrouped } from '@/components/sittings/ListSittingsGrouped'
+import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
+import { ListSittingsByYear } from '@/components/sittings/ListSittingsByYear'
+import { ListYearBar } from '@/components/sittings/ListYearBar'
+import { ListYearColumn } from '@/components/sittings/ListYearColumn'
 import { NoticeErrorSittings } from '@/components/sittings/NoticeErrorSittings'
-import { SkeletonParliaments } from '@/components/sittings/SkeletonParliaments'
-import { SkeletonSittingsGrouped } from '@/components/sittings/SkeletonSittingsGrouped'
+import { SkeletonSittingsByYear } from '@/components/sittings/SkeletonSittingsByYear'
+import { SkeletonYearBar } from '@/components/sittings/SkeletonYearBar'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -14,12 +16,31 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { useActiveYear } from '@/hooks/useActiveYear'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { formatParliament } from '@/lib/format'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { useHasScrolledUp } from '@/hooks/useHasScrolledUp'
+import { useKeepYearInPlace } from '@/hooks/useKeepYearInPlace'
+import {
+  getParliamentYearLinks,
+  getSittingYearsNewestFirst,
+  pickActiveYearHash,
+  pickParliamentYearLink,
+  pickStartYear,
+  sortSittingsNewestFirst,
+} from '@/lib/sittingsByYear'
+import { groupSittingsByYear } from '@/lib/sittingYears'
+import {
+  createFileRoute,
+  Link,
+  useLocation,
+  useNavigate,
+} from '@tanstack/react-router'
+import type { MouseEvent } from 'react'
+import { useEffect, useMemo } from 'react'
 import { z } from 'zod'
 
 const sittingsSearchSchema = z.object({
+  year: z.coerce.number().int().min(0).optional(),
   parliament: z.coerce.number().int().min(0).optional(),
 })
 
@@ -27,53 +48,178 @@ export const Route = createFileRoute('/sittings/')({
   validateSearch: sittingsSearchSchema,
   component: function PageSittings() {
     useDocumentTitle('Sittings')
-    const { parliament } = Route.useSearch()
+    const { year, parliament } = Route.useSearch()
+    const navigate = useNavigate()
+    const hash = useLocation({ select: (location) => location.hash })
     const parliaments = useGetAllParliaments()
-    const sittings = useGetAllSittings({ parliament_number: parliament })
-    const isChosen = parliament !== undefined
-    const hasYearBar =
-      isChosen &&
-      !sittings.isLoadingError &&
-      sittings.data?.sittings.length !== 0
-    const activeQuery = isChosen ? sittings : parliaments
+    const parliamentYearLinks = useMemo(
+      () => getParliamentYearLinks(parliaments.data?.parliaments ?? []),
+      [parliaments.data]
+    )
+    const years = useMemo(
+      () => getSittingYearsNewestFirst(parliamentYearLinks),
+      [parliamentYearLinks]
+    )
+    const startYear =
+      parliament === undefined ? pickStartYear(year, hash, years) : undefined
+    const sittings = useGetAllSittingsByYear(
+      startYear === undefined
+        ? undefined
+        : {
+            year: startYear,
+            newest_year: years[0],
+            oldest_year: years[years.length - 1],
+          }
+    )
+    const { hasScrolledUp } = useHasScrolledUp(
+      sittings.data === undefined ? undefined : startYear
+    )
+    // A page fetch in one direction cancels one running in the other, so each
+    // direction waits for the other to finish.
+    const canLoadNewerYear =
+      sittings.hasPreviousPage && hasScrolledUp && !sittings.isFetchingNextPage
+    const loadedSittings = useMemo(
+      () =>
+        sortSittingsNewestFirst(
+          sittings.data?.pages.flatMap((page) => page.sittings) ?? []
+        ),
+      [sittings.data]
+    )
+    const sittingYears = useMemo(
+      () => groupSittingsByYear(loadedSittings),
+      [loadedSittings]
+    )
+    const loadedYears = useMemo(
+      () => sittingYears.map((sittingYear) => sittingYear.year),
+      [sittingYears]
+    )
+    useKeepYearInPlace({
+      newestYear: loadedYears[0],
+      canLoadNewerYear,
+      isLoadingNewerYear: sittings.isFetchingPreviousPage,
+      isLoadNewerYearError: sittings.isFetchPreviousPageError,
+    })
+    const { activeYear } = useActiveYear(loadedYears, hash)
+    const activeHash =
+      activeYear === undefined
+        ? undefined
+        : pickActiveYearHash(activeYear, hash)
+
+    useEffect(
+      function redirectParliamentLinkToYear() {
+        if (parliament === undefined || !parliaments.data) return
+        const yearLink = pickParliamentYearLink(
+          parliamentYearLinks,
+          parliament,
+          hash
+        )
+        void navigate({
+          to: '/sittings',
+          search: yearLink === undefined ? {} : { year: yearLink.year },
+          hash: yearLink?.hash,
+          replace: true,
+        })
+      },
+      [parliament, parliaments.data, parliamentYearLinks, hash, navigate]
+    )
+
+    function retryParliaments() {
+      void parliaments.refetch()
+    }
 
     function retrySittings() {
-      void activeQuery.refetch()
+      void sittings.refetch()
     }
 
-    function renderSkeleton() {
-      return isChosen ? <SkeletonSittingsGrouped /> : <SkeletonParliaments />
+    function loadNewerSittings() {
+      void sittings.fetchPreviousPage()
     }
 
-    function renderBody() {
-      if (activeQuery.isLoading) return renderSkeleton()
-      if (activeQuery.isLoadingError) {
+    function loadOlderSittings() {
+      void sittings.fetchNextPage()
+    }
+
+    function jumpToYear(event: MouseEvent<HTMLAnchorElement>) {
+      const target = document.getElementById(event.currentTarget.hash.slice(1))
+      if (event.currentTarget.href === window.location.href) {
+        event.preventDefault()
+        target?.scrollIntoView()
+      }
+      target?.focus({ preventScroll: true })
+    }
+
+    function renderSittings() {
+      if (sittings.isLoadingError) {
         return (
           <NoticeErrorSittings
             onRetry={retrySittings}
-            isRetrying={activeQuery.isRefetching}
+            isRetrying={sittings.isRefetching}
           />
         )
       }
-      if (isChosen && sittings.data) {
+      if (!sittings.data) return <SkeletonSittingsByYear />
+      return (
+        <div className="space-y-8">
+          <PaginationInfiniteScroll
+            hasNextPage={canLoadNewerYear}
+            isFetchingNextPage={sittings.isFetchingPreviousPage}
+            isFetchNextPageError={sittings.isFetchPreviousPageError}
+            onLoadMore={loadNewerSittings}
+            loadingRows={<SkeletonSittingsByYear />}
+            shownCount={loadedSittings.length}
+          />
+          <ListSittingsByYear sittingYears={sittingYears} />
+          <PaginationInfiniteScroll
+            hasNextPage={
+              sittings.hasNextPage && !sittings.isFetchingPreviousPage
+            }
+            isFetchingNextPage={sittings.isFetchingNextPage}
+            isFetchNextPageError={sittings.isFetchNextPageError}
+            onLoadMore={loadOlderSittings}
+            loadingRows={<SkeletonSittingsByYear />}
+            shownCount={loadedSittings.length}
+          />
+        </div>
+      )
+    }
+
+    function renderBody() {
+      if (parliaments.isLoadingError) {
         return (
-          <ListSittingsGrouped
-            sittings={sittings.data.sittings}
-            parliamentNumber={parliament}
+          <NoticeErrorSittings
+            onRetry={retryParliaments}
+            isRetrying={parliaments.isRefetching}
           />
         )
       }
-      if (!isChosen && parliaments.data) {
-        return <ListParliaments parliaments={parliaments.data.parliaments} />
-      }
-      return renderSkeleton()
+      return (
+        <>
+          {parliaments.data ? (
+            <ListYearBar
+              years={years}
+              activeYear={activeYear}
+              onJumpToYear={jumpToYear}
+            />
+          ) : (
+            <SkeletonYearBar />
+          )}
+          <div className="md:grid md:grid-cols-[12rem_minmax(0,1fr)] md:items-start md:gap-x-12">
+            <ListYearColumn
+              parliamentYearLinks={parliamentYearLinks}
+              activeHash={activeHash}
+              onJumpToYear={jumpToYear}
+            />
+            <div className="max-w-[70ch]">{renderSittings()}</div>
+          </div>
+        </>
+      )
     }
 
     return (
       <div className="space-y-8">
         <PageHeader
           title="Sittings"
-          hasRule={!hasYearBar}
+          hasRule={false}
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>
@@ -84,26 +230,8 @@ export const Route = createFileRoute('/sittings/')({
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  {isChosen ? (
-                    <BreadcrumbLink asChild>
-                      <Link to="/sittings" search={{}}>
-                        Sittings
-                      </Link>
-                    </BreadcrumbLink>
-                  ) : (
-                    <BreadcrumbPage>Sittings</BreadcrumbPage>
-                  )}
+                  <BreadcrumbPage>Sittings</BreadcrumbPage>
                 </BreadcrumbItem>
-                {isChosen && (
-                  <>
-                    <BreadcrumbSeparator />
-                    <BreadcrumbItem>
-                      <BreadcrumbPage>
-                        {formatParliament(parliament)}
-                      </BreadcrumbPage>
-                    </BreadcrumbItem>
-                  </>
-                )}
               </BreadcrumbList>
             </Breadcrumb>
           }

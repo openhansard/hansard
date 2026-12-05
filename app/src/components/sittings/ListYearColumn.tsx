@@ -46,7 +46,7 @@ export function ListYearColumn({
             {yearLinks.map(({ year, hash }) => (
               <li key={year}>
                 <Link
-                  to="/sittings-dev"
+                  to="/sittings"
                   search={{ year }}
                   hash={hash}
                   onClick={onJumpToYear}

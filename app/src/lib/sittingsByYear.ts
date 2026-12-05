@@ -75,6 +75,22 @@ export function pickStartYear(
   return years[0]
 }
 
+// The list by Parliament this page replaced linked /sittings?parliament=13,
+// and a sitting's breadcrumb links /sittings?parliament=13#2020. Such a link
+// opens on that Parliament's run in the year it names, or in its last year.
+export function pickParliamentYearLink(
+  parliamentYearLinks: ParliamentYearLinks[],
+  parliamentNumber: number,
+  hash: string
+): YearLink | undefined {
+  const yearLinks =
+    parliamentYearLinks.find(
+      (parliament) => parliament.parliamentNumber === parliamentNumber
+    )?.yearLinks ?? []
+  const linkedYear = Number.parseInt(hash, 10)
+  return yearLinks.find(({ year }) => year === linkedYear) ?? yearLinks[0]
+}
+
 export function pickActiveYearHash(activeYear: number, hash: string): string {
   return hash.startsWith(`${activeYear}-p`) ? hash : String(activeYear)
 }

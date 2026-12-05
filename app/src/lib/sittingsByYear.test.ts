@@ -8,6 +8,7 @@ import {
   getSittingYearsNewestFirst,
   isRunAnchorId,
   pickActiveYearHash,
+  pickParliamentYearLink,
   pickStartYear,
   sortSittingsNewestFirst,
 } from '@/lib/sittingsByYear'
@@ -101,6 +102,36 @@ describe('pickStartYear', () => {
   it('starts at the newest year without a year or with one out of range', () => {
     expect(pickStartYear(undefined, '', [2026, 2025])).toBe(2026)
     expect(pickStartYear(3000, '3000', [2026, 2025])).toBe(2026)
+  })
+})
+
+describe('pickParliamentYearLink', () => {
+  const parliamentYearLinks = getParliamentYearLinks(PARLIAMENTS)
+
+  it("opens on the Parliament's run in the year the link names", () => {
+    expect(pickParliamentYearLink(parliamentYearLinks, 13, '2020')).toEqual({
+      year: 2020,
+      hash: '2020-p13',
+    })
+    expect(pickParliamentYearLink(parliamentYearLinks, 14, '2021')).toEqual({
+      year: 2021,
+      hash: '2021',
+    })
+  })
+
+  it("opens on the Parliament's last year without a year in its range", () => {
+    expect(pickParliamentYearLink(parliamentYearLinks, 14, '')).toEqual({
+      year: 2025,
+      hash: '2025',
+    })
+    expect(pickParliamentYearLink(parliamentYearLinks, 13, '2024')).toEqual({
+      year: 2020,
+      hash: '2020-p13',
+    })
+  })
+
+  it('finds nothing for a Parliament the archive lacks', () => {
+    expect(pickParliamentYearLink(parliamentYearLinks, 99, '')).toBeUndefined()
   })
 })
 

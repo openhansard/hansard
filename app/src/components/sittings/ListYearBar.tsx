@@ -37,7 +37,7 @@ export function ListYearBar({
         {years.map((year) => (
           <li key={year} className="snap-start">
             <Link
-              to="/sittings-dev"
+              to="/sittings"
               search={{ year }}
               hash={String(year)}
               onClick={onJumpToYear}
