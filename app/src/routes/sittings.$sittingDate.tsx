@@ -28,7 +28,10 @@ import {
   ATTACHED_FILES_HEADING_ID,
 } from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { buildSittingAttachedFileLines } from '@/lib/attachedFiles'
+import {
+  buildSittingAttachedFileLines,
+  canListAttachedFiles,
+} from '@/lib/attachedFiles'
 import { formatParliament, formatSittingDate } from '@/lib/format'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
@@ -42,7 +45,11 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
     const { data, isLoading, isLoadingError, error, refetch, isRefetching } =
       useGetSitting({ sitting_date: sittingDate })
     const { data: attachedFilesResponse, isLoading: isLoadingFiles } =
-      useGetSittingAttachedFiles({ sitting_date: sittingDate })
+      useGetSittingAttachedFiles(
+        canListAttachedFiles(sittingDate)
+          ? { sitting_date: sittingDate }
+          : undefined
+      )
     const refresh = useGetRefresh()
     useDocumentTitle(
       data && `Sitting of ${formatSittingDate(data.sitting_date)}`
