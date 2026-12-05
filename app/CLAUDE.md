@@ -87,7 +87,7 @@ TanStack Router with file-based routes in `src/routes/`. The router plugin in `v
 
 - `__root.tsx` is the root layout.
 - `index.tsx` is `/`.
-- `design.tsx` is `/design`.
+- `design.tsx` is `/design`, a page of every primitive for development. In a production build the route answers not-found, and Rollup drops its page (`components/design/PageDesign.tsx`) because it loads by a dynamic import behind `import.meta.env.DEV`.
 - Route files use `kebab-case`. Dynamic segments use `$param`, for example `$sittingId.tsx`.
 
 A new route exports `Route` from `createFileRoute('/path')({ component })`. Read params with `Route.useParams()` and search params with `Route.useSearch()`. Use `<Link to="...">` or `useNavigate()` for navigation, so paths stay type-checked.
