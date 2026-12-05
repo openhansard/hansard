@@ -63,6 +63,7 @@ from schemas.report import (
     TypedCopyData,
 )
 from schemas.report_link import GetReportLinksResponse, ReportLinkData
+from utils.held_report_link import is_report_link_held
 from utils.law_name import get_law_name
 from utils.marked_words import get_marked_words
 from utils.official_record import get_official_record_url
@@ -320,6 +321,11 @@ def get_report_links(report_slug: str, session: Session) -> GetReportLinksRespon
         for report_link in _get_viewed_report_links(report.report_id, session)
         if not is_report_slug_taken_down(
             _get_other_report_id(report_link, report.report_id)
+        )
+        and not is_report_link_held(
+            report_link.source_report_id,
+            report_link.target_report_id,
+            report_link.link_type,
         )
     ]
     report_id_to_other_report = {
