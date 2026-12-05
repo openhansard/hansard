@@ -54,7 +54,7 @@ export function SkeletonSitting() {
           {REPORT_RUN_LINE_WIDTHS.map((lineWidths, runIndex) => (
             <div key={runIndex}>
               <Skeleton className="mb-1 h-5 w-32" />
-              <div className="space-y-1">
+              <div className="space-y-2 pl-5">
                 {lineWidths.map((lineWidth, lineIndex) => (
                   <Skeleton key={lineIndex} className={cn('h-5', lineWidth)} />
                 ))}

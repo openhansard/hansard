@@ -41,12 +41,9 @@ function groupReportsIntoTypeRuns(
 
 function renderReportLines(reports: SittingReportData[], sittingDate: string) {
   return (
-    <ol className="space-y-1 text-sm">
+    <ol className="list-disc space-y-2 pl-5 text-sm">
       {reports.map((report) => (
-        <li
-          key={report.report_slug}
-          className="flex flex-wrap items-center gap-x-3 gap-y-1"
-        >
+        <li key={report.report_slug}>
           <Link
             to="/reports/$reportSlug"
             params={{ reportSlug: report.report_slug }}
@@ -55,14 +52,20 @@ function renderReportLines(reports: SittingReportData[], sittingDate: string) {
             {report.title}
           </Link>
           {report.subtitle !== '' && (
-            <span className="text-muted-foreground">{report.subtitle}</span>
+            <span className="text-muted-foreground ml-3">
+              {report.subtitle}
+            </span>
           )}
           {!report.is_text_available &&
             isTextPublished(report.report_type, sittingDate) && (
-              <Badge variant="outline">{TEXT_NOT_IN_ARCHIVE_LABEL}</Badge>
+              <span className="ml-3 inline-block align-middle">
+                <Badge variant="outline">{TEXT_NOT_IN_ARCHIVE_LABEL}</Badge>
+              </span>
             )}
           {report.division_count > 0 && (
-            <PopoverDivision divisionCount={report.division_count} />
+            <span className="ml-3 inline-block align-middle">
+              <PopoverDivision divisionCount={report.division_count} />
+            </span>
           )}
         </li>
       ))}
