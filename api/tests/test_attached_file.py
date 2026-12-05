@@ -75,7 +75,7 @@ def _get_check(
         id=1,
         download_value=download_value,
         checked_at=checked_at,
-        status_code=None,
+        status_code=403,
         content_type=None,
         content_disposition=None,
         is_body_empty=False,
