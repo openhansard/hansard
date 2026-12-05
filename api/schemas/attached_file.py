@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Optional
 
 from pydantic import BaseModel
@@ -16,6 +17,7 @@ class AttachedFilePointerData(BaseModel):
     ordinal: int
     printed_text: str
     url: Optional[str]
+    failed_check_date: Optional[date]
     speech_ordinal: Optional[int]
     file: Optional[AttachedFileData]
 
@@ -30,6 +32,7 @@ class SittingAttachedFilePointerData(BaseModel):
     ordinal: int
     printed_text: str
     url: Optional[str]
+    failed_check_date: Optional[date]
     speech_ordinal: Optional[int]
 
 
@@ -39,6 +42,7 @@ class SittingAttachedFileData(BaseModel):
     file_name: str
     section_type: Optional[str]
     url: Optional[str]
+    failed_check_date: Optional[date]
     pointers: list[SittingAttachedFilePointerData]
 
 

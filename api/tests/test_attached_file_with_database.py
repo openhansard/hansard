@@ -29,6 +29,9 @@ _TAKEN_DOWN_REPORT_SLUG = "TEST-ATTACHED-FILE-3"
 _EMPTY_REPORT_SLUG = "TEST-ATTACHED-FILE-4"
 _MISSING_REPORT_SLUG = "TEST-ATTACHED-FILE-MISSING"
 _REPORT_SLUG_PATTERN = "TEST-ATTACHED-FILE-%"
+_FAILED_DOWNLOAD_VALUE = "2000/a b.pdf"
+_RECOVERED_DOWNLOAD_VALUE = "V/1.pdf"
+_FAILED_CHECK_DATE = "2026-11-30"
 
 
 @dataclass(frozen=True)
@@ -115,12 +118,32 @@ def _insert_pointer(
     )
 
 
+def _insert_check(
+    connection: Connection, download_value: str, checked_at: str, finding: str
+) -> None:
+    connection.execute(
+        text(
+            "INSERT INTO attached_file_address_check (download_value, checked_at, "
+            "status_code, is_body_empty, finding) VALUES (:download_value, "
+            "CAST(:checked_at AS timestamptz), 403, false, "
+            "CAST(:finding AS attachedfileaddressfinding))"
+        ),
+        {
+            "download_value": download_value,
+            "checked_at": checked_at,
+            "finding": finding,
+        },
+    )
+
+
 def _delete_seeded_rows(connection: Connection) -> None:
     params = {
         "pattern": _REPORT_SLUG_PATTERN,
         "dates": [_SITTING_DATE_TEXT, _EMPTY_SITTING_DATE_TEXT],
+        "values": [_FAILED_DOWNLOAD_VALUE, _RECOVERED_DOWNLOAD_VALUE],
     }
     for statement in (
+        "DELETE FROM attached_file_address_check WHERE download_value = ANY(:values)",
         "DELETE FROM attached_file_pointer WHERE sprs_report_id LIKE :pattern",
         "DELETE FROM attached_file WHERE sitting_id IN "
         "(SELECT id FROM sitting WHERE sitting_date = ANY(:dates))",
@@ -142,6 +165,15 @@ def seeded_rows() -> Generator[_SeededRows, None, None]:
                 is None
             ):
                 pytest.skip("attached_file_pointer is not on the scratch database")
+            if (
+                connection.execute(
+                    text("SELECT to_regclass('public.attached_file_address_check')")
+                ).scalar_one()
+                is None
+            ):
+                pytest.skip(
+                    "attached_file_address_check is not on the scratch database"
+                )
             _delete_seeded_rows(connection)
         try:
             with writable_engine.begin() as connection:
@@ -221,6 +253,31 @@ def seeded_rows() -> Generator[_SeededRows, None, None]:
                     "2000/a b.pdf",
                     annex_id,
                 )
+                # NOTE: the first check of each address is the one a later check must outrank, and 00:30 in Singapore is still the day before in UTC
+                _insert_check(
+                    connection,
+                    _FAILED_DOWNLOAD_VALUE,
+                    "2026-11-29 08:00:00+08",
+                    "ANSWERED",
+                )
+                _insert_check(
+                    connection,
+                    _FAILED_DOWNLOAD_VALUE,
+                    "2026-11-30 00:30:00+08",
+                    "FAILED",
+                )
+                _insert_check(
+                    connection,
+                    _RECOVERED_DOWNLOAD_VALUE,
+                    "2026-11-29 08:00:00+08",
+                    "FAILED",
+                )
+                _insert_check(
+                    connection,
+                    _RECOVERED_DOWNLOAD_VALUE,
+                    "2026-12-05 08:00:00+08",
+                    "ANSWERED",
+                )
             yield _SeededRows(annex_id, vernacular_id, only_taken_down_id)
         finally:
             with writable_engine.begin() as connection:
@@ -261,6 +318,7 @@ def test_a_report_lists_its_pointers_in_printed_order_with_their_files(
                 "ordinal": 1,
                 "printed_text": "vernacular",
                 "url": f"{_DOWNLOAD_URL_PREFIX}V/1.pdf",
+                "failed_check_date": None,
                 "speech_ordinal": 1,
                 "file": {
                     "kind": "VERNACULAR",
@@ -273,6 +331,7 @@ def test_a_report_lists_its_pointers_in_printed_order_with_their_files(
                 "ordinal": 2,
                 "printed_text": "annex",
                 "url": f"{_DOWNLOAD_URL_PREFIX}2000/a%20b.pdf",
+                "failed_check_date": _FAILED_CHECK_DATE,
                 "speech_ordinal": 2,
                 "file": {
                     "kind": "ANNEX",
@@ -285,6 +344,7 @@ def test_a_report_lists_its_pointers_in_printed_order_with_their_files(
                 "ordinal": 3,
                 "printed_text": "unlisted",
                 "url": f"{_DOWNLOAD_URL_PREFIX}U/3.pdf",
+                "failed_check_date": None,
                 "speech_ordinal": 3,
                 "file": None,
             },
@@ -340,7 +400,13 @@ def test_a_sitting_lists_every_file_with_the_pointers_of_its_reports(
     files = {file["printed_title"]: file for file in body["files"]}
     assert files["Annex two"]["url"] is None
     assert files["Annex five"]["url"] == f"{_DOWNLOAD_URL_PREFIX}2000/a%20b.pdf"
+    assert files["Annex five"]["failed_check_date"] == _FAILED_CHECK_DATE
+    assert files["Vernacular"]["failed_check_date"] is None
+    assert files["Annex two"]["failed_check_date"] is None
     assert files["Annex no pointer"]["pointers"] == []
+    assert {
+        pointer["failed_check_date"] for pointer in files["Annex five"]["pointers"]
+    } == {_FAILED_CHECK_DATE}
     assert [
         (pointer["report_slug"], pointer["report_title"], pointer["ordinal"])
         for pointer in files["Annex five"]["pointers"]
@@ -356,6 +422,7 @@ def test_a_sitting_lists_every_file_with_the_pointers_of_its_reports(
             "ordinal": 3,
             "printed_text": "unlisted",
             "url": f"{_DOWNLOAD_URL_PREFIX}U/3.pdf",
+            "failed_check_date": None,
             "speech_ordinal": 3,
         }
     ]
