@@ -7,12 +7,14 @@ const RESULT_META_BARS = ['h-5 w-28', 'h-5 w-24', 'h-5.5 w-16']
 interface SkeletonSearchResultsProps {
   rowCount: number
   hasCountLine: boolean
+  hasWordFormsNote: boolean
   hasSnippets: boolean
 }
 
 export function SkeletonSearchResults({
   rowCount,
   hasCountLine,
+  hasWordFormsNote,
   hasSnippets,
 }: SkeletonSearchResultsProps) {
   const rows = (
@@ -59,7 +61,7 @@ export function SkeletonSearchResults({
             <Skeleton className="h-9 w-full" />
           </div>
         </div>
-        <Skeleton className="h-5 w-full max-w-md" />
+        {hasWordFormsNote && <Skeleton className="h-5 w-full max-w-md" />}
       </div>
       {rows}
     </div>
