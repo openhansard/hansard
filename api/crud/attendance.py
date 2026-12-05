@@ -129,6 +129,21 @@ class CRUDAttendance:
             )
         return membership_id_to_location_names
 
+    def get_membership_id_to_location_name_by_sitting_date(
+        self, sitting_date_text: str
+    ) -> dict[int, str]:
+        statement = (
+            select(Attendance.speaker_id, Attendance.location_name)
+            .join(Sitting, col(Sitting.id) == col(Attendance.sitting_id))
+            .where(Sitting.sitting_date == sitting_date_text)
+        )
+        rows = self.session.exec(statement).all()
+        return {
+            membership_id: location_name
+            for membership_id, location_name in rows
+            if membership_id is not None and location_name is not None
+        }
+
     def get_count(self) -> int:
         statement = select(func.count()).select_from(Attendance)
         return self.session.exec(statement).one()
