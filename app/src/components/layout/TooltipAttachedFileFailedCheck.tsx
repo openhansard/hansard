@@ -43,7 +43,6 @@ export function TooltipAttachedFileFailedCheck({
             onClick={openOnClick}
           >
             {ATTACHED_FILE_FAILED_CHECK_MARK_LABEL}
-            <span className="sr-only">: {text}</span>
           </button>
         </TooltipTrigger>
         <TooltipContent className="max-w-72">{text}</TooltipContent>
