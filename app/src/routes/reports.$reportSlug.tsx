@@ -108,7 +108,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
     })
     const { data: linksResponse, isLoading: isLoadingLinks } =
       useGetReportLinks({ report_slug: reportSlug })
-    const { data: attachedFilesResponse, isLoading: isLoadingFiles } =
+    const { data: attachedFilesResponse, isLoading: isLoadingAttachedFiles } =
       useGetReportAttachedFiles({ report_slug: reportSlug })
     useDocumentTitle(
       data &&
@@ -147,7 +147,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
       data.sitting_date
     )
     const isWaitingForAttachedFiles =
-      isLoadingFiles && canListAttachedFiles(data.sitting_date)
+      isLoadingAttachedFiles && canListAttachedFiles(data.sitting_date)
 
     return (
       <div className="space-y-8">

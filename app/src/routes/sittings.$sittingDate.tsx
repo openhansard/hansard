@@ -44,7 +44,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
     const { sittingDate } = Route.useParams()
     const { data, isLoading, isLoadingError, error, refetch, isRefetching } =
       useGetSitting({ sitting_date: sittingDate })
-    const { data: attachedFilesResponse, isLoading: isLoadingFiles } =
+    const { data: attachedFilesResponse, isLoading: isLoadingAttachedFiles } =
       useGetSittingAttachedFiles(
         canListAttachedFiles(sittingDate)
           ? { sitting_date: sittingDate }
@@ -182,7 +182,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             <ListAttachedFiles files={attachedFiles} />
           </section>
         )}
-        {isLoadingFiles ? (
+        {isLoadingAttachedFiles ? (
           <SkeletonSittingSource />
         ) : (
           <div className="border-separator space-y-1 border-t pt-4">
