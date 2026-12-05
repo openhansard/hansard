@@ -18,6 +18,8 @@ import {
 } from '@/components/ui/breadcrumb'
 import { useActiveYear } from '@/hooks/useActiveYear'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useHasScrolledUp } from '@/hooks/useHasScrolledUp'
+import { useKeepYearInPlace } from '@/hooks/useKeepYearInPlace'
 import {
   getParliamentYearLinks,
   getSittingYearsNewestFirst,
@@ -54,8 +56,19 @@ export const Route = createFileRoute('/sittings-dev')({
     const sittings = useGetAllSittingsByYear(
       startYear === undefined
         ? undefined
-        : { year: startYear, oldest_year: years[years.length - 1] }
+        : {
+            year: startYear,
+            newest_year: years[0],
+            oldest_year: years[years.length - 1],
+          }
     )
+    const { hasScrolledUp } = useHasScrolledUp(
+      sittings.data === undefined ? undefined : startYear
+    )
+    // A page fetch in one direction cancels one running in the other, so each
+    // direction waits for the other to finish.
+    const canLoadNewerYear =
+      sittings.hasPreviousPage && hasScrolledUp && !sittings.isFetchingNextPage
     const loadedSittings = useMemo(
       () =>
         sortSittingsNewestFirst(
@@ -71,6 +84,12 @@ export const Route = createFileRoute('/sittings-dev')({
       () => sittingYears.map((sittingYear) => sittingYear.year),
       [sittingYears]
     )
+    useKeepYearInPlace({
+      newestYear: loadedYears[0],
+      canLoadNewerYear,
+      isLoadingNewerYear: sittings.isFetchingPreviousPage,
+      isLoadNewerYearError: sittings.isFetchPreviousPageError,
+    })
     const { activeYear } = useActiveYear(loadedYears, hash)
     const activeHash =
       activeYear === undefined
@@ -85,7 +104,11 @@ export const Route = createFileRoute('/sittings-dev')({
       void sittings.refetch()
     }
 
-    function loadMoreSittings() {
+    function loadNewerSittings() {
+      void sittings.fetchPreviousPage()
+    }
+
+    function loadOlderSittings() {
       void sittings.fetchNextPage()
     }
 
@@ -110,12 +133,22 @@ export const Route = createFileRoute('/sittings-dev')({
       if (!sittings.data) return <SkeletonSittingsByYear />
       return (
         <div className="space-y-8">
+          <PaginationInfiniteScroll
+            hasNextPage={canLoadNewerYear}
+            isFetchingNextPage={sittings.isFetchingPreviousPage}
+            isFetchNextPageError={sittings.isFetchPreviousPageError}
+            onLoadMore={loadNewerSittings}
+            loadingRows={<SkeletonSittingsByYear />}
+            shownCount={loadedSittings.length}
+          />
           <ListSittingsByYear sittingYears={sittingYears} />
           <PaginationInfiniteScroll
-            hasNextPage={sittings.hasNextPage}
+            hasNextPage={
+              sittings.hasNextPage && !sittings.isFetchingPreviousPage
+            }
             isFetchingNextPage={sittings.isFetchingNextPage}
             isFetchNextPageError={sittings.isFetchNextPageError}
-            onLoadMore={loadMoreSittings}
+            onLoadMore={loadOlderSittings}
             loadingRows={<SkeletonSittingsByYear />}
             shownCount={loadedSittings.length}
           />

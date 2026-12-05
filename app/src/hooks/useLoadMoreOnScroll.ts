@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
 
-const PRELOAD_MARGIN = '0px 0px 400px 0px'
+const PRELOAD_MARGIN = '400px 0px'
 
 interface UseLoadMoreOnScrollOptions {
   canLoadMore: boolean
