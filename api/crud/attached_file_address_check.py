@@ -8,7 +8,7 @@ class CRUDAttachedFileAddressCheck:
     def __init__(self, session: Session):
         self.session = session
 
-    def get_latest_by_download_values(
+    def get_all_latest_by_download_values(
         self, download_values: list[str]
     ) -> list[AttachedFileAddressCheck]:
         statement = (

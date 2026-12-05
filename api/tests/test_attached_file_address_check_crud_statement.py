@@ -26,7 +26,7 @@ def test_the_latest_check_of_each_address_is_selected_with_distinct_on() -> None
 
     CRUDAttachedFileAddressCheck(
         cast(Session, recording_session)
-    ).get_latest_by_download_values(["a.pdf", "b.pdf"])
+    ).get_all_latest_by_download_values(["a.pdf", "b.pdf"])
 
     statement = str(
         recording_session.statements[0].compile(

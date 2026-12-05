@@ -174,7 +174,7 @@ def _stub_reads(
         def __init__(self, session: Session):
             pass
 
-        def get_latest_by_download_values(
+        def get_all_latest_by_download_values(
             self, download_values: list[str]
         ) -> list[AttachedFileAddressCheck]:
             asked_download_values.append(download_values)

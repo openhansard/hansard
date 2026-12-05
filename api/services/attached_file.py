@@ -52,7 +52,7 @@ def _get_validated_sitting(sitting_date: date, session: Session) -> Sitting:
 def _get_download_value_to_failed_check_date(
     download_values: list[Optional[str]], session: Session
 ) -> dict[str, date]:
-    checks = CRUDAttachedFileAddressCheck(session).get_latest_by_download_values(
+    checks = CRUDAttachedFileAddressCheck(session).get_all_latest_by_download_values(
         sorted({value for value in download_values if value is not None})
     )
     return {
