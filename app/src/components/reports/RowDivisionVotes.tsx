@@ -70,7 +70,7 @@ export function RowDivisionVotes({ row, hasRuleAbove }: RowDivisionVotesProps) {
               {buildDivisionCountText([group])}
             </p>
           )}
-          <ListPanelMembers members={group.members} />
+          <ListPanelMembers members={group.members} personCardSitting={null} />
         </div>
       ))}
     </RowPanel>

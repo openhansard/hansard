@@ -1,17 +1,27 @@
+import { HoverCardPerson } from '@/components/people/HoverCardPerson'
 import { ENTITY_LINK_CLASS_NAME } from '@/constants/constants'
 import type { PanelMember } from '@/lib/divisionPanel'
 import { buildPersonSlug } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
-interface ListPanelMembersProps {
-  members: PanelMember[]
+interface PersonCardSitting {
+  sittingDate: string
+  parliamentNumber: number
 }
 
-function renderName(member: PanelMember) {
+interface ListPanelMembersProps {
+  members: PanelMember[]
+  personCardSitting: PersonCardSitting | null
+}
+
+function renderName(
+  member: PanelMember,
+  personCardSitting: PersonCardSitting | null
+) {
   if (member.personId === null || member.personSlug === null) {
     return member.name
   }
-  return (
+  const link = (
     <Link
       to="/people/$personSlug"
       params={{
@@ -22,14 +32,28 @@ function renderName(member: PanelMember) {
       {member.name}
     </Link>
   )
+  if (personCardSitting === null) return link
+  return (
+    <HoverCardPerson
+      personId={member.personId}
+      personSlug={member.personSlug}
+      sittingDate={personCardSitting.sittingDate}
+      parliamentNumber={personCardSitting.parliamentNumber}
+    >
+      {link}
+    </HoverCardPerson>
+  )
 }
 
-export function ListPanelMembers({ members }: ListPanelMembersProps) {
+export function ListPanelMembers({
+  members,
+  personCardSitting,
+}: ListPanelMembersProps) {
   return (
     <ul className="gap-x-6 text-sm leading-6 sm:columns-2">
       {members.map((member, memberIndex) => (
         <li key={memberIndex} className="break-inside-avoid">
-          {renderName(member)}
+          {renderName(member, personCardSitting)}
           {member.seat !== '' && (
             <>
               {' '}

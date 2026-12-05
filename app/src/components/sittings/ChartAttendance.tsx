@@ -13,6 +13,8 @@ import {
 
 interface ChartAttendanceProps {
   attendance: AttendanceData[]
+  sittingDate: string
+  parliamentNumber: number
 }
 
 function renderLabel(row: AttendanceRow) {
@@ -36,12 +38,25 @@ function renderSquares(row: AttendanceRow) {
   ))
 }
 
-function renderNames(row: AttendanceRow) {
+function renderNames(
+  row: AttendanceRow,
+  sittingDate: string,
+  parliamentNumber: number
+) {
   if (row.members.length === 0) return null
-  return <ListPanelMembers members={row.members} />
+  return (
+    <ListPanelMembers
+      members={row.members}
+      personCardSitting={{ sittingDate, parliamentNumber }}
+    />
+  )
 }
 
-export function ChartAttendance({ attendance }: ChartAttendanceProps) {
+export function ChartAttendance({
+  attendance,
+  sittingDate,
+  parliamentNumber,
+}: ChartAttendanceProps) {
   return (
     <div className="@container max-w-[70ch] min-w-0">
       <div className="bg-card border-separator rounded-lg border px-3 py-3 @lg:px-4">
@@ -54,7 +69,7 @@ export function ChartAttendance({ attendance }: ChartAttendanceProps) {
               countText={row.countText}
               hasRuleAbove={false}
             >
-              {renderNames(row)}
+              {renderNames(row, sittingDate, parliamentNumber)}
             </RowPanel>
           ))}
         </div>
