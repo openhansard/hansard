@@ -69,7 +69,7 @@ export function TextTranscript({
           key={partIndex}
           to="/reports/$reportSlug"
           params={{ reportSlug: part.reportSlug }}
-          className={UNDERLINED_LINK_CLASS_NAME}
+          className={cn(UNDERLINED_LINK_CLASS_NAME, 'visited:text-visited')}
         >
           {partText}
         </Link>
