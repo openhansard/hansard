@@ -144,12 +144,9 @@ def _get_membership_id_to_leave_note(
         )
     }
     leave_period_id_to_first_printing_sitting_date: dict[int, date] = {}
-    for printing in printings:
-        leave_period_id_to_first_printing_sitting_date[printing.leave_period_id] = min(
-            printing.sitting_date,
-            leave_period_id_to_first_printing_sitting_date.get(
-                printing.leave_period_id, printing.sitting_date
-            ),
+    for printing in sorted(printings, key=lambda printing: printing.sitting_date):
+        leave_period_id_to_first_printing_sitting_date.setdefault(
+            printing.leave_period_id, printing.sitting_date
         )
     membership_ids_with_open_ended_leave_period = sorted(
         {
