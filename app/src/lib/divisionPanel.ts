@@ -61,8 +61,10 @@ function compareMembers(first: PanelMember, second: PanelMember): number {
   return first.name.localeCompare(second.name, NAME_COLLATION_LOCALE)
 }
 
-export function splitIntoRuns(members: PanelMember[]): PanelMember[][] {
-  const runs: PanelMember[][] = []
+export function splitIntoRuns<TMember extends PanelMember>(
+  members: TMember[]
+): TMember[][] {
+  const runs: TMember[][] = []
   for (
     let start = 0;
     start < members.length;

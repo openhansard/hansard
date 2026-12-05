@@ -5,11 +5,12 @@ export const ATTENDANCE_ROW_LABELS: Record<AttendanceRowKey, string> = {
   [AttendanceRowKey.ABSENT]: 'Absent',
 }
 
+export const ATTENDANCE_SQUARE_BASE_CLASS_NAME =
+  'hover:ring-foreground hover:ring-offset-card box-border block size-2 shrink-0 rounded-xs hover:ring-2 hover:ring-offset-2'
+
 export const ATTENDANCE_SQUARE_CLASS_NAMES: Record<AttendanceRowKey, string> = {
   [AttendanceRowKey.PRESENT]: 'bg-chart-bar',
   [AttendanceRowKey.ABSENT]: 'bg-card border-muted-foreground border-[1.5px]',
 }
 
-export const LEAVE_NOTE_TRIGGER_LABEL = 'permission'
-
-export const LEAVE_NOTE_TOOLTIP_DELAY_MS = 500
+export const LEAVE_SQUARE_CLASS_NAME = 'bg-attendance-leave'

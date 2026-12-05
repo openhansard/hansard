@@ -14,7 +14,7 @@ export interface AttendancePanelMember extends PanelMember {
 export interface AttendanceRow {
   key: AttendanceRowKey
   members: AttendancePanelMember[]
-  runs: PanelMember[][]
+  runs: AttendancePanelMember[][]
   countText: string
 }
 

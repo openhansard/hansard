@@ -185,4 +185,18 @@ describe('leave note text', () => {
       )
     ).toBeNull()
   })
+
+  it('gives each Absent square the note of its member', () => {
+    const [, absent] = buildAttendancePanelRows([
+      {
+        ...buildAttendance('Goh', false),
+        leave_note: buildLeaveNote(null, '2026-11-04', '2026-11-04', null),
+      },
+      buildAttendance('Toh', false),
+    ])
+    expect(absent.runs[0].map((member) => member.leaveNoteText)).toEqual([
+      'The record of this sitting prints permission to be absent on 4 November 2026.',
+      null,
+    ])
+  })
 })

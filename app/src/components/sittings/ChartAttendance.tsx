@@ -2,8 +2,8 @@ import type { AttendanceData } from '@/api/sittings/getSitting'
 import { ListPanelMembers } from '@/components/layout/ListPanelMembers'
 import { RowPanel } from '@/components/layout/RowPanel'
 import { TooltipRowDefinition } from '@/components/layout/TooltipRowDefinition'
+import { TooltipAbsentMember } from '@/components/sittings/TooltipAbsentMember'
 import { TooltipAttendanceMember } from '@/components/sittings/TooltipAttendanceMember'
-import { TooltipLeaveNote } from '@/components/sittings/TooltipLeaveNote'
 import { ABSENCE_DEFINITION } from '@/constants/constants'
 import { ATTENDANCE_ROW_LABELS } from '@/constants/sittings/constants'
 import { AttendanceRowKey } from '@/constants/sittings/enums'
@@ -25,27 +25,40 @@ function renderLabel(row: AttendanceRow) {
   return <TooltipRowDefinition term={label} definition={ABSENCE_DEFINITION} />
 }
 
+function renderSquare(
+  rowKey: AttendanceRowKey,
+  member: AttendancePanelMember,
+  memberIndex: number
+) {
+  return rowKey === AttendanceRowKey.ABSENT ? (
+    <TooltipAbsentMember
+      key={memberIndex}
+      name={member.name}
+      leaveNoteText={member.leaveNoteText}
+    />
+  ) : (
+    <TooltipAttendanceMember
+      key={memberIndex}
+      rowKey={rowKey}
+      name={member.name}
+    />
+  )
+}
+
 function renderSquares(row: AttendanceRow) {
   if (row.members.length === 0) return null
   return row.runs.map((run, runIndex) => (
     <span key={runIndex} className="flex gap-0.5">
-      {run.map((member, memberIndex) => (
-        <TooltipAttendanceMember
-          key={memberIndex}
-          rowKey={row.key}
-          name={member.name}
-        />
-      ))}
+      {run.map((member, memberIndex) =>
+        renderSquare(row.key, member, memberIndex)
+      )}
     </span>
   ))
 }
 
 function renderLeaveNote(member: AttendancePanelMember) {
   return member.leaveNoteText === null ? null : (
-    <>
-      {' '}
-      <TooltipLeaveNote text={member.leaveNoteText} />
-    </>
+    <span className="sr-only">. {member.leaveNoteText}</span>
   )
 }
 
