@@ -25,10 +25,17 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { isMinistryNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { z } from 'zod'
+
+const ministrySearchSchema = z.object({
+  person: z.coerce.number().int().min(1).optional().catch(undefined),
+})
 
 export const Route = createFileRoute('/ministries/$ministrySlug')({
+  validateSearch: ministrySearchSchema,
   component: function PageMinistry() {
     const { ministrySlug } = Route.useParams()
+    const { person } = Route.useSearch()
     const navigate = useNavigate()
     const ministry = useGetMinistry({ ministrySlug })
     const parliaments = useGetAllParliaments()
@@ -109,6 +116,7 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
         <ChartMinistry
           ministry={data}
           parliaments={parliaments.data.parliaments}
+          markedPersonId={person}
         />
         {data.see_also.length > 0 && (
           <ListMinistrySeeAlso seeAlsos={data.see_also} />

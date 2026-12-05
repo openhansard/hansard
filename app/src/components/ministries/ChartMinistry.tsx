@@ -33,16 +33,23 @@ import {
   getOfficeChartRangeText,
   separateOfficeChartBarSpans,
 } from '@/lib/officeChart'
+import { scrollAgainWhenFontsLoad } from '@/lib/scrollAgain'
 import { buildPersonSlug, cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
-import { Fragment, useMemo } from 'react'
+import { Fragment, useEffect, useMemo, useRef } from 'react'
 
 const NO_AXIS_TITLE = ''
+
+// A linked speech's fading tint, in a search match's shape, pulled back so
+// the names stay lined up.
+const MARKED_NAME_CLASS_NAME =
+  '-mx-0.5 rounded-xs px-0.5 bg-accent animate-linked-speech-fade'
 
 interface ChartMinistryProps {
   ministry: GetMinistryResponse
   parliaments: ParliamentData[]
+  markedPersonId: number | undefined
 }
 
 function getPrintedNameBarSpan(
@@ -73,7 +80,11 @@ function getPrintedNameLines(
   ]
 }
 
-export function ChartMinistry({ ministry, parliaments }: ChartMinistryProps) {
+export function ChartMinistry({
+  ministry,
+  parliaments,
+  markedPersonId,
+}: ChartMinistryProps) {
   const memberships = useMemo(
     () => ministry.holders.flatMap((holder) => holder.memberships),
     [ministry.holders]
@@ -109,6 +120,28 @@ export function ChartMinistry({ ministry, parliaments }: ChartMinistryProps) {
   } = useFitChartAxisLabels(parliamentLabels)
   const { trackRef: yearTrackRef, fits: yearFits } =
     useFitChartAxisLabels(yearLabels)
+  const firstMarkedLaneRole = useMemo(
+    () =>
+      lanes.find((lane) =>
+        lane.rows.some((row) => row.holder.person_id === markedPersonId)
+      )?.role,
+    [lanes, markedPersonId]
+  )
+  const firstMarkedRowRef = useRef<HTMLDivElement>(null)
+
+  useEffect(function scrollToFirstMarkedRow() {
+    const markedRow = firstMarkedRowRef.current
+    if (markedRow === null) return
+    // Unlike a linked speech, scroll only when the row is not on the first
+    // screen, so the page title stays in view.
+    if (markedRow.getBoundingClientRect().bottom <= window.innerHeight) return
+    markedRow.scrollIntoView()
+    return scrollAgainWhenFontsLoad({
+      fontsReady: document.fonts.ready,
+      getScrollY: () => window.scrollY,
+      scroll: () => markedRow.scrollIntoView(),
+    })
+  }, [])
 
   function renderPrintedAsLane() {
     if (ministry.names.length < 2) return null
@@ -160,7 +193,15 @@ export function ChartMinistry({ ministry, parliaments }: ChartMinistryProps) {
         <div className={CHART_LANE_NAME_CLASS_NAME}>{lane.label}</div>
         {lane.rows.map((row) => (
           <Fragment key={row.holder.person_id}>
-            <div className={CHART_LANE_ROW_LABEL_CLASS_NAME}>
+            <div
+              ref={
+                row.holder.person_id === markedPersonId &&
+                lane.role === firstMarkedLaneRole
+                  ? firstMarkedRowRef
+                  : undefined
+              }
+              className={cn(CHART_LANE_ROW_LABEL_CLASS_NAME, 'scroll-mt-24')}
+            >
               <Link
                 to="/people/$personSlug"
                 params={{
@@ -169,7 +210,11 @@ export function ChartMinistry({ ministry, parliaments }: ChartMinistryProps) {
                     row.holder.person_slug
                   ),
                 }}
-                className={UNDERLINED_LINK_CLASS_NAME}
+                className={cn(
+                  UNDERLINED_LINK_CLASS_NAME,
+                  row.holder.person_id === markedPersonId &&
+                    MARKED_NAME_CLASS_NAME
+                )}
               >
                 {row.holder.name}
               </Link>
