@@ -3,7 +3,6 @@ import { useGetSitting } from '@/api/sittings/getSitting'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { TextPrintedAddress } from '@/components/layout/TextPrintedAddress'
 import { TextSource } from '@/components/layout/TextSource'
 import { ListAttendance } from '@/components/sittings/ListAttendance'
 import { ListSittingReports } from '@/components/sittings/ListSittingReports'
@@ -69,86 +68,81 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
       .join(', ')
 
     return (
-      <>
-        <div className="space-y-8">
-          <PageHeader
-            title={`Sitting of ${formattedDate}`}
-            description={
-              <>
-                {description}
-                <a
-                  href="#attendance"
-                  className={cn(LINK_CLASS_NAME, 'block w-fit print:hidden')}
-                >
-                  Attendance
-                </a>
-              </>
-            }
-            titleAction={
-              <span className="print:hidden">
-                <ButtonCopyLink
-                  path={`/sittings/${encodeURIComponent(data.sitting_date)}`}
-                />
-              </span>
-            }
-            breadcrumb={
-              <Breadcrumb className="print:hidden">
-                <BreadcrumbList>
-                  <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                      <Link to="/">Home</Link>
-                    </BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                      <Link
-                        to="/sittings"
-                        search={{ parliament: data.parliament_number }}
-                        hash={String(getSittingYear(data.sitting_date))}
-                      >
-                        Sittings
-                      </Link>
-                    </BreadcrumbLink>
-                  </BreadcrumbItem>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem>
-                    <BreadcrumbPage>{formattedDate}</BreadcrumbPage>
-                  </BreadcrumbItem>
-                </BreadcrumbList>
-              </Breadcrumb>
-            }
+      <div className="space-y-8">
+        <PageHeader
+          title={`Sitting of ${formattedDate}`}
+          description={
+            <>
+              {description}
+              <a
+                href="#attendance"
+                className={cn(LINK_CLASS_NAME, 'block w-fit print:hidden')}
+              >
+                Attendance
+              </a>
+            </>
+          }
+          titleAction={
+            <ButtonCopyLink
+              path={`/sittings/${encodeURIComponent(data.sitting_date)}`}
+            />
+          }
+          breadcrumb={
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link to="/">Home</Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild>
+                    <Link
+                      to="/sittings"
+                      search={{ parliament: data.parliament_number }}
+                      hash={String(getSittingYear(data.sitting_date))}
+                    >
+                      Sittings
+                    </Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{formattedDate}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          }
+        />
+        <section aria-labelledby="reports" className="space-y-2">
+          <HeadingSection
+            id="reports"
+            name="Reports"
+            headingClassName="font-serif text-xl lg:text-2xl"
           />
-          <section aria-labelledby="reports" className="space-y-2">
-            <HeadingSection
-              id="reports"
-              name="Reports"
-              headingClassName="font-serif text-xl lg:text-2xl"
-            />
-            <ListSittingReports
-              reports={data.reports}
-              sittingDate={data.sitting_date}
-            />
-          </section>
-          <section aria-labelledby="attendance" className="space-y-4">
-            <HeadingSection
-              id="attendance"
-              name="Attendance"
-              headingClassName="font-serif text-xl lg:text-2xl"
-            />
-            {data.is_attendance_available ? (
-              <ListAttendance attendance={data.attendance} />
-            ) : (
-              <NoticeAttendanceUnavailable />
-            )}
-          </section>
-          <TextSource
+          <ListSittingReports
+            reports={data.reports}
             sittingDate={data.sitting_date}
-            officialRecordUrl={buildSittingRecordUrl(data.sitting_date)}
           />
-        </div>
-        <TextPrintedAddress />
-      </>
+        </section>
+        <section aria-labelledby="attendance" className="space-y-4">
+          <HeadingSection
+            id="attendance"
+            name="Attendance"
+            headingClassName="font-serif text-xl lg:text-2xl"
+          />
+          {data.is_attendance_available ? (
+            <ListAttendance attendance={data.attendance} />
+          ) : (
+            <NoticeAttendanceUnavailable />
+          )}
+        </section>
+        <TextSource
+          sittingDate={data.sitting_date}
+          officialRecordUrl={buildSittingRecordUrl(data.sitting_date)}
+        />
+      </div>
     )
   },
 })
