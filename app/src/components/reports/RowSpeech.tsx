@@ -250,7 +250,7 @@ export function RowSpeech({
       id={buildSpeechAnchorId(speech.ordinal)}
       tabIndex={-1}
       className={cn(
-        'group focus-visible:outline-ring flex scroll-mt-24 flex-col rounded-sm outline-hidden first-of-type:mt-0 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid sm:flex-row sm:gap-2',
+        'group focus-visible:outline-ring data-[picked]:bg-accent data-[picked]:animate-linked-speech-fade flex scroll-mt-24 flex-col rounded-sm outline-hidden first-of-type:mt-0 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid sm:flex-row sm:gap-2',
         getRowMarginClass(speech, previousSpeechKind, isContinuation),
         isLinkedTarget && 'bg-accent animate-linked-speech-fade'
       )}

@@ -297,6 +297,8 @@ export const DIVISION_COUNTS_DISAGREE_NO_REASON_TEXT =
 
 export const SPEECH_ANCHOR_MAX_LENGTH = 200
 export const SPEECH_LINK_NOTICE_ID = 'speech-link-notice'
+// NOTE: set on the paragraph a Who spoke pick lands on; RowSpeech gives it the speech link's fade through the data-[picked] classes.
+export const PICKED_PARAGRAPH_ATTRIBUTE = 'data-picked'
 export const SPEECH_LINK_MOVED_NOTICE = 'This paragraph moved after an update.'
 export const SPEECH_LINK_MISSING_NOTICE =
   'The paragraph this link pointed to is no longer in this report.'

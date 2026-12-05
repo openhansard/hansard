@@ -5,13 +5,25 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { POPOVER_COLLISION_PADDING } from '@/constants/reports/constants'
+import {
+  PICKED_PARAGRAPH_ATTRIBUTE,
+  POPOVER_COLLISION_PADDING,
+} from '@/constants/reports/constants'
 import { replaceAddressWithLink } from '@/lib/address'
 import { buildSpeechPermalink } from '@/lib/citation'
 import { buildSpeechAnchorId } from '@/lib/utils'
 import type { WhoSpokeEntry } from '@/lib/whoSpoke'
 import { Users } from 'lucide-react'
 import { useRef, useState } from 'react'
+
+// NOTE: React does not render this attribute, so it stays through re-renders. A CSS animation plays once per element, so a second pick of the same Member rewinds it to show the fade again.
+function markPickedParagraph(paragraph: HTMLElement) {
+  paragraph.setAttribute(PICKED_PARAGRAPH_ATTRIBUTE, '')
+  for (const animation of paragraph.getAnimations()) {
+    animation.currentTime = 0
+    animation.play()
+  }
+}
 
 interface PopoverWhoSpokeProps {
   entries: WhoSpokeEntry[]
@@ -44,6 +56,7 @@ export function PopoverWhoSpoke({
     if (!paragraph) return
     paragraph.scrollIntoView()
     paragraph.focus({ preventScroll: true })
+    markPickedParagraph(paragraph)
     replaceAddressWithLink(
       buildSpeechPermalink(reportSlug, pickedEntry.ordinal, pickedEntry.anchor)
     )
