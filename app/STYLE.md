@@ -209,6 +209,15 @@ Use `isLoading` (not `isFetching`) to gate a full-page loading screen. `isFetchi
 
 A page loader has the shape of the page it stands in for: the header, headings, rows and fields in their real places and rough widths, so nothing jumps when the data arrives. A single box the size of the page tells the reader nothing about what is coming. Build it from `<Skeleton />` bars in a `Skeleton<Name>` component in the feature folder, such as `SkeletonPerson` or `SkeletonSittingsByYear`, and reuse the shared pieces: `SkeletonPageHeader` for a page that renders `PageHeader`, `SkeletonReportRows` for a list of reports, `SkeletonSearchResults` for search results. Keep it coarse: bars for each line of text, no icons, no copy. A card with fixed labels, such as the person hover card, is the exception: it keeps its labels and its links, and shows a bar for each value. When a page's layout changes, change its skeleton in the same commit. Never inline your own spinner wrapper; a `<Spinner />` belongs inside a button, not in place of a page.
 
+Not everything that loads draws a skeleton. The rule under every loading state is that nothing moves when the data arrives, because content that jumps under the reader is worse than a short wait ([web.dev, Optimize CLS](https://web.dev/articles/optimize-cls)). A skeleton that flashes for a fraction of a second tells the reader nothing ([NN/g, Skeleton Screens 101](https://www.nngroup.com/articles/skeleton-screens/)). Pick the case that fits:
+
+- **A page or section that waits for data** draws its shape in skeleton bars, as above.
+- **A small piece that arrives after the page**, such as a line or a date, keeps its space and shows nothing. While its query loads, render the same element holding the real sentence with today's date as the placeholder, marked `invisible` and `aria-hidden="true"`, so it wraps like the real line at every width (`SiteFooter`, `NoticeNotFoundSitting`, `NoticeAttendanceUnavailable`).
+- **A block that may or may not appear** keeps what sits below it in its skeleton until the block's query finishes, so the two arrive together. On Search the people matches sit above the results, so the results wait on `usePersonMatches` as well as their own query.
+- **Content inside a popover or hover card** keeps its own pattern. A list shows a `<Spinner />` while it loads (`PopoverPersonFilter`), and a card with fixed labels shows a bar for each value (`HoverCardPerson`).
+
+Royce's ruling of 5 Dec 2026.
+
 ```typescript
 // Good
 const { data, isLoading, isLoadingError } = useGetPerson({ person_slug })
