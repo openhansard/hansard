@@ -25,6 +25,7 @@ import {
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { isMinistryNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { ChevronLeft } from 'lucide-react'
 import { useEffect } from 'react'
 import { z } from 'zod'
 
@@ -95,19 +96,28 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>
-                <BreadcrumbItem>
+                <BreadcrumbItem className="max-sm:hidden">
                   <BreadcrumbLink asChild>
                     <Link to="/">Home</Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
+                <BreadcrumbSeparator className="max-sm:hidden" />
                 <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/ministries">{MINISTRIES_TITLE}</Link>
+                  <BreadcrumbLink
+                    asChild
+                    className="max-sm:text-link max-sm:-my-1.5 max-sm:inline-flex max-sm:items-center max-sm:gap-1 max-sm:py-3 max-sm:font-medium"
+                  >
+                    <Link to="/ministries">
+                      <ChevronLeft
+                        aria-hidden="true"
+                        className="size-4 sm:hidden"
+                      />
+                      {MINISTRIES_TITLE}
+                    </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
+                <BreadcrumbSeparator className="max-sm:hidden" />
+                <BreadcrumbItem className="max-sm:hidden">
                   <BreadcrumbPage>{data.name}</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>

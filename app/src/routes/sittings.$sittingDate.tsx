@@ -27,6 +27,7 @@ import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
 import { cn, formatCount, isNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { ChevronLeft } from 'lucide-react'
 
 export const Route = createFileRoute('/sittings/$sittingDate')({
   component: function PageSitting() {
@@ -97,25 +98,32 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>
-                <BreadcrumbItem>
+                <BreadcrumbItem className="max-sm:hidden">
                   <BreadcrumbLink asChild>
                     <Link to="/">Home</Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
+                <BreadcrumbSeparator className="max-sm:hidden" />
                 <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
+                  <BreadcrumbLink
+                    asChild
+                    className="max-sm:text-link max-sm:-my-1.5 max-sm:inline-flex max-sm:items-center max-sm:gap-1 max-sm:py-3 max-sm:font-medium"
+                  >
                     <Link
                       to="/sittings"
                       search={{ parliament: data.parliament_number }}
                       hash={String(getSittingYear(data.sitting_date))}
                     >
+                      <ChevronLeft
+                        aria-hidden="true"
+                        className="size-4 sm:hidden"
+                      />
                       Sittings
                     </Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
+                <BreadcrumbSeparator className="max-sm:hidden" />
+                <BreadcrumbItem className="max-sm:hidden">
                   <BreadcrumbPage>{formattedDate}</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
