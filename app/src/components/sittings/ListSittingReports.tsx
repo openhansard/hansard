@@ -1,5 +1,5 @@
 import type { SittingReportData } from '@/api/sittings/getSitting'
-import { TextAttachedFileNoteMarker } from '@/components/layout/TextAttachedFileNoteMarker'
+import { TextAttachedFileNoteMarkers } from '@/components/layout/TextAttachedFileNoteMarkers'
 import { PopoverDivision } from '@/components/reports/PopoverDivision'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -58,14 +58,9 @@ function renderReportLines(
           >
             {report.title}
           </Link>
-          {noteMarkersByReportSlug
-            .get(report.report_slug)
-            ?.map((noteMarker) => (
-              <TextAttachedFileNoteMarker
-                key={noteMarker.number}
-                marker={noteMarker}
-              />
-            ))}
+          <TextAttachedFileNoteMarkers
+            markers={noteMarkersByReportSlug.get(report.report_slug) ?? []}
+          />
           {report.subtitle !== '' && (
             <span className="text-muted-foreground ml-3">
               {report.subtitle}

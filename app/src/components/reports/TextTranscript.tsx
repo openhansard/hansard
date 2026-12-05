@@ -2,7 +2,7 @@ import {
   DEFINED_TERM_CLASS_NAME,
   PopoverDefinition,
 } from '@/components/layout/PopoverDefinition'
-import { TextAttachedFileNoteMarker } from '@/components/layout/TextAttachedFileNoteMarker'
+import { TextAttachedFileNoteMarkers } from '@/components/layout/TextAttachedFileNoteMarkers'
 import { TextHighlighted } from '@/components/reports/TextHighlighted'
 import { TRANSCRIPT_APPEARANCE_CLASS_NAME } from '@/constants/appearance/constants'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
@@ -68,12 +68,9 @@ export function TextTranscript({
     noteMarkers
   ).map((part, partIndex) => {
     const partText = part.segments.map(renderSegment)
-    const partMarkers = part.noteMarkers.map((noteMarker) => (
-      <TextAttachedFileNoteMarker
-        key={`${noteMarker.number}${noteMarker.refLetter}`}
-        marker={noteMarker}
-      />
-    ))
+    const partMarkers = (
+      <TextAttachedFileNoteMarkers markers={part.noteMarkers} />
+    )
     if (part.reportSlug === null) {
       return (
         <Fragment key={partIndex}>
