@@ -12,6 +12,7 @@ from database.person import Person
 from enums import (
     DivisionCountSource,
     DivisionListStatus,
+    DivisionQuestionSource,
     DivisionVoteChoice,
     DivisionVoteListSource,
     MinutesDivisionPairing,
@@ -44,6 +45,7 @@ def _get_division(division_id: int, speech_ordinal: Optional[int]) -> Division:
         printed_counts="Ayes, 2",
         list_status=DivisionListStatus.STORED,
         sprs_report_id=_REPORT_ID,
+        question_source=DivisionQuestionSource.NOT_READ,
     )
 
 

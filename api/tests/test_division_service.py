@@ -13,6 +13,7 @@ from database.report import Report
 from enums import (
     DivisionCountSource,
     DivisionListStatus,
+    DivisionQuestionSource,
     DivisionVoteChoice,
     DivisionVoteListSource,
     MinutesDivisionPairing,
@@ -72,6 +73,7 @@ def _get_division(
         list_status=DivisionListStatus.STORED,
         printed_list=_PRINTED_LIST,
         sprs_report_id=sprs_report_id,
+        question_source=DivisionQuestionSource.NOT_READ,
     )
 
 

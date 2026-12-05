@@ -1,6 +1,7 @@
 import { apiGet } from '@/api/client'
 import type { BillReportPart, BillStage } from '@/constants/bills/enums'
 import type {
+  DivisionQuestionSource,
   DivisionVoteChoice,
   DivisionVoteListSource,
 } from '@/constants/divisions/enums'
@@ -102,6 +103,9 @@ export interface ReportDivisionData {
   list_source: DivisionVoteListSource
   minutes_sitting_date: string | null
   minutes_file_url: string | null
+  question_text: string | null
+  question_source: DivisionQuestionSource
+  question_referred_text: string | null
   votes: ReportDivisionVoteData[]
 }
 

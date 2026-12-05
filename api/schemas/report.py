@@ -7,6 +7,7 @@ from enums import (
     BillReportPart,
     BillStage,
     ColumnNote,
+    DivisionQuestionSource,
     DivisionVoteChoice,
     DivisionVoteListSource,
     PictureKind,
@@ -117,6 +118,9 @@ class ReportDivisionData(BaseModel):
     list_source: DivisionVoteListSource
     minutes_sitting_date: Optional[date]
     minutes_file_url: Optional[str]
+    question_text: Optional[str]
+    question_source: DivisionQuestionSource
+    question_referred_text: Optional[str]
     votes: list[ReportDivisionVoteData]
 
 

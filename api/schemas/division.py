@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from enums import (
     DivisionCountSource,
     DivisionListStatus,
+    DivisionQuestionSource,
     DivisionVoteChoice,
     DivisionVoteListSource,
     MinutesDivisionPairing,
@@ -28,6 +29,9 @@ class DivisionData(BaseModel):
     absent: Optional[int]
     paired: Optional[int]
     list_status: DivisionListStatus
+    question_text: Optional[str]
+    question_source: DivisionQuestionSource
+    question_referred_text: Optional[str]
 
 
 class GetAllDivisionsResponse(BaseModel):

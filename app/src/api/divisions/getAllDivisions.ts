@@ -3,6 +3,7 @@ import { DIVISION_PAGE_SIZE } from '@/constants/divisions/constants'
 import type {
   DivisionCountSource,
   DivisionListStatus,
+  DivisionQuestionSource,
 } from '@/constants/divisions/enums'
 import type { ReportType } from '@/constants/reports/enums'
 import { buildQueryString } from '@/lib/utils'
@@ -24,6 +25,9 @@ export interface DivisionData {
   absent: number | null
   paired: number | null
   list_status: DivisionListStatus
+  question_text: string | null
+  question_source: DivisionQuestionSource
+  question_referred_text: string | null
 }
 
 export interface GetAllDivisionsResponse {

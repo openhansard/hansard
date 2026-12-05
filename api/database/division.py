@@ -4,7 +4,7 @@ from typing import Optional
 from sqlalchemy.dialects.postgresql import ENUM
 from sqlmodel import Field, SQLModel
 
-from enums import DivisionCountSource, DivisionListStatus
+from enums import DivisionCountSource, DivisionListStatus, DivisionQuestionSource
 
 
 class Division(SQLModel, table=True):
@@ -26,3 +26,10 @@ class Division(SQLModel, table=True):
     )
     printed_list: Optional[str] = None
     sprs_report_id: Optional[str] = None
+    question_text: Optional[str] = None
+    question_source: DivisionQuestionSource = Field(
+        sa_type=ENUM(
+            DivisionQuestionSource, name="divisionquestionsource", create_type=False
+        )
+    )
+    question_referred_text: Optional[str] = None

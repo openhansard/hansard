@@ -74,6 +74,9 @@ def _get_division_data(
         absent=division.absent,
         paired=division.paired,
         list_status=division.list_status,
+        question_text=division.question_text,
+        question_source=division.question_source,
+        question_referred_text=division.question_referred_text,
     )
 
 

@@ -11,6 +11,13 @@ export enum DivisionListStatus {
   LAYOUT_UNREADABLE = 'LAYOUT_UNREADABLE',
 }
 
+export enum DivisionQuestionSource {
+  PUT_LINE = 'PUT_LINE',
+  CHAIR_STATEMENT = 'CHAIR_STATEMENT',
+  MOTION_MOVED = 'MOTION_MOVED',
+  NOT_READ = 'NOT_READ',
+}
+
 export enum DivisionVoteListSource {
   MINUTES = 'MINUTES',
   HANSARD = 'HANSARD',
