@@ -144,6 +144,28 @@ describe('placeReportLinks', () => {
     ])
   })
 
+  it('links a title with quote marks inside it, up to its closing bracket', () => {
+    const citation =
+      '"Collection Rate of "Bloobox" for Recycling Campaign (Phase 2)", Official Report, 9 May 2023, Vol 95, Issue 103, Oral Answers to Questions section'
+    const speech = buildSpeech(1, `[Please refer to ${citation}.]`)
+    const placement = placeReportLinks(
+      [
+        buildLink(
+          'oral-answer-3227',
+          'Collection Rate of Bloobox for Recycling Campaign (Phase 2)',
+          citation
+        ),
+      ],
+      [speech],
+      []
+    )
+
+    const [range] = placement.rangesByOrdinal.get(1) ?? []
+    expect(speech.transcript.slice(range.start, range.end)).toBe(
+      'Collection Rate of "Bloobox" for Recycling Campaign (Phase 2)'
+    )
+  })
+
   it('leaves the title alone where the question repeats it before the citation', () => {
     const title = 'Rental Trends'
     const citation = `"${title}", Official Report, 2 August 2022`

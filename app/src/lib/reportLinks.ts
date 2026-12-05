@@ -23,6 +23,7 @@ export interface TranscriptPart {
 }
 
 interface MatchKey {
+  text: string
   key: string
   textIndexes: number[]
 }
@@ -34,41 +35,42 @@ interface CitationRange {
 
 const MATCH_KEY_CHARACTER = /[\p{L}\p{N}]/u
 const QUOTE_MARK = /["“”]/
+const PRINTED_TITLE_EDGE = /[\s"“”,]/
 
-// NOTE: the stored citation and the paragraph differ in markup, spacing, quote style and zero-width spaces, so both are compared on their letters and digits alone.
+// NOTE: the stored citation and the paragraph differ in markup, spacing, quote style, case and zero-width spaces, so both are compared on their letters and digits alone, folded to lower case where that keeps one character.
 function buildMatchKey(text: string): MatchKey {
   const textIndexes: number[] = []
   let key = ''
   for (let index = 0; index < text.length; index++) {
-    if (MATCH_KEY_CHARACTER.test(text[index])) {
-      key += text[index]
+    const character = text[index]
+    if (MATCH_KEY_CHARACTER.test(character)) {
+      const foldedCharacter = character.toLowerCase()
+      key += foldedCharacter.length === 1 ? foldedCharacter : character
       textIndexes.push(index)
     }
   }
-  return { key, textIndexes }
+  return { text, key, textIndexes }
 }
 
-function buildFoldedKey(text: string): string {
-  return buildMatchKey(text).key.toLowerCase()
-}
-
-function getQuotedTitles(printedCitation: string): string[] {
+function getQuotedTitleKeys(printedCitation: string): string[] {
   return printedCitation
     .split(QUOTE_MARK)
-    .filter((part, index) => index % 2 === 1 && buildFoldedKey(part) !== '')
+    .filter((_, index) => index % 2 === 1)
+    .map((quotedTitle) => buildMatchKey(quotedTitle).key)
+    .filter((quotedTitleKey) => quotedTitleKey !== '')
 }
 
-function pickCitedTitle(
+function pickCitedTitleKey(
   printedCitation: string,
   reportTitle: string
 ): string | null {
-  const quotedTitles = getQuotedTitles(printedCitation)
-  const reportTitleKey = buildFoldedKey(reportTitle)
-  const matchingTitle = quotedTitles.find(
-    (quotedTitle) => buildFoldedKey(quotedTitle) === reportTitleKey
-  )
-  if (matchingTitle !== undefined) return matchingTitle
-  return quotedTitles.length === 1 ? quotedTitles[0] : null
+  const citationKey = buildMatchKey(printedCitation).key
+  const reportTitleKey = buildMatchKey(reportTitle).key
+  if (reportTitleKey !== '' && citationKey.includes(reportTitleKey)) {
+    return reportTitleKey
+  }
+  const quotedTitleKeys = getQuotedTitleKeys(printedCitation)
+  return quotedTitleKeys.length === 1 ? quotedTitleKeys[0] : null
 }
 
 function buildSpeechText(speech: SpeechData): string {
@@ -77,15 +79,37 @@ function buildSpeechText(speech: SpeechData): string {
     .join('')
 }
 
+// NOTE: the key leaves out a title's opening or closing bracket and a closing question mark, so the link grows to the quote mark, comma or space that ends the printed title.
+function extendToPrintedTitleEdges(
+  text: string,
+  start: number,
+  end: number
+): { start: number; end: number } {
+  let extendedStart = start
+  while (
+    extendedStart > 0 &&
+    !PRINTED_TITLE_EDGE.test(text[extendedStart - 1])
+  ) {
+    extendedStart--
+  }
+  let extendedEnd = end
+  while (
+    extendedEnd < text.length &&
+    !PRINTED_TITLE_EDGE.test(text[extendedEnd])
+  ) {
+    extendedEnd++
+  }
+  return { start: extendedStart, end: extendedEnd }
+}
+
 function findCitationRange(
   link: ReportLinkData,
   speeches: SpeechData[],
   getSpeechKey: (speech: SpeechData) => MatchKey
 ): CitationRange | null {
-  const citedTitle = pickCitedTitle(link.printed_citation, link.title)
-  if (citedTitle === null) return null
+  const titleKey = pickCitedTitleKey(link.printed_citation, link.title)
+  if (titleKey === null) return null
   const citationKey = buildMatchKey(link.printed_citation).key
-  const titleKey = buildMatchKey(citedTitle).key
   for (const speech of speeches) {
     const speechKey = getSpeechKey(speech)
     const citationStart = speechKey.key.indexOf(citationKey)
@@ -94,8 +118,11 @@ function findCitationRange(
     return {
       ordinal: speech.ordinal,
       range: {
-        start: speechKey.textIndexes[titleStart],
-        end: speechKey.textIndexes[titleStart + titleKey.length - 1] + 1,
+        ...extendToPrintedTitleEdges(
+          speechKey.text,
+          speechKey.textIndexes[titleStart],
+          speechKey.textIndexes[titleStart + titleKey.length - 1] + 1
+        ),
         reportSlug: link.report_slug,
       },
     }
