@@ -1,6 +1,6 @@
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
 
-export const PARTY_NOT_KNOWN_LABEL = 'Party not known'
+export const UNMATCHED_NAMES_LABEL = 'Names not matched to Members'
 
 export const ALL_DIVISIONS_LINK_LABEL = 'All divisions'
 

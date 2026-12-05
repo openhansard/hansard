@@ -3,7 +3,7 @@ import { NUMBER_LOCALE } from '@/constants/constants'
 import {
   DIVISION_OTHER_ROWS,
   DIVISION_SQUARES_PER_RUN,
-  PARTY_NOT_KNOWN_LABEL,
+  UNMATCHED_NAMES_LABEL,
 } from '@/constants/divisions/constants'
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
 
@@ -148,8 +148,8 @@ function buildPartyRows(votes: ReportDivisionVoteData[]): DivisionRow[] {
   return [...buckets.values()].sort(comparePartyBuckets).map((bucket) => {
     const groups = buildGroups(bucket.votes, PARTY_CHOICE_ORDER)
     return {
-      key: bucket.party ?? PARTY_NOT_KNOWN_LABEL,
-      label: bucket.party ?? PARTY_NOT_KNOWN_LABEL,
+      key: bucket.party ?? UNMATCHED_NAMES_LABEL,
+      label: bucket.party ?? UNMATCHED_NAMES_LABEL,
       isPartyUncertain: bucket.votes.some((vote) => vote.is_party_uncertain),
       groups,
       countText: buildDivisionCountText(groups),

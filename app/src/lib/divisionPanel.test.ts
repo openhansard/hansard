@@ -43,12 +43,12 @@ describe('buildDivisionPanelRows', () => {
     ])
   })
 
-  it('puts Nominated Members first in division 49 (2008) and Party not known last', () => {
+  it('puts Nominated Members first in division 49 (2008) and unmatched names last', () => {
     expect(summarise(49)).toEqual([
       'Nominated Member of Parliament: 5 Ayes',
       "People's Action Party: 59 Noes",
       "Workers' Party: 2 Noes",
-      'Party not known: 1 No',
+      'Names not matched to Members: 1 No',
     ])
   })
 
@@ -57,7 +57,7 @@ describe('buildDivisionPanelRows', () => {
       "People's Action Party: 69 Ayes",
       'Nominated Member of Parliament: 3 Ayes, 2 Abstentions',
       "Workers' Party: 9 Noes",
-      'Party not known: 1 Abstention',
+      'Names not matched to Members: 1 Abstention',
     ])
   })
 
@@ -70,7 +70,7 @@ describe('buildDivisionPanelRows', () => {
       'Independent: 2 Noes',
       'United Malays National Organisation: 2 Noes',
       "Workers' Party: 1 No",
-      'Party not known: 2 Ayes, 1 No',
+      'Names not matched to Members: 2 Ayes, 1 No',
     ])
   })
 
