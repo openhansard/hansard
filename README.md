@@ -70,7 +70,7 @@ I used AI coding tools for most of the implementation. [How this was built](docs
 - A PostgreSQL database prepared by [hansard-scraper](https://github.com/openhansard/hansard-scraper#setup).
 - A [read-only database account](docs/api-database-role.md) for the API.
 
-The production database is not publicly available for download. A full crawl takes more than a day. The scraper's reconstruction procedure has not been tested end to end, and a rebuilt database may differ from production.
+The production database is not publicly available for download. A full crawl takes more than a day. The scraper's reconstruction procedure has been run on a sample of sittings, not on the whole record, and a rebuilt database may differ from production.
 
 See the scraper's [data access and setup instructions](https://github.com/openhansard/hansard-scraper#getting-the-data) before proceeding.
 
