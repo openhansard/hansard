@@ -13,7 +13,8 @@ function buildVote(
   printedName: string,
   choice: DivisionVoteChoice,
   party: string | null,
-  personName: string | null = null
+  personName: string | null = null,
+  constituency = ''
 ): ReportDivisionVoteData {
   return {
     printed_name: printedName,
@@ -23,7 +24,7 @@ function buildVote(
     person_id: personName === null ? null : 1,
     person_slug: personName === null ? null : 'slug',
     person_name: personName,
-    constituency: '',
+    constituency,
   }
 }
 
@@ -109,6 +110,19 @@ describe('buildDivisionPanelRows', () => {
     expect(partyRows[0].groups[0].members.map((member) => member.name)).toEqual(
       ['Abe Alpha', 'Quay, Irene', 'Zed Zulu']
     )
+  })
+
+  it('keeps the seat the sitting printed for each member', () => {
+    const { partyRows } = buildDivisionPanelRows([
+      buildVote(
+        'Mr Abe',
+        DivisionVoteChoice.AYE,
+        'Party A',
+        'Abe Alpha',
+        'Bishan-Toa Payoh GRC'
+      ),
+    ])
+    expect(partyRows[0].groups[0].members[0].seat).toBe('Bishan-Toa Payoh GRC')
   })
 
   it('uses the singular for one member', () => {

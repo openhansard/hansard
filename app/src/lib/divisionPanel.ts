@@ -11,6 +11,7 @@ export interface DivisionMember {
   name: string
   personId: number | null
   personSlug: string | null
+  seat: string
 }
 
 export interface DivisionChoiceGroup {
@@ -52,6 +53,7 @@ function buildMember(vote: ReportDivisionVoteData): DivisionMember {
       : vote.printed_name,
     personId: vote.person_id,
     personSlug: vote.person_slug,
+    seat: vote.constituency,
   }
 }
 
@@ -59,7 +61,7 @@ function compareMembers(first: DivisionMember, second: DivisionMember): number {
   return first.name.localeCompare(second.name, NAME_COLLATION_LOCALE)
 }
 
-function splitIntoRuns(members: DivisionMember[]): DivisionMember[][] {
+export function splitIntoRuns(members: DivisionMember[]): DivisionMember[][] {
   const runs: DivisionMember[][] = []
   for (
     let start = 0;
