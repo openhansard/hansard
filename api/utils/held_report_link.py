@@ -122,9 +122,4 @@ _HELD_REPORT_LINK_KEYS = (
 def is_report_link_held(
     source_report_id: str, target_report_id: str, link_type: ReportLinkType
 ) -> bool:
-    return any(
-        source_report_id == held_source_report_id
-        and target_report_id == held_target_report_id
-        and link_type == held_link_type
-        for held_source_report_id, held_target_report_id, held_link_type in _HELD_REPORT_LINK_KEYS
-    )
+    return (source_report_id, target_report_id, link_type) in _HELD_REPORT_LINK_KEYS
