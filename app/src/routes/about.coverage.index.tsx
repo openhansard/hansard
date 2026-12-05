@@ -69,7 +69,16 @@ const SUBSECTION_CLASS_NAME = 'space-y-2'
 
 const GAP_LIST_CLASS_NAME = 'max-w-prose list-disc space-y-2 pl-5'
 
-const COUNTS_SKELETON_ROW_COUNT = 10
+const COUNTS_SKELETON_ROW_COUNT = 9
+
+const YEARS_SKELETON_ROW_COUNT = 72
+
+const HOLDINGS_SKELETON_PARAGRAPHS = [{ wideLineCount: 3, phoneLineCount: 5 }]
+
+const ANNEX_SKELETON_PARAGRAPHS = [
+  { wideLineCount: 2, phoneLineCount: 4 },
+  { wideLineCount: 2, phoneLineCount: 3 },
+]
 
 const TERM_LIST_CLASS_NAME = 'max-w-prose'
 
@@ -166,7 +175,13 @@ export const Route = createFileRoute('/about/coverage/')({
 
     function renderHoldings() {
       if (coverage.isLoading)
-        return <SkeletonCoverageSection tableRowCount={0} isSectionHeading />
+        return (
+          <SkeletonCoverageSection
+            tableRowCount={0}
+            yearsRowCount={0}
+            paragraphs={HOLDINGS_SKELETON_PARAGRAPHS}
+          />
+        )
       if (coverage.isLoadingError || !coverage.data) return null
 
       const coverageData = coverage.data
@@ -212,7 +227,8 @@ export const Route = createFileRoute('/about/coverage/')({
         return (
           <SkeletonCoverageSection
             tableRowCount={COUNTS_SKELETON_ROW_COUNT}
-            isSectionHeading
+            yearsRowCount={YEARS_SKELETON_ROW_COUNT}
+            paragraphs={ANNEX_SKELETON_PARAGRAPHS}
           />
         )
       if (coverage.isLoadingError || !coverage.data) return null
