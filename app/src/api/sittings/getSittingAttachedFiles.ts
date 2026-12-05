@@ -6,6 +6,7 @@ export interface SittingAttachedFilePointerData {
   ordinal: number
   printed_text: string
   url: string | null
+  failed_check_date: string | null
   speech_ordinal: number | null
 }
 
@@ -15,6 +16,7 @@ export interface SittingAttachedFileData {
   file_name: string
   section_type: string | null
   url: string | null
+  failed_check_date: string | null
   pointers: SittingAttachedFilePointerData[]
 }
 

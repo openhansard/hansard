@@ -11,6 +11,7 @@ export interface AttachedFilePointerData {
   ordinal: number
   printed_text: string
   url: string | null
+  failed_check_date: string | null
   speech_ordinal: number | null
   file: AttachedFileData | null
 }
