@@ -5,17 +5,21 @@ import { TextDivisionNames } from '@/components/reports/TextDivisionNames'
 import { LINK_CLASS_NAME } from '@/constants/constants'
 import { ALL_DIVISIONS_LINK_LABEL } from '@/constants/divisions/constants'
 import { DivisionVoteListSource } from '@/constants/divisions/enums'
+import type { ReportType } from '@/constants/reports/enums'
 import { buildDivisionPanelRows } from '@/lib/divisionPanel'
+import { isDivisionOnBill } from '@/lib/divisionQuestion'
 import { Link } from '@tanstack/react-router'
 
 interface ChartDivisionVotesProps {
   division: ReportDivisionData
+  reportType: ReportType
   hasColumnMarkers: boolean
   hasDivisionsLink: boolean
 }
 
 export function ChartDivisionVotes({
   division,
+  reportType,
   hasColumnMarkers,
   hasDivisionsLink,
 }: ChartDivisionVotesProps) {
@@ -31,12 +35,13 @@ export function ChartDivisionVotes({
           aria-label="Votes by party"
           className="bg-card border-separator rounded-lg border px-3 py-3 @lg:px-4"
         >
-          {division.question !== null && (
-            <TextDivisionQuestion
-              question={division.question}
-              className="mb-3"
-            />
-          )}
+          {division.question !== null &&
+            !isDivisionOnBill(reportType, division.question.text) && (
+              <TextDivisionQuestion
+                question={division.question}
+                className="mb-3"
+              />
+            )}
           <div className="grid gap-y-3 @lg:grid-cols-[fit-content(15rem)_minmax(0,1fr)_auto_1rem] @lg:gap-x-4 @lg:gap-y-2">
             {partyRows.map((row) => (
               <RowDivisionVotes key={row.key} row={row} hasRuleAbove={false} />

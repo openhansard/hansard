@@ -174,6 +174,7 @@ export function ListSpeeches({
               <ChartDivisionVotes
                 key={`${report.report_slug}-${division.count_line_ordinal}`}
                 division={division}
+                reportType={report.report_type}
                 hasColumnMarkers={hasColumnMarkers}
                 hasDivisionsLink={
                   division.count_line_ordinal === firstDivisionOrdinal
