@@ -8,6 +8,7 @@ import { ListYearColumn } from '@/components/sittings/ListYearColumn'
 import { NoticeErrorSittings } from '@/components/sittings/NoticeErrorSittings'
 import { SkeletonSittingsByYear } from '@/components/sittings/SkeletonSittingsByYear'
 import { SkeletonYearBar } from '@/components/sittings/SkeletonYearBar'
+import { SkeletonYearColumn } from '@/components/sittings/SkeletonYearColumn'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -208,11 +209,15 @@ export const Route = createFileRoute('/sittings/')({
             <SkeletonYearBar />
           )}
           <div className="md:grid md:grid-cols-[14.5rem_minmax(0,1fr)] md:items-start md:gap-x-12">
-            <ListYearColumn
-              years={years}
-              activeYear={activeYear}
-              onJumpToYear={jumpToYear}
-            />
+            {parliaments.data ? (
+              <ListYearColumn
+                years={years}
+                activeYear={activeYear}
+                onJumpToYear={jumpToYear}
+              />
+            ) : (
+              <SkeletonYearColumn />
+            )}
             <div className="max-w-[70ch]">{renderSittings()}</div>
           </div>
         </>

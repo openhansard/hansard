@@ -12,10 +12,12 @@ export function SkeletonSittingsByYear() {
             key={index}
             className="border-separator border-b py-5 first:pt-3 last:border-b-0"
           >
-            <Skeleton className="h-6 w-32" />
-            <Skeleton className="mt-2.5 h-4 w-full" />
-            <Skeleton className="mt-1.5 h-4 w-3/4" />
-            <Skeleton className="mt-1.5 h-4 w-2/3" />
+            <Skeleton className="h-7 w-32" />
+            <div className="mt-1.5 space-y-1">
+              <Skeleton className="h-5 w-full" />
+              <Skeleton className="h-5 w-3/4" />
+              <Skeleton className="h-5 w-2/3" />
+            </div>
           </li>
         ))}
       </ol>
