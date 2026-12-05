@@ -68,6 +68,7 @@ export interface OfficeChartRow {
 
 export interface OfficeChartLane {
   name: string
+  slug: string | null
   rows: OfficeChartRow[]
 }
 
@@ -158,6 +159,7 @@ export function buildOfficeChartLanes(
   memberships: PersonPrintedRangesMembershipData[]
 ): OfficeChartLane[] {
   const laneToRoleToRanges = new Map<string, Map<string, OfficeChartRange[]>>()
+  const laneToSlugs = new Map<string, Set<string | null>>()
   for (const chartRange of getOfficeChartRanges(memberships)) {
     for (const lane of chartRange.range.lanes) {
       const roleToRanges =
@@ -168,14 +170,26 @@ export function buildOfficeChartLanes(
         chartRange,
       ])
       laneToRoleToRanges.set(lane.name, roleToRanges)
+      laneToSlugs.set(
+        lane.name,
+        (laneToSlugs.get(lane.name) ?? new Set<string | null>()).add(lane.slug)
+      )
     }
   }
-  return [...laneToRoleToRanges].map(([name, roleToRanges]) => ({
-    name,
-    rows: [...roleToRanges]
-      .sort(([first], [second]) => Number(first !== '') - Number(second !== ''))
-      .map(([role, ranges]) => ({ role, ranges })),
-  }))
+  return [...laneToRoleToRanges].map(([name, roleToRanges]) => {
+    // A link has exactly one target (ADR 0011), so a lane whose ranges sit
+    // on different pages stays plain text.
+    const slugs = [...(laneToSlugs.get(name) ?? [])]
+    return {
+      name,
+      slug: slugs.length === 1 ? slugs[0] : null,
+      rows: [...roleToRanges]
+        .sort(
+          ([first], [second]) => Number(first !== '') - Number(second !== '')
+        )
+        .map(([role, ranges]) => ({ role, ranges })),
+    }
+  })
 }
 
 export function buildOfficeChartColumns(

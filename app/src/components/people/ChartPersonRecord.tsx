@@ -23,6 +23,7 @@ import {
   LINK_CLASS_NAME,
   NUMBER_LOCALE,
   QUESTION_DEFINITION,
+  UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import {
   BILL_DEFINITION,
@@ -85,6 +86,7 @@ const ATTENDANCE_COUNT_ROWS: CountRow[] = [
 const COUNT_ROW_GROUPS = [SPEAKING_COUNT_ROWS, ATTENDANCE_COUNT_ROWS]
 
 interface ChartPersonRecordProps {
+  personId: number
   memberships: PersonMembershipData[]
   parliamentCounts: ParliamentCountData[]
   membershipToPartyNote: Map<PersonMembershipData, PartyNote>
@@ -169,6 +171,7 @@ function renderCountLabel(countRow: CountRow) {
 }
 
 export function ChartPersonRecord({
+  personId,
   memberships,
   parliamentCounts,
   membershipToPartyNote,
@@ -307,7 +310,18 @@ export function ChartPersonRecord({
             lane.rows.every((row) => row.role === '') && 'col-[1/3]'
           )}
         >
-          {lane.name}
+          {lane.slug === null ? (
+            lane.name
+          ) : (
+            <Link
+              to="/ministries/$ministrySlug"
+              params={{ ministrySlug: lane.slug }}
+              search={{ person: personId }}
+              className={UNDERLINED_LINK_CLASS_NAME}
+            >
+              {lane.name}
+            </Link>
+          )}
         </div>
         {lane.rows.map((row, rowIndex) => (
           <Fragment key={row.role}>

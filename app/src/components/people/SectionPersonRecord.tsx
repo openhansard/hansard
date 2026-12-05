@@ -79,6 +79,7 @@ export function SectionPersonRecord({
     }
     return (
       <ChartPersonRecord
+        personId={personId}
         memberships={memberships}
         parliamentCounts={parliamentCounts}
         membershipToPartyNote={membershipToPartyNote}

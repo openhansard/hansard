@@ -182,6 +182,51 @@ describe('buildOfficeChartLanes', () => {
 
     expect(lanes[0].rows.map((row) => row.role)).toEqual(['', 'Minister'])
   })
+
+  it('links each lane to the page that lists its ranges', () => {
+    const lanes = buildOfficeChartLanes([
+      buildMembership(6, [SECOND_MINISTER_RANGE]),
+      buildMembership(5, [MINISTER_OF_STATE_RANGE]),
+    ])
+
+    expect(lanes.map((lane) => lane.slug)).toEqual([
+      LAW_SLUG,
+      HOME_AFFAIRS_SLUG,
+    ])
+  })
+
+  it('leaves a lane unlinked when its ranges sit on different pages', () => {
+    const lanes = buildOfficeChartLanes([
+      buildMembership(7, [
+        buildPrintedRange(
+          'Minister for Communications and Information',
+          '1989-01-09',
+          '1990-06-30',
+          [
+            {
+              name: 'Communications and Information',
+              role: 'Minister',
+              slug: 'transport',
+            },
+          ]
+        ),
+        buildPrintedRange(
+          'Minister for Communications and Information',
+          '1990-07-01',
+          '1991-07-29',
+          [
+            {
+              name: 'Communications and Information',
+              role: 'Minister',
+              slug: 'digital-development-and-information',
+            },
+          ]
+        ),
+      ]),
+    ])
+
+    expect(lanes[0].slug).toBeNull()
+  })
 })
 
 describe('buildOfficeChartColumns', () => {
