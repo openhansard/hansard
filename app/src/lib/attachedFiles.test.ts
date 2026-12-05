@@ -26,6 +26,7 @@ const MALIKI_PART_1_FILE_NAME =
 const MALIKI_PART_2_FILE_NAME =
   '(Malay)_Maliki Osman, Reply (MFA) - 3 Mar 2025 - Part 2.pdf'
 const SITTING_DATE = '2025-03-03'
+const FAILED_CHECK_DATE = '2026-11-29'
 const FAILED_CHECK_NOTE =
   "Parliament's site did not serve this file when checked on 29 November 2026."
 
@@ -82,7 +83,7 @@ describe('canListAttachedFiles', () => {
 
 describe('buildAttachedFileFailedCheckNote', () => {
   it('dates the failed check in the site date format', () => {
-    expect(buildAttachedFileFailedCheckNote('2026-11-29')).toBe(
+    expect(buildAttachedFileFailedCheckNote(FAILED_CHECK_DATE)).toBe(
       FAILED_CHECK_NOTE
     )
   })
@@ -186,7 +187,7 @@ describe('buildReportAttachedFileLines', () => {
           1,
           MALIKI_PART_1_URL,
           buildFile(MALIKI_TITLE, MALIKI_PART_1_FILE_NAME),
-          '2026-11-29'
+          FAILED_CHECK_DATE
         ),
         buildPointer(2, ANNEX_URL, buildFile('Annex 1', 'Annex 1.pdf')),
       ],
@@ -230,13 +231,13 @@ describe('buildSittingAttachedFileLines', () => {
         MALIKI_TITLE,
         MALIKI_PART_1_FILE_NAME,
         MALIKI_PART_1_URL,
-        '2026-11-29'
+        FAILED_CHECK_DATE
       ),
       buildSittingFile(
         MALIKI_TITLE,
         MALIKI_PART_2_FILE_NAME,
         MALIKI_PART_2_URL,
-        '2026-11-29'
+        FAILED_CHECK_DATE
       ),
     ])
 
