@@ -28,6 +28,8 @@ function renderLostCharacters(text: string) {
 }
 
 export function TextHighlighted({ text, pattern }: TextHighlightedProps) {
+  // NOTE: plain text when there is nothing to mark. The People list renders about 2,000 of these, and wrapping each in two spans made up half the page's elements.
+  if (pattern === undefined && !text.includes(LOST_CHARACTER)) return text
   return splitByHighlight(text, pattern).map((segment, index) =>
     segment.isMarked ? (
       <mark key={index} className={MARK_CLASS_NAME}>
