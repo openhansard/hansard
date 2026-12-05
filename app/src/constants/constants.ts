@@ -154,3 +154,13 @@ export const ARROW_DOWN_KEY = 'ArrowDown'
 export const RANGE_SEPARATOR = ' to '
 
 export const RESEARCHERS_FORM_HEADING_ID = 'form'
+
+export const ATTACHED_FILES_HEADING = 'Attached files'
+
+export const ATTACHED_FILES_HEADING_ID = 'attached-files'
+
+// NOTE: Royce ruled on 5 Dec 2026 that the attached file lists start at the sitting of 10 September 2012. The API still serves the files and pointers before it.
+export const ATTACHED_FILES_FIRST_SITTING = '2012-09-10'
+
+export const ATTACHED_FILE_FAILED_CHECK_NOTE_TEXT =
+  "Parliament's site did not serve this file when checked on"
