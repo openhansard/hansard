@@ -7,6 +7,7 @@ import { ListMinistrySeeAlso } from '@/components/ministries/ListMinistrySeeAlso
 import { NoticeErrorMinistry } from '@/components/ministries/NoticeErrorMinistry'
 import { NoticeNotFoundMinistry } from '@/components/ministries/NoticeNotFoundMinistry'
 import { SkeletonMinistry } from '@/components/ministries/SkeletonMinistry'
+import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { Badge } from '@/components/ui/badge'
 import {
   Breadcrumb,
@@ -121,6 +122,9 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
         {data.see_also.length > 0 && (
           <ListMinistrySeeAlso seeAlsos={data.see_also} />
         )}
+        <div className="border-separator border-t pt-4">
+          <TextReportProblem title={data.name} />
+        </div>
       </div>
     )
   },

@@ -5,6 +5,7 @@ import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TextSource } from '@/components/layout/TextSource'
+import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { ListAttendance } from '@/components/sittings/ListAttendance'
 import { ListSittingReports } from '@/components/sittings/ListSittingReports'
 import { NoticeAttendanceUnavailable } from '@/components/sittings/NoticeAttendanceUnavailable'
@@ -144,7 +145,13 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             <NoticeAttendanceUnavailable />
           )}
         </section>
-        <TextSource sittingDate={data.sitting_date} officialRecordUrl={null} />
+        <div className="border-separator space-y-1 border-t pt-4">
+          <TextSource
+            sittingDate={data.sitting_date}
+            officialRecordUrl={null}
+          />
+          <TextReportProblem title={`Sitting of ${formattedDate}`} />
+        </div>
       </div>
     )
   },

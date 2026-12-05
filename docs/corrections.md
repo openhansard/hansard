@@ -4,7 +4,7 @@ Errors found in the archive, by an audit or by a reader's report, and the fix fo
 
 ## Reporting an error
 
-- Email contact@openhansard.sg. The "Report an error" action on each paragraph opens an email with that speech's link filled in. Each report page has a "Report an error" link too.
+- Email contact@openhansard.sg. The "Report an error" action on each paragraph opens an email with that speech's link filled in. Each report, sitting, Act, ministry and person page has a "Report an error" link too.
 - Or open a public issue with the [Report an error form](https://github.com/openhansard/hansard/issues/new?template=report-an-error.yml).
 
 ## What happens next

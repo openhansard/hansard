@@ -9,6 +9,7 @@ import { SkeletonAct } from '@/components/acts/SkeletonAct'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TextSource } from '@/components/layout/TextSource'
+import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -154,6 +155,9 @@ export const Route = createFileRoute('/acts/$ssoCode')({
               )}
             />
           )}
+        </div>
+        <div className="border-separator border-t pt-4">
+          <TextReportProblem title={data.title} />
         </div>
       </div>
     )
