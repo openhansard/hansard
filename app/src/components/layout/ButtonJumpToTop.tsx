@@ -1,5 +1,8 @@
 import { Button } from '@/components/ui/button'
-import { JUMP_TO_TOP_PHONE_LIFT_CLASS_NAME } from '@/constants/layout/constants'
+import {
+  JUMP_TO_TOP_EVENT,
+  JUMP_TO_TOP_PHONE_LIFT_CLASS_NAME,
+} from '@/constants/layout/constants'
 import { nextJumpToTopState, type JumpToTopState } from '@/lib/jumpToTop'
 import { moveFocusToPageHeading } from '@/lib/navigationFocus'
 import { cn } from '@/lib/utils'
@@ -26,6 +29,7 @@ export function ButtonJumpToTop() {
   }, [])
 
   function jumpToTop() {
+    window.dispatchEvent(new Event(JUMP_TO_TOP_EVENT))
     window.scrollTo(0, 0)
     moveFocusToPageHeading()
   }
