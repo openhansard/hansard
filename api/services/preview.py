@@ -79,7 +79,6 @@ _UNTITLED_PAGE_PATHS = (
     "/design",
     "/about/palette",
     "/researchers",
-    "/divisions",
     "/sittings-dev",
 )
 _COVERAGE_PATH = "/about/coverage"
@@ -93,6 +92,7 @@ _HOW_PARLIAMENT_WORKS_PATH = "/about/how-parliament-works"
 _SUPPORT_PATH = "/support"
 _CHANGES_PATH = "/about/changes"
 _MINISTRIES_PATH = "/ministries"
+_DIVISIONS_PATH = "/divisions"
 _COVERAGE_TITLE = "What the archive covers"
 _ABOUT_TITLE = "About Open Hansard"
 _POLICIES_TITLE = "Policies"
@@ -104,6 +104,7 @@ _HOW_PARLIAMENT_WORKS_TITLE = "How Parliament works"
 _SUPPORT_TITLE = "Support the site"
 _CHANGES_TITLE = "What's new"
 _MINISTRIES_TITLE = "Ministries"
+_DIVISIONS_TITLE = "Divisions"
 _MINISTRIES_DESCRIPTION = (
     "Names and titles in Parliament's attendance lists for Singapore's "
     "ministries, portfolios, and offices."
@@ -184,6 +185,8 @@ def _get_fixed_page_title(path: str) -> Optional[str]:
         return _CHANGES_TITLE
     if path == _MINISTRIES_PATH:
         return _MINISTRIES_TITLE
+    if path == _DIVISIONS_PATH:
+        return _DIVISIONS_TITLE
     return None
 
 
