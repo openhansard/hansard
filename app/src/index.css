@@ -137,6 +137,16 @@
   }
 }
 
+/* An open Select locks page scroll by hiding the scrollbar and adding a right
+   margin of the same width. Chrome on a Mac with visible scrollbars can paint a
+   frame with both after a pick, so the page jumps sideways by half a scrollbar.
+   Keeping the scrollbar stops the jump, and the lock still blocks wheel and
+   touch scrolling. */
+body[data-scroll-locked]:has([data-slot='select-content']) {
+  overflow: visible !important;
+  margin-right: 0 !important;
+}
+
 @media print {
   .print-source a[href]::after {
     content: ' (' attr(href) ')';
