@@ -83,6 +83,12 @@ class AttachedFileKind(StrEnum):
     VERNACULAR = "VERNACULAR"
 
 
+class AttachedFileAddressFinding(StrEnum):
+    ANSWERED = "ANSWERED"
+    UNPROVEN = "UNPROVEN"
+    FAILED = "FAILED"
+
+
 class SpeechLinkStatus(StrEnum):
     FOUND = "found"
     MOVED = "moved"
