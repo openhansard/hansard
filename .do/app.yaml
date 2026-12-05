@@ -120,6 +120,9 @@ jobs:
         scope: RUN_TIME
         type: SECRET
         value: ${HEALTHCHECKS_PING_URL}
+      - key: CRAWL_CONTACT
+        scope: RUN_TIME
+        value: contact@openhansard.sg
   - name: recheck
     kind: SCHEDULED
     github:
@@ -152,3 +155,6 @@ jobs:
       - key: CRAWL_GAP_SECONDS
         scope: RUN_TIME
         value: "5"
+      - key: CRAWL_CONTACT
+        scope: RUN_TIME
+        value: contact@openhansard.sg
