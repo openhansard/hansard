@@ -1,8 +1,10 @@
 import { ApiError } from '@/api/client'
 import type { GetReportResponse } from '@/api/reports/getReport'
 import { useGetReport } from '@/api/reports/getReport'
+import { useGetReportAttachedFiles } from '@/api/reports/getReportAttachedFiles'
 import { useGetReportLinks } from '@/api/reports/getReportLinks'
 import { useGetReportMatchedWords } from '@/api/reports/getReportMatchedWords'
+import { ListAttachedFiles } from '@/components/layout/ListAttachedFiles'
 import { TextSource } from '@/components/layout/TextSource'
 import { ListReportNeighbours } from '@/components/reports/ListReportNeighbours'
 import { ListSpeeches } from '@/components/reports/ListSpeeches'
@@ -16,6 +18,7 @@ import { SectionReportHeader } from '@/components/reports/SectionReportHeader'
 import { SkeletonReport } from '@/components/reports/SkeletonReport'
 import { SkeletonReportEnd } from '@/components/reports/SkeletonReportEnd'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
+import { ATTACHED_FILES_HEADING } from '@/constants/constants'
 import {
   HTTP_GONE,
   REFERENCED_WRITTEN_ANSWER_LABEL,
@@ -25,6 +28,7 @@ import {
 } from '@/constants/reports/constants'
 import { SEARCH_WORDS_MAX_LENGTH } from '@/constants/search/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { buildReportAttachedFileLines } from '@/lib/attachedFiles'
 import { formatSittingDate } from '@/lib/format'
 import { parseHighlightTerms } from '@/lib/highlight'
 import type { TranscriptLinkRange } from '@/lib/reportLinks'
@@ -101,6 +105,11 @@ export const Route = createFileRoute('/reports/$reportSlug')({
     })
     const { data: linksResponse, isLoading: isLoadingLinks } =
       useGetReportLinks({ report_slug: reportSlug })
+    const { data: attachedFilesResponse, isLoading: isLoadingFiles } =
+      useGetReportAttachedFiles({
+        report_slug: reportSlug,
+        sitting_date: data?.sitting_date,
+      })
     useDocumentTitle(
       data &&
         `${formatReportPageTitle(data)}, ${formatSittingDate(data.sitting_date)}, ${REPORT_RECORD_NAME}`
@@ -133,6 +142,9 @@ export const Route = createFileRoute('/reports/$reportSlug')({
       data.referenced_written_answer !== null ||
       data.referencing_oral_answer !== null ||
       reportLinkPlacement.linksBelowReport.length > 0
+    const attachedFiles = buildReportAttachedFileLines(
+      attachedFilesResponse?.pointers ?? []
+    )
 
     return (
       <div className="space-y-8">
@@ -150,7 +162,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
             reportLinkPlacement.rangesByOrdinal
           )}
         </div>
-        {isLoadingLinks ? (
+        {isLoadingLinks || isLoadingFiles ? (
           <SkeletonReportEnd />
         ) : (
           <>
@@ -175,6 +187,14 @@ export const Route = createFileRoute('/reports/$reportSlug')({
                     report={link}
                   />
                 ))}
+              </div>
+            )}
+            {attachedFiles.length > 0 && (
+              <div>
+                <h2 className="text-muted-foreground pb-1 text-sm font-medium">
+                  {ATTACHED_FILES_HEADING}
+                </h2>
+                <ListAttachedFiles files={attachedFiles} />
               </div>
             )}
             <ListReportNeighbours
