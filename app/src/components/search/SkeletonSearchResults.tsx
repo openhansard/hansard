@@ -1,3 +1,4 @@
+import { TextWordFormsNote } from '@/components/search/TextWordFormsNote'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const SPEECH_SNIPPET_COUNT = 2
@@ -8,6 +9,7 @@ interface SkeletonSearchResultsProps {
   rowCount: number
   hasCountLine: boolean
   hasWordFormsNote: boolean
+  exactWord: string | undefined
   hasSnippets: boolean
 }
 
@@ -15,6 +17,7 @@ export function SkeletonSearchResults({
   rowCount,
   hasCountLine,
   hasWordFormsNote,
+  exactWord,
   hasSnippets,
 }: SkeletonSearchResultsProps) {
   const rows = (
@@ -61,7 +64,11 @@ export function SkeletonSearchResults({
             <Skeleton className="h-9 w-full" />
           </div>
         </div>
-        {hasWordFormsNote && <Skeleton className="h-5 w-full max-w-md" />}
+        {hasWordFormsNote && (
+          <div className="invisible" aria-hidden="true">
+            <TextWordFormsNote exactWord={exactWord} />
+          </div>
+        )}
       </div>
       {rows}
     </div>

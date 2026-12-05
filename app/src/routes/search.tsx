@@ -412,6 +412,7 @@ export const Route = createFileRoute('/search')({
             rowCount={SEARCH_SKELETON_ROW_COUNT}
             hasCountLine
             hasWordFormsNote={hasWords}
+            exactWord={exactWord}
             hasSnippets
           />
         )
@@ -475,6 +476,7 @@ export const Route = createFileRoute('/search')({
                 rowCount={NEXT_PAGE_SKELETON_ROW_COUNT}
                 hasCountLine={false}
                 hasWordFormsNote={false}
+                exactWord={undefined}
                 hasSnippets
               />
             }
@@ -494,6 +496,7 @@ export const Route = createFileRoute('/search')({
             rowCount={SEARCH_SKELETON_ROW_COUNT}
             hasCountLine
             hasWordFormsNote={hasWords}
+            exactWord={exactWord}
             hasSnippets={false}
           />
         )
@@ -549,6 +552,7 @@ export const Route = createFileRoute('/search')({
                 rowCount={NEXT_PAGE_SKELETON_ROW_COUNT}
                 hasCountLine={false}
                 hasWordFormsNote={false}
+                exactWord={undefined}
                 hasSnippets={false}
               />
             }
