@@ -1,12 +1,15 @@
 import { useGetRefresh } from '@/api/refresh/getRefresh'
 import { ABOUT_NOT_OFFICIAL_SECTION_ID } from '@/constants/about/constants'
 import { LINK_CLASS_NAME } from '@/constants/constants'
-import { formatSittingDate } from '@/lib/format'
+import { formatSittingDate, getToday } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
 export function SiteFooter() {
   const refresh = useGetRefresh()
-  const lastCheckedDate = refresh.data?.last_checked_date ?? null
+  const lastCheckedDate = refresh.isLoading
+    ? getToday()
+    : (refresh.data?.last_checked_date ?? null)
 
   return (
     <footer className="bg-muted text-muted-foreground border-separator border-t">
@@ -22,7 +25,13 @@ export function SiteFooter() {
             </Link>
           </p>
           {lastCheckedDate !== null && (
-            <p className="text-muted-foreground print:hidden">
+            <p
+              className={cn(
+                'text-muted-foreground print:hidden',
+                refresh.isLoading && 'invisible'
+              )}
+              aria-hidden={refresh.isLoading || undefined}
+            >
               Last checked for new sittings {formatSittingDate(lastCheckedDate)}
               .
             </p>
