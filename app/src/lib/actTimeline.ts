@@ -1,4 +1,8 @@
-import type { ActEntryData, ActEntryReportData } from '@/api/acts/getAct'
+import type {
+  ActEntryBillData,
+  ActEntryData,
+  ActEntryReportData,
+} from '@/api/acts/getAct'
 import type { SelectCommitteeReportData } from '@/api/reports/getReport'
 import { ACT_EVENT_KIND_SEPARATOR } from '@/constants/acts/constants'
 import { ActEventKind } from '@/constants/acts/enums'
@@ -34,14 +38,15 @@ const ACT_EVENT_KINDS = new Set<string>(Object.values(ActEventKind))
 export type ActEvent =
   | {
       kind: ActEventKind.READING
-      entry: ActEntryData
+      bill: ActEntryBillData
+      entryOrdinal: number | null
       report: ActEntryReportData
       label: string
       isNewestReading: boolean
     }
   | {
       kind: ActEventKind.READING
-      entry: ActEntryData
+      entryOrdinal: number | null
       selectCommitteeReport: SelectCommitteeReportData
       billTitle: string
     }
@@ -139,37 +144,46 @@ function getReadingEventDate(event: ReadingActEvent): string {
     : event.report.sitting_date
 }
 
-function getSelectCommitteeEvents(entry: ActEntryData): ReadingActEvent[] {
-  if (entry.bill === null) return []
-  const { title } = entry.bill
-  return entry.bill.select_committee_reports.map(
-    (selectCommitteeReport): ReadingActEvent => ({
-      kind: ActEventKind.READING,
-      entry,
-      selectCommitteeReport,
-      billTitle: title,
-    })
-  )
-}
-
-function getEntryEventsOldestFirst(entry: ActEntryData): ActEvent[] {
-  const reports = sortBySittingDateOldestFirst(getReports(entry))
+function getBillEventsOldestFirst(
+  bill: ActEntryBillData,
+  entryOrdinal: number | null
+): ReadingActEvent[] {
+  const reports = sortBySittingDateOldestFirst(bill.reports)
   const labels = getReportLabels(reports)
   const readings = reports.map((report, index): ReadingActEvent => ({
     kind: ActEventKind.READING,
-    entry,
+    bill,
+    entryOrdinal,
     report,
     label: labels[index],
     isNewestReading: index === reports.length - 1,
   }))
-  const readingEvents = [...getSelectCommitteeEvents(entry), ...readings].sort(
-    (a, b) => getReadingEventDate(a).localeCompare(getReadingEventDate(b))
+  const selectCommitteeEvents = bill.select_committee_reports.map(
+    (selectCommitteeReport): ReadingActEvent => ({
+      kind: ActEventKind.READING,
+      entryOrdinal,
+      selectCommitteeReport,
+      billTitle: bill.title,
+    })
   )
+  return [...selectCommitteeEvents, ...readings].sort((a, b) =>
+    getReadingEventDate(a).localeCompare(getReadingEventDate(b))
+  )
+}
+
+function getEntryEventsOldestFirst(entry: ActEntryData): ActEvent[] {
+  const readingEvents =
+    entry.bill === null
+      ? []
+      : getBillEventsOldestFirst(entry.bill, entry.ordinal)
   return [...readingEvents, { kind: ActEventKind.LEGISLATION, entry }]
 }
 
-// NOTE: every reading and every entry is one event, newest first by its own date, so a backdated In force falls below its readings. An entry the record gives no date sits just above the entry before it in the record. On one date, a later entry comes first, and an entry's own event comes above its readings.
-export function getActEventsNewestFirst(entries: ActEntryData[]): ActEvent[] {
+// NOTE: every reading and every entry is one event, newest first by its own date, so a backdated In force falls below its readings. An entry the record gives no date sits just above the entry before it in the record. On one date, a later entry comes first, and an entry's own event comes above its readings. The Bill linked to the Act itself, for an Act the record gives no history, comes after every entry.
+export function getActEventsNewestFirst(
+  entries: ActEntryData[],
+  bill: ActEntryBillData | null
+): ActEvent[] {
   let previousEntryDate = ''
   const datedEvents = [...entries]
     .sort((a, b) => a.ordinal - b.ordinal)
@@ -184,7 +198,14 @@ export function getActEventsNewestFirst(entries: ActEntryData[]): ActEvent[] {
             : entryDate,
       }))
     })
-  return datedEvents
+  const billEvents =
+    bill === null
+      ? []
+      : getBillEventsOldestFirst(bill, null).map((event) => ({
+          event,
+          date: getReadingEventDate(event),
+        }))
+  return [...datedEvents, ...billEvents]
     .map((datedEvent, recordIndex) => ({ ...datedEvent, recordIndex }))
     .sort(
       (a, b) => b.date.localeCompare(a.date) || b.recordIndex - a.recordIndex
@@ -235,7 +256,7 @@ export function findOriginalEntryOrdinal(
   entries: ActEntryData[]
 ): number | null {
   const actName = normaliseLawName(actTitle)
-  const namedEntries = getActEventsNewestFirst(entries)
+  const namedEntries = getActEventsNewestFirst(entries, null)
     .filter((event) => event.kind === ActEventKind.LEGISLATION)
     .map((event) => event.entry)
     .filter(

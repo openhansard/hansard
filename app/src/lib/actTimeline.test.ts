@@ -228,7 +228,7 @@ describe('getActEventsNewestFirst', () => {
         ],
       }),
     ]
-    expect(getActEventsNewestFirst(entries).map(describeEvent)).toEqual([
+    expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
       'legislation 2',
       'first-2003',
       'legislation 1',
@@ -247,7 +247,7 @@ describe('getActEventsNewestFirst', () => {
         ],
       }),
     ]
-    expect(getActEventsNewestFirst(entries).map(describeEvent)).toEqual([
+    expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
       'third',
       'first',
       'legislation 1',
@@ -263,7 +263,7 @@ describe('getActEventsNewestFirst', () => {
       }),
       buildEntry(3, 'Later', { commencementDate: '1990-01-01' }),
     ]
-    expect(getActEventsNewestFirst(entries).map(describeEvent)).toEqual([
+    expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
       'legislation 3',
       'legislation 2',
       'legislation 1',
@@ -280,7 +280,7 @@ describe('getActEventsNewestFirst', () => {
         ],
       }),
     ]
-    expect(getActEventsNewestFirst(entries).map(describeEvent)).toEqual([
+    expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
       'legislation 1',
       'closes',
       'opens',
@@ -296,7 +296,7 @@ describe('getActEventsNewestFirst', () => {
         ],
       }),
     ]
-    const newestReadings = getActEventsNewestFirst(entries)
+    const newestReadings = getActEventsNewestFirst(entries, null)
       .filter((event) => 'isNewestReading' in event && event.isNewestReading)
       .map(describeEvent)
     expect(newestReadings).toEqual(['third'])
@@ -319,7 +319,7 @@ describe('getActEventsNewestFirst', () => {
         selectCommitteeReports: [buildSelectCommitteeReport(336, '1996-08-15')],
       }),
     ]
-    const events = getActEventsNewestFirst(entries)
+    const events = getActEventsNewestFirst(entries, null)
     expect(events.map(describeEvent)).toEqual([
       'legislation 1',
       'third-pass',
@@ -352,7 +352,7 @@ describe('getActEventsNewestFirst', () => {
         selectCommitteeReports: [buildSelectCommitteeReport(12, '1969-12-23')],
       }),
     ]
-    const events = getActEventsNewestFirst(entries)
+    const events = getActEventsNewestFirst(entries, null)
     expect(events.map(describeEvent).slice(0, 3)).toEqual([
       'legislation 1',
       'third',
@@ -374,10 +374,29 @@ describe('getActEventsNewestFirst', () => {
         selectCommitteeReports: [buildSelectCommitteeReport(336, '2003-01-15')],
       }),
     ]
-    const newestReadings = getActEventsNewestFirst(entries)
+    const newestReadings = getActEventsNewestFirst(entries, null)
       .filter((event) => 'isNewestReading' in event && event.isNewestReading)
       .map(describeEvent)
     expect(newestReadings).toEqual(['third'])
+  })
+
+  it('shows the readings of the Bill linked to an Act with no history', () => {
+    const { bill } = buildEntry(1, 'Good Samaritan Food Donation Act 2024', {
+      reports: [
+        buildReport('2024-10-14', [BillStage.FIRST_READING], 'first'),
+        buildReport(
+          '2024-11-12',
+          [BillStage.SECOND_READING_AGREED, BillStage.THIRD_READING],
+          'second-third'
+        ),
+      ],
+    })
+    const events = getActEventsNewestFirst([], bill)
+    expect(events.map(describeEvent)).toEqual(['second-third', 'first'])
+    expect(countActEventsByKind(events)).toEqual({
+      [ActEventKind.READING]: 2,
+      [ActEventKind.LEGISLATION]: 0,
+    })
   })
 })
 
@@ -391,7 +410,7 @@ describe('event kind filter', () => {
       commencementDate: '2021-12-31',
     }),
   ]
-  const counts = countActEventsByKind(getActEventsNewestFirst(entries))
+  const counts = countActEventsByKind(getActEventsNewestFirst(entries, null))
   const availableKinds = getAvailableActEventKinds(counts)
 
   it('counts each kind and offers only the kinds the Act has', () => {
@@ -406,15 +425,20 @@ describe('event kind filter', () => {
   })
 
   it('counts a Select Committee report as a reading and adds no kind', () => {
-    const selectCommitteeEvents = getActEventsNewestFirst([
-      buildEntry(1, 'Strategic Goods (Control) Act 2002', {
-        reports: [
-          buildReport('2002-10-31', [BillStage.FIRST_READING]),
-          buildReport('2002-11-25', [BillStage.THIRD_READING]),
-        ],
-        selectCommitteeReports: [buildSelectCommitteeReport(336, '2002-11-01')],
-      }),
-    ])
+    const selectCommitteeEvents = getActEventsNewestFirst(
+      [
+        buildEntry(1, 'Strategic Goods (Control) Act 2002', {
+          reports: [
+            buildReport('2002-10-31', [BillStage.FIRST_READING]),
+            buildReport('2002-11-25', [BillStage.THIRD_READING]),
+          ],
+          selectCommitteeReports: [
+            buildSelectCommitteeReport(336, '2002-11-01'),
+          ],
+        }),
+      ],
+      null
+    )
     const selectCommitteeCounts = countActEventsByKind(selectCommitteeEvents)
     expect(selectCommitteeCounts).toEqual({
       [ActEventKind.READING]: 3,

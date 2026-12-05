@@ -8,3 +8,4 @@ class Act(SQLModel, table=True):
     sso_code: str
     title: str
     repealed_act_entry_id: Optional[int] = None
+    bill_id: Optional[int] = None

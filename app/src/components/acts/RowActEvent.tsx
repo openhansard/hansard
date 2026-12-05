@@ -35,8 +35,6 @@ interface RowActEventProps {
 }
 
 export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
-  const { entry } = event
-
   if ('selectCommitteeReport' in event) {
     return (
       <li
@@ -59,10 +57,9 @@ export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
   }
 
   if (event.kind === ActEventKind.READING) {
-    const otherActCount =
-      event.isNewestReading && entry.bill !== null
-        ? formatOtherActCount(entry.bill.act_count)
-        : null
+    const otherActCount = event.isNewestReading
+      ? formatOtherActCount(event.bill.act_count)
+      : null
     return (
       <li
         className={cn(
@@ -85,6 +82,8 @@ export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
       </li>
     )
   }
+
+  const { entry } = event
 
   function renderEntryBody() {
     if (entry.kind === ActHistoryEntryKind.REVISED_EDITION) {

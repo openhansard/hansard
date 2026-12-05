@@ -106,7 +106,13 @@ def _get_act_report_ids(
         raise ActNotFoundException
     entries = CRUDActHistoryEntry(session).get_all_by_act_id(act.id)
     bill_id_to_visible_bill = get_bill_id_to_visible_bill(
-        sorted({entry.bill_id for entry in entries if entry.bill_id is not None}),
+        sorted(
+            {
+                bill_id
+                for bill_id in [act.bill_id, *[entry.bill_id for entry in entries]]
+                if bill_id is not None
+            }
+        ),
         excluded_report_ids,
         session,
     )

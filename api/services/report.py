@@ -358,7 +358,13 @@ def _get_report_bill_data(report: Report, session: Session) -> Optional[ReportBi
         [visible_bill.bill.id], session
     ).get(visible_bill.bill.id, [])
     entries = CRUDActHistoryEntry(session).get_all_by_bill_id(visible_bill.bill.id)
-    act_ids = sorted({entry.act_id for entry in entries})
+    act_id_to_act = {
+        act.id: act
+        for act in [
+            *CRUDAct(session).get_by_ids(sorted({entry.act_id for entry in entries})),
+            *CRUDAct(session).get_all_by_bill_id(visible_bill.bill.id),
+        ]
+    }
     return ReportBillData(
         title=visible_bill.bill.title,
         report_part=get_report_bill_part(report, report_bill, session),
@@ -382,13 +388,14 @@ def _get_report_bill_data(report: Report, session: Session) -> Optional[ReportBi
             ReportBillActData(
                 sso_code=act.sso_code,
                 title=act.title,
-                is_made_by_bill=any(
+                is_made_by_bill=act.bill_id == visible_bill.bill.id
+                or any(
                     _is_act_made_by_bill(entry.printed_title, act.title)
                     for entry in entries
                     if entry.act_id == act.id
                 ),
             )
-            for act in CRUDAct(session).get_by_ids(act_ids)
+            for act in sorted(act_id_to_act.values(), key=lambda act: act.sso_code)
         ],
     )
 

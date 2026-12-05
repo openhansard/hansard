@@ -133,6 +133,10 @@ GRANT SELECT (id, printed_title, link) ON repealedactentry TO hansard_api;
 
 Check it as `hansard_api`: `SELECT id, printed_title, link FROM repealedactentry LIMIT 1;` runs, and `SELECT sso_code FROM repealedactentry LIMIT 1;` fails with "permission denied for table repealedactentry".
 
+## Acts linked to a Bill by rule
+
+`GET /acts/{sso_code}`, the `act` filter of speech search and a Bill report's `bill.acts` read `act.bill_id`, from the scraper's migration `33a249e16f28`. The `act` table has a whole-table grant, so the column needs no grant. The API's `Act` model selects the column in every read of `act`, so the migration must be on the database before the site deploys. Without it, every Act page, the Acts index, the sitemap, the `act` search filter and the report page of every Bill debate fail.
+
 ## Check the role
 
 Connect as `hansard_api` and run:

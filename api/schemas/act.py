@@ -55,6 +55,7 @@ class GetActResponse(BaseModel):
     sso_url: str
     repeal_status: Optional[str]
     entries: list[ActEntryData]
+    bill: Optional[ActEntryBillData]
 
 
 class ActPersonBillData(BaseModel):

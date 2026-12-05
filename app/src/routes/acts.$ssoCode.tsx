@@ -1,4 +1,4 @@
-import type { ActEntryData } from '@/api/acts/getAct'
+import type { GetActResponse } from '@/api/acts/getAct'
 import { useGetAct } from '@/api/acts/getAct'
 import { FormFilterActEvents } from '@/components/acts/FormFilterActEvents'
 import { ListActEvents } from '@/components/acts/ListActEvents'
@@ -39,9 +39,9 @@ const actSearchSchema = z.object({
   kind: z.string().optional().catch(undefined),
 })
 
-function hasEntryWithReports(entries: ActEntryData[]): boolean {
-  return entries.some(
-    (entry) => entry.bill !== null && entry.bill.reports.length > 0
+function hasActReports(act: GetActResponse): boolean {
+  return [act.bill, ...act.entries.map((entry) => entry.bill)].some(
+    (bill) => bill !== null && bill.reports.length > 0
   )
 }
 
@@ -67,12 +67,12 @@ export const Route = createFileRoute('/acts/$ssoCode')({
     }
 
     const { data } = act
-    const events = getActEventsNewestFirst(data.entries)
+    const events = getActEventsNewestFirst(data.entries, data.bill)
     const eventCounts = countActEventsByKind(events)
     const availableKinds = getAvailableActEventKinds(eventCounts)
     const shownKinds = parseShownActEventKinds(kind, availableKinds)
     const hasFilter = availableKinds.length > 1
-    const hasSearchLink = hasEntryWithReports(data.entries)
+    const hasSearchLink = hasActReports(data)
 
     function changeShownKinds(nextShownKinds: ActEventKind[]) {
       void navigate({
@@ -149,7 +149,7 @@ export const Route = createFileRoute('/acts/$ssoCode')({
               )}
             </div>
           )}
-          {data.entries.length === 0 ? (
+          {events.length === 0 ? (
             <NoticeEmptyActEvents />
           ) : (
             <ListActEvents
