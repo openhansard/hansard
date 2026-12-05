@@ -29,7 +29,12 @@ export function TextPanelMember({ member }: TextPanelMemberProps) {
     <>
       {renderName(member)}
       {member.seat !== '' && (
-        <span className="text-muted-foreground"> {member.seat}</span>
+        <>
+          {' '}
+          <span className="text-muted-foreground inline-block max-w-full">
+            {member.seat}
+          </span>
+        </>
       )}
     </>
   )
