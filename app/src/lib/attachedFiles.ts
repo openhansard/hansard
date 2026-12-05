@@ -315,10 +315,30 @@ export function buildSittingAttachedFileNotes(
   files: SittingAttachedFileData[],
   reportSlugs: string[]
 ): SittingAttachedFileNotes {
-  const listedFiles = files.filter(
-    (file): file is SittingAttachedFileData & { url: string } =>
-      file.url !== null
+  const reportOrder = new Map(
+    reportSlugs.map((reportSlug, index) => [reportSlug, index])
   )
+  function getFirstReportIndex(file: SittingAttachedFileData): number {
+    const reportIndexes = file.pointers.flatMap((pointer) => {
+      const reportIndex = reportOrder.get(pointer.report_slug)
+      return reportIndex === undefined ? [] : [reportIndex]
+    })
+    return reportIndexes.length === 0
+      ? reportSlugs.length
+      : Math.min(...reportIndexes)
+  }
+  // Numbers follow the order their markers first appear down the Reports
+  // list, as on the report page and in Wikipedia's notes. A file no listed
+  // report points to goes last; sort is stable, so ties keep the API's order.
+  const listedFiles = files
+    .filter(
+      (file): file is SittingAttachedFileData & { url: string } =>
+        file.url !== null
+    )
+    .sort(
+      (first, second) =>
+        getFirstReportIndex(first) - getFirstReportIndex(second)
+    )
   const filesReportSlugs = listedFiles.map((file) => {
     const pointerReportSlugs = new Set(
       file.pointers.map((pointer) => pointer.report_slug)

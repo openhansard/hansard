@@ -383,24 +383,46 @@ describe('buildReportAttachedFileNotes', () => {
 })
 
 describe('buildSittingAttachedFileNotes', () => {
-  it("numbers the files in the API's order and leaves out a file with no address", () => {
+  it('numbers the files by the first report that points to them and leaves out a file with no address', () => {
     const { notes } = buildSittingAttachedFileNotes(
       [
-        buildSittingFile('Annex 1', 'Annex 1.pdf', ANNEX_URL),
+        buildSittingFile('Annex 1', 'Annex 1.pdf', ANNEX_URL, null, [
+          'budget-2',
+        ]),
         buildSittingFile('Vernacular Speech', 'vernacular-null', null),
         buildSittingFile(
           'Vernacular Speech by Ms Sim Ann',
           'Sim Ann.pdf',
-          SIM_ANN_URL
+          SIM_ANN_URL,
+          null,
+          ['budget-1']
         ),
       ],
-      []
+      ['budget-1', 'budget-2']
     )
 
     expect(notes.map((note) => [note.number, note.url])).toEqual([
-      [1, ANNEX_URL],
-      [2, SIM_ANN_URL],
+      [1, SIM_ANN_URL],
+      [2, ANNEX_URL],
     ])
+  })
+
+  it("puts a file no listed report points to last, keeping the API's order", () => {
+    const { notes } = buildSittingAttachedFileNotes(
+      [
+        buildSittingFile('Annex 1', 'Annex 1.pdf', ANNEX_URL),
+        buildSittingFile(
+          'Vernacular Speech by Ms Sim Ann',
+          'Sim Ann.pdf',
+          SIM_ANN_URL,
+          null,
+          ['budget-1']
+        ),
+      ],
+      ['budget-1']
+    )
+
+    expect(notes.map((note) => note.url)).toEqual([SIM_ANN_URL, ANNEX_URL])
   })
 
   it('marks each report once per file it points to, in note order', () => {
