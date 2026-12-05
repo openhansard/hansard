@@ -1,6 +1,6 @@
 # How this was built
 
-I'm Royce. I built Open Hansard because I wanted to follow MPs' contributions over the years and see how their views changed. I also enjoy reading the older debates. AI coding tools wrote most of the code and documentation, while I wrote the plans and made the decisions described here. The result is my responsibility. This account draws on the git history and the notes I kept during the work.
+I built Open Hansard because I wanted to follow MPs' contributions over the years and see how their views changed. I also enjoy reading the older debates. AI coding tools wrote most of the code and documentation, while I wrote the plans and made the decisions described here. The result is my responsibility. This account draws on the git history and the notes I kept during the work.
 
 ## The October burst
 

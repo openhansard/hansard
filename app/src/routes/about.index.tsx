@@ -159,7 +159,7 @@ export const Route = createFileRoute('/about/')({
         </div>
 
         <p className="border-separator text-muted-foreground border-t pt-4 text-sm">
-          I&apos;m Royce, and I run the site on my own
+          I run the site on my own
           {CONTACT_EMAIL ? (
             <>
               ; you can email me at{' '}

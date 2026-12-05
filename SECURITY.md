@@ -8,7 +8,7 @@ Or use GitHub's private form: [report a vulnerability](https://github.com/openha
 
 Say which page, address or file is affected, the steps to reproduce it, and what an attacker could do with it.
 
-I'm Royce Hoe. I run the site and read each report myself.
+I run the site and read each report myself.
 
 ## Scope
 
