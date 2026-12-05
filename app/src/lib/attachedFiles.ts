@@ -75,11 +75,11 @@ interface NormalizedText {
   textIndexes: number[]
 }
 
-const ZERO_WIDTH_SPACE = '​'
-const NO_BREAK_SPACE = ' '
+const ZERO_WIDTH_SPACE = '\u200b'
+const NO_BREAK_SPACE = '\u00a0'
 const SPACE = ' '
 const BOLD_MARKER_CHARACTER = '*'
-const ITALIC_MARKER = '_'
+const ITALIC_MARKER_CHARACTER = '_'
 const WHITESPACE = /\s/
 const FIRST_REF_LETTER_CODE = 'a'.charCodeAt(0)
 
@@ -165,7 +165,7 @@ function normalizeAttachedFileText(text: string): NormalizedText {
       continue
     }
     position += 1
-    if (character === ITALIC_MARKER) continue
+    if (character === ITALIC_MARKER_CHARACTER) continue
     if (WHITESPACE.test(character)) {
       if (normalizedText === '' || normalizedText.endsWith(SPACE)) continue
       normalizedText += SPACE
@@ -252,10 +252,10 @@ function placeReportPointers(
       )
     )
     .sort(
-      (a, b) =>
-        a.speechIndex - b.speechIndex ||
-        a.position - b.position ||
-        a.pointerOrdinal - b.pointerOrdinal
+      (first, second) =>
+        first.speechIndex - second.speechIndex ||
+        first.position - second.position ||
+        first.pointerOrdinal - second.pointerOrdinal
     )
 }
 
@@ -292,7 +292,9 @@ export function buildReportAttachedFileNotes(
   }
 
   const notes = buildAttachedFileNotes(
-    [...urlToSource.values()].sort((a, b) => getNoteRank(a) - getNoteRank(b))
+    [...urlToSource.values()].sort(
+      (first, second) => getNoteRank(first) - getNoteRank(second)
+    )
   )
   const urlToPlacedCount = new Map<string, number>()
   for (const placedPointer of placedPointers) {

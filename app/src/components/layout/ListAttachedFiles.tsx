@@ -26,9 +26,7 @@ export function ListAttachedFiles({ notes }: ListAttachedFilesProps) {
               )}
               <LinkExternal href={note.url}>{note.printedTitle}</LinkExternal>
               {note.fileName !== null && (
-                <span className="text-muted-foreground ml-3">
-                  {note.fileName}
-                </span>
+                <span className="ml-3">{note.fileName}</span>
               )}
               {note.failedCheckNoteText !== null && (
                 <TooltipAttachedFileFailedCheck
