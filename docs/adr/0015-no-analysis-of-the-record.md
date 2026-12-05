@@ -20,6 +20,10 @@ Out of scope, because each sets members or parties side by side across the recor
 - A party filter that shows hit counts beside each party.
 - A file of counts by member sent to a researcher.
 
+## Attendance is never grouped by party
+
+On 5 December 2026 Royce ruled that attendance is never grouped by party, even within one sitting, which is an exception to the test above. The attendance list prints names with no party and no cause of absence. Since October 1981, 874 of the 1,184 sittings with an opposition member had every opposition member present while some PAP members were absent, and in the 15th Parliament office holders account for 173 of the PAP's 267 absences. Rows by party would draw that pattern on most sitting pages with no cause beside it, which is the comparison of parties this ADR rules out. A sitting page lists who was present and absent without party, and no page, preview or API response counts a party's attendance. Once the leave data is released, the record's printed permission to be absent may go beside a member's name.
+
 ## How much someone spoke picks no one
 
 On 2 December 2026 Royce ruled that how much a member spoke is no reason to put them forward, even within one debate: "A person can speak but be full of hot air, another can be terse but impactful." Within one item, a count of what someone said may be shown, but it never picks or orders people. A report's link preview names the first three people to speak, in the record's order, and no longer the three with the most paragraphs.
