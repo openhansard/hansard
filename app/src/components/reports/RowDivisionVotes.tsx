@@ -1,18 +1,16 @@
 import { RowPanel } from '@/components/layout/RowPanel'
+import { TextPanelMember } from '@/components/layout/TextPanelMember'
 import { TooltipRowDefinition } from '@/components/layout/TooltipRowDefinition'
 import { SwatchDivisionChoice } from '@/components/reports/SwatchDivisionChoice'
 import { TooltipDivisionMember } from '@/components/reports/TooltipDivisionMember'
-import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
 import { UNCERTAIN_PARTY_NOTE } from '@/constants/divisions/constants'
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
+import { PANEL_NAMES_LIST_CLASS_NAME } from '@/constants/layout/constants'
 import {
   buildDivisionCountText,
   type DivisionChoiceGroup,
-  type DivisionMember,
   type DivisionRow,
 } from '@/lib/divisionPanel'
-import { buildPersonSlug } from '@/lib/utils'
-import { Link } from '@tanstack/react-router'
 
 interface RowDivisionVotesProps {
   row: DivisionRow
@@ -24,23 +22,6 @@ function hasSquares(group: DivisionChoiceGroup): boolean {
     group.choice === DivisionVoteChoice.AYE ||
     group.choice === DivisionVoteChoice.NO ||
     group.choice === DivisionVoteChoice.ABSTAIN
-  )
-}
-
-function renderMember(member: DivisionMember) {
-  if (member.personId === null || member.personSlug === null) {
-    return member.name
-  }
-  return (
-    <Link
-      to="/people/$personSlug"
-      params={{
-        personSlug: buildPersonSlug(member.personId, member.personSlug),
-      }}
-      className={UNDERLINED_LINK_CLASS_NAME}
-    >
-      {member.name}
-    </Link>
   )
 }
 
@@ -90,10 +71,10 @@ export function RowDivisionVotes({ row, hasRuleAbove }: RowDivisionVotesProps) {
               {buildDivisionCountText([group])}
             </p>
           )}
-          <ul className="text-sm leading-6 sm:columns-2 lg:columns-3">
+          <ul className={PANEL_NAMES_LIST_CLASS_NAME}>
             {group.members.map((member, memberIndex) => (
               <li key={memberIndex} className="break-inside-avoid">
-                {renderMember(member)}
+                <TextPanelMember member={member} />
               </li>
             ))}
           </ul>
