@@ -87,6 +87,7 @@ class PrintEvidenceData(BaseModel):
 class OfficeLaneData(BaseModel):
     name: str
     role: str
+    slug: Optional[str]
 
 
 class OfficeMisreadData(BaseModel):

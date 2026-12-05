@@ -50,6 +50,7 @@ export interface PrintEvidenceData {
 export interface OfficeLaneData {
   name: string
   role: string
+  slug: string | null
 }
 
 export interface OfficeMisreadData {

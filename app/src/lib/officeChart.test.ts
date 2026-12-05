@@ -30,6 +30,8 @@ import { describe, expect, it } from 'vitest'
 
 const LAW = 'Law'
 const HOME_AFFAIRS = 'Home Affairs'
+const LAW_SLUG = 'law'
+const HOME_AFFAIRS_SLUG = 'home-affairs'
 
 function buildPrintedRange(
   officePrinted: string,
@@ -122,8 +124,8 @@ const MINISTER_OF_STATE_RANGE = buildPrintedRange(
   '1981-02-03',
   '1983-05-31',
   [
-    { name: LAW, role: 'Minister of State' },
-    { name: HOME_AFFAIRS, role: 'Minister of State' },
+    { name: LAW, role: 'Minister of State', slug: LAW_SLUG },
+    { name: HOME_AFFAIRS, role: 'Minister of State', slug: HOME_AFFAIRS_SLUG },
   ]
 )
 
@@ -132,8 +134,8 @@ const SECOND_MINISTER_RANGE = buildPrintedRange(
   '1985-02-25',
   '1988-08-12',
   [
-    { name: HOME_AFFAIRS, role: 'Minister' },
-    { name: LAW, role: 'Second Minister' },
+    { name: HOME_AFFAIRS, role: 'Minister', slug: HOME_AFFAIRS_SLUG },
+    { name: LAW, role: 'Second Minister', slug: LAW_SLUG },
   ]
 )
 
@@ -141,7 +143,7 @@ const SPEAKER_RANGE = buildPrintedRange(
   'Mr SPEAKER',
   '1983-06-01',
   '1983-06-01',
-  [{ name: 'Speaker', role: '' }]
+  [{ name: 'Speaker', role: '', slug: 'speaker' }]
 )
 
 describe('buildOfficeChartLanes', () => {
@@ -170,10 +172,10 @@ describe('buildOfficeChartLanes', () => {
     const lanes = buildOfficeChartLanes([
       buildMembership(5, [
         buildPrintedRange('Minister for Law', '1981-02-03', '1981-03-01', [
-          { name: LAW, role: 'Minister' },
+          { name: LAW, role: 'Minister', slug: LAW_SLUG },
         ]),
         buildPrintedRange('Law', '1981-04-01', '1981-05-01', [
-          { name: LAW, role: '' },
+          { name: LAW, role: '', slug: LAW_SLUG },
         ]),
       ]),
     ])

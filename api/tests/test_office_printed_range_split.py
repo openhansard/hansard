@@ -31,7 +31,7 @@ def _get_range(
         office_printed=office_printed,
         office_class=OfficeClass.MINISTER,
         ministries=[],
-        lanes=[OfficeLaneData(name=office_printed, role="")],
+        lanes=[OfficeLaneData(name=office_printed, role="", slug=None)],
         sitting_count=count,
         first_print=_get_evidence(first_sitting_date),
         last_print=_get_evidence(last_sitting_date),

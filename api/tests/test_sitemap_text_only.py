@@ -63,6 +63,7 @@ def _get_stub_ministry_page_reading(session: Session) -> MinistryPageReading:
         latest_sitting_date=date(2026, 11, 4),
         ministry_id_to_ministry={},
         ministry_see_alsos=[],
+        printed_range_id_and_lane_name_to_page_slug={},
     )
 
 

@@ -52,6 +52,7 @@ class MinistryPageReading:
     latest_sitting_date: date
     ministry_id_to_ministry: dict[int, Ministry]
     ministry_see_alsos: list[MinistrySeeAlso]
+    printed_range_id_and_lane_name_to_page_slug: dict[tuple[int, str], str]
 
 
 # NOTE: replaced whole and never mutated, so a request thread never reads a half-written reading
@@ -265,6 +266,19 @@ def _get_office_page(
     )
 
 
+def _get_printed_range_id_and_lane_name_to_page_slug(
+    ministry_pages: list[MinistryPage],
+) -> dict[tuple[int, str], str]:
+    return {
+        (office_lane_range.printed_range.id, office_lane_range.lane.name): (
+            ministry_page.slug
+        )
+        for ministry_page in ministry_pages
+        for part in ministry_page.parts
+        for office_lane_range in part.lane_ranges
+    }
+
+
 def _get_uncached_ministry_page_reading(session: Session) -> MinistryPageReading:
     lane_name_to_office_lane_ranges = get_lane_name_to_office_lane_ranges(session)
     ministries = CRUDMinistry(session).get_all()
@@ -332,6 +346,9 @@ def _get_uncached_ministry_page_reading(session: Session) -> MinistryPageReading
         ),
         ministry_id_to_ministry=ministry_id_to_ministry,
         ministry_see_alsos=ministry_see_alsos,
+        printed_range_id_and_lane_name_to_page_slug=(
+            _get_printed_range_id_and_lane_name_to_page_slug(ministry_pages)
+        ),
     )
 
 

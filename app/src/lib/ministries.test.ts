@@ -55,7 +55,7 @@ function buildPrintedRange(
     office_printed: 'Minister for Law',
     office_class: OfficeClass.MINISTER,
     ministries: [],
-    lanes: roles.map((role) => ({ name: PAGE_NAME, role })),
+    lanes: roles.map((role) => ({ name: PAGE_NAME, role, slug: 'law' })),
     sitting_count: 3,
     first_print: {
       sitting_date: firstSittingDate,

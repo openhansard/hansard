@@ -532,13 +532,20 @@ def _get_printed_range_data(
     minutes_titles: list[MinutesTitleData],
     attendance_office_id_to_attendance_office: dict[int, AttendanceOffice],
     office_printed_to_ministries: dict[str, list[MinistryReferenceData]],
+    printed_range_id_and_lane_name_to_page_slug: dict[tuple[int, str], str],
 ) -> PrintedRangeData:
     return PrintedRangeData(
         office_printed=printed_range.office_printed,
         office_class=printed_range.office_class,
         ministries=office_printed_to_ministries.get(printed_range.office_printed, []),
         lanes=[
-            OfficeLaneData(name=office_lane.name, role=office_lane.role)
+            OfficeLaneData(
+                name=office_lane.name,
+                role=office_lane.role,
+                slug=printed_range_id_and_lane_name_to_page_slug.get(
+                    (printed_range.id, office_lane.name)
+                ),
+            )
             for office_lane in lanes
         ],
         sitting_count=printed_range.sitting_count,
@@ -565,6 +572,7 @@ def _get_printed_range_datas(
     office_printed_to_ministries: dict[str, list[MinistryReferenceData]],
     word_to_sitting_count: dict[str, int],
     minutes_title_prints: list[_MinutesTitlePrint],
+    printed_range_id_and_lane_name_to_page_slug: dict[tuple[int, str], str],
 ) -> list[PrintedRangeData]:
     range_lanes = [
         get_office_lanes(
@@ -593,6 +601,7 @@ def _get_printed_range_datas(
             ),
             attendance_office_id_to_attendance_office,
             office_printed_to_ministries,
+            printed_range_id_and_lane_name_to_page_slug,
         )
         for printed_range_index, printed_range in enumerate(printed_ranges)
     ]
@@ -1079,6 +1088,9 @@ def _get_page_membership_datas(
         membership_id_to_printed_ranges.setdefault(printed_range.speaker_id, []).append(
             printed_range
         )
+    printed_range_id_and_lane_name_to_page_slug = get_ministry_page_reading(
+        session
+    ).printed_range_id_and_lane_name_to_page_slug
     membership_datas: list[PersonPrintedRangesMembershipData] = []
     for membership in sorted(
         CRUDMembership(session).get_by_ids(membership_ids),
@@ -1091,6 +1103,7 @@ def _get_page_membership_datas(
             office_printed_to_ministries,
             word_to_sitting_count,
             membership_id_to_minutes_title_prints.get(membership.id, []),
+            printed_range_id_and_lane_name_to_page_slug,
         )
         page_printed_range_datas = [
             _get_page_printed_range_data(
@@ -1313,6 +1326,9 @@ def get_membership_printed_ranges(
             office_printed_to_ministries,
             _get_word_to_sitting_count(session),
             minutes_title_prints,
+            get_ministry_page_reading(
+                session
+            ).printed_range_id_and_lane_name_to_page_slug,
         ),
     )
 
@@ -1455,6 +1471,9 @@ def get_person_printed_ranges(
         session,
     )
     word_to_sitting_count = _get_word_to_sitting_count(session)
+    printed_range_id_and_lane_name_to_page_slug = get_ministry_page_reading(
+        session
+    ).printed_range_id_and_lane_name_to_page_slug
     membership_id_to_printed_ranges: dict[int, list[OfficePrintedRange]] = {}
     for printed_range in printed_ranges:
         membership_id_to_printed_ranges.setdefault(printed_range.speaker_id, []).append(
@@ -1473,6 +1492,7 @@ def get_person_printed_ranges(
                     office_printed_to_ministries,
                     word_to_sitting_count,
                     membership_id_to_minutes_title_prints.get(membership.id, []),
+                    printed_range_id_and_lane_name_to_page_slug,
                 ),
                 session,
             )
