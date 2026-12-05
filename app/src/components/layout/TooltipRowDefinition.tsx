@@ -3,17 +3,19 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { UNCERTAIN_PARTY_NOTE } from '@/constants/divisions/constants'
 import type { MouseEvent } from 'react'
 import { useState } from 'react'
 
-interface TooltipPartyUncertainProps {
-  party: string
+interface TooltipRowDefinitionProps {
+  term: string
+  definition: string
 }
 
-export function TooltipPartyUncertain({ party }: TooltipPartyUncertainProps) {
+export function TooltipRowDefinition({
+  term,
+  definition,
+}: TooltipRowDefinitionProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false)
-  const note = UNCERTAIN_PARTY_NOTE
 
   function openOnClick(event: MouseEvent<HTMLSpanElement>) {
     event.preventDefault()
@@ -28,11 +30,11 @@ export function TooltipPartyUncertain({ party }: TooltipPartyUncertainProps) {
           className="cursor-help underline decoration-dotted underline-offset-2"
           onClick={openOnClick}
         >
-          {party}
-          <span className="sr-only">. {note}</span>
+          {term}
+          <span className="sr-only">. {definition}</span>
         </span>
       </TooltipTrigger>
-      <TooltipContent className="max-w-72">{note}</TooltipContent>
+      <TooltipContent className="max-w-72">{definition}</TooltipContent>
     </Tooltip>
   )
 }

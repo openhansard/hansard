@@ -1,7 +1,8 @@
+import { TooltipRowDefinition } from '@/components/layout/TooltipRowDefinition'
 import { SwatchDivisionChoice } from '@/components/reports/SwatchDivisionChoice'
 import { TooltipDivisionMember } from '@/components/reports/TooltipDivisionMember'
-import { TooltipPartyUncertain } from '@/components/reports/TooltipPartyUncertain'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
+import { UNCERTAIN_PARTY_NOTE } from '@/constants/divisions/constants'
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
 import {
   buildDivisionCountText,
@@ -66,7 +67,10 @@ export function RowDivisionVotes({ row, hasRuleAbove }: RowDivisionVotesProps) {
       >
         <span className="col-start-1 row-start-1 min-w-0">
           {row.isPartyUncertain ? (
-            <TooltipPartyUncertain party={row.label} />
+            <TooltipRowDefinition
+              term={row.label}
+              definition={UNCERTAIN_PARTY_NOTE}
+            />
           ) : (
             row.label
           )}
