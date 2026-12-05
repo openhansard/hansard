@@ -1,4 +1,5 @@
 import type { SittingReportData } from '@/api/sittings/getSitting'
+import { TextAttachedFileNoteMarker } from '@/components/layout/TextAttachedFileNoteMarker'
 import { PopoverDivision } from '@/components/reports/PopoverDivision'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -8,6 +9,7 @@ import {
 } from '@/constants/constants'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import type { ReportType } from '@/constants/reports/enums'
+import type { AttachedFileNoteMarker } from '@/lib/attachedFiles'
 import { isTextPublished } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
@@ -19,6 +21,7 @@ interface ReportTypeRun {
 interface ListSittingReportsProps {
   reports: SittingReportData[]
   sittingDate: string
+  noteMarkersByReportSlug: Map<string, AttachedFileNoteMarker[]>
 }
 
 // Runs follow the order the record prints, so no report moves. A type that
@@ -39,7 +42,11 @@ function groupReportsIntoTypeRuns(
   return runs
 }
 
-function renderReportLines(reports: SittingReportData[], sittingDate: string) {
+function renderReportLines(
+  reports: SittingReportData[],
+  sittingDate: string,
+  noteMarkersByReportSlug: Map<string, AttachedFileNoteMarker[]>
+) {
   return (
     <ol className="list-disc space-y-2 pl-5 text-sm">
       {reports.map((report) => (
@@ -51,6 +58,14 @@ function renderReportLines(reports: SittingReportData[], sittingDate: string) {
           >
             {report.title}
           </Link>
+          {noteMarkersByReportSlug
+            .get(report.report_slug)
+            ?.map((noteMarker) => (
+              <TextAttachedFileNoteMarker
+                key={noteMarker.number}
+                marker={noteMarker}
+              />
+            ))}
           {report.subtitle !== '' && (
             <span className="text-muted-foreground ml-3">
               {report.subtitle}
@@ -76,9 +91,12 @@ function renderReportLines(reports: SittingReportData[], sittingDate: string) {
 export function ListSittingReports({
   reports,
   sittingDate,
+  noteMarkersByReportSlug,
 }: ListSittingReportsProps) {
   const runs = groupReportsIntoTypeRuns(reports)
-  if (runs.length <= 1) return renderReportLines(reports, sittingDate)
+  if (runs.length <= 1) {
+    return renderReportLines(reports, sittingDate, noteMarkersByReportSlug)
+  }
 
   return (
     <div className="space-y-4">
@@ -88,7 +106,7 @@ export function ListSittingReports({
             {REPORT_TYPE_LABELS[run.reportType]} (
             {run.reports.length.toLocaleString(NUMBER_LOCALE)})
           </h3>
-          {renderReportLines(run.reports, sittingDate)}
+          {renderReportLines(run.reports, sittingDate, noteMarkersByReportSlug)}
         </div>
       ))}
     </div>

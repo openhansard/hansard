@@ -88,7 +88,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
       .join(', ')
     const attachedFileNotes = buildSittingAttachedFileNotes(
       attachedFilesResponse?.files ?? [],
-      []
+      data.reports.map((report) => report.report_slug)
     )
 
     return (
@@ -168,6 +168,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           <ListSittingReports
             reports={data.reports}
             sittingDate={data.sitting_date}
+            noteMarkersByReportSlug={attachedFileNotes.markersByReportSlug}
           />
         </section>
         {attachedFileNotes.notes.length > 0 && (
