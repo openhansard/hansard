@@ -519,6 +519,46 @@ describe('separateOfficeChartBarSpans', () => {
     ]
     expect(separateOfficeChartBarSpans(spans, 400)).toEqual(spans)
   })
+
+  it('keeps a row on its true dates when spacing it out would pass the end', () => {
+    const ranges = [
+      ['The Honourable Mr SPEAKER', '1955-04-22', '1957-08-21'],
+      ['The Honourable Mr Speaker', '1957-09-11', '1957-09-11'],
+      ['The Honourable Mr SPEAKER', '1957-09-12', '1959-03-19'],
+      ['Mr SPEAKER', '1959-07-01', '1960-08-05'],
+      ['Mr Speaker', '1960-08-08', '1960-08-11'],
+      ['Mr SPEAKER', '1960-09-21', '1960-11-29'],
+      ['Mr Speaker', '1960-12-08', '1960-12-08'],
+      ['Mr SPEAKER', '1960-12-09', '1960-12-15'],
+      ['Mr Speaker', '1960-12-19', '1960-12-23'],
+      ['Mr SPEAKER', '1960-12-29', '1963-08-01'],
+    ].map(([officePrinted, firstSittingDate, lastSittingDate]) =>
+      buildPrintedRange(officePrinted, firstSittingDate, lastSittingDate, [])
+    )
+    const columns = buildOfficeChartColumns(
+      [buildMembership(0, ranges)],
+      [0],
+      PARLIAMENTS
+    )
+    const spans = ranges.map((range) => getOfficeChartBarSpan(columns, range))
+
+    expect(separateOfficeChartBarSpans(spans, 80)).toEqual(spans)
+  })
+
+  it('still spaces out a row whose one-sitting bar on the last sitting passes the end', () => {
+    const [first, second, last] = separateOfficeChartBarSpans(
+      [
+        { left: 0, width: 0 },
+        { left: 5, width: 0 },
+        { left: 100, width: 0 },
+      ],
+      80
+    )
+
+    expect(first.left).toBe(0)
+    expect(second.left).toBeCloseTo(12.5)
+    expect(last.left).toBe(100)
+  })
 })
 
 describe('getOfficeChartSeatText', () => {
