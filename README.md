@@ -80,7 +80,7 @@ For interface work, build an empty database from the scraper's migrations on Pos
 
 ```bash
 poetry install
-DATABASE_URL='postgresql://user:password@localhost:5432/hansard' poetry run alembic upgrade head
+DATABASE_URL='postgresql://user:password@localhost:5438/postgres' poetry run alembic upgrade head
 ```
 
 Point the API at that database using `postgresql+psycopg://` instead of the scraper's `postgresql://`. The site then runs with empty lists, while person and report pages show "not found".
@@ -99,7 +99,7 @@ Start the API with your database connection details:
 ```bash
 cd api
 uv sync
-DATABASE_URL='postgresql+psycopg://hansard_ro:password@localhost:5432/postgres' uv run fastapi dev
+DATABASE_URL='postgresql+psycopg://hansard_ro:password@localhost:5438/postgres' uv run fastapi dev
 ```
 
 The API runs at http://localhost:8000. See [api/.env.example](api/.env.example) for configuration.
