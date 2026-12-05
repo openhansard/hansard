@@ -29,7 +29,7 @@ The older debates are surprisingly fun to read, too. One of my favourite finds i
 - [Search](https://openhansard.sg/search?q=heat%20stress) speeches and report titles with phrases, operators, and proximity searches, filtering by Parliament, date, report type, person, or constituency. Try [hawker w/5 rent](https://openhansard.sg/search?q=hawker%20w/5%20rent) for words within five of each other.
 - Trace the Bills that made and amended an Act, their readings, and debates on [an Act's page](https://openhansard.sg/acts/PDPA2012).
 - Browse [Ministries](https://openhansard.sg/ministries) for the names and titles of Singapore's ministries, portfolios, and offices as Parliament's attendance lists print them.
-- See vote counts and how each member voted in [a report with a recorded vote](https://openhansard.sg/reports/00075604-WA.00072155-ZZ_1), where Hansard printed their names.
+- See vote counts and how each member voted in [a report with a recorded vote](https://openhansard.sg/reports/00075604-WA.00072155-ZZ_1#s172), where Hansard printed their names.
 
 ## Sources and principles
 
