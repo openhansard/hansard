@@ -16,7 +16,6 @@ from crud.report_asker import CRUDReportAsker
 from crud.report_link import CRUDReportLink
 from crud.report_picture import CRUDReportPicture
 from crud.speech import CRUDSpeech
-from database.division import Division
 from database.division_vote import DivisionVote
 from database.minutes import Minutes
 from database.person import Person
@@ -47,6 +46,7 @@ from middleware.membership import get_membership_id_to_person
 from middleware.search_slot import hold_search_slot
 from middleware.select_committee_report import get_bill_id_to_select_committee_reports
 from middleware.takedown import is_report_slug_taken_down
+from schemas.division import DivisionQuestionData
 from schemas.report import (
     AskerData,
     GetReportMatchedWordsResponse,
@@ -504,8 +504,8 @@ def _get_division_id_to_paired_minutes(
 
 
 def _get_division_data(
-    division: Division,
     count_line_ordinal: int,
+    question: Optional[DivisionQuestionData],
     votes: list[DivisionVote],
     membership_id_to_person: dict[int, Person],
     membership_id_to_location_name: dict[int, str],
@@ -520,7 +520,7 @@ def _get_division_data(
             list_source=DivisionVoteListSource.HANSARD,
             minutes_sitting_date=None,
             minutes_file_url=None,
-            question=get_division_question_data(division),
+            question=question,
             votes=[
                 _get_division_vote_data(
                     vote, membership_id_to_person, membership_id_to_location_name
@@ -533,7 +533,7 @@ def _get_division_data(
         list_source=DivisionVoteListSource.MINUTES,
         minutes_sitting_date=None if minutes is None else minutes.sitting_date,
         minutes_file_url=None if minutes is None else minutes.file_url,
-        question=get_division_question_data(division),
+        question=question,
         votes=[
             _get_division_vote_data(
                 vote, membership_id_to_person, membership_id_to_location_name
@@ -571,8 +571,8 @@ def _get_report_division_data(
     division_id_to_minutes = _get_division_id_to_paired_minutes(division_ids, session)
     return [
         _get_division_data(
-            division,
             division.speech_ordinal,
+            get_division_question_data(division),
             division_id_to_votes[division.id],
             membership_id_to_person,
             membership_id_to_location_name,
