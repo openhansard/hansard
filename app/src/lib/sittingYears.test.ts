@@ -19,6 +19,9 @@ function buildSitting(
     sitting_number: sittingNumber,
     session_number: sessionNumber,
     report_count: 3,
+    written_answer_count: 0,
+    written_statement_count: 0,
+    chamber_titles: [],
   }
 }
 
