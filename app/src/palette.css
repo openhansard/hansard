@@ -115,6 +115,7 @@
   --chart-bar: var(--panelling);
   --chart-bar-hover: var(--table-timber);
   --vote-no: var(--crest-gold-58);
+  --attendance-leave: var(--crest-gold-58);
   --border: var(--table-timber-58);
   --input: var(--table-timber-58);
   --ring: var(--crest-gold-58);
@@ -178,6 +179,7 @@
   --chart-bar: var(--table-timber-62);
   --chart-bar-hover: var(--panelling-80);
   --vote-no: var(--crest-gold);
+  --attendance-leave: var(--crest-gold);
   --border: var(--table-timber-55);
   --input: var(--table-timber-62);
   --ring: var(--crest-gold-66);
@@ -242,6 +244,7 @@
     --chart-bar: var(--panelling);
     --chart-bar-hover: var(--table-timber);
     --vote-no: var(--crest-gold-58);
+    --attendance-leave: var(--crest-gold-58);
     --border: var(--table-timber-58);
     --input: var(--table-timber-58);
     --ring: var(--crest-gold-58);

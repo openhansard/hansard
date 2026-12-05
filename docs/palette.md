@@ -119,6 +119,7 @@ Roles: surface (a background something sits on), text, accent (brand colour and 
 | chart-shade | surface (chart column) | #f3e8d3 | #301b16 | floor-carpet-timber-93 / panelling-25 | mixed from C6 and C5 / derived from C1 |
 | chart-bar | accent (chart mark) | #6d3e31 | #a57c67 | panelling / table-timber-62 | C1 / derived from C5 |
 | chart-bar-hover | accent (chart mark, hover) | #a64f17 | #e1b1a3 | table-timber / panelling-80 | C5 / derived from C1 |
+| attendance-leave | accent (Absent square with permission) | #a06f1e | #d8a459 | crest-gold-58 / crest-gold | derived from S19 (v1) / S19 (v1) |
 | border | border | #9d6e56 | #8f6753 | table-timber-58 / table-timber-55 | derived from C5 / derived from C5 |
 | input | border | #9d6e56 | #a57c67 | table-timber-58 / table-timber-62 | derived from C5 / derived from C5 |
 | ring | border (focus) | #a06f1e | #ba873b | crest-gold-58 / crest-gold-66 | derived from S19 (v1) / derived from S19 (v1) |

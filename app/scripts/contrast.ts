@@ -95,6 +95,7 @@ const PAIRS: Pair[] = [
   ...pairs('chart-bar', ['background', 'chart-shade'], UI_MINIMUM),
   ...pairs('chart-bar-hover', ['background', 'chart-shade'], UI_MINIMUM),
   ...pairs('vote-no', SURFACES, UI_MINIMUM),
+  ...pairs('attendance-leave', SURFACES, UI_MINIMUM),
 ]
 
 // Tokens with no contrast minimum (decorative lines, the dialog scrim) that
