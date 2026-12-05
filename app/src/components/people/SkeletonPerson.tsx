@@ -9,15 +9,23 @@ export function SkeletonPerson() {
   return (
     <div className="space-y-8">
       <SkeletonPageHeader descriptionLineCount={PERSON_SUMMARY_LINE_COUNT} />
-      <SkeletonPersonRecord />
       <div className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <Skeleton className="h-7 w-28" />
+        <SkeletonPersonRecord />
+      </div>
+      <Skeleton className="h-5 w-28" />
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Skeleton className="h-7 w-28 lg:h-8" />
           <Skeleton className="h-8 w-56" />
         </div>
-        <Skeleton className="h-9 w-96 max-w-full" />
-        <SkeletonReportRows />
-      </div>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <Skeleton className="h-[38px] w-96 max-w-full" />
+            <Skeleton className="h-9 w-full sm:w-56" />
+          </div>
+          <SkeletonReportRows />
+        </div>
+      </section>
     </div>
   )
 }
