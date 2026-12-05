@@ -40,7 +40,7 @@ export function TextMatchCount({
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-col items-start gap-2">
         {shownCount === undefined ? (
           <p role="status" className="text-muted-foreground text-sm">
             {totalPhrase} {noun}

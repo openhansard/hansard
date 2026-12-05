@@ -54,7 +54,7 @@ export function SkeletonSearchResults({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex flex-col items-start gap-2">
           <Skeleton className="h-5 w-40" />
           <div className="flex w-44 flex-col gap-2 min-[32rem]:hidden">
             <Skeleton className="h-3.5 w-10" />
