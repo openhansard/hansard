@@ -110,7 +110,9 @@ function parseBlocks(css: string, selector: string): Theme {
   const theme: Theme = {}
   let from = 0
   for (;;) {
-    const start = css.indexOf(`${selector} {`, from)
+    // NOTE: a theme block starts a line; the indented copy inside @media print
+    // holds the light colours and would otherwise override the dark ones
+    const start = css.indexOf(`\n${selector} {`, from)
     if (start === -1) break
     const end = css.indexOf('}', start)
     for (const match of css
