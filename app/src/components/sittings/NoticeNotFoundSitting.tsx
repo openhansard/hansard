@@ -1,12 +1,13 @@
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { Button } from '@/components/ui/button'
-import { formatSittingDate } from '@/lib/format'
+import { formatSittingDate, getToday } from '@/lib/format'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft, SearchX } from 'lucide-react'
 
 interface NoticeNotFoundSittingProps {
   sittingDate: string
   latestSittingDate: string | null
+  isLatestSittingDateLoading: boolean
 }
 
 function getSittingNotFoundDescription(
@@ -21,15 +22,21 @@ function getSittingNotFoundDescription(
 export function NoticeNotFoundSitting({
   sittingDate,
   latestSittingDate,
+  isLatestSittingDateLoading,
 }: NoticeNotFoundSittingProps) {
   return (
     <NoticeEmpty
       icon={SearchX}
       title="Sitting not found"
-      description={getSittingNotFoundDescription(
-        sittingDate,
-        latestSittingDate
-      )}
+      description={
+        isLatestSittingDateLoading ? (
+          <span className="invisible" aria-hidden="true">
+            The archive holds sittings up to {formatSittingDate(getToday())}.
+          </span>
+        ) : (
+          getSittingNotFoundDescription(sittingDate, latestSittingDate)
+        )
+      }
       level="h1"
       action={
         <Button variant="outline" asChild>

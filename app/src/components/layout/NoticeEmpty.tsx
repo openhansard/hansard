@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 interface NoticeEmptyProps {
   icon: LucideIcon
   title: string
-  description?: string
+  description?: ReactNode
   action?: ReactNode
   level?: 'h1' | 'h2' | 'h3'
 }

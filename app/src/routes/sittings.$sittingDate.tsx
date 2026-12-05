@@ -48,6 +48,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
         <NoticeNotFoundSitting
           sittingDate={sittingDate}
           latestSittingDate={refresh.data?.latest_sitting_date ?? null}
+          isLatestSittingDateLoading={refresh.isLoading}
         />
       )
     }
