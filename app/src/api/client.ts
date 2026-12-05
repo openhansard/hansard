@@ -16,10 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiGet<T>(
-  path: string,
-  init?: RequestInit
-): Promise<T> {
+export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, init)
 
   if (!res.ok) {
