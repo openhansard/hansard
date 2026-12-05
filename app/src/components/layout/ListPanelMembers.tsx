@@ -3,15 +3,17 @@ import { ENTITY_LINK_CLASS_NAME } from '@/constants/constants'
 import type { PanelMember } from '@/lib/divisionPanel'
 import { buildPersonSlug } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 
 interface PersonCardSitting {
   sittingDate: string
   parliamentNumber: number
 }
 
-interface ListPanelMembersProps {
-  members: PanelMember[]
+interface ListPanelMembersProps<TMember extends PanelMember> {
+  members: TMember[]
   personCardSitting: PersonCardSitting | null
+  renderMemberNote?: (member: TMember) => ReactNode
 }
 
 function renderName(
@@ -46,10 +48,11 @@ function renderName(
   )
 }
 
-export function ListPanelMembers({
+export function ListPanelMembers<TMember extends PanelMember>({
   members,
   personCardSitting,
-}: ListPanelMembersProps) {
+  renderMemberNote,
+}: ListPanelMembersProps<TMember>) {
   return (
     <ul className="gap-x-6 text-sm leading-6 sm:columns-2">
       {members.map((member, memberIndex) => (
@@ -63,6 +66,7 @@ export function ListPanelMembers({
               </span>
             </>
           )}
+          {renderMemberNote?.(member)}
         </li>
       ))}
     </ul>

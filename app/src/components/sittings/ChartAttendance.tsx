@@ -3,10 +3,12 @@ import { ListPanelMembers } from '@/components/layout/ListPanelMembers'
 import { RowPanel } from '@/components/layout/RowPanel'
 import { TooltipRowDefinition } from '@/components/layout/TooltipRowDefinition'
 import { TooltipAttendanceMember } from '@/components/sittings/TooltipAttendanceMember'
+import { TooltipLeaveNote } from '@/components/sittings/TooltipLeaveNote'
 import { ABSENCE_DEFINITION } from '@/constants/constants'
 import { ATTENDANCE_ROW_LABELS } from '@/constants/sittings/constants'
 import { AttendanceRowKey } from '@/constants/sittings/enums'
 import {
+  type AttendancePanelMember,
   type AttendanceRow,
   buildAttendancePanelRows,
 } from '@/lib/attendancePanel'
@@ -38,6 +40,15 @@ function renderSquares(row: AttendanceRow) {
   ))
 }
 
+function renderLeaveNote(member: AttendancePanelMember) {
+  return member.leaveNoteText === null ? null : (
+    <>
+      {' '}
+      <TooltipLeaveNote text={member.leaveNoteText} />
+    </>
+  )
+}
+
 function renderNames(
   row: AttendanceRow,
   sittingDate: string,
@@ -48,6 +59,7 @@ function renderNames(
     <ListPanelMembers
       members={row.members}
       personCardSitting={{ sittingDate, parliamentNumber }}
+      renderMemberNote={renderLeaveNote}
     />
   )
 }

@@ -1,4 +1,7 @@
-import type { AttendanceData } from '@/api/sittings/getSitting'
+import type {
+  AttendanceData,
+  AttendanceLeaveNoteData,
+} from '@/api/sittings/getSitting'
 import { AttendanceRowKey } from '@/constants/sittings/enums'
 import { buildAttendancePanelRows } from '@/lib/attendancePanel'
 import { describe, expect, it } from 'vitest'
@@ -18,6 +21,30 @@ function buildAttendance(
     person_name: personId === null ? '' : name,
     leave_note: null,
   }
+}
+
+function buildLeaveNote(
+  printingSittingDate: string | null,
+  startDate: string | null,
+  endDate: string | null,
+  endText: string | null
+): AttendanceLeaveNoteData {
+  return {
+    printing_sitting_date: printingSittingDate,
+    start_date: startDate,
+    end_date: endDate,
+    end_text: endText,
+  }
+}
+
+function buildLeaveNoteText(
+  isPresent: boolean,
+  leaveNote: AttendanceLeaveNoteData
+): string | null {
+  const [present, absent] = buildAttendancePanelRows([
+    { ...buildAttendance('Goh', isPresent), leave_note: leaveNote },
+  ])
+  return [...present.members, ...absent.members][0].leaveNoteText
 }
 
 describe('buildAttendancePanelRows', () => {
@@ -64,6 +91,7 @@ describe('buildAttendancePanelRows', () => {
       personId: null,
       personSlug: null,
       seat: '',
+      leaveNoteText: null,
     })
   })
 
@@ -74,5 +102,87 @@ describe('buildAttendancePanelRows', () => {
       [],
       [],
     ])
+  })
+})
+
+describe('leave note text', () => {
+  it('quotes this sitting for a range it prints', () => {
+    expect(
+      buildLeaveNoteText(
+        false,
+        buildLeaveNote(null, '2026-11-01', '2026-11-05', null)
+      )
+    ).toBe(
+      'The record of this sitting prints permission to be absent from 1 November 2026 to 5 November 2026.'
+    )
+  })
+
+  it('gives one day with on', () => {
+    expect(
+      buildLeaveNoteText(
+        false,
+        buildLeaveNote(null, '2026-11-04', '2026-11-04', null)
+      )
+    ).toBe(
+      'The record of this sitting prints permission to be absent on 4 November 2026.'
+    )
+  })
+
+  it('names the sitting that printed it when that is another sitting', () => {
+    expect(
+      buildLeaveNoteText(
+        false,
+        buildLeaveNote('2026-11-03', '2026-11-01', '2026-11-05', null)
+      )
+    ).toBe(
+      'The record of the 3 November 2026 sitting prints permission to be absent from 1 November 2026 to 5 November 2026.'
+    )
+  })
+
+  it('quotes the printed end of an open-ended grant', () => {
+    expect(
+      buildLeaveNoteText(
+        false,
+        buildLeaveNote(null, '2023-08-12', null, 'Till further notice')
+      )
+    ).toBe(
+      'The record of this sitting prints permission to be absent from 12 August 2023, ending "Till further notice".'
+    )
+  })
+
+  it('leaves out the start when none is stored', () => {
+    expect(
+      buildLeaveNoteText(
+        false,
+        buildLeaveNote(null, null, null, 'Till further notice')
+      )
+    ).toBe(
+      'The record of this sitting prints permission to be absent, ending "Till further notice".'
+    )
+  })
+
+  it('says there is no end date when no end wording is stored', () => {
+    expect(
+      buildLeaveNoteText(false, buildLeaveNote(null, '2023-08-12', null, null))
+    ).toBe(
+      'The record of this sitting prints permission to be absent from 12 August 2023, with no end date.'
+    )
+  })
+
+  it('gives the end alone when no start is stored', () => {
+    expect(
+      buildLeaveNoteText(false, buildLeaveNote(null, null, '2026-11-05', null))
+    ).toBe(
+      'The record of this sitting prints permission to be absent until 5 November 2026.'
+    )
+  })
+
+  it('gives a present member no note', () => {
+    expect(
+      buildLeaveNoteText(
+        true,
+        buildLeaveNote(null, '2026-11-01', '2026-11-05', null)
+      )
+    ).toBeNull()
   })
 })
