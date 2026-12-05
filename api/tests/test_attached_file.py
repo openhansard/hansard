@@ -10,7 +10,7 @@ from database.attached_file_address_check import AttachedFileAddressCheck
 from database.attached_file_pointer import AttachedFilePointer
 from database.report import Report
 from database.sitting import Sitting
-from enums import AttachedFileAddressFinding, AttachedFileKind
+from enums import AttachedFileAddressFinding, AttachedFileKind, ReportType
 from exceptions.base import ERRORS, ErrorCode
 from middleware import takedown
 from services import attached_file as attached_file_service
@@ -125,6 +125,7 @@ def _stub_reads(
         speech_number=1,
         title="title",
         report_id=_REPORT_SLUG + "#",
+        report_type=ReportType.ORAL_ANSWER,
         report_version="1",
     )
     asked_download_values: list[list[str]] = []
