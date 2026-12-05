@@ -73,7 +73,7 @@ function pickCitedTitleKey(
   return quotedTitleKeys.length === 1 ? quotedTitleKeys[0] : null
 }
 
-function buildSpeechText(speech: SpeechData): string {
+export function buildSpeechText(speech: SpeechData): string {
   return parseTranscriptInline(speech.transcript)
     .map((segment) => segment.text)
     .join('')
