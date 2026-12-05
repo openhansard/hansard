@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime, time
 from typing import Optional
 
@@ -44,6 +45,21 @@ _WRITTEN_ANSWER_REPORT_TYPES = (
     ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
 )
 _WRITTEN_STATEMENT_REPORT_TYPES = (ReportType.WRITTEN_STATEMENT,)
+_PREVIEW_LEFT_OUT_REPORT_TYPES = (
+    ReportType.BILL_INTRODUCTION,
+    ReportType.CLARIFICATION,
+    ReportType.PERSONAL_EXPLANATION,
+    ReportType.POINT_OF_ORDER,
+)
+_PROCEDURAL_TITLE_PATTERN = re.compile(
+    r"order of business|rearrangement of (the )?business|exempted business"
+    r"|^time limit for|adjournment to a later day|^adjournment( motion)?$"
+    r"|adjournment of debate|suspension of standing order"
+    r"|extension of (a )?sitting|^business motion|committee of selection"
+    r"|proceedings on ministerial statement|dates? of second reading"
+    r"|^sitting of parliament$",
+    re.IGNORECASE,
+)
 _NON_CHAMBER_TITLE_REPORT_TYPES = (
     *_WRITTEN_ANSWER_REPORT_TYPES,
     *_WRITTEN_STATEMENT_REPORT_TYPES,
@@ -239,6 +255,53 @@ def get_sitting_report_people(
     }
 
 
+def _is_preview_report(report: Report) -> bool:
+    return (
+        report.report_type not in _PREVIEW_LEFT_OUT_REPORT_TYPES
+        and _PROCEDURAL_TITLE_PATTERN.search(report.title) is None
+    )
+
+
+def _get_reports_without_repeated_titles(reports: list[Report]) -> list[Report]:
+    seen_titles: set[str] = set()
+    kept_reports: list[Report] = []
+    for report in reports:
+        lowercase_title = report.title.strip().lower()
+        if lowercase_title not in seen_titles:
+            seen_titles.add(lowercase_title)
+            kept_reports.append(report)
+    return kept_reports
+
+
+def _get_reports_with_one_of_each_type_first(reports: list[Report]) -> list[Report]:
+    report_type_to_seen_count: dict[str, int] = {}
+    earlier_same_type_counts: list[int] = []
+    for report in reports:
+        seen_count = report_type_to_seen_count.get(report.report_type, 0)
+        earlier_same_type_counts.append(seen_count)
+        report_type_to_seen_count[report.report_type] = seen_count + 1
+    positions = sorted(
+        range(len(reports)),
+        key=lambda position: (earlier_same_type_counts[position], position),
+    )
+    return [reports[position] for position in positions]
+
+
+def _get_preview_reports(chamber_reports: list[Report]) -> list[Report]:
+    preview_reports = _get_reports_without_repeated_titles(
+        [report for report in chamber_reports if _is_preview_report(report)]
+    )
+    if not preview_reports:
+        return _get_reports_without_repeated_titles(chamber_reports)
+    return preview_reports
+
+
+def _get_chamber_title_reports(chamber_reports: list[Report]) -> list[Report]:
+    return _get_reports_with_one_of_each_type_first(
+        _get_preview_reports(chamber_reports)
+    )[:_CHAMBER_TITLE_COUNT]
+
+
 def get_all_sittings(
     parliament_number: Optional[int], year: Optional[int], session: Session
 ) -> GetAllSittingsResponse:
@@ -270,21 +333,27 @@ def get_all_sittings(
     ).get_sitting_date_to_report_count_by_sitting_dates_and_report_types_excluding_ids(
         sitting_dates, _WRITTEN_STATEMENT_REPORT_TYPES, taken_down_report_ids
     )
-    first_chamber_reports = CRUDReport(
+    chamber_reports = CRUDReport(
         session
-    ).get_all_first_by_sitting_dates_excluding_report_types_and_ids(
-        sitting_dates,
-        _NON_CHAMBER_TITLE_REPORT_TYPES,
-        taken_down_report_ids,
-        _CHAMBER_TITLE_COUNT,
+    ).get_all_by_sitting_dates_excluding_report_types_and_ids(
+        sitting_dates, _NON_CHAMBER_TITLE_REPORT_TYPES, taken_down_report_ids
     )
-    sitting_date_to_chamber_titles: dict[datetime, list[SittingChamberTitleData]] = {}
-    for report in first_chamber_reports:
-        sitting_date_to_chamber_titles.setdefault(report.sitting_date, []).append(
+    sitting_date_to_chamber_reports: dict[datetime, list[Report]] = {}
+    for report in chamber_reports:
+        sitting_date_to_chamber_reports.setdefault(report.sitting_date, []).append(
+            report
+        )
+    sitting_date_to_chamber_titles = {
+        sitting_date: [
             SittingChamberTitleData(
                 report_slug=get_report_slug(report.report_id), title=report.title
             )
+            for report in _get_chamber_title_reports(sitting_chamber_reports)
+        ]
+        for sitting_date, sitting_chamber_reports in (
+            sitting_date_to_chamber_reports.items()
         )
+    }
     sitting_date_text_to_session_number = CRUDSitting(
         session
     ).get_sitting_date_to_session_number_by_sitting_dates(

@@ -457,38 +457,24 @@ class CRUDReport:
         rows = self.session.exec(statement).all()
         return {sitting_date: report_count for sitting_date, report_count in rows}
 
-    def get_all_first_by_sitting_dates_excluding_report_types_and_ids(
+    def get_all_by_sitting_dates_excluding_report_types_and_ids(
         self,
         sitting_dates: list[datetime],
         excluded_report_types: tuple[ReportType, ...],
         excluded_report_ids: list[int],
-        count_per_sitting_date: int,
     ) -> list[Report]:
-        row_number = (
-            func.row_number()
-            .over(
-                partition_by=col(Report.sitting_date),
-                order_by=(
-                    col(Report.printed_place).nulls_last(),
-                    col(Report.speech_number),
-                    col(Report.id),
-                ),
-            )
-            .label("row_number")
-        )
-        ranked = (
-            select(Report.id, Report.sitting_date, row_number)
-            .where(col(Report.sitting_date).in_(sitting_dates))
-            .where(col(Report.report_type).not_in(excluded_report_types))
-            .where(col(Report.id).not_in(excluded_report_ids))
-            .subquery()
-        )
         statement = (
             select(Report)
             .options(defer(Report.markdown_content))  # pyright: ignore[reportArgumentType]
-            .join(ranked, ranked.c.id == col(Report.id))
-            .where(ranked.c.row_number <= count_per_sitting_date)
-            .order_by(ranked.c.sitting_date, ranked.c.row_number)
+            .where(col(Report.sitting_date).in_(sitting_dates))
+            .where(col(Report.report_type).not_in(excluded_report_types))
+            .where(col(Report.id).not_in(excluded_report_ids))
+            .order_by(
+                col(Report.sitting_date),
+                col(Report.printed_place).nulls_last(),
+                col(Report.speech_number),
+                col(Report.id),
+            )
         )
         return list(self.session.exec(statement).all())
 
