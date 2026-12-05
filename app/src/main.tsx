@@ -40,6 +40,13 @@ const queryClient = new QueryClient({
 
 const PAGE_LOAD_ID = String(performance.timeOrigin)
 
+// The families in index.css whose Latin files vite.config.ts preloads.
+const FIRST_PAINT_FONTS = [
+  '1em "Inter Variable"',
+  '1em "Source Serif 4 Variable"',
+]
+const FIRST_PAINT_FONT_WAIT_MILLISECONDS = 300
+
 // A reload keeps the history entry, so the router would restore the offset
 // saved before it instead of going to the section the address names. Keying
 // those addresses to this page load sends a reload to the section, and Back
@@ -89,11 +96,27 @@ loadAnalytics()
 router.subscribe('onResolved', countResolvedNavigation)
 router.subscribe('onResolved', moveFocusAfterNavigation)
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-      <Toaster />
-    </QueryClientProvider>
-  </StrictMode>
-)
+// Firefox draws the first frame in a fallback font even when the preloaded
+// files have arrived, then swaps the web fonts in, and the header links jump
+// sideways. Waiting for the fonts first draws the header once, in place.
+function waitForFirstPaintFonts(): Promise<unknown> {
+  return Promise.race([
+    Promise.all(FIRST_PAINT_FONTS.map((font) => document.fonts.load(font))),
+    new Promise((resolve) =>
+      setTimeout(resolve, FIRST_PAINT_FONT_WAIT_MILLISECONDS)
+    ),
+  ]).catch(() => {})
+}
+
+function renderApp(): void {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+        <Toaster />
+      </QueryClientProvider>
+    </StrictMode>
+  )
+}
+
+void waitForFirstPaintFonts().then(renderApp)
