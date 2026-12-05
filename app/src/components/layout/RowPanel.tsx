@@ -1,0 +1,57 @@
+import { cn } from '@/lib/utils'
+import { ChevronDown, ChevronUp } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
+
+interface RowPanelProps {
+  label: ReactNode
+  squares: ReactNode
+  countText: string
+  hasRuleAbove: boolean
+  children: ReactNode
+}
+
+export function RowPanel({
+  label,
+  squares,
+  countText,
+  hasRuleAbove,
+  children,
+}: RowPanelProps) {
+  const [isOpen, setIsOpen] = useState<boolean>(false)
+  const Chevron = isOpen ? ChevronUp : ChevronDown
+
+  function toggleNames() {
+    setIsOpen((wasOpen) => !wasOpen)
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={toggleNames}
+        className={cn(
+          'focus-visible:outline-ring grid cursor-pointer items-start rounded-sm text-left text-sm leading-5 outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid @max-lg:grid-cols-[minmax(0,1fr)_auto_1rem] @max-lg:gap-x-3 @max-lg:gap-y-1.5 @lg:col-span-full @lg:grid-cols-subgrid',
+          hasRuleAbove && 'border-separator border-t pt-2'
+        )}
+      >
+        <span className="col-start-1 row-start-1 min-w-0">{label}</span>
+        {squares !== null && (
+          <span
+            aria-hidden="true"
+            className="col-span-3 col-start-1 row-start-2 flex flex-wrap gap-x-1.5 gap-y-0.5 @lg:col-span-1 @lg:col-start-2 @lg:row-start-1 @lg:pt-1.5"
+          >
+            {squares}
+          </span>
+        )}
+        <span className="col-start-2 row-start-1 text-right whitespace-nowrap tabular-nums @lg:col-start-3">
+          {countText}
+        </span>
+        <span className="text-muted-foreground col-start-3 row-start-1 flex h-5 items-center @lg:col-start-4">
+          <Chevron aria-hidden="true" className="size-4" />
+        </span>
+      </button>
+      {isOpen && <div className="col-span-full @lg:col-[2/-1]">{children}</div>}
+    </>
+  )
+}
