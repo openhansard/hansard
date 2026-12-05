@@ -71,7 +71,7 @@ Check it as `hansard_api` with `SELECT count(*) FROM minutes_attendance_office;`
 
 ## Attached files
 
-The attached file endpoints read three tables the scraper adds: `attached_file` and `attached_file_pointer` in migration `81ba3804b972`, and `attached_file_address_check` in a later migration (re-parented when they land). Run this once the migration has been applied and before `IS_ATTACHED_FILE_ENDPOINTS_ENABLED` is switched on. Without the grant, the role cannot read the tables, so a request to either endpoint fails while the setting is on.
+The attached file endpoints read three tables the scraper adds: `attached_file` and `attached_file_pointer` in migration `81ba3804b972`, and `attached_file_address_check` in migration `a0f307112619` (re-parented when they land). Run this once both migrations have been applied and before `IS_ATTACHED_FILE_ENDPOINTS_ENABLED` is switched on. Without the grant, the role cannot read the tables, so a request to either endpoint fails while the setting is on.
 
 ```sql
 GRANT SELECT ON attached_file, attached_file_pointer, attached_file_address_check TO hansard_api;
