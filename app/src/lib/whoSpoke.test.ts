@@ -114,6 +114,40 @@ describe('getWhoSpokeEntries', () => {
     expect(entries.map((entry) => entry.name)).toEqual(['Lee Kuan Yew'])
   })
 
+  it('drops every constituency when one Member first appears under a bare name, and keeps offices', () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(1, 'Mr Christopher de Souza', 'de-souza', 'de Souza'),
+      buildSpeech(
+        2,
+        'The Minister for Sustainability and the Environment (Ms Grace Fu Hai Yien)',
+        'grace-fu',
+        'Grace Fu'
+      ),
+      buildSpeech(
+        3,
+        'Mr Pritam Singh (Aljunied)',
+        'pritam-singh',
+        'Pritam Singh'
+      ),
+    ])
+    expect(entries.map((entry) => entry.printedBesideName)).toEqual([
+      '',
+      'The Minister for Sustainability and the Environment',
+      '',
+    ])
+  })
+
+  it('keeps constituencies beside an unlinked speaker printed without one', () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(1, 'Ms He Ting Ru (Sengkang)', 'he-ting-ru', 'He Ting Ru'),
+      buildSpeech(2, 'An hon. Member'),
+    ])
+    expect(entries.map((entry) => entry.printedBesideName)).toEqual([
+      'Sengkang',
+      '',
+    ])
+  })
+
   it('keeps an unlinked speaker as printed, once, and skips a row with no speaker', () => {
     const entries = getWhoSpokeEntries([
       buildSpeech(1, 'An hon. Member'),

@@ -29,9 +29,8 @@ export function getPrintedBesideName(speakerLabel: string): string {
   return speakerLabel.slice(bracketStart + 2, -1)
 }
 
-// NOTE: one entry per Member in the order they first spoke, each at that first paragraph. The presiding officer is left out, and a speaker the archive could not link to a person, such as An hon. Member, appears as printed.
-export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
-  const entries: WhoSpokeEntry[] = []
+function getFirstSpeechPerMember(speeches: SpeechData[]): SpeechData[] {
+  const firstSpeeches: SpeechData[] = []
   const seenKeys = new Set<string>()
   for (const speech of speeches) {
     if (speech.kind !== SpeechKind.SPEECH) continue
@@ -41,15 +40,33 @@ export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
     const key = isLinked ? speech.person_slug : speech.speaker_label
     if (seenKeys.has(key)) continue
     seenKeys.add(key)
-    entries.push({
+    firstSpeeches.push(speech)
+  }
+  return firstSpeeches
+}
+
+// NOTE: one entry per Member in the order they first spoke, each at that first paragraph. The presiding officer is left out, and a speaker the archive could not link to a person, such as An hon. Member, appears as printed. Offices always show, but constituencies show only when every linked Member has one, because the record prints an asker's question under a bare name and a list with one constituency reads as a fault. Royce's ruling of 5 Dec 2026.
+export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
+  const firstSpeeches = getFirstSpeechPerMember(speeches)
+  const isConstituencyShown = firstSpeeches.every(
+    (speech) =>
+      speech.person_slug === '' ||
+      getPrintedBesideName(speech.speaker_label) !== ''
+  )
+  return firstSpeeches.map((speech) => {
+    const isLinked = speech.person_slug !== ''
+    const isOfficeLabel = speech.speaker_label.startsWith(OFFICE_LABEL_PREFIX)
+    return {
       ordinal: speech.ordinal,
       anchor: speech.anchor,
       name: isLinked ? speech.person_name : speech.speaker_label,
-      printedBesideName: getPrintedBesideName(speech.speaker_label),
+      printedBesideName:
+        isOfficeLabel || isConstituencyShown
+          ? getPrintedBesideName(speech.speaker_label)
+          : '',
       isLinked,
-    })
-  }
-  return entries
+    }
+  })
 }
 
 // NOTE: three Members at any length, since two are most often an oral answer's asker and Minister, both on the first screen and the asker already in the header. Royce's ruling of 4 Dec 2026.
