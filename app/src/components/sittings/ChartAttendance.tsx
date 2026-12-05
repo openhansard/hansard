@@ -58,7 +58,7 @@ export function ChartAttendance({
   parliamentNumber,
 }: ChartAttendanceProps) {
   return (
-    <div className="@container max-w-[70ch] min-w-0">
+    <div className="@container min-w-0">
       <div className="bg-card border-separator rounded-lg border px-3 py-3 @lg:px-4">
         <div className="grid gap-y-3 @lg:grid-cols-[fit-content(15rem)_minmax(0,1fr)_auto_1rem] @lg:gap-x-4 @lg:gap-y-2">
           {buildAttendancePanelRows(attendance).map((row) => (
