@@ -290,6 +290,7 @@ export const Route = createFileRoute('/people/$personSlug')({
     )
     const handAliasNote = PERSON_ID_TO_HAND_ALIAS_NOTE[data.person_id]
     const firstReportsPage = reports.data?.pages[0]
+    const hasSearchLink = firstReportsPage?.total_count !== 0
     const latestOffice = formatLatestPrintedOffice(
       data.memberships,
       printedRanges.data?.memberships ?? [],
@@ -375,11 +376,13 @@ export const Route = createFileRoute('/people/$personSlug')({
               name="Reports"
               headingClassName="font-serif text-xl lg:text-2xl"
             />
-            <Button asChild variant="link" size="sm">
-              <Link to="/search" search={{ person: data.person_id }}>
-                Search this person's speeches
-              </Link>
-            </Button>
+            {hasSearchLink && (
+              <Button asChild variant="link" size="sm">
+                <Link to="/search" search={{ person: data.person_id }}>
+                  Search this person's speeches
+                </Link>
+              </Button>
+            )}
           </div>
           <Tabs
             value={filter ?? FILTER_ALL}

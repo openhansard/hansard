@@ -49,7 +49,7 @@ export function ListPersonReports({
       <NoticeEmpty
         icon={FileText}
         title="No paragraphs by this person"
-        description="No paragraphs by this person are in the archive yet."
+        description="No paragraphs by this person are in the archive."
         level="h3"
       />
     )
