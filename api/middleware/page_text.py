@@ -3652,6 +3652,7 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
                     _get_search_sort(parameters.query, parameters.sort),
                     parameters.page,
                     _SEARCH_PAGE_SIZE,
+                    None,
                     session,
                 ),
             )

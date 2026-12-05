@@ -1154,6 +1154,7 @@ def test_a_search_page_lists_the_first_page_of_speech_matches(
             SearchSort.DATE,
             2,
             20,
+            None,
         )
     ]
     assert response.status_code == status.HTTP_200_OK

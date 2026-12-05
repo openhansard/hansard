@@ -66,6 +66,7 @@ def search_speeches(
     sort: SearchSort = SearchSort.RELEVANCE,
     page: int = Query(default=1, ge=1, le=search_service.MAX_SEARCH_PAGE),
     page_size: int = Query(default=_DEFAULT_PAGE_SIZE, ge=1, le=_MAX_PAGE_SIZE),
+    matches_per_report: Optional[int] = Query(default=None, ge=1, le=_MAX_PAGE_SIZE),
     session: Session = Depends(get_search_session),
 ) -> SearchSpeechesResponse:
     validate_can_search_speeches(
@@ -91,6 +92,7 @@ def search_speeches(
         sort,
         page,
         page_size,
+        matches_per_report,
         session,
     )
 

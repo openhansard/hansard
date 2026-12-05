@@ -54,6 +54,13 @@ class _SpeechMatches:
     match_count: int
 
 
+@dataclass(frozen=True)
+class _SpeechPage:
+    speeches: list[Speech]
+    match_count: int
+    is_next_page_available: bool
+
+
 def _get_membership_ids(
     person_id: Optional[int], constituency: Optional[str], session: Session
 ) -> Optional[list[int]]:
@@ -473,6 +480,173 @@ def _get_report_id_to_speech_match_count(
     )
 
 
+def _get_speech_page(
+    query: str,
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[ReportType],
+    membership_ids: Optional[list[int]],
+    constituency: Optional[str],
+    excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
+    sort: SearchSort,
+    page: int,
+    page_size: int,
+    session: Session,
+) -> _SpeechPage:
+    if sort == SearchSort.DATE and not _is_query_without_search_words(query):
+        newest_first_speech_matches = _get_newest_first_speech_matches(
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            constituency,
+            excluded_report_ids,
+            report_ids,
+            page_size + 1,
+            (page - 1) * page_size,
+            session,
+        )
+        speeches = newest_first_speech_matches.speeches
+        match_count = newest_first_speech_matches.match_count
+    else:
+        speeches = _get_speeches(
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            constituency,
+            excluded_report_ids,
+            report_ids,
+            sort,
+            page_size + 1,
+            (page - 1) * page_size,
+            session,
+        )
+        match_count = (
+            len(speeches)
+            if page == 1 and len(speeches) <= page_size
+            else _get_speech_match_count(
+                query,
+                parliament_number,
+                date_from,
+                date_to,
+                report_type,
+                membership_ids,
+                constituency,
+                excluded_report_ids,
+                report_ids,
+                session,
+            )
+        )
+    return _SpeechPage(
+        speeches[:page_size],
+        match_count,
+        len(speeches) > page_size and page < MAX_SEARCH_PAGE,
+    )
+
+
+def _get_first_speech_matches(
+    query: str,
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[ReportType],
+    membership_ids: Optional[list[int]],
+    constituency: Optional[str],
+    excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
+    sort: SearchSort,
+    session: Session,
+) -> _SpeechMatches:
+    if sort == SearchSort.DATE and not _is_query_without_search_words(query):
+        return _get_newest_first_speech_matches(
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            constituency,
+            excluded_report_ids,
+            report_ids,
+            _MAX_COUNTED_MATCHES + 1,
+            0,
+            session,
+        )
+    speeches = _get_speeches(
+        query,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        membership_ids,
+        constituency,
+        excluded_report_ids,
+        report_ids,
+        sort,
+        _MAX_COUNTED_MATCHES + 1,
+        0,
+        session,
+    )
+    return _SpeechMatches(speeches, len(speeches))
+
+
+def _get_speech_page_grouped_by_report(
+    query: str,
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[ReportType],
+    membership_ids: Optional[list[int]],
+    constituency: Optional[str],
+    excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
+    sort: SearchSort,
+    page: int,
+    page_size: int,
+    matches_per_report: int,
+    session: Session,
+) -> _SpeechPage:
+    first_speech_matches = _get_first_speech_matches(
+        query,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        membership_ids,
+        constituency,
+        excluded_report_ids,
+        report_ids,
+        sort,
+        session,
+    )
+    report_id_to_speeches: dict[Optional[int], list[Speech]] = {}
+    # NOTE: the reports come from the first 1,000 matches, the number total_count stops at, so the last page ends where "Showing the first 1,000" says it does
+    for speech in first_speech_matches.speeches[:_MAX_COUNTED_MATCHES]:
+        report_speeches = report_id_to_speeches.setdefault(speech.report_id, [])
+        if len(report_speeches) < matches_per_report:
+            report_speeches.append(speech)
+    report_speech_groups = list(report_id_to_speeches.values())
+    page_start = (page - 1) * page_size
+    return _SpeechPage(
+        [
+            speech
+            for report_speeches in report_speech_groups[
+                page_start : page_start + page_size
+            ]
+            for speech in report_speeches
+        ],
+        first_speech_matches.match_count,
+        len(report_speech_groups) > page_start + page_size and page < MAX_SEARCH_PAGE,
+    )
+
+
 def _get_speech_match_data(
     speech: Speech,
     report: Report,
@@ -513,6 +687,7 @@ def search_speeches(
     sort: SearchSort,
     page: int,
     page_size: int,
+    matches_per_report: Optional[int],
     session: Session,
 ) -> SearchSpeechesResponse:
     with hold_search_slot(SearchEndpoint.SPEECHES):
@@ -521,25 +696,8 @@ def search_speeches(
         report_ids = _get_report_ids(
             report_slug, act_sso_code, excluded_report_ids, session
         )
-        if sort == SearchSort.DATE and not _is_query_without_search_words(query):
-            newest_first_speech_matches = _get_newest_first_speech_matches(
-                query,
-                parliament_number,
-                date_from,
-                date_to,
-                report_type,
-                membership_ids,
-                constituency,
-                excluded_report_ids,
-                report_ids,
-                page_size + 1,
-                (page - 1) * page_size,
-                session,
-            )
-            speeches = newest_first_speech_matches.speeches
-            match_count = newest_first_speech_matches.match_count
-        else:
-            speeches = _get_speeches(
+        if matches_per_report is None:
+            speech_page = _get_speech_page(
                 query,
                 parliament_number,
                 date_from,
@@ -550,27 +708,28 @@ def search_speeches(
                 excluded_report_ids,
                 report_ids,
                 sort,
-                page_size + 1,
-                (page - 1) * page_size,
+                page,
+                page_size,
                 session,
             )
-            match_count = (
-                len(speeches)
-                if page == 1 and len(speeches) <= page_size
-                else _get_speech_match_count(
-                    query,
-                    parliament_number,
-                    date_from,
-                    date_to,
-                    report_type,
-                    membership_ids,
-                    constituency,
-                    excluded_report_ids,
-                    report_ids,
-                    session,
-                )
+        else:
+            speech_page = _get_speech_page_grouped_by_report(
+                query,
+                parliament_number,
+                date_from,
+                date_to,
+                report_type,
+                membership_ids,
+                constituency,
+                excluded_report_ids,
+                report_ids,
+                sort,
+                page,
+                page_size,
+                matches_per_report,
+                session,
             )
-        page_speeches = speeches[:page_size]
+        page_speeches = speech_page.speeches
         if _is_query_without_search_words(query):
             speech_id_to_snippet = {
                 speech.id: get_transcript_snippet(strip_markdown(speech.transcript))
@@ -634,9 +793,9 @@ def search_speeches(
             results=results,
             page=page,
             page_size=page_size,
-            has_next_page=len(speeches) > page_size and page < MAX_SEARCH_PAGE,
-            total_count=min(match_count, _MAX_COUNTED_MATCHES),
-            is_total_capped=match_count > _MAX_COUNTED_MATCHES,
+            has_next_page=speech_page.is_next_page_available,
+            total_count=min(speech_page.match_count, _MAX_COUNTED_MATCHES),
+            is_total_capped=speech_page.match_count > _MAX_COUNTED_MATCHES,
         )
 
 
