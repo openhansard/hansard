@@ -1,4 +1,5 @@
 import { ActsIndexTab } from '@/constants/acts/enums'
+import { ReportType } from '@/constants/reports/enums'
 import type { SiteChange } from '@/types/changes/interfaces'
 import { linkOptions } from '@tanstack/react-router'
 
@@ -83,6 +84,8 @@ export const SITE_CHANGES: SiteChange[] = [
         options: linkOptions({
           to: '/reports/$reportSlug',
           params: { reportSlug: '00004766-WA.00002617-WA_1' },
+          hash: 's415',
+          hashScrollIntoView: false,
         }),
       },
     ],
@@ -97,6 +100,7 @@ export const SITE_CHANGES: SiteChange[] = [
         options: linkOptions({
           to: '/people/$personSlug',
           params: { personSlug: '170-k-shanmugam' },
+          hash: 'reports',
         }),
       },
     ],
@@ -117,6 +121,8 @@ export const SITE_CHANGES: SiteChange[] = [
         options: linkOptions({
           to: '/people/$personSlug',
           params: { personSlug: '384-desmond-choo' },
+          search: { type: ReportType.WRITTEN_ANSWER },
+          hash: 'reports',
         }),
       },
     ],
