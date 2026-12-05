@@ -6,6 +6,7 @@ import { NoticeEmptyActEvents } from '@/components/acts/NoticeEmptyActEvents'
 import { NoticeErrorAct } from '@/components/acts/NoticeErrorAct'
 import { NoticeNotFoundAct } from '@/components/acts/NoticeNotFoundAct'
 import { SkeletonAct } from '@/components/acts/SkeletonAct'
+import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TextSource } from '@/components/layout/TextSource'
 import {
@@ -87,6 +88,11 @@ export const Route = createFileRoute('/acts/$ssoCode')({
       <div className="space-y-8">
         <PageHeader
           title={data.title}
+          titleAction={
+            <ButtonCopyLink
+              path={`/acts/${encodeURIComponent(data.sso_code)}`}
+            />
+          }
           belowDescription={
             <TextSource
               sourceName={ACT_SOURCE_NAME}
