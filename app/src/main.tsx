@@ -96,9 +96,10 @@ loadAnalytics()
 router.subscribe('onResolved', countResolvedNavigation)
 router.subscribe('onResolved', moveFocusAfterNavigation)
 
-// Firefox draws the first frame in a fallback font even when the preloaded
-// files have arrived, then swaps the web fonts in, and the header links jump
-// sideways. Waiting for the fonts first draws the header once, in place.
+// Firefox starts loading a web font only when layout first needs it, even if
+// the preloaded file has arrived. While it loads, the text is hidden but laid
+// out at the fallback font's width, so the header links jump when each font
+// finishes. Waiting for both fonts first draws the header once, in place.
 function waitForFirstPaintFonts(): Promise<unknown> {
   return Promise.race([
     Promise.all(FIRST_PAINT_FONTS.map((font) => document.fonts.load(font))),
