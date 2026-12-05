@@ -2,7 +2,9 @@ import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
 import { Skeleton } from '@/components/ui/skeleton'
 
-const SITTING_DESCRIPTION_LINE_COUNT = 2
+const SITTING_DESCRIPTION_LINE_COUNT = 1
+
+const SITTING_PHONE_DESCRIPTION_LINE_COUNT = 3
 
 // Runs of ten squares for the Present and Absent rows, near a recent sitting's 90 present and 20 absent
 const ATTENDANCE_ROW_RUN_COUNTS = [9, 2]
@@ -12,11 +14,8 @@ export function SkeletonSitting() {
     <div className="min-h-screen space-y-8">
       <SkeletonPageHeader
         descriptionLineCount={SITTING_DESCRIPTION_LINE_COUNT}
+        phoneDescriptionLineCount={SITTING_PHONE_DESCRIPTION_LINE_COUNT}
       />
-      <div className="space-y-2">
-        <Skeleton className="h-7 w-28 lg:h-8" />
-        <SkeletonReportRows />
-      </div>
       <div className="space-y-4">
         <Skeleton className="h-7 w-36 lg:h-8" />
         <div className="@container min-w-0">
@@ -42,6 +41,10 @@ export function SkeletonSitting() {
             </div>
           </div>
         </div>
+      </div>
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-28 lg:h-8" />
+        <SkeletonReportRows />
       </div>
       <div className="border-separator space-y-1 border-t pt-4">
         <Skeleton className="h-5 w-64" />
