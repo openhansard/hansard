@@ -62,9 +62,9 @@ function getQuotedTitleKeys(printedCitation: string): string[] {
 
 function pickCitedTitleKey(
   printedCitation: string,
+  citationKey: string,
   reportTitle: string
 ): string | null {
-  const citationKey = buildMatchKey(printedCitation).key
   const reportTitleKey = buildMatchKey(reportTitle).key
   if (reportTitleKey !== '' && citationKey.includes(reportTitleKey)) {
     return reportTitleKey
@@ -107,9 +107,13 @@ function findCitationRange(
   speeches: SpeechData[],
   getSpeechKey: (speech: SpeechData) => MatchKey
 ): CitationRange | null {
-  const titleKey = pickCitedTitleKey(link.printed_citation, link.title)
-  if (titleKey === null) return null
   const citationKey = buildMatchKey(link.printed_citation).key
+  const titleKey = pickCitedTitleKey(
+    link.printed_citation,
+    citationKey,
+    link.title
+  )
+  if (titleKey === null) return null
   for (const speech of speeches) {
     const speechKey = getSpeechKey(speech)
     const citationStart = speechKey.key.indexOf(citationKey)
