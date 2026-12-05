@@ -1,5 +1,6 @@
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
+import { TooltipAttachedFileFailedCheck } from '@/components/layout/TooltipAttachedFileFailedCheck'
 import type { AttachedFileNote } from '@/lib/attachedFiles'
 import { getAttachedFileNoteId } from '@/lib/attachedFiles'
 
@@ -29,12 +30,12 @@ export function ListAttachedFiles({ notes }: ListAttachedFilesProps) {
                   {note.fileName}
                 </span>
               )}
+              {note.failedCheckNoteText !== null && (
+                <TooltipAttachedFileFailedCheck
+                  text={note.failedCheckNoteText}
+                />
+              )}
             </p>
-            {note.failedCheckNoteText !== null && (
-              <p className="text-muted-foreground mt-1">
-                {note.failedCheckNoteText}
-              </p>
-            )}
           </li>
         )
       })}

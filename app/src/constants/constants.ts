@@ -166,3 +166,7 @@ export const ATTACHED_FILES_FIRST_SITTING = '2012-09-10'
 
 export const ATTACHED_FILE_FAILED_CHECK_NOTE_TEXT =
   "Parliament's site did not serve this file when checked on"
+
+export const ATTACHED_FILE_FAILED_CHECK_MARK_LABEL = 'dead link'
+
+export const ATTACHED_FILE_FAILED_CHECK_TOOLTIP_DELAY_MS = 500
