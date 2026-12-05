@@ -10,6 +10,7 @@ import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TextSource } from '@/components/layout/TextSource'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
+import { Badge } from '@/components/ui/badge'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -93,6 +94,11 @@ export const Route = createFileRoute('/acts/$ssoCode')({
             <ButtonCopyLink
               path={`/acts/${encodeURIComponent(data.sso_code)}`}
             />
+          }
+          badge={
+            data.repeal_status !== null && (
+              <Badge variant="tag-quiet">{data.repeal_status}</Badge>
+            )
           }
           belowDescription={
             <TextSource

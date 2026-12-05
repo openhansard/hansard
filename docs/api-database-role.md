@@ -123,6 +123,16 @@ GRANT SELECT (old_person_id, person_id) ON person_redirect TO hansard_api;
 
 Check it as `hansard_api`: `SELECT old_person_id, person_id FROM person_redirect LIMIT 1;` runs (no rows until a merge), and `SELECT old_canonical_name FROM person_redirect LIMIT 1;` fails with "permission denied for table person_redirect". The scraper's own roles need nothing: only stage 9 writes the table, as the owner, and `hansard_backup` reads it through the owner's default privileges (`docs/restore.md`).
 
+## Repealed Acts
+
+`GET /acts/{sso_code}` marks an Act repealed and links SSO's repealed copy. It reads `act.repealed_act_entry_id`, from the scraper's migration `e69a18459895`, and the row it points to in `repealedactentry`. The `act` table already has a whole-table grant, so the new column needs nothing. The API's `RepealedActEntry` model reads three columns, so the grant names them, as the `person_redirect` grant does. Run it as the owner role after the migration and before the site deploy. Without it, the page of an Act marked repealed fails; every other Act page reads no row of `repealedactentry` and works as before.
+
+```sql
+GRANT SELECT (id, printed_title, link) ON repealedactentry TO hansard_api;
+```
+
+Check it as `hansard_api`: `SELECT id, printed_title, link FROM repealedactentry LIMIT 1;` runs, and `SELECT sso_code FROM repealedactentry LIMIT 1;` fails with "permission denied for table repealedactentry".
+
 ## Check the role
 
 Connect as `hansard_api` and run:

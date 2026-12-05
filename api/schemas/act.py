@@ -53,6 +53,7 @@ class GetActResponse(BaseModel):
     sso_code: str
     title: str
     sso_url: str
+    repeal_status: Optional[str]
     entries: list[ActEntryData]
 
 

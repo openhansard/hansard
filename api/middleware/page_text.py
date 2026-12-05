@@ -2471,11 +2471,18 @@ def _get_act_search_lines(act: GetActResponse) -> list[str]:
     ]
 
 
+def _get_act_repeal_status_lines(act: GetActResponse) -> list[str]:
+    if act.repeal_status is None:
+        return []
+    return [f"<p>{escape(act.repeal_status)}</p>"]
+
+
 def _get_act_html(act: GetActResponse) -> str:
     return _LINE_SEPARATOR.join(
         [
             _PAGE_TEXT_START,
             f"<h1>{escape(act.title)}</h1>",
+            *_get_act_repeal_status_lines(act),
             f"<p>Source: {_get_link_html(act.sso_url, _ACT_SOURCE_NAME)}</p>",
             *_get_act_search_lines(act),
             *_get_act_event_lines(act),
