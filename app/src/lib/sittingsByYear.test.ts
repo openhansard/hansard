@@ -1,13 +1,11 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { SittingData } from '@/api/sittings/getAllSittings'
 import {
-  formatParliamentRunLabel,
-  formatSittingCounts,
   getParliamentYearLinks,
   getRunAnchorIds,
   getSittingYearsNewestFirst,
+  groupYearsByDecade,
   isRunAnchorId,
-  pickActiveYearHash,
   pickParliamentYearLink,
   pickStartYear,
   sortSittingsNewestFirst,
@@ -135,17 +133,6 @@ describe('pickParliamentYearLink', () => {
   })
 })
 
-describe('pickActiveYearHash', () => {
-  it('keeps the older Parliament link of the active year', () => {
-    expect(pickActiveYearHash(2020, '2020-p13')).toBe('2020-p13')
-  })
-
-  it('falls back to the year when the address names another year', () => {
-    expect(pickActiveYearHash(2019, '2020-p13')).toBe('2019')
-    expect(pickActiveYearHash(2024, '')).toBe('2024')
-  })
-})
-
 describe('getRunAnchorIds', () => {
   it('marks the first run of the older Parliament in a shared year', () => {
     const [sittingYear] = groupSittingsByYear(
@@ -156,70 +143,24 @@ describe('getRunAnchorIds', () => {
         buildSitting('2020-09-01', 14, 95),
       ])
     )
-    expect(sittingYear.runs.map(formatParliamentRunLabel)).toEqual([
-      'Parliament 14, Session 1, Volume 95',
-      'Parliament 13, Session 1, Volume 94',
-    ])
     expect(getRunAnchorIds(2020, sittingYear.runs)).toEqual([
       undefined,
       '2020-p13',
     ])
   })
-
-  it('names the Legislative Assembly and a run without a session', () => {
-    const [sittingYear] = groupSittingsByYear([
-      buildSitting('1955-04-22', 0, 1, { session_number: null }),
-    ])
-    expect(formatParliamentRunLabel(sittingYear.runs[0])).toBe(
-      'Legislative Assembly, Volume 1'
-    )
-  })
 })
 
-describe('formatSittingCounts', () => {
-  it('splits the reports into the House and the written ones', () => {
-    expect(
-      formatSittingCounts(
-        buildSitting('2026-08-04', 15, 96, {
-          report_count: 198,
-          written_answer_count: 184,
-        })
-      )
-    ).toBe('Sitting 33, 198 reports: 14 in the House, 184 written answers')
+describe('groupYearsByDecade', () => {
+  it('splits years newest first at each decade', () => {
+    expect(groupYearsByDecade([2021, 2020, 2019, 1960, 1959, 1955])).toEqual([
+      [2021, 2020],
+      [2019],
+      [1960],
+      [1959, 1955],
+    ])
   })
 
-  it('adds written statements when there are any', () => {
-    expect(
-      formatSittingCounts(
-        buildSitting('2026-10-06', 15, 96, {
-          sitting_number: 38,
-          report_count: 153,
-          written_answer_count: 132,
-          written_statement_count: 1,
-        })
-      )
-    ).toBe(
-      'Sitting 38, 153 reports: 20 in the House, 132 written answers, 1 written statement'
-    )
-  })
-
-  it('gives the total alone when nothing was written', () => {
-    expect(
-      formatSittingCounts(
-        buildSitting('1955-04-22', 0, 1, { sitting_number: 1, report_count: 1 })
-      )
-    ).toBe('Sitting 1, 1 report')
-  })
-
-  it('leaves out the sitting number when the record has none', () => {
-    expect(
-      formatSittingCounts(
-        buildSitting('1965-12-08', 1, 24, {
-          sitting_number: null,
-          report_count: 1234,
-          written_answer_count: 1,
-        })
-      )
-    ).toBe('1,234 reports: 1,233 in the House, 1 written answer')
+  it('returns nothing for no years', () => {
+    expect(groupYearsByDecade([])).toEqual([])
   })
 })

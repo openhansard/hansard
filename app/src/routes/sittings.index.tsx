@@ -2,8 +2,8 @@ import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetAllSittingsByYear } from '@/api/sittings/getAllSittingsByYear'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
+import { FormYearBar } from '@/components/sittings/FormYearBar'
 import { ListSittingsByYear } from '@/components/sittings/ListSittingsByYear'
-import { ListYearBar } from '@/components/sittings/ListYearBar'
 import { ListYearColumn } from '@/components/sittings/ListYearColumn'
 import { NoticeErrorSittings } from '@/components/sittings/NoticeErrorSittings'
 import { SkeletonSittingsByYear } from '@/components/sittings/SkeletonSittingsByYear'
@@ -23,7 +23,6 @@ import { useKeepYearInPlace } from '@/hooks/useKeepYearInPlace'
 import {
   getParliamentYearLinks,
   getSittingYearsNewestFirst,
-  pickActiveYearHash,
   pickParliamentYearLink,
   pickStartYear,
   sortSittingsNewestFirst,
@@ -100,10 +99,6 @@ export const Route = createFileRoute('/sittings/')({
       isLoadNewerYearError: sittings.isFetchPreviousPageError,
     })
     const { activeYear } = useActiveYear(loadedYears, hash)
-    const activeHash =
-      activeYear === undefined
-        ? undefined
-        : pickActiveYearHash(activeYear, hash)
 
     useEffect(
       function redirectParliamentLinkToYear() {
@@ -146,6 +141,15 @@ export const Route = createFileRoute('/sittings/')({
         target?.scrollIntoView()
       }
       target?.focus({ preventScroll: true })
+    }
+
+    function chooseYear(chosenYear: number) {
+      const yearHash = String(chosenYear)
+      void navigate({
+        to: '/sittings',
+        search: { year: chosenYear },
+        hash: yearHash,
+      }).then(() => document.getElementById(yearHash)?.scrollIntoView())
     }
 
     function renderSittings() {
@@ -195,18 +199,18 @@ export const Route = createFileRoute('/sittings/')({
       return (
         <>
           {parliaments.data ? (
-            <ListYearBar
+            <FormYearBar
               years={years}
               activeYear={activeYear}
-              onJumpToYear={jumpToYear}
+              onChooseYear={chooseYear}
             />
           ) : (
             <SkeletonYearBar />
           )}
-          <div className="md:grid md:grid-cols-[12rem_minmax(0,1fr)] md:items-start md:gap-x-12">
+          <div className="md:grid md:grid-cols-[14.5rem_minmax(0,1fr)] md:items-start md:gap-x-12">
             <ListYearColumn
-              parliamentYearLinks={parliamentYearLinks}
-              activeHash={activeHash}
+              years={years}
+              activeYear={activeYear}
               onJumpToYear={jumpToYear}
             />
             <div className="max-w-[70ch]">{renderSittings()}</div>

@@ -2,8 +2,8 @@ import type { SittingData } from '@/api/sittings/getAllSittings'
 import { parseISO } from 'date-fns'
 
 export interface SittingRun {
-  sessionNumber: number | null
-  volumeNumber: number
+  parliamentNumber: number
+  hasParliamentLabel: boolean
   sittings: SittingData[]
 }
 
@@ -16,8 +16,12 @@ export function getSittingYear(sittingDate: string): number {
   return parseISO(sittingDate).getFullYear()
 }
 
+// A run holds one Parliament's sittings in one year. Its Parliament label
+// shows where the Parliament changes in the list as read from the top, so a
+// year inside one Parliament carries none.
 export function groupSittingsByYear(sittings: SittingData[]): SittingYear[] {
   const sittingYears: SittingYear[] = []
+  let lastParliamentNumber: number | undefined
   for (const sitting of sittings) {
     const year = getSittingYear(sitting.sitting_date)
     let sittingYear = sittingYears[sittingYears.length - 1]
@@ -26,27 +30,18 @@ export function groupSittingsByYear(sittings: SittingData[]): SittingYear[] {
       sittingYears.push(sittingYear)
     }
     const lastRun = sittingYear.runs[sittingYear.runs.length - 1]
-    const isSameRun =
-      lastRun !== undefined &&
-      lastRun.sessionNumber === sitting.session_number &&
-      lastRun.volumeNumber === sitting.volume_number
-    if (isSameRun) {
+    if (lastRun?.parliamentNumber === sitting.parliament_number) {
       lastRun.sittings.push(sitting)
     } else {
       sittingYear.runs.push({
-        sessionNumber: sitting.session_number,
-        volumeNumber: sitting.volume_number,
+        parliamentNumber: sitting.parliament_number,
+        hasParliamentLabel: sitting.parliament_number !== lastParliamentNumber,
         sittings: [sitting],
       })
+      lastParliamentNumber = sitting.parliament_number
     }
   }
   return sittingYears
-}
-
-export function formatSittingRunLabel(run: SittingRun): string {
-  return run.sessionNumber === null
-    ? `Volume ${run.volumeNumber}`
-    : `Session ${run.sessionNumber}, Volume ${run.volumeNumber}`
 }
 
 export function pickActiveYear(

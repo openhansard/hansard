@@ -1,10 +1,8 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { SittingData } from '@/api/sittings/getAllSittings'
-import { NUMBER_LOCALE } from '@/constants/constants'
-import { formatParliament } from '@/lib/format'
 import type { SittingRun } from '@/lib/sittingYears'
-import { formatSittingRunLabel, getSittingYear } from '@/lib/sittingYears'
-import { formatCount, sortBySittingDateOldestFirst } from '@/lib/utils'
+import { getSittingYear } from '@/lib/sittingYears'
+import { sortBySittingDateOldestFirst } from '@/lib/utils'
 
 export interface YearLink {
   year: number
@@ -91,58 +89,35 @@ export function pickParliamentYearLink(
   return yearLinks.find(({ year }) => year === linkedYear) ?? yearLinks[0]
 }
 
-export function pickActiveYearHash(activeYear: number, hash: string): string {
-  return hash.startsWith(`${activeYear}-p`) ? hash : String(activeYear)
-}
-
 export function sortSittingsNewestFirst(
   sittings: SittingData[]
 ): SittingData[] {
   return sortBySittingDateOldestFirst(sittings).reverse()
 }
 
-export function formatParliamentRunLabel(run: SittingRun): string {
-  return `${formatParliament(run.sittings[0].parliament_number)}, ${formatSittingRunLabel(run)}`
-}
-
+// Each run is one Parliament, so a run after a year's first is an older
+// Parliament, and its label takes the anchor a year link can name.
 export function getRunAnchorIds(
   year: number,
   runs: SittingRun[]
 ): (string | undefined)[] {
-  const seenParliaments = new Set<number>()
-  return runs.map((run) => {
-    const parliamentNumber = run.sittings[0].parliament_number
-    const isOlderParliament =
-      seenParliaments.size > 0 && !seenParliaments.has(parliamentNumber)
-    seenParliaments.add(parliamentNumber)
-    return isOlderParliament
-      ? getRunAnchorId(year, parliamentNumber)
-      : undefined
-  })
+  return runs.map((run, index) =>
+    index === 0 ? undefined : getRunAnchorId(year, run.parliamentNumber)
+  )
 }
 
-export function formatSittingCounts(sitting: SittingData): string {
-  const sittingNumber =
-    sitting.sitting_number === null ? '' : `Sitting ${sitting.sitting_number}, `
-  const reports = formatCount(sitting.report_count, 'report', 'reports')
-  const writtenCounts = [
-    sitting.written_answer_count > 0 &&
-      formatCount(
-        sitting.written_answer_count,
-        'written answer',
-        'written answers'
-      ),
-    sitting.written_statement_count > 0 &&
-      formatCount(
-        sitting.written_statement_count,
-        'written statement',
-        'written statements'
-      ),
-  ].filter((writtenCount) => writtenCount !== false)
-  if (writtenCounts.length === 0) return `${sittingNumber}${reports}`
-  const chamberCount =
-    sitting.report_count -
-    sitting.written_answer_count -
-    sitting.written_statement_count
-  return `${sittingNumber}${reports}: ${chamberCount.toLocaleString(NUMBER_LOCALE)} in the House, ${writtenCounts.join(', ')}`
+export function groupYearsByDecade(yearsNewestFirst: number[]): number[][] {
+  const decades: number[][] = []
+  for (const year of yearsNewestFirst) {
+    const decade = decades[decades.length - 1]
+    if (
+      decade !== undefined &&
+      Math.floor(decade[0] / 10) === Math.floor(year / 10)
+    ) {
+      decade.push(year)
+    } else {
+      decades.push([year])
+    }
+  }
+  return decades
 }

@@ -1,12 +1,10 @@
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { RowSitting } from '@/components/sittings/RowSitting'
+import { formatParliament } from '@/lib/format'
 import { scrollAgainWhenFontsLoad } from '@/lib/scrollAgain'
-import {
-  formatParliamentRunLabel,
-  getRunAnchorIds,
-  isRunAnchorId,
-} from '@/lib/sittingsByYear'
+import { getRunAnchorIds, isRunAnchorId } from '@/lib/sittingsByYear'
 import type { SittingYear } from '@/lib/sittingYears'
+import { cn } from '@/lib/utils'
 import { useLocation } from '@tanstack/react-router'
 import { Fragment, useEffect } from 'react'
 
@@ -48,13 +46,20 @@ export function ListSittingsByYear({ sittingYears }: ListSittingsByYearProps) {
             />
             {runs.map((run, index) => (
               <Fragment key={run.sittings[0].sitting_date}>
-                <p
-                  id={runAnchorIds[index]}
-                  tabIndex={runAnchorIds[index] === undefined ? undefined : -1}
-                  className="text-muted-foreground mt-4 scroll-mt-14 pb-1 text-sm font-medium outline-hidden first-of-type:mt-0 md:scroll-mt-4"
-                >
-                  {formatParliamentRunLabel(run)}
-                </p>
+                {run.hasParliamentLabel && (
+                  <p
+                    id={runAnchorIds[index]}
+                    tabIndex={
+                      runAnchorIds[index] === undefined ? undefined : -1
+                    }
+                    className={cn(
+                      'text-muted-foreground scroll-mt-14 pb-1 text-sm font-medium outline-hidden md:scroll-mt-4',
+                      index > 0 && 'mt-4'
+                    )}
+                  >
+                    {formatParliament(run.parliamentNumber)}
+                  </p>
+                )}
                 <ol>
                   {run.sittings.map((sitting) => (
                     <RowSitting
