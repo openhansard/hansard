@@ -17,6 +17,3 @@ export const JUMP_TO_TOP_PHONE_LIFT_CLASS_NAME =
 export const UNTIL_FOUND_HIDDEN_VALUE = 'until-found'
 
 export const BEFORE_MATCH_EVENT = 'beforematch'
-
-export const PANEL_NAMES_LIST_CLASS_NAME =
-  'gap-x-6 text-sm leading-6 sm:columns-2'

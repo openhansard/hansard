@@ -1,11 +1,10 @@
+import { ListPanelMembers } from '@/components/layout/ListPanelMembers'
 import { RowPanel } from '@/components/layout/RowPanel'
-import { TextPanelMember } from '@/components/layout/TextPanelMember'
 import { TooltipRowDefinition } from '@/components/layout/TooltipRowDefinition'
 import { SwatchDivisionChoice } from '@/components/reports/SwatchDivisionChoice'
 import { TooltipDivisionMember } from '@/components/reports/TooltipDivisionMember'
 import { UNCERTAIN_PARTY_NOTE } from '@/constants/divisions/constants'
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
-import { PANEL_NAMES_LIST_CLASS_NAME } from '@/constants/layout/constants'
 import {
   buildDivisionCountText,
   type DivisionChoiceGroup,
@@ -71,13 +70,7 @@ export function RowDivisionVotes({ row, hasRuleAbove }: RowDivisionVotesProps) {
               {buildDivisionCountText([group])}
             </p>
           )}
-          <ul className={PANEL_NAMES_LIST_CLASS_NAME}>
-            {group.members.map((member, memberIndex) => (
-              <li key={memberIndex} className="break-inside-avoid">
-                <TextPanelMember member={member} />
-              </li>
-            ))}
-          </ul>
+          <ListPanelMembers members={group.members} />
         </div>
       ))}
     </RowPanel>

@@ -3,8 +3,8 @@ import type { PanelMember } from '@/lib/divisionPanel'
 import { buildPersonSlug } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
-interface TextPanelMemberProps {
-  member: PanelMember
+interface ListPanelMembersProps {
+  members: PanelMember[]
 }
 
 function renderName(member: PanelMember) {
@@ -24,18 +24,22 @@ function renderName(member: PanelMember) {
   )
 }
 
-export function TextPanelMember({ member }: TextPanelMemberProps) {
+export function ListPanelMembers({ members }: ListPanelMembersProps) {
   return (
-    <>
-      {renderName(member)}
-      {member.seat !== '' && (
-        <>
-          {' '}
-          <span className="text-muted-foreground inline-block max-w-full">
-            {member.seat}
-          </span>
-        </>
-      )}
-    </>
+    <ul className="gap-x-6 text-sm leading-6 sm:columns-2">
+      {members.map((member, memberIndex) => (
+        <li key={memberIndex} className="break-inside-avoid">
+          {renderName(member)}
+          {member.seat !== '' && (
+            <>
+              {' '}
+              <span className="text-muted-foreground inline-block max-w-full">
+                {member.seat}
+              </span>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }

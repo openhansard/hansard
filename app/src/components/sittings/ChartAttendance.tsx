@@ -1,10 +1,9 @@
 import type { AttendanceData } from '@/api/sittings/getSitting'
+import { ListPanelMembers } from '@/components/layout/ListPanelMembers'
 import { RowPanel } from '@/components/layout/RowPanel'
-import { TextPanelMember } from '@/components/layout/TextPanelMember'
 import { TooltipRowDefinition } from '@/components/layout/TooltipRowDefinition'
 import { TooltipAttendanceMember } from '@/components/sittings/TooltipAttendanceMember'
 import { ABSENCE_DEFINITION } from '@/constants/constants'
-import { PANEL_NAMES_LIST_CLASS_NAME } from '@/constants/layout/constants'
 import { ATTENDANCE_ROW_LABELS } from '@/constants/sittings/constants'
 import { AttendanceRowKey } from '@/constants/sittings/enums'
 import {
@@ -39,15 +38,7 @@ function renderSquares(row: AttendanceRow) {
 
 function renderNames(row: AttendanceRow) {
   if (row.members.length === 0) return null
-  return (
-    <ul className={PANEL_NAMES_LIST_CLASS_NAME}>
-      {row.members.map((member, memberIndex) => (
-        <li key={memberIndex} className="break-inside-avoid">
-          <TextPanelMember member={member} />
-        </li>
-      ))}
-    </ul>
-  )
+  return <ListPanelMembers members={row.members} />
 }
 
 export function ChartAttendance({ attendance }: ChartAttendanceProps) {
