@@ -621,6 +621,7 @@ _HOW_PARLIAMENT_WORKS_NOTE_ID_PREFIX = "footnote-"
 _HOW_PARLIAMENT_WORKS_NOTE_MARKER_NAME_SUFFIX = ", footnote"
 _ACTIVE_MOBILITY_QUESTION_PATH = f"{REPORT_PATH_PREFIX}oral-answer-2079"
 _ACTIVE_MOBILITY_STATEMENT_PATH = f"{REPORT_PATH_PREFIX}ministerial-statement-1196"
+_DIVISIONS_PATH = "/divisions"
 # NOTE: the copy of app/src/routes/about.how-parliament-works.tsx, word for word; each paragraph is its text with {link} where each of its links goes and {note} where its footnote marker goes, then its links as (address, words) and its footnote number
 _HOW_PARLIAMENT_WORKS_PARLIAMENT_PARAGRAPHS = (
     (
@@ -674,21 +675,6 @@ _HOW_PARLIAMENT_WORKS_READINGS = (
 )
 _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
     (
-        'Parliament decides most questions on the voices: MPs call out "Aye" or "No". The record does not name who voted which way.',
-        (),
-        None,
-    ),
-    (
-        "Any MP may call for a division, which records how each MP voted: Aye, No or abstained. An MP may also have their dissent recorded by name without a division.",
-        (),
-        None,
-    ),
-    (
-        "Constitutional amendments require a two-thirds majority at both the second and third readings. The Chair therefore calls a division even if no MP objects.",
-        (),
-        None,
-    ),
-    (
         "{link} and {link} are examples of these stages.",
         (
             (
@@ -712,6 +698,28 @@ _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
     (
         "Subsidiary legislation doesn't go through the three readings, but it must be presented to Parliament. It generally takes effect on publication in the Government Gazette, unless another date is provided. MPs can question Ministers about it in Parliament, through oral or written questions, and the Minister or agency that made it can amend or revoke it.",
         (),
+        None,
+    ),
+)
+_HOW_PARLIAMENT_WORKS_VOTING_PARAGRAPHS = (
+    (
+        'Parliament decides most questions on the voices: MPs call out "Aye" or "No". The record does not name who voted which way.',
+        (),
+        None,
+    ),
+    (
+        "Any MP may call for a division, which records how each MP voted: Aye, No or abstained. An MP may also have their dissent recorded by name without a division.",
+        (),
+        None,
+    ),
+    (
+        "Constitutional amendments require a two-thirds majority at both the second and third readings. The Chair therefore calls a division even if no MP objects.",
+        (),
+        None,
+    ),
+    (
+        "You can browse {link} on Open Hansard.",
+        ((_DIVISIONS_PATH, "past parliamentary divisions"),),
         None,
     ),
 )
@@ -1613,6 +1621,10 @@ def _get_how_parliament_works_html() -> str:
             "</ol>",
             *_get_how_parliament_works_paragraph_lines(
                 _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS
+            ),
+            '<h2 id="voting">How does Parliament vote?</h2>',
+            *_get_how_parliament_works_paragraph_lines(
+                _HOW_PARLIAMENT_WORKS_VOTING_PARAGRAPHS
             ),
             '<h2 id="spending">How does Parliament decide Government spending?</h2>',
             *_get_how_parliament_works_paragraph_lines(

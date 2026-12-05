@@ -225,28 +225,6 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             </li>
           </ol>
           <p className="max-w-prose">
-            Parliament decides most questions on the voices: MPs call out
-            &quot;Aye&quot; or &quot;No&quot;. The record does not name who
-            voted which way.
-          </p>
-          <p className="max-w-prose">
-            Any MP may call for a division, which records how each MP voted:
-            Aye, No or abstained. An MP may also have their dissent recorded by
-            name without a division.
-          </p>
-          <p className="max-w-prose">
-            Constitutional amendments require a two-thirds majority at both the
-            second and third readings. The Chair therefore calls a division even
-            if no MP objects.
-          </p>
-          <p className="max-w-prose">
-            Hansard records the{' '}
-            <Link to="/divisions" className={UNDERLINED_LINK_CLASS_NAME}>
-              vote totals for each division
-            </Link>
-            .
-          </p>
-          <p className="max-w-prose">
             {renderReportLink(
               'bill-intro-205',
               "The Active Mobility Bill's first reading"
@@ -284,6 +262,37 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             provided. MPs can question Ministers about it in Parliament, through
             oral or written questions, and the Minister or agency that made it
             can amend or revoke it.
+          </p>
+        </section>
+
+        <section aria-labelledby="voting" className="space-y-4">
+          <HeadingSection
+            id="voting"
+            name="How does Parliament vote?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p className="max-w-prose">
+            Parliament decides most questions on the voices: MPs call out
+            &quot;Aye&quot; or &quot;No&quot;. The record does not name who
+            voted which way.
+          </p>
+          <p className="max-w-prose">
+            Any MP may call for a division, which records how each MP voted:
+            Aye, No or abstained. An MP may also have their dissent recorded by
+            name without a division.
+          </p>
+          <p className="max-w-prose">
+            Constitutional amendments require a two-thirds majority at both the
+            second and third readings. The Chair therefore calls a division even
+            if no MP objects.
+          </p>
+          <p className="max-w-prose">
+            You can browse{' '}
+            <Link to="/divisions" className={UNDERLINED_LINK_CLASS_NAME}>
+              past parliamentary divisions
+            </Link>{' '}
+            on Open Hansard.
           </p>
         </section>
 
