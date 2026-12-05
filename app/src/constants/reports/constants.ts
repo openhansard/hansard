@@ -297,7 +297,7 @@ export const DIVISION_COUNTS_DISAGREE_NO_REASON_TEXT =
 
 export const SPEECH_ANCHOR_MAX_LENGTH = 200
 export const SPEECH_LINK_NOTICE_ID = 'speech-link-notice'
-// NOTE: set on the paragraph a Who spoke pick lands on; RowSpeech gives it the speech link's fade through the data-[picked] classes. They turn transitions off because the reduced-motion rule in index.css gives every element a 0.01 ms transition, and Firefox then holds the paragraph at its old background while the fade waits out its delay.
+// NOTE: set on the paragraph a Who spoke pick lands on; RowSpeech gives its text column the speech link's fade through the in-data-[picked] classes. They turn transitions off because the reduced-motion rule in index.css gives every element a 0.01 ms transition, and Firefox then holds the column at its old background while the fade waits out its delay.
 export const PICKED_PARAGRAPH_ATTRIBUTE = 'data-picked'
 export const SPEECH_LINK_MOVED_NOTICE = 'This paragraph moved after an update.'
 export const SPEECH_LINK_MISSING_NOTICE =

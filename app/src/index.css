@@ -176,5 +176,12 @@ body[data-scroll-locked]:has([data-slot='select-content']) {
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+    /* A linked or picked paragraph and the Ministries chart's marked name
+       keep the speech link's fade. A colour fade moves nothing on screen,
+       and at 0.01 ms it is a cut. The duration matches
+       --animate-linked-speech-fade. */
+    [class*='animate-linked-speech-fade'] {
+      animation-duration: 2s !important;
+    }
   }
 }

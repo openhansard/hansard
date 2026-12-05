@@ -19,7 +19,7 @@ import { useRef, useState } from 'react'
 // NOTE: React does not render this attribute, so it stays through re-renders. A CSS animation plays once per element, so a second pick of the same Member rewinds it to show the fade again.
 function markPickedParagraph(paragraph: HTMLElement) {
   paragraph.setAttribute(PICKED_PARAGRAPH_ATTRIBUTE, '')
-  for (const animation of paragraph.getAnimations()) {
+  for (const animation of paragraph.getAnimations({ subtree: true })) {
     animation.currentTime = 0
     animation.play()
   }
