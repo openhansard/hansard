@@ -19,7 +19,7 @@ export function SkeletonSitting() {
       </div>
       <div className="space-y-4">
         <Skeleton className="h-7 w-36 lg:h-8" />
-        <div className="@container max-w-[70ch] min-w-0">
+        <div className="@container min-w-0">
           <div className="bg-card border-separator rounded-lg border px-3 py-3 @lg:px-4">
             <div className="grid gap-y-3 @lg:grid-cols-[fit-content(15rem)_minmax(0,1fr)_auto_1rem] @lg:gap-x-4 @lg:gap-y-2">
               {ATTENDANCE_ROW_RUN_COUNTS.map((runCount, rowIndex) => (
