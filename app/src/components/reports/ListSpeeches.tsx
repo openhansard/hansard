@@ -15,6 +15,7 @@ import {
   SPEECH_LINK_NOTICE_ID,
 } from '@/constants/reports/constants'
 import { SpeechKind, SpeechLinkStatus } from '@/constants/reports/enums'
+import type { TranscriptNoteMarker } from '@/lib/attachedFiles'
 import { buildDivisionNoteText } from '@/lib/divisionNote'
 import { buildHighlightPattern } from '@/lib/highlight'
 import { isLinkedSpeech } from '@/lib/linkedSpeech'
@@ -30,6 +31,7 @@ interface ListSpeechesProps {
   highlightTerms: string[]
   highlightWords: string[]
   linkRangesByOrdinal: Map<number, TranscriptLinkRange[]>
+  noteMarkersByOrdinal: Map<number, TranscriptNoteMarker[]>
 }
 
 function getScrollTargetId(speechLink: SpeechLinkData | null): string {
@@ -78,6 +80,7 @@ export function ListSpeeches({
   highlightTerms,
   highlightWords,
   linkRangesByOrdinal,
+  noteMarkersByOrdinal,
 }: ListSpeechesProps) {
   useEffect(
     function scrollToSpeechOnLoad() {
@@ -165,6 +168,7 @@ export function ListSpeeches({
                 buildDivisionNoteText(divisionNote, report.speeches)
               }
               linkRanges={linkRangesByOrdinal.get(speech.ordinal)}
+              noteMarkers={noteMarkersByOrdinal.get(speech.ordinal)}
             />
             {division && (
               <ChartDivisionVotes

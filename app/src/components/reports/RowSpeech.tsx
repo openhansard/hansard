@@ -16,6 +16,7 @@ import {
   SpeechKind,
   TranscriptStyle,
 } from '@/constants/reports/enums'
+import type { TranscriptNoteMarker } from '@/lib/attachedFiles'
 import { buildSpeechCitation } from '@/lib/citation'
 import type { TranscriptLinkRange } from '@/lib/reportLinks'
 import {
@@ -40,6 +41,7 @@ interface RowSpeechProps {
   highlightPattern?: RegExp
   divisionNoteText?: string
   linkRanges?: TranscriptLinkRange[]
+  noteMarkers?: TranscriptNoteMarker[]
 }
 
 function getTranscriptStyle(speech: SpeechData): TranscriptStyle {
@@ -93,6 +95,7 @@ export function RowSpeech({
   highlightPattern,
   divisionNoteText,
   linkRanges,
+  noteMarkers,
 }: RowSpeechProps) {
   const speakerLabelSource = getSpeakerLabelSource(
     speech.speaker_label,
@@ -277,6 +280,7 @@ export function RowSpeech({
           trailing={<PopoverSpeechActions {...speechActionContext} />}
           definition={divisionNoteText}
           linkRanges={linkRanges}
+          noteMarkers={noteMarkers}
         />
       </div>
       <ActionBarSpeechCopy {...speechActionContext} />

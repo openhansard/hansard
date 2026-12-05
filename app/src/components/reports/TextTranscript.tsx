@@ -2,6 +2,7 @@ import {
   DEFINED_TERM_CLASS_NAME,
   PopoverDefinition,
 } from '@/components/layout/PopoverDefinition'
+import { TextAttachedFileNoteMarker } from '@/components/layout/TextAttachedFileNoteMarker'
 import { TextHighlighted } from '@/components/reports/TextHighlighted'
 import { TRANSCRIPT_APPEARANCE_CLASS_NAME } from '@/constants/appearance/constants'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
@@ -10,8 +11,9 @@ import {
   TranscriptSegmentKind,
   TranscriptStyle,
 } from '@/constants/reports/enums'
+import type { TranscriptNoteMarker } from '@/lib/attachedFiles'
+import { splitTranscriptByLinksAndNoteMarkers } from '@/lib/attachedFiles'
 import type { TranscriptLinkRange } from '@/lib/reportLinks'
-import { splitTranscriptByLinks } from '@/lib/reportLinks'
 import type { TranscriptSegment } from '@/lib/transcript'
 import { parseTranscriptInline } from '@/lib/transcript'
 import { cn } from '@/lib/utils'
@@ -27,6 +29,7 @@ interface TextTranscriptProps {
   trailing?: ReactNode
   definition?: string
   linkRanges?: TranscriptLinkRange[]
+  noteMarkers?: TranscriptNoteMarker[]
 }
 
 export function TextTranscript({
@@ -37,6 +40,7 @@ export function TextTranscript({
   trailing,
   definition,
   linkRanges = [],
+  noteMarkers = [],
 }: TextTranscriptProps) {
   const segments = parseTranscriptInline(transcript)
 
@@ -58,24 +62,39 @@ export function TextTranscript({
     return <span key={index}>{text}</span>
   }
 
-  const transcriptText = splitTranscriptByLinks(segments, linkRanges).map(
-    (part, partIndex) => {
-      const partText = part.segments.map(renderSegment)
-      if (part.reportSlug === null) {
-        return <Fragment key={partIndex}>{partText}</Fragment>
-      }
+  const transcriptText = splitTranscriptByLinksAndNoteMarkers(
+    segments,
+    linkRanges,
+    noteMarkers
+  ).map((part, partIndex) => {
+    const partText = part.segments.map(renderSegment)
+    const partMarkers = part.noteMarkers.map((noteMarker) => (
+      <TextAttachedFileNoteMarker
+        key={`${noteMarker.number}${noteMarker.refLetter}`}
+        marker={noteMarker}
+      />
+    ))
+    if (part.reportSlug === null) {
       return (
+        <Fragment key={partIndex}>
+          {partText}
+          {partMarkers}
+        </Fragment>
+      )
+    }
+    return (
+      <Fragment key={partIndex}>
         <Link
-          key={partIndex}
           to="/reports/$reportSlug"
           params={{ reportSlug: part.reportSlug }}
           className={cn(UNDERLINED_LINK_CLASS_NAME, 'visited:text-visited')}
         >
           {partText}
         </Link>
-      )
-    }
-  )
+        {partMarkers}
+      </Fragment>
+    )
+  })
 
   const content = (
     <>

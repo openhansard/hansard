@@ -28,8 +28,9 @@ import {
 } from '@/constants/reports/constants'
 import { SEARCH_WORDS_MAX_LENGTH } from '@/constants/search/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import type { TranscriptNoteMarker } from '@/lib/attachedFiles'
 import {
-  buildReportAttachedFileLines,
+  buildReportAttachedFileNotes,
   canListAttachedFiles,
 } from '@/lib/attachedFiles'
 import { formatSittingDate } from '@/lib/format'
@@ -69,7 +70,8 @@ function renderBody(
   report: GetReportResponse,
   highlightTerms: string[],
   highlightWords: string[],
-  linkRangesByOrdinal: Map<number, TranscriptLinkRange[]>
+  linkRangesByOrdinal: Map<number, TranscriptLinkRange[]>,
+  noteMarkersByOrdinal: Map<number, TranscriptNoteMarker[]>
 ) {
   if (isReportTextUnavailable(report)) {
     return (
@@ -83,6 +85,7 @@ function renderBody(
       highlightTerms={highlightTerms}
       highlightWords={highlightWords}
       linkRangesByOrdinal={linkRangesByOrdinal}
+      noteMarkersByOrdinal={noteMarkersByOrdinal}
     />
   )
 }
@@ -142,8 +145,9 @@ export const Route = createFileRoute('/reports/$reportSlug')({
       data.referenced_written_answer !== null ||
       data.referencing_oral_answer !== null ||
       reportLinkPlacement.linksBelowReport.length > 0
-    const attachedFiles = buildReportAttachedFileLines(
+    const attachedFileNotes = buildReportAttachedFileNotes(
       attachedFilesResponse?.pointers ?? [],
+      data.speeches,
       data.sitting_date
     )
     const isWaitingForAttachedFiles =
@@ -162,7 +166,8 @@ export const Route = createFileRoute('/reports/$reportSlug')({
             data,
             highlightTerms,
             matchedWordsResponse?.words ?? [],
-            reportLinkPlacement.rangesByOrdinal
+            reportLinkPlacement.rangesByOrdinal,
+            attachedFileNotes.markersByOrdinal
           )}
         </div>
         {isLoadingLinks || isWaitingForAttachedFiles ? (
@@ -192,12 +197,12 @@ export const Route = createFileRoute('/reports/$reportSlug')({
                 ))}
               </div>
             )}
-            {attachedFiles.length > 0 && (
+            {attachedFileNotes.notes.length > 0 && (
               <div>
                 <h2 className="text-muted-foreground pb-1 text-sm font-medium">
                   {ATTACHED_FILES_HEADING}
                 </h2>
-                <ListAttachedFiles files={attachedFiles} />
+                <ListAttachedFiles notes={attachedFileNotes.notes} />
               </div>
             )}
             <ListReportNeighbours

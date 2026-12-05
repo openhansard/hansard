@@ -1,28 +1,43 @@
 import { LinkExternal } from '@/components/layout/LinkExternal'
-import type { AttachedFileLine } from '@/lib/attachedFiles'
+import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
+import type { AttachedFileNote } from '@/lib/attachedFiles'
+import { getAttachedFileNoteId } from '@/lib/attachedFiles'
 
 interface ListAttachedFilesProps {
-  files: AttachedFileLine[]
+  notes: AttachedFileNote[]
 }
 
-// A flex item loses its bullet, so the note takes a top margin where
-// ListPersonBills puts a gap between its title and meta lines.
-export function ListAttachedFiles({ files }: ListAttachedFilesProps) {
+export function ListAttachedFiles({ notes }: ListAttachedFilesProps) {
   return (
-    <ol className="list-disc space-y-2 pl-5 text-sm">
-      {files.map((file) => (
-        <li key={file.url}>
-          <LinkExternal href={file.url}>{file.printedTitle}</LinkExternal>
-          {file.fileName !== null && (
-            <span className="text-muted-foreground ml-3">{file.fileName}</span>
-          )}
-          {file.failedCheckNoteText !== null && (
-            <p className="text-muted-foreground mt-1">
-              {file.failedCheckNoteText}
+    <ol className="text-muted-foreground max-w-prose list-decimal space-y-3 pl-5 text-sm">
+      {notes.map((note) => {
+        const noteId = getAttachedFileNoteId(note.number)
+        return (
+          <li key={note.url} id={noteId}>
+            <p>
+              {note.hasMarker && (
+                <>
+                  <LinkFootnoteBack
+                    noteId={noteId}
+                    refLetters={note.refLetters}
+                  />{' '}
+                </>
+              )}
+              <LinkExternal href={note.url}>{note.printedTitle}</LinkExternal>
+              {note.fileName !== null && (
+                <span className="text-muted-foreground ml-3">
+                  {note.fileName}
+                </span>
+              )}
             </p>
-          )}
-        </li>
-      ))}
+            {note.failedCheckNoteText !== null && (
+              <p className="text-muted-foreground mt-1">
+                {note.failedCheckNoteText}
+              </p>
+            )}
+          </li>
+        )
+      })}
     </ol>
   )
 }

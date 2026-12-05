@@ -159,6 +159,8 @@ export const ATTACHED_FILES_HEADING = 'Attached files'
 
 export const ATTACHED_FILES_HEADING_ID = 'attached-files'
 
+export const ATTACHED_FILE_NOTE_MARKER_NAME = 'attached file'
+
 // NOTE: Royce ruled on 5 Dec 2026 that the attached file lists start at the sitting of 10 September 2012. The API still serves the files and pointers before it.
 export const ATTACHED_FILES_FIRST_SITTING = '2012-09-10'
 

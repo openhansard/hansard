@@ -29,7 +29,7 @@ import {
 } from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
-  buildSittingAttachedFileLines,
+  buildSittingAttachedFileNotes,
   canListAttachedFiles,
 } from '@/lib/attachedFiles'
 import { formatParliament, formatSittingDate } from '@/lib/format'
@@ -86,8 +86,9 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
     ]
       .filter((part) => part !== '')
       .join(', ')
-    const attachedFiles = buildSittingAttachedFileLines(
-      attachedFilesResponse?.files ?? []
+    const attachedFileNotes = buildSittingAttachedFileNotes(
+      attachedFilesResponse?.files ?? [],
+      []
     )
 
     return (
@@ -169,7 +170,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             sittingDate={data.sitting_date}
           />
         </section>
-        {attachedFiles.length > 0 && (
+        {attachedFileNotes.notes.length > 0 && (
           <section
             aria-labelledby={ATTACHED_FILES_HEADING_ID}
             className="space-y-2"
@@ -179,7 +180,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
               name={ATTACHED_FILES_HEADING}
               headingClassName="font-serif text-xl lg:text-2xl"
             />
-            <ListAttachedFiles files={attachedFiles} />
+            <ListAttachedFiles notes={attachedFileNotes.notes} />
           </section>
         )}
         {isLoadingAttachedFiles ? (

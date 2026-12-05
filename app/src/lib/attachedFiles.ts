@@ -13,13 +13,6 @@ import type { TranscriptLinkRange, TranscriptPart } from '@/lib/reportLinks'
 import { buildSpeechText, splitTranscriptByLinks } from '@/lib/reportLinks'
 import type { TranscriptSegment } from '@/lib/transcript'
 
-export interface AttachedFileLine {
-  url: string
-  printedTitle: string
-  fileName: string | null
-  failedCheckNoteText: string | null
-}
-
 export interface AttachedFileNote {
   number: number
   url: string
@@ -437,52 +430,4 @@ export function splitTranscriptByLinksAndNoteMarkers(
     }
   }
   return markedParts
-}
-
-function buildAttachedFileLines(
-  files: AttachedFileSource[]
-): AttachedFileLine[] {
-  return buildAttachedFileNotes(
-    files.map((file) => ({ ...file, markerCount: 0 }))
-  ).map((note) => ({
-    url: note.url,
-    printedTitle: note.printedTitle,
-    fileName: note.fileName,
-    failedCheckNoteText: note.failedCheckNoteText,
-  }))
-}
-
-export function buildReportAttachedFileLines(
-  pointers: AttachedFilePointerData[],
-  sittingDate: string
-): AttachedFileLine[] {
-  if (!canListAttachedFiles(sittingDate)) return []
-  const filesByUrl = new Map<string, AttachedFileSource>()
-  for (const pointer of pointers) {
-    if (
-      pointer.file === null ||
-      pointer.url === null ||
-      filesByUrl.has(pointer.url)
-    ) {
-      continue
-    }
-    filesByUrl.set(pointer.url, {
-      url: pointer.url,
-      printed_title: pointer.file.printed_title,
-      file_name: pointer.file.file_name,
-      failed_check_date: pointer.failed_check_date,
-    })
-  }
-  return buildAttachedFileLines([...filesByUrl.values()])
-}
-
-export function buildSittingAttachedFileLines(
-  files: SittingAttachedFileData[]
-): AttachedFileLine[] {
-  return buildAttachedFileLines(
-    files.filter(
-      (file): file is SittingAttachedFileData & { url: string } =>
-        file.url !== null
-    )
-  )
 }
