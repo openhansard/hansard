@@ -130,17 +130,6 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             </Breadcrumb>
           }
         />
-        <section aria-labelledby="reports" className="space-y-2">
-          <HeadingSection
-            id="reports"
-            name="Reports"
-            headingClassName="font-serif text-xl lg:text-2xl"
-          />
-          <ListSittingReports
-            reports={data.reports}
-            sittingDate={data.sitting_date}
-          />
-        </section>
         <section aria-labelledby="attendance" className="space-y-4">
           <HeadingSection
             id="attendance"
@@ -156,6 +145,17 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           ) : (
             <NoticeAttendanceUnavailable />
           )}
+        </section>
+        <section aria-labelledby="reports" className="space-y-2">
+          <HeadingSection
+            id="reports"
+            name="Reports"
+            headingClassName="font-serif text-xl lg:text-2xl"
+          />
+          <ListSittingReports
+            reports={data.reports}
+            sittingDate={data.sitting_date}
+          />
         </section>
         <div className="border-separator space-y-1 border-t pt-4">
           <TextSource
