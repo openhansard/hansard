@@ -32,6 +32,7 @@ _PAGE_PATHS = (
     "/sittings",
     "/acts",
     "/ministries",
+    "/divisions",
     "/about/coverage",
     "/about/how-parliament-works",
     "/about/policies",
