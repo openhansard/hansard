@@ -1,4 +1,5 @@
 import type { GetReportResponse } from '@/api/reports/getReport'
+import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { ButtonCopyCitation } from '@/components/reports/ButtonCopyCitation'
 import { ListReportMetadata } from '@/components/reports/ListReportMetadata'
@@ -78,9 +79,16 @@ export function SectionReportHeader({
         <div className="mb-0.5 flex">
           <PopoverReportType reportType={report.report_type} />
         </div>
-        <h1 tabIndex={-1} className={PAGE_TITLE_CLASS_NAME}>
-          {report.title}
-        </h1>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h1 tabIndex={-1} className={PAGE_TITLE_CLASS_NAME}>
+            {report.title}
+          </h1>
+          <div className="print:hidden">
+            <ButtonCopyLink
+              path={`/reports/${encodeURIComponent(report.report_slug)}`}
+            />
+          </div>
+        </div>
         {report.subtitle && (
           <p className="text-muted-foreground max-w-prose text-base">
             {report.subtitle}
