@@ -103,6 +103,24 @@ class CRUDAttendance:
             membership_id: attendance_count for membership_id, attendance_count in rows
         }
 
+    def get_membership_id_to_last_sitting_date_by_membership_ids_and_is_present_before_sitting_date(
+        self, membership_ids: list[int], is_present: bool, sitting_date: date
+    ) -> dict[int, date]:
+        statement = (
+            select(Attendance.speaker_id, func.max(_get_sitting_date()))
+            .join(Sitting, col(Sitting.id) == col(Attendance.sitting_id))
+            .where(col(Attendance.speaker_id).in_(membership_ids))
+            .where(col(Attendance.is_present).is_(is_present))
+            .where(_get_sitting_date() < sitting_date)
+            .group_by(col(Attendance.speaker_id))
+        )
+        rows = self.session.exec(statement).all()
+        return {
+            membership_id: last_sitting_date
+            for membership_id, last_sitting_date in rows
+            if membership_id is not None
+        }
+
     def get_all_by_sitting_id(self, sitting_id: int) -> list[Attendance]:
         statement = (
             select(Attendance)

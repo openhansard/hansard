@@ -16,6 +16,7 @@ function buildAttendance(
     person_id: personId,
     person_slug: personId === null ? '' : name.toLowerCase(),
     person_name: personId === null ? '' : name,
+    leave_note: null,
   }
 }
 

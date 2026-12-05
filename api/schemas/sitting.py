@@ -14,6 +14,13 @@ class SittingReportData(BaseModel):
     division_count: int
 
 
+class AttendanceLeaveNoteData(BaseModel):
+    printing_sitting_date: Optional[date]
+    start_date: Optional[date]
+    end_date: Optional[date]
+    end_text: Optional[str]
+
+
 class AttendanceData(BaseModel):
     name: str
     is_present: bool
@@ -21,6 +28,7 @@ class AttendanceData(BaseModel):
     person_id: Optional[int]
     person_slug: str
     person_name: str
+    leave_note: Optional[AttendanceLeaveNoteData]
 
 
 class SittingPersonData(BaseModel):

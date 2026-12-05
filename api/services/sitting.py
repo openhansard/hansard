@@ -6,11 +6,15 @@ from sqlmodel import Session
 
 from crud.attendance import CRUDAttendance
 from crud.division import CRUDDivision
+from crud.leave_period import CRUDLeavePeriod
+from crud.leave_period_printing import CRUDLeavePeriodPrinting
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.sitting import CRUDSitting
 from crud.speech import CRUDSpeech
 from database.attendance import Attendance
+from database.leave_period import LeavePeriod
+from database.leave_period_printing import LeavePeriodPrinting
 from database.person import Person
 from database.report import Report
 from database.sitting import Sitting
@@ -20,6 +24,7 @@ from middleware.membership import get_membership_id_to_person
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.sitting import (
     AttendanceData,
+    AttendanceLeaveNoteData,
     GetAllSittingsResponse,
     GetSittingResponse,
     SittingChamberTitleData,
@@ -28,6 +33,7 @@ from schemas.sitting import (
     SittingReportData,
     SittingReportPeopleData,
 )
+from settings import settings
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
 from utils.sitting_date import get_sitting_date_text
@@ -88,11 +94,119 @@ def _get_validated_reports(sitting_date: date, session: Session) -> list[Report]
     return reports
 
 
+def _get_leave_period_start_date(
+    leave_period: LeavePeriod, first_printing_sitting_date: date
+) -> date:
+    if leave_period.start_date is None:
+        return first_printing_sitting_date
+    return leave_period.start_date
+
+
+def _is_leave_period_covering_sitting_date(
+    leave_period: LeavePeriod,
+    first_printing_sitting_date: date,
+    last_present_sitting_date: Optional[date],
+    sitting_date: date,
+) -> bool:
+    start_date = _get_leave_period_start_date(leave_period, first_printing_sitting_date)
+    if sitting_date < start_date:
+        return False
+    if leave_period.end_date is not None:
+        return sitting_date <= leave_period.end_date
+    # NOTE: no dates and no end wording means the reader could not read the entry (UNREAD), so the period covers no date
+    if leave_period.start_date is None and leave_period.end_text is None:
+        return False
+    return last_present_sitting_date is None or last_present_sitting_date < start_date
+
+
+def _get_leave_note_printing_sort_key(
+    printing: LeavePeriodPrinting, sitting_date: date
+) -> tuple[int, int, int]:
+    if printing.sitting_date == sitting_date:
+        return (0, 0, printing.ordinal)
+    if printing.sitting_date < sitting_date:
+        return (1, (sitting_date - printing.sitting_date).days, printing.ordinal)
+    return (2, (printing.sitting_date - sitting_date).days, printing.ordinal)
+
+
+def _get_membership_id_to_leave_note(
+    sitting_date: date, absent_membership_ids: list[int], session: Session
+) -> dict[int, AttendanceLeaveNoteData]:
+    if CRUDLeavePeriodPrinting(session).get_count_by_sitting_date(sitting_date) == 0:
+        return {}
+    printings = CRUDLeavePeriodPrinting(session).get_all_by_membership_ids(
+        absent_membership_ids
+    )
+    leave_period_id_to_leave_period = {
+        leave_period.id: leave_period
+        for leave_period in CRUDLeavePeriod(session).get_by_ids(
+            sorted({printing.leave_period_id for printing in printings})
+        )
+    }
+    leave_period_id_to_first_printing_sitting_date: dict[int, date] = {}
+    for printing in printings:
+        leave_period_id_to_first_printing_sitting_date[printing.leave_period_id] = min(
+            printing.sitting_date,
+            leave_period_id_to_first_printing_sitting_date.get(
+                printing.leave_period_id, printing.sitting_date
+            ),
+        )
+    membership_ids_with_open_ended_leave_period = sorted(
+        {
+            printing.speaker_id
+            for printing in printings
+            if printing.speaker_id is not None
+            and leave_period_id_to_leave_period[printing.leave_period_id].end_date
+            is None
+        }
+    )
+    membership_id_to_last_present_sitting_date = CRUDAttendance(
+        session
+    ).get_membership_id_to_last_sitting_date_by_membership_ids_and_is_present_before_sitting_date(
+        membership_ids_with_open_ended_leave_period, True, sitting_date
+    )
+    membership_id_to_leave_note: dict[int, AttendanceLeaveNoteData] = {}
+    for printing in sorted(
+        printings,
+        key=lambda printing: _get_leave_note_printing_sort_key(printing, sitting_date),
+    ):
+        leave_period = leave_period_id_to_leave_period[printing.leave_period_id]
+        if (
+            printing.speaker_id is None
+            or printing.speaker_id in membership_id_to_leave_note
+            or not _is_leave_period_covering_sitting_date(
+                leave_period,
+                leave_period_id_to_first_printing_sitting_date[
+                    printing.leave_period_id
+                ],
+                membership_id_to_last_present_sitting_date.get(printing.speaker_id),
+                sitting_date,
+            )
+        ):
+            continue
+        membership_id_to_leave_note[printing.speaker_id] = AttendanceLeaveNoteData(
+            printing_sitting_date=(
+                None if printing.sitting_date == sitting_date else printing.sitting_date
+            ),
+            start_date=leave_period.start_date,
+            end_date=leave_period.end_date,
+            end_text=leave_period.end_text,
+        )
+    return membership_id_to_leave_note
+
+
 def _get_attendance_data(
-    attendance: Attendance, membership_id_to_person: dict[int, Person]
+    attendance: Attendance,
+    membership_id_to_person: dict[int, Person],
+    membership_id_to_leave_note: dict[int, AttendanceLeaveNoteData],
 ) -> AttendanceData:
     person = (
         membership_id_to_person.get(attendance.speaker_id)
+        if attendance.speaker_id is not None
+        else None
+    )
+    leave_note = (
+        membership_id_to_leave_note.get(attendance.speaker_id)
         if attendance.speaker_id is not None
         else None
     )
@@ -104,6 +218,7 @@ def _get_attendance_data(
             person_id=None,
             person_slug="",
             person_name="",
+            leave_note=leave_note,
         )
     return AttendanceData(
         name=attendance.speaker_name or "",
@@ -112,6 +227,7 @@ def _get_attendance_data(
         person_id=person.id,
         person_slug=get_person_slug(person.canonical_name),
         person_name=person.canonical_name,
+        leave_note=leave_note,
     )
 
 
@@ -144,6 +260,21 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
         }
     )
     membership_id_to_person = get_membership_id_to_person(membership_ids, session)
+    membership_id_to_leave_note = (
+        _get_membership_id_to_leave_note(
+            sitting_date,
+            sorted(
+                {
+                    attendance.speaker_id
+                    for attendance in attendances
+                    if attendance.speaker_id is not None and not attendance.is_present
+                }
+            ),
+            session,
+        )
+        if settings.is_leave_endpoints_enabled
+        else {}
+    )
     sitting_numbers = [
         report.sitting_number for report in reports if report.sitting_number is not None
     ]
@@ -171,7 +302,9 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
         is_attendance_available=len(attendances) > 0,
         attendance=sorted(
             (
-                _get_attendance_data(attendance, membership_id_to_person)
+                _get_attendance_data(
+                    attendance, membership_id_to_person, membership_id_to_leave_note
+                )
                 for attendance in attendances
             ),
             key=_get_attendance_sort_key,

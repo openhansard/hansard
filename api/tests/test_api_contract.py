@@ -194,6 +194,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ("SittingReportData", f"{_SITTING_INTERFACES_FILE}::SittingReportData"),
     ("AttendanceData", f"{_SITTING_INTERFACES_FILE}::AttendanceData"),
     (
+        "AttendanceLeaveNoteData",
+        f"{_SITTING_INTERFACES_FILE}::AttendanceLeaveNoteData",
+    ),
+    (
         "GetAllSittingsResponse",
         f"{_ALL_SITTINGS_INTERFACES_FILE}::GetAllSittingsResponse",
     ),

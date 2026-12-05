@@ -31,6 +31,14 @@ class CRUDLeavePeriodPrinting:
         )
         return list(self.session.exec(statement).all())
 
+    def get_count_by_sitting_date(self, sitting_date: date) -> int:
+        statement = (
+            select(func.count())
+            .select_from(LeavePeriodPrinting)
+            .where(col(LeavePeriodPrinting.sitting_date) == sitting_date)
+        )
+        return self.session.exec(statement).one()
+
     def get_max_sitting_date(self) -> Optional[date]:
         statement = select(func.max(col(LeavePeriodPrinting.sitting_date)))
         return self.session.exec(statement).one()

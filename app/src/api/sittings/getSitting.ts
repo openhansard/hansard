@@ -16,6 +16,13 @@ export interface SittingReportData {
   division_count: number
 }
 
+export interface AttendanceLeaveNoteData {
+  printing_sitting_date: string | null
+  start_date: string | null
+  end_date: string | null
+  end_text: string | null
+}
+
 export interface AttendanceData {
   name: string
   is_present: boolean
@@ -23,6 +30,7 @@ export interface AttendanceData {
   person_id: number | null
   person_slug: string
   person_name: string
+  leave_note: AttendanceLeaveNoteData | null
 }
 
 export interface GetSittingResponse {
