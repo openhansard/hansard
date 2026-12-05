@@ -20,12 +20,11 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import { LINK_CLASS_NAME } from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatParliament, formatSittingDate } from '@/lib/format'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
-import { cn, formatCount, isNotFoundError } from '@/lib/utils'
+import { formatCount, isNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 
@@ -75,20 +74,12 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
         <PageHeader
           title={`Sitting of ${formattedDate}`}
           description={
-            <>
-              <span className="print-source flex flex-wrap gap-x-5">
-                {description}
-                <LinkExternal href={buildSittingRecordUrl(data.sitting_date)}>
-                  source
-                </LinkExternal>
-              </span>
-              <a
-                href="#attendance"
-                className={cn(LINK_CLASS_NAME, 'block w-fit print:hidden')}
-              >
-                Attendance
-              </a>
-            </>
+            <span className="print-source flex flex-wrap gap-x-5">
+              {description}
+              <LinkExternal href={buildSittingRecordUrl(data.sitting_date)}>
+                source
+              </LinkExternal>
+            </span>
           }
           titleAction={
             <ButtonCopyLink
