@@ -33,7 +33,7 @@ The scraper's refresh role needs its own grants on the same table; they are unde
 
 ## Grants for leave periods and seat history
 
-The unreleased endpoints `GET /people/{person_id}/leave-periods`, `GET /leave-periods/latest-sitting` and `GET /seats` read three tables from scraper migration `e3b7c1d94a62`. Royce runs this as the owner role when the endpoints ship, after the migration is applied and the tables are filled. Until then no grant exists, and the endpoints answer 404 while `IS_UNRELEASED_ENDPOINTS_ENABLED` is off.
+The unreleased endpoints `GET /people/{person_id}/leave-periods`, `GET /leave-periods/latest-sitting` and `GET /seats` read three tables from scraper migration `e3b7c1d94a62`. Royce runs this as the owner role when the endpoints ship, after the migration is applied and the tables are filled. Until then no grant exists, and the endpoints answer 404 while `IS_LEAVE_ENDPOINTS_ENABLED` (leave) and `IS_UNRELEASED_ENDPOINTS_ENABLED` (seats) are off.
 
 ```sql
 GRANT SELECT ON leave_period, leave_period_printing, seat_holding TO hansard_api;
@@ -71,7 +71,7 @@ Check it as `hansard_api` with `SELECT count(*) FROM minutes_attendance_office;`
 
 ## Attached files
 
-The attached file endpoints read two tables the scraper adds in migration `81ba3804b972` (re-parented when it lands). Run this once the migration has been applied and before `IS_UNRELEASED_ENDPOINTS_ENABLED` is switched on. Without the grant, the role cannot read the tables, so a request to either endpoint fails while the setting is on.
+The attached file endpoints read two tables the scraper adds in migration `81ba3804b972` (re-parented when it lands). Run this once the migration has been applied and before `IS_ATTACHED_FILE_ENDPOINTS_ENABLED` is switched on. Without the grant, the role cannot read the tables, so a request to either endpoint fails while the setting is on.
 
 ```sql
 GRANT SELECT ON attached_file, attached_file_pointer TO hansard_api;

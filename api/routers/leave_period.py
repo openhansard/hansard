@@ -8,11 +8,11 @@ from schemas.leave_period import (
 )
 from services import leave_period as leave_period_service
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
-from validators.unreleased_endpoint import validate_can_read_unreleased_endpoint
+from validators.unreleased_endpoint import validate_can_read_leave_endpoint
 
 router = APIRouter(
     tags=["leave-periods"],
-    dependencies=[Depends(validate_can_read_unreleased_endpoint)],
+    dependencies=[Depends(validate_can_read_leave_endpoint)],
 )
 
 

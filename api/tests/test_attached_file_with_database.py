@@ -16,7 +16,7 @@ from utils.report_slug import get_normalised_report_slug
 
 pytestmark = pytest.mark.database
 
-_GATE_SETTING_NAME = "is_unreleased_endpoints_enabled"
+_GATE_SETTING_NAME = "is_attached_file_endpoints_enabled"
 _DOWNLOAD_URL_PREFIX = "https://sprs.parl.gov.sg/search/search/download?value="
 _SITTING_DATE = "1900-01-02"
 _SITTING_DATE_TEXT = "2-1-1900"
@@ -230,7 +230,7 @@ def seeded_rows() -> Generator[_SeededRows, None, None]:
 
 
 @pytest.fixture(autouse=True)
-def unreleased_endpoints_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+def attached_file_endpoints_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, _GATE_SETTING_NAME, True)
 
 

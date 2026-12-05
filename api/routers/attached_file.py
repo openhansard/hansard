@@ -10,11 +10,11 @@ from schemas.attached_file import (
 )
 from services import attached_file as attached_file_service
 from validators.request_limits import NO_NUL_BYTE_PATTERN
-from validators.unreleased_endpoint import validate_can_read_unreleased_endpoint
+from validators.unreleased_endpoint import validate_can_read_attached_file_endpoint
 
 router = APIRouter(
     tags=["attached-files"],
-    dependencies=[Depends(validate_can_read_unreleased_endpoint)],
+    dependencies=[Depends(validate_can_read_attached_file_endpoint)],
 )
 
 

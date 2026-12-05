@@ -10,7 +10,7 @@ from services import leave_period as leave_period_service
 from settings import settings
 
 _LATEST_SITTING_PATH = "/leave-periods/latest-sitting"
-_GATE_SETTING_NAME = "is_unreleased_endpoints_enabled"
+_GATE_SETTING_NAME = "is_leave_endpoints_enabled"
 _OK_STATUS_CODE = 200
 
 

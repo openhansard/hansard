@@ -10,10 +10,17 @@ from validators.unreleased_endpoint import validate_can_read_unreleased_endpoint
 _UNRELEASED_PATH = "/unreleased"
 _OK_STATUS_CODE = 200
 _GATE_SETTING_NAME = "is_unreleased_endpoints_enabled"
-_PERSON_LEAVE_AND_SEAT_PATHS = (
-    "/people/1/leave-periods",
-    "/leave-periods/latest-sitting",
-    "/seats?constituency=Aljunied",
+_LEAVE_SETTING_NAME = "is_leave_endpoints_enabled"
+_RELEASE_SETTING_NAMES = (
+    _GATE_SETTING_NAME,
+    _LEAVE_SETTING_NAME,
+    "is_report_link_endpoints_enabled",
+    "is_attached_file_endpoints_enabled",
+)
+_HELD_PATHS_AND_SETTING_NAMES = (
+    ("/people/1/leave-periods", _LEAVE_SETTING_NAME),
+    ("/leave-periods/latest-sitting", _LEAVE_SETTING_NAME),
+    ("/seats?constituency=Aljunied", _GATE_SETTING_NAME),
 )
 
 
@@ -30,8 +37,9 @@ def unreleased_client() -> TestClient:
     return TestClient(unreleased_app)
 
 
-def test_the_setting_is_off_by_default() -> None:
-    assert AppSettings.model_fields[_GATE_SETTING_NAME].default is False
+@pytest.mark.parametrize("setting_name", _RELEASE_SETTING_NAMES)
+def test_the_setting_is_off_by_default(setting_name: str) -> None:
+    assert AppSettings.model_fields[setting_name].default is False
 
 
 def test_an_unreleased_endpoint_answers_404_while_the_setting_is_off(
@@ -67,11 +75,11 @@ def test_an_unreleased_endpoint_answers_while_the_setting_is_on(
     assert response.status_code == _OK_STATUS_CODE
 
 
-@pytest.mark.parametrize("path", _PERSON_LEAVE_AND_SEAT_PATHS)
-def test_a_leave_or_seat_endpoint_answers_404_while_the_setting_is_off(
-    path: str, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(("path", "setting_name"), _HELD_PATHS_AND_SETTING_NAMES)
+def test_a_leave_or_seat_endpoint_answers_404_while_its_setting_is_off(
+    path: str, setting_name: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(settings, _GATE_SETTING_NAME, False)
+    monkeypatch.setattr(settings, setting_name, False)
 
     response = TestClient(app).get(path)
 

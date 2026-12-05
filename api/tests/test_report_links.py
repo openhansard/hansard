@@ -15,7 +15,7 @@ from services import report as report_service
 from settings import settings
 
 _REPORT_LINKS_PATH = "/reports/some-slug/links"
-_GATE_SETTING_NAME = "is_unreleased_endpoints_enabled"
+_GATE_SETTING_NAME = "is_report_link_endpoints_enabled"
 _VIEWED_SLUG = "viewed-1"
 _OTHER_SLUG = "other-1"
 _REPORT_ID_SUFFIX = "#"

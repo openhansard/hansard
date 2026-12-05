@@ -23,6 +23,9 @@ class AppSettings(BaseSettings):
     goatcounter_api_token: Optional[str] = None
     is_public_mode: bool = Field(default=False, validation_alias="PUBLIC_MODE")
     is_unreleased_endpoints_enabled: bool = False
+    is_leave_endpoints_enabled: bool = False
+    is_report_link_endpoints_enabled: bool = False
+    is_attached_file_endpoints_enabled: bool = False
 
     @field_validator("is_public_mode", mode="before")
     @classmethod
