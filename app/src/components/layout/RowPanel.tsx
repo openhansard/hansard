@@ -1,6 +1,10 @@
+import {
+  BEFORE_MATCH_EVENT,
+  UNTIL_FOUND_HIDDEN_VALUE,
+} from '@/constants/layout/constants'
 import { cn } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 
 interface RowPanelProps {
   label: ReactNode
@@ -18,7 +22,21 @@ export function RowPanel({
   children,
 }: RowPanelProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false)
+  const namesRef = useRef<HTMLDivElement>(null)
   const Chevron = isOpen ? ChevronUp : ChevronDown
+
+  // React writes hidden="" for any truthy value and has no beforematch prop, so the row sets both itself; find in page then reaches folded names
+  useLayoutEffect(() => {
+    const names = namesRef.current
+    if (names === null) return
+    if (isOpen) names.removeAttribute('hidden')
+    else names.setAttribute('hidden', UNTIL_FOUND_HIDDEN_VALUE)
+    function openNames() {
+      setIsOpen(true)
+    }
+    names.addEventListener(BEFORE_MATCH_EVENT, openNames)
+    return () => names.removeEventListener(BEFORE_MATCH_EVENT, openNames)
+  }, [isOpen])
 
   function toggleNames() {
     setIsOpen((wasOpen) => !wasOpen)
@@ -47,11 +65,16 @@ export function RowPanel({
         <span className="col-start-2 row-start-1 text-right whitespace-nowrap tabular-nums @lg:col-start-3">
           {countText}
         </span>
-        <span className="text-muted-foreground col-start-3 row-start-1 flex h-5 items-center @lg:col-start-4">
+        <span className="text-muted-foreground col-start-3 row-start-1 flex h-5 items-center @lg:col-start-4 print:invisible">
           <Chevron aria-hidden="true" className="size-4" />
         </span>
       </button>
-      {isOpen && <div className="col-span-full @lg:col-[2/-1]">{children}</div>}
+      <div
+        ref={namesRef}
+        className="col-span-full @lg:col-[2/-1] [&[hidden]]:absolute"
+      >
+        {children}
+      </div>
     </>
   )
 }

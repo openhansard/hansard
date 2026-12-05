@@ -151,6 +151,11 @@ body[data-scroll-locked]:has([data-slot='select-content']) {
   .print-source a[href]::after {
     content: ' (' attr(href) ')';
   }
+  [hidden='until-found'] {
+    display: block !important;
+    content-visibility: visible !important;
+    position: static !important;
+  }
 }
 
 @layer base {
