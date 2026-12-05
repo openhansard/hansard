@@ -1,13 +1,13 @@
 import { ENTITY_LINK_CLASS_NAME } from '@/constants/constants'
-import type { DivisionMember } from '@/lib/divisionPanel'
+import type { PanelMember } from '@/lib/divisionPanel'
 import { buildPersonSlug } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
 interface TextPanelMemberProps {
-  member: DivisionMember
+  member: PanelMember
 }
 
-function renderName(member: DivisionMember) {
+function renderName(member: PanelMember) {
   if (member.personId === null || member.personSlug === null) {
     return member.name
   }

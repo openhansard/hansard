@@ -7,7 +7,7 @@ import {
 } from '@/constants/divisions/constants'
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
 
-export interface DivisionMember {
+export interface PanelMember {
   name: string
   personId: number | null
   personSlug: string | null
@@ -16,8 +16,8 @@ export interface DivisionMember {
 
 export interface DivisionChoiceGroup {
   choice: DivisionVoteChoice
-  members: DivisionMember[]
-  runs: DivisionMember[][]
+  members: PanelMember[]
+  runs: PanelMember[][]
 }
 
 export interface DivisionRow {
@@ -45,7 +45,7 @@ const SPLIT_RANK = 1
 const NO_ONLY_RANK = 2
 const ABSTAIN_ONLY_RANK = 3
 
-function buildMember(vote: ReportDivisionVoteData): DivisionMember {
+function buildMember(vote: ReportDivisionVoteData): PanelMember {
   const isLinked = vote.person_id !== null && vote.person_slug !== null
   return {
     name: isLinked
@@ -57,12 +57,12 @@ function buildMember(vote: ReportDivisionVoteData): DivisionMember {
   }
 }
 
-function compareMembers(first: DivisionMember, second: DivisionMember): number {
+function compareMembers(first: PanelMember, second: PanelMember): number {
   return first.name.localeCompare(second.name, NAME_COLLATION_LOCALE)
 }
 
-export function splitIntoRuns(members: DivisionMember[]): DivisionMember[][] {
-  const runs: DivisionMember[][] = []
+export function splitIntoRuns(members: PanelMember[]): PanelMember[][] {
+  const runs: PanelMember[][] = []
   for (
     let start = 0;
     start < members.length;

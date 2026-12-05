@@ -1,16 +1,16 @@
 import type { AttendanceData } from '@/api/sittings/getSitting'
 import { NUMBER_LOCALE } from '@/constants/constants'
 import { AttendanceRowKey } from '@/constants/sittings/enums'
-import { type DivisionMember, splitIntoRuns } from '@/lib/divisionPanel'
+import { type PanelMember, splitIntoRuns } from '@/lib/divisionPanel'
 
 export interface AttendanceRow {
   key: AttendanceRowKey
-  members: DivisionMember[]
-  runs: DivisionMember[][]
+  members: PanelMember[]
+  runs: PanelMember[][]
   countText: string
 }
 
-function buildAttendanceMember(member: AttendanceData): DivisionMember {
+function buildAttendanceMember(member: AttendanceData): PanelMember {
   const isLinked = member.person_id !== null
   return {
     name: isLinked ? member.person_name : member.name,
