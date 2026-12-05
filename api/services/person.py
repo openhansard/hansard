@@ -19,7 +19,6 @@ from enums import PersonReportFilter, ReportType
 from exceptions.person import PersonNotFoundException
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.person import (
-    GetAllPartiesResponse,
     GetAllPersonsResponse,
     GetPersonReportsResponse,
     GetPersonResponse,
@@ -438,10 +437,6 @@ def get_person_reports(
             )
         ],
     )
-
-
-def get_all_parties(session: Session) -> GetAllPartiesResponse:
-    return GetAllPartiesResponse(parties=CRUDMembership(session).get_all_parties())
 
 
 def get_person_path_of_old_id(old_person_id: int, session: Session) -> Optional[str]:

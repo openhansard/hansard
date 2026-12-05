@@ -17,7 +17,6 @@ from routers import (
     office,
     office_ministry,
     parliament,
-    party,
     person,
     person_bill,
     person_office,
@@ -63,7 +62,6 @@ app.include_router(parliament.router)
 app.include_router(person.router)
 app.include_router(leave_period.router)
 app.include_router(seat.router)
-app.include_router(party.router)
 app.include_router(search.router)
 app.include_router(coverage.router)
 app.include_router(refresh.router)

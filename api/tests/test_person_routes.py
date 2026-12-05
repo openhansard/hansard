@@ -11,7 +11,6 @@ from database.report_asker import ReportAsker
 from database.speaker import Speaker
 from enums import PersonReportFilter
 from schemas.person import (
-    GetAllPartiesResponse,
     GetAllPersonsResponse,
     GetPersonReportsResponse,
     GetPersonResponse,
@@ -103,13 +102,3 @@ def test_a_person_reports_filtered_to_questions_asked_list_only_asked_reports(
     assert body["questions_asked_count"] == _ASKER_QUESTIONS_ASKED_COUNT
     assert body["reports"]
     assert {report["report_slug"] for report in body["reports"]} <= asked_report_slugs
-
-
-def test_all_parties_answer_200_with_their_shape(api_client: TestClient) -> None:
-    response = api_client.get("/parties")
-
-    assert response.status_code == status.HTTP_200_OK
-    assert response.headers["cache-control"] == "public, max-age=3600"
-    body = response.json()
-    assert GetAllPartiesResponse.model_validate(body).model_dump(mode="json") == body
-    assert body["parties"]

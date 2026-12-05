@@ -339,9 +339,8 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ("MinutesData", f"{_ALL_MINUTES_INTERFACES_FILE}::MinutesData"),
 )
 
-# NOTE: the frontend never calls /parties or /search-counts, so these have no interface.
+# NOTE: the frontend never calls /search-counts, so these have no interface.
 _SCHEMAS_WITHOUT_FRONTEND_INTERFACE = (
-    "GetAllPartiesResponse",
     "GetSearchCountsResponse",
     "HealthResponse",
     "SearchCountData",

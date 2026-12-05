@@ -80,10 +80,6 @@ class CRUDMembership:
         statement = select(Speaker).where(*filters)
         return list(self.session.exec(statement).all())
 
-    def get_all_parties(self) -> list[str]:
-        statement = select(Speaker.party).distinct().order_by(Speaker.party)
-        return list(self.session.exec(statement).all())
-
     def get_count(self) -> int:
         statement = select(func.count()).select_from(Speaker)
         return self.session.exec(statement).one()

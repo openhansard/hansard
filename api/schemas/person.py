@@ -105,7 +105,3 @@ class GetPersonReportsResponse(BaseModel):
     total_count: int
     questions_asked_count: int
     type_counts: list[ReportTypeCountData]
-
-
-class GetAllPartiesResponse(BaseModel):
-    parties: list[str]
