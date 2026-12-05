@@ -4,14 +4,20 @@ import {
 } from '@/components/layout/PopoverDefinition'
 import { TextHighlighted } from '@/components/reports/TextHighlighted'
 import { TRANSCRIPT_APPEARANCE_CLASS_NAME } from '@/constants/appearance/constants'
+import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
 import { TRANSCRIPT_FOOTNOTE_CLASS_NAME } from '@/constants/reports/constants'
 import {
   TranscriptSegmentKind,
   TranscriptStyle,
 } from '@/constants/reports/enums'
+import type { TranscriptLinkRange } from '@/lib/reportLinks'
+import { splitTranscriptByLinks } from '@/lib/reportLinks'
+import type { TranscriptSegment } from '@/lib/transcript'
 import { parseTranscriptInline } from '@/lib/transcript'
 import { cn } from '@/lib/utils'
+import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { Fragment } from 'react'
 
 interface TextTranscriptProps {
   transcript: string
@@ -20,6 +26,7 @@ interface TextTranscriptProps {
   highlightPattern?: RegExp
   trailing?: ReactNode
   definition?: string
+  linkRanges?: TranscriptLinkRange[]
 }
 
 export function TextTranscript({
@@ -29,6 +36,7 @@ export function TextTranscript({
   highlightPattern,
   trailing,
   definition,
+  linkRanges = [],
 }: TextTranscriptProps) {
   const segments = parseTranscriptInline(transcript)
 
@@ -37,7 +45,7 @@ export function TextTranscript({
     transcriptStyle === TranscriptStyle.QUOTED ||
     transcriptStyle === TranscriptStyle.STAGE_DIRECTION
 
-  const transcriptText = segments.map((segment, index) => {
+  function renderSegment(segment: TranscriptSegment, index: number) {
     const text = (
       <TextHighlighted text={segment.text} pattern={highlightPattern} />
     )
@@ -48,7 +56,26 @@ export function TextTranscript({
       return <em key={index}>{text}</em>
     }
     return <span key={index}>{text}</span>
-  })
+  }
+
+  const transcriptText = splitTranscriptByLinks(segments, linkRanges).map(
+    (part, partIndex) => {
+      const partText = part.segments.map(renderSegment)
+      if (part.reportSlug === null) {
+        return <Fragment key={partIndex}>{partText}</Fragment>
+      }
+      return (
+        <Link
+          key={partIndex}
+          to="/reports/$reportSlug"
+          params={{ reportSlug: part.reportSlug }}
+          className={UNDERLINED_LINK_CLASS_NAME}
+        >
+          {partText}
+        </Link>
+      )
+    }
+  )
 
   const content = (
     <>

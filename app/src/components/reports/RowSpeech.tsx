@@ -17,6 +17,7 @@ import {
   TranscriptStyle,
 } from '@/constants/reports/enums'
 import { buildSpeechCitation } from '@/lib/citation'
+import type { TranscriptLinkRange } from '@/lib/reportLinks'
 import {
   buildInferredCreditSentences,
   getSpeakerLabelSource,
@@ -38,6 +39,7 @@ interface RowSpeechProps {
   hasColumnMarkers: boolean
   highlightPattern?: RegExp
   divisionNoteText?: string
+  linkRanges?: TranscriptLinkRange[]
 }
 
 function getTranscriptStyle(speech: SpeechData): TranscriptStyle {
@@ -90,6 +92,7 @@ export function RowSpeech({
   hasColumnMarkers,
   highlightPattern,
   divisionNoteText,
+  linkRanges,
 }: RowSpeechProps) {
   const speakerLabelSource = getSpeakerLabelSource(
     speech.speaker_label,
@@ -273,6 +276,7 @@ export function RowSpeech({
           highlightPattern={highlightPattern}
           trailing={<PopoverSpeechActions {...speechActionContext} />}
           definition={divisionNoteText}
+          linkRanges={linkRanges}
         />
       </div>
       <ActionBarSpeechCopy {...speechActionContext} />

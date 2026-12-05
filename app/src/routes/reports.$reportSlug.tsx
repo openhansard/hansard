@@ -1,6 +1,7 @@
 import { ApiError } from '@/api/client'
 import type { GetReportResponse } from '@/api/reports/getReport'
 import { useGetReport } from '@/api/reports/getReport'
+import { useGetReportLinks } from '@/api/reports/getReportLinks'
 import { useGetReportMatchedWords } from '@/api/reports/getReportMatchedWords'
 import { TextSource } from '@/components/layout/TextSource'
 import { ListReportNeighbours } from '@/components/reports/ListReportNeighbours'
@@ -13,6 +14,7 @@ import { NoticeTextNotPublished } from '@/components/reports/NoticeTextNotPublis
 import { NoticeTextUnavailable } from '@/components/reports/NoticeTextUnavailable'
 import { SectionReportHeader } from '@/components/reports/SectionReportHeader'
 import { SkeletonReport } from '@/components/reports/SkeletonReport'
+import { SkeletonReportEnd } from '@/components/reports/SkeletonReportEnd'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import {
   HTTP_GONE,
@@ -25,6 +27,8 @@ import { SEARCH_WORDS_MAX_LENGTH } from '@/constants/search/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { formatSittingDate } from '@/lib/format'
 import { parseHighlightTerms } from '@/lib/highlight'
+import type { TranscriptLinkRange } from '@/lib/reportLinks'
+import { formatReportLinkLabel, placeReportLinks } from '@/lib/reportLinks'
 import { formatReportPageTitle } from '@/lib/reportTitle'
 import { isNotFoundError, isTextPublished } from '@/lib/utils'
 import { createFileRoute } from '@tanstack/react-router'
@@ -48,10 +52,17 @@ function isReportTextUnavailable(report: GetReportResponse) {
   )
 }
 
+function getRelatedReportSlugs(report: GetReportResponse): string[] {
+  return [report.referenced_written_answer, report.referencing_oral_answer]
+    .filter((relatedReport) => relatedReport !== null)
+    .map((relatedReport) => relatedReport.report_slug)
+}
+
 function renderBody(
   report: GetReportResponse,
   highlightTerms: string[],
-  highlightWords: string[]
+  highlightWords: string[],
+  linkRangesByOrdinal: Map<number, TranscriptLinkRange[]>
 ) {
   if (isReportTextUnavailable(report)) {
     return (
@@ -64,6 +75,7 @@ function renderBody(
       report={report}
       highlightTerms={highlightTerms}
       highlightWords={highlightWords}
+      linkRangesByOrdinal={linkRangesByOrdinal}
     />
   )
 }
@@ -87,6 +99,8 @@ export const Route = createFileRoute('/reports/$reportSlug')({
       report_slug: reportSlug,
       q: highlightTerms.join(' '),
     })
+    const { data: linksResponse, isLoading: isLoadingLinks } =
+      useGetReportLinks({ report_slug: reportSlug })
     useDocumentTitle(
       data &&
         `${formatReportPageTitle(data)}, ${formatSittingDate(data.sitting_date)}, ${REPORT_RECORD_NAME}`
@@ -110,6 +124,16 @@ export const Route = createFileRoute('/reports/$reportSlug')({
       )
     }
 
+    const reportLinkPlacement = placeReportLinks(
+      linksResponse?.links ?? [],
+      data.speeches,
+      getRelatedReportSlugs(data)
+    )
+    const hasRelatedReportLines =
+      data.referenced_written_answer !== null ||
+      data.referencing_oral_answer !== null ||
+      reportLinkPlacement.linksBelowReport.length > 0
+
     return (
       <div className="space-y-8">
         <div className="space-y-6">
@@ -119,32 +143,54 @@ export const Route = createFileRoute('/reports/$reportSlug')({
               isReportTextUnavailable(data) ? null : data.official_record_url
             }
           />
-          {renderBody(data, highlightTerms, matchedWordsResponse?.words ?? [])}
+          {renderBody(
+            data,
+            highlightTerms,
+            matchedWordsResponse?.words ?? [],
+            reportLinkPlacement.rangesByOrdinal
+          )}
         </div>
-        {data.referenced_written_answer !== null && (
-          <NoticeReferencedReport
-            label={REFERENCED_WRITTEN_ANSWER_LABEL}
-            report={data.referenced_written_answer}
-          />
+        {isLoadingLinks ? (
+          <SkeletonReportEnd />
+        ) : (
+          <>
+            {hasRelatedReportLines && (
+              <div className="space-y-1">
+                {data.referenced_written_answer !== null && (
+                  <NoticeReferencedReport
+                    label={REFERENCED_WRITTEN_ANSWER_LABEL}
+                    report={data.referenced_written_answer}
+                  />
+                )}
+                {data.referencing_oral_answer !== null && (
+                  <NoticeReferencedReport
+                    label={REFERENCING_ORAL_ANSWER_LABEL}
+                    report={data.referencing_oral_answer}
+                  />
+                )}
+                {reportLinkPlacement.linksBelowReport.map((link) => (
+                  <NoticeReferencedReport
+                    key={link.report_slug}
+                    label={formatReportLinkLabel(link)}
+                    report={link}
+                  />
+                ))}
+              </div>
+            )}
+            <ListReportNeighbours
+              sittingDate={data.sitting_date}
+              previousReport={data.previous_report}
+              nextReport={data.next_report}
+            />
+            <div className="border-separator space-y-1 border-t pt-4">
+              <TextSource
+                sittingDate={data.sitting_date}
+                officialRecordUrl={null}
+              />
+              <TextReportProblem title={data.title} />
+            </div>
+          </>
         )}
-        {data.referencing_oral_answer !== null && (
-          <NoticeReferencedReport
-            label={REFERENCING_ORAL_ANSWER_LABEL}
-            report={data.referencing_oral_answer}
-          />
-        )}
-        <ListReportNeighbours
-          sittingDate={data.sitting_date}
-          previousReport={data.previous_report}
-          nextReport={data.next_report}
-        />
-        <div className="border-separator space-y-1 border-t pt-4">
-          <TextSource
-            sittingDate={data.sitting_date}
-            officialRecordUrl={null}
-          />
-          <TextReportProblem title={data.title} />
-        </div>
       </div>
     )
   },

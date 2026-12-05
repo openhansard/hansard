@@ -1,4 +1,8 @@
-import { ColumnNote, ReportType } from '@/constants/reports/enums'
+import {
+  ColumnNote,
+  ReportLinkRelation,
+  ReportType,
+} from '@/constants/reports/enums'
 
 export const REPORT_TYPE_LABELS: Record<ReportType, string> = {
   [ReportType.ORAL_ANSWER]: 'Oral answer',
@@ -310,6 +314,12 @@ export const LOST_CHARACTER_DEFINITION =
 
 export const REFERENCED_WRITTEN_ANSWER_LABEL = 'Related written answer'
 export const REFERENCING_ORAL_ANSWER_LABEL = 'Related oral answer'
+export const REPORT_LINK_RELATION_LABELS: Record<ReportLinkRelation, string> = {
+  [ReportLinkRelation.CORRECTED_BY]: 'Corrected by',
+  [ReportLinkRelation.CORRECTS]: 'Corrects',
+  [ReportLinkRelation.CONTINUES]: 'Debate resumed from',
+  [ReportLinkRelation.REFERS_TO]: 'Refers to',
+}
 
 export const PREVIOUS_REPORT_LABEL = 'Previous report'
 export const NEXT_REPORT_LABEL = 'Next report'
