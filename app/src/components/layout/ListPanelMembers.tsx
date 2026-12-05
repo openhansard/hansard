@@ -39,6 +39,7 @@ function renderName(
       personSlug={member.personSlug}
       sittingDate={personCardSitting.sittingDate}
       parliamentNumber={personCardSitting.parliamentNumber}
+      printedSeat={member.seat}
     >
       {link}
     </HoverCardPerson>

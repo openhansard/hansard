@@ -6,6 +6,8 @@ import { isSittingMember } from '@/lib/utils'
 
 const OFFICE_SEPARATOR = '; '
 
+const SEAT_SEPARATOR = ', '
+
 export function getMembershipInParliament(
   memberships: PersonMembershipData[],
   parliamentNumber: number
@@ -16,6 +18,14 @@ export function getMembershipInParliament(
       (parliamentNumber === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER &&
         membership.is_legislative_assembly)
   )
+}
+
+export function formatSeatAtSitting(
+  membership: PersonMembershipData | undefined,
+  printedSeat: string | null
+): string {
+  if (printedSeat !== null) return printedSeat
+  return membership?.constituencies.join(SEAT_SEPARATOR) ?? ''
 }
 
 export function formatPrintedOfficeAtSitting(

@@ -197,6 +197,7 @@ export function RowSpeech({
           personSlug={speech.person_slug}
           sittingDate={sittingDate}
           parliamentNumber={parliamentNumber}
+          printedSeat={null}
         >
           <Link
             to="/people/$personSlug"

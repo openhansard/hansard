@@ -6,6 +6,7 @@ import { AttendanceOfficeSource, OfficeClass } from '@/constants/offices/enums'
 import {
   formatLatestPrintedOffice,
   formatPrintedOfficeAtSitting,
+  formatSeatAtSitting,
   getMembershipInParliament,
 } from '@/lib/personSummary'
 import { describe, expect, it } from 'vitest'
@@ -252,5 +253,30 @@ describe('formatPrintedOfficeAtSitting', () => {
       ''
     )
     expect(formatPrintedOfficeAtSitting([], '2024-05-07')).toBe('')
+  })
+})
+
+describe('formatSeatAtSitting', () => {
+  const twoSeatMembership: PersonMembershipData = {
+    ...buildMembership(1),
+    constituencies: ['Bukit Panjang', 'Hong Lim'],
+  }
+
+  it('shows the seat the attendance list printed, not every seat of the membership', () => {
+    expect(formatSeatAtSitting(twoSeatMembership, 'Hong Lim')).toBe('Hong Lim')
+  })
+
+  it('shows no seat when the attendance list printed none', () => {
+    expect(formatSeatAtSitting(twoSeatMembership, '')).toBe('')
+  })
+
+  it("lists the membership's seats when no printed seat is given", () => {
+    expect(formatSeatAtSitting(twoSeatMembership, null)).toBe(
+      'Bukit Panjang, Hong Lim'
+    )
+  })
+
+  it('shows no seat without a membership', () => {
+    expect(formatSeatAtSitting(undefined, null)).toBe('')
   })
 })

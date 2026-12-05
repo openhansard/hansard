@@ -11,6 +11,7 @@ import { LINK_CLASS_NAME } from '@/constants/constants'
 import { formatMembershipParliaments } from '@/lib/format'
 import {
   formatPrintedOfficeAtSitting,
+  formatSeatAtSitting,
   getMembershipInParliament,
 } from '@/lib/personSummary'
 import { isSittingMember } from '@/lib/utils'
@@ -29,6 +30,7 @@ interface HoverCardPersonProps {
   personSlug: string
   sittingDate: string
   parliamentNumber: number
+  printedSeat: string | null
 }
 
 export function HoverCardPerson({
@@ -37,6 +39,7 @@ export function HoverCardPerson({
   personSlug,
   sittingDate,
   parliamentNumber,
+  printedSeat,
 }: HoverCardPersonProps) {
   return (
     <HoverCard openDelay={OPEN_DELAY_MS} closeDelay={CLOSE_DELAY_MS}>
@@ -47,6 +50,7 @@ export function HoverCardPerson({
           personSlug={personSlug}
           sittingDate={sittingDate}
           parliamentNumber={parliamentNumber}
+          printedSeat={printedSeat}
         />
       </HoverCardContent>
     </HoverCard>
@@ -61,6 +65,7 @@ interface PersonLinksProps {
 interface CardPersonSummaryProps extends PersonLinksProps {
   sittingDate: string
   parliamentNumber: number
+  printedSeat: string | null
 }
 
 function CardPersonSummary({
@@ -68,6 +73,7 @@ function CardPersonSummary({
   personSlug,
   sittingDate,
   parliamentNumber,
+  printedSeat,
 }: CardPersonSummaryProps) {
   const person = useGetPerson({ person_id: personId })
   const printedRanges = useGetPersonPrintedRanges({ person_id: personId })
@@ -90,7 +96,7 @@ function CardPersonSummary({
     data.memberships,
     parliamentNumber
   )
-  const seat = membership?.constituencies.join(', ') ?? ''
+  const seat = formatSeatAtSitting(membership, printedSeat)
   const office =
     printedRanges.data === undefined
       ? ''
