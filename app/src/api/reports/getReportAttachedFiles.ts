@@ -1,3 +1,12 @@
+import { apiGet } from '@/api/client'
+import { canListAttachedFiles } from '@/lib/attachedFiles'
+import { useQuery } from '@tanstack/react-query'
+
+export interface GetReportAttachedFilesRequest {
+  report_slug: string
+  sitting_date: string | undefined
+}
+
 export type AttachedFileKind = 'ANNEX' | 'VERNACULAR'
 
 export interface AttachedFileData {
@@ -18,4 +27,23 @@ export interface AttachedFilePointerData {
 
 export interface GetReportAttachedFilesResponse {
   pointers: AttachedFilePointerData[]
+}
+
+async function getReportAttachedFilesResponse(
+  request: GetReportAttachedFilesRequest
+): Promise<GetReportAttachedFilesResponse> {
+  return apiGet<GetReportAttachedFilesResponse>(
+    `/reports/${encodeURIComponent(request.report_slug)}/attached-files`
+  )
+}
+
+// The sitting date only decides whether to ask, so it stays out of the key.
+export function useGetReportAttachedFiles(
+  request: GetReportAttachedFilesRequest
+) {
+  return useQuery({
+    queryKey: ['reports', request.report_slug, 'attached-files'],
+    queryFn: () => getReportAttachedFilesResponse(request),
+    enabled: canListAttachedFiles(request.sitting_date),
+  })
 }

@@ -1,4 +1,11 @@
+import { apiGet } from '@/api/client'
 import type { AttachedFileKind } from '@/api/reports/getReportAttachedFiles'
+import { canListAttachedFiles } from '@/lib/attachedFiles'
+import { useQuery } from '@tanstack/react-query'
+
+export interface GetSittingAttachedFilesRequest {
+  sitting_date: string
+}
 
 export interface SittingAttachedFilePointerData {
   report_slug: string
@@ -23,4 +30,22 @@ export interface SittingAttachedFileData {
 export interface GetSittingAttachedFilesResponse {
   files: SittingAttachedFileData[]
   unlisted_pointers: SittingAttachedFilePointerData[]
+}
+
+async function getSittingAttachedFilesResponse(
+  request: GetSittingAttachedFilesRequest
+): Promise<GetSittingAttachedFilesResponse> {
+  return apiGet<GetSittingAttachedFilesResponse>(
+    `/sittings/${encodeURIComponent(request.sitting_date)}/attached-files`
+  )
+}
+
+export function useGetSittingAttachedFiles(
+  request: GetSittingAttachedFilesRequest
+) {
+  return useQuery({
+    queryKey: ['sittings', request.sitting_date, 'attached-files'],
+    queryFn: () => getSittingAttachedFilesResponse(request),
+    enabled: canListAttachedFiles(request.sitting_date),
+  })
 }
