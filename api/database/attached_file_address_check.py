@@ -16,7 +16,7 @@ class AttachedFileAddressCheck(SQLModel, table=True):
     checked_at: datetime = Field(
         sa_column=Column(DateTime(timezone=True), nullable=False)
     )
-    status_code: Optional[int] = None
+    status_code: int
     content_type: Optional[str] = None
     content_disposition: Optional[str] = None
     is_body_empty: bool
