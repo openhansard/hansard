@@ -19,9 +19,9 @@ import {
   getPersonsMembershipToPartyNote,
   isSittingMember,
 } from '@/lib/utils'
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import { Users } from 'lucide-react'
-import { Fragment } from 'react'
+import { Fragment, startTransition, useEffect, useState } from 'react'
 
 interface ListPersonsProps {
   persons: PersonData[]
@@ -31,6 +31,11 @@ interface ListPersonsProps {
 }
 
 const LETTER_HEADING_ID_PREFIX = 'letter-'
+
+const FIRST_SCREEN_PERSON_COUNT = 40
+
+// History entries that have shown this list since the page loaded.
+const shownHistoryEntryKeys = new Set<string>()
 
 function groupPersonsByLetter(
   persons: PersonData[]
@@ -52,6 +57,33 @@ export function ListPersons({
   constituencyPattern,
 }: ListPersonsProps) {
   const membershipToPartyNote = getPersonsMembershipToPartyNote(persons)
+  const historyEntryKey = useLocation({
+    select: (location) => location.state.__TSR_key,
+  })
+  // NOTE: arriving from the menu draws the first screen of rows at once and the rest straight after, because building every row before the first paint froze Firefox for about 130 ms. Coming back to an entry that showed the list, as Back does, draws every row at once, so the router can restore the reader's place on a page of full height.
+  const [isEveryRowShown, setIsEveryRowShown] = useState<boolean>(
+    () =>
+      historyEntryKey === undefined ||
+      shownHistoryEntryKeys.has(historyEntryKey)
+  )
+  const shownPersons = isEveryRowShown
+    ? persons
+    : persons.slice(0, FIRST_SCREEN_PERSON_COUNT)
+
+  useEffect(
+    function rememberHistoryEntryShown() {
+      if (historyEntryKey !== undefined)
+        shownHistoryEntryKeys.add(historyEntryKey)
+    },
+    [historyEntryKey]
+  )
+
+  useEffect(
+    function showEveryRowAfterFirstScreen() {
+      if (!isEveryRowShown) startTransition(() => setIsEveryRowShown(true))
+    },
+    [isEveryRowShown]
+  )
 
   function renderPerson(person: PersonData) {
     return (
@@ -117,24 +149,26 @@ export function ListPersons({
     <>
       <div className="space-y-2">
         <div className="space-y-8">
-          {[...groupPersonsByLetter(persons)].map(([letter, letterPersons]) => {
-            const headingId = `${LETTER_HEADING_ID_PREFIX}${letter}`
-            return (
-              <section
-                key={letter}
-                aria-labelledby={headingId}
-                className="space-y-2"
-              >
-                <HeadingSection
-                  id={headingId}
-                  name={letter}
-                  className={SECTION_HEADING_ROW_CLASS_NAME}
-                  headingClassName={SECTION_HEADING_CLASS_NAME}
-                />
-                <ul>{letterPersons.map(renderPerson)}</ul>
-              </section>
-            )
-          })}
+          {[...groupPersonsByLetter(shownPersons)].map(
+            ([letter, letterPersons]) => {
+              const headingId = `${LETTER_HEADING_ID_PREFIX}${letter}`
+              return (
+                <section
+                  key={letter}
+                  aria-labelledby={headingId}
+                  className="space-y-2"
+                >
+                  <HeadingSection
+                    id={headingId}
+                    name={letter}
+                    className={SECTION_HEADING_ROW_CLASS_NAME}
+                    headingClassName={SECTION_HEADING_CLASS_NAME}
+                  />
+                  <ul>{letterPersons.map(renderPerson)}</ul>
+                </section>
+              )
+            }
+          )}
         </div>
         <div role="status">
           {persons.length === 0 ? (
