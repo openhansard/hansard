@@ -1,6 +1,7 @@
 import { apiGet } from '@/api/client'
 import { FIRST_PAGE, SEARCH_STALE_TIME } from '@/constants/constants'
 import type { ReportType, SpeechKind } from '@/constants/reports/enums'
+import { VISIBLE_SPEECH_MATCHES_PER_REPORT } from '@/constants/search/constants'
 import type { SearchSort } from '@/constants/search/enums'
 import { buildQueryString } from '@/lib/utils'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
@@ -59,6 +60,7 @@ async function getSearchSpeechesResponse(
       act: request.act,
       sort: request.sort,
       page,
+      matches_per_report: VISIBLE_SPEECH_MATCHES_PER_REPORT,
     })}`
   )
 }

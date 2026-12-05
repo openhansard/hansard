@@ -452,11 +452,10 @@ export const Route = createFileRoute('/search')({
         )
       }
       const [firstPage] = speeches.data.pages
-      const results = speeches.data.pages.flatMap((page) => page.results)
       return (
         <div className="space-y-4">
           <ListSpeechMatches
-            resultPages={speeches.data.pages.map((page) => page.results)}
+            results={speeches.data.pages.flatMap((page) => page.results)}
             searchRequest={speechesRequest}
             hasWords={hasWords}
             exactWord={exactWord}
@@ -477,7 +476,8 @@ export const Route = createFileRoute('/search')({
                 hasSnippets
               />
             }
-            shownCount={results.length}
+            // NOTE: the pages hold every report among the counted matches, and a report's other matches open under it, so only a capped count leaves matches out
+            shownCount={firstPage.total_count}
             totalCount={firstPage.total_count}
             isTotalCapped={firstPage.is_total_capped}
           />

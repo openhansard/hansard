@@ -22,35 +22,24 @@ import { useMemo } from 'react'
 const EMPTY_WORDS_TITLE = 'No speech matches'
 const EMPTY_FILTERS_TITLE = 'No speeches'
 
-// A report keeps the matches from the page it first appeared on. Its matches
-// on later pages are counted in report_match_count, so a group above the
-// reader never grows.
-function groupSpeechMatchesByReport(resultPages: SpeechMatchData[][]) {
-  const reportSlugToGroup = new Map<
-    string,
-    { firstPageIndex: number; speeches: SpeechMatchData[] }
-  >()
-  resultPages.forEach((pageResults, pageIndex) => {
-    for (const result of pageResults) {
-      const group = reportSlugToGroup.get(result.report_slug)
-      if (group === undefined) {
-        reportSlugToGroup.set(result.report_slug, {
-          firstPageIndex: pageIndex,
-          speeches: [result],
-        })
-      } else if (group.firstPageIndex === pageIndex) {
-        group.speeches.push(result)
-      }
+function groupSpeechMatchesByReport(results: SpeechMatchData[]) {
+  const reportSlugToSpeeches = new Map<string, SpeechMatchData[]>()
+  for (const result of results) {
+    const speeches = reportSlugToSpeeches.get(result.report_slug)
+    if (speeches === undefined) {
+      reportSlugToSpeeches.set(result.report_slug, [result])
+    } else {
+      speeches.push(result)
     }
-  })
-  return Array.from(reportSlugToGroup, ([reportSlug, group]) => ({
+  }
+  return Array.from(reportSlugToSpeeches, ([reportSlug, speeches]) => ({
     reportSlug,
-    speeches: group.speeches,
+    speeches,
   }))
 }
 
 interface ListSpeechMatchesProps {
-  resultPages: SpeechMatchData[][]
+  results: SpeechMatchData[]
   searchRequest: GetSearchSpeechesRequest
   hasWords: boolean
   exactWord: string | undefined
@@ -61,7 +50,7 @@ interface ListSpeechMatchesProps {
 }
 
 export function ListSpeechMatches({
-  resultPages,
+  results,
   searchRequest,
   hasWords,
   exactWord,
@@ -71,8 +60,8 @@ export function ListSpeechMatches({
   sortControl,
 }: ListSpeechMatchesProps) {
   const reportGroups = useMemo(
-    () => groupSpeechMatchesByReport(resultPages),
-    [resultPages]
+    () => groupSpeechMatchesByReport(results),
+    [results]
   )
   const hasOperatorWord =
     highlightWords !== undefined && hasSearchOperatorWord(highlightWords)
