@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { TooltipAbsentMember } from '@/components/sittings/TooltipAbsentMember'
+import { TooltipLeaveMember } from '@/components/sittings/TooltipLeaveMember'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -30,7 +30,7 @@ function countRowToggle() {
   rowToggleCount += 1
 }
 
-function tapSquare(leaveNoteText: string | null) {
+function tapSquare(leaveNoteText: string) {
   rowToggleCount = 0
   container = document.createElement('div')
   document.body.append(container)
@@ -39,7 +39,7 @@ function tapSquare(leaveNoteText: string | null) {
     root.render(
       <TooltipProvider>
         <button type="button" onClick={countRowToggle}>
-          <TooltipAbsentMember
+          <TooltipLeaveMember
             name="Goh Chok Tong"
             leaveNoteText={leaveNoteText}
           />
@@ -55,18 +55,12 @@ function tapSquare(leaveNoteText: string | null) {
   return document.querySelector('[data-slot="tooltip-content"]')
 }
 
-describe('TooltipAbsentMember', () => {
+describe('TooltipLeaveMember', () => {
   it('opens the name and note on a tap without toggling the row', () => {
     const tooltip = tapSquare(NOTE)
     expect(
       [...tooltip!.querySelectorAll('p')].map((line) => line.textContent)
     ).toEqual(['Goh Chok Tong', NOTE])
-    expect(rowToggleCount).toBe(0)
-  })
-
-  it('opens the name alone when no permission is printed', () => {
-    const tooltip = tapSquare(null)
-    expect(tooltip!.textContent).toBe('Goh Chok Tong')
     expect(rowToggleCount).toBe(0)
   })
 })

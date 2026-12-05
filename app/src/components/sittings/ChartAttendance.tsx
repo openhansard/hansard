@@ -2,8 +2,8 @@ import type { AttendanceData } from '@/api/sittings/getSitting'
 import { ListPanelMembers } from '@/components/layout/ListPanelMembers'
 import { RowPanel } from '@/components/layout/RowPanel'
 import { TooltipRowDefinition } from '@/components/layout/TooltipRowDefinition'
-import { TooltipAbsentMember } from '@/components/sittings/TooltipAbsentMember'
 import { TooltipAttendanceMember } from '@/components/sittings/TooltipAttendanceMember'
+import { TooltipLeaveMember } from '@/components/sittings/TooltipLeaveMember'
 import { ABSENCE_DEFINITION } from '@/constants/constants'
 import { ATTENDANCE_ROW_LABELS } from '@/constants/sittings/constants'
 import { AttendanceRowKey } from '@/constants/sittings/enums'
@@ -30,8 +30,8 @@ function renderSquare(
   member: AttendancePanelMember,
   memberIndex: number
 ) {
-  return rowKey === AttendanceRowKey.ABSENT ? (
-    <TooltipAbsentMember
+  return member.leaveNoteText !== null ? (
+    <TooltipLeaveMember
       key={memberIndex}
       name={member.name}
       leaveNoteText={member.leaveNoteText}
