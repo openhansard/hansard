@@ -1,9 +1,37 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { PersonMembershipData } from '@/api/people/getPerson'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
+import { LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER } from '@/constants/constants'
 import { isSittingMember } from '@/lib/utils'
 
 const OFFICE_SEPARATOR = '; '
+
+export function getMembershipInParliament(
+  memberships: PersonMembershipData[],
+  parliamentNumber: number
+): PersonMembershipData | undefined {
+  return memberships.find(
+    (membership) =>
+      membership.parliament_number === parliamentNumber ||
+      (parliamentNumber === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER &&
+        membership.is_legislative_assembly)
+  )
+}
+
+export function formatPrintedOfficeAtSitting(
+  officeMemberships: PersonPrintedRangesMembershipData[],
+  sittingDate: string
+): string {
+  const offices = officeMemberships
+    .flatMap((membership) => membership.ranges)
+    .filter(
+      (range) =>
+        range.first_print.sitting_date <= sittingDate &&
+        range.last_print.sitting_date >= sittingDate
+    )
+    .map((range) => range.office_printed)
+  return [...new Set(offices)].join(OFFICE_SEPARATOR)
+}
 
 export function formatLatestPrintedOffice(
   memberships: PersonMembershipData[],
@@ -15,9 +43,5 @@ export function formatLatestPrintedOffice(
     .map((parliament) => parliament.last_sitting_date)
     .sort()
   const latestSittingDate = lastSittingDates[lastSittingDates.length - 1]
-  const offices = officeMemberships
-    .flatMap((membership) => membership.ranges)
-    .filter((range) => range.last_print.sitting_date === latestSittingDate)
-    .map((range) => range.office_printed)
-  return [...new Set(offices)].join(OFFICE_SEPARATOR)
+  return formatPrintedOfficeAtSitting(officeMemberships, latestSittingDate)
 }

@@ -3,7 +3,11 @@ import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { PersonMembershipData } from '@/api/people/getPerson'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import { AttendanceOfficeSource, OfficeClass } from '@/constants/offices/enums'
-import { formatLatestPrintedOffice } from '@/lib/personSummary'
+import {
+  formatLatestPrintedOffice,
+  formatPrintedOfficeAtSitting,
+  getMembershipInParliament,
+} from '@/lib/personSummary'
 import { describe, expect, it } from 'vitest'
 
 function buildPrintedRange(
@@ -180,5 +184,73 @@ describe('formatLatestPrintedOffice', () => {
         []
       )
     ).toBe('')
+  })
+})
+
+describe('getMembershipInParliament', () => {
+  it("picks the membership of the sitting's Parliament", () => {
+    const membership = buildMembership(15)
+    expect(
+      getMembershipInParliament([buildMembership(14), membership], 15)
+    ).toBe(membership)
+  })
+
+  it('reads a Legislative Assembly sitting into a membership continued into Parliament 1', () => {
+    const membership = { ...buildMembership(1), is_legislative_assembly: true }
+    expect(getMembershipInParliament([membership, buildMembership(2)], 0)).toBe(
+      membership
+    )
+  })
+
+  it('is undefined when the person had no membership in that Parliament', () => {
+    expect(getMembershipInParliament(SITTING_MEMBERSHIPS, 13)).toBeUndefined()
+  })
+})
+
+describe('formatPrintedOfficeAtSitting', () => {
+  const OFFICE_MEMBERSHIPS = [
+    buildOfficeMembership(14, [
+      PRIME_MINISTER_RANGE,
+      buildPrintedRange('Senior Minister', '2024-05-08', '2025-04-08'),
+    ]),
+    buildOfficeMembership(15, [SENIOR_MINISTER_RANGE]),
+  ]
+
+  it('reads the office printed at that sitting, first and last sittings included', () => {
+    expect(formatPrintedOfficeAtSitting(OFFICE_MEMBERSHIPS, '2020-08-24')).toBe(
+      'Prime Minister'
+    )
+    expect(formatPrintedOfficeAtSitting(OFFICE_MEMBERSHIPS, '2024-05-07')).toBe(
+      'Prime Minister'
+    )
+    expect(formatPrintedOfficeAtSitting(OFFICE_MEMBERSHIPS, '2024-05-08')).toBe(
+      'Senior Minister'
+    )
+  })
+
+  it('joins distinct titles printed at that sitting and drops repeats', () => {
+    expect(
+      formatPrintedOfficeAtSitting(
+        [
+          buildOfficeMembership(15, [
+            SENIOR_MINISTER_RANGE,
+            buildPrintedRange(
+              'Coordinating Minister for National Security',
+              '2025-09-05',
+              '2026-11-04'
+            ),
+            SENIOR_MINISTER_RANGE,
+          ]),
+        ],
+        '2026-01-12'
+      )
+    ).toBe('Senior Minister; Coordinating Minister for National Security')
+  })
+
+  it('is empty when no office was printed at that sitting', () => {
+    expect(formatPrintedOfficeAtSitting(OFFICE_MEMBERSHIPS, '2019-01-07')).toBe(
+      ''
+    )
+    expect(formatPrintedOfficeAtSitting([], '2024-05-07')).toBe('')
   })
 })

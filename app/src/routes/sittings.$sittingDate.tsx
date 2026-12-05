@@ -140,7 +140,11 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             headingClassName="font-serif text-xl lg:text-2xl"
           />
           {data.is_attendance_available ? (
-            <ListAttendance attendance={data.attendance} />
+            <ListAttendance
+              attendance={data.attendance}
+              sittingDate={data.sitting_date}
+              parliamentNumber={data.parliament_number}
+            />
           ) : (
             <NoticeAttendanceUnavailable />
           )}

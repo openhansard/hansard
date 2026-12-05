@@ -15,12 +15,16 @@ import { Link } from '@tanstack/react-router'
 
 interface ListAttendanceProps {
   attendance: AttendanceData[]
+  sittingDate: string
+  parliamentNumber: number
 }
 
 interface ListAttendanceGroupProps {
   headingId: string
   heading: string
   members: AttendanceData[]
+  sittingDate: string
+  parliamentNumber: number
   definition?: string
 }
 
@@ -28,6 +32,8 @@ function ListAttendanceGroup({
   headingId,
   heading,
   members,
+  sittingDate,
+  parliamentNumber,
   definition,
 }: ListAttendanceGroupProps) {
   function renderHeading() {
@@ -58,6 +64,8 @@ function ListAttendanceGroup({
                 <HoverCardPerson
                   personId={member.person_id}
                   personSlug={member.person_slug}
+                  sittingDate={sittingDate}
+                  parliamentNumber={parliamentNumber}
                 >
                   <Link
                     to="/people/$personSlug"
@@ -89,18 +97,26 @@ function ListAttendanceGroup({
   )
 }
 
-export function ListAttendance({ attendance }: ListAttendanceProps) {
+export function ListAttendance({
+  attendance,
+  sittingDate,
+  parliamentNumber,
+}: ListAttendanceProps) {
   return (
     <div className="space-y-6">
       <ListAttendanceGroup
         headingId="present"
         heading="Present"
         members={attendance.filter((member) => member.is_present)}
+        sittingDate={sittingDate}
+        parliamentNumber={parliamentNumber}
       />
       <ListAttendanceGroup
         headingId="absent"
         heading="Absent"
         members={attendance.filter((member) => !member.is_present)}
+        sittingDate={sittingDate}
+        parliamentNumber={parliamentNumber}
         definition={ABSENCE_DEFINITION}
       />
     </div>

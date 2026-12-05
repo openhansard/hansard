@@ -195,6 +195,8 @@ export function RowSpeech({
         <HoverCardPerson
           personId={speech.person_id}
           personSlug={speech.person_slug}
+          sittingDate={sittingDate}
+          parliamentNumber={parliamentNumber}
         >
           <Link
             to="/people/$personSlug"

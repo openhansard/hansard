@@ -1,6 +1,5 @@
-import type { PersonMembershipData } from '@/api/people/getPerson'
 import { useGetPerson } from '@/api/people/getPerson'
-import { useGetPersonReports } from '@/api/people/getPersonReports'
+import { useGetPersonPrintedRanges } from '@/api/people/getPersonPrintedRanges'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
 import {
   HoverCard,
@@ -8,8 +7,12 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { LINK_CLASS_NAME, NUMBER_LOCALE } from '@/constants/constants'
-import { formatMembershipParliaments, formatSittingDate } from '@/lib/format'
+import { LINK_CLASS_NAME } from '@/constants/constants'
+import { formatMembershipParliaments } from '@/lib/format'
+import {
+  formatPrintedOfficeAtSitting,
+  getMembershipInParliament,
+} from '@/lib/personSummary'
 import { isSittingMember } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -24,33 +27,52 @@ interface HoverCardPersonProps {
   children: ReactNode
   personId: number
   personSlug: string
+  sittingDate: string
+  parliamentNumber: number
 }
 
 export function HoverCardPerson({
   children,
   personId,
   personSlug,
+  sittingDate,
+  parliamentNumber,
 }: HoverCardPersonProps) {
   return (
     <HoverCard openDelay={OPEN_DELAY_MS} closeDelay={CLOSE_DELAY_MS}>
       <HoverCardTrigger asChild>{children}</HoverCardTrigger>
       <HoverCardContent align="start" className="w-72">
-        <CardPersonSummary personId={personId} personSlug={personSlug} />
+        <CardPersonSummary
+          personId={personId}
+          personSlug={personSlug}
+          sittingDate={sittingDate}
+          parliamentNumber={parliamentNumber}
+        />
       </HoverCardContent>
     </HoverCard>
   )
 }
 
-interface CardPersonSummaryProps {
+interface PersonLinksProps {
   personId: number
   personSlug: string
 }
 
-function CardPersonSummary({ personId, personSlug }: CardPersonSummaryProps) {
-  const person = useGetPerson({ person_id: personId })
-  const reports = useGetPersonReports({ person_id: personId })
+interface CardPersonSummaryProps extends PersonLinksProps {
+  sittingDate: string
+  parliamentNumber: number
+}
 
-  if (person.isLoading) {
+function CardPersonSummary({
+  personId,
+  personSlug,
+  sittingDate,
+  parliamentNumber,
+}: CardPersonSummaryProps) {
+  const person = useGetPerson({ person_id: personId })
+  const printedRanges = useGetPersonPrintedRanges({ person_id: personId })
+
+  if (person.isLoading || printedRanges.isLoading) {
     return (
       <SkeletonCardPersonSummary personId={personId} personSlug={personSlug} />
     )
@@ -64,14 +86,18 @@ function CardPersonSummary({ personId, personSlug }: CardPersonSummaryProps) {
   }
 
   const { data } = person
-  const latestMembership: PersonMembershipData | undefined =
-    data.memberships[data.memberships.length - 1]
-  const seat = latestMembership?.constituencies.join(', ') ?? ''
-  const speechCount = data.parliament_counts.reduce(
-    (total, count) => total + count.speech_count,
-    0
+  const membership = getMembershipInParliament(
+    data.memberships,
+    parliamentNumber
   )
-  const latestReport = reports.data?.pages[0]?.reports[0]
+  const seat = membership?.constituencies.join(', ') ?? ''
+  const office =
+    printedRanges.data === undefined
+      ? ''
+      : formatPrintedOfficeAtSitting(
+          printedRanges.data.memberships,
+          sittingDate
+        )
 
   return (
     <div className="space-y-3 text-sm">
@@ -82,10 +108,10 @@ function CardPersonSummary({ personId, personSlug }: CardPersonSummaryProps) {
         {isSittingMember(data.memberships) && <BadgeSittingMember />}
       </div>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
-        {latestMembership !== undefined && latestMembership.party !== '' && (
+        {membership !== undefined && membership.party !== '' && (
           <>
             <dt className="text-muted-foreground">Party</dt>
-            <dd>{latestMembership.party}</dd>
+            <dd>{membership.party}</dd>
           </>
         )}
         {seat !== '' && (
@@ -94,26 +120,16 @@ function CardPersonSummary({ personId, personSlug }: CardPersonSummaryProps) {
             <dd>{seat}</dd>
           </>
         )}
+        {office !== '' && (
+          <>
+            <dt className="text-muted-foreground">Office</dt>
+            <dd>{office}</dd>
+          </>
+        )}
         {data.memberships.length > 0 && (
           <>
             <dt className="text-muted-foreground">Served</dt>
             <dd>{formatMembershipParliaments(data.memberships)}</dd>
-          </>
-        )}
-        <dt className="text-muted-foreground">Paragraphs</dt>
-        <dd>{speechCount.toLocaleString(NUMBER_LOCALE)}</dd>
-        {reports.isLoading && (
-          <>
-            <dt className="text-muted-foreground">Last spoke</dt>
-            <dd className={SKELETON_VALUE_CLASS_NAME}>
-              <Skeleton className="h-3.5 w-28" />
-            </dd>
-          </>
-        )}
-        {latestReport !== undefined && (
-          <>
-            <dt className="text-muted-foreground">Last spoke</dt>
-            <dd>{formatSittingDate(latestReport.sitting_date)}</dd>
           </>
         )}
       </dl>
@@ -122,10 +138,7 @@ function CardPersonSummary({ personId, personSlug }: CardPersonSummaryProps) {
   )
 }
 
-function SkeletonCardPersonSummary({
-  personId,
-  personSlug,
-}: CardPersonSummaryProps) {
+function SkeletonCardPersonSummary({ personId, personSlug }: PersonLinksProps) {
   return (
     <div className="space-y-3 text-sm">
       <Skeleton className="my-0.5 h-5 w-44" />
@@ -142,21 +155,13 @@ function SkeletonCardPersonSummary({
         <dd className={SKELETON_VALUE_CLASS_NAME}>
           <Skeleton className="h-3.5 w-38" />
         </dd>
-        <dt className="text-muted-foreground">Paragraphs</dt>
-        <dd className={SKELETON_VALUE_CLASS_NAME}>
-          <Skeleton className="h-3.5 w-12" />
-        </dd>
-        <dt className="text-muted-foreground">Last spoke</dt>
-        <dd className={SKELETON_VALUE_CLASS_NAME}>
-          <Skeleton className="h-3.5 w-28" />
-        </dd>
       </dl>
       <ActionBarPerson personId={personId} personSlug={personSlug} />
     </div>
   )
 }
 
-function ActionBarPerson({ personId, personSlug }: CardPersonSummaryProps) {
+function ActionBarPerson({ personId, personSlug }: PersonLinksProps) {
   return (
     <div className="border-separator flex flex-wrap gap-x-4 gap-y-1 border-t pt-2">
       <Link
