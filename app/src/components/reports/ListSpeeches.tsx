@@ -93,6 +93,9 @@ export function ListSpeeches({
     (speech) => typeof speech.column_start === 'number'
   )
   const picturePlacement = placePictures(report.pictures ?? [], report.speeches)
+  const firstDivisionOrdinal = Math.min(
+    ...report.divisions.map((division) => division.count_line_ordinal)
+  )
 
   function renderPictures(pictures: ReportPictureData[] | undefined) {
     return pictures?.map((picture) => (
@@ -164,6 +167,9 @@ export function ListSpeeches({
                 key={`${report.report_slug}-${division.count_line_ordinal}`}
                 division={division}
                 hasColumnMarkers={hasColumnMarkers}
+                hasDivisionsLink={
+                  division.count_line_ordinal === firstDivisionOrdinal
+                }
               />
             )}
             {renderPictures(picturePlacement.afterOrdinal.get(speech.ordinal))}

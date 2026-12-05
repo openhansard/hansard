@@ -240,6 +240,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             if no MP objects.
           </p>
           <p className="max-w-prose">
+            Hansard records the{' '}
+            <Link to="/divisions" className={UNDERLINED_LINK_CLASS_NAME}>
+              vote totals for each division
+            </Link>
+            .
+          </p>
+          <p className="max-w-prose">
             {renderReportLink(
               'bill-intro-205',
               "The Active Mobility Bill's first reading"

@@ -16,6 +16,7 @@ interface PopoverDefinitionProps {
   children: ReactNode
   definition: string
   termsLink?: TermsLink
+  footer?: ReactNode
 }
 
 export const DEFINED_TERM_CLASS_NAME =
@@ -25,6 +26,7 @@ export function PopoverDefinition({
   children,
   definition,
   termsLink,
+  footer,
 }: PopoverDefinitionProps) {
   return (
     <Popover>
@@ -48,6 +50,7 @@ export function PopoverDefinition({
             {termsLink.label}
           </Link>
         )}
+        {footer}
       </PopoverContent>
     </Popover>
   )

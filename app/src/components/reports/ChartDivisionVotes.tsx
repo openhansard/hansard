@@ -1,16 +1,21 @@
 import type { ReportDivisionData } from '@/api/reports/getReport'
 import { RowDivisionVotes } from '@/components/reports/RowDivisionVotes'
 import { TextDivisionNames } from '@/components/reports/TextDivisionNames'
+import { LINK_CLASS_NAME } from '@/constants/constants'
+import { ALL_DIVISIONS_LINK_LABEL } from '@/constants/divisions/constants'
 import { buildDivisionPanelRows } from '@/lib/divisionPanel'
+import { Link } from '@tanstack/react-router'
 
 interface ChartDivisionVotesProps {
   division: ReportDivisionData
   hasColumnMarkers: boolean
+  hasDivisionsLink: boolean
 }
 
 export function ChartDivisionVotes({
   division,
   hasColumnMarkers,
+  hasDivisionsLink,
 }: ChartDivisionVotesProps) {
   const { partyRows, otherRows } = buildDivisionPanelRows(division.votes)
 
@@ -37,6 +42,13 @@ export function ChartDivisionVotes({
             ))}
           </div>
           <TextDivisionNames division={division} />
+          {hasDivisionsLink && (
+            <p className="text-muted-foreground mt-3 text-sm leading-5">
+              <Link to="/divisions" className={LINK_CLASS_NAME}>
+                {ALL_DIVISIONS_LINK_LABEL}
+              </Link>
+            </p>
+          )}
         </section>
       </div>
     </div>
