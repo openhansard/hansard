@@ -246,7 +246,7 @@ _POLICIES_ACCESS_RATE_EXAMPLE = "research-bot (+name@example.org)"
 _POLICIES_ACCESS_BULK_PARAGRAPH = "Copying the whole archive through the site is not allowed, and there is no bulk download."
 _POLICIES_WHO_RUNS_PARAGRAPHS = (
     "I maintain Open Hansard independently.",
-    "The source code is public under the MIT licence, so anyone can rebuild and run their own copy of the site.",
+    "The source code is public under the MIT licence.",
 )
 _POLICIES_ACCESSIBILITY_PARAGRAPH = "I aim to meet WCAG 2.2 Level AA. The site undergoes automated accessibility checks with every update and has been tested using keyboard navigation and VoiceOver."
 _POLICIES_ACCESSIBILITY_EMAIL_PREFIX = "To report an accessibility issue, email "

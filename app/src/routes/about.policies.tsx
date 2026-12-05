@@ -313,8 +313,7 @@ export const Route = createFileRoute('/about/policies')({
           />
           <p className="max-w-prose">I maintain Open Hansard independently.</p>
           <p className="max-w-prose">
-            The source code is public under the MIT licence, so anyone can
-            rebuild and run their own copy of the site.
+            The source code is public under the MIT licence.
           </p>
         </section>
 
