@@ -137,6 +137,19 @@
   }
 }
 
+/* Reserve the scrollbar's width on every page, so moving between a page that
+   scrolls and one that does not leaves the header and content in place. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* A Dialog or Sheet locks page scroll by hiding the scrollbar and adding a
+   right margin of the same width. The reserved gutter already holds that
+   space, so the margin would push the page left. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}
+
 /* An open Select locks page scroll by hiding the scrollbar and adding a right
    margin of the same width. Chrome on a Mac with visible scrollbars can paint a
    frame with both after a pick, so the page jumps sideways by half a scrollbar.
