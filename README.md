@@ -41,7 +41,7 @@ The site is non-partisan and publishes no analysis of its own: comparisons betwe
 
 ## Who runs it and corrections
 
-I'm Royce Hoe. I maintain Open Hansard independently. The scraper and the site are public under the MIT licence, so anyone can rebuild and run their own copy of the site.
+I maintain Open Hansard independently. The scraper and the site are public under the MIT licence, so anyone can rebuild and run their own copy of the site.
 
 The scraper is scheduled to check for new records daily. Keeping it running means paying for hosting and updating it when Parliament's website changes.
 
