@@ -6,6 +6,11 @@ import { cn } from '@/lib/utils'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 
+const ROW_LAYOUT_CLASS_NAME =
+  'grid items-start text-left text-sm leading-5 @max-lg:grid-cols-[minmax(0,1fr)_auto_1rem] @max-lg:gap-x-3 @max-lg:gap-y-1.5 @lg:col-span-full @lg:grid-cols-subgrid'
+
+const ROW_RULE_ABOVE_CLASS_NAME = 'border-separator border-t pt-2'
+
 interface RowPanelProps {
   label: ReactNode
   squares: ReactNode
@@ -42,6 +47,36 @@ export function RowPanel({
     setIsOpen((wasOpen) => !wasOpen)
   }
 
+  const summary = (
+    <>
+      <span className="col-start-1 row-start-1 min-w-0">{label}</span>
+      {squares !== null && (
+        <span
+          aria-hidden="true"
+          className="col-span-3 col-start-1 row-start-2 flex flex-wrap gap-x-1.5 gap-y-0.5 @lg:col-span-1 @lg:col-start-2 @lg:row-start-1 @lg:pt-1.5"
+        >
+          {squares}
+        </span>
+      )}
+      <span className="col-start-2 row-start-1 text-right whitespace-nowrap tabular-nums @lg:col-start-3">
+        {countText}
+      </span>
+    </>
+  )
+
+  if (children === null) {
+    return (
+      <div
+        className={cn(
+          ROW_LAYOUT_CLASS_NAME,
+          hasRuleAbove && ROW_RULE_ABOVE_CLASS_NAME
+        )}
+      >
+        {summary}
+      </div>
+    )
+  }
+
   return (
     <>
       <button
@@ -49,22 +84,12 @@ export function RowPanel({
         aria-expanded={isOpen}
         onClick={toggleNames}
         className={cn(
-          'focus-visible:outline-ring grid cursor-pointer items-start rounded-sm text-left text-sm leading-5 outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid @max-lg:grid-cols-[minmax(0,1fr)_auto_1rem] @max-lg:gap-x-3 @max-lg:gap-y-1.5 @lg:col-span-full @lg:grid-cols-subgrid',
-          hasRuleAbove && 'border-separator border-t pt-2'
+          ROW_LAYOUT_CLASS_NAME,
+          'focus-visible:outline-ring cursor-pointer rounded-sm outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+          hasRuleAbove && ROW_RULE_ABOVE_CLASS_NAME
         )}
       >
-        <span className="col-start-1 row-start-1 min-w-0">{label}</span>
-        {squares !== null && (
-          <span
-            aria-hidden="true"
-            className="col-span-3 col-start-1 row-start-2 flex flex-wrap gap-x-1.5 gap-y-0.5 @lg:col-span-1 @lg:col-start-2 @lg:row-start-1 @lg:pt-1.5"
-          >
-            {squares}
-          </span>
-        )}
-        <span className="col-start-2 row-start-1 text-right whitespace-nowrap tabular-nums @lg:col-start-3">
-          {countText}
-        </span>
+        {summary}
         <span className="text-muted-foreground col-start-3 row-start-1 flex h-5 items-center @lg:col-start-4 print:invisible">
           <Chevron aria-hidden="true" className="size-4" />
         </span>

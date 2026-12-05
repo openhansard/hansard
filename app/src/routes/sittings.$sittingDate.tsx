@@ -6,7 +6,7 @@ import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TextSource } from '@/components/layout/TextSource'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
-import { ListAttendance } from '@/components/sittings/ListAttendance'
+import { ChartAttendance } from '@/components/sittings/ChartAttendance'
 import { ListSittingReports } from '@/components/sittings/ListSittingReports'
 import { NoticeAttendanceUnavailable } from '@/components/sittings/NoticeAttendanceUnavailable'
 import { NoticeErrorSitting } from '@/components/sittings/NoticeErrorSitting'
@@ -140,11 +140,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             headingClassName="font-serif text-xl lg:text-2xl"
           />
           {data.is_attendance_available ? (
-            <ListAttendance
-              attendance={data.attendance}
-              sittingDate={data.sitting_date}
-              parliamentNumber={data.parliament_number}
-            />
+            <ChartAttendance attendance={data.attendance} />
           ) : (
             <NoticeAttendanceUnavailable />
           )}
