@@ -98,7 +98,7 @@ export function SectionReportHeader({
         <div className="print-source text-muted-foreground mt-2 flex flex-wrap gap-x-5 text-sm">
           <ListReportMetadata report={report} />
           {officialRecordUrl !== null && (
-            <LinkExternal href={officialRecordUrl}>source</LinkExternal>
+            <LinkExternal href={officialRecordUrl}>Source</LinkExternal>
           )}
         </div>
         {(timelineBill !== null || hasWhoSpoke) && (
