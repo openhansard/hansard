@@ -2,6 +2,7 @@ import { useGetRefresh } from '@/api/refresh/getRefresh'
 import { useGetSitting } from '@/api/sittings/getSitting'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
+import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TextSource } from '@/components/layout/TextSource'
 import { ListAttendance } from '@/components/sittings/ListAttendance'
@@ -73,7 +74,12 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           title={`Sitting of ${formattedDate}`}
           description={
             <>
-              {description}
+              <span className="print-source flex flex-wrap gap-x-5">
+                {description}
+                <LinkExternal href={buildSittingRecordUrl(data.sitting_date)}>
+                  source
+                </LinkExternal>
+              </span>
               <a
                 href="#attendance"
                 className={cn(LINK_CLASS_NAME, 'block w-fit print:hidden')}
@@ -138,10 +144,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             <NoticeAttendanceUnavailable />
           )}
         </section>
-        <TextSource
-          sittingDate={data.sitting_date}
-          officialRecordUrl={buildSittingRecordUrl(data.sitting_date)}
-        />
+        <TextSource sittingDate={data.sitting_date} officialRecordUrl={null} />
       </div>
     )
   },
