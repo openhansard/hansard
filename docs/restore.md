@@ -4,7 +4,7 @@ How to copy the production database into another Postgres server and check that 
 
 ## Weekly backups
 
-The private repo `openhansard/hansard-backups` holds a dump of production from every Sunday at 00:17 Singapore time. A GitHub Actions workflow there takes it and attaches it to a release named `production-YYYY-MM-DD`, then keeps the 4 newest releases and the first of each of the last 12 months. Download one with `gh release download production-YYYY-MM-DD -R openhansard/hansard-backups` and restore it as below. A dump over 2 GB comes in parts, which `cat` joins.
+The private repo `openhansard/hansard-backups` holds a weekly dump of production. A GitHub Actions workflow there takes it on a cron of Sunday 00:17 Singapore time, which GitHub starts hours late (the first scheduled run started at 06:43), and attaches it to a release named `production-YYYY-MM-DD`, then keeps the 4 newest releases and the first of each of the last 12 months. Download one with `gh release download production-YYYY-MM-DD -R openhansard/hansard-backups` and restore it as below. A dump over 2 GB comes in parts, which `cat` joins.
 
 The workflow logs in as `hansard_backup`, because `hansard_readonly` cannot read the sequences. The role was made on 3 December 2026 with this SQL, run as the owner:
 
@@ -21,7 +21,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE <owner> IN SCHEMA public GRANT SELECT ON SEQUE
 
 The last two lines let it read the tables and sequences that the owner creates later, so a new scraper table needs no grant. Its password is in the backups repo's Actions secrets and in the desktop's env file. Change it in both.
 
-The dump holds a share lock on every table while it runs, so keep Sunday from 00:00 to 02:00 Singapore time clear of migrations and supervised writes.
+The dump holds an ACCESS SHARE lock on every table while it runs. Only DDL waits for it (a migration, TRUNCATE or VACUUM FULL), so before a migration on a Sunday or Monday, check the backups repo's Actions tab for a backup in progress.
 
 ## Take a dump
 
@@ -29,7 +29,7 @@ The dump holds a share lock on every table while it runs, so keep Sunday from 00
 - Log in as the database owner. `hansard_readonly` cannot dump every sequence: it stops on `act_id_seq`.
 - Pass the login as environment variables (`PGHOST`, `PGUSER`, `PGPASSWORD` and the rest, given to `docker run -e` by name only). A password in a command line shows in `ps`.
 - Write the file through a mounted folder with `-f`, not through `docker run`'s standard output. On 3 December 2026 a dump through standard output stalled at 185 MB, with the server waiting to send.
-- pg_dump holds a share lock on every table until it ends, so a migration or a supervised write waits behind it. Check that no write is due first.
+- pg_dump holds an ACCESS SHARE lock on every table until it ends, so a migration, TRUNCATE or VACUUM FULL waits behind it. Ordinary writes don't. Check that no migration is due first.
 
 ```bash
 docker run --rm --network host --user "$(id -u):$(id -g)" -v "$BACKUP_DIR":/out \
