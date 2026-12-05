@@ -405,7 +405,13 @@ export const Route = createFileRoute('/search')({
 
     function renderSpeeches() {
       if (speeches.isLoading)
-        return <SkeletonSearchResults rowCount={SEARCH_SKELETON_ROW_COUNT} />
+        return (
+          <SkeletonSearchResults
+            rowCount={SEARCH_SKELETON_ROW_COUNT}
+            hasCountLine
+            hasSnippets
+          />
+        )
       if (speeches.isLoadingError || !speeches.data) {
         if (isActNotFoundError(speeches.error))
           return <NoticeSearchActNotFound act={act ?? ''} />
@@ -463,7 +469,11 @@ export const Route = createFileRoute('/search')({
             isFetchNextPageError={speeches.isFetchNextPageError}
             onLoadMore={loadMoreSpeeches}
             loadingRows={
-              <SkeletonSearchResults rowCount={NEXT_PAGE_SKELETON_ROW_COUNT} />
+              <SkeletonSearchResults
+                rowCount={NEXT_PAGE_SKELETON_ROW_COUNT}
+                hasCountLine={false}
+                hasSnippets
+              />
             }
             shownCount={results.length}
             totalCount={firstPage.total_count}
@@ -475,7 +485,13 @@ export const Route = createFileRoute('/search')({
 
     function renderReports() {
       if (reports.isLoading)
-        return <SkeletonSearchResults rowCount={SEARCH_SKELETON_ROW_COUNT} />
+        return (
+          <SkeletonSearchResults
+            rowCount={SEARCH_SKELETON_ROW_COUNT}
+            hasCountLine
+            hasSnippets={false}
+          />
+        )
       if (reports.isLoadingError || !reports.data) {
         if (isSearchTimedOutError(reports.error)) return renderSearchTimedOut()
         if (isSearchExcludedWordsOnlyError(reports.error))
@@ -524,7 +540,11 @@ export const Route = createFileRoute('/search')({
             isFetchNextPageError={reports.isFetchNextPageError}
             onLoadMore={loadMoreReports}
             loadingRows={
-              <SkeletonSearchResults rowCount={NEXT_PAGE_SKELETON_ROW_COUNT} />
+              <SkeletonSearchResults
+                rowCount={NEXT_PAGE_SKELETON_ROW_COUNT}
+                hasCountLine={false}
+                hasSnippets={false}
+              />
             }
             shownCount={results.length}
             totalCount={firstPage.total_count}

@@ -1,14 +1,30 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-const FILTER_WIDTHS = ['sm:w-72', 'sm:w-56', 'sm:w-44', 'sm:w-44', 'sm:w-56']
+const FILTER_WIDTHS = ['sm:w-72', 'sm:w-56', 'sm:w-44', 'sm:w-44', 'sm:w-44']
 
 export function SkeletonFormSearch() {
   return (
     <div className="flex flex-wrap items-end gap-4">
-      <div className="flex w-full flex-col gap-2">
-        <Skeleton className="h-4 w-16" />
-        <Skeleton className="h-9 w-full" />
+      <div className="flex w-full flex-col gap-4 md:flex-row md:items-start">
+        <div className="flex flex-1 flex-col gap-2">
+          <div className="flex h-6 items-center gap-1">
+            <Skeleton className="h-3.5 w-24" />
+          </div>
+          <Skeleton className="h-9 w-full" />
+        </div>
+        <div className="hidden w-full flex-col gap-2 min-[32rem]:flex md:w-72">
+          <div className="flex h-6 items-center">
+            <Skeleton className="h-3.5 w-14" />
+          </div>
+          <Skeleton className="h-9 w-full" />
+        </div>
+        <div className="hidden w-full flex-col gap-2 min-[32rem]:flex md:w-56">
+          <div className="flex h-6 items-center gap-1">
+            <Skeleton className="h-3.5 w-24" />
+          </div>
+          <Skeleton className="h-9 w-full" />
+        </div>
       </div>
       <div className="flex w-full gap-2 min-[32rem]:hidden">
         <Skeleton className="h-9 flex-1" />
@@ -22,7 +38,7 @@ export function SkeletonFormSearch() {
             filterWidth
           )}
         >
-          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-3.5 w-20" />
           <Skeleton className="h-9 w-full" />
         </div>
       ))}

@@ -57,9 +57,12 @@ export function ListSpeechMatchesInReport({
     if (!isExpanded) return undefined
     if (reportMatches.isLoading) {
       return Array.from({ length: LOADING_ROW_COUNT }, (_, index) => (
-        <li key={`loading-${index}`} className="space-y-2">
-          <Skeleton className="h-4 w-48" />
-          <Skeleton className="h-4 w-full" />
+        <li key={`loading-${index}`} className="space-y-1">
+          <Skeleton className="h-6 w-48" />
+          <div>
+            <Skeleton className="h-5 w-full" />
+            <Skeleton className="h-5 w-2/3" />
+          </div>
         </li>
       ))
     }
