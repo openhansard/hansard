@@ -45,6 +45,11 @@ class GetSittingResponse(BaseModel):
     attendance: list[AttendanceData]
 
 
+class SittingChamberTitleData(BaseModel):
+    report_slug: str
+    title: str
+
+
 class SittingData(BaseModel):
     sitting_date: date
     parliament_number: int
@@ -52,6 +57,9 @@ class SittingData(BaseModel):
     sitting_number: Optional[int]
     session_number: Optional[int]
     report_count: int
+    written_answer_count: int
+    written_statement_count: int
+    chamber_titles: list[SittingChamberTitleData]
 
 
 class GetAllSittingsResponse(BaseModel):

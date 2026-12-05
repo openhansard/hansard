@@ -21,6 +21,7 @@ from schemas.sitting import (
     AttendanceData,
     GetAllSittingsResponse,
     GetSittingResponse,
+    SittingChamberTitleData,
     SittingData,
     SittingPersonData,
     SittingReportData,
@@ -37,6 +38,20 @@ _QUESTION_REPORT_TYPES = (
     ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
 )
 _FIRST_SPEAKER_REPORT_TYPES = (ReportType.BILL, ReportType.MOTION)
+_CHAMBER_TITLE_COUNT = 8
+_WRITTEN_ANSWER_REPORT_TYPES = (
+    ReportType.WRITTEN_ANSWER,
+    ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
+)
+_WRITTEN_STATEMENT_REPORT_TYPES = (ReportType.WRITTEN_STATEMENT,)
+_NON_CHAMBER_TITLE_REPORT_TYPES = (
+    *_WRITTEN_ANSWER_REPORT_TYPES,
+    *_WRITTEN_STATEMENT_REPORT_TYPES,
+    ReportType.ADMIN_OATHS,
+    ReportType.SPEAKER,
+    ReportType.DEPUTY_SPEAKER,
+    ReportType.ASSENT_TO_BILLS_PASSED,
+)
 
 
 def _get_validated_sitting(sitting_date: date, session: Session) -> Sitting:
@@ -225,36 +240,73 @@ def get_sitting_report_people(
 
 
 def get_all_sittings(
-    parliament_number: int, session: Session
+    parliament_number: Optional[int], year: Optional[int], session: Session
 ) -> GetAllSittingsResponse:
+    taken_down_report_ids = get_taken_down_report_ids(session)
     sitting_date_to_volume_number = CRUDReport(
         session
-    ).get_sitting_date_to_volume_number_by_parliament_number(parliament_number)
+    ).get_sitting_date_to_volume_number_by_parliament_number_and_year(
+        parliament_number, year
+    )
+    sitting_dates = list(sitting_date_to_volume_number)
+    sitting_date_to_parliament_number = CRUDReport(
+        session
+    ).get_sitting_date_to_parliament_number_by_sitting_dates(sitting_dates)
     sitting_date_to_sitting_number = CRUDReport(
         session
-    ).get_sitting_date_to_sitting_number_by_parliament_number(parliament_number)
+    ).get_sitting_date_to_sitting_number_by_sitting_dates(sitting_dates)
     sitting_date_to_report_count = CRUDReport(
         session
-    ).get_sitting_date_to_report_count_by_parliament_number_excluding_ids(
-        parliament_number, get_taken_down_report_ids(session)
+    ).get_sitting_date_to_report_count_by_sitting_dates_excluding_ids(
+        sitting_dates, taken_down_report_ids
     )
-    sitting_date_texts = [
-        get_sitting_date_text(sitting_date.date())
-        for sitting_date in sitting_date_to_volume_number
-    ]
+    sitting_date_to_written_answer_count = CRUDReport(
+        session
+    ).get_sitting_date_to_report_count_by_sitting_dates_and_report_types_excluding_ids(
+        sitting_dates, _WRITTEN_ANSWER_REPORT_TYPES, taken_down_report_ids
+    )
+    sitting_date_to_written_statement_count = CRUDReport(
+        session
+    ).get_sitting_date_to_report_count_by_sitting_dates_and_report_types_excluding_ids(
+        sitting_dates, _WRITTEN_STATEMENT_REPORT_TYPES, taken_down_report_ids
+    )
+    first_chamber_reports = CRUDReport(
+        session
+    ).get_all_first_by_sitting_dates_excluding_report_types_and_ids(
+        sitting_dates,
+        _NON_CHAMBER_TITLE_REPORT_TYPES,
+        taken_down_report_ids,
+        _CHAMBER_TITLE_COUNT,
+    )
+    sitting_date_to_chamber_titles: dict[datetime, list[SittingChamberTitleData]] = {}
+    for report in first_chamber_reports:
+        sitting_date_to_chamber_titles.setdefault(report.sitting_date, []).append(
+            SittingChamberTitleData(
+                report_slug=get_report_slug(report.report_id), title=report.title
+            )
+        )
     sitting_date_text_to_session_number = CRUDSitting(
         session
-    ).get_sitting_date_to_session_number_by_sitting_dates(sitting_date_texts)
+    ).get_sitting_date_to_session_number_by_sitting_dates(
+        [get_sitting_date_text(sitting_date.date()) for sitting_date in sitting_dates]
+    )
     sittings = [
         SittingData(
             sitting_date=sitting_date.date(),
-            parliament_number=parliament_number,
+            parliament_number=sitting_date_to_parliament_number[sitting_date],
             volume_number=volume_number,
             sitting_number=sitting_date_to_sitting_number[sitting_date],
             session_number=sitting_date_text_to_session_number.get(
                 get_sitting_date_text(sitting_date.date())
             ),
             report_count=sitting_date_to_report_count[sitting_date],
+            written_answer_count=sitting_date_to_written_answer_count.get(
+                sitting_date, 0
+            ),
+            written_statement_count=sitting_date_to_written_statement_count.get(
+                sitting_date, 0
+            ),
+            chamber_titles=sitting_date_to_chamber_titles.get(sitting_date, []),
         )
         for sitting_date, volume_number in sitting_date_to_volume_number.items()
     ]

@@ -198,6 +198,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_ALL_SITTINGS_INTERFACES_FILE}::GetAllSittingsResponse",
     ),
     ("SittingData", f"{_ALL_SITTINGS_INTERFACES_FILE}::SittingData"),
+    (
+        "SittingChamberTitleData",
+        f"{_ALL_SITTINGS_INTERFACES_FILE}::SittingChamberTitleData",
+    ),
     ("GetBillResponse", f"{_BILL_INTERFACES_FILE}::GetBillResponse"),
     ("BillReportData", f"{_BILL_INTERFACES_FILE}::BillReportData"),
     ("BillStageLineData", f"{_BILL_INTERFACES_FILE}::BillStageLineData"),

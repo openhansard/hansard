@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Optional
 
 from fastapi import APIRouter, Depends, Query
 from sqlmodel import Session
@@ -6,17 +7,22 @@ from sqlmodel import Session
 from database.engine import get_session
 from schemas.sitting import GetAllSittingsResponse, GetSittingResponse
 from services import sitting as sitting_service
-from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
+from validators.request_limits import MAX_INTEGER_COLUMN_VALUE, MAX_SITTING_YEAR
+from validators.sitting import validate_can_list_sittings
 
 router = APIRouter(prefix="/sittings", tags=["sittings"])
 
 
 @router.get("", status_code=200)
 def get_all_sittings(
-    parliament_number: int = Query(ge=0, le=MAX_INTEGER_COLUMN_VALUE),
+    parliament_number: Optional[int] = Query(
+        default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
+    ),
+    year: Optional[int] = Query(default=None, ge=1, le=MAX_SITTING_YEAR),
     session: Session = Depends(get_session),
 ) -> GetAllSittingsResponse:
-    return sitting_service.get_all_sittings(parliament_number, session)
+    validate_can_list_sittings(parliament_number, year)
+    return sitting_service.get_all_sittings(parliament_number, year, session)
 
 
 @router.get("/{sitting_date}", status_code=200)

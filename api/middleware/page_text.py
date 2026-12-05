@@ -2769,7 +2769,7 @@ def _get_home_page_text_html(title: str, description: str) -> str:
                 parliament.parliament_number for parliament in parliaments
             )
             sittings = sitting_service.get_all_sittings(
-                latest_parliament_number, session
+                latest_parliament_number, None, session
             ).sittings
             recent_sittings = sorted(
                 sittings, key=lambda sitting: sitting.sitting_date, reverse=True
@@ -2794,7 +2794,7 @@ def _get_parliament_sittings_page_text_html(
         parliament_number = int(parliament_text)
         with Session(engine) as session:
             sittings = sitting_service.get_all_sittings(
-                parliament_number, session
+                parliament_number, None, session
             ).sittings
             if not sittings:
                 return _NO_PAGE_TEXT

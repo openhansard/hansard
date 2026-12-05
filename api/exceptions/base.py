@@ -11,6 +11,7 @@ class ErrorCode(StrEnum):
     REPORT_TAKEN_DOWN = "report.taken_down"
     REPORT_PICTURE_NOT_FOUND = "report.picture_not_found"
     SITTING_NOT_FOUND = "sitting.not_found"
+    SITTING_FILTER_REQUIRED = "sitting.filter_required"
     PERSON_NOT_FOUND = "person.not_found"
     BILL_NOT_FOUND = "bill.not_found"
     ACT_NOT_FOUND = "act.not_found"
@@ -53,6 +54,10 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
     ),
     ErrorCode.SITTING_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Sitting not found."
+    ),
+    ErrorCode.SITTING_FILTER_REQUIRED: ErrorSpec(
+        status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "The sittings list has no Parliament and no year.",
     ),
     ErrorCode.PERSON_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Person not found."

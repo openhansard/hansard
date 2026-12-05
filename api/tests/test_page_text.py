@@ -315,6 +315,9 @@ def _get_sitting(sitting_date: date) -> SittingData:
         sitting_number=1,
         session_number=1,
         report_count=1,
+        written_answer_count=0,
+        written_statement_count=0,
+        chamber_titles=[],
     )
 
 
@@ -337,7 +340,7 @@ def test_the_home_page_links_parliaments_people_and_recent_sittings(
     monkeypatch.setattr(settings, "site_url", site_url)
 
     def get_all_sittings(
-        parliament_number: int, session: Session
+        parliament_number: int, year: Optional[int], session: Session
     ) -> GetAllSittingsResponse:
         assert parliament_number == 15
         return GetAllSittingsResponse(
@@ -793,7 +796,7 @@ def test_the_sittings_page_of_a_parliament_links_each_sitting(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def get_all_sittings(
-        parliament_number: int, session: Session
+        parliament_number: int, year: Optional[int], session: Session
     ) -> GetAllSittingsResponse:
         assert parliament_number == 0
         return GetAllSittingsResponse(
@@ -824,7 +827,7 @@ def test_a_sittings_page_with_no_parliament_or_no_sittings_gets_no_text(
     monkeypatch.setattr(
         sitting_service,
         "get_all_sittings",
-        lambda parliament_number, session: GetAllSittingsResponse(sittings=[]),
+        lambda parliament_number, year, session: GetAllSittingsResponse(sittings=[]),
     )
     client = _get_client(tmp_path, monkeypatch, _get_sittings_preview())
 
@@ -836,7 +839,9 @@ def test_a_sittings_page_with_no_parliament_or_no_sittings_gets_no_text(
 def test_a_database_failure_leaves_the_sittings_root_empty(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def raise_error(parliament_number: int, session: Session) -> GetAllSittingsResponse:
+    def raise_error(
+        parliament_number: int, year: Optional[int], session: Session
+    ) -> GetAllSittingsResponse:
         raise OperationalError("SELECT 1", {}, Exception("connection refused"))
 
     monkeypatch.setattr(sitting_service, "get_all_sittings", raise_error)

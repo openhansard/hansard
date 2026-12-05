@@ -385,44 +385,112 @@ class CRUDReport:
         rows = self.session.exec(statement).all()
         return {person_id: last_sitting_date for person_id, last_sitting_date in rows}
 
-    def get_sitting_date_to_volume_number_by_parliament_number(
-        self, parliament_number: int
+    def get_sitting_date_to_volume_number_by_parliament_number_and_year(
+        self, parliament_number: Optional[int], year: Optional[int]
     ) -> dict[datetime, int]:
         statement = (
             select(Report.sitting_date, func.max(Report.volume_number))
-            .where(Report.parliament_number == parliament_number)
             .group_by(Report.sitting_date)
             .order_by(Report.sitting_date)
         )
+        if parliament_number is not None:
+            statement = statement.where(Report.parliament_number == parliament_number)
+        if year is not None:
+            statement = statement.where(
+                Report.sitting_date >= datetime(year, 1, 1),
+                Report.sitting_date < datetime(year + 1, 1, 1),
+            )
         rows = self.session.exec(statement).all()
         return {sitting_date: volume_number for sitting_date, volume_number in rows}
 
-    def get_sitting_date_to_sitting_number_by_parliament_number(
-        self, parliament_number: int
+    def get_sitting_date_to_parliament_number_by_sitting_dates(
+        self, sitting_dates: list[datetime]
+    ) -> dict[datetime, int]:
+        statement = (
+            select(Report.sitting_date, func.max(Report.parliament_number))
+            .where(col(Report.sitting_date).in_(sitting_dates))
+            .group_by(Report.sitting_date)
+        )
+        rows = self.session.exec(statement).all()
+        return {
+            sitting_date: parliament_number for sitting_date, parliament_number in rows
+        }
+
+    def get_sitting_date_to_sitting_number_by_sitting_dates(
+        self, sitting_dates: list[datetime]
     ) -> dict[datetime, Optional[int]]:
         statement = (
             select(Report.sitting_date, func.max(Report.sitting_number))
-            .where(Report.parliament_number == parliament_number)
+            .where(col(Report.sitting_date).in_(sitting_dates))
             .group_by(Report.sitting_date)
-            .order_by(Report.sitting_date)
         )
         rows = self.session.exec(statement).all()
         return {sitting_date: sitting_number for sitting_date, sitting_number in rows}
 
-    def get_sitting_date_to_report_count_by_parliament_number_excluding_ids(
-        self, parliament_number: int, excluded_report_ids: list[int]
+    def get_sitting_date_to_report_count_by_sitting_dates_excluding_ids(
+        self, sitting_dates: list[datetime], excluded_report_ids: list[int]
     ) -> dict[datetime, int]:
         statement = (
             select(
                 Report.sitting_date,
-                func.count().filter(Report.id.not_in(excluded_report_ids)),
+                func.count().filter(col(Report.id).not_in(excluded_report_ids)),
             )
-            .where(Report.parliament_number == parliament_number)
+            .where(col(Report.sitting_date).in_(sitting_dates))
             .group_by(Report.sitting_date)
-            .order_by(Report.sitting_date)
         )
         rows = self.session.exec(statement).all()
         return {sitting_date: report_count for sitting_date, report_count in rows}
+
+    def get_sitting_date_to_report_count_by_sitting_dates_and_report_types_excluding_ids(
+        self,
+        sitting_dates: list[datetime],
+        report_types: tuple[ReportType, ...],
+        excluded_report_ids: list[int],
+    ) -> dict[datetime, int]:
+        statement = (
+            select(Report.sitting_date, func.count())
+            .where(col(Report.sitting_date).in_(sitting_dates))
+            .where(col(Report.report_type).in_(report_types))
+            .where(col(Report.id).not_in(excluded_report_ids))
+            .group_by(Report.sitting_date)
+        )
+        rows = self.session.exec(statement).all()
+        return {sitting_date: report_count for sitting_date, report_count in rows}
+
+    def get_all_first_by_sitting_dates_excluding_report_types_and_ids(
+        self,
+        sitting_dates: list[datetime],
+        excluded_report_types: tuple[ReportType, ...],
+        excluded_report_ids: list[int],
+        count_per_sitting_date: int,
+    ) -> list[Report]:
+        row_number = (
+            func.row_number()
+            .over(
+                partition_by=col(Report.sitting_date),
+                order_by=(
+                    col(Report.printed_place).nulls_last(),
+                    col(Report.speech_number),
+                    col(Report.id),
+                ),
+            )
+            .label("row_number")
+        )
+        ranked = (
+            select(Report.id, Report.sitting_date, row_number)
+            .where(col(Report.sitting_date).in_(sitting_dates))
+            .where(col(Report.report_type).not_in(excluded_report_types))
+            .where(col(Report.id).not_in(excluded_report_ids))
+            .subquery()
+        )
+        statement = (
+            select(Report)
+            .options(defer(Report.markdown_content))  # pyright: ignore[reportArgumentType]
+            .join(ranked, ranked.c.id == col(Report.id))
+            .where(ranked.c.row_number <= count_per_sitting_date)
+            .order_by(ranked.c.sitting_date, ranked.c.row_number)
+        )
+        return list(self.session.exec(statement).all())
 
     def get_min_sitting_date(self) -> Optional[datetime]:
         statement = select(func.min(Report.sitting_date))
