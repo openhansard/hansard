@@ -76,8 +76,7 @@ export const Route = createFileRoute('/researchers')({
             each to a person when the speaker label is enough to tell who spoke.
           </p>
           <p className="max-w-prose">
-            The coverage page has the sitting and report counts by year, the
-            sample check and the known gaps.
+            The coverage page has the sample check and the known gaps.
           </p>
         </section>
 

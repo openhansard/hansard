@@ -48,7 +48,7 @@ from schemas.act import (
     ActEntryReportData,
     GetActResponse,
 )
-from schemas.coverage import GetCoverageResponse, YearCoverageData
+from schemas.coverage import GetCoverageResponse
 from schemas.office import (
     GetAllMinistriesResponse,
     GetMinistryResponse,
@@ -260,17 +260,15 @@ _COVERAGE_TITLE = "What the archive covers"
 _COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report."
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
-_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 5)
-# NOTE: the same as METHODS_ANNEX_SECTION_ID, METHODS_ATTRIBUTION_HEADING_ID and METHODS_TERMS_SECTION_ID in app/src/constants/coverage/constants.ts
-_COVERAGE_ANNEX_SECTION_ID = "annex"
+_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 6)
+# NOTE: the same as METHODS_ATTRIBUTION_HEADING_ID and METHODS_TERMS_SECTION_ID in app/src/constants/coverage/constants.ts
 _COVERAGE_ATTRIBUTION_SECTION_ID = "attribution"
 _COVERAGE_TERMS_SECTION_ID = "terms"
 _COVERAGE_COUNTS_SECTION_ID = "counts"
 _COVERAGE_COUNTS_HEADING = "What the archive holds"
 _COVERAGE_HOLDINGS_COUNTS_TEMPLATE = "The archive includes {reports} reports from {sittings} sittings, {paragraphs} paragraphs, and {people} people."
 _COVERAGE_HOLDINGS_SHARE_PREFIX = " It credits about "
-_COVERAGE_HOLDINGS_SHARE_SUFFIX = " of these paragraphs to a named person. See the "
-_COVERAGE_HOLDINGS_ANNEX_LINK_LABEL = "full counts and counts by year"
+_COVERAGE_HOLDINGS_SHARE_SUFFIX = " of these paragraphs to a named person."
 _PERCENT_FACTOR = Decimal(100)
 _WHOLE_NUMBER = Decimal(1)
 _COVERAGE_TEXT_GATHERED_SECTION_ID = "text-gathered"
@@ -490,43 +488,6 @@ _COVERAGE_REPORT_TYPE_GROUPS = (
         ),
     ),
 )
-_COVERAGE_ANNEX_HEADING = "Full counts"
-_COVERAGE_ANNEX_PARAGRAPHS = (
-    "I haven't checked these counts one by one against Parliament's record. An attendance record is one name on a sitting's list of who attended.",
-    "People and membership counts include Governors and Presidents, whose entries as heads of state carry no seat.",
-)
-_COVERAGE_COUNTS_CAPTION = "Archive counts"
-_COVERAGE_COUNTS_HEADER_ROW_HTML = (
-    '<tr><th scope="col">Measure</th><th scope="col">Count</th></tr>'
-)
-_COVERAGE_COUNT_LABELS = (
-    "Reports",
-    "Reports with text",
-    "Paragraphs",
-    "Paragraphs credited to a named person",
-    "People",
-    "Memberships",
-    "Sittings",
-    "Attendance records",
-    "Attendance records credited to a named person",
-)
-_COVERAGE_YEARS_ID = "years"
-_COVERAGE_YEARS_HEADING = "By year"
-_COVERAGE_YEARS_CAPTION = "Sittings and reports by year"
-_COVERAGE_YEARS_HEADER_ROW_HTML = (
-    '<tr><th scope="col">Year</th><th scope="col">Sittings</th>'
-    '<th scope="col">Reports</th><th scope="col">With text</th>'
-    '<th scope="col">Without text</th></tr>'
-)
-# NOTE: the same as CHANGEOVER_YEAR, LEGISLATIVE_ASSEMBLY_LAST_SITTING and PARLIAMENT_ONE_FIRST_SITTING in app/src/constants/coverage/constants.ts
-_COVERAGE_CHANGEOVER_YEAR = 1965
-_COVERAGE_LEGISLATIVE_ASSEMBLY_LAST_SITTING_DATE = date(1965, 6, 16)
-_COVERAGE_PARLIAMENT_ONE_FIRST_SITTING_DATE = date(1965, 12, 8)
-_COVERAGE_CHANGEOVER_NOTE = (
-    "{legislative_assembly} to {assembly_last}, Parliament from {parliament_first}"
-)
-_COVERAGE_FIRST_YEAR_NOTE_PREFIX = "From "
-_COVERAGE_LAST_YEAR_NOTE_PREFIX = "To "
 _SUPPORT_PATH = "/support"
 _SUPPORT_LINK_TEXT = "Support the site"
 _PEOPLE_TITLE = "People"
@@ -1756,10 +1717,6 @@ def _get_coverage_holdings_counts(coverage: GetCoverageResponse) -> str:
 def _get_coverage_holdings_lines(coverage: GetCoverageResponse) -> list[str]:
     if coverage.speech_count == 0:
         return []
-    annex_link_html = _get_link_html(
-        f"{_COVERAGE_PATH}#{_COVERAGE_ANNEX_SECTION_ID}",
-        _COVERAGE_HOLDINGS_ANNEX_LINK_LABEL,
-    )
     return [
         _get_coverage_section_heading_html(
             _COVERAGE_COUNTS_SECTION_ID, _COVERAGE_COUNTS_HEADING
@@ -1767,7 +1724,7 @@ def _get_coverage_holdings_lines(coverage: GetCoverageResponse) -> list[str]:
         f"<p>{escape(_get_coverage_holdings_counts(coverage))}"
         f"{escape(_COVERAGE_HOLDINGS_SHARE_PREFIX)}"
         f"{_get_coverage_percent_label(coverage.linked_speech_count, coverage.speech_count)}"
-        f"{escape(_COVERAGE_HOLDINGS_SHARE_SUFFIX)}{annex_link_html}.</p>",
+        f"{escape(_COVERAGE_HOLDINGS_SHARE_SUFFIX)}</p>",
     ]
 
 
@@ -1931,121 +1888,6 @@ def _get_coverage_terms_lines() -> list[str]:
     ]
 
 
-def _get_coverage_counts_table_lines(coverage: GetCoverageResponse) -> list[str]:
-    counts = (
-        coverage.report_count,
-        coverage.text_report_count,
-        coverage.speech_count,
-        coverage.linked_speech_count,
-        coverage.person_count,
-        coverage.membership_count,
-        coverage.sitting_count,
-        coverage.attendance_count,
-        coverage.linked_attendance_count,
-    )
-    return [
-        "<table>",
-        f"<caption>{escape(_COVERAGE_COUNTS_CAPTION)}</caption>",
-        "<thead>",
-        _COVERAGE_COUNTS_HEADER_ROW_HTML,
-        "</thead>",
-        "<tbody>",
-        *[
-            f'<tr><th scope="row">{escape(label)}</th><td>{count:,}</td></tr>'
-            for label, count in zip(_COVERAGE_COUNT_LABELS, counts)
-        ],
-        "</tbody>",
-        "</table>",
-    ]
-
-
-def _get_coverage_day_month_label(sitting_date: date) -> str:
-    return f"{sitting_date.day} {sitting_date:%B}"
-
-
-def _get_coverage_year_note(
-    year: int, first_sitting_date: date, last_sitting_date: date
-) -> Optional[str]:
-    if year == _COVERAGE_CHANGEOVER_YEAR:
-        return _COVERAGE_CHANGEOVER_NOTE.format(
-            legislative_assembly=_LEGISLATIVE_ASSEMBLY_LABEL,
-            assembly_last=_get_coverage_day_month_label(
-                _COVERAGE_LEGISLATIVE_ASSEMBLY_LAST_SITTING_DATE
-            ),
-            parliament_first=_get_coverage_day_month_label(
-                _COVERAGE_PARLIAMENT_ONE_FIRST_SITTING_DATE
-            ),
-        )
-    if year == first_sitting_date.year:
-        return (
-            f"{_COVERAGE_FIRST_YEAR_NOTE_PREFIX}"
-            f"{_get_coverage_day_month_label(first_sitting_date)}"
-        )
-    if year == last_sitting_date.year:
-        return (
-            f"{_COVERAGE_LAST_YEAR_NOTE_PREFIX}"
-            f"{_get_coverage_day_month_label(last_sitting_date)}"
-        )
-    return None
-
-
-def _get_coverage_year_row_html(
-    year: YearCoverageData, first_sitting_date: date, last_sitting_date: date
-) -> str:
-    year_note = _get_coverage_year_note(
-        year.year, first_sitting_date, last_sitting_date
-    )
-    year_note_html = "" if year_note is None else f"<br>{escape(year_note)}"
-    without_text_count = year.report_count - year.text_report_count
-    without_text_label = f"{without_text_count:,}" if without_text_count > 0 else ""
-    return (
-        f'<tr><th scope="row">{year.year}{year_note_html}</th>'
-        f"<td>{year.sitting_count:,}</td><td>{year.report_count:,}</td>"
-        f"<td>{year.text_report_count:,}</td><td>{without_text_label}</td></tr>"
-    )
-
-
-def _get_coverage_years_lines(
-    coverage: GetCoverageResponse, first_sitting_date: date, last_sitting_date: date
-) -> list[str]:
-    return [
-        _get_coverage_subsection_heading_html(
-            _COVERAGE_YEARS_ID, _COVERAGE_YEARS_HEADING
-        ),
-        "<table>",
-        f"<caption>{escape(_COVERAGE_YEARS_CAPTION)}</caption>",
-        "<thead>",
-        _COVERAGE_YEARS_HEADER_ROW_HTML,
-        "</thead>",
-        "<tbody>",
-        *[
-            _get_coverage_year_row_html(year, first_sitting_date, last_sitting_date)
-            for year in coverage.years
-        ],
-        "</tbody>",
-        "</table>",
-    ]
-
-
-def _get_coverage_annex_years_lines(coverage: GetCoverageResponse) -> list[str]:
-    first_sitting_date = coverage.first_sitting_date
-    last_sitting_date = coverage.last_sitting_date
-    if first_sitting_date is None or last_sitting_date is None:
-        return []
-    return _get_coverage_years_lines(coverage, first_sitting_date, last_sitting_date)
-
-
-def _get_coverage_annex_lines(coverage: GetCoverageResponse) -> list[str]:
-    return [
-        _get_coverage_section_heading_html(
-            _COVERAGE_ANNEX_SECTION_ID, _COVERAGE_ANNEX_HEADING
-        ),
-        *_get_paragraph_lines(_COVERAGE_ANNEX_PARAGRAPHS),
-        *_get_coverage_counts_table_lines(coverage),
-        *_get_coverage_annex_years_lines(coverage),
-    ]
-
-
 def _get_coverage_html(
     coverage: GetCoverageResponse, contact_email: Optional[str]
 ) -> str:
@@ -2059,7 +1901,6 @@ def _get_coverage_html(
             *_get_coverage_attribution_lines(),
             *_get_coverage_gaps_lines(),
             *_get_coverage_terms_lines(),
-            *_get_coverage_annex_lines(coverage),
             f"<p>{escape(_LAST_REVISED_PREFIX)}"
             f"{escape(get_sitting_date_label(_COVERAGE_LAST_REVISED_DATE))}.</p>",
             *_get_coverage_report_an_error_lines(contact_email),

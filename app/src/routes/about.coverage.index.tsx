@@ -2,8 +2,6 @@ import { useGetCoverage } from '@/api/coverage/getCoverage'
 import { NoticeErrorCoverage } from '@/components/coverage/NoticeErrorCoverage'
 import { SkeletonCoverageSection } from '@/components/coverage/SkeletonCoverageSection'
 import { SkeletonCoverageSummary } from '@/components/coverage/SkeletonCoverageSummary'
-import { TableCoverageCounts } from '@/components/coverage/TableCoverageCounts'
-import { TableCoverageYears } from '@/components/coverage/TableCoverageYears'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -38,7 +36,6 @@ import {
   ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN,
   ERROR_SHARE_TO_PARLIAMENT_ELEVEN,
   HOW_THIS_WAS_BUILT_URL,
-  METHODS_ANNEX_SECTION_ID,
   METHODS_ATTRIBUTION_HEADING_ID,
   METHODS_LAST_REVISED,
   METHODS_QUESTIONS_ASKED_TERM_ID,
@@ -69,16 +66,7 @@ const SUBSECTION_CLASS_NAME = 'space-y-2'
 
 const GAP_LIST_CLASS_NAME = 'max-w-prose list-disc space-y-2 pl-5'
 
-const COUNTS_SKELETON_ROW_COUNT = 9
-
-const YEARS_SKELETON_ROW_COUNT = 72
-
-const HOLDINGS_SKELETON_PARAGRAPHS = [{ wideLineCount: 3, phoneLineCount: 5 }]
-
-const ANNEX_SKELETON_PARAGRAPHS = [
-  { wideLineCount: 2, phoneLineCount: 4 },
-  { wideLineCount: 2, phoneLineCount: 3 },
-]
+const HOLDINGS_SKELETON_PARAGRAPHS = [{ wideLineCount: 2, phoneLineCount: 4 }]
 
 const TERM_LIST_CLASS_NAME = 'max-w-prose'
 
@@ -90,10 +78,6 @@ const TERM_CLASS_NAME = 'scroll-mt-4 font-medium'
 const DEFINITION_CLASS_NAME = 'text-muted-foreground text-sm'
 
 const REPORT_TYPES_FOLD_SUMMARY = 'Report types'
-
-const YEARS_FOLD_SUMMARY = 'Counts by year'
-
-const YEARS_SECTION_ID = 'years'
 
 export const Route = createFileRoute('/about/coverage/')({
   component: function PageCoverage() {
@@ -176,11 +160,7 @@ export const Route = createFileRoute('/about/coverage/')({
     function renderHoldings() {
       if (coverage.isLoading)
         return (
-          <SkeletonCoverageSection
-            tableRowCount={0}
-            yearsRowCount={0}
-            paragraphs={HOLDINGS_SKELETON_PARAGRAPHS}
-          />
+          <SkeletonCoverageSection paragraphs={HOLDINGS_SKELETON_PARAGRAPHS} />
         )
       if (coverage.isLoadingError || !coverage.data) return null
 
@@ -208,74 +188,8 @@ export const Route = createFileRoute('/about/coverage/')({
             paragraphs, and{' '}
             {coverageData.person_count.toLocaleString(NUMBER_LOCALE)} people. It
             credits about {linkedSpeechShare} of these paragraphs to a named
-            person. See the{' '}
-            <Link
-              to="/about/coverage"
-              hash={METHODS_ANNEX_SECTION_ID}
-              className={UNDERLINED_LINK_CLASS_NAME}
-            >
-              full counts and counts by year
-            </Link>
-            .
+            person.
           </p>
-        </section>
-      )
-    }
-
-    function renderAnnex() {
-      if (coverage.isLoading)
-        return (
-          <SkeletonCoverageSection
-            tableRowCount={COUNTS_SKELETON_ROW_COUNT}
-            yearsRowCount={YEARS_SKELETON_ROW_COUNT}
-            paragraphs={ANNEX_SKELETON_PARAGRAPHS}
-          />
-        )
-      if (coverage.isLoadingError || !coverage.data) return null
-
-      const coverageData = coverage.data
-
-      return (
-        <section
-          aria-labelledby={METHODS_ANNEX_SECTION_ID}
-          className="space-y-4"
-        >
-          <HeadingSection
-            id={METHODS_ANNEX_SECTION_ID}
-            name="Full counts"
-            className={SECTION_HEADING_ROW_CLASS_NAME}
-            headingClassName={SECTION_HEADING_CLASS_NAME}
-          />
-          <p className="max-w-prose">
-            I haven&apos;t checked these counts one by one against
-            Parliament&apos;s record. An attendance record is one name on a
-            sitting&apos;s list of who attended.
-          </p>
-          <p className="max-w-prose">
-            People and membership counts include Governors and Presidents, whose
-            entries as heads of state carry no seat.
-          </p>
-          <TableCoverageCounts coverage={coverageData} />
-          {coverageData.first_sitting_date !== null &&
-            coverageData.last_sitting_date !== null &&
-            renderFoldedOnPhone(
-              YEARS_FOLD_SUMMARY,
-              [YEARS_SECTION_ID],
-              <>
-                <HeadingSection
-                  id={YEARS_SECTION_ID}
-                  name="By year"
-                  level="h3"
-                  className={SUBHEADING_ROW_CLASS_NAME}
-                  headingClassName={SUBHEADING_CLASS_NAME}
-                />
-                <TableCoverageYears
-                  years={coverageData.years}
-                  firstSittingDate={coverageData.first_sitting_date}
-                  lastSittingDate={coverageData.last_sitting_date}
-                />
-              </>
-            )}
         </section>
       )
     }
@@ -716,8 +630,6 @@ export const Route = createFileRoute('/about/coverage/')({
             ))
           )}
         </section>
-
-        {renderAnnex()}
 
         <div className="border-separator text-muted-foreground space-y-2 border-t pt-4 text-sm">
           <p>Last revised {formatSittingDate(METHODS_LAST_REVISED)}.</p>

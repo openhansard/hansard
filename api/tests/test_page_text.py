@@ -467,7 +467,6 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         '<h2 id="attribution">How accurate it is</h2>',
         '<h2 id="gaps">What&#x27;s missing or could be wrong</h2>',
         '<h2 id="terms">Terms</h2>',
-        '<h2 id="annex">Full counts</h2>',
     ]
     assert [line for line in lines if line.startswith("<h3")] == [
         '<h3 id="missing-text">Missing or damaged text</h3>',
@@ -480,14 +479,12 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         '<h3 id="bills-and-money">Bills and money</h3>',
         '<h3 id="statements">Statements</h3>',
         '<h3 id="proceedings">Proceedings and occasions</h3>',
-        '<h3 id="years">By year</h3>',
     ]
     assert not any("/about/coverage/methods" in line for line in lines)
     assert (
         "<p>The archive includes 46,963 reports from 1,760 sittings, 1,119,813 "
         "paragraphs, and 573 people. It credits about 90% of these "
-        "paragraphs to a named person. See the "
-        '<a href="/about/coverage#annex">full counts and counts by year</a>.</p>'
+        "paragraphs to a named person.</p>"
     ) in lines
     assert (
         '<p>The archive copies its text from the <a href="https://sprs.parl.gov.sg/'
@@ -513,21 +510,8 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "fractions such as ½ and ¾. The archive shows \ufffd for each unknown "
         "character.</li>"
     ) in lines
-    assert '<tr><th scope="row">Paragraphs</th><td>1,119,813</td></tr>' in lines
-    assert (
-        '<tr><th scope="row">1955<br>From 22 April</th><td>10</td><td>1,200</td>'
-        "<td>1,200</td><td></td></tr>"
-    ) in lines
-    assert (
-        '<tr><th scope="row">1965<br>Legislative Assembly to 16 June, Parliament '
-        "from 8 December</th><td>1,000</td><td>2,000</td><td>1,990</td><td>10</td></tr>"
-    ) in lines
-    assert (
-        '<tr><th scope="row">2026<br>To 4 August</th><td>30</td><td>2,100</td>'
-        "<td>2,100</td><td></td></tr>"
-    ) in lines
     assert lines[-4:] == [
-        "<p>Last revised 5 December 2026.</p>",
+        "<p>Last revised 6 December 2026.</p>",
         '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
         'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
         '<p><a href="/support">Support the site</a></p>',

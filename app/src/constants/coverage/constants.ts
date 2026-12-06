@@ -1,6 +1,6 @@
 import { SCRAPER_SOURCE_CODE_URL, SOURCE_CODE_URL } from '@/constants/constants'
 
-export const METHODS_LAST_REVISED = '2026-12-05'
+export const METHODS_LAST_REVISED = '2026-12-06'
 
 export const OFFICE_DATES_DEFINITION =
   'The first and last sittings whose attendance list prints this office beside the name. They are not the dates of appointment or of leaving office.'
@@ -11,17 +11,9 @@ export const METHODS_QUESTIONS_ASKED_TERM_ID = 'questions-asked'
 
 export const METHODS_ATTRIBUTION_HEADING_ID = 'attribution'
 
-export const METHODS_ANNEX_SECTION_ID = 'annex'
-
 export const ERROR_SHARE_TO_PARLIAMENT_ELEVEN = '0.07%'
 
 export const ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = '0.02%'
-
-export const LEGISLATIVE_ASSEMBLY_LAST_SITTING = '1965-06-16'
-
-export const PARLIAMENT_ONE_FIRST_SITTING = '1965-12-08'
-
-export const CHANGEOVER_YEAR = 1965
 
 export const SCRAPER_REPORTS_URL = `${SCRAPER_SOURCE_CODE_URL}/tree/master/docs/report`
 
