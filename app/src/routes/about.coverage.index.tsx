@@ -472,7 +472,7 @@ export const Route = createFileRoute('/about/coverage/')({
               className={SUBHEADING_ROW_CLASS_NAME}
               headingClassName={SUBHEADING_CLASS_NAME}
             />
-            <p className="max-w-prose">Reports and laws have three limits:</p>
+            <p className="max-w-prose">Reports and laws have four limits:</p>
             <ul className={GAP_LIST_CLASS_NAME}>
               <li>
                 Attachments such as planned spending lists sometimes have the
@@ -491,6 +491,11 @@ export const Route = createFileRoute('/about/coverage/')({
                 presented. Bill timelines use that list, so a missing
                 &quot;Select Committee report&quot; row doesn&apos;t mean the
                 committee never reported.
+              </li>
+              <li>
+                The site lists attached files only for sittings from 10
+                September 2012 onwards. Some older reports had attached files
+                that the site doesn&apos;t list.
               </li>
             </ul>
           </div>
