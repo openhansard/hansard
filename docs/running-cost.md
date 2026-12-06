@@ -1,6 +1,6 @@
 # Running cost
 
-I'm Royce, and I run the site. At the end of each quarter, I'll add its running cost and visitor figures here so you can see what it costs for the use it gets. I'll also record how many archive errors I fixed during that quarter.
+I run the site. At the end of each quarter, I'll add its running cost and visitor figures here so you can see what it costs for the use it gets. I'll also record how many archive errors I fixed during that quarter.
 
 - Visits come from GoatCounter's statistics for the quarter's dates, minus its events.
 - Hosting cost counts only DigitalOcean's charges for the site's app and database over the quarter's three months. I include the GST DigitalOcean charges on those lines. I also add a quarter of the yearly domain fee, converted to US dollars at the exchange rate on the day I paid it. All amounts are in US dollars.
