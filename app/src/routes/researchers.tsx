@@ -1,5 +1,4 @@
 import { HeadingSection } from '@/components/layout/HeadingSection'
-import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
   Breadcrumb,
@@ -13,7 +12,6 @@ import { Button } from '@/components/ui/button'
 import {
   RESEARCHERS_FORM_HEADING_ID,
   RESEARCHERS_FORM_URL,
-  SCRAPER_SETUP_URL,
   SECTION_HEADING_CLASS_NAME,
   SECTION_HEADING_ROW_CLASS_NAME,
 } from '@/constants/constants'
@@ -88,14 +86,7 @@ export const Route = createFileRoute('/researchers')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p className="max-w-prose">
-            The archive has no bulk download. You can build your own copy of the
-            database by following{' '}
-            <LinkExternal href={SCRAPER_SETUP_URL}>
-              the scraper&apos;s Setup
-            </LinkExternal>
-            .
-          </p>
+          <p className="max-w-prose">The archive has no bulk download.</p>
         </section>
 
         <section
