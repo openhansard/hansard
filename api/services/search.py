@@ -26,6 +26,7 @@ from middleware.membership import get_membership_id_to_person
 from middleware.ministry_page import (
     MinistryPageKind,
     get_ministry_page_by_slug,
+    get_ministry_page_ministry_ids,
     get_ministry_page_reading,
 )
 from middleware.search_slot import hold_search_slot
@@ -149,13 +150,7 @@ def _get_validated_ministry_ids(ministry_slug: str, session: Session) -> list[in
         raise SearchMinistryNotFoundException
     if ministry_page.kind != MinistryPageKind.MINISTRY:
         raise SearchMinistryNotFoundException
-    ministry_name_to_ministry_id = {
-        ministry.name: ministry_id
-        for ministry_id, ministry in ministry_page_reading.ministry_id_to_ministry.items()
-    }
-    return sorted(
-        {ministry_name_to_ministry_id[part.name] for part in ministry_page.parts}
-    )
+    return get_ministry_page_ministry_ids(ministry_page_reading, ministry_page)
 
 
 def _get_ministry_report_ids(

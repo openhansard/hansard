@@ -252,6 +252,23 @@ class CRUDReport:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_ministry_ids_by_report_put_to_excluding_report_ids(
+        self, excluded_report_ids: list[int]
+    ) -> list[int]:
+        statement = (
+            select(OfficeTitleMinistry.ministry_id)
+            .distinct()
+            .join_from(
+                OfficeTitleMinistry,
+                ReportPutTo,
+                col(OfficeTitleMinistry.office_printed)
+                == col(ReportPutTo.office_printed),
+            )
+            .join(Report, col(Report.report_id) == col(ReportPutTo.sprs_report_id))
+            .where(col(Report.id).not_in(excluded_report_ids))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_all_ids_by_report_participant_role_and_ministry_id_excluding_report_ids(
         self,
         role: ParticipantRole,

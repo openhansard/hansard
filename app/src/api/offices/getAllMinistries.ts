@@ -21,6 +21,7 @@ export interface MinistryIndexEntryData {
   holders: MinistryIndexHolderData[]
   vacant_since: string | null
   renames: MinistryIndexRenameData[]
+  is_ministry_with_questions: boolean
 }
 
 export interface GetAllMinistriesResponse {

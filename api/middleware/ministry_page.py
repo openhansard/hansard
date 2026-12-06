@@ -411,6 +411,18 @@ def get_ministry_page_by_slug(
     return part_page
 
 
+def get_ministry_page_ministry_ids(
+    ministry_page_reading: MinistryPageReading, ministry_page: MinistryPage
+) -> list[int]:
+    ministry_name_to_ministry_id = {
+        ministry.name: ministry_id
+        for ministry_id, ministry in ministry_page_reading.ministry_id_to_ministry.items()
+    }
+    return sorted(
+        {ministry_name_to_ministry_id[part.name] for part in ministry_page.parts}
+    )
+
+
 def get_ministry_page_by_name_and_date(
     ministry_page_reading: MinistryPageReading, name: str, effective_date: date
 ) -> MinistryPage:

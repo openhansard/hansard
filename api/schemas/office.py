@@ -31,6 +31,7 @@ class MinistryIndexEntryData(BaseModel):
     holders: list[MinistryIndexHolderData]
     vacant_since: Optional[date]
     renames: list[MinistryIndexRenameData]
+    is_ministry_with_questions: bool
 
 
 class GetAllMinistriesResponse(BaseModel):

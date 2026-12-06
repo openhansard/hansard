@@ -49,6 +49,7 @@ from middleware.ministry_page import (
     fill_ministry_page_reading_cache,
     get_ministry_page_by_name_and_date,
     get_ministry_page_by_slug,
+    get_ministry_page_ministry_ids,
     get_ministry_page_reading,
     is_ministry_page_printed_at,
 )
@@ -752,6 +753,7 @@ def _get_index_entry(
     holders: list[MinistryIndexHolderData],
     is_printed: bool,
     ministry_id_to_ministry: dict[int, Ministry],
+    is_ministry_with_questions: bool,
 ) -> MinistryIndexEntryData:
     printed_ranges = [
         office_lane_range.printed_range
@@ -781,6 +783,7 @@ def _get_index_entry(
             for part in ministry_page.parts
             if part.renamed_to is not None
         ],
+        is_ministry_with_questions=is_ministry_with_questions,
     )
 
 
@@ -841,6 +844,11 @@ def _get_uncached_all_ministries(session: Session) -> GetAllMinistriesResponse:
             for office_lane_range in latest_office_lane_ranges
         ]
     )
+    ministry_ids_with_questions = set(
+        CRUDReport(session).get_all_ministry_ids_by_report_put_to_excluding_report_ids(
+            get_taken_down_report_ids(session)
+        )
+    )
     ranked_ministries: list[_RankedMinistryIndexEntry] = []
     ranked_portfolios: list[_RankedMinistryIndexEntry] = []
     offices: list[MinistryIndexEntryData] = []
@@ -854,6 +862,13 @@ def _get_uncached_all_ministries(session: Session) -> GetAllMinistriesResponse:
             _get_index_holders(holder_lane_ranges, membership_id_to_person),
             is_printed,
             ministry_page_reading.ministry_id_to_ministry,
+            ministry_page.kind == MinistryPageKind.MINISTRY
+            and any(
+                ministry_id in ministry_ids_with_questions
+                for ministry_id in get_ministry_page_ministry_ids(
+                    ministry_page_reading, ministry_page
+                )
+            ),
         )
         if ministry_page.kind == MinistryPageKind.OFFICE:
             if is_printed or ministry_page.name == _LEADER_OF_THE_OPPOSITION_NAME:

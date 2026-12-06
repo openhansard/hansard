@@ -161,6 +161,7 @@ function buildIndexEntry(
     holders: [],
     vacant_since: null,
     renames,
+    is_ministry_with_questions: false,
   }
 }
 
