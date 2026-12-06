@@ -165,9 +165,11 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            I&apos;ll fix text that doesn&apos;t match the Official Report and
-            speeches credited to the wrong person. Errors in Parliament&apos;s
-            own text are left unchanged.
+            I fix text that doesn&apos;t match the Official Report and speeches
+            credited to the wrong person. Within{' '}
+            {TAKEDOWN_DEADLINE_WORKING_DAYS} working days of you reporting
+            either error, I&apos;ll fix it or hide the report until it&apos;s
+            fixed. Errors in Parliament&apos;s own text are left unchanged.
           </p>
           <p className="max-w-prose">
             The{' '}
@@ -258,9 +260,11 @@ export const Route = createFileRoute('/about/policies')({
           <p className="max-w-prose">
             If Parliament asks, I&apos;ll remove it within{' '}
             {TAKEDOWN_DEADLINE_WORKING_DAYS} working days without asking for a
-            reason. For other requests, I&apos;ll weigh the harm the report
-            causes someone named in it against its value as part of the public
-            record. I&apos;ll decide each case.
+            reason. I never remove a report because a Member of Parliament, a
+            political party, an election candidate, or someone acting for them
+            asks. For other requests, I&apos;ll weigh the harm the report causes
+            someone named in it against its value as part of the public record.
+            I&apos;ll decide each case.
           </p>
           <p className="max-w-prose">
             If I remove a report here, that doesn&apos;t remove

@@ -20,7 +20,7 @@ To put the site back behind the password, set `BASIC_AUTH_USERNAME` and `BASIC_A
 
 ## Taking a report down
 
-I decide what comes down. When Parliament asks for a report to be removed, I take it down within 2 working days of the request.
+I decide what comes down. When Parliament asks for a report to be removed, I take it down within 2 working days of the request. A request from a Member of Parliament, a political party, an election candidate or someone acting for them never takes a report down. When a reader reports an error the site introduced and the fix can't reach production within 2 working days, hide the report through this list until it does, then save the list without its slug.
 
 The list lives in the `TAKEDOWN_REPORT_SLUGS` GitHub secret, so it never appears in the public repo. Every deploy copies it into the `web` component's encrypted environment variable. It holds report slugs separated by commas, such as `written-answer-11589,oral-answer-2041`. Spaces around a comma don't matter. Each change works from a phone, in a mobile browser:
 

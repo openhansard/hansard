@@ -209,7 +209,8 @@ _POLICIES_NAMES_PARAGRAPHS = (
 # NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN and ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
 _ERROR_SHARE_TO_PARLIAMENT_ELEVEN = "0.07%"
 _ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = "0.02%"
-_POLICIES_ERRORS_PARAGRAPH = "I'll fix text that doesn't match the Official Report and speeches credited to the wrong person. Errors in Parliament's own text are left unchanged."
+_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS = 2
+_POLICIES_ERRORS_PARAGRAPH = f"I fix text that doesn't match the Official Report and speeches credited to the wrong person. Within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days of you reporting either error, I'll fix it or hide the report until it's fixed. Errors in Parliament's own text are left unchanged."
 _POLICIES_ERRORS_LOG_PREFIX = "The "
 _POLICIES_ERRORS_LOG_LABEL = "corrections log"
 _POLICIES_ERRORS_LOG_SUFFIX = " lists every fix. "
@@ -236,9 +237,8 @@ _POLICIES_LINKING_PARAGRAPHS = (
 _POLICIES_REMOVAL_INTRODUCTION = "Anyone can ask me to remove a report."
 _POLICIES_REMOVAL_EMAIL_PREFIX = "Email "
 _POLICIES_REMOVAL_EMAIL_SUFFIX = " with the report's address and tell me who you are."
-_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS = 2
 _POLICIES_REMOVAL_TAKEDOWN_PARAGRAPHS = (
-    f"If Parliament asks, I'll remove it within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days without asking for a reason. For other requests, I'll weigh the harm the report causes someone named in it against its value as part of the public record. I'll decide each case.",
+    f"If Parliament asks, I'll remove it within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days without asking for a reason. I never remove a report because a Member of Parliament, a political party, an election candidate, or someone acting for them asks. For other requests, I'll weigh the harm the report causes someone named in it against its value as part of the public record. I'll decide each case.",
     "If I remove a report here, that doesn't remove Parliament's copy. If I remove the report here, the page will say \"Report removed\". The report will disappear from search and the pages of the people who spoke in it.",
 )
 _POLICIES_ACCESS_RATE_PREFIX = "Scripts and crawlers may read the site and its API at one request per second or slower. This limit applies to each person or organisation across all their scripts together. Send a User-Agent header identifying who runs the script or crawler and how to contact them, such as "

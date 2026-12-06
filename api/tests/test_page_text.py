@@ -579,9 +579,11 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         "cared about most.</p>"
     ) in lines
     assert (
-        "<p>I&#x27;ll fix text that doesn&#x27;t match the Official Report and "
-        "speeches credited to the wrong person. Errors in Parliament&#x27;s own text "
-        "are left unchanged.</p>"
+        "<p>I fix text that doesn&#x27;t match the Official Report and "
+        "speeches credited to the wrong person. Within 2 working days of you "
+        "reporting either error, I&#x27;ll fix it or hide the report until "
+        "it&#x27;s fixed. Errors in Parliament&#x27;s own text are left "
+        "unchanged.</p>"
     ) in lines
     assert (
         '<p>The <a href="https://github.com/openhansard/hansard/blob/master/docs/'
