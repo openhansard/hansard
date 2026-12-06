@@ -70,7 +70,7 @@ export const Route = createFileRoute('/support')({
         />
 
         <p className="max-w-prose">
-          Open Hansard costs about US$36 a month to run. If you find the site
+          Open Hansard costs about US$42 a month to run. If you find the site
           useful and want to chip in, you can{' '}
           <LinkExternal href={SPONSORS_PROFILE_URL}>
             sponsor it on GitHub
@@ -208,7 +208,7 @@ export const Route = createFileRoute('/support')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            I keep six months of hosting, about US$216, in reserve. I use it to
+            I keep six months of hosting, about US$254, in reserve. I use it to
             cover the bill if sponsors drop off, and the first few months if the
             database ever needs a bigger plan.
           </p>
