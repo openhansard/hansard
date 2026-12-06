@@ -64,6 +64,18 @@ services:
       - key: PUBLIC_MODE
         scope: RUN_TIME
         value: "true"
+      - key: IS_REPORT_LINK_ENDPOINTS_ENABLED
+        scope: RUN_TIME
+        value: "true"
+      - key: IS_LEAVE_ENDPOINTS_ENABLED
+        scope: RUN_TIME
+        value: "true"
+      - key: IS_ATTACHED_FILE_ENDPOINTS_ENABLED
+        scope: RUN_TIME
+        value: "true"
+      - key: IS_DIVISION_QUESTION_ENABLED
+        scope: RUN_TIME
+        value: "true"
       - key: TAKEDOWN_REPORT_SLUGS
         scope: RUN_TIME
         type: SECRET
