@@ -20,7 +20,7 @@ I wanted to read what Members of Parliament (MPs) had said over the years and se
 
 The [Singapore Parliament Reports System (SPRS)](https://sprs.parl.gov.sg/search/) publishes the Official Report, but does not link speeches to individual members. Following someone across decades of debates, changes in constituency, and variations in printed names takes work.
 
-I spent three years building an index that makes this possible. I hope it helps more people take an interest in Singapore's politics and examine the parliamentary record for themselves.
+I built an index that makes this possible. I hope it helps more people take an interest in Singapore's politics and examine the parliamentary record for themselves.
 
 The older debates are also worth reading for their own sake. One of my favourite finds is [Tan Cheng Tong's exchange in 1963](https://openhansard.sg/reports/00069110-ZZ.00051736-ZZ_1%23id004_19631212_S0002_T00081-budget?s=21&q=mr+speaker+the+members+of+the+government+are), where the original insult seems to survive only through the outrage it provoked.
 
