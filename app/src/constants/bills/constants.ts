@@ -24,3 +24,5 @@ export const MINISTERS_REPLY_TITLE_LABEL = "Minister's reply"
 
 export const SECOND_READING_DEBATE_RESUMED_TITLE_LABEL =
   'Second reading debate resumed'
+
+export const BILL_TEXT_LABEL = 'Bill text as introduced'

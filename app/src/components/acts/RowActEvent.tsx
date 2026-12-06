@@ -10,7 +10,10 @@ import {
   ORIGINAL_LABEL,
 } from '@/constants/acts/constants'
 import { ActEventKind } from '@/constants/acts/enums'
-import { SELECT_COMMITTEE_REPORT_LABEL } from '@/constants/bills/constants'
+import {
+  BILL_TEXT_LABEL,
+  SELECT_COMMITTEE_REPORT_LABEL,
+} from '@/constants/bills/constants'
 import { ActHistoryEntryKind } from '@/constants/bills/enums'
 import {
   BACKDATED_DEFINITION,
@@ -78,6 +81,13 @@ export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
         <span className={TIMELINE_TITLE_CLASS_NAME}>{event.report.title}</span>
         {otherActCount !== null && (
           <span className={TIMELINE_LABEL_CLASS_NAME}>{otherActCount}</span>
+        )}
+        {event.billTextUrl !== null && (
+          <span className="text-sm">
+            <LinkExternal href={event.billTextUrl}>
+              {BILL_TEXT_LABEL}
+            </LinkExternal>
+          </span>
         )}
       </li>
     )

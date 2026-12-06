@@ -1,12 +1,17 @@
 import type { ActEntryData, GetActResponse } from '@/api/acts/getAct'
 import type { ReportBillActData, ReportBillData } from '@/api/reports/getReport'
-import { getReportLabels, normaliseLawName } from '@/lib/actTimeline'
+import {
+  getFirstReadingIndex,
+  getReportLabels,
+  normaliseLawName,
+} from '@/lib/actTimeline'
 import { formatCount, sortBySittingDateOldestFirst } from '@/lib/utils'
 
 export interface TimelineReading {
   reportSlug: string
   sittingDate: string
   label: string
+  billTextUrl: string | null
 }
 
 export interface TimelineSelectCommitteeReport {
@@ -70,7 +75,9 @@ export function findTimelineAct(
 export function isTimelineShown(bill: ReportBillData): boolean {
   return (
     bill.acts.length > 0 ||
-    bill.reports.length + bill.select_committee_reports.length > 1
+    bill.reports.length + bill.select_committee_reports.length > 1 ||
+    (bill.bill_text_url !== null &&
+      getFirstReadingIndex(sortBySittingDateOldestFirst(bill.reports)) !== -1)
   )
 }
 
@@ -81,10 +88,12 @@ function getTimelineRowDate(row: TimelineRow): string {
 export function getBillTimelineReadings(bill: ReportBillData): TimelineRow[] {
   const reportsOldestFirst = sortBySittingDateOldestFirst(bill.reports)
   const labels = getReportLabels(reportsOldestFirst)
+  const firstReadingIndex = getFirstReadingIndex(reportsOldestFirst)
   const readings = reportsOldestFirst.map((report, index): TimelineRow => ({
     reportSlug: report.report_slug,
     sittingDate: report.sitting_date,
     label: labels[index],
+    billTextUrl: index === firstReadingIndex ? bill.bill_text_url : null,
   }))
   const selectCommitteeRows = bill.select_committee_reports.map(
     (report): TimelineRow => ({

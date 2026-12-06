@@ -1,5 +1,8 @@
 import { LinkExternal } from '@/components/layout/LinkExternal'
-import { SELECT_COMMITTEE_REPORT_LABEL } from '@/constants/bills/constants'
+import {
+  BILL_TEXT_LABEL,
+  SELECT_COMMITTEE_REPORT_LABEL,
+} from '@/constants/bills/constants'
 import type { TimelineRow } from '@/lib/billTimeline'
 import { formatSittingDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -89,6 +92,13 @@ export function ListTimelineReadings({
                 </span>
                 <span className={LABEL_CLASS_NAME}>{row.label}</span>
               </Link>
+            )}
+            {row.billTextUrl !== null && (
+              <p className="pr-3 pb-2 pl-9">
+                <LinkExternal href={row.billTextUrl}>
+                  {BILL_TEXT_LABEL}
+                </LinkExternal>
+              </p>
             )}
           </li>
         )

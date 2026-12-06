@@ -43,6 +43,7 @@ export type ActEvent =
       report: ActEntryReportData
       label: string
       isNewestReading: boolean
+      billTextUrl: string | null
     }
   | {
       kind: ActEventKind.READING
@@ -128,6 +129,15 @@ export function getReportLabels(
   })
 }
 
+// NOTE: the First reading row is the oldest report the record labels First reading, so a Bill with no such report shows no Bill text link.
+export function getFirstReadingIndex(
+  reportsOldestFirst: Pick<ActEntryReportData, 'stages'>[]
+): number {
+  return reportsOldestFirst.findIndex((report) =>
+    report.stages.includes(BillStage.FIRST_READING)
+  )
+}
+
 // NOTE: the record prints the In force date; "backdated" is our reading beside it, never in its place (ADR 0006).
 export function isEntryBackdated(entry: ActEntryData): boolean {
   const firstReportDate = getFirstReportDate(entry)
@@ -150,6 +160,7 @@ function getBillEventsOldestFirst(
 ): ReadingActEvent[] {
   const reports = sortBySittingDateOldestFirst(bill.reports)
   const labels = getReportLabels(reports)
+  const firstReadingIndex = getFirstReadingIndex(reports)
   const readings = reports.map((report, index): ReadingActEvent => ({
     kind: ActEventKind.READING,
     bill,
@@ -157,6 +168,7 @@ function getBillEventsOldestFirst(
     report,
     label: labels[index],
     isNewestReading: index === reports.length - 1,
+    billTextUrl: index === firstReadingIndex ? bill.bill_text_url : null,
   }))
   const selectCommitteeEvents = bill.select_committee_reports.map(
     (selectCommitteeReport): ReadingActEvent => ({
