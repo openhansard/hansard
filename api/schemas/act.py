@@ -30,6 +30,7 @@ class ActEntryBillData(BaseModel):
     first_sitting_date: date
     last_sitting_date: date
     is_passed: bool
+    bill_text_url: Optional[str]
     act_count: int
     reports: list[ActEntryReportData]
     select_committee_reports: list[SelectCommitteeReportData]

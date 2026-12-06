@@ -77,6 +77,7 @@ function buildEntry(
             first_sitting_date: reports[0].sitting_date,
             last_sitting_date: reports[reports.length - 1].sitting_date,
             is_passed: true,
+            bill_text_url: null,
             act_count: options.actCount ?? 1,
             reports,
             select_committee_reports: options.selectCommitteeReports ?? [],

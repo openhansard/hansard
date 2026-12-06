@@ -22,6 +22,7 @@ export interface ActEntryBillData {
   first_sitting_date: string
   last_sitting_date: string
   is_passed: boolean
+  bill_text_url: string | null
   act_count: number
   reports: ActEntryReportData[]
   select_committee_reports: SelectCommitteeReportData[]

@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import NaiveDatetime
 from sqlmodel import Field, SQLModel
 
@@ -8,3 +10,4 @@ class Bill(SQLModel, table=True):
     first_sitting_date: NaiveDatetime
     last_sitting_date: NaiveDatetime
     is_passed: bool
+    bill_text_url: Optional[str] = None

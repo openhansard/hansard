@@ -65,6 +65,7 @@ class ReportBillActData(BaseModel):
 
 class ReportBillData(BaseModel):
     title: str
+    bill_text_url: Optional[str]
     report_part: Optional[BillReportPart]
     reports: list[ReportBillReportData]
     select_committee_reports: list[SelectCommitteeReportData]

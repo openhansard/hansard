@@ -119,6 +119,7 @@ def _get_bill_data(
         first_sitting_date=visible_bill.bill.first_sitting_date.date(),
         last_sitting_date=visible_bill.bill.last_sitting_date.date(),
         is_passed=visible_bill.bill.is_passed,
+        bill_text_url=visible_bill.bill.bill_text_url,
         act_count=visible_bill.act_count,
         reports=sorted(
             [

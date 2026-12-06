@@ -375,6 +375,7 @@ def _get_report_bill_data(report: Report, session: Session) -> Optional[ReportBi
     }
     return ReportBillData(
         title=visible_bill.bill.title,
+        bill_text_url=visible_bill.bill.bill_text_url,
         report_part=get_report_bill_part(report, report_bill, session),
         reports=[
             ReportBillReportData(

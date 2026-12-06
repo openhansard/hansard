@@ -41,6 +41,7 @@ function buildBill(
 ): ReportBillData {
   return {
     title: 'Some Bill',
+    bill_text_url: null,
     report_part: null,
     acts,
     reports: reportSlugs.map((slug) => ({
@@ -134,6 +135,7 @@ describe('getBillTimelineReadings', () => {
   it("orders the Women's Charter 1996 Timeline with the Select Committee row before the third reading", () => {
     const bill: ReportBillData = {
       title: "Women's Charter (Amendment) Bill",
+      bill_text_url: null,
       report_part: null,
       acts: [],
       select_committee_reports: [buildSelectCommitteeReport(100, '1996-08-15')],

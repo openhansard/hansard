@@ -75,6 +75,7 @@ export interface SelectCommitteeReportData {
 
 export interface ReportBillData {
   title: string
+  bill_text_url: string | null
   report_part: BillReportPart | null
   reports: ReportBillReportData[]
   select_committee_reports: SelectCommitteeReportData[]
