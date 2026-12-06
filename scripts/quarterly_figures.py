@@ -5,8 +5,10 @@ Prints the row for docs/running-cost.md:
 
   python scripts/quarterly_figures.py 2026-Q4
 
-It uses the standard library only, so it needs no uv project. It makes two read
-requests and reads docs/corrections.md. It writes nothing.
+It uses the standard library only, so it needs no uv project. It makes one read
+request to GoatCounter, and one to DigitalOcean for the invoice list plus one for
+each of the quarter's three invoices, and reads docs/corrections.md. It writes
+nothing.
 
 Environment (the tokens are never printed):
   GOATCOUNTER_TOKEN    A GoatCounter API key for royceinbox.goatcounter.com with
@@ -16,9 +18,12 @@ Environment (the tokens are never printed):
                        scope only. A read-only token with that scope is enough.
 
 Visits are GoatCounter's /stats/total for the quarter, in UTC, minus its events
-(the site counts preview fetches as events). Hosting cost is the sum of the
-DigitalOcean invoices for the quarter's three months. Errors fixed are the rows
-of docs/corrections.md whose Fixed date falls in the quarter.
+(the site counts preview fetches as events). Hosting cost is the site's lines
+of the DigitalOcean invoices for the quarter's three months, the app and the
+database, with their share of the GST on each invoice, plus a quarter of the
+domain's yearly fee. The same DigitalOcean account also pays for machines that
+are not the site, so whole invoices overstate it. Errors fixed are the rows of
+docs/corrections.md whose Fixed date falls in the quarter.
 """
 
 import argparse
@@ -28,6 +33,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from collections import defaultdict
 from datetime import date, datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -36,6 +42,16 @@ from urllib.parse import urlencode
 GOATCOUNTER_API_URL = "https://royceinbox.goatcounter.com/api/v0"
 DIGITALOCEAN_INVOICES_URL = "https://api.digitalocean.com/v2/customers/my/invoices"
 INVOICES_PER_PAGE = 200
+# Every database cluster on the account is the site's; App Platform lines start
+# with the app's name.
+SITE_DATABASE_PRODUCT = "Database Clusters"
+SITE_APP_GROUP_PREFIX = "hansard ("
+TAX_PRODUCT = "Taxes"
+# S$40.00 paid to Vooju on 26 Oct 2026 for one year of openhansard.sg, at that
+# day's ECB rate of 0.7809 US dollars to the Singapore dollar. Change it when a
+# renewal costs a different amount.
+DOMAIN_FEE_USD_PER_YEAR = Decimal("31.24")
+QUARTERS_PER_YEAR = 4
 REQUEST_TIMEOUT_SECONDS = 30
 CORRECTIONS_PATH = Path(__file__).resolve().parent.parent / "docs" / "corrections.md"
 CORRECTIONS_LOG_HEADING = "## Log"
@@ -80,36 +96,85 @@ def fetch_visits(token: str, start: date, end: date) -> int:
     return response["total"] - response["total_events"]
 
 
-def sum_invoices(pages: list[dict], start: date, end: date) -> Decimal:
-    """Add the invoices whose period falls in the quarter. All three must be there."""
+def find_quarter_invoice_uuids(pages: list[dict], start: date, end: date) -> list[str]:
+    """Return the uuids of the quarter's three invoices. All three must be there."""
     periods = {f"{start.year}-{start.month + offset:02d}" for offset in range(3)}
-    amounts = {
-        invoice["invoice_period"]: Decimal(invoice["amount"])
+    uuids = {
+        invoice["invoice_period"]: invoice["invoice_uuid"]
         for page in pages
         for invoice in page["invoices"]
         if invoice["invoice_period"] in periods
     }
-    missing = sorted(periods - amounts.keys())
+    missing = sorted(periods - uuids.keys())
     if missing:
         sys.exit(
             f"No DigitalOcean invoice yet for {', '.join(missing)}. "
             f"Run this after the last one is issued, in early {end:%B}."
         )
-    return sum(amounts.values(), Decimal(0))
+    return list(uuids.values())
 
 
-def fetch_hosting_cost(token: str, start: date, end: date) -> Decimal:
+def is_site_item(item: dict) -> bool:
+    return item["product"] == SITE_DATABASE_PRODUCT or item.get(
+        "group_description", ""
+    ).startswith(SITE_APP_GROUP_PREFIX)
+
+
+def sum_site_items(items: list[dict]) -> Decimal:
+    """Add the site's lines of one invoice and their share of its tax lines."""
+    charges: defaultdict[str, Decimal] = defaultdict(Decimal)
+    site_charges: defaultdict[str, Decimal] = defaultdict(Decimal)
+    taxes: defaultdict[str, Decimal] = defaultdict(Decimal)
+    for item in items:
+        amount = Decimal(item["amount"])
+        category = item["category"]
+        if item["product"] == TAX_PRODUCT:
+            taxes[category] += amount
+            continue
+        charges[category] += amount
+        if is_site_item(item):
+            site_charges[category] += amount
+    # DigitalOcean charges GST as one line per category (paas, iaas), so the
+    # site's share of a line is the site's part of that category's charges.
+    site_taxes = (
+        taxes[category] * site_charges[category] / charges[category]
+        for category in taxes
+        if charges[category]
+    )
+    return sum(site_charges.values(), Decimal(0)) + sum(site_taxes, Decimal(0))
+
+
+def fetch_digitalocean_pages(url: str, token: str) -> list[dict]:
     pages = []
-    url: str | None = f"{DIGITALOCEAN_INVOICES_URL}?per_page={INVOICES_PER_PAGE}"
-    while url is not None:
+    next_url: str | None = url
+    while next_url is not None:
         page = get_json(
-            url,
+            next_url,
             token,
             "DigitalOcean refused DIGITALOCEAN_TOKEN. It needs the billing:read scope.",
         )
         pages.append(page)
-        url = page.get("links", {}).get("pages", {}).get("next")
-    return sum_invoices(pages, start, end)
+        next_url = page.get("links", {}).get("pages", {}).get("next")
+    return pages
+
+
+def fetch_invoice_items(token: str, uuid: str) -> list[dict]:
+    pages = fetch_digitalocean_pages(
+        f"{DIGITALOCEAN_INVOICES_URL}/{uuid}?per_page={INVOICES_PER_PAGE}", token
+    )
+    return [item for page in pages for item in page["invoice_items"]]
+
+
+def fetch_hosting_cost(token: str, start: date, end: date) -> Decimal:
+    invoice_pages = fetch_digitalocean_pages(
+        f"{DIGITALOCEAN_INVOICES_URL}?per_page={INVOICES_PER_PAGE}", token
+    )
+    uuids = find_quarter_invoice_uuids(invoice_pages, start, end)
+    site_cost = sum(
+        (sum_site_items(fetch_invoice_items(token, uuid)) for uuid in uuids),
+        Decimal(0),
+    )
+    return site_cost + DOMAIN_FEE_USD_PER_YEAR / QUARTERS_PER_YEAR
 
 
 def count_errors_fixed(corrections_text: str, start: date, end: date) -> int:
