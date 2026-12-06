@@ -1,4 +1,5 @@
 import { HeadingSection } from '@/components/layout/HeadingSection'
+import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
   Breadcrumb,
@@ -12,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import {
   RESEARCHERS_FORM_HEADING_ID,
   RESEARCHERS_FORM_URL,
+  SCRAPER_SETUP_URL,
   SECTION_HEADING_CLASS_NAME,
   SECTION_HEADING_ROW_CLASS_NAME,
 } from '@/constants/constants'
@@ -86,7 +88,15 @@ export const Route = createFileRoute('/researchers')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p className="max-w-prose">The archive has no bulk download.</p>
+          <p className="max-w-prose">
+            The archive has no bulk download. Follow the scraper&apos;s{' '}
+            <LinkExternal href={SCRAPER_SETUP_URL}>
+              Setup instructions
+            </LinkExternal>{' '}
+            to copy reports, speeches, sittings, and members for the dates you
+            crawl. Setup leaves out Bills, Acts, and their links. A full crawl
+            takes more than a day.
+          </p>
         </section>
 
         <section

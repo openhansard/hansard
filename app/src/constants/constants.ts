@@ -7,6 +7,8 @@ export const REPORT_ERROR_FORM_URL = `${SOURCE_CODE_URL}/issues/new?template=rep
 export const SCRAPER_SOURCE_CODE_URL =
   'https://github.com/openhansard/hansard-scraper'
 
+export const SCRAPER_SETUP_URL = `${SCRAPER_SOURCE_CODE_URL}#setup`
+
 export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL ?? ''
 
 export const RESEARCHERS_FORM_URL =
