@@ -21,14 +21,6 @@ def test_coverage_answers_200_with_public_cache_control(
     assert response.headers["cache-control"] == _PUBLIC_CACHE_CONTROL
     body = response.json()
     assert GetCoverageResponse.model_validate(body).model_dump(mode="json") == body
-    assert body["years"]
-
-
-@pytest.mark.database
-def test_coverage_years_count_each_sitting_once(api_client: TestClient) -> None:
-    body = api_client.get("/coverage").json()
-
-    assert sum(year["sitting_count"] for year in body["years"]) == body["sitting_count"]
 
 
 @pytest.mark.database

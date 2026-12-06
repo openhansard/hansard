@@ -161,15 +161,3 @@ class CRUDAttendance:
             for membership_id, location_name in rows
             if membership_id is not None and location_name is not None
         }
-
-    def get_count(self) -> int:
-        statement = select(func.count()).select_from(Attendance)
-        return self.session.exec(statement).one()
-
-    def get_count_with_membership_id(self) -> int:
-        statement = (
-            select(func.count())
-            .select_from(Attendance)
-            .where(Attendance.speaker_id.is_not(None))
-        )
-        return self.session.exec(statement).one()

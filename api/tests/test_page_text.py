@@ -22,7 +22,7 @@ from exceptions.search import (
 )
 from exceptions.sitting import SittingNotFoundException
 from middleware import frontend
-from schemas.coverage import GetCoverageResponse, YearCoverageData
+from schemas.coverage import GetCoverageResponse
 from schemas.parliament import GetAllParliamentsResponse, ParliamentData
 from schemas.person import (
     GetPersonReportsResponse,
@@ -415,33 +415,18 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
 ) -> None:
     coverage = GetCoverageResponse(
         report_count=46963,
-        text_report_count=46830,
         no_text_by_design_report_count=114,
         speech_count=1119813,
         linked_speech_count=1005692,
         person_count=573,
-        membership_count=1439,
         non_member_membership_count=21,
         non_member_person_count=6,
         sitting_count=1760,
-        attendance_count=139757,
-        linked_attendance_count=139755,
         first_sitting_date=date(1955, 4, 22),
         last_sitting_date=date(2026, 8, 4),
         text_first_sitting_date=date(1955, 4, 22),
         text_last_sitting_date=date(2026, 8, 4),
         attendance_last_sitting_date=date(2026, 8, 4),
-        years=[
-            YearCoverageData(
-                year=1955, sitting_count=10, report_count=1200, text_report_count=1200
-            ),
-            YearCoverageData(
-                year=1965, sitting_count=1000, report_count=2000, text_report_count=1990
-            ),
-            YearCoverageData(
-                year=2026, sitting_count=30, report_count=2100, text_report_count=2100
-            ),
-        ],
         attribution=None,
     )
     monkeypatch.setattr(settings, "contact_email", "contact@openhansard.sg")

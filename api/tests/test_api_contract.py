@@ -53,7 +53,6 @@ _ALL_MINUTES_INTERFACES_FILE = "src/api/minutes/getAllMinutes.ts"
 
 _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ("GetCoverageResponse", f"{_COVERAGE_INTERFACES_FILE}::GetCoverageResponse"),
-    ("YearCoverageData", f"{_COVERAGE_INTERFACES_FILE}::YearCoverageData"),
     (
         "AttributionFiguresData",
         f"{_COVERAGE_INTERFACES_FILE}::AttributionFiguresData",

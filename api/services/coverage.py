@@ -6,7 +6,6 @@ from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError, ProgrammingError
 from sqlmodel import Session
 
-from crud.attendance import CRUDAttendance
 from crud.membership import CRUDMembership
 from crud.person import CRUDPerson
 from crud.refresh_run import CRUDRefreshRun
@@ -18,7 +17,6 @@ from schemas.coverage import (
     AttributionFiguresData,
     GetCoverageResponse,
     ParliamentGroupFiguresData,
-    YearCoverageData,
 )
 from schemas.refresh import RefreshRunFiguresData, RefreshRunGroupData
 from utils.parliament_group import (
@@ -131,21 +129,8 @@ def _get_attribution(
 def _get_uncached_coverage(
     session: Session, refresh_run_session: Session
 ) -> GetCoverageResponse:
-    year_to_report_count = CRUDReport(session).get_year_to_report_count()
-    year_to_sitting_count = CRUDReport(session).get_year_to_sitting_count()
-    year_to_text_report_count = CRUDReport(session).get_year_to_text_report_count()
-    years = [
-        YearCoverageData(
-            year=year,
-            sitting_count=year_to_sitting_count[year],
-            report_count=year_to_report_count[year],
-            text_report_count=year_to_text_report_count.get(year, 0),
-        )
-        for year in sorted(year_to_report_count)
-    ]
     return GetCoverageResponse(
-        report_count=sum(year_to_report_count.values()),
-        text_report_count=sum(year_to_text_report_count.values()),
+        report_count=CRUDReport(session).get_count(),
         no_text_by_design_report_count=CRUDReport(
             session
         ).get_count_without_text_by_report_type_and_min_sitting_date(
@@ -154,14 +139,11 @@ def _get_uncached_coverage(
         speech_count=CRUDSpeech(session).get_count(),
         linked_speech_count=CRUDSpeech(session).get_count_with_membership_id(),
         person_count=CRUDPerson(session).get_count(),
-        membership_count=CRUDMembership(session).get_count(),
         non_member_membership_count=CRUDMembership(session).get_count_by_is_member(
             False
         ),
         non_member_person_count=CRUDMembership(session).get_never_member_person_count(),
         sitting_count=CRUDSitting(session).get_count(),
-        attendance_count=CRUDAttendance(session).get_count(),
-        linked_attendance_count=CRUDAttendance(session).get_count_with_membership_id(),
         first_sitting_date=get_date_from_datetime(
             CRUDReport(session).get_min_sitting_date()
         ),
@@ -177,7 +159,6 @@ def _get_uncached_coverage(
         attendance_last_sitting_date=CRUDSitting(
             session
         ).get_max_sitting_date_with_attendance(),
-        years=years,
         attribution=_get_attribution(refresh_run_session),
     )
 

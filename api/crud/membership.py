@@ -80,10 +80,6 @@ class CRUDMembership:
         statement = select(Speaker).where(*filters)
         return list(self.session.exec(statement).all())
 
-    def get_count(self) -> int:
-        statement = select(func.count()).select_from(Speaker)
-        return self.session.exec(statement).one()
-
     def get_count_by_is_member(self, is_member: bool) -> int:
         statement = (
             select(func.count())
