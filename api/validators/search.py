@@ -36,6 +36,7 @@ def validate_can_search_speeches(
     person_id: Optional[int],
     constituency: Optional[str],
     act_sso_code: Optional[str],
+    ministry_slug: Optional[str],
 ) -> None:
     if (
         query.strip() == ""
@@ -46,6 +47,7 @@ def validate_can_search_speeches(
         and person_id is None
         and constituency is None
         and act_sso_code is None
+        and ministry_slug is None
     ):
         raise SearchFilterRequiredException
     if is_connector_without_operand_in_query(query):
@@ -73,6 +75,7 @@ def validate_can_search_reports(
     date_to: Optional[date],
     report_type: Optional[ReportType],
     is_text_available: Optional[bool],
+    ministry_slug: Optional[str],
 ) -> None:
     if (
         query.strip() == ""
@@ -81,6 +84,7 @@ def validate_can_search_reports(
         and date_to is None
         and report_type is None
         and is_text_available is None
+        and ministry_slug is None
     ):
         raise SearchFilterRequiredException
     if is_connector_without_operand_in_query(query):

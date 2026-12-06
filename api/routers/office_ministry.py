@@ -4,9 +4,7 @@ from sqlmodel import Session
 from database.engine import get_session
 from schemas.office import GetAllMinistriesResponse, GetMinistryResponse
 from services import office as office_service
-from validators.request_limits import NO_NUL_BYTE_PATTERN
-
-_MINISTRY_SLUG_MAX_LENGTH = 100
+from validators.request_limits import MAX_MINISTRY_SLUG_LENGTH, NO_NUL_BYTE_PATTERN
 
 router = APIRouter(prefix="/offices", tags=["offices"])
 
@@ -21,7 +19,7 @@ def get_all_ministries(
 @router.get("/ministries/{ministry_slug}", status_code=200)
 def get_ministry(
     ministry_slug: str = Path(
-        pattern=NO_NUL_BYTE_PATTERN, max_length=_MINISTRY_SLUG_MAX_LENGTH
+        pattern=NO_NUL_BYTE_PATTERN, max_length=MAX_MINISTRY_SLUG_LENGTH
     ),
     session: Session = Depends(get_session),
 ) -> GetMinistryResponse:

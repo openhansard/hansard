@@ -49,3 +49,8 @@ class SearchWildcardInNegatedProximityException(AppHttpExceptionBase):
 class SearchConstituencyNotFoundException(AppHttpExceptionBase):
     def __init__(self):
         super().__init__(ErrorCode.SEARCH_CONSTITUENCY_NOT_FOUND)
+
+
+class SearchMinistryNotFoundException(AppHttpExceptionBase):
+    def __init__(self):
+        super().__init__(ErrorCode.SEARCH_MINISTRY_NOT_FOUND)

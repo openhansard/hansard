@@ -14,6 +14,7 @@ from validators.request_limits import (
     MAX_ACT_SSO_CODE_LENGTH,
     MAX_CONSTITUENCY_LENGTH,
     MAX_INTEGER_COLUMN_VALUE,
+    MAX_MINISTRY_SLUG_LENGTH,
     MAX_SEARCH_QUERY_LENGTH,
     NO_NUL_BYTE_PATTERN,
 )
@@ -63,6 +64,12 @@ def search_speeches(
         max_length=MAX_ACT_SSO_CODE_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
+    ministry_slug: Optional[str] = Query(
+        default=None,
+        alias="ministry",
+        max_length=MAX_MINISTRY_SLUG_LENGTH,
+        pattern=NO_NUL_BYTE_PATTERN,
+    ),
     sort: SearchSort = SearchSort.RELEVANCE,
     page: int = Query(default=1, ge=1, le=search_service.MAX_SEARCH_PAGE),
     page_size: int = Query(default=_DEFAULT_PAGE_SIZE, ge=1, le=_MAX_PAGE_SIZE),
@@ -78,6 +85,7 @@ def search_speeches(
         person_id,
         constituency,
         act_sso_code,
+        ministry_slug,
     )
     return search_service.search_speeches(
         query,
@@ -89,6 +97,7 @@ def search_speeches(
         constituency,
         report_slug,
         act_sso_code,
+        ministry_slug,
         sort,
         page,
         page_size,
@@ -116,13 +125,25 @@ def search_reports(
     ),
     report_type: Optional[ReportType] = None,
     is_text_available: Optional[bool] = None,
+    ministry_slug: Optional[str] = Query(
+        default=None,
+        alias="ministry",
+        max_length=MAX_MINISTRY_SLUG_LENGTH,
+        pattern=NO_NUL_BYTE_PATTERN,
+    ),
     sort: SearchSort = SearchSort.RELEVANCE,
     page: int = Query(default=1, ge=1, le=search_service.MAX_SEARCH_PAGE),
     page_size: int = Query(default=_DEFAULT_PAGE_SIZE, ge=1, le=_MAX_PAGE_SIZE),
     session: Session = Depends(get_search_session),
 ) -> SearchReportsResponse:
     validate_can_search_reports(
-        query, parliament_number, date_from, date_to, report_type, is_text_available
+        query,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        is_text_available,
+        ministry_slug,
     )
     return search_service.search_reports(
         query,
@@ -131,6 +152,7 @@ def search_reports(
         date_to,
         report_type,
         is_text_available,
+        ministry_slug,
         sort,
         page,
         page_size,

@@ -1117,6 +1117,7 @@ def test_a_search_page_lists_the_first_page_of_speech_matches(
             None,
             None,
             None,
+            None,
             SearchSort.DATE,
             2,
             20,
@@ -1428,6 +1429,7 @@ def test_a_title_search_lists_the_first_page_of_title_matches(
             None,
             ReportType.BILL,
             None,
+            None,
             SearchSort.DATE,
             2,
             20,
@@ -1476,7 +1478,18 @@ def test_a_title_search_asks_for_reports_without_text_while_a_person_is_chosen(
     client.get(f"/search{query}")
 
     assert search_arguments == [
-        ("tax", None, None, None, None, is_text_available, SearchSort.DATE, 1, 20)
+        (
+            "tax",
+            None,
+            None,
+            None,
+            None,
+            is_text_available,
+            None,
+            SearchSort.DATE,
+            1,
+            20,
+        )
     ]
 
 

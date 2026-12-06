@@ -26,6 +26,7 @@ class ErrorCode(StrEnum):
     SEARCH_TOO_MANY_DISTANCE_CHECKS = "search.too_many_distance_checks"
     SEARCH_WILDCARD_IN_NEGATED_PROXIMITY = "search.wildcard_in_negated_proximity"
     SEARCH_CONSTITUENCY_NOT_FOUND = "search.constituency_not_found"
+    SEARCH_MINISTRY_NOT_FOUND = "search.ministry_not_found"
     SEAT_CONSTITUENCY_NOT_FOUND = "seat.constituency_not_found"
     ENDPOINT_NOT_FOUND = "endpoint.not_found"
     OFFICE_MINISTRY_NOT_FOUND = "office.ministry_not_found"
@@ -105,6 +106,9 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
     ),
     ErrorCode.SEARCH_CONSTITUENCY_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Constituency not found."
+    ),
+    ErrorCode.SEARCH_MINISTRY_NOT_FOUND: ErrorSpec(
+        status.HTTP_404_NOT_FOUND, "Ministry not found."
     ),
     ErrorCode.SEAT_CONSTITUENCY_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Seat constituency not found."

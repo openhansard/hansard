@@ -78,6 +78,7 @@ def _get_report_filters(
     report_type: Optional[ReportType],
     is_text_available: Optional[bool],
     excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
 ) -> list[ColumnElement]:
     filters = []
     if parliament_number is not None:
@@ -94,6 +95,8 @@ def _get_report_filters(
         filters.append(not_(_get_is_text_available()))
     if excluded_report_ids:
         filters.append(Report.id.not_in(excluded_report_ids))
+    if report_ids is not None:
+        filters.append(_get_is_id_any_of(report_ids))
     return filters
 
 
@@ -105,6 +108,17 @@ def _get_is_put_to_ministry(ministry_id: int) -> ColumnElement:
             col(OfficeTitleMinistry.office_printed) == col(ReportPutTo.office_printed),
         )
         .where(OfficeTitleMinistry.ministry_id == ministry_id)
+    )
+
+
+def _get_is_put_to_any_ministry(ministry_ids: list[int]) -> ColumnElement:
+    return col(Report.report_id).in_(
+        select(ReportPutTo.sprs_report_id)
+        .join(
+            OfficeTitleMinistry,
+            col(OfficeTitleMinistry.office_printed) == col(ReportPutTo.office_printed),
+        )
+        .where(col(OfficeTitleMinistry.ministry_id).in_(ministry_ids))
     )
 
 
@@ -131,6 +145,7 @@ def _get_title_query_filters(
     report_type: Optional[ReportType],
     is_text_available: Optional[bool],
     excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
 ) -> list[ColumnElement]:
     return [
         get_match_filter(query, Report.title_tsv, Report.title),
@@ -141,6 +156,7 @@ def _get_title_query_filters(
             report_type,
             is_text_available,
             excluded_report_ids,
+            report_ids,
         ),
     ]
 
@@ -225,6 +241,16 @@ class CRUDReport:
             .where(col(Report.id).not_in(excluded_report_ids))
         )
         return self.session.exec(statement).one()
+
+    def get_all_ids_by_report_put_to_ministry_ids_excluding_report_ids(
+        self, ministry_ids: list[int], excluded_report_ids: list[int]
+    ) -> list[int]:
+        statement = (
+            select(Report.id)
+            .where(_get_is_put_to_any_ministry(ministry_ids))
+            .where(col(Report.id).not_in(excluded_report_ids))
+        )
+        return list(self.session.exec(statement).all())
 
     def get_all_ids_by_report_participant_role_and_ministry_id_excluding_report_ids(
         self,
@@ -523,6 +549,7 @@ class CRUDReport:
         report_type: Optional[ReportType],
         is_text_available: Optional[bool],
         excluded_report_ids: list[int],
+        report_ids: Optional[list[int]],
         sort: SearchSort,
         limit: int,
         offset: int,
@@ -536,6 +563,7 @@ class CRUDReport:
             report_type,
             is_text_available,
             excluded_report_ids,
+            report_ids,
         )
         if sort == SearchSort.RELEVANCE:
             statement = (
@@ -583,6 +611,7 @@ class CRUDReport:
         report_type: Optional[ReportType],
         is_text_available: Optional[bool],
         excluded_report_ids: list[int],
+        report_ids: Optional[list[int]],
         sort: SearchSort,
         limit: int,
         offset: int,
@@ -598,6 +627,7 @@ class CRUDReport:
                     report_type,
                     is_text_available,
                     excluded_report_ids,
+                    report_ids,
                 )
             )
             .order_by(*_get_browse_ordering(sort))
@@ -615,6 +645,7 @@ class CRUDReport:
         report_type: Optional[ReportType],
         is_text_available: Optional[bool],
         excluded_report_ids: list[int],
+        report_ids: Optional[list[int]],
         limit: int,
     ) -> int:
         matching_ids = (
@@ -628,6 +659,7 @@ class CRUDReport:
                     report_type,
                     is_text_available,
                     excluded_report_ids,
+                    report_ids,
                 )
             )
             .limit(limit)
@@ -643,6 +675,7 @@ class CRUDReport:
         report_type: Optional[ReportType],
         is_text_available: Optional[bool],
         excluded_report_ids: list[int],
+        report_ids: Optional[list[int]],
         limit: int,
     ) -> int:
         matching_ids = (
@@ -655,6 +688,7 @@ class CRUDReport:
                     report_type,
                     is_text_available,
                     excluded_report_ids,
+                    report_ids,
                 )
             )
             .limit(limit)

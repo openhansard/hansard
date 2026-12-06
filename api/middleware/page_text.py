@@ -35,6 +35,7 @@ from exceptions.search import (
     SearchConstituencyNotFoundException,
     SearchExcludedWordsOnlyException,
     SearchFilterRequiredException,
+    SearchMinistryNotFoundException,
     SearchTimedOutException,
     SearchTooManyAlternativesException,
     SearchTooManyDistanceChecksException,
@@ -125,6 +126,7 @@ from validators.request_limits import (
     MAX_ACT_SSO_CODE_LENGTH,
     MAX_CONSTITUENCY_LENGTH,
     MAX_INTEGER_COLUMN_VALUE,
+    MAX_MINISTRY_SLUG_LENGTH,
     MAX_SEARCH_QUERY_LENGTH,
     NO_NUL_BYTE_PATTERN,
 )
@@ -891,6 +893,7 @@ _SEARCH_CONSTITUENCY_NOT_FOUND_NOTE = (
     "after its boundaries change."
 )
 _SEARCH_ACT_NOT_FOUND_NOTE_PREFIX = "No Act has the code"
+_SEARCH_MINISTRY_NOT_FOUND_NOTE_PREFIX = "No ministry has the address"
 _SEARCH_FAILED_NOTE = "Couldn't run the search."
 
 
@@ -931,6 +934,12 @@ class _SearchPageParameters(BaseModel):
         default=None,
         alias="act",
         max_length=MAX_ACT_SSO_CODE_LENGTH,
+        pattern=NO_NUL_BYTE_PATTERN,
+    )
+    ministry_slug: Optional[str] = Field(
+        default=None,
+        alias="ministry",
+        max_length=MAX_MINISTRY_SLUG_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     )
     sort: Optional[SearchSort] = None
@@ -3455,6 +3464,7 @@ def _get_title_search_html(
         parameters.date_to,
         parameters.report_type,
         is_text_available,
+        parameters.ministry_slug,
     )
     with Session(search_engine) as session:
         return _get_title_search_results_html(
@@ -3468,6 +3478,7 @@ def _get_title_search_html(
                 parameters.date_to,
                 parameters.report_type,
                 is_text_available,
+                parameters.ministry_slug,
                 _get_search_sort(parameters.query, parameters.sort),
                 parameters.page,
                 _SEARCH_PAGE_SIZE,
@@ -3493,6 +3504,7 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
             parameters.person_id,
             parameters.constituency,
             parameters.act_sso_code,
+            parameters.ministry_slug,
         )
         with Session(search_engine) as session:
             return _get_search_results_html(
@@ -3509,6 +3521,7 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
                     parameters.constituency,
                     None,
                     parameters.act_sso_code,
+                    parameters.ministry_slug,
                     _get_search_sort(parameters.query, parameters.sort),
                     parameters.page,
                     _SEARCH_PAGE_SIZE,
@@ -3541,6 +3554,11 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
         act_sso_code = parameters.act_sso_code
         return _get_search_note_html(
             title, f"{_SEARCH_ACT_NOT_FOUND_NOTE_PREFIX} {act_sso_code}."
+        )
+    except SearchMinistryNotFoundException:
+        ministry_slug = parameters.ministry_slug
+        return _get_search_note_html(
+            title, f"{_SEARCH_MINISTRY_NOT_FOUND_NOTE_PREFIX} {ministry_slug}."
         )
     except SearchBusyException:
         return _get_search_note_html(title, _SEARCH_BUSY_NOTE)

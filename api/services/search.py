@@ -15,10 +15,19 @@ from database.report import Report
 from database.speech import Speech
 from enums import ReportType, SearchEndpoint, SearchSort
 from exceptions.act import ActNotFoundException
+from exceptions.office import OfficeMinistryNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
-from exceptions.search import SearchConstituencyNotFoundException
+from exceptions.search import (
+    SearchConstituencyNotFoundException,
+    SearchMinistryNotFoundException,
+)
 from middleware.bill import get_bill_id_to_visible_bill
 from middleware.membership import get_membership_id_to_person
+from middleware.ministry_page import (
+    MinistryPageKind,
+    get_ministry_page_by_slug,
+    get_ministry_page_reading,
+)
 from middleware.search_slot import hold_search_slot
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.search import (
@@ -132,7 +141,34 @@ def _get_act_report_ids(
     )
 
 
-def _get_report_ids(
+def _get_validated_ministry_ids(ministry_slug: str, session: Session) -> list[int]:
+    ministry_page_reading = get_ministry_page_reading(session)
+    try:
+        ministry_page = get_ministry_page_by_slug(ministry_page_reading, ministry_slug)
+    except OfficeMinistryNotFoundException:
+        raise SearchMinistryNotFoundException
+    if ministry_page.kind != MinistryPageKind.MINISTRY:
+        raise SearchMinistryNotFoundException
+    ministry_name_to_ministry_id = {
+        ministry.name: ministry_id
+        for ministry_id, ministry in ministry_page_reading.ministry_id_to_ministry.items()
+    }
+    return sorted(
+        {ministry_name_to_ministry_id[part.name] for part in ministry_page.parts}
+    )
+
+
+def _get_ministry_report_ids(
+    ministry_slug: str, excluded_report_ids: list[int], session: Session
+) -> list[int]:
+    return CRUDReport(
+        session
+    ).get_all_ids_by_report_put_to_ministry_ids_excluding_report_ids(
+        _get_validated_ministry_ids(ministry_slug, session), excluded_report_ids
+    )
+
+
+def _get_report_and_act_report_ids(
     report_slug: Optional[str],
     act_sso_code: Optional[str],
     excluded_report_ids: list[int],
@@ -148,6 +184,26 @@ def _get_report_ids(
     if report.id in _get_act_report_ids(act_sso_code, excluded_report_ids, session):
         return [report.id]
     return []
+
+
+def _get_report_ids(
+    report_slug: Optional[str],
+    act_sso_code: Optional[str],
+    ministry_slug: Optional[str],
+    excluded_report_ids: list[int],
+    session: Session,
+) -> Optional[list[int]]:
+    report_and_act_report_ids = _get_report_and_act_report_ids(
+        report_slug, act_sso_code, excluded_report_ids, session
+    )
+    if ministry_slug is None:
+        return report_and_act_report_ids
+    ministry_report_ids = _get_ministry_report_ids(
+        ministry_slug, excluded_report_ids, session
+    )
+    if report_and_act_report_ids is None:
+        return ministry_report_ids
+    return sorted(set(report_and_act_report_ids) & set(ministry_report_ids))
 
 
 def _get_latest_parliament_first_sitting_date(
@@ -315,6 +371,7 @@ def _get_reports(
     report_type: Optional[ReportType],
     is_text_available: Optional[bool],
     excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
     sort: SearchSort,
     limit: int,
     offset: int,
@@ -328,6 +385,7 @@ def _get_reports(
             report_type,
             is_text_available,
             excluded_report_ids,
+            report_ids,
             sort,
             limit,
             offset,
@@ -340,6 +398,7 @@ def _get_reports(
         report_type,
         is_text_available,
         excluded_report_ids,
+        report_ids,
         sort,
         limit,
         offset,
@@ -406,6 +465,7 @@ def _get_report_match_count(
     report_type: Optional[ReportType],
     is_text_available: Optional[bool],
     excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
     session: Session,
 ) -> int:
     if query.strip() == "":
@@ -416,6 +476,7 @@ def _get_report_match_count(
             report_type,
             is_text_available,
             excluded_report_ids,
+            report_ids,
             _MAX_COUNTED_MATCHES + 1,
         )
     return CRUDReport(session).get_count_by_title_query_filtered(
@@ -426,6 +487,7 @@ def _get_report_match_count(
         report_type,
         is_text_available,
         excluded_report_ids,
+        report_ids,
         _MAX_COUNTED_MATCHES + 1,
     )
 
@@ -684,6 +746,7 @@ def search_speeches(
     constituency: Optional[str],
     report_slug: Optional[str],
     act_sso_code: Optional[str],
+    ministry_slug: Optional[str],
     sort: SearchSort,
     page: int,
     page_size: int,
@@ -694,7 +757,7 @@ def search_speeches(
         membership_ids = _get_membership_ids(person_id, constituency, session)
         excluded_report_ids = get_taken_down_report_ids(session)
         report_ids = _get_report_ids(
-            report_slug, act_sso_code, excluded_report_ids, session
+            report_slug, act_sso_code, ministry_slug, excluded_report_ids, session
         )
         if matches_per_report is None:
             speech_page = _get_speech_page(
@@ -806,6 +869,7 @@ def search_reports(
     date_to: Optional[date],
     report_type: Optional[ReportType],
     is_text_available: Optional[bool],
+    ministry_slug: Optional[str],
     sort: SearchSort,
     page: int,
     page_size: int,
@@ -813,6 +877,11 @@ def search_reports(
 ) -> SearchReportsResponse:
     with hold_search_slot(SearchEndpoint.REPORTS):
         excluded_report_ids = get_taken_down_report_ids(session)
+        ministry_report_ids = (
+            None
+            if ministry_slug is None
+            else _get_ministry_report_ids(ministry_slug, excluded_report_ids, session)
+        )
         reports = _get_reports(
             query,
             parliament_number,
@@ -821,6 +890,7 @@ def search_reports(
             report_type,
             is_text_available,
             excluded_report_ids,
+            ministry_report_ids,
             sort,
             page_size + 1,
             (page - 1) * page_size,
@@ -837,6 +907,7 @@ def search_reports(
                 report_type,
                 is_text_available,
                 excluded_report_ids,
+                ministry_report_ids,
                 session,
             )
         )
