@@ -22,16 +22,11 @@ class AttributionFiguresData(BaseModel):
 
 class GetCoverageResponse(BaseModel):
     report_count: int
-    no_text_by_design_report_count: int
     speech_count: int
     linked_speech_count: int
     person_count: int
-    non_member_membership_count: int
-    non_member_person_count: int
     sitting_count: int
     first_sitting_date: Optional[date]
     last_sitting_date: Optional[date]
-    text_first_sitting_date: Optional[date]
-    text_last_sitting_date: Optional[date]
     attendance_last_sitting_date: Optional[date]
     attribution: Optional[AttributionFiguresData]

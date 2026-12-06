@@ -510,38 +510,6 @@ class CRUDReport:
         )
         return self.session.exec(statement).one()
 
-    def get_min_sitting_date_with_text(self) -> Optional[datetime]:
-        # NOTE: ordered with LIMIT 1 because min() over the EXISTS filter cannot use the sitting date index and probes speech for every report
-        statement = (
-            select(Report.sitting_date)
-            .where(_get_is_text_available())
-            .order_by(Report.sitting_date)
-            .limit(1)
-        )
-        return self.session.exec(statement).first()
-
-    def get_max_sitting_date_with_text(self) -> Optional[datetime]:
-        # NOTE: ordered with LIMIT 1 because max() over the EXISTS filter cannot use the sitting date index and probes speech for every report
-        statement = (
-            select(Report.sitting_date)
-            .where(_get_is_text_available())
-            .order_by(Report.sitting_date.desc())
-            .limit(1)
-        )
-        return self.session.exec(statement).first()
-
-    def get_count_without_text_by_report_type_and_min_sitting_date(
-        self, report_type: ReportType, min_sitting_date: datetime
-    ) -> int:
-        statement = (
-            select(func.count())
-            .select_from(Report)
-            .where(Report.report_type == report_type)
-            .where(Report.sitting_date >= min_sitting_date)
-            .where(not_(_get_is_text_available()))
-        )
-        return self.session.exec(statement).one()
-
     def get_count(self) -> int:
         statement = select(func.count()).select_from(Report)
         return self.session.exec(statement).one()

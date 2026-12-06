@@ -92,7 +92,7 @@ A read-method name lists every filter the method applies (`../STYLE-RULINGS.md` 
 | `get_all_with_<relations>(...)` | `list[Model]` | list with named relationships pre-loaded |
 | `get_all_by_<field>_with_<relations>(...)` | `list[Model]` | filtered list with named relationships pre-loaded |
 | `get_<key>_to_<value>[_by_<field>](...)` | `dict[K, V]` | `get_membership_id_to_speech_count_by_membership_ids(ids)`: one primitive mapping, one value per method |
-| `get_<value>()` | primitive | `get_count()`, `get_max_sitting_date_with_text()`: a single scalar |
+| `get_<value>()` | primitive | `get_count()`, `get_max_sitting_date()`: a single scalar |
 
 **Rules:**
 - `get` prefix → single result, returns `Optional`.

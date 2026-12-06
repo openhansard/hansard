@@ -415,17 +415,12 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
 ) -> None:
     coverage = GetCoverageResponse(
         report_count=46963,
-        no_text_by_design_report_count=114,
         speech_count=1119813,
         linked_speech_count=1005692,
         person_count=573,
-        non_member_membership_count=21,
-        non_member_person_count=6,
         sitting_count=1760,
         first_sitting_date=date(1955, 4, 22),
         last_sitting_date=date(2026, 8, 4),
-        text_first_sitting_date=date(1955, 4, 22),
-        text_last_sitting_date=date(2026, 8, 4),
         attendance_last_sitting_date=date(2026, 8, 4),
         attribution=None,
     )

@@ -1,7 +1,7 @@
 from typing import Optional
 
-from sqlalchemy import func, literal
-from sqlmodel import Session, col, select
+from sqlalchemy import literal
+from sqlmodel import Session, select
 
 from database.attendance import Attendance
 from database.speaker import Speaker
@@ -79,24 +79,3 @@ class CRUDMembership:
             filters.append(Speaker.id.in_(membership_ids_at_location))
         statement = select(Speaker).where(*filters)
         return list(self.session.exec(statement).all())
-
-    def get_count_by_is_member(self, is_member: bool) -> int:
-        statement = (
-            select(func.count())
-            .select_from(Speaker)
-            .where(col(Speaker.is_member).is_(is_member))
-        )
-        return self.session.exec(statement).one()
-
-    def get_never_member_person_count(self) -> int:
-        member_person_ids = (
-            select(Speaker.person_id)
-            .where(col(Speaker.is_member).is_(True))
-            .where(col(Speaker.person_id).is_not(None))
-        )
-        statement = (
-            select(func.count(func.distinct(Speaker.person_id)))
-            .where(col(Speaker.is_member).is_(False))
-            .where(col(Speaker.person_id).not_in(member_person_ids))
-        )
-        return self.session.exec(statement).one()
