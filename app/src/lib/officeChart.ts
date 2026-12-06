@@ -365,10 +365,17 @@ export function separateOfficeChartBarSpans(
   if (trackWidth === 0) return spans
   let previousRight = -Infinity
   let previousDrawnRight = -Infinity
-  let isMovedPastEnd = false
+  let isPreviousMoved = false
+  let isMovedOffDate = false
   const separatedSpans = spans.map((span) => {
     const left = (span.left / 100) * trackWidth
     const width = (span.width / 100) * trackWidth
+    if (
+      isPreviousMoved &&
+      previousDrawnRight - left > BAR_TOUCH_TOLERANCE_PIXELS
+    ) {
+      isMovedOffDate = true
+    }
     // a range that carries on from the one before across a Parliament boundary keeps touching it
     const isApart = left - previousRight > BAR_TOUCH_TOLERANCE_PIXELS
     const drawnLeft = isApart
@@ -376,16 +383,18 @@ export function separateOfficeChartBarSpans(
       : left
     previousRight = left + width
     previousDrawnRight = drawnLeft + Math.max(width, BAR_MIN_WIDTH_PIXELS)
+    const isMoved = drawnLeft > left
     if (
-      drawnLeft > left &&
+      isMoved &&
       previousDrawnRight - trackWidth > BAR_TOUCH_TOLERANCE_PIXELS
     ) {
-      isMovedPastEnd = true
+      isMovedOffDate = true
     }
+    isPreviousMoved = isMoved
     return { left: (drawnLeft / trackWidth) * 100, width: span.width }
   })
   // spacing out a crowded row would draw its later ranges after their real dates
-  return isMovedPastEnd ? spans : separatedSpans
+  return isMovedOffDate ? spans : separatedSpans
 }
 
 function getOfficeChartMisreadNoteTemplate(

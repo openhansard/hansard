@@ -545,6 +545,110 @@ describe('separateOfficeChartBarSpans', () => {
     expect(separateOfficeChartBarSpans(spans, 80)).toEqual(spans)
   })
 
+  it('keeps a row on its true dates when spacing it out would cover a later range', () => {
+    const spans = [
+      { left: 0, width: 0 },
+      { left: 1, width: 0 },
+      { left: 2, width: 48 },
+      { left: 50, width: 50 },
+    ]
+    expect(separateOfficeChartBarSpans(spans, 400)).toEqual(spans)
+  })
+
+  it('draws every bar of a crowded row in date order', () => {
+    const assemblyRanges = [
+      ['Deputy Prime Minister', '1959-07-01', '1959-07-01'],
+      [
+        'Deputy Prime Minister and Leader of the House',
+        '1959-07-15',
+        '1960-06-01',
+      ],
+      [
+        'Deputy Prime Minister, Minister for National Development and Leader of the House',
+        '1960-07-20',
+        '1960-08-04',
+      ],
+      [
+        'Deputy Prime Minister, Minister for National Development, and Leader of the House',
+        '1960-08-05',
+        '1960-08-05',
+      ],
+      [
+        'Deputy Prime Minister, Minister for National Development and Leader of the House',
+        '1960-08-08',
+        '1960-08-11',
+      ],
+      [
+        'Deputy Prime Minister and Leader of the House',
+        '1960-09-21',
+        '1963-07-24',
+      ],
+      [
+        'Deputy Prime Minster and Leader of the House',
+        '1963-07-25',
+        '1963-07-25',
+      ],
+      [
+        'Deputy Prime Minister and Leader of the House',
+        '1963-07-26',
+        '1963-07-26',
+      ],
+      [
+        'Deputy Prime Minster and Leader of the House',
+        '1963-07-29',
+        '1963-07-30',
+      ],
+      [
+        'Deputy Prime Minister and Leader of the House',
+        '1963-07-31',
+        '1965-06-16',
+      ],
+    ].map(([officePrinted, firstSittingDate, lastSittingDate]) =>
+      buildPrintedRange(officePrinted, firstSittingDate, lastSittingDate, [])
+    )
+    const firstParliamentRanges = [
+      [
+        'Deputy Prime Minister and Leader of the House',
+        '1965-12-08',
+        '1965-12-22',
+      ],
+      [
+        'Deputy. Prime Minister and Leader of the House',
+        '1965-12-23',
+        '1965-12-23',
+      ],
+      [
+        'Deputy Prime Minister and Leader of the House',
+        '1965-12-24',
+        '1968-01-24',
+      ],
+    ].map(([officePrinted, firstSittingDate, lastSittingDate]) =>
+      buildPrintedRange(officePrinted, firstSittingDate, lastSittingDate, [])
+    )
+    const columns = buildOfficeChartColumns(
+      [
+        buildMembership(0, assemblyRanges),
+        buildMembership(1, firstParliamentRanges),
+      ],
+      [0, 1, 2],
+      [
+        buildParliament(0, '1955-04-22', '1965-06-16'),
+        buildParliament(1, '1965-12-08', '1968-01-24'),
+        buildParliament(2, '1968-05-06', '1972-06-02'),
+      ]
+    )
+    const spans = [...assemblyRanges, ...firstParliamentRanges].map((range) =>
+      getOfficeChartBarSpan(columns, range)
+    )
+
+    for (const trackWidth of [120, 240, 740]) {
+      const lefts = separateOfficeChartBarSpans(spans, trackWidth).map(
+        (span) => span.left
+      )
+      expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+    }
+  })
+
   it('still spaces out a row whose one-sitting bar on the last sitting passes the end', () => {
     const [first, second, last] = separateOfficeChartBarSpans(
       [
