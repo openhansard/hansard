@@ -1,5 +1,6 @@
 import type { GetAllActsResponse } from '@/api/acts/getAllActs'
 import { ApiError } from '@/api/client'
+import type { GetAllMinistriesResponse } from '@/api/offices/getAllMinistries'
 import type { MembershipData, PersonData } from '@/api/people/getAllPersons'
 import { ACT_NOT_FOUND_ERROR_CODE } from '@/constants/acts/constants'
 import {
@@ -23,6 +24,7 @@ import {
   SEARCH_CONNECTOR_WITHOUT_OPERAND_ERROR_CODE,
   SEARCH_CONSTITUENCY_NOT_FOUND_ERROR_CODE,
   SEARCH_EXCLUDED_WORDS_ONLY_ERROR_CODE,
+  SEARCH_MINISTRY_NOT_FOUND_ERROR_CODE,
   SEARCH_TIMED_OUT_ERROR_CODE,
   SEARCH_TOO_MANY_ALTERNATIVES_ERROR_CODE,
   SEARCH_TOO_MANY_DISTANCE_CHECKS_ERROR_CODE,
@@ -321,6 +323,11 @@ export function isSearchConstituencyNotFoundError(
   return hasApiErrorCode(error.body, SEARCH_CONSTITUENCY_NOT_FOUND_ERROR_CODE)
 }
 
+export function isSearchMinistryNotFoundError(error: Error | null): boolean {
+  if (!(error instanceof ApiError)) return false
+  return hasApiErrorCode(error.body, SEARCH_MINISTRY_NOT_FOUND_ERROR_CODE)
+}
+
 export function isNotFoundError(error: Error | null): boolean {
   return error instanceof ApiError && error.status === HTTP_NOT_FOUND
 }
@@ -340,6 +347,36 @@ export function getActTitle(
   ssoCode: string
 ): string | undefined {
   return actList?.acts.find((act) => act.sso_code === ssoCode)?.title
+}
+
+const MINISTRY_SLUG_APOSTROPHES = /['’]/g
+const MINISTRY_SLUG_NON_LETTER_RUN = /[^a-z]+/g
+const MINISTRY_SLUG_EDGE_HYPHENS = /^-+|-+$/g
+
+function getMinistrySlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(MINISTRY_SLUG_APOSTROPHES, '')
+    .replace(MINISTRY_SLUG_NON_LETTER_RUN, '-')
+    .replace(MINISTRY_SLUG_EDGE_HYPHENS, '')
+}
+
+export function getMinistryName(
+  ministryList: GetAllMinistriesResponse | undefined,
+  slug: string
+): string | undefined {
+  const ministries = [
+    ...(ministryList?.ministries ?? []),
+    ...(ministryList?.former_ministries ?? []),
+  ]
+  const ministry = ministries.find((entry) => entry.slug === slug)
+  if (ministry !== undefined) return ministry.name
+  const renamedMinistries = ministries.filter((entry) =>
+    entry.renames.some(
+      (rename) => getMinistrySlug(rename.earlier_name) === slug
+    )
+  )
+  return renamedMinistries.length === 1 ? renamedMinistries[0].name : undefined
 }
 
 export function buildSpeechAnchorId(ordinal: number): string {

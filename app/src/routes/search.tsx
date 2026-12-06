@@ -1,4 +1,5 @@
 import { useGetAllActs } from '@/api/acts/getAllActs'
+import { useGetAllMinistries } from '@/api/offices/getAllMinistries'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { useGetPerson } from '@/api/people/getPerson'
@@ -29,6 +30,7 @@ import { NoticeErrorSearchWildcardInNegatedProximity } from '@/components/search
 import { NoticeErrorSearchWildcardRootTooShort } from '@/components/search/NoticeErrorSearchWildcardRootTooShort'
 import { NoticeSearchActNotFound } from '@/components/search/NoticeSearchActNotFound'
 import { NoticeSearchConstituencyNotFound } from '@/components/search/NoticeSearchConstituencyNotFound'
+import { NoticeSearchMinistryNotFound } from '@/components/search/NoticeSearchMinistryNotFound'
 import { SkeletonFormSearch } from '@/components/search/SkeletonFormSearch'
 import { SkeletonSearchResults } from '@/components/search/SkeletonSearchResults'
 import { TextSearchNote } from '@/components/search/TextSearchNote'
@@ -74,12 +76,14 @@ import {
 import {
   getActTitle,
   getIsoDateYear,
+  getMinistryName,
   getSortWithoutWords,
   isActNotFoundError,
   isSearchBusyError,
   isSearchConnectorWithoutOperandError,
   isSearchConstituencyNotFoundError,
   isSearchExcludedWordsOnlyError,
+  isSearchMinistryNotFoundError,
   isSearchTimedOutError,
   isSearchTooManyAlternativesError,
   isSearchTooManyDistanceChecksError,
@@ -95,7 +99,8 @@ function getSpeechesHeading(
   hasWords: boolean,
   personName: string | undefined,
   constituency: string | undefined,
-  actTitle: string | undefined
+  actTitle: string | undefined,
+  ministryName: string | undefined
 ): string {
   if (hasWords) return SPEECH_MATCHES_HEADING
   if (personName !== undefined) return `${SPEECHES_HEADING} by ${personName}`
@@ -104,6 +109,9 @@ function getSpeechesHeading(
   }
   if (actTitle !== undefined) {
     return `${SPEECHES_HEADING} in debates on ${actTitle}`
+  }
+  if (ministryName !== undefined) {
+    return `${SPEECHES_HEADING} in questions to ${ministryName}`
   }
   return SPEECHES_HEADING
 }
@@ -117,6 +125,7 @@ const searchSearchSchema = z.object({
   person: z.coerce.number().int().min(1).optional(),
   constituency: z.string().trim().min(1).optional().catch(undefined),
   act: z.string().trim().min(1).optional().catch(undefined),
+  ministry: z.string().trim().min(1).optional().catch(undefined),
   sort: z.enum(SearchSort).optional(),
   tab: z.enum(SearchTab).optional().catch(undefined),
 })
@@ -137,6 +146,7 @@ export const Route = createFileRoute('/search')({
       person,
       constituency,
       act,
+      ministry,
       sort,
       tab,
     } = Route.useSearch()
@@ -148,6 +158,7 @@ export const Route = createFileRoute('/search')({
     const hasPerson = person !== undefined
     const hasConstituency = constituency !== undefined
     const hasAct = act !== undefined
+    const hasMinistry = ministry !== undefined
     const hasWords =
       words !== '' &&
       !(isQueryOnlyExcludedWords(words) && (hasPerson || hasConstituency))
@@ -171,7 +182,8 @@ export const Route = createFileRoute('/search')({
       type !== undefined ||
       hasPerson ||
       hasConstituency ||
-      hasAct
+      hasAct ||
+      hasMinistry
     const isWordsTooLong = words.length > SEARCH_WORDS_MAX_LENGTH
     const canSearch = (hasWords || hasFilter) && !isWordsTooLong
     // NOTE: a report title carries no seat, and the Act page already lists an Act's reports by title, so a seat or Act filter leaves only the speeches
@@ -187,17 +199,23 @@ export const Route = createFileRoute('/search')({
     const actTitle = act === undefined ? undefined : getActTitle(acts.data, act)
     const namedAct =
       canNameAct && acts.data ? getNamedAct(words, acts.data.acts) : undefined
+    const ministries = useGetAllMinistries(hasMinistry ? {} : undefined)
+    const ministryName =
+      ministry === undefined
+        ? undefined
+        : getMinistryName(ministries.data, ministry)
     const speechesHeading = getSpeechesHeading(
       hasWords,
       personName,
       constituency,
-      actTitle
+      actTitle,
+      ministryName
     )
     const reportsHeading = hasWords ? TITLE_MATCHES_HEADING : REPORTS_HEADING
     useDocumentTitle(
       ...(hasWords
         ? [words, 'Search']
-        : hasPerson || hasConstituency || hasAct
+        : hasPerson || hasConstituency || hasAct || hasMinistry
           ? [speechesHeading, 'Search']
           : ['Search'])
     )
@@ -213,6 +231,7 @@ export const Route = createFileRoute('/search')({
           ? undefined
           : removeConstituencySuffix(constituency),
       act,
+      ministry,
       sort: resultSort,
     }
     const speeches = useGetSearchSpeeches(
@@ -227,6 +246,7 @@ export const Route = createFileRoute('/search')({
             date_to: to,
             report_type: type,
             is_text_available: hasPerson ? false : undefined,
+            ministry,
             sort: resultSort,
           }
         : undefined
@@ -258,6 +278,7 @@ export const Route = createFileRoute('/search')({
           person: values.person ?? undefined,
           constituency: mapFilterToSearchValue(values.constituency.trim()),
           act,
+          ministry: mapFilterToSearchValue(values.ministry),
           sort: values.sort === (sort ?? defaultSort) ? sort : values.sort,
           tab,
         },
@@ -397,6 +418,7 @@ export const Route = createFileRoute('/search')({
             to: to ?? '',
             person: person ?? null,
             constituency: constituency ?? '',
+            ministry: ministry ?? '',
             sort: sort ?? defaultSort,
           }}
           parliaments={parliaments.data.parliaments}
@@ -425,6 +447,8 @@ export const Route = createFileRoute('/search')({
               constituency={constituency ?? ''}
             />
           )
+        if (isSearchMinistryNotFoundError(speeches.error))
+          return <NoticeSearchMinistryNotFound ministry={ministry ?? ''} />
         if (isSearchTimedOutError(speeches.error)) return renderSearchTimedOut()
         if (isSearchExcludedWordsOnlyError(speeches.error))
           return <NoticeErrorSearchExcludedWordsOnly />
@@ -501,6 +525,8 @@ export const Route = createFileRoute('/search')({
           />
         )
       if (reports.isLoadingError || !reports.data) {
+        if (isSearchMinistryNotFoundError(reports.error))
+          return <NoticeSearchMinistryNotFound ministry={ministry ?? ''} />
         if (isSearchTimedOutError(reports.error)) return renderSearchTimedOut()
         if (isSearchExcludedWordsOnlyError(reports.error))
           return <NoticeErrorSearchExcludedWordsOnly />
@@ -587,7 +613,7 @@ export const Route = createFileRoute('/search')({
         >
           <TabsList variant="line">
             <TabsTrigger value={SearchTab.SPEECHES}>
-              {speechesHeading}
+              {hasWords ? SPEECH_MATCHES_HEADING : SPEECHES_HEADING}
               {renderTabCount(speeches.data?.pages[0])}
             </TabsTrigger>
             <TabsTrigger value={SearchTab.TITLES}>

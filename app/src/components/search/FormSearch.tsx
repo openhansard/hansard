@@ -4,6 +4,7 @@ import { TextConstituencyHint } from '@/components/people/TextConstituencyHint'
 import { FormSearchSort } from '@/components/search/FormSearchSort'
 import { PopoverConstituencyFilter } from '@/components/search/PopoverConstituencyFilter'
 import { PopoverFieldHint } from '@/components/search/PopoverFieldHint'
+import { PopoverMinistryFilter } from '@/components/search/PopoverMinistryFilter'
 import { PopoverPersonFilter } from '@/components/search/PopoverPersonFilter'
 import { TextSearchHelp } from '@/components/search/TextSearchHelp'
 import { Badge } from '@/components/ui/badge'
@@ -80,6 +81,7 @@ const formSchema = z
       }),
     person: z.number().int().min(LOWEST_PERSON_ID).nullable(),
     constituency: z.string(),
+    ministry: z.string(),
     sort: z.enum(SearchSort),
   })
   .refine(
@@ -90,7 +92,8 @@ const formSchema = z
       values.from !== '' ||
       values.to !== '' ||
       values.person !== null ||
-      values.constituency.trim() !== '',
+      values.constituency.trim() !== '' ||
+      values.ministry !== '',
     { error: 'Enter search words or choose a filter.', path: ['q'] }
   )
 
@@ -102,6 +105,7 @@ function countActiveFilters(values: FormSearchValues): number {
     values.to !== '',
     values.person !== null,
     values.constituency.trim() !== '',
+    values.ministry !== '',
   ].filter(Boolean).length
 }
 
@@ -190,6 +194,15 @@ export function FormSearch({
 
   function chooseConstituency(constituency: string) {
     setValue('constituency', constituency)
+    void handleSubmit(submitSearch)()
+  }
+
+  function chooseMinistryInSheet(ministry: string) {
+    setValue('ministry', ministry)
+  }
+
+  function chooseMinistry(ministry: string) {
+    setValue('ministry', ministry)
     void handleSubmit(submitSearch)()
   }
 
@@ -301,6 +314,27 @@ export function FormSearch({
               filters={membershipFilters}
               isSeatTypeListed={false}
               canChooseAnyConstituency={false}
+              onChange={onChange}
+            />
+          )}
+        />
+      </div>
+    )
+  }
+
+  function renderMinistryField(onChange: (ministry: string) => void) {
+    return (
+      <div className="flex w-full flex-col gap-2 md:w-56">
+        <div className="flex h-6 items-center">
+          <Label htmlFor="search-ministry">Ministry</Label>
+        </div>
+        <Controller
+          control={control}
+          name="ministry"
+          render={({ field }) => (
+            <PopoverMinistryFilter
+              id="search-ministry"
+              value={field.value === '' ? undefined : field.value}
               onChange={onChange}
             />
           )}
@@ -476,6 +510,7 @@ export function FormSearch({
                 <div className="flex flex-col gap-4 overflow-y-auto px-4">
                   {renderPersonField(choosePersonInSheet)}
                   {renderConstituencyField(chooseConstituencyInSheet)}
+                  {renderMinistryField(chooseMinistryInSheet)}
                   {parliamentField}
                   {typeField}
                   {fromField}
@@ -496,6 +531,7 @@ export function FormSearch({
             {wordsField}
             {renderPersonField(choosePerson)}
             {renderConstituencyField(chooseConstituency)}
+            {renderMinistryField(chooseMinistry)}
           </div>
           {parliamentField}
           {typeField}

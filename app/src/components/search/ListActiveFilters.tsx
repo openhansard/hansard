@@ -1,15 +1,17 @@
 import { useGetAllActs } from '@/api/acts/getAllActs'
+import { useGetAllMinistries } from '@/api/offices/getAllMinistries'
 import { useGetPerson } from '@/api/people/getPerson'
 import { BadgeActiveFilter } from '@/components/search/BadgeActiveFilter'
 import { Button } from '@/components/ui/button'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import {
   CLEAR_FILTERS_LABEL,
+  MINISTRY_NAME_FALLBACK,
   NO_PERSON_ID,
   SEARCH_WORDS_INPUT_ID,
 } from '@/constants/search/constants'
 import { formatParliament, formatSittingDate } from '@/lib/format'
-import { getActTitle } from '@/lib/utils'
+import { getActTitle, getMinistryName } from '@/lib/utils'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useRef } from 'react'
 
@@ -18,7 +20,14 @@ const PERSON_NAME_FALLBACK = 'this person'
 const ACT_TITLE_FALLBACK = 'this Act'
 
 type FilterKey =
-  'parliament' | 'type' | 'from' | 'to' | 'person' | 'constituency' | 'act'
+  | 'parliament'
+  | 'type'
+  | 'from'
+  | 'to'
+  | 'person'
+  | 'constituency'
+  | 'act'
+  | 'ministry'
 
 interface ActiveFilter {
   key: FilterKey
@@ -31,13 +40,17 @@ interface ListActiveFiltersProps {
 
 export function ListActiveFilters({ onClearFilters }: ListActiveFiltersProps) {
   const navigate = useNavigate()
-  const { parliament, type, from, to, person, constituency, act } = useSearch({
-    from: '/search',
-  })
+  const { parliament, type, from, to, person, constituency, act, ministry } =
+    useSearch({
+      from: '/search',
+    })
   const { data: personDetail } = useGetPerson({
     person_id: person ?? NO_PERSON_ID,
   })
   const { data: actList } = useGetAllActs(act === undefined ? undefined : {})
+  const { data: ministryList } = useGetAllMinistries(
+    ministry === undefined ? undefined : {}
+  )
   const removeButtons = useRef<Map<FilterKey, HTMLButtonElement>>(new Map())
 
   const filters: ActiveFilter[] = []
@@ -69,6 +82,12 @@ export function ListActiveFilters({ onClearFilters }: ListActiveFiltersProps) {
     filters.push({
       key: 'act',
       label: `Act: ${getActTitle(actList, act) ?? ACT_TITLE_FALLBACK}`,
+    })
+  }
+  if (ministry !== undefined) {
+    filters.push({
+      key: 'ministry',
+      label: `Ministry: ${getMinistryName(ministryList, ministry) ?? MINISTRY_NAME_FALLBACK}`,
     })
   }
 

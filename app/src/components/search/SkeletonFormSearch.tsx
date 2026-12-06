@@ -25,6 +25,12 @@ export function SkeletonFormSearch() {
           </div>
           <Skeleton className="h-9 w-full" />
         </div>
+        <div className="hidden w-full flex-col gap-2 min-[32rem]:flex md:w-56">
+          <div className="flex h-6 items-center">
+            <Skeleton className="h-3.5 w-16" />
+          </div>
+          <Skeleton className="h-9 w-full" />
+        </div>
       </div>
       <div className="flex w-full gap-2 min-[32rem]:hidden">
         <Skeleton className="h-9 flex-1" />

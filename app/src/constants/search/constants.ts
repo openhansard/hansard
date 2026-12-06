@@ -196,6 +196,10 @@ export const SEARCH_TOO_MANY_ALTERNATIVES_ERROR_CODE =
   'search.too_many_alternatives'
 export const SEARCH_CONSTITUENCY_NOT_FOUND_ERROR_CODE =
   'search.constituency_not_found'
+export const SEARCH_MINISTRY_NOT_FOUND_ERROR_CODE = 'search.ministry_not_found'
+
+export const MINISTRY_NAME_FALLBACK = 'this ministry'
+
 export const SEARCH_CONNECTOR_WITHOUT_OPERAND_ERROR_CODE =
   'search.connector_without_operand'
 export const SEARCH_WILDCARD_ROOT_TOO_SHORT_ERROR_CODE =

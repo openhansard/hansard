@@ -12,6 +12,7 @@ export interface GetSearchReportsRequest {
   date_to?: string
   report_type?: ReportType
   is_text_available?: boolean
+  ministry?: string
   sort?: SearchSort
 }
 
@@ -47,6 +48,7 @@ async function getSearchReportsResponse(
       date_to: request.date_to,
       report_type: request.report_type,
       is_text_available: request.is_text_available,
+      ministry: request.ministry,
       sort: request.sort,
       page,
     })}`
@@ -66,6 +68,7 @@ export function useGetSearchReports(
       request?.date_to,
       request?.report_type,
       request?.is_text_available,
+      request?.ministry,
       request?.sort,
     ],
     placeholderData: keepPreviousData,

@@ -15,6 +15,7 @@ export interface GetSearchSpeechesRequest {
   person_id?: number
   constituency?: string
   act?: string
+  ministry?: string
   sort?: SearchSort
 }
 
@@ -58,6 +59,7 @@ async function getSearchSpeechesResponse(
       person_id: request.person_id,
       constituency: request.constituency,
       act: request.act,
+      ministry: request.ministry,
       sort: request.sort,
       page,
       matches_per_report: VISIBLE_SPEECH_MATCHES_PER_REPORT,
@@ -80,6 +82,7 @@ export function useGetSearchSpeeches(
       request?.person_id,
       request?.constituency,
       request?.act,
+      request?.ministry,
       request?.sort,
     ],
     placeholderData: keepPreviousData,
