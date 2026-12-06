@@ -92,9 +92,9 @@ export const Route = createFileRoute('/about/policies')({
           <p className="max-w-prose">
             Their speeches are public on Parliament&apos;s website, but
             aren&apos;t linked to the people who gave them. That makes following
-            an MP across decades difficult. I&apos;ve spent the past three years
-            building this, mostly for fun, to make Singapore&apos;s
-            parliamentary record easier for anyone to look through.
+            an MP across decades difficult. I built this to make
+            Singapore&apos;s parliamentary record easier for anyone to look
+            through.
           </p>
         </section>
 

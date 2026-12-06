@@ -195,7 +195,7 @@ _POLICIES_COVERAGE_ATTRIBUTION_PATH = f"{_COVERAGE_PATH}#attribution"
 _POLICIES_GOATCOUNTER_URL = "https://www.goatcounter.com/"
 _POLICIES_WHY_PARAGRAPHS = (
     "I built the site to read what Members of Parliament (MPs) have said over the years. I wanted to know for myself whether they still stood by words from ten or twenty years ago, whether their views had changed, and which issues they cared about most.",
-    "Their speeches are public on Parliament's website, but aren't linked to the people who gave them. That makes following an MP across decades difficult. I've spent the past three years building this, mostly for fun, to make Singapore's parliamentary record easier for anyone to look through.",
+    "Their speeches are public on Parliament's website, but aren't linked to the people who gave them. That makes following an MP across decades difficult. I built this to make Singapore's parliamentary record easier for anyone to look through.",
 )
 _POLICIES_CONCLUSIONS_PARAGRAPH = "I have political views of my own, and they would inevitably influence any analysis I published. For that reason, the site does not rank MPs, compare political parties, or offer interpretations of the parliamentary record."
 _POLICIES_WHOSE_PARAGRAPHS = (
