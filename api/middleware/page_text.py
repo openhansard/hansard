@@ -507,6 +507,7 @@ _THIRD_READING_LABEL = "Third reading"
 _SECOND_READING_CONTINUED_LABEL = "Second reading continued"
 _THIRD_READING_CONTINUED_LABEL = "Third reading continued"
 _SELECT_COMMITTEE_REPORT_LABEL = "Select Committee report"
+_BILL_TEXT_LABEL = "Bill text as introduced"
 _DEBATE_LABEL = "Debate"
 _IN_FORCE_LABEL = "In force"
 _BACKDATED_LABEL = "backdated"
@@ -2074,6 +2075,7 @@ class _ActReadingEvent:
     label: str
     sort_date: str
     is_newest_reading: bool
+    bill_text_url: Optional[str]
 
 
 @dataclass(frozen=True)
@@ -2153,8 +2155,17 @@ def _get_act_entry_date_text(entries_up_to_entry: list[ActEntryData]) -> str:
     return _NO_ACT_EVENT_DATE
 
 
+# NOTE: the First reading row is the oldest report the record labels First reading, so a Bill with no such report shows no Bill text link
+def _get_first_reading_index(reports: list[ActEntryReportData]) -> Optional[int]:
+    for index, report in enumerate(reports):
+        if BillStage.FIRST_READING in report.stages:
+            return index
+    return None
+
+
 def _get_act_bill_events_oldest_first(bill: ActEntryBillData) -> list[_ActEvent]:
     reports = sorted(bill.reports, key=lambda report: report.sitting_date)
+    first_reading_index = _get_first_reading_index(reports)
     reading_events: list[_ActEvent] = [
         _ActReadingEvent(
             bill=bill,
@@ -2162,6 +2173,7 @@ def _get_act_bill_events_oldest_first(bill: ActEntryBillData) -> list[_ActEvent]
             label=_get_act_reading_label(report, reports[:index]),
             sort_date=report.sitting_date.isoformat(),
             is_newest_reading=index == len(reports) - 1,
+            bill_text_url=bill.bill_text_url if index == first_reading_index else None,
         )
         for index, report in enumerate(reports)
     ]
@@ -2255,12 +2267,19 @@ def _get_other_act_count_html(event: _ActReadingEvent) -> str:
     return f" ({escape(_get_other_act_count_text(event.bill.act_count))})"
 
 
+def _get_bill_text_link_html(event: _ActReadingEvent) -> str:
+    if event.bill_text_url is None:
+        return ""
+    return f' (<a href="{escape(event.bill_text_url)}">{escape(_BILL_TEXT_LABEL)}</a>)'
+
+
 def _get_act_reading_item_html(event: _ActReadingEvent) -> str:
     return (
         f'<li><a href="{REPORT_PATH_PREFIX}{escape(quote(event.report.report_slug, safe=NO_SAFE_CHARACTERS))}">'
         f"{_get_act_date_html(event.report.sitting_date)}</a>, "
         f"{escape(event.label)}: {escape(event.report.title)}"
-        f"{_get_other_act_count_html(event)}</li>"
+        f"{_get_other_act_count_html(event)}"
+        f"{_get_bill_text_link_html(event)}</li>"
     )
 
 
