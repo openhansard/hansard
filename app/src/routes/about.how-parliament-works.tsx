@@ -19,6 +19,7 @@ import {
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import {
+  BILLS_INTRODUCED_URL,
   HOW_PARLIAMENT_WORKS_LAST_REVISED,
   LEARNING_RESOURCES_URL,
   OFFICIAL_REPORTS_URL,
@@ -211,7 +212,12 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           <ol className={NUMBERED_LIST_CLASS_NAME}>
             <li>
               At the first reading, the Bill&apos;s title is read out without
-              debate.
+              debate. Parliament publishes the text of Bills as first introduced
+              on its{' '}
+              <LinkExternal href={BILLS_INTRODUCED_URL}>
+                Bills Introduced
+              </LinkExternal>{' '}
+              page.
             </li>
             <li>
               At the second reading, MPs debate the Bill&apos;s main ideas.

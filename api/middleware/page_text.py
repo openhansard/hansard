@@ -569,12 +569,15 @@ _SNIPPET_MARK_START = "<mark>"
 _SNIPPET_MARK_END = "</mark>"
 # NOTE: parseSearchParams in app/src/lib/searchParams.ts reads a quoted JSON string back as the text inside it when that text is itself JSON, so wrapping any value JSON can parse keeps it as typed; the app's own links wrap fewer values, and both forms open the same highlight
 _APP_JSON_VALUE_START = re.compile(r"^(?:\s|[\"\[{\d-]|fa|nu|tr)")
-# NOTE: the same as HOW_PARLIAMENT_WORKS_LAST_REVISED, OFFICIAL_REPORTS_URL, ORDER_PAPER_URL and LEARNING_RESOURCES_URL in app/src/constants/howParliamentWorks/constants.ts
-_HOW_PARLIAMENT_WORKS_LAST_REVISED_DATE = date(2026, 12, 5)
+# NOTE: the same as HOW_PARLIAMENT_WORKS_LAST_REVISED, OFFICIAL_REPORTS_URL, ORDER_PAPER_URL, BILLS_INTRODUCED_URL and LEARNING_RESOURCES_URL in app/src/constants/howParliamentWorks/constants.ts
+_HOW_PARLIAMENT_WORKS_LAST_REVISED_DATE = date(2026, 12, 6)
 _OFFICIAL_REPORTS_URL = (
     "https://www.parliament.gov.sg/parliamentary-business/official-reports"
 )
 _ORDER_PAPER_URL = "https://www.parliament.gov.sg/parliamentary-business/order-paper"
+_BILLS_INTRODUCED_URL = (
+    "https://www.parliament.gov.sg/parliamentary-business/bills-introduced"
+)
 _LEARNING_RESOURCES_URL = (
     "https://www.parliament.gov.sg/visit-learn/educational-resources"
 )
@@ -634,9 +637,18 @@ _HOW_PARLIAMENT_WORKS_LAWS_INTRODUCTION = (
     "A Bill is a proposed law. It goes through three readings in Parliament:"
 )
 _HOW_PARLIAMENT_WORKS_READINGS = (
-    "At the first reading, the Bill's title is read out without debate.",
-    "At the second reading, MPs debate the Bill's main ideas. Parliament usually then forms a committee of all MPs to go through the Bill. Any MP can propose a change to the Bill's wording, called an amendment. The committee votes on each amendment.",
-    "At the third reading, only minor corrections can be made to the Bill. Parliament then votes on whether to pass it.",
+    (
+        "At the first reading, the Bill's title is read out without debate. Parliament publishes the text of Bills as first introduced on its {link} page.",
+        ((_BILLS_INTRODUCED_URL, "Bills Introduced"),),
+    ),
+    (
+        "At the second reading, MPs debate the Bill's main ideas. Parliament usually then forms a committee of all MPs to go through the Bill. Any MP can propose a change to the Bill's wording, called an amendment. The committee votes on each amendment.",
+        (),
+    ),
+    (
+        "At the third reading, only minor corrections can be made to the Bill. Parliament then votes on whether to pass it.",
+        (),
+    ),
 )
 _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
     (
@@ -1522,15 +1534,21 @@ def _get_how_parliament_works_note_marker_html(footnote_number: int) -> str:
     )
 
 
+def _get_how_parliament_works_linked_text_html(
+    text: str, links: tuple[tuple[str, str], ...]
+) -> str:
+    text_parts = escape(text).split(_HOW_PARLIAMENT_WORKS_LINK_SLOT)
+    return text_parts[0] + "".join(
+        f"{_get_link_html(href, link_text)}{text_part}"
+        for (href, link_text), text_part in zip(links, text_parts[1:], strict=True)
+    )
+
+
 def _get_how_parliament_works_paragraph_html(
     paragraph: tuple[str, tuple[tuple[str, str], ...], Optional[int]],
 ) -> str:
     text, links, footnote_number = paragraph
-    text_parts = escape(text).split(_HOW_PARLIAMENT_WORKS_LINK_SLOT)
-    linked_text_html = text_parts[0] + "".join(
-        f"{_get_link_html(href, link_text)}{text_part}"
-        for (href, link_text), text_part in zip(links, text_parts[1:], strict=True)
-    )
+    linked_text_html = _get_how_parliament_works_linked_text_html(text, links)
     if footnote_number is None:
         return f"<p>{linked_text_html}</p>"
     marker_html = _get_how_parliament_works_note_marker_html(footnote_number)
@@ -1580,8 +1598,8 @@ def _get_how_parliament_works_html() -> str:
             f"<p>{escape(_HOW_PARLIAMENT_WORKS_LAWS_INTRODUCTION)}</p>",
             "<ol>",
             *[
-                f"<li>{escape(reading)}</li>"
-                for reading in _HOW_PARLIAMENT_WORKS_READINGS
+                f"<li>{_get_how_parliament_works_linked_text_html(text, links)}</li>"
+                for text, links in _HOW_PARLIAMENT_WORKS_READINGS
             ],
             "</ol>",
             *_get_how_parliament_works_paragraph_lines(
