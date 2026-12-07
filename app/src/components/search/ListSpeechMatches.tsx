@@ -14,6 +14,7 @@ import {
 } from '@/constants/search/constants'
 import { formatParliament, formatSittingDate } from '@/lib/format'
 import { hasSearchOperatorWord } from '@/lib/searchQuery'
+import { buildSpeechAnchorId } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -105,6 +106,8 @@ export function ListSpeechMatches({
                     to="/reports/$reportSlug"
                     params={{ reportSlug: group.reportSlug }}
                     search={{ hl: highlightWords }}
+                    hash={buildSpeechAnchorId(group.speeches[0].ordinal)}
+                    hashScrollIntoView={false}
                     className={VISITED_LINK_CLASS_NAME}
                   >
                     {group.speeches[0].title}
