@@ -1,6 +1,6 @@
+import { ChartParliamentAxis } from '@/components/layout/ChartParliamentAxis'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
-  CHART_GRID_CLASS_NAME,
   CHART_LANE_CLASS_NAME,
   CHART_LANE_NAME_CLASS_NAME,
   CHART_LANE_ROW_LABEL_CLASS_NAME,
@@ -8,6 +8,7 @@ import {
 } from '@/constants/constants'
 import { cn } from '@/lib/utils'
 import type { CSSProperties, ReactNode } from 'react'
+import { useRef } from 'react'
 
 const SKELETON_BAR_LEFT_PERCENT = 20
 const SKELETON_BAR_WIDTH_PERCENT = 35
@@ -31,16 +32,20 @@ export function SkeletonChartFrame({ children }: SkeletonChartFrameProps) {
   )
 }
 
-export function SkeletonChartAxis() {
+interface SkeletonChartAxisProps {
+  title?: string
+}
+
+export function SkeletonChartAxis({ title }: SkeletonChartAxisProps) {
+  const trackRef = useRef<HTMLDivElement>(null)
   return (
-    <div className={CHART_GRID_CLASS_NAME}>
-      <div className="col-[1/3] @max-[480px]:col-1">
-        <Skeleton className="h-5 w-20" />
-      </div>
-      <div className={cn(CHART_TRACK_CLASS_NAME, 'h-[22px]')}>
-        <Skeleton className="h-5 w-full" />
-      </div>
-    </div>
+    <ChartParliamentAxis
+      title={title}
+      labels={[]}
+      trackRef={trackRef}
+      fits={undefined}
+      isLoading
+    />
   )
 }
 

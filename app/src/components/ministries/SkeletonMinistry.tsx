@@ -4,25 +4,41 @@ import {
   SkeletonChartLane,
 } from '@/components/layout/SkeletonChart'
 import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
+import { BreadcrumbMinistry } from '@/components/ministries/BreadcrumbMinistry'
 import { Skeleton } from '@/components/ui/skeleton'
+import {
+  CONTACT_EMAIL,
+  UNDERLINED_LINK_CLASS_NAME,
+} from '@/constants/constants'
 
 const SKELETON_ROLE_LANE_COUNT = 4
+
+const NO_AXIS_TITLE = ''
 
 export function SkeletonMinistry() {
   return (
     <div className="space-y-8">
-      <SkeletonPageHeader descriptionLineCount={0} />
+      <SkeletonPageHeader
+        descriptionLineCount={0}
+        breadcrumb={
+          <BreadcrumbMinistry name={<Skeleton className="h-4 w-40" />} />
+        }
+      />
       <SkeletonChartFrame>
         <SkeletonChartAxis />
         {Array.from({ length: SKELETON_ROLE_LANE_COUNT }, (_, index) => (
           <SkeletonChartLane key={index} hasTallRow />
         ))}
         <div className="border-separator border-t">
-          <SkeletonChartAxis />
+          <SkeletonChartAxis title={NO_AXIS_TITLE} />
         </div>
       </SkeletonChartFrame>
       <div className="border-separator border-t pt-4">
-        <Skeleton className="h-5 w-28" />
+        {CONTACT_EMAIL && (
+          <p className="text-sm print:hidden">
+            <span className={UNDERLINED_LINK_CLASS_NAME}>Report an error</span>
+          </p>
+        )}
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { useGetMinistry } from '@/api/offices/getMinistry'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { BreadcrumbMinistry } from '@/components/ministries/BreadcrumbMinistry'
 import { ChartMinistry } from '@/components/ministries/ChartMinistry'
 import { ListMinistrySeeAlso } from '@/components/ministries/ListMinistrySeeAlso'
 import { NoticeErrorMinistry } from '@/components/ministries/NoticeErrorMinistry'
@@ -10,22 +11,12 @@ import { SkeletonMinistry } from '@/components/ministries/SkeletonMinistry'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { Badge } from '@/components/ui/badge'
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
-import {
   FORMER_LABEL,
-  MINISTRIES_TITLE,
   MINISTRY_TITLE_SUFFIX,
 } from '@/constants/ministries/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { isMinistryNotFoundError } from '@/lib/utils'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { ChevronLeft } from 'lucide-react'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { z } from 'zod'
 
@@ -93,36 +84,7 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
           badge={
             data.is_former && <Badge variant="tag-quiet">{FORMER_LABEL}</Badge>
           }
-          breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem className="max-sm:hidden">
-                  <BreadcrumbLink asChild>
-                    <Link to="/">Home</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="max-sm:hidden" />
-                <BreadcrumbItem>
-                  <BreadcrumbLink
-                    asChild
-                    className="max-sm:text-link max-sm:-my-1.5 max-sm:inline-flex max-sm:items-center max-sm:gap-1 max-sm:py-3 max-sm:font-medium"
-                  >
-                    <Link to="/ministries">
-                      <ChevronLeft
-                        aria-hidden="true"
-                        className="size-4 sm:hidden"
-                      />
-                      {MINISTRIES_TITLE}
-                    </Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="max-sm:hidden" />
-                <BreadcrumbItem className="max-sm:hidden">
-                  <BreadcrumbPage>{data.name}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          }
+          breadcrumb={<BreadcrumbMinistry name={data.name} />}
         />
         <ChartMinistry
           ministry={data}
