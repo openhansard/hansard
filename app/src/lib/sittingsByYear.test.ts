@@ -37,6 +37,7 @@ function buildSitting(
   return {
     sitting_date: sittingDate,
     parliament_number: parliamentNumber,
+    legislative_assembly_election_year: null,
     volume_number: volumeNumber,
     sitting_number: 33,
     session_number: 1,

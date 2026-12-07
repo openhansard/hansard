@@ -6,6 +6,7 @@ export interface SittingChamberTitleData {
 export interface SittingData {
   sitting_date: string
   parliament_number: number
+  legislative_assembly_election_year: number | null
   volume_number: number
   sitting_number: number | null
   session_number: number | null

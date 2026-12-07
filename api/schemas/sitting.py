@@ -61,6 +61,7 @@ class SittingChamberTitleData(BaseModel):
 class SittingData(BaseModel):
     sitting_date: date
     parliament_number: int
+    legislative_assembly_election_year: Optional[int]
     volume_number: int
     sitting_number: Optional[int]
     session_number: Optional[int]

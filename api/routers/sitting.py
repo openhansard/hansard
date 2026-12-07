@@ -19,10 +19,15 @@ def get_all_sittings(
         default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
     ),
     year: Optional[int] = Query(default=None, ge=1, le=MAX_SITTING_YEAR),
+    assembly_election_year: Optional[int] = Query(
+        default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
+    ),
     session: Session = Depends(get_session),
 ) -> GetAllSittingsResponse:
-    validate_can_list_sittings(parliament_number, year)
-    return sitting_service.get_all_sittings(parliament_number, year, session)
+    validate_can_list_sittings(parliament_number, year, assembly_election_year)
+    return sitting_service.get_all_sittings(
+        parliament_number, year, assembly_election_year, session
+    )
 
 
 @router.get("/{sitting_date}", status_code=200)

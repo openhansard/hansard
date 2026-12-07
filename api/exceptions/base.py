@@ -62,7 +62,7 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
     ),
     ErrorCode.SITTING_FILTER_REQUIRED: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
-        "The sittings list has no Parliament and no year.",
+        "The sittings list has no Parliament, Assembly term or year.",
     ),
     ErrorCode.PERSON_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Person not found."

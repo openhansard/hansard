@@ -5,12 +5,14 @@ from sqlmodel import Session, select
 
 from database.engine import engine
 from database.report import Report
+from exceptions.base import ERRORS, ErrorCode
 from schemas.parliament import GetAllParliamentsResponse
 from schemas.sitting import GetAllSittingsResponse, GetSittingResponse
 
 pytestmark = pytest.mark.database
 
 _LEGISLATIVE_ASSEMBLY_ELECTION_YEARS = (1955, 1959, 1963)
+_UNKNOWN_ASSEMBLY_ELECTION_YEAR = 1800
 
 
 def test_all_parliaments_answer_200_with_their_shape(api_client: TestClient) -> None:
@@ -58,6 +60,29 @@ def test_all_sittings_of_a_parliament_answer_200_with_their_shape(
     body = response.json()
     assert GetAllSittingsResponse.model_validate(body).model_dump(mode="json") == body
     assert body["sittings"]
+
+
+def test_an_unknown_assembly_term_answers_the_assembly_not_found_error(
+    api_client: TestClient,
+) -> None:
+    response = api_client.get(
+        "/sittings",
+        params={"assembly_election_year": _UNKNOWN_ASSEMBLY_ELECTION_YEAR},
+    )
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.json() == {
+        "detail": {
+            "error_code": ErrorCode.LEGISLATIVE_ASSEMBLY_NOT_FOUND.value,
+            "message": ERRORS[ErrorCode.LEGISLATIVE_ASSEMBLY_NOT_FOUND].message,
+        }
+    }
+
+
+def test_the_sittings_list_with_no_filter_answers_422(api_client: TestClient) -> None:
+    response = api_client.get("/sittings")
+
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 def test_a_sitting_answers_200_with_its_shape(api_client: TestClient) -> None:

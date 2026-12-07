@@ -479,8 +479,12 @@ class CRUDReport:
         rows = self.session.exec(statement).all()
         return {person_id: last_sitting_date for person_id, last_sitting_date in rows}
 
-    def get_sitting_date_to_volume_number_by_parliament_number_and_year(
-        self, parliament_number: Optional[int], year: Optional[int]
+    def get_sitting_date_to_volume_number_by_parliament_number_and_year_and_sitting_date_from_and_sitting_date_to(
+        self,
+        parliament_number: Optional[int],
+        year: Optional[int],
+        sitting_date_from: Optional[date],
+        sitting_date_to: Optional[date],
     ) -> dict[datetime, int]:
         statement = (
             select(Report.sitting_date, func.max(Report.volume_number))
@@ -493,6 +497,15 @@ class CRUDReport:
             statement = statement.where(
                 Report.sitting_date >= datetime(year, 1, 1),
                 Report.sitting_date < datetime(year + 1, 1, 1),
+            )
+        if sitting_date_from is not None:
+            statement = statement.where(
+                Report.sitting_date >= datetime.combine(sitting_date_from, time.min)
+            )
+        if sitting_date_to is not None:
+            statement = statement.where(
+                Report.sitting_date
+                < datetime.combine(sitting_date_to + ONE_DAY, time.min)
             )
         rows = self.session.exec(statement).all()
         return {sitting_date: volume_number for sitting_date, volume_number in rows}

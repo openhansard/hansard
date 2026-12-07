@@ -8,6 +8,7 @@ from crud.attendance import CRUDAttendance
 from crud.division import CRUDDivision
 from crud.leave_period import CRUDLeavePeriod
 from crud.leave_period_printing import CRUDLeavePeriodPrinting
+from crud.legislative_assembly import CRUDLegislativeAssembly
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.sitting import CRUDSitting
@@ -15,10 +16,12 @@ from crud.speech import CRUDSpeech
 from database.attendance import Attendance
 from database.leave_period import LeavePeriod
 from database.leave_period_printing import LeavePeriodPrinting
+from database.legislative_assembly import LegislativeAssembly
 from database.person import Person
 from database.report import Report
 from database.sitting import Sitting
 from enums import ReportType
+from exceptions.legislative_assembly import LegislativeAssemblyNotFoundException
 from exceptions.sitting import SittingNotFoundException
 from middleware.membership import get_membership_id_to_person
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
@@ -34,10 +37,14 @@ from schemas.sitting import (
     SittingReportPeopleData,
 )
 from settings import settings
+from utils.legislative_assembly import get_legislative_assembly_election_year
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
 from utils.sitting_date import get_sitting_date_text
 from utils.speaker_label import CHAIR_SPEAKER_LABEL_PATTERN
+from validators.legislative_assembly import (
+    get_validated_legislative_assembly_election_year,
+)
 
 _QUESTION_REPORT_TYPES = (
     ReportType.ORAL_ANSWER,
@@ -45,6 +52,7 @@ _QUESTION_REPORT_TYPES = (
     ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
 )
 _FIRST_SPEAKER_REPORT_TYPES = (ReportType.BILL, ReportType.MOTION)
+_LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
 _CHAMBER_TITLE_COUNT = 8
 _WRITTEN_ANSWER_REPORT_TYPES = (
     ReportType.WRITTEN_ANSWER,
@@ -432,15 +440,76 @@ def _get_chamber_title_reports(chamber_reports: list[Report]) -> list[Report]:
     )[:_CHAMBER_TITLE_COUNT]
 
 
+def _get_validated_legislative_assembly(
+    election_year: int, session: Session
+) -> LegislativeAssembly:
+    legislative_assembly = CRUDLegislativeAssembly(session).get(election_year)
+    if legislative_assembly is None:
+        raise LegislativeAssemblyNotFoundException
+    return legislative_assembly
+
+
+def _get_sitting_date_to_volume_number(
+    parliament_number: Optional[int],
+    year: Optional[int],
+    assembly_election_year: Optional[int],
+    session: Session,
+) -> dict[datetime, int]:
+    if assembly_election_year is None:
+        return CRUDReport(
+            session
+        ).get_sitting_date_to_volume_number_by_parliament_number_and_year_and_sitting_date_from_and_sitting_date_to(
+            parliament_number, year, None, None
+        )
+    legislative_assembly = _get_validated_legislative_assembly(
+        assembly_election_year, session
+    )
+    return CRUDReport(
+        session
+    ).get_sitting_date_to_volume_number_by_parliament_number_and_year_and_sitting_date_from_and_sitting_date_to(
+        parliament_number,
+        year,
+        legislative_assembly.first_sitting_date,
+        legislative_assembly.last_sitting_date,
+    )
+
+
+def _get_sitting_legislative_assembly_election_year(
+    sitting_date: date,
+    parliament_number: int,
+    election_year_to_first_sitting_date: dict[int, date],
+    election_year_to_last_sitting_date: dict[int, date],
+) -> Optional[int]:
+    if parliament_number != _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
+        return None
+    return get_validated_legislative_assembly_election_year(
+        get_legislative_assembly_election_year(
+            sitting_date,
+            election_year_to_first_sitting_date,
+            election_year_to_last_sitting_date,
+        )
+    )
+
+
 def get_all_sittings(
-    parliament_number: Optional[int], year: Optional[int], session: Session
+    parliament_number: Optional[int],
+    year: Optional[int],
+    assembly_election_year: Optional[int],
+    session: Session,
 ) -> GetAllSittingsResponse:
     taken_down_report_ids = get_taken_down_report_ids(session)
-    sitting_date_to_volume_number = CRUDReport(
-        session
-    ).get_sitting_date_to_volume_number_by_parliament_number_and_year(
-        parliament_number, year
+    sitting_date_to_volume_number = _get_sitting_date_to_volume_number(
+        parliament_number, year, assembly_election_year, session
     )
+    legislative_assemblies = CRUDLegislativeAssembly(session).get_all()
+    election_year_to_first_sitting_date = {
+        legislative_assembly.election_year: legislative_assembly.first_sitting_date
+        for legislative_assembly in legislative_assemblies
+    }
+    election_year_to_last_sitting_date = {
+        legislative_assembly.election_year: legislative_assembly.last_sitting_date
+        for legislative_assembly in legislative_assemblies
+    }
     sitting_dates = list(sitting_date_to_volume_number)
     sitting_date_to_parliament_number = CRUDReport(
         session
@@ -493,6 +562,12 @@ def get_all_sittings(
         SittingData(
             sitting_date=sitting_date.date(),
             parliament_number=sitting_date_to_parliament_number[sitting_date],
+            legislative_assembly_election_year=_get_sitting_legislative_assembly_election_year(
+                sitting_date.date(),
+                sitting_date_to_parliament_number[sitting_date],
+                election_year_to_first_sitting_date,
+                election_year_to_last_sitting_date,
+            ),
             volume_number=volume_number,
             sitting_number=sitting_date_to_sitting_number[sitting_date],
             session_number=sitting_date_text_to_session_number.get(
