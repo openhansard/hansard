@@ -1363,42 +1363,31 @@ class _PrintedRangePeriod:
     is_continued_into_parliament_1: bool
 
 
-def _is_sitting_date_in_period(
-    sitting_date: date,
-    period_first_sitting_date: date,
-    period_last_sitting_date: Optional[date],
-) -> bool:
-    if sitting_date < period_first_sitting_date:
+def _is_sitting_date_in_period(sitting_date: date, period: _PrintedRangePeriod) -> bool:
+    if sitting_date < period.first_sitting_date:
         return False
-    if period_last_sitting_date is None:
+    if period.last_sitting_date is None:
         return True
-    return sitting_date <= period_last_sitting_date
+    return sitting_date <= period.last_sitting_date
 
 
 def _get_period_printed_range_data(
     printed_range_data: PrintedRangeData,
     sitting_date_to_attendance_office: dict[date, AttendanceOffice],
-    period_first_sitting_date: date,
-    period_last_sitting_date: Optional[date],
+    period: _PrintedRangePeriod,
 ) -> Optional[PrintedRangeData]:
     sitting_dates = sorted(
         sitting_date
         for sitting_date in sitting_date_to_attendance_office
-        if _is_sitting_date_in_period(
-            sitting_date, period_first_sitting_date, period_last_sitting_date
-        )
+        if _is_sitting_date_in_period(sitting_date, period)
     )
     if not sitting_dates:
         return None
     is_first_print_in_period = _is_sitting_date_in_period(
-        printed_range_data.first_print.sitting_date,
-        period_first_sitting_date,
-        period_last_sitting_date,
+        printed_range_data.first_print.sitting_date, period
     )
     is_last_print_in_period = _is_sitting_date_in_period(
-        printed_range_data.last_print.sitting_date,
-        period_first_sitting_date,
-        period_last_sitting_date,
+        printed_range_data.last_print.sitting_date, period
     )
     return PrintedRangeData(
         office_printed=printed_range_data.office_printed,
@@ -1482,9 +1471,10 @@ def _get_printed_range_periods(
             _get_first_parliament_printed_range_period(membership),
             *_get_assembly_term_printed_range_periods(legislative_assemblies, True),
         ]
-    if not legislative_assemblies:
-        return [_get_whole_printed_range_period(membership)]
-    if membership.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
+    if (
+        membership.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+        and len(legislative_assemblies) > 0
+    ):
         return _get_assembly_term_printed_range_periods(legislative_assemblies, False)
     return [_get_whole_printed_range_period(membership)]
 
@@ -1493,9 +1483,7 @@ def _get_validated_printed_range_period(
     sitting_date: date, periods: list[_PrintedRangePeriod]
 ) -> _PrintedRangePeriod:
     for period in periods:
-        if _is_sitting_date_in_period(
-            sitting_date, period.first_sitting_date, period.last_sitting_date
-        ):
+        if _is_sitting_date_in_period(sitting_date, period):
             return period
     raise LegislativeAssemblySittingOutsideTermsException
 
@@ -1530,10 +1518,7 @@ def _get_person_printed_ranges_membership_datas(
         )
         for period in periods:
             period_printed_range_data = _get_period_printed_range_data(
-                printed_range_data,
-                sitting_date_to_attendance_office,
-                period.first_sitting_date,
-                period.last_sitting_date,
+                printed_range_data, sitting_date_to_attendance_office, period
             )
             if period_printed_range_data is not None:
                 period_to_printed_range_datas[period].append(period_printed_range_data)
