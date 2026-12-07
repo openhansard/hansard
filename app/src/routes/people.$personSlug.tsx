@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
 import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
+import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import { ListPersonBillsByParliament } from '@/components/people/ListPersonBillsByParliament'
 import { ListPersonReports } from '@/components/people/ListPersonReports'
 import { NoticeErrorPerson } from '@/components/people/NoticeErrorPerson'
@@ -23,14 +24,6 @@ import { TextPersonSummary } from '@/components/people/TextPersonSummary'
 import { TextSpellingNoteMarker } from '@/components/people/TextSpellingNoteMarker'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -69,7 +62,6 @@ import {
   parsePersonSlug,
 } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { ChevronLeft } from 'lucide-react'
 import { useEffect } from 'react'
 import { z } from 'zod'
 
@@ -259,7 +251,17 @@ export const Route = createFileRoute('/people/$personSlug')({
     }
 
     if (!(personId >= LOWEST_PERSON_ID)) return <NoticeNotFoundPerson />
-    if (person.isLoading) return <SkeletonPerson />
+    if (person.isLoading) {
+      return (
+        <SkeletonPerson
+          personId={personId}
+          filter={filter}
+          type={type}
+          onChangeTab={changeTab}
+          onChangeType={changeType}
+        />
+      )
+    }
     if (person.isLoadingError && isNotFoundError(person.error)) {
       return <NoticeNotFoundPerson />
     }
@@ -331,36 +333,7 @@ export const Route = createFileRoute('/people/$personSlug')({
               path={`/people/${buildPersonSlug(data.person_id, data.person_slug)}`}
             />
           }
-          breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem className="max-sm:hidden">
-                  <BreadcrumbLink asChild>
-                    <Link to="/">Home</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="max-sm:hidden" />
-                <BreadcrumbItem>
-                  <BreadcrumbLink
-                    asChild
-                    className="max-sm:text-link max-sm:-my-1.5 max-sm:inline-flex max-sm:items-center max-sm:gap-1 max-sm:py-3 max-sm:font-medium"
-                  >
-                    <Link to="/people">
-                      <ChevronLeft
-                        aria-hidden="true"
-                        className="size-4 sm:hidden"
-                      />
-                      People
-                    </Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="max-sm:hidden" />
-                <BreadcrumbItem className="max-sm:hidden">
-                  <BreadcrumbPage>{data.canonical_name}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          }
+          breadcrumb={<BreadcrumbPerson name={data.canonical_name} />}
         />
         <SectionPersonRecord
           personId={data.person_id}

@@ -12,7 +12,9 @@ import {
   DEFINED_TERM_CLASS_NAME,
   PopoverDefinition,
 } from '@/components/layout/PopoverDefinition'
+import { SkeletonChartLane } from '@/components/layout/SkeletonChart'
 import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   ABSENCE_DEFINITION,
   CHART_GRID_CLASS_NAME,
@@ -31,7 +33,10 @@ import {
 } from '@/constants/people/constants'
 import { useFitChartAxisLabels } from '@/hooks/useFitChartAxisLabels'
 import { isConstituency } from '@/lib/constituency'
-import type { OfficeChartColumnSpan } from '@/lib/officeChart'
+import type {
+  OfficeChartColumn,
+  OfficeChartColumnSpan,
+} from '@/lib/officeChart'
 import {
   buildOfficeChartColumns,
   buildOfficeChartLanes,
@@ -53,11 +58,22 @@ const ROW_LABEL_CLASS_NAME =
   'col-[1/3] pr-2 text-sm leading-5 @max-[480px]:col-1'
 const COUNT_ROW_CLASS_NAME = cn(CHART_GRID_CLASS_NAME, 'py-0.5')
 const ASSEMBLY_GAP_DASH = '\u2014'
+const HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
+// One column while the person loads: 263 of 574 people sat in one Parliament
+const LOADING_COLUMNS: OfficeChartColumn[] = [
+  { parliamentNumber: 0, firstDay: 0, lastDay: 0 },
+]
 
 interface CountRow {
   label: string
   definition?: string
   getCount: (count: ParliamentCountData, billCount: number) => number
+}
+
+const BILL_COUNT_ROW: CountRow = {
+  label: 'Bills',
+  definition: BILL_DEFINITION,
+  getCount: (_, billCount) => billCount,
 }
 
 const SPEAKING_COUNT_ROWS: CountRow[] = [
@@ -67,11 +83,7 @@ const SPEAKING_COUNT_ROWS: CountRow[] = [
     definition: QUESTION_DEFINITION,
     getCount: (count) => count.questions_asked_count,
   },
-  {
-    label: 'Bills',
-    definition: BILL_DEFINITION,
-    getCount: (_, billCount) => billCount,
-  },
+  BILL_COUNT_ROW,
 ]
 
 const ATTENDANCE_COUNT_ROWS: CountRow[] = [
@@ -85,14 +97,16 @@ const ATTENDANCE_COUNT_ROWS: CountRow[] = [
 
 const COUNT_ROW_GROUPS = [SPEAKING_COUNT_ROWS, ATTENDANCE_COUNT_ROWS]
 
+// Each record prop is undefined while its query loads, and the chart draws a
+// bar where that data will land. Memberships and counts come with the person.
 interface ChartPersonRecordProps {
   personId: number
-  memberships: PersonMembershipData[]
-  parliamentCounts: ParliamentCountData[]
-  membershipToPartyNote: Map<PersonMembershipData, PartyNote>
-  officeMemberships: PersonPrintedRangesMembershipData[]
-  parliamentToBillCount: Map<number, number>
-  parliaments: ParliamentData[]
+  memberships?: PersonMembershipData[]
+  parliamentCounts?: ParliamentCountData[]
+  membershipToPartyNote?: Map<PersonMembershipData, PartyNote>
+  officeMemberships?: PersonPrintedRangesMembershipData[]
+  parliamentToBillCount?: Map<number, number>
+  parliaments?: ParliamentData[]
 }
 
 function getColumnSpanStyle(
@@ -105,14 +119,29 @@ function getColumnSpanStyle(
   }
 }
 
-function renderHeading(id: string, name: string, isFirst: boolean) {
+function renderHeading(
+  id: string,
+  name: string,
+  isFirst: boolean,
+  isPersonLoading: boolean
+) {
   return (
     <div className={cn('sticky left-0 w-fit pb-2', !isFirst && 'pt-6')}>
-      <HeadingSection
-        id={id}
-        name={name}
-        headingClassName="font-serif text-xl lg:text-2xl"
-      />
+      {isPersonLoading ? (
+        // no id while the person loads: the loaded page mounts its own heading,
+        // and a linked #activity should scroll once, to that one
+        <div className="flex items-center gap-2">
+          <h2 className={cn('min-w-0', HEADING_CLASS_NAME)}>{name}</h2>
+        </div>
+      ) : (
+        <HeadingSection
+          id={id}
+          name={name}
+          headingClassName={HEADING_CLASS_NAME}
+        >
+          {name}
+        </HeadingSection>
+      )}
     </div>
   )
 }
@@ -170,6 +199,24 @@ function renderCountLabel(countRow: CountRow) {
   )
 }
 
+function renderCountBar(parliamentNumber: number) {
+  return (
+    <span key={parliamentNumber} className="flex justify-center">
+      <Skeleton className="my-0.5 h-4 w-6" />
+    </span>
+  )
+}
+
+function buildLoadingColumns(parliamentNumbers: number[]): OfficeChartColumn[] {
+  const lowest = Math.min(...parliamentNumbers)
+  const highest = Math.max(...parliamentNumbers)
+  return Array.from({ length: highest - lowest + 1 }, (_, index) => ({
+    parliamentNumber: lowest + index,
+    firstDay: 0,
+    lastDay: 0,
+  }))
+}
+
 export function ChartPersonRecord({
   personId,
   memberships,
@@ -179,63 +226,96 @@ export function ChartPersonRecord({
   parliamentToBillCount,
   parliaments,
 }: ChartPersonRecordProps) {
-  const summaryPartyNote = getNewestMembershipPartyNote(
-    memberships,
-    membershipToPartyNote
-  )
+  const isPersonLoading =
+    memberships === undefined ||
+    parliamentCounts === undefined ||
+    membershipToPartyNote === undefined
+  const areOfficesLoading =
+    officeMemberships === undefined || parliaments === undefined
+  const summaryPartyNote =
+    memberships && membershipToPartyNote
+      ? getNewestMembershipPartyNote(memberships, membershipToPartyNote)
+      : undefined
   const officeLanes = useMemo(
-    () => buildOfficeChartLanes(officeMemberships),
+    () => buildOfficeChartLanes(officeMemberships ?? []),
     [officeMemberships]
   )
-  const columns = useMemo(
-    () =>
-      buildOfficeChartColumns(
-        officeMemberships,
-        [
-          ...memberships.map((membership) => membership.parliament_number),
-          ...parliamentCounts.map((count) => count.parliament_number),
-          ...parliamentToBillCount.keys(),
-        ],
-        parliaments
-      ),
-    [
-      officeMemberships,
-      memberships,
-      parliamentCounts,
-      parliamentToBillCount,
-      parliaments,
+  const columns = useMemo(() => {
+    if (memberships === undefined || parliamentCounts === undefined) {
+      return LOADING_COLUMNS
+    }
+    const parliamentNumbers = [
+      ...memberships.map((membership) => membership.parliament_number),
+      ...parliamentCounts.map((count) => count.parliament_number),
+      ...(parliamentToBillCount?.keys() ?? []),
     ]
-  )
+    if (parliaments === undefined) return buildLoadingColumns(parliamentNumbers)
+    return buildOfficeChartColumns(
+      officeMemberships ?? [],
+      parliamentNumbers,
+      parliaments
+    )
+  }, [
+    officeMemberships,
+    memberships,
+    parliamentCounts,
+    parliamentToBillCount,
+    parliaments,
+  ])
   const partyLanes = useMemo(
     () =>
-      buildOfficeChartPartyLanes(memberships, columns, membershipToPartyNote),
+      memberships && membershipToPartyNote
+        ? buildOfficeChartPartyLanes(
+            memberships,
+            columns,
+            membershipToPartyNote
+          )
+        : [],
     [memberships, columns, membershipToPartyNote]
   )
   const assemblyGapNote = useMemo(
-    () => formatOfficeChartAssemblyGapNote(columns, partyLanes),
-    [columns, partyLanes]
+    () =>
+      parliaments === undefined
+        ? ''
+        : formatOfficeChartAssemblyGapNote(columns, partyLanes),
+    [parliaments, columns, partyLanes]
   )
   const parliamentLabels = useMemo(
     () =>
-      columns.map((column) =>
-        formatOfficeChartParliament(column.parliamentNumber)
-      ),
-    [columns]
+      isPersonLoading
+        ? []
+        : columns.map((column) =>
+            formatOfficeChartParliament(column.parliamentNumber)
+          ),
+    [isPersonLoading, columns]
   )
   const { trackRef, fits, trackWidth } = useFitChartAxisLabels(parliamentLabels)
 
-  function formatCount(countRow: CountRow, parliamentNumber: number) {
+  function renderCount(countRow: CountRow, parliamentNumber: number) {
+    if (parliamentCounts === undefined) return renderCountBar(parliamentNumber)
     const count = parliamentCounts.find(
       (parliamentCount) =>
         parliamentCount.parliament_number === parliamentNumber
     )
-    if (count === undefined) return null
-    return countRow
-      .getCount(count, parliamentToBillCount.get(parliamentNumber) ?? 0)
-      .toLocaleString(NUMBER_LOCALE)
+    const cellClassName =
+      'text-center text-sm leading-5 tabular-nums @max-[480px]:text-[13px]'
+    if (count === undefined) {
+      return <span key={parliamentNumber} className={cellClassName} />
+    }
+    if (countRow === BILL_COUNT_ROW && parliamentToBillCount === undefined) {
+      return renderCountBar(parliamentNumber)
+    }
+    return (
+      <span key={parliamentNumber} className={cellClassName}>
+        {countRow
+          .getCount(count, parliamentToBillCount?.get(parliamentNumber) ?? 0)
+          .toLocaleString(NUMBER_LOCALE)}
+      </span>
+    )
   }
 
   function renderPartyLanes() {
+    if (isPersonLoading) return <SkeletonChartLane />
     if (partyLanes.length === 0) return renderNoneRow()
     return partyLanes.map((lane, laneIndex) => (
       <div
@@ -297,6 +377,9 @@ export function ChartPersonRecord({
   }
 
   function renderOfficeLanes() {
+    // On a phone an office takes two lines and None one, and about half of
+    // person page views are of members with no printed office
+    if (areOfficesLoading) return <SkeletonChartLane hasPhoneTrack={false} />
     if (officeLanes.length === 0) return renderNoneRow()
     return officeLanes.map((lane, laneIndex) => (
       <div
@@ -363,7 +446,7 @@ export function ChartPersonRecord({
   }
 
   function renderActivity() {
-    if (parliamentCounts.length === 0) return renderNoneRow()
+    if (parliamentCounts?.length === 0) return renderNoneRow()
     return (
       <div className="border-separator border-t pt-1">
         {COUNT_ROW_GROUPS.map((group, groupIndex) => (
@@ -379,14 +462,9 @@ export function ChartPersonRecord({
                     'grid grid-cols-[repeat(var(--column-count),minmax(0,1fr))]'
                   )}
                 >
-                  {columns.map((column) => (
-                    <span
-                      key={column.parliamentNumber}
-                      className="text-center text-sm leading-5 tabular-nums @max-[480px]:text-[13px]"
-                    >
-                      {formatCount(countRow, column.parliamentNumber)}
-                    </span>
-                  ))}
+                  {columns.map((column) =>
+                    renderCount(countRow, column.parliamentNumber)
+                  )}
                 </div>
               </div>
             ))}
@@ -405,22 +483,26 @@ export function ChartPersonRecord({
         {renderHeading(
           'party-and-constituency',
           'Party and constituency',
-          true
+          true,
+          isPersonLoading
         )}
         <div className="relative isolate">
-          <ChartColumnShades
-            columns={columns}
-            className="left-[23.5rem] @max-[480px]:left-[12rem]"
-          />
+          {!isPersonLoading && (
+            <ChartColumnShades
+              columns={columns}
+              className="left-[23.5rem] @max-[480px]:left-[12rem]"
+            />
+          )}
           <ChartParliamentAxis
             labels={parliamentLabels}
             trackRef={trackRef}
             fits={fits}
+            isLoading={isPersonLoading}
           />
           {renderPartyLanes()}
-          {renderHeading('offices', 'Offices', false)}
+          {renderHeading('offices', 'Offices', false, isPersonLoading)}
           {renderOfficeLanes()}
-          {renderHeading('activity', 'Activity', false)}
+          {renderHeading('activity', 'Activity', false, isPersonLoading)}
           {renderActivity()}
         </div>
       </div>

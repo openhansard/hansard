@@ -7,24 +7,28 @@ const PHONE_ONLY_CLASS_NAME = 'min-[32rem]:hidden'
 interface SkeletonPageHeaderProps {
   descriptionLineCount: number
   phoneDescriptionLineCount?: number
+  descriptionClassName?: string
+  breadcrumb?: ReactNode
   belowDescription?: ReactNode
 }
 
 export function SkeletonPageHeader({
   descriptionLineCount,
   phoneDescriptionLineCount = descriptionLineCount,
+  descriptionClassName = 'max-w-prose',
+  breadcrumb,
   belowDescription,
 }: SkeletonPageHeaderProps) {
   return (
     <div className="border-separator space-y-4 border-b pb-6">
       <div className="print:hidden">
-        <Skeleton className="h-5 w-48 max-sm:h-8 max-sm:w-20" />
+        {breadcrumb ?? <Skeleton className="h-5 w-48 max-sm:h-8 max-sm:w-20" />}
       </div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <Skeleton className="h-8 w-full max-w-md lg:h-9" />
           {phoneDescriptionLineCount > 0 && (
-            <div className="max-w-prose">
+            <div className={descriptionClassName}>
               {Array.from({ length: phoneDescriptionLineCount }, (_, index) => (
                 <Skeleton
                   key={index}

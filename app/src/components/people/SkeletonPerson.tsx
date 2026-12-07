@@ -1,30 +1,122 @@
 import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
-import { SkeletonPersonRecord } from '@/components/people/SkeletonPersonRecord'
+import { TextMutedCount } from '@/components/layout/TextMutedCount'
+import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
+import { ChartPersonRecord } from '@/components/people/ChartPersonRecord'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  CONTACT_EMAIL,
+  FILTER_ALL,
+  UNDERLINED_LINK_CLASS_NAME,
+} from '@/constants/constants'
+import type {
+  PersonBillsFilter,
+  PersonReportFilter,
+} from '@/constants/people/enums'
+import {
+  PersonBillsFilter as BillsFilter,
+  PersonReportFilter as ReportFilter,
+} from '@/constants/people/enums'
+import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
+import type { ReportType } from '@/constants/reports/enums'
+import { Link } from '@tanstack/react-router'
 
 const PERSON_SUMMARY_LINE_COUNT = 2
 
-export function SkeletonPerson() {
+interface SkeletonPersonProps {
+  personId: number
+  filter: PersonReportFilter | PersonBillsFilter | undefined
+  type: ReportType | undefined
+  onChangeTab: (nextTab: string) => void
+  onChangeType: (nextType: string) => void
+}
+
+export function SkeletonPerson({
+  personId,
+  filter,
+  type,
+  onChangeTab,
+  onChangeType,
+}: SkeletonPersonProps) {
+  const typeLabel = type === undefined ? 'All types' : REPORT_TYPE_LABELS[type]
   return (
     <div className="space-y-8">
-      <SkeletonPageHeader descriptionLineCount={PERSON_SUMMARY_LINE_COUNT} />
+      <SkeletonPageHeader
+        descriptionLineCount={PERSON_SUMMARY_LINE_COUNT}
+        descriptionClassName="max-w-md"
+        breadcrumb={
+          <BreadcrumbPerson name={<Skeleton className="h-4 w-40" />} />
+        }
+      />
       <div className="space-y-4">
-        <SkeletonPersonRecord />
+        <ChartPersonRecord personId={personId} />
       </div>
-      <Skeleton className="h-5 w-28" />
+      {CONTACT_EMAIL && (
+        <p className="text-sm print:hidden">
+          <span className={UNDERLINED_LINK_CLASS_NAME}>Report an error</span>
+        </p>
+      )}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Skeleton className="h-7 w-28 lg:h-8" />
-          <Skeleton className="h-8 w-56" />
-        </div>
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <Skeleton className="h-[38px] w-96 max-w-full" />
-            <Skeleton className="h-9 w-full sm:w-56" />
+          <div className="flex items-center gap-2">
+            <h2 className="min-w-0 font-serif text-xl lg:text-2xl">Reports</h2>
           </div>
-          <SkeletonReportRows />
+          <Button asChild variant="link" size="sm">
+            <Link to="/search" search={{ person: personId }}>
+              Search this person's speeches
+            </Link>
+          </Button>
         </div>
+        <Tabs
+          value={filter ?? FILTER_ALL}
+          onValueChange={onChangeTab}
+          className="gap-4"
+        >
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <TabsList
+              variant="line"
+              className="flex-wrap group-data-[orientation=horizontal]/tabs:h-auto"
+            >
+              <TabsTrigger value={FILTER_ALL}>
+                All reports
+                <TextMutedCount count={undefined} isLoading />
+              </TabsTrigger>
+              <TabsTrigger value={ReportFilter.ASKED}>
+                Questions asked
+                <TextMutedCount count={undefined} isLoading />
+              </TabsTrigger>
+              <TabsTrigger value={BillsFilter.BILLS}>
+                Bills spoken on
+                <TextMutedCount count={undefined} isLoading />
+              </TabsTrigger>
+            </TabsList>
+            {filter === undefined && (
+              <Select value={type ?? FILTER_ALL} onValueChange={onChangeType}>
+                <SelectTrigger aria-label="Type" className="w-full sm:w-56">
+                  <SelectValue>{typeLabel}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={FILTER_ALL}>All types</SelectItem>
+                  {type !== undefined && (
+                    <SelectItem value={type}>{typeLabel}</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+          <TabsContent value={filter ?? FILTER_ALL}>
+            <SkeletonReportRows />
+          </TabsContent>
+        </Tabs>
       </section>
     </div>
   )

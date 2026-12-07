@@ -7,7 +7,6 @@ import { useGetPersonPrintedRanges } from '@/api/people/getPersonPrintedRanges'
 import { ChartPersonRecord } from '@/components/people/ChartPersonRecord'
 import { ListPartyNotes } from '@/components/people/ListPartyNotes'
 import { NoticeErrorPersonRecord } from '@/components/people/NoticeErrorPersonRecord'
-import { SkeletonPersonRecord } from '@/components/people/SkeletonPersonRecord'
 import { useAllPersonBills } from '@/hooks/useAllPersonBills'
 import {
   countPersonBillsByParliament,
@@ -69,27 +68,23 @@ export function SectionPersonRecord({
         />
       )
     }
-    if (
-      !printedRanges.data ||
-      !parliaments.data ||
-      !bills.data ||
-      bills.hasNextPage
-    ) {
-      return <SkeletonPersonRecord />
-    }
     return (
       <ChartPersonRecord
         personId={personId}
         memberships={memberships}
         parliamentCounts={parliamentCounts}
         membershipToPartyNote={membershipToPartyNote}
-        officeMemberships={printedRanges.data.memberships}
-        parliamentToBillCount={countPersonBillsByParliament(
-          groupPersonBillsByParliament(
-            bills.data.pages.flatMap((page) => page.bills)
-          )
-        )}
-        parliaments={parliaments.data.parliaments}
+        officeMemberships={printedRanges.data?.memberships}
+        parliamentToBillCount={
+          bills.data && !bills.hasNextPage
+            ? countPersonBillsByParliament(
+                groupPersonBillsByParliament(
+                  bills.data.pages.flatMap((page) => page.bills)
+                )
+              )
+            : undefined
+        }
+        parliaments={parliaments.data?.parliaments}
       />
     )
   }

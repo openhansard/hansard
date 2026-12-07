@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   CHART_GRID_CLASS_NAME,
   CHART_TRACK_CLASS_NAME,
@@ -15,6 +16,7 @@ interface ChartParliamentAxisProps {
   labels: string[]
   trackRef: RefObject<HTMLDivElement | null>
   fits: OfficeChartLabelFit[] | undefined
+  isLoading?: boolean
 }
 
 function getLabelStyle(
@@ -32,6 +34,7 @@ export function ChartParliamentAxis({
   labels,
   trackRef,
   fits,
+  isLoading = false,
 }: ChartParliamentAxisProps) {
   return (
     <div className={CHART_GRID_CLASS_NAME}>
@@ -45,6 +48,9 @@ export function ChartParliamentAxis({
           'text-muted-foreground h-[22px] overflow-hidden text-[13px] leading-5'
         )}
       >
+        {labels.length === 0 && isLoading && (
+          <Skeleton className="absolute top-0.5 left-1/2 my-0.5 h-4 w-5 -translate-x-1/2" />
+        )}
         {labels.map((label, index) => {
           const fit = fits?.[index]
           return (

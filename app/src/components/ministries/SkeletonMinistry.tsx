@@ -3,7 +3,7 @@ import {
   SkeletonChartAxis,
   SkeletonChartFrame,
   SkeletonChartLane,
-} from '@/components/people/SkeletonPersonRecord'
+} from '@/components/layout/SkeletonChart'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const SKELETON_ROLE_LANE_COUNT = 4

@@ -9,14 +9,10 @@ import {
 import { cn } from '@/lib/utils'
 import type { CSSProperties, ReactNode } from 'react'
 
-const SKELETON_COLUMN_COUNT = 15
-const SKELETON_PARTY_LANE_COUNT = 2
-const SKELETON_OFFICE_LANE_COUNT = 3
 const SKELETON_BAR_LEFT_PERCENT = 20
 const SKELETON_BAR_WIDTH_PERCENT = 35
-const SKELETON_COUNT_ROW_GROUPS = [3, 2]
-const COUNT_ROW_CLASS_NAME = cn(CHART_GRID_CLASS_NAME, 'py-0.5')
-const COUNT_ROW_LABEL_CLASS_NAME = 'col-[1/3] pr-2 @max-[480px]:col-1'
+
+const SKELETON_COLUMN_COUNT = 15
 
 interface SkeletonChartFrameProps {
   children: ReactNode
@@ -48,7 +44,14 @@ export function SkeletonChartAxis() {
   )
 }
 
-export function SkeletonChartLane() {
+interface SkeletonChartLaneProps {
+  hasPhoneTrack?: boolean
+}
+
+export function SkeletonChartLane({
+  hasPhoneTrack = true,
+}: SkeletonChartLaneProps) {
+  const phoneTrackClassName = !hasPhoneTrack && '@max-[480px]:hidden'
   return (
     <div
       className={CHART_LANE_CLASS_NAME}
@@ -57,10 +60,10 @@ export function SkeletonChartLane() {
       <div className={CHART_LANE_NAME_CLASS_NAME}>
         <Skeleton className="h-5 w-20" />
       </div>
-      <div className={CHART_LANE_ROW_LABEL_CLASS_NAME}>
+      <div className={cn(CHART_LANE_ROW_LABEL_CLASS_NAME, phoneTrackClassName)}>
         <Skeleton className="h-5 w-24" />
       </div>
-      <div className={cn(CHART_TRACK_CLASS_NAME, 'h-5')}>
+      <div className={cn(CHART_TRACK_CLASS_NAME, 'h-5', phoneTrackClassName)}>
         <Skeleton
           className="absolute inset-y-0 h-5"
           style={{
@@ -70,48 +73,5 @@ export function SkeletonChartLane() {
         />
       </div>
     </div>
-  )
-}
-
-function renderHeading(isFirst: boolean) {
-  return (
-    <div className={cn('sticky left-0 w-fit pb-2', !isFirst && 'pt-6')}>
-      <Skeleton className="h-7 w-48 lg:h-8" />
-    </div>
-  )
-}
-
-function renderLanes(count: number) {
-  return Array.from({ length: count }, (_, index) => (
-    <SkeletonChartLane key={index} />
-  ))
-}
-
-export function SkeletonPersonRecord() {
-  return (
-    <SkeletonChartFrame>
-      {renderHeading(true)}
-      <SkeletonChartAxis />
-      {renderLanes(SKELETON_PARTY_LANE_COUNT)}
-      {renderHeading(false)}
-      {renderLanes(SKELETON_OFFICE_LANE_COUNT)}
-      {renderHeading(false)}
-      <div className="border-separator border-t pt-1">
-        {SKELETON_COUNT_ROW_GROUPS.map((rowCount, groupIndex) => (
-          <div key={groupIndex} className={cn(groupIndex > 0 && 'mt-3')}>
-            {Array.from({ length: rowCount }, (_, rowIndex) => (
-              <div key={rowIndex} className={COUNT_ROW_CLASS_NAME}>
-                <div className={COUNT_ROW_LABEL_CLASS_NAME}>
-                  <Skeleton className="h-5 w-24" />
-                </div>
-                <div className={CHART_TRACK_CLASS_NAME}>
-                  <Skeleton className="h-5 w-full" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    </SkeletonChartFrame>
   )
 }
