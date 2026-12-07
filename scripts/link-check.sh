@@ -2,6 +2,8 @@
 # Sample Official Report links through the public API and check that each one
 # answers 2xx or 3xx. Prints one line per failing link or failed API call to
 # stdout; progress goes to stderr. Pauses DELAY seconds between requests.
+# Retries a failed API call once after RETRY_DELAY seconds, so a short outage
+# of our own site, such as a migration's table lock, doesn't count.
 # When every checked link fails with the same status, the cause is likely on
 # Parliament's side or the network, not the links, so it prints nothing to
 # stdout and exits 1.
@@ -11,6 +13,7 @@ API_URL=${API_URL:-https://openhansard.sg/api}
 TYPES=${TYPES:-oral-answer written-answer bill motion budget ministerial-statement clarification matter-adj speaker written-statement}
 PER_TYPE=${PER_TYPE:-2}
 DELAY=${DELAY:-5}
+RETRY_DELAY=${RETRY_DELAY:-60}
 checked=0
 failed=0
 statuses=""
@@ -18,7 +21,10 @@ failures=""
 
 get() {
   sleep "$DELAY"
-  curl -sf --max-time 30 "$API_URL/$1"
+  curl -sf --max-time 30 "$API_URL/$1" || {
+    sleep "$RETRY_DELAY"
+    curl -sf --max-time 30 "$API_URL/$1"
+  }
 }
 
 for type in $TYPES; do
