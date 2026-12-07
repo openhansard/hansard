@@ -46,6 +46,7 @@ import {
 } from '@/constants/constants'
 import {
   PERSON_ID_TO_HAND_ALIAS_NOTE,
+  PERSON_ID_TO_SEAT_NOTE,
   PERSON_TITLE_SUFFIX,
   SPELLING_NOTE_NUMBER,
 } from '@/constants/people/constants'
@@ -309,6 +310,11 @@ export const Route = createFileRoute('/people/$personSlug')({
       firstPartyNoteNumber
     )
     const handAliasNote = PERSON_ID_TO_HAND_ALIAS_NOTE[data.person_id]
+    const seatNote = PERSON_ID_TO_SEAT_NOTE[data.person_id]
+    const seatNoteNumber =
+      firstPartyNoteNumber +
+      membershipToPartyNote.size +
+      (handAliasNote === undefined ? 0 : 1)
     const firstReportsPage = reports.data?.pages[0]
     const hasSearchLink = firstReportsPage?.total_count !== 0
     const latestOffice = formatLatestPrintedOffice(
@@ -335,6 +341,8 @@ export const Route = createFileRoute('/people/$personSlug')({
             <TextPersonSummary
               memberships={data.memberships}
               membershipToPartyNote={membershipToPartyNote}
+              seatNote={seatNote}
+              seatNoteNumber={seatNoteNumber}
               latestOffice={latestOffice}
             />
           }
@@ -367,6 +375,8 @@ export const Route = createFileRoute('/people/$personSlug')({
           nameSpellings={nameSpellings}
           membershipToPartyNote={membershipToPartyNote}
           handAliasNote={handAliasNote}
+          seatNote={seatNote}
+          seatNoteNumber={seatNoteNumber}
         />
         <TextReportProblem title={data.canonical_name} />
         <section aria-labelledby="reports" className="space-y-4">

@@ -12,11 +12,15 @@ import {
   countPersonBillsByParliament,
   groupPersonBillsByParliament,
 } from '@/lib/personBills'
-import { getNewestMembershipPartyNote } from '@/lib/utils'
+import {
+  getNewestMembershipPartyNote,
+  isSeatNoteOnNewestMembership,
+} from '@/lib/utils'
 import type {
   HandAliasNote,
   PartyNote,
   PersonNameSpellingData,
+  SeatNote,
 } from '@/types/people/interfaces'
 
 interface SectionPersonRecordProps {
@@ -27,6 +31,8 @@ interface SectionPersonRecordProps {
   nameSpellings: PersonNameSpellingData[]
   membershipToPartyNote: Map<PersonMembershipData, PartyNote>
   handAliasNote: HandAliasNote | undefined
+  seatNote: SeatNote | undefined
+  seatNoteNumber: number
 }
 
 export function SectionPersonRecord({
@@ -37,6 +43,8 @@ export function SectionPersonRecord({
   nameSpellings,
   membershipToPartyNote,
   handAliasNote,
+  seatNote,
+  seatNoteNumber,
 }: SectionPersonRecordProps) {
   const printedRanges = useGetPersonPrintedRanges({ person_id: personId })
   const parliaments = useGetAllParliaments()
@@ -74,6 +82,8 @@ export function SectionPersonRecord({
         memberships={memberships}
         parliamentCounts={parliamentCounts}
         membershipToPartyNote={membershipToPartyNote}
+        seatNote={seatNote}
+        seatNoteNumber={seatNoteNumber}
         officeMemberships={printedRanges.data?.memberships}
         parliamentToBillCount={
           bills.data && !bills.hasNextPage
@@ -101,6 +111,11 @@ export function SectionPersonRecord({
         }
         personName={personName}
         handAliasNote={handAliasNote}
+        seatNote={seatNote}
+        isSeatNoteTwiceMarked={isSeatNoteOnNewestMembership(
+          memberships,
+          seatNote
+        )}
       />
     </div>
   )

@@ -29,7 +29,11 @@ import {
   SEARCH_WILDCARD_ROOT_TOO_SHORT_ERROR_CODE,
 } from '@/constants/search/constants'
 import { SearchSort } from '@/constants/search/enums'
-import type { PartyAffiliationData, PartyNote } from '@/types/people/interfaces'
+import type {
+  PartyAffiliationData,
+  PartyNote,
+  SeatNote,
+} from '@/types/people/interfaces'
 import { clsx, type ClassValue } from 'clsx'
 import { toast } from 'sonner'
 import { twMerge } from 'tailwind-merge'
@@ -120,6 +124,16 @@ export function getPersonsMembershipToPartyNote(
 ): Map<MembershipData, PartyNote> {
   return getMembershipToPartyNote(
     persons.flatMap((person) => person.memberships)
+  )
+}
+
+export function isSeatNoteOnNewestMembership(
+  memberships: { parliament_number: number }[],
+  seatNote: SeatNote | undefined
+): boolean {
+  return (
+    seatNote?.parliamentNumber ===
+    memberships[memberships.length - 1].parliament_number
   )
 }
 

@@ -2,6 +2,7 @@ import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
 import { ListHandAliasNote } from '@/components/people/ListHandAliasNote'
+import { ListSeatNote } from '@/components/people/ListSeatNote'
 import { ListSpellingNote } from '@/components/people/ListSpellingNote'
 import {
   NOTES_HEADING,
@@ -10,10 +11,7 @@ import {
   SECTION_HEADING_ROW_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import {
-  RECORD_NOTE_REF_LETTER,
-  SUMMARY_NOTE_REF_LETTER,
-} from '@/constants/people/constants'
+import { TWICE_MARKED_REF_LETTERS } from '@/constants/people/constants'
 import { formatPartyAffiliationStart, formatSourceUrlHost } from '@/lib/format'
 import { getPartyNoteId, groupFootnoteFactsBySource } from '@/lib/utils'
 import type {
@@ -21,14 +19,10 @@ import type {
   PartyAffiliationData,
   PartyNote,
   PersonNameSpellingData,
+  SeatNote,
 } from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
-
-const TWICE_MARKED_REF_LETTERS = [
-  SUMMARY_NOTE_REF_LETTER,
-  RECORD_NOTE_REF_LETTER,
-]
 
 function getPartyAffiliationSourceKey(
   partyAffiliation: PartyAffiliationData
@@ -46,6 +40,8 @@ interface ListPartyNotesProps {
   summaryPartyNoteNumber?: number
   personName?: string
   handAliasNote?: HandAliasNote
+  seatNote?: SeatNote
+  isSeatNoteTwiceMarked?: boolean
 }
 
 export function ListPartyNotes({
@@ -54,10 +50,17 @@ export function ListPartyNotes({
   summaryPartyNoteNumber,
   personName = '',
   handAliasNote,
+  seatNote,
+  isSeatNoteTwiceMarked = false,
 }: ListPartyNotesProps) {
   const hasSpellingNote = nameSpellings.length > 0
 
-  if (notes.length === 0 && !hasSpellingNote && handAliasNote === undefined) {
+  if (
+    notes.length === 0 &&
+    !hasSpellingNote &&
+    handAliasNote === undefined &&
+    seatNote === undefined
+  ) {
     return null
   }
 
@@ -139,6 +142,12 @@ export function ListPartyNotes({
           <ListHandAliasNote
             personName={personName}
             handAliasNote={handAliasNote}
+          />
+        )}
+        {seatNote !== undefined && (
+          <ListSeatNote
+            seatNote={seatNote}
+            isTwiceMarked={isSeatNoteTwiceMarked}
           />
         )}
       </ol>

@@ -44,3 +44,11 @@ export interface HandAliasNote {
   printedName: string
   sources: HandAliasSource[]
 }
+
+export interface SeatNote {
+  parliamentNumber: number
+  vacatedOn: string
+  status: string
+  event: string
+  sourceReportSlug: string
+}

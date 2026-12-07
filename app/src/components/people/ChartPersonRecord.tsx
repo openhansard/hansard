@@ -14,6 +14,7 @@ import {
 } from '@/components/layout/PopoverDefinition'
 import { SkeletonChartLane } from '@/components/layout/SkeletonChart'
 import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
+import { TextSeatNoteMarker } from '@/components/people/TextSeatNoteMarker'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   ABSENCE_DEFINITION,
@@ -49,7 +50,7 @@ import {
   getOfficeChartSeatText,
 } from '@/lib/officeChart'
 import { cn, getNewestMembershipPartyNote } from '@/lib/utils'
-import type { PartyNote } from '@/types/people/interfaces'
+import type { PartyNote, SeatNote } from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { Fragment, useMemo } from 'react'
@@ -104,6 +105,8 @@ interface ChartPersonRecordProps {
   memberships?: PersonMembershipData[]
   parliamentCounts?: ParliamentCountData[]
   membershipToPartyNote?: Map<PersonMembershipData, PartyNote>
+  seatNote?: SeatNote
+  seatNoteNumber?: number
   officeMemberships?: PersonPrintedRangesMembershipData[]
   parliamentToBillCount?: Map<number, number>
   parliaments?: ParliamentData[]
@@ -222,6 +225,8 @@ export function ChartPersonRecord({
   memberships,
   parliamentCounts,
   membershipToPartyNote,
+  seatNote,
+  seatNoteNumber,
   officeMemberships,
   parliamentToBillCount,
   parliaments,
@@ -348,6 +353,20 @@ export function ChartPersonRecord({
             {row.isPrinted && (
               <div className={CHART_LANE_ROW_LABEL_CLASS_NAME}>
                 {renderConstituencies(row.constituencies)}
+                {seatNote !== undefined &&
+                  seatNoteNumber !== undefined &&
+                  row.spans.some((span) =>
+                    span.memberships.some(
+                      (membership) =>
+                        membership.parliament_number ===
+                        seatNote.parliamentNumber
+                    )
+                  ) && (
+                    <TextSeatNoteMarker
+                      number={seatNoteNumber}
+                      refLetter={RECORD_NOTE_REF_LETTER}
+                    />
+                  )}
               </div>
             )}
             <div className={cn(CHART_TRACK_CLASS_NAME, 'h-5 self-start')}>
