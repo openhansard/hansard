@@ -15,13 +15,15 @@ from crud.membership import CRUDMembership
 from crud.person import CRUDPerson
 from crud.repealed_act_entry import CRUDRepealedActEntry
 from crud.report import CRUDReport
+from crud.report_asker import CRUDReportAsker
+from crud.report_participant import CRUDReportParticipant
 from crud.speech import CRUDSpeech
 from database.act import Act
 from database.bill_stage_line import BillStageLine
 from database.report import Report
 from database.speaker import Speaker
 from database.speech import Speech
-from enums import BillReportPart, BillStage, PreviewType, ReportType
+from enums import BillReportPart, BillStage, ParticipantRole, PreviewType, ReportType
 from exceptions.office import OfficeMinistryNotFoundException
 from middleware.bill import get_bill_id_to_visible_bill
 from middleware.bill_part import ReportBill, get_report_bill, get_report_bill_part
@@ -67,6 +69,13 @@ _ACT_TITLE_SUFFIX = "Bills and debates in Parliament"
 _MINISTRY_TITLE_SUFFIX = "roles and holders in Parliament's records"
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
 _LEGISLATIVE_ASSEMBLY_LABEL = "Legislative Assembly"
+_ORAL_ANSWER_LABEL = "Oral answer"
+_WRITTEN_ANSWER_LABEL = "Written answer"
+_WRITTEN_ANSWER_TO_ORAL_QUESTION_LABEL = "Written answer to oral question"
+_PARLIAMENT_CITATION_TITLE = "Singapore Parliamentary Debates, Official Report"
+_LEGISLATIVE_ASSEMBLY_CITATION_TITLE = (
+    "Singapore Legislative Assembly Debates, Official Report"
+)
 _SEAT_SEPARATOR = ", "
 _NAME_SEPARATOR = ", "
 _SENTENCE_SEPARATOR = " "
@@ -332,16 +341,90 @@ def _get_speakers_sentence(speaker_names: list[str]) -> str:
     return f"{listed_names} spoke."
 
 
+def _get_question_type_label(report_type: str) -> Optional[str]:
+    if report_type == ReportType.ORAL_ANSWER:
+        return _ORAL_ANSWER_LABEL
+    if report_type == ReportType.WRITTEN_ANSWER:
+        return _WRITTEN_ANSWER_LABEL
+    if report_type == ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION:
+        return _WRITTEN_ANSWER_TO_ORAL_QUESTION_LABEL
+    return None
+
+
+def _get_citation_sentence(report: Report, sitting_date_label: str) -> str:
+    citation_title = (
+        _LEGISLATIVE_ASSEMBLY_CITATION_TITLE
+        if report.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+        else _PARLIAMENT_CITATION_TITLE
+    )
+    citation = f"{citation_title} ({sitting_date_label}) vol {report.volume_number}"
+    if report.column_start is None or report.column_end is None:
+        return f"{citation}."
+    if report.column_start == report.column_end:
+        return f"{citation} at col {report.column_start}."
+    return f"{citation} at cols {report.column_start} to {report.column_end}."
+
+
+def _get_person_names(membership_ids: list[int], session: Session) -> list[str]:
+    membership_id_to_person = get_membership_id_to_person(membership_ids, session)
+    return list(
+        dict.fromkeys(
+            membership_id_to_person[membership_id].canonical_name
+            for membership_id in membership_ids
+            if membership_id in membership_id_to_person
+        )
+    )
+
+
+# NOTE: a question whose first row has no speaker label would otherwise fall back to the speakers sentence, which names the Member who read an absent filer's question as a speaker and the filer too
+def _get_question_description(
+    report: Report, sitting_date_label: str, session: Session
+) -> Optional[str]:
+    question_type_label = _get_question_type_label(report.report_type)
+    if question_type_label is None:
+        return None
+    asker_names = _get_person_names(
+        [
+            asker.speaker_id
+            for asker in CRUDReportAsker(session).get_all_by_report_id(report.id)
+            if asker.speaker_id is not None
+        ],
+        session,
+    )
+    answerer_names = _get_person_names(
+        [
+            participant.speaker_id
+            for participant in CRUDReportParticipant(
+                session
+            ).get_all_by_report_id_and_role(report.id, ParticipantRole.ANSWERER)
+            if participant.speaker_id is not None
+        ],
+        session,
+    )
+    if not asker_names or not answerer_names:
+        return None
+    return (
+        f"{question_type_label}. Question by {_get_names_label(asker_names)}, "
+        f"answered by {_get_names_label(answerer_names)}. "
+        f"{_get_citation_sentence(report, sitting_date_label)}"
+    )
+
+
 def _get_report_description(
-    report_id: int, sitting_date_label: str, session: Session
+    report: Report, sitting_date_label: str, session: Session
 ) -> str:
-    first_speech = CRUDSpeech(session).get_first_by_report_id(report_id)
+    first_speech = CRUDSpeech(session).get_first_by_report_id(report.id)
     if (
         first_speech is None
         or first_speech.speaker is None
         or first_speech.speaker == _EMPTY_LABEL
     ):
-        speaker_names = _get_speaker_names_in_speaking_order(report_id, session)
+        question_description = _get_question_description(
+            report, sitting_date_label, session
+        )
+        if question_description is not None:
+            return question_description
+        speaker_names = _get_speaker_names_in_speaking_order(report.id, session)
         if not speaker_names:
             return f"From the sitting of {sitting_date_label}."
         return _get_speakers_sentence(speaker_names)
@@ -419,23 +502,22 @@ def _get_adjournment_matter_description(
 
 
 def _get_report_preview_description(
-    report_id: int,
-    report_type: str,
+    report: Report,
     sitting_date_label: str,
     stage_lines: list[BillStageLine],
     session: Session,
 ) -> str:
-    if report_type == ReportType.ADJOURNMENT_MATTER:
+    if report.report_type == ReportType.ADJOURNMENT_MATTER:
         adjournment_matter_description = _get_adjournment_matter_description(
-            report_id, session
+            report.id, session
         )
         if adjournment_matter_description is not None:
             return adjournment_matter_description
     if not stage_lines:
-        return _get_report_description(report_id, sitting_date_label, session)
-    bill_report_description = _get_bill_report_description(report_id, session)
+        return _get_report_description(report, sitting_date_label, session)
+    bill_report_description = _get_bill_report_description(report.id, session)
     if bill_report_description is None:
-        return _get_report_description(report_id, sitting_date_label, session)
+        return _get_report_description(report, sitting_date_label, session)
     return bill_report_description
 
 
@@ -472,7 +554,7 @@ def _get_report_part_description(
         if bill_report_description is not None:
             return bill_report_description
     report_preview_description = _get_report_preview_description(
-        report.id, report.report_type, sitting_date_label, stage_lines, session
+        report, sitting_date_label, stage_lines, session
     )
     if report_part == BillReportPart.SECOND_AND_THIRD_READING:
         third_reading_line = [

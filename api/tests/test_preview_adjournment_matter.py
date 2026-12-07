@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 from sqlmodel import Session
 
+from database.report import Report
 from database.speech import Speech
 from enums import ReportType
 from services import preview as preview_service
@@ -57,8 +58,7 @@ def _get_description(
     _FakeCRUDSpeech.speeches = speeches
     monkeypatch.setattr(preview_service, "CRUDSpeech", _FakeCRUDSpeech)
     return preview_service._get_report_preview_description(
-        _REPORT_ID,
-        ReportType.ADJOURNMENT_MATTER,
+        Report(id=_REPORT_ID, report_type=ReportType.ADJOURNMENT_MATTER),  # type: ignore[call-arg]
         _SITTING_DATE_LABEL,
         [],
         MagicMock(),
