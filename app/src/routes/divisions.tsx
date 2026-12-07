@@ -141,8 +141,19 @@ export const Route = createFileRoute('/divisions')({
       })
     }
 
+    const filterValues: FormFilterDivisionsValues = {
+      title: typedTitle,
+      parliament: parliament === undefined ? FILTER_ALL : String(parliament),
+      type: type ?? FILTER_ALL,
+      noes: noes ?? FILTER_ALL,
+      abstentions: abstentions ?? FILTER_ALL,
+    }
+
     function renderBody() {
-      if (isLoading) return <SkeletonDivisions />
+      if (isLoading)
+        return (
+          <SkeletonDivisions values={filterValues} onChange={applyFilters} />
+        )
       if (isLoadingError || !parliaments.data || !divisions.data) {
         return (
           <NoticeErrorDivisions
@@ -164,14 +175,7 @@ export const Route = createFileRoute('/divisions')({
       return (
         <div className="space-y-6">
           <FormFilterDivisions
-            values={{
-              title: typedTitle,
-              parliament:
-                parliament === undefined ? FILTER_ALL : String(parliament),
-              type: type ?? FILTER_ALL,
-              noes: noes ?? FILTER_ALL,
-              abstentions: abstentions ?? FILTER_ALL,
-            }}
+            values={filterValues}
             parliaments={getParliamentsWithDivisions(
               parliaments.data.parliaments,
               divisions.data
