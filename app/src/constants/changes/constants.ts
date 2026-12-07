@@ -5,6 +5,20 @@ import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-07',
+    heading: 'Browse the three Legislative Assembly terms',
+    body: "You can now browse the Legislative Assembly by its three elected terms: 1955 to 1959, 1959 to 1963, and 1963 to 1965. Lee Kuan Yew's page shows a separate membership row for each of the three terms.",
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/people/$personSlug',
+          params: { personSlug: '29-lee-kuan-yew' },
+        }),
+      },
+    ],
+  },
+  {
     date: '2026-12-04',
     heading: 'Who spoke in a report',
     body: 'Use "Who spoke" in the report header to list Members in the order they first spoke and follow a linked name to their first paragraph. The button appears on reports with three or more Members speaking, excluding the presiding officer, but not on written answers.',
