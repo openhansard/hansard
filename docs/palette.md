@@ -120,6 +120,34 @@ Roles: surface (a background something sits on), text, accent (brand colour and 
 | chart-bar | accent (chart mark) | #6d3e31 | #a57c67 | panelling / table-timber-62 | C1 / derived from C5 |
 | chart-bar-hover | accent (chart mark, hover) | #a64f17 | #e1b1a3 | table-timber / panelling-80 | C5 / derived from C1 |
 | attendance-leave | accent (Absent square with permission) | #a06f1e | #d8a459 | crest-gold-58 / crest-gold | derived from S19 (v1) / S19 (v1) |
+| chamber-floor | surface (chamber aisle) | #fcf9ea | #38231d | floor-carpet-98 / panelling-28 | derived from C6 / derived from C1 |
+| chamber-floor-old | surface (old chamber aisle) | #eaf3fc | #38231d | sky-blue-96 / panelling-28 | derived from S22 (v1) / derived from C1 |
+| chamber-table | surface (chamber Table) | #efd0c1 | #674837 | table-timber-88 / table-timber-43 | derived from C5 / derived from C5 |
+| chamber-timber | accent (lecterns, Mace stands) | #a64f17 | #a64f17 | table-timber / table-timber | C5 / C5 |
+| chamber-mace | accent (Mace) | #d8a459 | #d8a459 | crest-gold / crest-gold | S19 (v1) / S19 (v1) |
+| chamber-rostrum | accent (bench rostrums) | #e1bfae | #4d332c | table-timber-83 / panelling-35 | derived from C5 / derived from C1 |
+| chamber-no-party | accent (the squares of Nominated Members, officials and independents) | #281c19 | #eee8d2 | panelling-24 / floor-carpet-93 | derived from C1 / derived from C6 |
+| chamber-speaker | accent (the Speaker's square) | #a68758 | #a68758 | gold-lace / gold-lace | S6 (v1) / S6 (v1) |
+| party-pap | accent (People's Action Party, top right half) | #fdfdfd | #fdfdfd | pap-white / pap-white | Party colours |
+| party-pap-bottom-left | accent (People's Action Party, bottom left half) | #0504ac | #0504ac | pap-blue / pap-blue | Party colours |
+| party-wp | accent (Workers' Party, whole square) | #1968ad | #1968ad | wp-blue / wp-blue | Party colours |
+| party-barisan | accent (Barisan Sosialis, top right half) | #0503aa | #0503aa | barisan-blue / barisan-blue | Party colours |
+| party-barisan-bottom-left | accent (Barisan Sosialis, bottom left half) | #d82228 | #d82228 | barisan-red / barisan-red | Party colours |
+| party-sdp | accent (Singapore Democratic Party, top right half) | #ec0606 | #ec0606 | sdp-red / sdp-red | Party colours |
+| party-sdp-bottom-left | accent (Singapore Democratic Party, bottom left half) | #fdfbfa | #fdfbfa | sdp-white / sdp-white | Party colours |
+| party-spp | accent (Singapore People's Party, top right half) | #0b0892 | #0b0892 | spp-blue / spp-blue | Party colours |
+| party-spp-bottom-left | accent (Singapore People's Party, bottom left half) | #d80808 | #d80808 | spp-red / spp-red | Party colours |
+| party-sda | accent (Singapore Democratic Alliance, top right half) | #d6070b | #d6070b | sda-red / sda-red | Party colours |
+| party-sda-bottom-left | accent (Singapore Democratic Alliance, bottom left half) | #3531a0 | #3531a0 | sda-blue / sda-blue | Party colours |
+| party-psp | accent (Progress Singapore Party, whole square) | #ca0d0f | #ca0d0f | psp-red / psp-red | Party colours |
+| party-spa | accent (Singapore People's Alliance, whole square) | #d30a09 | #d30a09 | spa-red / spa-red | Party colours |
+| party-umno | accent (United Malays National Organisation, top right half) | #f9ec03 | #f9ec03 | umno-yellow / umno-yellow | Party colours |
+| party-umno-bottom-left | accent (United Malays National Organisation, bottom left half) | #e40501 | #e40501 | umno-red / umno-red | Party colours |
+| party-labour-front | accent (Labour Front, whole square) | #aa5634 | #aa5634 | labour-front-band / labour-front-band | Party colours |
+| party-singapore-alliance | accent (Singapore Alliance, whole square) | #00cd00 | #00cd00 | singapore-alliance-band / singapore-alliance-band | Party colours |
+| party-progressive-party | accent (Singapore Progressive Party, whole square) | #7689ed | #7689ed | progressive-party-band / progressive-party-band | Party colours |
+| party-democratic-party | accent (Democratic Party, whole square) | #dd6677 | #dd6677 | democratic-party-band / democratic-party-band | Party colours |
+| party-upp | accent (United People's Party, whole square) | #0056fc | #0056fc | upp-band / upp-band | Party colours |
 | border | border | #9d6e56 | #8f6753 | table-timber-58 / table-timber-55 | derived from C5 / derived from C5 |
 | input | border | #9d6e56 | #a57c67 | table-timber-58 / table-timber-62 | derived from C5 / derived from C5 |
 | ring | border (focus) | #a06f1e | #ba873b | crest-gold-58 / crest-gold-66 | derived from S19 (v1) / derived from S19 (v1) |
@@ -133,26 +161,27 @@ Each derived colour keeps its parent's OKLCH hue. L is OKLCH lightness (0 to 1),
 | Name | Value | Parent | How | Tokens |
 |---|---|---|---|---|
 | floor-carpet-76 | #b7b19c | C6 floor-carpet | L 0.76, C 0.03 | muted-foreground (dark) |
-| floor-carpet-93 | #eee8d2 | C6 floor-carpet | L 0.93, C 0.03 | foreground (dark), card-foreground (dark), popover-foreground (dark), primary-foreground (dark), secondary-foreground (dark), accent-foreground (dark), highlight-foreground (dark), tag-foreground (dark), band-foreground (dark) |
+| floor-carpet-93 | #eee8d2 | C6 floor-carpet | L 0.93, C 0.03 | foreground (dark), card-foreground (dark), popover-foreground (dark), primary-foreground (dark), secondary-foreground (dark), accent-foreground (dark), highlight-foreground (dark), tag-foreground (dark), band-foreground (dark), chamber-no-party (dark) |
 | floor-carpet-96 | #f8f2dc | C6 floor-carpet | L 0.96, C 0.03 | background (light) |
+| floor-carpet-98 | #fcf9ea | C6 floor-carpet | L 0.98, C 0.02 | chamber-floor (light) |
 | floor-carpet-timber-93 | #f3e8d3 | floor-carpet-96 and table-timber-83 | mixed 80:20, so L 0.93, C 0.03, hue 84 | chart-shade (light) |
 | panelling-20 | #22110c | C1 panelling | L 0.20, C 0.03 | background (dark), destructive-foreground (dark), success-foreground (dark), warning-foreground (dark), info-foreground (dark), overlay (light), overlay (dark) |
-| panelling-24 | #281c19 | C1 panelling | L 0.24, C 0.02 | foreground (light), card-foreground (light), popover-foreground (light), secondary-foreground (light), accent-foreground (light), highlight-foreground (light) |
+| panelling-24 | #281c19 | C1 panelling | L 0.24, C 0.02 | foreground (light), card-foreground (light), popover-foreground (light), secondary-foreground (light), accent-foreground (light), highlight-foreground (light), chamber-no-party (light) |
 | panelling-25 | #301b16 | C1 panelling | L 0.25, C 0.035 | card (dark), popover (dark), band (dark) |
-| panelling-28 | #38231d | C1 panelling | L 0.28, C 0.035 | muted (dark) |
+| panelling-28 | #38231d | C1 panelling | L 0.28, C 0.035 | muted (dark), chamber-floor (dark), chamber-floor-old (dark) |
 | panelling-31 | #422922 | C1 panelling | L 0.31, C 0.04 | secondary (dark), band-hover (dark) |
-| panelling-35 | #4d332c | C1 panelling | L 0.35, C 0.04 | separator (dark), secondary-hover (dark), band-active (dark), band-edge (dark) |
+| panelling-35 | #4d332c | C1 panelling | L 0.35, C 0.04 | separator (dark), secondary-hover (dark), band-active (dark), band-edge (dark), chamber-rostrum (dark) |
 | panelling-37 | #533831 | C1 panelling | L 0.37, C 0.04 | secondary-active (dark) |
 | panelling-80 | #e1b1a3 | C1 panelling | L 0.80, C 0.06 | band-border (light), primary-border (dark), primary-rest-border (dark) |
 | table-timber-33 | #4a2d1e | C5 table-timber | L 0.33, C 0.05 | accent (dark) |
-| table-timber-43 | #674837 | C5 table-timber | L 0.43, C 0.05 | muted-foreground (light), highlight (dark) |
+| table-timber-43 | #674837 | C5 table-timber | L 0.43, C 0.05 | muted-foreground (light), highlight (dark), chamber-table (dark) |
 | table-timber-55 | #8f6753 | C5 table-timber | L 0.55, C 0.06 | border (dark) |
 | table-timber-58 | #9d6e56 | C5 table-timber | L 0.58, C 0.07 | border (light), input (light) |
 | table-timber-62 | #a57c67 | C5 table-timber | L 0.62, C 0.06 | band-border (dark), input (dark) |
-| table-timber-83 | #e1bfae | C5 table-timber | L 0.83, C 0.045 | separator (light), highlight (light) |
+| table-timber-83 | #e1bfae | C5 table-timber | L 0.83, C 0.045 | separator (light), highlight (light), chamber-rostrum (light) |
 | table-timber-84 | #e4c2b2 | C5 table-timber | L 0.84, C 0.045 | secondary-active (light) |
 | table-timber-87 | #ebcdbe | C5 table-timber | L 0.87, C 0.04 | secondary-hover (light) |
-| table-timber-88 | #efd0c1 | C5 table-timber | L 0.88, C 0.04 | accent (light) |
+| table-timber-88 | #efd0c1 | C5 table-timber | L 0.88, C 0.04 | accent (light), chamber-table (light) |
 | table-timber-90 | #f3d8ca | C5 table-timber | L 0.90, C 0.035 | secondary (light) |
 | table-timber-93 | #f7e3da | C5 table-timber | L 0.93, C 0.025 | muted (light) |
 | lawn-30 | #293214 | S13 (v1) lawn | L 0.30, C 0.05 | status (dark) |
@@ -165,6 +194,7 @@ Each derived colour keeps its parent's OKLCH hue. L is OKLCH lightness (0 to 1),
 | orchid-lilac-80 | #dca4f9 | S20 (v1) orchid-lilac | L 0.80, C 0.13 | visited (dark) |
 | crest-gold-58 | #a06f1e | S19 (v1) crest-gold | L 0.58 | ring (light) |
 | crest-gold-66 | #ba873b | S19 (v1) crest-gold | L 0.66 | ring (dark) |
+| sky-blue-96 | #eaf3fc | S22 (v1) sky-blue | L 0.96, C 0.015 | chamber-floor-old (light) |
 
 Why the steps:
 
@@ -179,15 +209,67 @@ Why the steps:
 - `crest-gold-58` and `-66` are the focus mark, drawn as a control's edge, a link's underline or the outline. Crest gold is 2.0:1 on the light page, so the light step is dark enough to clear 3:1 on every fill a ring can sit on, the hover fill lowest at 3.02:1. The dark step is 5.74:1 on the page.
 - `table-timber-83` and `-43` are the search highlight, behind body text at 9.7:1 in light and 6.7:1 in dark.
 - `floor-carpet-timber-93` is the shaded column of the Offices chart on a Member's page: the page mixed 80:20 with the separator, so it is the one derived colour that does not keep a parent's hue. Muted text on it is 6.76:1. In dark the shade is `panelling-25`, the card colour. The chart's bars reuse the panelling and `table-timber-62`, and hover to the table timber and `panelling-80`, at least 4.39:1 on the page and on the shade in both themes.
+- The `chamber-` tokens draw the room on the Seats page. `floor-carpet-98` is today's aisle, a carpet paler than the page so the squares stand out against it. `sky-blue-96` is the aisle of the old chamber, which held sittings up to 6 September 1999 and had a light grey carpet from July 1954. The palette has no grey, so the step is a near-white of the sky's hue. Both aisles are `panelling-28` in dark, the muted panel. The Table is the pale timber, its lecterns and the Mace's stands are the table timber, the Mace is the crest gold, and the rostrums on the benches are the separator's timber. The Speaker's square is the gold lace of the Speaker's gown, so the chair reads as neither a party nor the Nominated Members, who take the text colour with the officials and independents.
+
+## Party colours
+
+The Seats page fills each member's square with the colours of their party on the day, as Royce ruled on 7 Dec 2026. A square with two colours is split on the diagonal from its top left corner to its bottom right, and a square with one colour is solid. Every square has a 1px edge in the text colour, which carries the 3:1 contrast, so the party tokens have no minimum. Several fills alone are under 3:1 on the card, such as the PAP's white in light and its blue in dark.
+
+The values come from the party images on https://www.sg-elections.com/political-parties.html, fetched 7 Dec 2026 and not committed. Each image is the party's ballot symbol inside a band of colour. The band is that site's colour, not the party's, so a square takes the symbol's own colours: the commonest top right and the next bottom left. Five symbols are drawn only in their band's colour, so those parties take the band colour, as Royce ruled on 7 Dec 2026. Two parties follow Royce's words instead. The PAP takes a white top right and a blue bottom left. The Workers' Party takes a solid blue, the primary colour of the stylesheet on https://www.wp.sg, because no image on the elections page shows its blue. Every named colour below is used by its party's token in both themes.
+
+| Party | Tokens | Top right, or whole | Bottom left | Source |
+|---|---|---|---|---|
+| People's Action Party | party-pap, party-pap-bottom-left | pap-white #fdfdfd | pap-blue #0504ac | sg-elections.com, white and blue as Royce named them |
+| Workers' Party | party-wp | wp-blue #1968ad | none, solid | wp.sg stylesheet, `--primary--400`, as Royce named it |
+| Barisan Sosialis | party-barisan, party-barisan-bottom-left | barisan-blue #0503aa | barisan-red #d82228 | sg-elections.com, symbol |
+| Singapore Democratic Party | party-sdp, party-sdp-bottom-left | sdp-red #ec0606 | sdp-white #fdfbfa | sg-elections.com, symbol |
+| Singapore People's Party | party-spp, party-spp-bottom-left | spp-blue #0b0892 | spp-red #d80808 | sg-elections.com, symbol |
+| Singapore Democratic Alliance | party-sda, party-sda-bottom-left | sda-red #d6070b | sda-blue #3531a0 | sg-elections.com, symbol |
+| Progress Singapore Party | party-psp | psp-red #ca0d0f | none, solid | sg-elections.com, symbol |
+| Singapore People's Alliance | party-spa | spa-red #d30a09 | none, solid | sg-elections.com, symbol |
+| United Malays National Organisation | party-umno, party-umno-bottom-left | umno-yellow #f9ec03 | umno-red #e40501 | sg-elections.com, symbol |
+| Labour Front | party-labour-front | labour-front-band #aa5634 | none, solid | sg-elections.com, band |
+| Singapore Alliance | party-singapore-alliance | singapore-alliance-band #00cd00 | none, solid | sg-elections.com, band |
+| Singapore Progressive Party | party-progressive-party | progressive-party-band #7689ed | none, solid | sg-elections.com, band |
+| Democratic Party | party-democratic-party | democratic-party-band #dd6677 | none, solid | sg-elections.com, band |
+| United People's Party | party-upp | upp-band #0056fc | none, solid | sg-elections.com, band |
+
+A party with no colours here, independents, the officials and the Nominated Members take `chamber-no-party`, and the Speaker takes `chamber-speaker`.
 
 ## Contrast
 
-Minimums: 4.5:1 for text (WCAG 2.2 AA, 1.4.3); 3:1 for the borders of controls (`border`, `input`), focus rings, the band, status and budget edges and the chart's bars (1.4.11). `separator` and `overlay` have no minimum: WCAG 2.2 AA sets no ratio for decorative lines, and the overlay is a scrim. The checker only requires that both exist in both themes. Output of `pnpm contrast` from `app/`, unedited:
+Minimums: 4.5:1 for text (WCAG 2.2 AA, 1.4.3); 3:1 for the borders of controls (`border`, `input`), focus rings, the band, status and budget edges, the chart's bars and the chamber drawing's squares (1.4.11). `separator`, `overlay`, the room's `chamber-` tokens and the `party-` tokens have no minimum: WCAG 2.2 AA sets no ratio for decorative lines or a drawing's background, the overlay is a scrim, and a party's square carries its edge. The checker only requires that each exists in both themes. Output of `pnpm contrast` from `app/`, unedited:
 
 ```
 light
 pass  separator #e1bfae (no minimum)
 pass  overlay #22110c (no minimum)
+pass  chamber-floor #fcf9ea (no minimum)
+pass  chamber-floor-old #eaf3fc (no minimum)
+pass  chamber-table #efd0c1 (no minimum)
+pass  chamber-timber #a64f17 (no minimum)
+pass  chamber-mace #d8a459 (no minimum)
+pass  chamber-rostrum #e1bfae (no minimum)
+pass  party-pap #fdfdfd (no minimum)
+pass  party-pap-bottom-left #0504ac (no minimum)
+pass  party-wp #1968ad (no minimum)
+pass  party-barisan #0503aa (no minimum)
+pass  party-barisan-bottom-left #d82228 (no minimum)
+pass  party-sdp #ec0606 (no minimum)
+pass  party-sdp-bottom-left #fdfbfa (no minimum)
+pass  party-spp #0b0892 (no minimum)
+pass  party-spp-bottom-left #d80808 (no minimum)
+pass  party-sda #d6070b (no minimum)
+pass  party-sda-bottom-left #3531a0 (no minimum)
+pass  party-psp #ca0d0f (no minimum)
+pass  party-spa #d30a09 (no minimum)
+pass  party-umno #f9ec03 (no minimum)
+pass  party-umno-bottom-left #e40501 (no minimum)
+pass  party-labour-front #aa5634 (no minimum)
+pass  party-singapore-alliance #00cd00 (no minimum)
+pass  party-progressive-party #7689ed (no minimum)
+pass  party-democratic-party #dd6677 (no minimum)
+pass  party-upp #0056fc (no minimum)
 pass  14.74  foreground on background  (#281c19 on #f8f2dc, min 4.5)
 pass  13.35  foreground on muted  (#281c19 on #f7e3da, min 4.5)
 pass  12.19  foreground on secondary  (#281c19 on #f3d8ca, min 4.5)
@@ -265,10 +347,43 @@ pass   7.86  chart-bar on background  (#6d3e31 on #f8f2dc, min 3)
 pass   7.26  chart-bar on chart-shade  (#6d3e31 on #f3e8d3, min 3)
 pass   4.99  chart-bar-hover on background  (#a64f17 on #f8f2dc, min 3)
 pass   4.61  chart-bar-hover on chart-shade  (#a64f17 on #f3e8d3, min 3)
+pass   3.91  vote-no on background  (#a06f1e on #f8f2dc, min 3)
+pass   4.39  vote-no on card  (#a06f1e on #ffffff, min 3)
+pass   3.91  attendance-leave on background  (#a06f1e on #f8f2dc, min 3)
+pass   4.39  attendance-leave on card  (#a06f1e on #ffffff, min 3)
+pass  14.74  chamber-no-party on background  (#281c19 on #f8f2dc, min 3)
+pass  16.53  chamber-no-party on card  (#281c19 on #ffffff, min 3)
+pass   3.37  chamber-speaker on card  (#a68758 on #ffffff, min 3)
 
 dark
 pass  separator #4d332c (no minimum)
 pass  overlay #22110c (no minimum)
+pass  chamber-floor #38231d (no minimum)
+pass  chamber-floor-old #38231d (no minimum)
+pass  chamber-table #674837 (no minimum)
+pass  chamber-timber #a64f17 (no minimum)
+pass  chamber-mace #d8a459 (no minimum)
+pass  chamber-rostrum #4d332c (no minimum)
+pass  party-pap #fdfdfd (no minimum)
+pass  party-pap-bottom-left #0504ac (no minimum)
+pass  party-wp #1968ad (no minimum)
+pass  party-barisan #0503aa (no minimum)
+pass  party-barisan-bottom-left #d82228 (no minimum)
+pass  party-sdp #ec0606 (no minimum)
+pass  party-sdp-bottom-left #fdfbfa (no minimum)
+pass  party-spp #0b0892 (no minimum)
+pass  party-spp-bottom-left #d80808 (no minimum)
+pass  party-sda #d6070b (no minimum)
+pass  party-sda-bottom-left #3531a0 (no minimum)
+pass  party-psp #ca0d0f (no minimum)
+pass  party-spa #d30a09 (no minimum)
+pass  party-umno #f9ec03 (no minimum)
+pass  party-umno-bottom-left #e40501 (no minimum)
+pass  party-labour-front #aa5634 (no minimum)
+pass  party-singapore-alliance #00cd00 (no minimum)
+pass  party-progressive-party #7689ed (no minimum)
+pass  party-democratic-party #dd6677 (no minimum)
+pass  party-upp #0056fc (no minimum)
 pass  14.83  foreground on background  (#eee8d2 on #22110c, min 4.5)
 pass  12.00  foreground on muted  (#eee8d2 on #38231d, min 4.5)
 pass  10.88  foreground on secondary  (#eee8d2 on #422922, min 4.5)
@@ -346,6 +461,13 @@ pass   4.92  chart-bar on background  (#a57c67 on #22110c, min 3)
 pass   4.39  chart-bar on chart-shade  (#a57c67 on #301b16, min 3)
 pass   9.55  chart-bar-hover on background  (#e1b1a3 on #22110c, min 3)
 pass   8.52  chart-bar-hover on chart-shade  (#e1b1a3 on #301b16, min 3)
+pass   8.13  vote-no on background  (#d8a459 on #22110c, min 3)
+pass   7.24  vote-no on card  (#d8a459 on #301b16, min 3)
+pass   8.13  attendance-leave on background  (#d8a459 on #22110c, min 3)
+pass   7.24  attendance-leave on card  (#d8a459 on #301b16, min 3)
+pass  14.83  chamber-no-party on background  (#eee8d2 on #22110c, min 3)
+pass  13.22  chamber-no-party on card  (#eee8d2 on #301b16, min 3)
+pass   4.81  chamber-speaker on card  (#a68758 on #301b16, min 3)
 ```
 
 ## Gold Absent squares

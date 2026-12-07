@@ -96,11 +96,44 @@ const PAIRS: Pair[] = [
   ...pairs('chart-bar-hover', ['background', 'chart-shade'], UI_MINIMUM),
   ...pairs('vote-no', SURFACES, UI_MINIMUM),
   ...pairs('attendance-leave', SURFACES, UI_MINIMUM),
+  // The chamber drawing's squares for the Speaker and for members of no party
+  ...pairs('chamber-no-party', SURFACES, UI_MINIMUM),
+  ...pairs('chamber-speaker', ['card'], UI_MINIMUM),
 ]
 
-// Tokens with no contrast minimum (decorative lines, the dialog scrim) that
-// must still be defined in both themes.
-const REQUIRED = ['separator', 'overlay']
+// Tokens with no contrast minimum (decorative lines, the dialog scrim, the
+// chamber drawing's room, and the party colours, whose squares carry a 1px
+// edge in the text colour) that must still be defined in both themes.
+const REQUIRED = [
+  'separator',
+  'overlay',
+  'chamber-floor',
+  'chamber-floor-old',
+  'chamber-table',
+  'chamber-timber',
+  'chamber-mace',
+  'chamber-rostrum',
+  'party-pap',
+  'party-pap-bottom-left',
+  'party-wp',
+  'party-barisan',
+  'party-barisan-bottom-left',
+  'party-sdp',
+  'party-sdp-bottom-left',
+  'party-spp',
+  'party-spp-bottom-left',
+  'party-sda',
+  'party-sda-bottom-left',
+  'party-psp',
+  'party-spa',
+  'party-umno',
+  'party-umno-bottom-left',
+  'party-labour-front',
+  'party-singapore-alliance',
+  'party-progressive-party',
+  'party-democratic-party',
+  'party-upp',
+]
 
 type Theme = Record<string, string>
 
