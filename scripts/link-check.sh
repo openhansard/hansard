@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Sample Official Report links through the public API and check that each one
 # answers 200 or 3xx. A 202 fails, because Parliament's bot filter answers a
-# challenge with 202 instead of the page. Prints one line per failing link or failed API call to
-# stdout; progress goes to stderr. Pauses DELAY seconds between requests.
+# challenge with 202 instead of the page. Prints failed API calls and failing
+# links to stdout, each list under its own heading, so an outage of our own site
+# doesn't read as a broken Parliament link; progress goes to stderr. Pauses
+# DELAY seconds between requests.
 # Retries a failed API call once after RETRY_DELAY seconds, so a short outage
 # of our own site, such as a migration's table lock, doesn't count.
 # When every checked link fails with the same status, the cause is likely on
@@ -18,7 +20,8 @@ RETRY_DELAY=${RETRY_DELAY:-60}
 checked=0
 failed=0
 statuses=""
-failures=""
+api_failures=""
+link_failures=""
 
 get() {
   sleep "$DELAY"
@@ -30,12 +33,12 @@ get() {
 
 for type in $TYPES; do
   slugs=$(get "search/reports?report_type=$type&page_size=100" | jq -r '.results[].report_slug | @uri' | shuf -n "$PER_TYPE") || {
-    failures+="API failed: search/reports?report_type=$type"$'\n'
+    api_failures+="$API_URL/search/reports?report_type=$type"$'\n'
     continue
   }
   for slug in $slugs; do
     url=$(get "reports/$slug" | jq -r .official_record_url) || {
-      failures+="API failed: reports/$slug"$'\n'
+      api_failures+="$API_URL/reports/$slug"$'\n'
       continue
     }
     sleep "$DELAY"
@@ -47,7 +50,7 @@ for type in $TYPES; do
       *)
         failed=$((failed + 1))
         statuses+="$status"$'\n'
-        failures+="$status $url (report: https://openhansard.sg/reports/$slug)"$'\n'
+        link_failures+="$status $url (report: https://openhansard.sg/reports/$slug)"$'\n'
         ;;
     esac
   done
@@ -58,4 +61,10 @@ if [ "$checked" -gt 0 ] && [ "$failed" -eq "$checked" ] && [ "$(printf '%s\n' "$
   echo "Parliament's site answered every request with $unique, so the links themselves are probably fine." >&2
   exit 1
 fi
-printf '%s' "$failures"
+if [ -n "$api_failures" ]; then
+  printf 'Our API failed twice, %s seconds apart:\n%s' "$RETRY_DELAY" "$api_failures"
+fi
+if [ -n "$link_failures" ]; then
+  [ -z "$api_failures" ] || echo
+  printf 'Official Report links that did not answer 200 or 3xx:\n%s' "$link_failures"
+fi

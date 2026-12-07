@@ -24,7 +24,7 @@ jobs:
       - name: Open an issue, or comment on the open one
         run: |
           [ -s failures.txt ] || exit 0
-          body=$(printf 'These Official Report links did not answer 2xx or 3xx (%s):\n\n```\n%s\n```\n' "$RUN_URL" "$(cat failures.txt)")
+          body=$(printf 'The link check found these failures (%s):\n\n```\n%s\n```\n' "$RUN_URL" "$(cat failures.txt)")
           open=$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number --jq '.[0].number')
           if [ -n "$open" ]; then
             gh issue comment "$open" --body "$body"
