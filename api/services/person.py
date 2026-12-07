@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
 from sqlmodel import Session
@@ -502,39 +502,152 @@ def _get_membership_sort_key(membership_data: MembershipData) -> tuple[int, int,
     )
 
 
-def _get_parliament_number_to_speech_count(
-    membership_ids: list[int], session: Session
-) -> dict[int, int]:
+def _get_report_legislative_assembly_election_year(
+    parliament_number: int,
+    sitting_date: datetime,
+    election_year_to_first_sitting_date: dict[int, date],
+    election_year_to_last_sitting_date: dict[int, date],
+) -> Optional[int]:
+    if parliament_number != _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
+        return None
+    return get_validated_legislative_assembly_election_year(
+        get_legislative_assembly_election_year(
+            sitting_date.date(),
+            election_year_to_first_sitting_date,
+            election_year_to_last_sitting_date,
+        )
+    )
+
+
+def _get_parliament_number_and_election_year_to_speech_count(
+    membership_ids: list[int],
+    election_year_to_first_sitting_date: dict[int, date],
+    election_year_to_last_sitting_date: dict[int, date],
+    session: Session,
+) -> dict[tuple[int, Optional[int]], int]:
     report_id_to_speech_count = CRUDSpeech(
         session
     ).get_report_id_to_speech_count_by_membership_ids(membership_ids)
     report_id_to_parliament_number = CRUDReport(
         session
     ).get_id_to_parliament_number_by_ids(list(report_id_to_speech_count))
-    parliament_number_to_speech_count: dict[int, int] = {}
+    report_id_to_sitting_date = CRUDReport(session).get_id_to_sitting_date_by_ids(
+        list(report_id_to_speech_count)
+    )
+    parliament_number_and_election_year_to_speech_count: dict[
+        tuple[int, Optional[int]], int
+    ] = {}
     for report_id, parliament_number in report_id_to_parliament_number.items():
-        parliament_number_to_speech_count[parliament_number] = (
-            parliament_number_to_speech_count.get(parliament_number, 0)
+        parliament_number_and_election_year = (
+            parliament_number,
+            _get_report_legislative_assembly_election_year(
+                parliament_number,
+                report_id_to_sitting_date[report_id],
+                election_year_to_first_sitting_date,
+                election_year_to_last_sitting_date,
+            ),
+        )
+        parliament_number_and_election_year_to_speech_count[
+            parliament_number_and_election_year
+        ] = (
+            parliament_number_and_election_year_to_speech_count.get(
+                parliament_number_and_election_year, 0
+            )
             + report_id_to_speech_count[report_id]
         )
-    return parliament_number_to_speech_count
+    return parliament_number_and_election_year_to_speech_count
 
 
-def _get_parliament_number_to_questions_asked_count(
-    membership_ids: list[int], session: Session
-) -> dict[int, int]:
+def _get_parliament_number_and_election_year_to_questions_asked_count(
+    membership_ids: list[int],
+    election_year_to_first_sitting_date: dict[int, date],
+    election_year_to_last_sitting_date: dict[int, date],
+    session: Session,
+) -> dict[tuple[int, Optional[int]], int]:
     report_ids = CRUDReportAsker(session).get_all_report_ids_by_membership_ids(
         membership_ids
     )
     report_id_to_parliament_number = CRUDReport(
         session
     ).get_id_to_parliament_number_by_ids(report_ids)
-    parliament_number_to_questions_asked_count: dict[int, int] = {}
-    for parliament_number in report_id_to_parliament_number.values():
-        parliament_number_to_questions_asked_count[parliament_number] = (
-            parliament_number_to_questions_asked_count.get(parliament_number, 0) + 1
+    report_id_to_sitting_date = CRUDReport(session).get_id_to_sitting_date_by_ids(
+        report_ids
+    )
+    parliament_number_and_election_year_to_questions_asked_count: dict[
+        tuple[int, Optional[int]], int
+    ] = {}
+    for report_id, parliament_number in report_id_to_parliament_number.items():
+        parliament_number_and_election_year = (
+            parliament_number,
+            _get_report_legislative_assembly_election_year(
+                parliament_number,
+                report_id_to_sitting_date[report_id],
+                election_year_to_first_sitting_date,
+                election_year_to_last_sitting_date,
+            ),
         )
-    return parliament_number_to_questions_asked_count
+        parliament_number_and_election_year_to_questions_asked_count[
+            parliament_number_and_election_year
+        ] = (
+            parliament_number_and_election_year_to_questions_asked_count.get(
+                parliament_number_and_election_year, 0
+            )
+            + 1
+        )
+    return parliament_number_and_election_year_to_questions_asked_count
+
+
+def _get_parliament_number_and_election_year_to_attendance_count(
+    parliament_number_to_count: dict[int, int],
+    election_year_to_count: dict[int, int],
+) -> dict[tuple[int, Optional[int]], int]:
+    parliament_number_and_election_year_to_count: dict[
+        tuple[int, Optional[int]], int
+    ] = {
+        (parliament_number, None): count
+        for parliament_number, count in parliament_number_to_count.items()
+        if parliament_number != _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+    }
+    for election_year, count in election_year_to_count.items():
+        parliament_number_and_election_year_to_count[
+            (_LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER, election_year)
+        ] = count
+    return parliament_number_and_election_year_to_count
+
+
+def _get_election_year_to_present_count(
+    assembly_term_memberships: list[_AssemblyTermMembership],
+) -> dict[int, int]:
+    election_year_to_present_count: dict[int, int] = {}
+    for assembly_term_membership in assembly_term_memberships:
+        election_year_to_present_count[assembly_term_membership.election_year] = (
+            election_year_to_present_count.get(
+                assembly_term_membership.election_year, 0
+            )
+            + assembly_term_membership.present_count
+        )
+    return election_year_to_present_count
+
+
+def _get_election_year_to_absent_count(
+    assembly_term_memberships: list[_AssemblyTermMembership],
+) -> dict[int, int]:
+    election_year_to_absent_count: dict[int, int] = {}
+    for assembly_term_membership in assembly_term_memberships:
+        election_year_to_absent_count[assembly_term_membership.election_year] = (
+            election_year_to_absent_count.get(assembly_term_membership.election_year, 0)
+            + assembly_term_membership.absent_count
+        )
+    return election_year_to_absent_count
+
+
+def _get_parliament_count_sort_key(
+    parliament_number_and_election_year: tuple[int, Optional[int]],
+) -> tuple[int, int]:
+    parliament_number, election_year = parliament_number_and_election_year
+    if election_year is None:
+        return (parliament_number, 0)
+    return (parliament_number, election_year)
 
 
 def get_all_persons(
@@ -622,14 +735,181 @@ def get_all_persons(
     )
 
 
+def _get_parliament_person_membership_data(
+    membership: Speaker,
+    party_affiliations: list[PartyAffiliationData],
+    is_sitting: bool,
+    constituencies: list[str],
+    first_sitting_date: Optional[date],
+    last_sitting_date: Optional[date],
+    present_count: int,
+    absent_count: int,
+) -> PersonMembershipData:
+    return PersonMembershipData(
+        parliament_number=membership.parliament_number,
+        legislative_assembly_election_year=None,
+        party=membership.party,
+        party_affiliations=party_affiliations,
+        is_legislative_assembly=membership.is_legislative_assembly,
+        is_member=membership.is_member,
+        is_sitting=is_sitting,
+        constituencies=constituencies,
+        first_sitting_date=first_sitting_date,
+        last_sitting_date=last_sitting_date,
+        present_count=present_count,
+        absent_count=absent_count,
+        address_count=0,
+    )
+
+
+def _get_assembly_term_person_membership_data(
+    assembly_term_membership: _AssemblyTermMembership,
+    party_affiliations: list[PartyAffiliationData],
+    is_sitting: bool,
+) -> PersonMembershipData:
+    return PersonMembershipData(
+        parliament_number=_LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+        legislative_assembly_election_year=assembly_term_membership.election_year,
+        party=assembly_term_membership.party,
+        party_affiliations=party_affiliations,
+        is_legislative_assembly=True,
+        is_member=assembly_term_membership.membership.is_member,
+        is_sitting=is_sitting,
+        constituencies=assembly_term_membership.constituencies,
+        first_sitting_date=assembly_term_membership.first_sitting_date,
+        last_sitting_date=assembly_term_membership.last_sitting_date,
+        present_count=assembly_term_membership.present_count,
+        absent_count=assembly_term_membership.absent_count,
+        address_count=assembly_term_membership.address_count,
+    )
+
+
+def _get_person_membership_datas(
+    membership: Speaker,
+    assembly_term_memberships: list[_AssemblyTermMembership],
+    party_affiliations: list[PartyAffiliationData],
+    election_year_to_polling_day: dict[int, date],
+    is_sitting: bool,
+    constituencies: list[str],
+    first_sitting_date: Optional[date],
+    last_sitting_date: Optional[date],
+    present_count: int,
+    absent_count: int,
+) -> list[PersonMembershipData]:
+    if not assembly_term_memberships:
+        return [
+            _get_parliament_person_membership_data(
+                membership,
+                party_affiliations,
+                is_sitting,
+                constituencies,
+                first_sitting_date,
+                last_sitting_date,
+                present_count,
+                absent_count,
+            )
+        ]
+    term_period_starts = [
+        election_year_to_polling_day[assembly_term_membership.election_year]
+        for assembly_term_membership in assembly_term_memberships
+    ]
+    if membership.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
+        membership_index_to_party_affiliations = (
+            _get_membership_index_to_party_affiliations(
+                party_affiliations, term_period_starts
+            )
+        )
+        return [
+            _get_assembly_term_person_membership_data(
+                assembly_term_membership,
+                membership_index_to_party_affiliations.get(membership_index, []),
+                is_sitting,
+            )
+            for membership_index, assembly_term_membership in enumerate(
+                assembly_term_memberships
+            )
+        ]
+    membership_index_to_party_affiliations = (
+        _get_membership_index_to_party_affiliations(
+            party_affiliations,
+            [_FIRST_PARLIAMENT_FIRST_SITTING_DATE, *term_period_starts],
+        )
+    )
+    return [
+        _get_parliament_person_membership_data(
+            membership,
+            membership_index_to_party_affiliations.get(0, []),
+            is_sitting,
+            constituencies,
+            first_sitting_date,
+            last_sitting_date,
+            present_count,
+            absent_count,
+        ),
+        *[
+            _get_assembly_term_person_membership_data(
+                assembly_term_membership,
+                membership_index_to_party_affiliations.get(term_index + 1, []),
+                is_sitting,
+            )
+            for term_index, assembly_term_membership in enumerate(
+                assembly_term_memberships
+            )
+        ],
+    ]
+
+
+def _get_person_membership_sort_key(
+    person_membership_data: PersonMembershipData,
+) -> tuple[int, int, bool]:
+    if person_membership_data.legislative_assembly_election_year is None:
+        return (
+            person_membership_data.parliament_number,
+            0,
+            not person_membership_data.is_member,
+        )
+    return (
+        person_membership_data.parliament_number,
+        person_membership_data.legislative_assembly_election_year,
+        not person_membership_data.is_member,
+    )
+
+
 def get_person(person_id: int, session: Session) -> GetPersonResponse:
     person = _get_validated_person(person_id, session)
     memberships = CRUDMembership(session).get_all_by_person_id(person_id)
     membership_ids = [membership.id for membership in memberships]
-    membership_id_to_party_affiliations = _get_membership_id_to_party_affiliations(
-        CRUDPartyAffiliation(session).get_all_by_membership_ids(membership_ids),
-        session,
+    party_affiliations = CRUDPartyAffiliation(session).get_all_by_membership_ids(
+        membership_ids
     )
+    membership_id_to_party_affiliations = _get_membership_id_to_party_affiliations(
+        party_affiliations, session
+    )
+    legislative_assemblies = CRUDLegislativeAssembly(session).get_all()
+    election_year_to_polling_day = {
+        legislative_assembly.election_year: legislative_assembly.polling_day
+        for legislative_assembly in legislative_assemblies
+    }
+    election_year_to_first_sitting_date = {
+        legislative_assembly.election_year: legislative_assembly.first_sitting_date
+        for legislative_assembly in legislative_assemblies
+    }
+    election_year_to_last_sitting_date = {
+        legislative_assembly.election_year: legislative_assembly.last_sitting_date
+        for legislative_assembly in legislative_assemblies
+    }
+    membership_id_to_assembly_term_memberships = (
+        _get_membership_id_to_assembly_term_memberships(
+            memberships, party_affiliations, legislative_assemblies, session
+        )
+    )
+    assembly_term_memberships = [
+        assembly_term_membership
+        for membership_assembly_term_memberships in (
+            membership_id_to_assembly_term_memberships.values()
+        )
+        for assembly_term_membership in membership_assembly_term_memberships
+    ]
     membership_id_to_location_names = CRUDAttendance(
         session
     ).get_membership_id_to_location_names_by_membership_ids_in_own_parliament(
@@ -638,21 +918,41 @@ def get_person(person_id: int, session: Session) -> GetPersonResponse:
     sitting_membership_ids = set(
         CRUDAttendance(session).get_all_membership_ids_at_max_sitting_date()
     )
-    parliament_number_to_speech_count = _get_parliament_number_to_speech_count(
-        membership_ids, session
+    parliament_number_and_election_year_to_speech_count = (
+        _get_parliament_number_and_election_year_to_speech_count(
+            membership_ids,
+            election_year_to_first_sitting_date,
+            election_year_to_last_sitting_date,
+            session,
+        )
     )
-    parliament_number_to_questions_asked_count = (
-        _get_parliament_number_to_questions_asked_count(membership_ids, session)
+    parliament_number_and_election_year_to_questions_asked_count = (
+        _get_parliament_number_and_election_year_to_questions_asked_count(
+            membership_ids,
+            election_year_to_first_sitting_date,
+            election_year_to_last_sitting_date,
+            session,
+        )
     )
-    parliament_number_to_present_count = CRUDAttendance(
-        session
-    ).get_parliament_number_to_count_by_membership_ids_and_is_present(
-        membership_ids, True
+    parliament_number_and_election_year_to_present_count = (
+        _get_parliament_number_and_election_year_to_attendance_count(
+            CRUDAttendance(
+                session
+            ).get_parliament_number_to_count_by_membership_ids_and_is_present(
+                membership_ids, True
+            ),
+            _get_election_year_to_present_count(assembly_term_memberships),
+        )
     )
-    parliament_number_to_absent_count = CRUDAttendance(
-        session
-    ).get_parliament_number_to_count_by_membership_ids_and_is_present(
-        membership_ids, False
+    parliament_number_and_election_year_to_absent_count = (
+        _get_parliament_number_and_election_year_to_attendance_count(
+            CRUDAttendance(
+                session
+            ).get_parliament_number_to_count_by_membership_ids_and_is_present(
+                membership_ids, False
+            ),
+            _get_election_year_to_absent_count(assembly_term_memberships),
+        )
     )
     membership_id_to_first_sitting_date = CRUDAttendance(
         session
@@ -674,11 +974,12 @@ def get_person(person_id: int, session: Session) -> GetPersonResponse:
     ).get_membership_id_to_count_by_membership_ids_and_is_present_in_own_parliament(
         membership_ids, False
     )
-    parliament_numbers = sorted(
-        set(parliament_number_to_speech_count)
-        | set(parliament_number_to_questions_asked_count)
-        | set(parliament_number_to_present_count)
-        | set(parliament_number_to_absent_count)
+    parliament_numbers_and_election_years = sorted(
+        set(parliament_number_and_election_year_to_speech_count)
+        | set(parliament_number_and_election_year_to_questions_asked_count)
+        | set(parliament_number_and_election_year_to_present_count)
+        | set(parliament_number_and_election_year_to_absent_count),
+        key=_get_parliament_count_sort_key,
     )
     name_spellings = _get_person_id_to_name_spellings([person_id], session).get(
         person_id, []
@@ -691,44 +992,46 @@ def get_person(person_id: int, session: Session) -> GetPersonResponse:
             memberships, person.canonical_name, name_spellings
         ),
         name_spellings=name_spellings,
-        memberships=[
-            PersonMembershipData(
-                parliament_number=membership.parliament_number,
-                legislative_assembly_election_year=None,
-                party=membership.party,
-                party_affiliations=membership_id_to_party_affiliations.get(
-                    membership.id, []
-                ),
-                is_legislative_assembly=membership.is_legislative_assembly,
-                is_member=membership.is_member,
-                is_sitting=membership.id in sitting_membership_ids,
-                constituencies=membership_id_to_location_names.get(membership.id, []),
-                first_sitting_date=membership_id_to_first_sitting_date.get(
-                    membership.id
-                ),
-                last_sitting_date=membership_id_to_last_sitting_date.get(membership.id),
-                present_count=membership_id_to_present_count.get(membership.id, 0),
-                absent_count=membership_id_to_absent_count.get(membership.id, 0),
-            )
-            for membership in memberships
-        ],
+        memberships=sorted(
+            [
+                person_membership_data
+                for membership in memberships
+                for person_membership_data in _get_person_membership_datas(
+                    membership,
+                    membership_id_to_assembly_term_memberships.get(membership.id, []),
+                    membership_id_to_party_affiliations.get(membership.id, []),
+                    election_year_to_polling_day,
+                    membership.id in sitting_membership_ids,
+                    membership_id_to_location_names.get(membership.id, []),
+                    membership_id_to_first_sitting_date.get(membership.id),
+                    membership_id_to_last_sitting_date.get(membership.id),
+                    membership_id_to_present_count.get(membership.id, 0),
+                    membership_id_to_absent_count.get(membership.id, 0),
+                )
+            ],
+            key=_get_person_membership_sort_key,
+        ),
         parliament_counts=[
             ParliamentCountData(
                 parliament_number=parliament_number,
-                speech_count=parliament_number_to_speech_count.get(
-                    parliament_number, 0
+                legislative_assembly_election_year=election_year,
+                speech_count=parliament_number_and_election_year_to_speech_count.get(
+                    (parliament_number, election_year), 0
                 ),
-                questions_asked_count=parliament_number_to_questions_asked_count.get(
-                    parliament_number, 0
+                questions_asked_count=parliament_number_and_election_year_to_questions_asked_count.get(
+                    (parliament_number, election_year), 0
                 ),
-                present_count=parliament_number_to_present_count.get(
-                    parliament_number, 0
+                present_count=parliament_number_and_election_year_to_present_count.get(
+                    (parliament_number, election_year), 0
                 ),
-                absent_count=parliament_number_to_absent_count.get(
-                    parliament_number, 0
+                absent_count=parliament_number_and_election_year_to_absent_count.get(
+                    (parliament_number, election_year), 0
                 ),
             )
-            for parliament_number in parliament_numbers
+            for (
+                parliament_number,
+                election_year,
+            ) in parliament_numbers_and_election_years
         ],
     )
 

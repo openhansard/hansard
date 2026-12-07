@@ -861,6 +861,7 @@ def _get_person_membership(
         last_sitting_date=None,
         present_count=0,
         absent_count=0,
+        address_count=0,
     )
 
 

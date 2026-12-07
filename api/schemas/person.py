@@ -64,10 +64,12 @@ class PersonMembershipData(BaseModel):
     last_sitting_date: Optional[date]
     present_count: int
     absent_count: int
+    address_count: int
 
 
 class ParliamentCountData(BaseModel):
     parliament_number: int
+    legislative_assembly_election_year: Optional[int]
     speech_count: int
     questions_asked_count: int
     present_count: int

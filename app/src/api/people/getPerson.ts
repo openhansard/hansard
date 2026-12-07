@@ -22,10 +22,12 @@ export interface PersonMembershipData {
   last_sitting_date: string | null
   present_count: number
   absent_count: number
+  address_count: number
 }
 
 export interface ParliamentCountData {
   parliament_number: number
+  legislative_assembly_election_year: number | null
   speech_count: number
   questions_asked_count: number
   present_count: number

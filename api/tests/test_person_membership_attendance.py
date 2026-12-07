@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
 import pytest
@@ -158,6 +158,11 @@ class _FakeReport:
     def get_id_to_parliament_number_by_ids(
         self, report_ids: list[int]
     ) -> dict[int, int]:
+        return {}
+
+    def get_id_to_sitting_date_by_ids(
+        self, report_ids: list[int]
+    ) -> dict[int, datetime]:
         return {}
 
 

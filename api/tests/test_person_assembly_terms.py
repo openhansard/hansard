@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
 import pytest
@@ -14,7 +14,7 @@ from enums import DatePrecision
 from exceptions.legislative_assembly import (
     LegislativeAssemblySittingOutsideTermsException,
 )
-from schemas.person import MembershipData
+from schemas.person import GetPersonResponse, MembershipData
 from services import person as person_service
 
 _PERSON_ID = 255
@@ -124,6 +124,11 @@ class _Scenario:
     )
     party_affiliations: list[PartyAffiliation] = field(default_factory=list)
     membership_id_to_location_names: dict[int, list[str]] = field(default_factory=dict)
+    report_id_to_speech_count: dict[int, int] = field(default_factory=dict)
+    report_id_to_parliament_number: dict[int, int] = field(default_factory=dict)
+    report_id_to_sitting_date: dict[int, datetime] = field(default_factory=dict)
+    asked_report_ids: list[int] = field(default_factory=list)
+    parliament_number_to_present_count: dict[int, int] = field(default_factory=dict)
 
 
 def _stub_reads(monkeypatch: pytest.MonkeyPatch, scenario: _Scenario) -> None:
@@ -133,6 +138,9 @@ def _stub_reads(monkeypatch: pytest.MonkeyPatch, scenario: _Scenario) -> None:
 
         def get_by_ids(self, person_ids: list[int]) -> list[Person]:
             return [Person(id=_PERSON_ID, canonical_name="Gan Kim Yong")]
+
+        def get(self, person_id: int) -> Optional[Person]:
+            return Person(id=person_id, canonical_name="Gan Kim Yong")
 
     class FakeMembership:
         def __init__(self, session: Session):
@@ -148,6 +156,9 @@ def _stub_reads(monkeypatch: pytest.MonkeyPatch, scenario: _Scenario) -> None:
             return scenario.memberships
 
         def get_all_by_person_ids(self, person_ids: list[int]) -> list[Speaker]:
+            return scenario.memberships
+
+        def get_all_by_person_id(self, person_id: int) -> list[Speaker]:
             return scenario.memberships
 
     class FakeAttendance:
@@ -172,6 +183,28 @@ def _stub_reads(monkeypatch: pytest.MonkeyPatch, scenario: _Scenario) -> None:
         def get_all_membership_ids_at_max_sitting_date(self) -> list[int]:
             return []
 
+        def get_parliament_number_to_count_by_membership_ids_and_is_present(
+            self, membership_ids: list[int], is_present: bool
+        ) -> dict[int, int]:
+            if is_present:
+                return scenario.parliament_number_to_present_count
+            return {}
+
+        def get_membership_id_to_first_sitting_date_by_membership_ids_in_own_parliament(
+            self, membership_ids: list[int]
+        ) -> dict[int, date]:
+            return {}
+
+        def get_membership_id_to_last_sitting_date_by_membership_ids_in_own_parliament(
+            self, membership_ids: list[int]
+        ) -> dict[int, date]:
+            return {}
+
+        def get_membership_id_to_count_by_membership_ids_and_is_present_in_own_parliament(
+            self, membership_ids: list[int], is_present: bool
+        ) -> dict[int, int]:
+            return {}
+
     class FakeSpeech:
         def __init__(self, session: Session):
             pass
@@ -180,6 +213,11 @@ def _stub_reads(monkeypatch: pytest.MonkeyPatch, scenario: _Scenario) -> None:
             self, membership_ids: list[int], sitting_date: date
         ) -> dict[int, list[date]]:
             return scenario.membership_id_to_speech_sitting_dates
+
+        def get_report_id_to_speech_count_by_membership_ids(
+            self, membership_ids: list[int]
+        ) -> dict[int, int]:
+            return scenario.report_id_to_speech_count
 
     class FakePartyAffiliation:
         def __init__(self, session: Session):
@@ -211,6 +249,35 @@ def _stub_reads(monkeypatch: pytest.MonkeyPatch, scenario: _Scenario) -> None:
         def get_by_ids(self, report_ids: list[int]) -> list[object]:
             return []
 
+        def get_id_to_parliament_number_by_ids(
+            self, report_ids: list[int]
+        ) -> dict[int, int]:
+            return {
+                report_id: parliament_number
+                for report_id, parliament_number in (
+                    scenario.report_id_to_parliament_number.items()
+                )
+                if report_id in report_ids
+            }
+
+        def get_id_to_sitting_date_by_ids(
+            self, report_ids: list[int]
+        ) -> dict[int, datetime]:
+            return {
+                report_id: sitting_date
+                for report_id, sitting_date in scenario.report_id_to_sitting_date.items()
+                if report_id in report_ids
+            }
+
+    class FakeReportAsker:
+        def __init__(self, session: Session):
+            pass
+
+        def get_all_report_ids_by_membership_ids(
+            self, membership_ids: list[int]
+        ) -> list[int]:
+            return scenario.asked_report_ids
+
     monkeypatch.setattr(person_service, "CRUDPerson", FakePerson)
     monkeypatch.setattr(person_service, "CRUDMembership", FakeMembership)
     monkeypatch.setattr(person_service, "CRUDAttendance", FakeAttendance)
@@ -223,6 +290,7 @@ def _stub_reads(monkeypatch: pytest.MonkeyPatch, scenario: _Scenario) -> None:
         person_service, "CRUDPersonNameSpelling", FakePersonNameSpelling
     )
     monkeypatch.setattr(person_service, "CRUDReport", FakeReport)
+    monkeypatch.setattr(person_service, "CRUDReportAsker", FakeReportAsker)
 
 
 def _get_membership_datas(
@@ -231,6 +299,13 @@ def _get_membership_datas(
     _stub_reads(monkeypatch, scenario)
     persons = person_service.get_all_persons(None, None, None, Session()).persons
     return persons[0].memberships
+
+
+def _get_person_response(
+    monkeypatch: pytest.MonkeyPatch, scenario: _Scenario
+) -> GetPersonResponse:
+    _stub_reads(monkeypatch, scenario)
+    return person_service.get_person(_PERSON_ID, Session())
 
 
 def test_a_member_row_with_attendance_in_two_terms_gives_two_memberships_with_spans_by_period(
@@ -570,3 +645,87 @@ def test_a_first_parliament_row_shows_only_the_seats_of_its_own_parliament(
         for membership_data in membership_datas
         if membership_data.parliament_number == _PARLIAMENT_ONE
     ] == [[_NEE_SOON]]
+
+
+def test_a_head_of_state_row_counts_its_distinct_sitting_dates_as_addresses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    scenario = _Scenario(
+        memberships=[_get_membership(_HEAD_OF_STATE_ROW_ID, _PARLIAMENT_ZERO, False)],
+        membership_id_to_speech_sitting_dates={
+            _HEAD_OF_STATE_ROW_ID: [
+                _SITTING_1955_FIRST,
+                _SITTING_1955_FIRST,
+                _SITTING_1955_SECOND,
+            ]
+        },
+    )
+
+    person = _get_person_response(monkeypatch, scenario)
+
+    assert [
+        (
+            membership.legislative_assembly_election_year,
+            membership.address_count,
+            membership.present_count,
+            membership.absent_count,
+        )
+        for membership in person.memberships
+    ] == [(_ELECTION_YEAR_1955, 2, 0, 0)]
+
+
+def test_the_parliament_counts_of_a_member_split_by_term(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    scenario = _Scenario(
+        memberships=[_get_membership(_MEMBER_ROW_ID, _PARLIAMENT_ZERO, True)],
+        attendances=[
+            _get_attendance(1, _MEMBER_ROW_ID, 1, _TANGLIN),
+            _get_attendance(2, _MEMBER_ROW_ID, 2, _TANGLIN),
+            _get_attendance(3, _MEMBER_ROW_ID, 3, _TANGLIN),
+        ],
+        sitting_id_to_sitting_date={
+            1: _SITTING_1955_FIRST,
+            2: _SITTING_1959_FIRST,
+            3: _SITTING_1959_SECOND,
+        },
+        report_id_to_speech_count={10: 3, 11: 5},
+        report_id_to_parliament_number={10: _PARLIAMENT_ZERO, 11: _PARLIAMENT_ZERO},
+        report_id_to_sitting_date={
+            10: datetime(1955, 5, 10),
+            11: datetime(1959, 8, 5),
+        },
+        asked_report_ids=[10],
+        parliament_number_to_present_count={_PARLIAMENT_ZERO: 99},
+    )
+
+    person = _get_person_response(monkeypatch, scenario)
+
+    assert [
+        (
+            parliament_count.parliament_number,
+            parliament_count.legislative_assembly_election_year,
+            parliament_count.speech_count,
+            parliament_count.questions_asked_count,
+            parliament_count.present_count,
+            parliament_count.absent_count,
+        )
+        for parliament_count in person.parliament_counts
+    ] == [
+        (_PARLIAMENT_ZERO, _ELECTION_YEAR_1955, 3, 1, 1, 0),
+        (_PARLIAMENT_ZERO, _ELECTION_YEAR_1959, 5, 0, 2, 0),
+    ]
+
+
+def test_an_assembly_report_dated_outside_every_term_raises(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    scenario = _Scenario(
+        memberships=[_get_membership(_MEMBER_ROW_ID, _PARLIAMENT_ZERO, True)],
+        report_id_to_speech_count={10: 3},
+        report_id_to_parliament_number={10: _PARLIAMENT_ZERO},
+        report_id_to_sitting_date={10: datetime(1959, 5, 1)},
+    )
+
+    with pytest.raises(LegislativeAssemblySittingOutsideTermsException):
+        _get_person_response(monkeypatch, scenario)

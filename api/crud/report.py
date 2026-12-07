@@ -366,6 +366,15 @@ class CRUDReport:
         rows = self.session.exec(statement).all()
         return {report_id: parliament_number for report_id, parliament_number in rows}
 
+    def get_id_to_sitting_date_by_ids(
+        self, report_ids: list[int]
+    ) -> dict[int, datetime]:
+        statement = select(Report.id, Report.sitting_date).where(
+            _get_is_id_any_of(report_ids)
+        )
+        rows = self.session.exec(statement).all()
+        return {report_id: sitting_date for report_id, sitting_date in rows}
+
     def get_parliament_number_to_sitting_count(self) -> dict[int, int]:
         statement = select(
             Report.parliament_number,

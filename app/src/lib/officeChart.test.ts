@@ -96,6 +96,7 @@ function buildPersonMembership(
     last_sitting_date: null,
     present_count: 0,
     absent_count: 0,
+    address_count: 0,
   }
 }
 
