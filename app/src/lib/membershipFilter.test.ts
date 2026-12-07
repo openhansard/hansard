@@ -33,6 +33,8 @@ function buildMembership(
     is_member: true,
     is_sitting: false,
     constituencies,
+    first_sitting_date: null,
+    last_sitting_date: null,
   }
 }
 

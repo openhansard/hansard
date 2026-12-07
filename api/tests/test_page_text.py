@@ -1133,6 +1133,8 @@ def test_the_people_page_names_an_assembly_membership_by_its_term_years(
                             is_member=True,
                             is_sitting=False,
                             constituencies=["Nee Soon"],
+                            first_sitting_date=None,
+                            last_sitting_date=None,
                         )
                     ],
                 )

@@ -22,6 +22,8 @@ export interface MembershipData {
   is_member: boolean
   is_sitting: boolean
   constituencies: string[]
+  first_sitting_date: string | null
+  last_sitting_date: string | null
 }
 
 export interface PersonData {

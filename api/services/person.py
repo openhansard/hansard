@@ -422,6 +422,8 @@ def _get_parliament_membership_data(
     party_affiliations: list[PartyAffiliationData],
     is_sitting: bool,
     constituencies: list[str],
+    first_sitting_date: Optional[date],
+    last_sitting_date: Optional[date],
 ) -> MembershipData:
     return MembershipData(
         parliament_number=membership.parliament_number,
@@ -432,6 +434,8 @@ def _get_parliament_membership_data(
         is_member=membership.is_member,
         is_sitting=is_sitting,
         constituencies=constituencies,
+        first_sitting_date=first_sitting_date,
+        last_sitting_date=last_sitting_date,
     )
 
 
@@ -449,6 +453,8 @@ def _get_assembly_term_membership_data(
         is_member=assembly_term_membership.membership.is_member,
         is_sitting=is_sitting,
         constituencies=assembly_term_membership.constituencies,
+        first_sitting_date=assembly_term_membership.first_sitting_date,
+        last_sitting_date=assembly_term_membership.last_sitting_date,
     )
 
 
@@ -459,11 +465,18 @@ def _get_membership_datas(
     election_year_to_polling_day: dict[int, date],
     is_sitting: bool,
     constituencies: list[str],
+    first_sitting_date: Optional[date],
+    last_sitting_date: Optional[date],
 ) -> list[MembershipData]:
     if not assembly_term_memberships:
         return [
             _get_parliament_membership_data(
-                membership, party_affiliations, is_sitting, constituencies
+                membership,
+                party_affiliations,
+                is_sitting,
+                constituencies,
+                first_sitting_date,
+                last_sitting_date,
             )
         ]
     membership_index_to_party_affiliations = (
@@ -491,6 +504,8 @@ def _get_membership_datas(
             membership_index_to_party_affiliations.get(0, []),
             is_sitting,
             constituencies,
+            first_sitting_date,
+            last_sitting_date,
         ),
         *[
             _get_assembly_term_membership_data(
@@ -709,6 +724,16 @@ def get_all_persons(
     sitting_membership_ids = set(
         CRUDAttendance(session).get_all_membership_ids_at_max_sitting_date()
     )
+    membership_id_to_first_sitting_date = CRUDAttendance(
+        session
+    ).get_membership_id_to_first_sitting_date_by_membership_ids_in_own_parliament(
+        membership_ids
+    )
+    membership_id_to_last_sitting_date = CRUDAttendance(
+        session
+    ).get_membership_id_to_last_sitting_date_by_membership_ids_in_own_parliament(
+        membership_ids
+    )
     person_id_to_name_spellings = _get_person_id_to_name_spellings(person_ids, session)
     person_id_to_memberships: dict[int, list[Speaker]] = {}
     for membership in memberships:
@@ -738,6 +763,8 @@ def get_all_persons(
                             election_year_to_polling_day,
                             membership.id in sitting_membership_ids,
                             membership_id_to_location_names.get(membership.id, []),
+                            membership_id_to_first_sitting_date.get(membership.id),
+                            membership_id_to_last_sitting_date.get(membership.id),
                         )
                     ],
                     key=_get_membership_sort_key,

@@ -30,6 +30,8 @@ class MembershipData(BaseModel):
     is_member: bool
     is_sitting: bool
     constituencies: list[str]
+    first_sitting_date: Optional[date]
+    last_sitting_date: Optional[date]
 
 
 class PersonNameSpellingData(BaseModel):
