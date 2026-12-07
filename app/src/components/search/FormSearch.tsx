@@ -60,6 +60,10 @@ import {
 } from 'react-hook-form'
 import { z } from 'zod'
 
+// A browser treats a hover or click on a label as one on its control, so
+// these labels take no pointer events. They still name their controls.
+const POPOVER_FILTER_LABEL_CLASS_NAME = 'pointer-events-none'
+
 const formSchema = z
   .object({
     q: z
@@ -275,7 +279,12 @@ export function FormSearch({
     return (
       <div className="flex w-full flex-col gap-2 md:w-72">
         <div className="flex h-6 items-center">
-          <Label htmlFor="search-person">Person</Label>
+          <Label
+            htmlFor="search-person"
+            className={POPOVER_FILTER_LABEL_CLASS_NAME}
+          >
+            Person
+          </Label>
         </div>
         <Controller
           control={control}
@@ -297,7 +306,12 @@ export function FormSearch({
     return (
       <div className="flex w-full flex-col gap-2 md:w-56">
         <div className="flex h-6 items-center gap-1">
-          <Label htmlFor="search-constituency">Constituency</Label>
+          <Label
+            htmlFor="search-constituency"
+            className={POPOVER_FILTER_LABEL_CLASS_NAME}
+          >
+            Constituency
+          </Label>
           <PopoverFieldHint
             icon={Info}
             label="Constituency boundaries"
@@ -326,7 +340,12 @@ export function FormSearch({
     return (
       <div className="flex w-full flex-col gap-2 md:w-56">
         <div className="flex h-6 items-center">
-          <Label htmlFor="search-ministry">Ministry</Label>
+          <Label
+            htmlFor="search-ministry"
+            className={POPOVER_FILTER_LABEL_CLASS_NAME}
+          >
+            Ministry
+          </Label>
         </div>
         <Controller
           control={control}
