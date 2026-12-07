@@ -1,3 +1,5 @@
+import type { SeatsNote } from '@/types/seats/interfaces'
+
 // Every room is drawn at this square size, at every width: the 1999 chamber is then 288px wide and fits a phone
 export const SEAT_SQUARE_SIZE = 12
 
@@ -35,3 +37,67 @@ export const FIRST_SHARED_FRONT_BENCH_PARLIAMENT_NUMBER = 7
 export const PARLIAMENT_HOUSE_PLACE = 'Parliament House'
 
 export const ROOM_HEADING_PREFIX = 'At '
+
+export const LEGISLATURE_SELECT_LABEL = 'Parliament'
+
+export const SEATS_NOTE_NUMBER = 1
+
+const NO_OPPOSITION_NOTE_TEXT =
+  'No opposition member was elected at the general election.'
+
+// A note only where the drawing shows something a reader would not expect: an empty front bench opposite, or the House in two rooms
+export const SEATS_NOTES: Record<string, SeatsNote> = {
+  'parliament-1': {
+    text: 'The 13 Barisan Sosialis members shown here boycotted Parliament.',
+    reportSlug:
+      '00069131-ZZ.00052103-ZZ_1#id003_19651214_S0004_T00042-yang-di-message',
+  },
+  'parliament-2': {
+    text: NO_OPPOSITION_NOTE_TEXT,
+    reportSlug:
+      '00069181-ZZ.00053326-ZZ_1#id003_19680506_S0001_T00011-admin-oaths',
+  },
+  'parliament-3': {
+    text: NO_OPPOSITION_NOTE_TEXT,
+    reportSlug:
+      '00069264-ZZ.00055151-ZZ_1#id006_19721016_S0006_T00071-president-address',
+  },
+  'parliament-4': {
+    text: NO_OPPOSITION_NOTE_TEXT,
+    reportSlug:
+      '00069342-ZZ.00056530-ZZ_1#id012_19770228_S0005_T00181-oral-answer',
+  },
+  'parliament-5': {
+    text: NO_OPPOSITION_NOTE_TEXT,
+    reportSlug:
+      '00069410-ZZ.00057920-ZZ_1#id003_19810218_S0004_T00042-president-address',
+  },
+  'parliament-14': {
+    text: 'Parliament opened in two rooms as a COVID-19 precaution.',
+    reportSlug: 'speaker-1451',
+  },
+}
+
+// Each class is written whole so Tailwind finds it. A two-colour party's square splits on the diagonal from the top left corner, its second colour in the bottom left half
+export const PARTY_SQUARE_CLASS_NAMES: Record<string, string> = {
+  "People's Action Party":
+    'bg-linear-to-tr from-party-pap-bottom-left from-50% to-party-pap to-50%',
+  "Workers' Party": 'bg-party-wp',
+  'Barisan Sosialis':
+    'bg-linear-to-tr from-party-barisan-bottom-left from-50% to-party-barisan to-50%',
+  'Singapore Democratic Party':
+    'bg-linear-to-tr from-party-sdp-bottom-left from-50% to-party-sdp to-50%',
+  "Singapore People's Party":
+    'bg-linear-to-tr from-party-spp-bottom-left from-50% to-party-spp to-50%',
+  'Singapore Democratic Alliance':
+    'bg-linear-to-tr from-party-sda-bottom-left from-50% to-party-sda to-50%',
+  'Progress Singapore Party': 'bg-party-psp',
+  "Singapore People's Alliance": 'bg-party-spa',
+  'United Malays National Organisation':
+    'bg-linear-to-tr from-party-umno-bottom-left from-50% to-party-umno to-50%',
+  'Labour Front': 'bg-party-labour-front',
+  'Singapore Alliance': 'bg-party-singapore-alliance',
+  'Singapore Progressive Party': 'bg-party-progressive-party',
+  'Democratic Party': 'bg-party-democratic-party',
+  "United People's Party": 'bg-party-upp',
+}

@@ -75,6 +75,10 @@ export function getPartyNoteId(noteNumber: number): string {
   return `party-note-${noteNumber}`
 }
 
+export function getSeatsNoteId(noteNumber: number): string {
+  return `seats-note-${noteNumber}`
+}
+
 export function getFootnoteRefId(noteId: string, refLetter = ''): string {
   return refLetter === '' ? `${noteId}-ref` : `${noteId}-ref-${refLetter}`
 }
