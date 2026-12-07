@@ -52,3 +52,10 @@ export interface SeatNote {
   event: string
   sourceReportSlug: string
 }
+
+export interface AssemblyNote {
+  id: string
+  number: number
+  text: string
+  rowKeys: string[]
+}

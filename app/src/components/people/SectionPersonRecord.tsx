@@ -17,6 +17,7 @@ import {
   isSeatNoteOnNewestMembership,
 } from '@/lib/utils'
 import type {
+  AssemblyNote,
   HandAliasNote,
   PartyNote,
   PersonNameSpellingData,
@@ -33,6 +34,7 @@ interface SectionPersonRecordProps {
   handAliasNote: HandAliasNote | undefined
   seatNote: SeatNote | undefined
   seatNoteNumber: number
+  assemblyNotes: AssemblyNote[]
 }
 
 export function SectionPersonRecord({
@@ -45,6 +47,7 @@ export function SectionPersonRecord({
   handAliasNote,
   seatNote,
   seatNoteNumber,
+  assemblyNotes,
 }: SectionPersonRecordProps) {
   const printedRanges = useGetPersonPrintedRanges({ person_id: personId })
   const parliaments = useGetAllParliaments()
@@ -84,6 +87,7 @@ export function SectionPersonRecord({
         membershipToPartyNote={membershipToPartyNote}
         seatNote={seatNote}
         seatNoteNumber={seatNoteNumber}
+        assemblyNotes={assemblyNotes}
         officeMemberships={printedRanges.data?.memberships}
         columnKeyToBillCount={
           bills.data && !bills.hasNextPage
@@ -118,6 +122,7 @@ export function SectionPersonRecord({
           memberships,
           seatNote
         )}
+        assemblyNotes={assemblyNotes}
       />
     </div>
   )

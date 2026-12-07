@@ -19,6 +19,20 @@ export const HAND_ALIAS_NOTE_ID = 'hand-alias-note'
 
 export const SEAT_NOTE_ID = 'seat-note'
 
+export const LEGISLATIVE_ASSEMBLY_FIRST_NOTE_ID = 'assembly-first-note'
+
+export const LEGISLATIVE_ASSEMBLY_1963_NOTE_ID = 'assembly-1963-note'
+
+export const LEGISLATIVE_ASSEMBLY_FIRST_NOTE =
+  'The record prints "FIRST LEGISLATIVE ASSEMBLY" at the start of the 1955 and 1959 Assemblies. It also prints this at the first two sittings of the 1963 Assembly.'
+
+export const LEGISLATIVE_ASSEMBLY_1963_NOTE =
+  'The Assembly elected on 21 September 1963 became the First Parliament in December 1965. The record files its sittings from 8 December 1965 under Parliament 1.'
+
+export const LEGISLATIVE_ASSEMBLY_1963_ELECTION_YEAR = 1963
+
+export const FIRST_PARLIAMENT_NUMBER = 1
+
 export const SPELLING_NOTE_NUMBER = 1
 
 export const SUMMARY_NOTE_REF_LETTER = 'a'

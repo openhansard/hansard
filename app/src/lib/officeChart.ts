@@ -319,6 +319,16 @@ export function buildOfficeChartColumns(
   }))
 }
 
+export function isOfficeChartSeatPrinted(
+  party: string,
+  constituencies: string[]
+): boolean {
+  const seatKey = constituencies.join(KEY_SEPARATOR)
+  // a Nominated Member prints "Nominated Member of Parliament" as the party and
+  // "Nominated Member" as the seat, so printing that seat would repeat the party
+  return seatKey !== '' && !party.startsWith(seatKey)
+}
+
 export function buildOfficeChartPartyLanes(
   memberships: PersonMembershipData[],
   columns: OfficeChartColumn[],
@@ -370,9 +380,10 @@ export function buildOfficeChartPartyLanes(
     if (seatRow === undefined) {
       lane.seatRows.push({
         constituencies: membership.constituencies,
-        // a Nominated Member prints "Nominated Member of Parliament" as the party and
-        // "Nominated Member" as the seat, so printing that seat would repeat the party
-        isPrinted: seatKey !== '' && !membership.party.startsWith(seatKey),
+        isPrinted: isOfficeChartSeatPrinted(
+          membership.party,
+          membership.constituencies
+        ),
         spans: [
           { firstIndex: index, lastIndex: index, memberships: [membership] },
         ],

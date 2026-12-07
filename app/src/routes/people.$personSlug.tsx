@@ -54,6 +54,7 @@ import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import { useAllPersonBills } from '@/hooks/useAllPersonBills'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { getAssemblyNotes } from '@/lib/assemblyNote'
 import { formatPersonTitleSuffix } from '@/lib/format'
 import {
   countPersonBills,
@@ -321,6 +322,10 @@ export const Route = createFileRoute('/people/$personSlug')({
       firstPartyNoteNumber +
       membershipToPartyNote.size +
       (handAliasNote === undefined ? 0 : 1)
+    const assemblyNotes = getAssemblyNotes(
+      data.memberships,
+      seatNoteNumber + (seatNote === undefined ? 0 : 1)
+    )
     const firstReportsPage = reports.data?.pages[0]
     const hasSearchLink = firstReportsPage?.total_count !== 0
     const latestOffice = formatLatestPrintedOffice(
@@ -383,6 +388,7 @@ export const Route = createFileRoute('/people/$personSlug')({
           handAliasNote={handAliasNote}
           seatNote={seatNote}
           seatNoteNumber={seatNoteNumber}
+          assemblyNotes={assemblyNotes}
         />
         <TextReportProblem title={data.canonical_name} />
         <section aria-labelledby="reports" className="space-y-4">

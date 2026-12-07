@@ -16,6 +16,7 @@ import {
   PopoverDefinition,
 } from '@/components/layout/PopoverDefinition'
 import { SkeletonChartLane } from '@/components/layout/SkeletonChart'
+import { TextAssemblyNoteMarker } from '@/components/people/TextAssemblyNoteMarker'
 import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
 import { TextSeatNoteMarker } from '@/components/people/TextSeatNoteMarker'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -37,6 +38,7 @@ import {
   RECORD_NOTE_REF_LETTER,
 } from '@/constants/people/constants'
 import { useFitChartAxisLabels } from '@/hooks/useFitChartAxisLabels'
+import { getAssemblyNoteRefLetters, getSeatRowKey } from '@/lib/assemblyNote'
 import { isConstituency } from '@/lib/constituency'
 import { formatLegislativeAssembly } from '@/lib/format'
 import { findLegislativeAssembly } from '@/lib/legislativeAssemblies'
@@ -56,7 +58,11 @@ import {
   getOfficeChartSeatText,
 } from '@/lib/officeChart'
 import { cn, getNewestMembershipPartyNote } from '@/lib/utils'
-import type { PartyNote, SeatNote } from '@/types/people/interfaces'
+import type {
+  AssemblyNote,
+  PartyNote,
+  SeatNote,
+} from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { Fragment, useMemo } from 'react'
@@ -118,6 +124,7 @@ interface ChartPersonRecordProps {
   membershipToPartyNote?: Map<PersonMembershipData, PartyNote>
   seatNote?: SeatNote
   seatNoteNumber?: number
+  assemblyNotes?: AssemblyNote[]
   officeMemberships?: PersonPrintedRangesMembershipData[]
   columnKeyToBillCount?: Map<string, number>
   parliaments?: ParliamentData[]
@@ -262,6 +269,7 @@ export function ChartPersonRecord({
   membershipToPartyNote,
   seatNote,
   seatNoteNumber,
+  assemblyNotes = [],
   officeMemberships,
   columnKeyToBillCount,
   parliaments,
@@ -392,6 +400,21 @@ export function ChartPersonRecord({
     )
   }
 
+  function renderAssemblyNoteMarkers(rowKey: string) {
+    return assemblyNotes.map((assemblyNote) => {
+      const rowIndex = assemblyNote.rowKeys.indexOf(rowKey)
+      if (rowIndex === -1) return null
+      return (
+        <TextAssemblyNoteMarker
+          key={assemblyNote.id}
+          noteId={assemblyNote.id}
+          number={assemblyNote.number}
+          refLetter={getAssemblyNoteRefLetters(assemblyNote)[rowIndex]}
+        />
+      )
+    })
+  }
+
   function renderPartyLanes() {
     if (isPersonLoading) return <SkeletonChartLane />
     if (partyLanes.length === 0) return renderNoneRow()
@@ -440,6 +463,9 @@ export function ChartPersonRecord({
                       refLetter={RECORD_NOTE_REF_LETTER}
                     />
                   )}
+                {renderAssemblyNoteMarkers(
+                  getSeatRowKey(lane.party, lane.isMember, row.constituencies)
+                )}
               </div>
             )}
             <div className={cn(CHART_TRACK_CLASS_NAME, 'h-5 self-start')}>

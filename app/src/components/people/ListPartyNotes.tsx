@@ -1,6 +1,7 @@
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
+import { ListAssemblyNote } from '@/components/people/ListAssemblyNote'
 import { ListHandAliasNote } from '@/components/people/ListHandAliasNote'
 import { ListSeatNote } from '@/components/people/ListSeatNote'
 import { ListSpellingNote } from '@/components/people/ListSpellingNote'
@@ -15,6 +16,7 @@ import { TWICE_MARKED_REF_LETTERS } from '@/constants/people/constants'
 import { formatPartyAffiliationStart, formatSourceUrlHost } from '@/lib/format'
 import { getPartyNoteId, groupFootnoteFactsBySource } from '@/lib/utils'
 import type {
+  AssemblyNote,
   HandAliasNote,
   PartyAffiliationData,
   PartyNote,
@@ -42,6 +44,7 @@ interface ListPartyNotesProps {
   handAliasNote?: HandAliasNote
   seatNote?: SeatNote
   isSeatNoteTwiceMarked?: boolean
+  assemblyNotes?: AssemblyNote[]
 }
 
 export function ListPartyNotes({
@@ -52,6 +55,7 @@ export function ListPartyNotes({
   handAliasNote,
   seatNote,
   isSeatNoteTwiceMarked = false,
+  assemblyNotes = [],
 }: ListPartyNotesProps) {
   const hasSpellingNote = nameSpellings.length > 0
 
@@ -59,7 +63,8 @@ export function ListPartyNotes({
     notes.length === 0 &&
     !hasSpellingNote &&
     handAliasNote === undefined &&
-    seatNote === undefined
+    seatNote === undefined &&
+    assemblyNotes.length === 0
   ) {
     return null
   }
@@ -150,6 +155,9 @@ export function ListPartyNotes({
             isTwiceMarked={isSeatNoteTwiceMarked}
           />
         )}
+        {assemblyNotes.map((assemblyNote) => (
+          <ListAssemblyNote key={assemblyNote.id} assemblyNote={assemblyNote} />
+        ))}
       </ol>
     </section>
   )
