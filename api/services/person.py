@@ -397,6 +397,26 @@ def _get_membership_index_to_party_affiliations(
     return membership_index_to_party_affiliations
 
 
+def _get_emitted_membership_index_to_party_affiliations(
+    membership: Speaker,
+    assembly_term_memberships: list[_AssemblyTermMembership],
+    party_affiliations: list[PartyAffiliationData],
+    election_year_to_polling_day: dict[int, date],
+) -> dict[int, list[PartyAffiliationData]]:
+    term_period_starts = [
+        election_year_to_polling_day[assembly_term_membership.election_year]
+        for assembly_term_membership in assembly_term_memberships
+    ]
+    if membership.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
+        return _get_membership_index_to_party_affiliations(
+            party_affiliations, term_period_starts
+        )
+    return _get_membership_index_to_party_affiliations(
+        party_affiliations,
+        [_FIRST_PARLIAMENT_FIRST_SITTING_DATE, *term_period_starts],
+    )
+
+
 def _get_parliament_membership_data(
     membership: Speaker,
     party_affiliations: list[PartyAffiliationData],
@@ -446,16 +466,15 @@ def _get_membership_datas(
                 membership, party_affiliations, is_sitting, constituencies
             )
         ]
-    term_period_starts = [
-        election_year_to_polling_day[assembly_term_membership.election_year]
-        for assembly_term_membership in assembly_term_memberships
-    ]
-    if membership.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
-        membership_index_to_party_affiliations = (
-            _get_membership_index_to_party_affiliations(
-                party_affiliations, term_period_starts
-            )
+    membership_index_to_party_affiliations = (
+        _get_emitted_membership_index_to_party_affiliations(
+            membership,
+            assembly_term_memberships,
+            party_affiliations,
+            election_year_to_polling_day,
         )
+    )
+    if membership.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
         return [
             _get_assembly_term_membership_data(
                 assembly_term_membership,
@@ -466,12 +485,6 @@ def _get_membership_datas(
                 assembly_term_memberships
             )
         ]
-    membership_index_to_party_affiliations = (
-        _get_membership_index_to_party_affiliations(
-            party_affiliations,
-            [_FIRST_PARLIAMENT_FIRST_SITTING_DATE, *term_period_starts],
-        )
-    )
     return [
         _get_parliament_membership_data(
             membership,
@@ -809,16 +822,15 @@ def _get_person_membership_datas(
                 absent_count,
             )
         ]
-    term_period_starts = [
-        election_year_to_polling_day[assembly_term_membership.election_year]
-        for assembly_term_membership in assembly_term_memberships
-    ]
-    if membership.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
-        membership_index_to_party_affiliations = (
-            _get_membership_index_to_party_affiliations(
-                party_affiliations, term_period_starts
-            )
+    membership_index_to_party_affiliations = (
+        _get_emitted_membership_index_to_party_affiliations(
+            membership,
+            assembly_term_memberships,
+            party_affiliations,
+            election_year_to_polling_day,
         )
+    )
+    if membership.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
         return [
             _get_assembly_term_person_membership_data(
                 assembly_term_membership,
@@ -829,12 +841,6 @@ def _get_person_membership_datas(
                 assembly_term_memberships
             )
         ]
-    membership_index_to_party_affiliations = (
-        _get_membership_index_to_party_affiliations(
-            party_affiliations,
-            [_FIRST_PARLIAMENT_FIRST_SITTING_DATE, *term_period_starts],
-        )
-    )
     return [
         _get_parliament_person_membership_data(
             membership,
