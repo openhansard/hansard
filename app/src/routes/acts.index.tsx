@@ -83,7 +83,15 @@ export const Route = createFileRoute('/acts/')({
     }
 
     function renderBody() {
-      if (acts.isLoading) return <SkeletonActs tab={activeTab} />
+      if (acts.isLoading)
+        return (
+          <SkeletonActs
+            tab={activeTab}
+            typedTitle={typedTitle}
+            onChangeTab={changeTab}
+            onChangeTitle={changeTitle}
+          />
+        )
       if (acts.isLoadingError || !acts.data) {
         return (
           <NoticeErrorActs onRetry={retryActs} isRetrying={acts.isRefetching} />
