@@ -6,8 +6,10 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from database.attendance import Attendance
+from database.attendance_office import AttendanceOffice
 from database.leave_period import LeavePeriod
 from database.leave_period_printing import LeavePeriodPrinting
+from database.office_printed_range import OfficePrintedRange
 from database.person import Person
 from database.report import Report
 from database.sitting import Sitting
@@ -64,6 +66,26 @@ class _FakeDivision:
         self, sprs_report_ids: list[str]
     ) -> dict[str, int]:
         return {}
+
+
+class _FakeOfficePrintedRange:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all_by_membership_ids_and_sitting_date_in_range(
+        self, membership_ids: list[int], sitting_date: date
+    ) -> list[OfficePrintedRange]:
+        return []
+
+
+class _FakeAttendanceOffice:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all_by_attendance_ids(
+        self, attendance_ids: list[int]
+    ) -> list[AttendanceOffice]:
+        return []
 
 
 class _FakeLeaveTableRead:
@@ -135,6 +157,10 @@ def _set_sitting_reads(
     monkeypatch.setattr(sitting_service, "CRUDReport", _FakeReport)
     monkeypatch.setattr(sitting_service, "CRUDDivision", _FakeDivision)
     monkeypatch.setattr(sitting_service, "CRUDAttendance", FakeAttendance)
+    monkeypatch.setattr(
+        sitting_service, "CRUDOfficePrintedRange", _FakeOfficePrintedRange
+    )
+    monkeypatch.setattr(sitting_service, "CRUDAttendanceOffice", _FakeAttendanceOffice)
     monkeypatch.setattr(
         sitting_service, "get_membership_id_to_person", _get_membership_id_to_person
     )
