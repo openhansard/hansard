@@ -194,8 +194,17 @@ export const Route = createFileRoute('/people/')({
       })
     }
 
+    const filterValues: FormFilterPersonsValues = {
+      parliament:
+        parliamentFilter === undefined ? FILTER_ALL : String(parliamentFilter),
+      party: party ?? FILTER_ALL,
+      constituency: typedConstituency,
+      name: typedName,
+    }
+
     function renderBody() {
-      if (isLoading) return <SkeletonPersons />
+      if (isLoading)
+        return <SkeletonPersons values={filterValues} onChange={applyFilters} />
       if (isLoadingError || !parliaments.data || !persons.data) {
         return (
           <NoticeErrorPersons onRetry={retryPeople} isRetrying={isRefetching} />
@@ -204,15 +213,7 @@ export const Route = createFileRoute('/people/')({
       return (
         <div className="space-y-6">
           <FormFilterPersons
-            values={{
-              parliament:
-                parliamentFilter === undefined
-                  ? FILTER_ALL
-                  : String(parliamentFilter),
-              party: party ?? FILTER_ALL,
-              constituency: typedConstituency,
-              name: typedName,
-            }}
+            values={filterValues}
             parliaments={parliaments.data.parliaments}
             parliamentNumbers={getParliamentNumbersWithParty(
               persons.data.persons,

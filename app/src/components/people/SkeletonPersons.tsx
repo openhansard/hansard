@@ -1,48 +1,27 @@
+import { SkeletonInline } from '@/components/layout/SkeletonInline'
+import type { FormFilterPersonsValues } from '@/components/people/FormFilterPersons'
+import { FormFilterPersons } from '@/components/people/FormFilterPersons'
 import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
-
-const FILTER_WIDTHS = ['sm:w-72', 'sm:w-80']
 
 const LETTER_GROUP_COUNT = 2
 
 const PERSON_ROW_COUNT = 4
 
-export function SkeletonPersons() {
+interface SkeletonPersonsProps {
+  values: FormFilterPersonsValues
+  onChange: (values: FormFilterPersonsValues) => void
+}
+
+export function SkeletonPersons({ values, onChange }: SkeletonPersonsProps) {
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="flex w-full flex-col gap-4 md:flex-row">
-          <div className="flex flex-1 flex-col gap-2">
-            <div className="flex h-6 items-center">
-              <Skeleton className="h-4 w-16" />
-            </div>
-            <Skeleton className="h-9 w-full" />
-          </div>
-          <div className="hidden w-full flex-col gap-2 min-[32rem]:flex md:w-56">
-            <div className="flex h-6 items-center">
-              <Skeleton className="h-4 w-24" />
-            </div>
-            <Skeleton className="h-9 w-full" />
-          </div>
-        </div>
-        <div className="flex w-full gap-2 min-[32rem]:hidden">
-          <Skeleton className="h-9 flex-1" />
-          <Skeleton className="h-9 flex-1" />
-        </div>
-        {FILTER_WIDTHS.map((filterWidth, index) => (
-          <div
-            key={index}
-            className={cn(
-              'hidden w-full flex-col gap-2 min-[32rem]:flex',
-              filterWidth
-            )}
-          >
-            <Skeleton className="h-3.5 w-20" />
-            <Skeleton className="h-9 w-full" />
-          </div>
-        ))}
-        <Skeleton className="hidden h-9 w-28 min-[32rem]:block" />
-      </div>
+      <FormFilterPersons
+        values={values}
+        parliaments={[]}
+        parliamentNumbers={[]}
+        parties={[]}
+        onChange={onChange}
+      />
       <div className="space-y-2">
         <div className="space-y-8">
           {Array.from({ length: LETTER_GROUP_COUNT }, (_, groupIndex) => (
@@ -64,7 +43,9 @@ export function SkeletonPersons() {
             </div>
           ))}
         </div>
-        <Skeleton className="h-5 w-20" />
+        <p className="text-muted-foreground text-sm">
+          <SkeletonInline className="h-3.5 w-10" /> people
+        </p>
       </div>
     </div>
   )
