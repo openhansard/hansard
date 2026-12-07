@@ -7,19 +7,18 @@ import {
   OfficeClass,
   OfficeMisreadNeighbourSide,
 } from '@/constants/offices/enums'
-import { DatePrecision } from '@/constants/people/enums'
-import type { OfficeChartColumn } from '@/lib/officeChart'
+import { LEGISLATIVE_ASSEMBLIES } from '@/lib/__fixtures__/legislativeAssemblies'
 import {
   buildOfficeChartBars,
   buildOfficeChartColumns,
   buildOfficeChartLanes,
   buildOfficeChartPartyLanes,
   fitOfficeChartLabels,
-  formatOfficeChartAssemblyGapNote,
   formatOfficeChartMisreadNote,
   formatOfficeChartNote,
   formatOfficeChartParliament,
   getOfficeChartBarSpan,
+  getOfficeChartColumnKey,
   getOfficeChartMergedText,
   getOfficeChartPercent,
   getOfficeChartRangeText,
@@ -27,7 +26,6 @@ import {
   mergeOfficeChartBarSpans,
   OfficeChartLabelAlign,
 } from '@/lib/officeChart'
-import type { PartyAffiliationData, PartyNote } from '@/types/people/interfaces'
 import { describe, expect, it } from 'vitest'
 
 const LAW = 'Law'
@@ -67,12 +65,13 @@ function buildPrintedRange(
 
 function buildMembership(
   parliamentNumber: number,
-  ranges: PrintedRangeData[]
+  ranges: PrintedRangeData[],
+  electionYear: number | null = null
 ): PersonPrintedRangesMembershipData {
   return {
     membership_id: parliamentNumber + 1000,
     parliament_number: parliamentNumber,
-    legislative_assembly_election_year: null,
+    legislative_assembly_election_year: electionYear,
     is_continued_into_parliament_1: false,
     ranges,
   }
@@ -82,11 +81,12 @@ function buildPersonMembership(
   parliamentNumber: number,
   party: string,
   constituencies: string[],
-  isMember = true
+  isMember = true,
+  electionYear: number | null = null
 ): PersonMembershipData {
   return {
     parliament_number: parliamentNumber,
-    legislative_assembly_election_year: null,
+    legislative_assembly_election_year: electionYear,
     party,
     party_affiliations: [],
     is_legislative_assembly: false,
@@ -114,6 +114,12 @@ function buildParliament(
     first_sitting_date: firstSittingDate,
     last_sitting_date: lastSittingDate,
   }
+}
+
+function buildColumnKeys(...parliamentNumbers: number[]): string[] {
+  return parliamentNumbers.map((parliamentNumber) =>
+    getOfficeChartColumnKey(parliamentNumber, null)
+  )
 }
 
 const PARLIAMENTS = [
@@ -171,6 +177,7 @@ describe('buildOfficeChartLanes', () => {
     expect(lanes[1].rows[1].ranges[0]).toEqual({
       range: SECOND_MINISTER_RANGE,
       parliamentNumber: 6,
+      legislativeAssemblyElectionYear: null,
     })
   })
 
@@ -239,8 +246,9 @@ describe('buildOfficeChartColumns', () => {
   it('runs from the first to the last Parliament with an office or another record', () => {
     const columns = buildOfficeChartColumns(
       [buildMembership(6, [SECOND_MINISTER_RANGE])],
-      [8],
-      PARLIAMENTS
+      buildColumnKeys(8),
+      PARLIAMENTS,
+      []
     )
 
     expect(columns.map((column) => column.parliamentNumber)).toEqual([6, 7, 8])
@@ -254,12 +262,14 @@ describe('buildOfficeChartColumns', () => {
         ]),
       ],
       [],
-      PARLIAMENTS
+      PARLIAMENTS,
+      []
     )
 
     expect(columns).toEqual([
       {
         parliamentNumber: 5,
+        legislativeAssemblyElectionYear: null,
         firstDay: Date.UTC(1981, 0, 20),
         lastDay: Date.UTC(1985, 0, 10),
       },
@@ -267,9 +277,112 @@ describe('buildOfficeChartColumns', () => {
   })
 })
 
+describe('buildOfficeChartColumns with Assembly terms', () => {
+  const ASSEMBLY_ERA_PARLIAMENTS = [
+    buildParliament(0, '1955-04-22', '1965-06-16'),
+    buildParliament(1, '1965-12-08', '1968-01-24'),
+    buildParliament(2, '1968-05-06', '1972-06-02'),
+  ]
+
+  function buildTermColumnKeys(
+    electionYears: number[],
+    parliamentNumbers: number[]
+  ): string[] {
+    return [
+      ...electionYears.map((electionYear) =>
+        getOfficeChartColumnKey(0, electionYear)
+      ),
+      ...buildColumnKeys(...parliamentNumbers),
+    ]
+  }
+
+  it('gives a 1955 member who sat on to Parliament 1 four columns in date order', () => {
+    const columns = buildOfficeChartColumns(
+      [],
+      buildTermColumnKeys([1955, 1959, 1963], [1]),
+      ASSEMBLY_ERA_PARLIAMENTS,
+      LEGISLATIVE_ASSEMBLIES
+    )
+
+    expect(
+      columns.map((column) => [
+        column.parliamentNumber,
+        column.legislativeAssemblyElectionYear,
+      ])
+    ).toEqual([
+      [0, 1955],
+      [0, 1959],
+      [0, 1963],
+      [1, null],
+    ])
+    expect(columns[3].lastDay).toBe(Date.UTC(1968, 0, 24))
+  })
+
+  it('fills in a term the record skips between two it touches', () => {
+    const columns = buildOfficeChartColumns(
+      [],
+      buildTermColumnKeys([1955, 1963], []),
+      ASSEMBLY_ERA_PARLIAMENTS,
+      LEGISLATIVE_ASSEMBLIES
+    )
+
+    expect(
+      columns.map((column) => column.legislativeAssemblyElectionYear)
+    ).toEqual([1955, 1959, 1963])
+  })
+
+  it('starts at Parliament 1 for a person first stored there', () => {
+    const columns = buildOfficeChartColumns(
+      [],
+      buildTermColumnKeys([], [1, 2]),
+      ASSEMBLY_ERA_PARLIAMENTS,
+      LEGISLATIVE_ASSEMBLIES
+    )
+
+    expect(columns.map((column) => column.parliamentNumber)).toEqual([1, 2])
+  })
+
+  it('stretches the end columns to a range printed in a term', () => {
+    const columns = buildOfficeChartColumns(
+      [
+        buildMembership(
+          0,
+          [buildPrintedRange('Minister', '1960-02-01', '1961-02-01', [])],
+          1959
+        ),
+      ],
+      [],
+      ASSEMBLY_ERA_PARLIAMENTS,
+      LEGISLATIVE_ASSEMBLIES
+    )
+
+    expect(columns).toHaveLength(1)
+    expect(columns[0].legislativeAssemblyElectionYear).toBe(1959)
+    expect(columns[0].firstDay).toBe(Date.UTC(1959, 6, 1))
+    expect(columns[0].lastDay).toBe(Date.UTC(1963, 7, 1))
+  })
+
+  it('keeps one whole Assembly column when no terms are given', () => {
+    const columns = buildOfficeChartColumns(
+      [],
+      buildColumnKeys(0),
+      ASSEMBLY_ERA_PARLIAMENTS,
+      []
+    )
+
+    expect(
+      columns.map((column) => [
+        column.parliamentNumber,
+        column.legislativeAssemblyElectionYear,
+      ])
+    ).toEqual([[0, null]])
+  })
+})
+
 describe('buildOfficeChartPartyLanes', () => {
   const columns = [6, 7, 8, 9].map((parliamentNumber) => ({
     parliamentNumber,
+    legislativeAssemblyElectionYear: null,
     firstDay: 0,
     lastDay: 0,
   }))
@@ -347,6 +460,55 @@ describe('buildOfficeChartPartyLanes', () => {
     expect(lanes.map((lane) => lane.isMember)).toEqual([true, false])
   })
 
+  it('draws a seat held in the 1963 term and Parliament 1 as one span', () => {
+    const termColumns = [
+      { parliamentNumber: 0, legislativeAssemblyElectionYear: 1955 },
+      { parliamentNumber: 0, legislativeAssemblyElectionYear: 1959 },
+      { parliamentNumber: 0, legislativeAssemblyElectionYear: 1963 },
+      { parliamentNumber: 1, legislativeAssemblyElectionYear: null },
+    ].map((column) => ({ ...column, firstDay: 0, lastDay: 0 }))
+    const term1963 = buildPersonMembership(
+      0,
+      'PAP',
+      ['Tanjong Pagar'],
+      true,
+      1963
+    )
+    const parliament1 = buildPersonMembership(1, 'PAP', ['Tanjong Pagar'])
+    const lanes = buildOfficeChartPartyLanes(
+      [parliament1, term1963],
+      termColumns,
+      new Map()
+    )
+
+    expect(lanes[0].seatRows[0].spans).toEqual([
+      { firstIndex: 2, lastIndex: 3, memberships: [term1963, parliament1] },
+    ])
+  })
+
+  it('keeps each term of one party in its own column', () => {
+    const termColumns = [1955, 1959].map((legislativeAssemblyElectionYear) => ({
+      parliamentNumber: 0,
+      legislativeAssemblyElectionYear,
+      firstDay: 0,
+      lastDay: 0,
+    }))
+    const term1955 = buildPersonMembership(0, 'PAP', [], true, 1955)
+    const term1959 = buildPersonMembership(0, 'PAP', [], true, 1959)
+    const [lane] = buildOfficeChartPartyLanes(
+      [term1959, term1955],
+      termColumns,
+      new Map()
+    )
+
+    expect(
+      lane.seatRows[0].spans.map(({ firstIndex, lastIndex }) => [
+        firstIndex,
+        lastIndex,
+      ])
+    ).toEqual([[0, 1]])
+  })
+
   it('leaves out a seat that repeats the party and lists each party note once', () => {
     const memberships = [
       buildPersonMembership(6, 'Nominated Member of Parliament', [
@@ -368,114 +530,12 @@ describe('buildOfficeChartPartyLanes', () => {
   })
 })
 
-describe('formatOfficeChartAssemblyGapNote', () => {
-  const ASSEMBLY_GAP_NOTE =
-    'The archive holds no party or seat for the Legislative Assembly years.'
-  const parliaments = [
-    buildParliament(0, '1955-04-22', '1965-06-16'),
-    buildParliament(1, '1965-12-08', '1968-01-24'),
-    buildParliament(2, '1968-05-06', '1972-06-02'),
-    buildParliament(3, '1972-10-12', '1976-11-24'),
-  ]
-  const assemblyColumns = buildOfficeChartColumns([], [0, 3], parliaments)
-
-  function buildPartyAffiliation(
-    party: string,
-    startedOn: string
-  ): PartyAffiliationData {
-    return {
-      party,
-      started_on: startedOn,
-      started_on_precision: DatePrecision.DAY,
-      is_started_on_upper_bound: false,
-      event: '',
-      source_url: null,
-      source_report: null,
-    }
-  }
-
-  function formatNote(
-    columns: OfficeChartColumn[],
-    memberships: PersonMembershipData[],
-    membershipToPartyNote = new Map<PersonMembershipData, PartyNote>()
-  ): string {
-    return formatOfficeChartAssemblyGapNote(
-      columns,
-      buildOfficeChartPartyLanes(memberships, columns, membershipToPartyNote)
-    )
-  }
-
-  it('notes the blank Assembly cell of a person first stored in Parliament 1', () => {
-    expect(
-      formatNote(assemblyColumns, [
-        buildPersonMembership(1, 'PAP', ['Tanjong Pagar']),
-      ])
-    ).toBe(ASSEMBLY_GAP_NOTE)
-  })
-
-  it('points to the party note that lists the Assembly years', () => {
-    const membership = buildPersonMembership(1, 'BS', ['Thomson'])
-    const note = {
-      number: 1,
-      label: 'Parliament 1',
-      partyAffiliations: [
-        buildPartyAffiliation('PAP', '1959-05-30'),
-        buildPartyAffiliation('BS', '1961-11-22'),
-      ],
-    }
-
-    expect(
-      formatNote(assemblyColumns, [membership], new Map([[membership, note]]))
-    ).toBe(
-      `${ASSEMBLY_GAP_NOTE} Note 1 below lists the parties of those years.`
-    )
-  })
-
-  it('does not point to a party note that starts after the Assembly years', () => {
-    const firstMembership = buildPersonMembership(1, 'PAP', ['Thomson'])
-    const thirdMembership = buildPersonMembership(3, 'IND', ['Thomson'])
-    const note = {
-      number: 1,
-      label: 'Parliament 3',
-      partyAffiliations: [buildPartyAffiliation('IND', '1973-03-01')],
-    }
-
-    expect(
-      formatNote(
-        assemblyColumns,
-        [firstMembership, thirdMembership],
-        new Map([[thirdMembership, note]])
-      )
-    ).toBe(ASSEMBLY_GAP_NOTE)
-  })
-
-  it('is empty when a party bar covers the Assembly column', () => {
-    expect(
-      formatNote(assemblyColumns, [
-        buildPersonMembership(0, 'PAP', ['Tanjong Pagar']),
-        buildPersonMembership(1, 'PAP', ['Tanjong Pagar']),
-      ])
-    ).toBe('')
-  })
-
-  it('is empty when the chart starts after the Assembly', () => {
-    expect(
-      formatNote(buildOfficeChartColumns([], [1, 3], parliaments), [
-        buildPersonMembership(1, 'PAP', ['Tanjong Pagar']),
-      ])
-    ).toBe('')
-  })
-
-  it('is empty for a person with no party lane', () => {
-    expect(formatNote(assemblyColumns, [])).toBe('')
-  })
-})
-
 describe('getOfficeChartPercent', () => {
   const columns = buildOfficeChartColumns(
     [buildMembership(5, [MINISTER_OF_STATE_RANGE])],
-    [6],
-    PARLIAMENTS
+    buildColumnKeys(6),
+    PARLIAMENTS,
+    []
   )
 
   it('places a date inside its own Parliament column', () => {
@@ -590,7 +650,11 @@ describe('buildOfficeChartBars', () => {
         [],
         1
       ),
-    ].map((range) => ({ range, parliamentNumber: 0 }))
+    ].map((range) => ({
+      range,
+      parliamentNumber: 0,
+      legislativeAssemblyElectionYear: null,
+    }))
     const columns = buildOfficeChartColumns(
       [
         buildMembership(
@@ -598,8 +662,9 @@ describe('buildOfficeChartBars', () => {
           chartRanges.map((chartRange) => chartRange.range)
         ),
       ],
-      [0],
-      ASSEMBLY
+      buildColumnKeys(0),
+      ASSEMBLY,
+      []
     )
     const firstLeft = getOfficeChartPercent(columns, '1955-06-29')
     const lastLeft = getOfficeChartPercent(columns, '1956-04-12')
@@ -621,7 +686,11 @@ describe('buildOfficeChartBars', () => {
     const chartRanges = [
       buildPrintedRange('Prime Minister', '1959-07-01', '1962-07-01', []),
       buildPrintedRange('Prime Minister', '1962-07-02', '1965-06-16', []),
-    ].map((range) => ({ range, parliamentNumber: 0 }))
+    ].map((range) => ({
+      range,
+      parliamentNumber: 0,
+      legislativeAssemblyElectionYear: null,
+    }))
     const columns = buildOfficeChartColumns(
       [
         buildMembership(
@@ -629,8 +698,9 @@ describe('buildOfficeChartBars', () => {
           chartRanges.map((chartRange) => chartRange.range)
         ),
       ],
-      [0],
-      ASSEMBLY
+      buildColumnKeys(0),
+      ASSEMBLY,
+      []
     )
 
     expect(buildOfficeChartBars(columns, chartRanges, 400)).toEqual(
@@ -681,7 +751,11 @@ describe('getOfficeChartMergedText', () => {
 
     expect(
       getOfficeChartMergedText(
-        ranges.map((range) => ({ range, parliamentNumber: 0 }))
+        ranges.map((range) => ({
+          range,
+          parliamentNumber: 0,
+          legislativeAssemblyElectionYear: null,
+        }))
       )
     ).toEqual({
       label: `Office titles: Deputy Prime Minister; ${LEADER}; ${DEVELOPMENT}; ${DEVELOPMENT_COMMA}; ${MINSTER}; 1 July 1959 to 30 July 1963`,
@@ -727,6 +801,7 @@ describe('getOfficeChartMergedText', () => {
           1
         ),
         parliamentNumber: 0,
+        legislativeAssemblyElectionYear: null,
       },
       {
         range: buildPrintedRange(
@@ -737,6 +812,7 @@ describe('getOfficeChartMergedText', () => {
           1
         ),
         parliamentNumber: 0,
+        legislativeAssemblyElectionYear: null,
       },
     ]
 
@@ -758,7 +834,11 @@ describe('getOfficeChartMergedText', () => {
     const chartRanges = [
       buildPrintedRange('Speaker', '1960-01-01', '1960-03-01', []),
       buildPrintedRange('Mr Speaker', '1960-02-01', '1960-02-01', []),
-    ].map((range) => ({ range, parliamentNumber: 0 }))
+    ].map((range) => ({
+      range,
+      parliamentNumber: 0,
+      legislativeAssemblyElectionYear: null,
+    }))
 
     expect(getOfficeChartMergedText(chartRanges).label).toBe(
       'Office titles: Speaker; Mr Speaker; 1 January 1960 to 1 March 1960'
@@ -775,7 +855,11 @@ describe('getOfficeChartMergedText', () => {
         ...buildPrintedRange(LEADER, '1960-02-01', '1960-02-10', [], 6),
         minutes_titles: [{ office_printed: 'Leader', sitting_count: 2 }],
       },
-    ].map((range) => ({ range, parliamentNumber: 0 }))
+    ].map((range) => ({
+      range,
+      parliamentNumber: 0,
+      legislativeAssemblyElectionYear: null,
+    }))
 
     expect(getOfficeChartMergedText(chartRanges).printings).toEqual([
       {
@@ -799,6 +883,7 @@ describe('getOfficeChartSeatText', () => {
       memberships,
       parliamentNumbers.map((parliamentNumber) => ({
         parliamentNumber,
+        legislativeAssemblyElectionYear: null,
         firstDay: 0,
         lastDay: 0,
       })),
@@ -892,6 +977,7 @@ describe('getOfficeChartRangeText', () => {
           171
         ),
         parliamentNumber: 0,
+        legislativeAssemblyElectionYear: null,
       })
     ).toEqual({
       title: 'Prime Minister',
@@ -904,7 +990,11 @@ describe('getOfficeChartRangeText', () => {
 
   it('gives one date and the singular for a range of one sitting', () => {
     expect(
-      getOfficeChartRangeText({ range: SPEAKER_RANGE, parliamentNumber: 5 })
+      getOfficeChartRangeText({
+        range: SPEAKER_RANGE,
+        parliamentNumber: 5,
+        legislativeAssemblyElectionYear: null,
+      })
     ).toEqual({
       title: 'Mr SPEAKER',
       period: '1 June 1983',
@@ -922,6 +1012,7 @@ describe('getOfficeChartRangeText', () => {
           1
         ),
         parliamentNumber: 5,
+        legislativeAssemblyElectionYear: null,
       }).sittings
     ).toBe('1 sitting')
   })
@@ -978,6 +1069,7 @@ describe('formatOfficeChartMisreadNote', () => {
           },
         },
         parliamentNumber: 6,
+        legislativeAssemblyElectionYear: null,
       }).note
     ).toBe(
       "Parliament's copy reads 'Prime Ministdr' here. The sittings before and after read 'Prime Minister'."
@@ -1062,8 +1154,14 @@ describe('formatOfficeChartNote', () => {
 
 describe('formatOfficeChartParliament', () => {
   it('labels the Legislative Assembly column Assembly', () => {
-    expect(formatOfficeChartParliament(0)).toBe('Assembly')
-    expect(formatOfficeChartParliament(5)).toBe('5')
+    expect(formatOfficeChartParliament(0, null)).toBe('Assembly')
+    expect(formatOfficeChartParliament(5, null)).toBe('5')
+  })
+
+  it('labels each Assembly term column by its election year', () => {
+    expect(formatOfficeChartParliament(0, 1955)).toBe('1955')
+    expect(formatOfficeChartParliament(0, 1959)).toBe('1959')
+    expect(formatOfficeChartParliament(0, 1963)).toBe('1963')
   })
 })
 

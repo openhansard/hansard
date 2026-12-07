@@ -3,6 +3,8 @@ import type {
   PersonBillReportData,
 } from '@/api/people/getPersonBills'
 import { BillReportRole } from '@/constants/bills/enums'
+import { LEGISLATIVE_ASSEMBLIES } from '@/lib/__fixtures__/legislativeAssemblies'
+import { getOfficeChartColumnKey } from '@/lib/officeChart'
 import {
   countPersonBills,
   countPersonBillsByParliament,
@@ -43,6 +45,13 @@ function buildBill(
   }
 }
 
+function groupBills(
+  bills: PersonBillData[],
+  legislativeAssemblies = LEGISLATIVE_ASSEMBLIES
+) {
+  return groupPersonBillsByParliament(bills, legislativeAssemblies)
+}
+
 const LEGISLATIVE_ASSEMBLY_BILL = buildBill('referendum', [
   buildBillReport('1962-03-14', 0),
   buildBillReport('1962-07-06', 0),
@@ -63,7 +72,7 @@ const SPANNING_BILL = buildBill('spanning', [
 
 describe('groupPersonBillsByParliament', () => {
   it('puts the newest Parliament first and the newest Bill first in each', () => {
-    const groups = groupPersonBillsByParliament([
+    const groups = groupBills([
       PARLIAMENT_2_EARLY_BILL,
       LEGISLATIVE_ASSEMBLY_BILL,
       PARLIAMENT_2_LATE_BILL,
@@ -81,14 +90,14 @@ describe('groupPersonBillsByParliament', () => {
   })
 
   it('keeps a Bill debated over several sittings as one row', () => {
-    const [group] = groupPersonBillsByParliament([LEGISLATIVE_ASSEMBLY_BILL])
+    const [group] = groupBills([LEGISLATIVE_ASSEMBLY_BILL])
 
     expect(group.bills).toHaveLength(1)
     expect(group.bills[0].firstReport.sitting_date).toBe('1962-03-14')
   })
 
   it("files a Bill under the Parliament of the member's first report on it", () => {
-    const groups = groupPersonBillsByParliament([SPANNING_BILL])
+    const groups = groupBills([SPANNING_BILL])
 
     expect(groups.map((group) => group.parliamentNumber)).toEqual([5])
   })
@@ -97,19 +106,55 @@ describe('groupPersonBillsByParliament', () => {
     const first = buildBill('a', [buildBillReport('2022-11-28', 14)])
     const second = buildBill('b', [buildBillReport('2022-11-28', 14)])
 
-    const [group] = groupPersonBillsByParliament([first, second])
+    const [group] = groupBills([first, second])
 
     expect(group.bills.map(({ bill }) => bill.bill_key)).toEqual(['b', 'a'])
   })
 
   it('gives no groups for a person with no Bills', () => {
-    expect(groupPersonBillsByParliament([])).toEqual([])
+    expect(groupBills([])).toEqual([])
+  })
+})
+
+describe('groupPersonBillsByParliament with Assembly terms', () => {
+  it('files a 1960 Assembly Bill under the 1959 term', () => {
+    const [group] = groupBills([LEGISLATIVE_ASSEMBLY_BILL])
+
+    expect(group.parliamentNumber).toBe(0)
+    expect(group.legislativeAssemblyElectionYear).toBe(1959)
+  })
+
+  it('splits Bills of different terms and puts the newest term first', () => {
+    const groups = groupBills([
+      buildBill('first', [buildBillReport('1956-02-02', 0)]),
+      buildBill('last', [buildBillReport('1964-02-02', 0)]),
+      PARLIAMENT_2_EARLY_BILL,
+    ])
+
+    expect(
+      groups.map((group) => [
+        group.parliamentNumber,
+        group.legislativeAssemblyElectionYear,
+      ])
+    ).toEqual([
+      [2, null],
+      [0, 1963],
+      [0, 1955],
+    ])
+  })
+
+  it('keeps one whole Assembly group while the terms are not loaded', () => {
+    const groups = groupBills([LEGISLATIVE_ASSEMBLY_BILL], [])
+
+    expect(
+      groups.map((group) => group.legislativeAssemblyElectionYear)
+    ).toEqual([null])
   })
 })
 
 describe('countPersonBillsByParliament', () => {
   it('counts the Bills of each Parliament', () => {
-    const groups = groupPersonBillsByParliament([
+    const groups = groupBills([
       LEGISLATIVE_ASSEMBLY_BILL,
       PARLIAMENT_2_EARLY_BILL,
       PARLIAMENT_2_LATE_BILL,
@@ -117,8 +162,8 @@ describe('countPersonBillsByParliament', () => {
 
     expect(countPersonBillsByParliament(groups)).toEqual(
       new Map([
-        [2, 2],
-        [0, 1],
+        [getOfficeChartColumnKey(2, null), 2],
+        [getOfficeChartColumnKey(0, 1959), 1],
       ])
     )
   })
@@ -126,7 +171,7 @@ describe('countPersonBillsByParliament', () => {
 
 describe('countPersonBills', () => {
   it('counts every Bill once, the sum of the counts by Parliament', () => {
-    const groups = groupPersonBillsByParliament([
+    const groups = groupBills([
       LEGISLATIVE_ASSEMBLY_BILL,
       PARLIAMENT_2_EARLY_BILL,
       PARLIAMENT_2_LATE_BILL,
@@ -142,7 +187,11 @@ describe('countPersonBills', () => {
 })
 
 describe('getPersonBillsAnchorId', () => {
-  it('names the Legislative Assembly as Parliament 0', () => {
-    expect(getPersonBillsAnchorId(0)).toBe('bills-parliament-0')
+  it('names the whole Legislative Assembly as Parliament 0', () => {
+    expect(getPersonBillsAnchorId(0, null)).toBe('bills-parliament-0')
+  })
+
+  it('names an Assembly term by its election year', () => {
+    expect(getPersonBillsAnchorId(0, 1959)).toBe('bills-parliament-0-a1959')
   })
 })

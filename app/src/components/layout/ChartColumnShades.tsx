@@ -1,4 +1,5 @@
 import type { OfficeChartColumn } from '@/lib/officeChart'
+import { getOfficeChartColumnKey } from '@/lib/officeChart'
 import { cn } from '@/lib/utils'
 
 interface ChartColumnShadesProps {
@@ -20,7 +21,10 @@ export function ChartColumnShades({
       {columns.map((column, index) =>
         index % 2 === 0 ? (
           <div
-            key={column.parliamentNumber}
+            key={getOfficeChartColumnKey(
+              column.parliamentNumber,
+              column.legislativeAssemblyElectionYear
+            )}
             className="bg-chart-shade absolute inset-y-0"
             style={{
               left: `${(index / columns.length) * 100}%`,

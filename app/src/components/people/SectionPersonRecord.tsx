@@ -85,16 +85,18 @@ export function SectionPersonRecord({
         seatNote={seatNote}
         seatNoteNumber={seatNoteNumber}
         officeMemberships={printedRanges.data?.memberships}
-        parliamentToBillCount={
+        columnKeyToBillCount={
           bills.data && !bills.hasNextPage
             ? countPersonBillsByParliament(
                 groupPersonBillsByParliament(
-                  bills.data.pages.flatMap((page) => page.bills)
+                  bills.data.pages.flatMap((page) => page.bills),
+                  parliaments.data?.legislative_assemblies ?? []
                 )
               )
             : undefined
         }
         parliaments={parliaments.data?.parliaments}
+        legislativeAssemblies={parliaments.data?.legislative_assemblies}
       />
     )
   }

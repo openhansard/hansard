@@ -108,6 +108,7 @@ export const Route = createFileRoute('/people/$personSlug')({
     const person = useGetPerson({ person_id: personId })
     const printedRanges = useGetPersonPrintedRanges({ person_id: personId })
     const parliaments = useGetAllParliaments()
+    const legislativeAssemblies = parliaments.data?.legislative_assemblies ?? []
     const reportFilter = filter === PersonBillsFilter.BILLS ? undefined : filter
     const reportType = filter === undefined ? type : undefined
     const reports = useGetPersonReports({
@@ -119,7 +120,8 @@ export const Route = createFileRoute('/people/$personSlug')({
     const billGroups =
       bills.data && !bills.hasNextPage
         ? groupPersonBillsByParliament(
-            bills.data.pages.flatMap((page) => page.bills)
+            bills.data.pages.flatMap((page) => page.bills),
+            legislativeAssemblies
           )
         : undefined
     const canonicalSlug = person.data?.person_slug
@@ -256,8 +258,10 @@ export const Route = createFileRoute('/people/$personSlug')({
           <div className="space-y-4">
             <ListPersonBillsByParliament
               groups={groupPersonBillsByParliament(
-                bills.data.pages.flatMap((page) => page.bills)
+                bills.data.pages.flatMap((page) => page.bills),
+                legislativeAssemblies
               )}
+              legislativeAssemblies={legislativeAssemblies}
               personName={personName}
             />
             <NoticeErrorLoadMore
@@ -271,6 +275,7 @@ export const Route = createFileRoute('/people/$personSlug')({
       return (
         <ListPersonBillsByParliament
           groups={billGroups}
+          legislativeAssemblies={legislativeAssemblies}
           personName={personName}
         />
       )

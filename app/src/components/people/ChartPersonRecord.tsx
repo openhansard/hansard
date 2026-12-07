@@ -1,4 +1,7 @@
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import type {
   ParliamentCountData,
   PersonMembershipData,
@@ -23,6 +26,7 @@ import {
   CHART_LANE_NAME_CLASS_NAME,
   CHART_LANE_ROW_LABEL_CLASS_NAME,
   CHART_TRACK_CLASS_NAME,
+  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   LINK_CLASS_NAME,
   NUMBER_LOCALE,
   QUESTION_DEFINITION,
@@ -43,8 +47,8 @@ import {
   buildOfficeChartColumns,
   buildOfficeChartLanes,
   buildOfficeChartPartyLanes,
-  formatOfficeChartAssemblyGapNote,
   formatOfficeChartParliament,
+  getOfficeChartColumnKey,
   getOfficeChartMergedText,
   getOfficeChartRangeText,
   getOfficeChartSeatText,
@@ -58,11 +62,16 @@ import { Fragment, useMemo } from 'react'
 const ROW_LABEL_CLASS_NAME =
   'col-[1/3] pr-2 text-sm leading-5 @max-[480px]:col-1'
 const COUNT_ROW_CLASS_NAME = cn(CHART_GRID_CLASS_NAME, 'py-0.5')
-const ASSEMBLY_GAP_DASH = '\u2014'
+const FIRST_NUMBERED_PARLIAMENT = LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER + 1
 const HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
 // One column while the person loads: 263 of 574 people sat in one Parliament
 const LOADING_COLUMNS: OfficeChartColumn[] = [
-  { parliamentNumber: 0, firstDay: 0, lastDay: 0 },
+  {
+    parliamentNumber: 0,
+    legislativeAssemblyElectionYear: null,
+    firstDay: 0,
+    lastDay: 0,
+  },
 ]
 
 interface CountRow {
@@ -108,8 +117,9 @@ interface ChartPersonRecordProps {
   seatNote?: SeatNote
   seatNoteNumber?: number
   officeMemberships?: PersonPrintedRangesMembershipData[]
-  parliamentToBillCount?: Map<number, number>
+  columnKeyToBillCount?: Map<string, number>
   parliaments?: ParliamentData[]
+  legislativeAssemblies?: LegislativeAssemblyData[]
 }
 
 function getColumnSpanStyle(
@@ -159,21 +169,6 @@ function renderNoneRow() {
   )
 }
 
-function renderAssemblyGapDash(note: string, columnCount: number) {
-  return (
-    <span
-      className="absolute inset-y-0 flex items-center justify-center text-sm leading-5"
-      style={getColumnSpanStyle({ firstIndex: 0, lastIndex: 0 }, columnCount)}
-    >
-      <PopoverDefinition definition={note}>
-        <span className="text-muted-foreground px-2 py-0.5">
-          <span className={DEFINED_TERM_CLASS_NAME}>{ASSEMBLY_GAP_DASH}</span>
-        </span>
-      </PopoverDefinition>
-    </span>
-  )
-}
-
 function renderConstituencies(constituencies: string[]) {
   return constituencies.map((constituency, index) => (
     <Fragment key={constituency}>
@@ -202,22 +197,60 @@ function renderCountLabel(countRow: CountRow) {
   )
 }
 
-function renderCountBar(parliamentNumber: number) {
+function renderCountBar(columnKey: string) {
   return (
-    <span key={parliamentNumber} className="flex justify-center">
+    <span key={columnKey} className="flex justify-center">
       <Skeleton className="my-0.5 h-4 w-6" />
     </span>
   )
 }
 
-function buildLoadingColumns(parliamentNumbers: number[]): OfficeChartColumn[] {
-  const lowest = Math.min(...parliamentNumbers)
+interface RecordColumn {
+  parliamentNumber: number
+  legislativeAssemblyElectionYear: number | null
+}
+
+function buildLoadingColumns(
+  recordColumns: RecordColumn[]
+): OfficeChartColumn[] {
+  const assemblyElectionYears = [
+    ...new Set(
+      recordColumns
+        .filter(
+          (column) =>
+            column.parliamentNumber === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+        )
+        .map((column) => column.legislativeAssemblyElectionYear)
+    ),
+  ].sort((first, second) => (first ?? 0) - (second ?? 0))
+  const parliamentNumbers = recordColumns
+    .map((column) => column.parliamentNumber)
+    .filter(
+      (parliamentNumber) =>
+        parliamentNumber !== LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+    )
+  const lowest =
+    assemblyElectionYears.length === 0
+      ? Math.min(...parliamentNumbers)
+      : FIRST_NUMBERED_PARLIAMENT
   const highest = Math.max(...parliamentNumbers)
-  return Array.from({ length: highest - lowest + 1 }, (_, index) => ({
-    parliamentNumber: lowest + index,
-    firstDay: 0,
-    lastDay: 0,
-  }))
+  return [
+    ...assemblyElectionYears.map((legislativeAssemblyElectionYear) => ({
+      parliamentNumber: LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+      legislativeAssemblyElectionYear,
+      firstDay: 0,
+      lastDay: 0,
+    })),
+    ...Array.from(
+      { length: Math.max(highest - lowest + 1, 0) },
+      (_, index) => ({
+        parliamentNumber: lowest + index,
+        legislativeAssemblyElectionYear: null,
+        firstDay: 0,
+        lastDay: 0,
+      })
+    ),
+  ]
 }
 
 export function ChartPersonRecord({
@@ -228,8 +261,9 @@ export function ChartPersonRecord({
   seatNote,
   seatNoteNumber,
   officeMemberships,
-  parliamentToBillCount,
+  columnKeyToBillCount,
   parliaments,
+  legislativeAssemblies,
 }: ChartPersonRecordProps) {
   const isPersonLoading =
     memberships === undefined ||
@@ -249,23 +283,42 @@ export function ChartPersonRecord({
     if (memberships === undefined || parliamentCounts === undefined) {
       return LOADING_COLUMNS
     }
-    const parliamentNumbers = [
-      ...memberships.map((membership) => membership.parliament_number),
-      ...parliamentCounts.map((count) => count.parliament_number),
-      ...(parliamentToBillCount?.keys() ?? []),
+    const recordColumns: RecordColumn[] = [
+      ...memberships.map((membership) => ({
+        parliamentNumber: membership.parliament_number,
+        legislativeAssemblyElectionYear:
+          membership.legislative_assembly_election_year,
+      })),
+      ...parliamentCounts.map((count) => ({
+        parliamentNumber: count.parliament_number,
+        legislativeAssemblyElectionYear:
+          count.legislative_assembly_election_year,
+      })),
     ]
-    if (parliaments === undefined) return buildLoadingColumns(parliamentNumbers)
+    const recordColumnKeys = [
+      ...recordColumns.map((column) =>
+        getOfficeChartColumnKey(
+          column.parliamentNumber,
+          column.legislativeAssemblyElectionYear
+        )
+      ),
+      ...(columnKeyToBillCount?.keys() ?? []),
+    ]
+    if (parliaments === undefined || legislativeAssemblies === undefined)
+      return buildLoadingColumns(recordColumns)
     return buildOfficeChartColumns(
       officeMemberships ?? [],
-      parliamentNumbers,
-      parliaments
+      recordColumnKeys,
+      parliaments,
+      legislativeAssemblies
     )
   }, [
     officeMemberships,
     memberships,
     parliamentCounts,
-    parliamentToBillCount,
+    columnKeyToBillCount,
     parliaments,
+    legislativeAssemblies,
   ])
   const partyLanes = useMemo(
     () =>
@@ -278,42 +331,45 @@ export function ChartPersonRecord({
         : [],
     [memberships, columns, membershipToPartyNote]
   )
-  const assemblyGapNote = useMemo(
-    () =>
-      parliaments === undefined
-        ? ''
-        : formatOfficeChartAssemblyGapNote(columns, partyLanes),
-    [parliaments, columns, partyLanes]
-  )
   const parliamentLabels = useMemo(
     () =>
       isPersonLoading
         ? []
         : columns.map((column) =>
-            formatOfficeChartParliament(column.parliamentNumber)
+            formatOfficeChartParliament(
+              column.parliamentNumber,
+              column.legislativeAssemblyElectionYear
+            )
           ),
     [isPersonLoading, columns]
   )
   const { trackRef, fits, trackWidth } = useFitChartAxisLabels(parliamentLabels)
 
-  function renderCount(countRow: CountRow, parliamentNumber: number) {
-    if (parliamentCounts === undefined) return renderCountBar(parliamentNumber)
+  function renderCount(countRow: CountRow, column: OfficeChartColumn) {
+    const columnKey = getOfficeChartColumnKey(
+      column.parliamentNumber,
+      column.legislativeAssemblyElectionYear
+    )
+    if (parliamentCounts === undefined) return renderCountBar(columnKey)
     const count = parliamentCounts.find(
       (parliamentCount) =>
-        parliamentCount.parliament_number === parliamentNumber
+        getOfficeChartColumnKey(
+          parliamentCount.parliament_number,
+          parliamentCount.legislative_assembly_election_year
+        ) === columnKey
     )
     const cellClassName =
       'text-center text-sm leading-5 tabular-nums @max-[480px]:text-[13px]'
     if (count === undefined) {
-      return <span key={parliamentNumber} className={cellClassName} />
+      return <span key={columnKey} className={cellClassName} />
     }
-    if (countRow === BILL_COUNT_ROW && parliamentToBillCount === undefined) {
-      return renderCountBar(parliamentNumber)
+    if (countRow === BILL_COUNT_ROW && columnKeyToBillCount === undefined) {
+      return renderCountBar(columnKey)
     }
     return (
-      <span key={parliamentNumber} className={cellClassName}>
+      <span key={columnKey} className={cellClassName}>
         {countRow
-          .getCount(count, parliamentToBillCount?.get(parliamentNumber) ?? 0)
+          .getCount(count, columnKeyToBillCount?.get(columnKey) ?? 0)
           .toLocaleString(NUMBER_LOCALE)}
       </span>
     )
@@ -322,7 +378,7 @@ export function ChartPersonRecord({
   function renderPartyLanes() {
     if (isPersonLoading) return <SkeletonChartLane />
     if (partyLanes.length === 0) return renderNoneRow()
-    return partyLanes.map((lane, laneIndex) => (
+    return partyLanes.map((lane) => (
       <div
         key={`${lane.party}-${lane.isMember}`}
         className={CHART_LANE_CLASS_NAME}
@@ -348,7 +404,7 @@ export function ChartPersonRecord({
             />
           ))}
         </div>
-        {lane.seatRows.map((row, rowIndex) => (
+        {lane.seatRows.map((row) => (
           <Fragment key={row.constituencies.join()}>
             {row.isPrinted && (
               <div className={CHART_LANE_ROW_LABEL_CLASS_NAME}>
@@ -370,10 +426,6 @@ export function ChartPersonRecord({
               </div>
             )}
             <div className={cn(CHART_TRACK_CLASS_NAME, 'h-5 self-start')}>
-              {assemblyGapNote !== '' &&
-                laneIndex === 0 &&
-                rowIndex === 0 &&
-                renderAssemblyGapDash(assemblyGapNote, columns.length)}
               {row.spans.map((span) => {
                 const { label, title, seat, period, parliaments, sittings } =
                   getOfficeChartSeatText(lane, row, span)
@@ -498,9 +550,7 @@ export function ChartPersonRecord({
                     'grid grid-cols-[repeat(var(--column-count),minmax(0,1fr))]'
                   )}
                 >
-                  {columns.map((column) =>
-                    renderCount(countRow, column.parliamentNumber)
-                  )}
+                  {columns.map((column) => renderCount(countRow, column))}
                 </div>
               </div>
             ))}

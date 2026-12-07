@@ -134,7 +134,12 @@ function buildPrintedName(
 }
 
 function buildColumn(parliamentNumber: number): OfficeChartColumn {
-  return { parliamentNumber, firstDay: 0, lastDay: 1 }
+  return {
+    parliamentNumber,
+    legislativeAssemblyElectionYear: null,
+    firstDay: 0,
+    lastDay: 1,
+  }
 }
 
 function buildIndexRename(

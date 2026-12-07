@@ -29,6 +29,7 @@ import {
   buildOfficeChartBars,
   buildOfficeChartColumns,
   formatOfficeChartParliament,
+  getOfficeChartColumnKey,
   getOfficeChartMergedText,
   getOfficeChartPercent,
   getOfficeChartRangeText,
@@ -99,8 +100,11 @@ export function ChartMinistry({
     () =>
       buildOfficeChartColumns(
         memberships,
-        memberships.map((membership) => membership.parliament_number),
-        parliaments
+        memberships.map((membership) =>
+          getOfficeChartColumnKey(membership.parliament_number, null)
+        ),
+        parliaments,
+        []
       ),
     [memberships, parliaments]
   )
@@ -111,7 +115,10 @@ export function ChartMinistry({
   const parliamentLabels = useMemo(
     () =>
       columns.map((column) =>
-        formatOfficeChartParliament(column.parliamentNumber)
+        formatOfficeChartParliament(
+          column.parliamentNumber,
+          column.legislativeAssemblyElectionYear
+        )
       ),
     [columns]
   )
