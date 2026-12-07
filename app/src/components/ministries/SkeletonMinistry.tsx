@@ -1,9 +1,9 @@
-import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
 import {
   SkeletonChartAxis,
   SkeletonChartFrame,
   SkeletonChartLane,
 } from '@/components/layout/SkeletonChart'
+import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const SKELETON_ROLE_LANE_COUNT = 4
