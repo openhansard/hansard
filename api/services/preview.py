@@ -92,8 +92,8 @@ _SUPPORT_PATH = "/support"
 _CHANGES_PATH = "/about/changes"
 _MINISTRIES_PATH = "/ministries"
 _DIVISIONS_PATH = "/divisions"
-_COVERAGE_TITLE = "What the archive covers"
-_ABOUT_TITLE = "About Open Hansard"
+_COVERAGE_TITLE = "Coverage"
+_ABOUT_TITLE = "About"
 _POLICIES_TITLE = "Policies"
 _SEARCH_TITLE = "Search"
 _PEOPLE_TITLE = "People"
@@ -107,6 +107,40 @@ _DIVISIONS_TITLE = "Divisions"
 _MINISTRIES_DESCRIPTION = (
     "Names and titles in Parliament's attendance lists for Singapore's "
     "ministries, portfolios, and offices."
+)
+_COVERAGE_DESCRIPTION = (
+    "What the archive covers, how it was made, and the limits of its records."
+)
+_ABOUT_DESCRIPTION = (
+    "An unofficial, English-only archive of debates in Singapore's "
+    "Legislative Assembly and Parliament since 22 April 1955."
+)
+_POLICIES_DESCRIPTION = "Policies on takedown requests, corrections, and privacy."
+_SEARCH_DESCRIPTION = (
+    "Search speeches and report titles, with filters for person, "
+    "constituency, ministry, Parliament, type, and date."
+)
+_PEOPLE_DESCRIPTION = (
+    "Members of Singapore's Legislative Assembly and Parliament since 1955, "
+    "with their seats and parties."
+)
+_SITTINGS_DESCRIPTION = (
+    "Sitting days of Singapore's Legislative Assembly and Parliament since 1955, "
+    "grouped by Parliament."
+)
+_ACTS_DESCRIPTION = "Acts with debates on the Bills behind them."
+_HOW_PARLIAMENT_WORKS_DESCRIPTION = (
+    "How Parliament makes laws, votes, decides Government spending, and holds "
+    "the Government to account."
+)
+_SUPPORT_DESCRIPTION = (
+    "What the site costs, who can sponsor it, what sponsors get, and where the "
+    "money goes."
+)
+_CHANGES_DESCRIPTION = "Changes to Open Hansard."
+_DIVISIONS_DESCRIPTION = (
+    "Every division in the archive, a vote recorded by name, with its counts "
+    "and report."
 )
 _SPEECH_ORDINAL_PARAMETER = "s"
 _SPEECH_ANCHOR_PARAMETER = "q"
@@ -190,8 +224,30 @@ def _get_fixed_page_title(path: str) -> Optional[str]:
 
 
 def _get_fixed_page_description(path: str) -> str:
+    if path == _COVERAGE_PATH:
+        return _COVERAGE_DESCRIPTION
+    if path == _ABOUT_PATH:
+        return _ABOUT_DESCRIPTION
+    if path == _POLICIES_PATH:
+        return _POLICIES_DESCRIPTION
+    if path == _SEARCH_PATH:
+        return _SEARCH_DESCRIPTION
+    if path == _PEOPLE_PATH:
+        return _PEOPLE_DESCRIPTION
+    if path == _SITTINGS_PATH:
+        return _SITTINGS_DESCRIPTION
+    if path == _ACTS_PATH:
+        return _ACTS_DESCRIPTION
+    if path == _HOW_PARLIAMENT_WORKS_PATH:
+        return _HOW_PARLIAMENT_WORKS_DESCRIPTION
+    if path == _SUPPORT_PATH:
+        return _SUPPORT_DESCRIPTION
+    if path == _CHANGES_PATH:
+        return _CHANGES_DESCRIPTION
     if path == _MINISTRIES_PATH:
         return _MINISTRIES_DESCRIPTION
+    if path == _DIVISIONS_PATH:
+        return _DIVISIONS_DESCRIPTION
     return _DEFAULT_DESCRIPTION
 
 

@@ -147,5 +147,5 @@ def test_only_a_bot_page_fetch_reaches_the_counter(
     )
     client.get("/about/coverage", headers={"User-Agent": _BROWSER_USER_AGENT})
 
-    assert "<title>What the archive covers" in slack_response.text
+    assert "<title>Coverage" in slack_response.text
     assert counted == [("Slack", "/about/coverage")]
