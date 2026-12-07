@@ -22,7 +22,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { FILTER_ALL, PHONE_MEDIA_QUERY } from '@/constants/constants'
+import {
+  FILTER_ALL,
+  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+  PHONE_MEDIA_QUERY,
+} from '@/constants/constants'
 import { DivisionCountFilter } from '@/constants/divisions/enums'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import type { ReportType } from '@/constants/reports/enums'
@@ -49,6 +53,21 @@ interface FormFilterDivisionsProps {
   onChange: (values: FormFilterDivisionsValues) => void
 }
 
+function isWholeLegislativeAssembly(parliament: ParliamentData): boolean {
+  return parliament.parliament_number === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+}
+
+function renderParliamentOption(parliament: ParliamentData) {
+  return (
+    <SelectItem
+      key={parliament.parliament_number}
+      value={String(parliament.parliament_number)}
+    >
+      {formatParliamentOption(parliament)}
+    </SelectItem>
+  )
+}
+
 function countActiveFilters(values: FormFilterDivisionsValues): number {
   return [
     values.parliament !== FILTER_ALL,
@@ -68,6 +87,12 @@ export function FormFilterDivisions({
   const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
   const [isFiltersOpen, setIsFiltersOpen] = useState<boolean>(false)
   const activeFilterCount = countActiveFilters(values)
+  const numberedParliaments = parliaments.filter(
+    (parliament) => !isWholeLegislativeAssembly(parliament)
+  )
+  const wholeLegislativeAssemblies = parliaments.filter(
+    isWholeLegislativeAssembly
+  )
 
   function closeFilters() {
     setIsFiltersOpen(false)
@@ -113,6 +138,7 @@ export function FormFilterDivisions({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={FILTER_ALL}>All Parliaments</SelectItem>
+          {numberedParliaments.map(renderParliamentOption)}
           {legislativeAssemblies.map((legislativeAssembly) => (
             <SelectItem
               key={legislativeAssembly.election_year}
@@ -123,14 +149,7 @@ export function FormFilterDivisions({
               {formatLegislativeAssembly(legislativeAssembly)}
             </SelectItem>
           ))}
-          {parliaments.map((parliament) => (
-            <SelectItem
-              key={parliament.parliament_number}
-              value={String(parliament.parliament_number)}
-            >
-              {formatParliamentOption(parliament)}
-            </SelectItem>
-          ))}
+          {wholeLegislativeAssemblies.map(renderParliamentOption)}
         </SelectContent>
       </Select>
     </div>
