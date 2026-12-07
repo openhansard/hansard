@@ -29,16 +29,17 @@ The list lives in the `TAKEDOWN_REPORT_SLUGS` GitHub secret, so it never appears
 3. Tap the pencil beside `TAKEDOWN_REPORT_SLUGS`.
 4. Replace the value with every slug already hidden plus the new one, separated by commas. A secret can't be read back, so copy the list from the private note in step 7. Tap Update secret.
 5. Open the Actions tab, then the latest CI run on `master`, and tap Re-run all jobs. The checks and the deploy take about 4 minutes. Wait until the `deploy` job shows a green tick.
-6. Check that both addresses answer 410. Each command prints the HTTP status of a GET request:
+6. Check that the addresses answer 410. Each command prints the HTTP status of a GET request:
    - `curl -s -o /dev/null -w '%{http_code}\n' https://{domain}/reports/{slug}`
    - `curl -s -o /dev/null -w '%{http_code}\n' https://{domain}/api/reports/{slug}`
+   - `curl -s -o /dev/null -w '%{http_code}\n' https://{domain}/api/reports/{slug}/pictures/{sha256}`, for one picture of the report noted before the deploy (see below). Skip it when the report has none.
 
-   On a phone, open both addresses instead. The page says "Report removed", and the API address shows `report.taken_down`. While public mode is off, each `curl` needs `-u` with the basic-auth username and password, or it prints `401`. A slug with a typo hides nothing, and this check is the only way to see that.
+   On a phone, open the addresses instead. The page says "Report removed", and the API address shows `report.taken_down`. While public mode is off, each `curl` needs `-u` with the basic-auth username and password, or it prints `401`. A slug with a typo hides nothing, and this check is the only way to see that.
 7. Add the slug, who asked and when to a private note kept outside the repo. That note holds the only readable copy of the list. The repo must not record a takedown.
 
 A taken-down report answers 410 on its page, on every paragraph embed of it (`/embed/reports/{slug}`, which then shows "Report removed" with no text and no link) and in the API, and its page carries no preview tags. It drops out of search results, its sitting's report list and each person's report list and report count. The bill and act endpoints leave it out as well: it is dropped from a Bill's reports, stage lines and member counts, and a Bill's key slug moves to the next visible report. Counts on `/about/coverage` still include it. The stored rows do not change. To bring a report back, save the list from the note without its slug.
 
-A taken-down report's pictures answer 410 from the bytes route (`/api/reports/{slug}/pictures/{sha256}`), but that route sends `Cache-Control: public, max-age=31536000, immutable`. Cloudflare caches this route too (a second request on 21 November 2026 answered `cf-cache-status: HIT`), so note the report's `pictures` from `GET /api/reports/{slug}` before the deploy, which then answers 410, and purge those addresses in Cloudflare after it. A browser that fetched a picture before the takedown keeps its copy for up to a year, and neither the deploy nor the purge can reach it.
+A taken-down report's pictures answer 410 from the bytes route (`/api/reports/{slug}/pictures/{sha256}`), but that route sends `Cache-Control: public, max-age=31536000, immutable`. The edge that serves the site caches this route too (a second request on 21 November 2026 answered `cf-cache-status: HIT`). The apex is DNS only in our Cloudflare zone, so there is nothing of ours to purge. DigitalOcean says its edge keeps content until the next deployment and that a redeploy clears it, so the takedown's own deploy should clear the pictures. Nobody has seen that happen yet, so note the report's `pictures` from `GET /api/reports/{slug}` before the deploy, which then answers 410, and check one picture address in step 6. A browser that fetched a picture before the takedown keeps its copy for up to a year, and the deploy cannot reach it.
 
 A deploy restarts the process, which empties the in-memory caches of preview tags and API responses. A browser or proxy can keep its own copy of a page for as long as the response's `Cache-Control` allows.
 
