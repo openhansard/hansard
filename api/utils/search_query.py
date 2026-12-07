@@ -82,6 +82,8 @@ _SLASH = "/"
 _SLASH_JOINED_WORD = re.compile(
     r'(?<![^\s("-])[^\W_]+(?:[.-][^\W_]+)*(?:/[^\W_]+(?:[.-][^\W_]+)*)+(?![^\W_]|[/!*]|\?[^\W_])'
 )
+_SLASH_JOINED_RUN = re.compile(r"[^\W_]+(?:/[^\W_]+)+")
+_LETTER = re.compile(r"[^\W\d_]")
 _PROVISION_CITATION = re.compile(
     r'(?<![^\s"(])(ss?|art|cl)\.?\s+(\d{1,3}[^\W\d_]{0,3})(?![^\W_])',
     re.IGNORECASE,
@@ -326,11 +328,22 @@ def _get_exact_word(exact_word_mark: re.Match[str]) -> str:
     return _QUOTE + exact_word_mark.group(1) + _QUOTE
 
 
+# NOTE: the scraper's search vectors keep a run of letters and digits joined by slashes whole when it holds no letter, so a typed 1/2 or 24/7 still asks for the joined word and never finds "1, 2 and 3-room flats"
+def _get_split_slash_joined_run(slash_joined_run: re.Match[str]) -> str:
+    if _LETTER.search(slash_joined_run.group(0)) is None:
+        return slash_joined_run.group(0)
+    return slash_joined_run.group(0).replace(_SLASH, _WORD_SEPARATOR)
+
+
 def _get_split_slash_joined_word(slash_joined_word: re.Match[str]) -> str:
     if _CONNECTOR.fullmatch(slash_joined_word.group(0)) is not None:
         return slash_joined_word.group(0)
-    split_word = slash_joined_word.group(0).replace(_SLASH, _WORD_SEPARATOR)
-    # NOTE: the scraper's search vectors read a slash between letters or digits as a space, because Postgres reads "Malay/Muslim" as one word that no search for Muslim finds; so the typed word becomes a phrase of its parts, quoted, which keeps the exact words the joined word matched before and also finds them printed apart
+    split_word = _SLASH_JOINED_RUN.sub(
+        _get_split_slash_joined_run, slash_joined_word.group(0)
+    )
+    if split_word == slash_joined_word.group(0):
+        return split_word
+    # NOTE: the scraper's search vectors read a slash between letters or digits as a space when the run around it holds a letter, because Postgres reads "Malay/Muslim" as one word that no search for Muslim finds; so the typed word becomes a phrase of its parts, quoted, which keeps the exact words the joined word matched before and also finds them printed apart
     if _is_inside_quotes(slash_joined_word.string, slash_joined_word.start()):
         return split_word
     return _QUOTE + split_word + _QUOTE

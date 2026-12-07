@@ -36,7 +36,8 @@ HIGHLIGHT_ALL_OPTIONS = "StartSel=<mark>, StopSel=</mark>, HighlightAll=true"
 _WORD_SEPARATOR = " "
 _PREFIX_MATCH = ":*"
 _TSQUERY_OR = " | "
-_SLASH_BETWEEN_WORD_CHARACTERS = "(?<=[[:alnum:]])/(?=[[:alnum:]])"
+# NOTE: a slash between letters or digits whose run of letters, digits and slashes holds a letter, as in the scraper's search vectors; a run of digits such as 1/2 or 24/7 stays one word
+_SLASH_BETWEEN_WORD_CHARACTERS = "(?<=[[:alnum:]])(?<=[[:alpha:]][[:alnum:]/]*)/(?=[[:alnum:]])|(?<=[[:alnum:]])/(?=[[:alnum:]])(?=[[:alnum:]/]*[[:alpha:]])"
 _SPLIT_MARK = "\x01"
 _SPLIT_SLASH = "/" + _SPLIT_MARK
 _ALL_MATCHES_REPLACE_FLAG = "g"
@@ -411,7 +412,7 @@ def _get_headline_tsquery(
     )
 
 
-# NOTE: the scraper's search vectors read a slash between letters or digits as a space, and ts_headline parses the text again, so it is given the text split the same way or it would not mark "Muslim" in "Malay/Muslim"; the split adds a character the record never prints after the slash, which _get_text_without_split_marks takes out, so the text shows as printed
+# NOTE: the scraper's search vectors read a slash between letters or digits as a space when the run around it holds a letter, and ts_headline parses the text again, so it is given the text split the same way or it would not mark "Muslim" in "Malay/Muslim"; the split adds a character the record never prints after the slash, which _get_text_without_split_marks takes out, so the text shows as printed
 def _get_split_text(text_column: ColumnElement) -> ColumnElement:
     return func.regexp_replace(
         text_column,
