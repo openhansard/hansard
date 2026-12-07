@@ -38,6 +38,7 @@ export interface AttendanceData {
   person_name: string
   leave_note: AttendanceLeaveNoteData | null
   offices: AttendanceOfficeData[]
+  oath_place: string | null
 }
 
 export interface GetSittingResponse {

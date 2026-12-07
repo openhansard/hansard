@@ -21,6 +21,7 @@ function buildAttendance(
     person_name: personId === null ? '' : name,
     leave_note: null,
     offices: [],
+    oath_place: null,
   }
 }
 

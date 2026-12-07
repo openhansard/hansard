@@ -37,6 +37,7 @@ class AttendanceData(BaseModel):
     person_name: str
     leave_note: Optional[AttendanceLeaveNoteData]
     offices: list[AttendanceOfficeData]
+    oath_place: Optional[str]
 
 
 class SittingPersonData(BaseModel):

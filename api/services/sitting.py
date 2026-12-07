@@ -41,6 +41,7 @@ from schemas.sitting import (
 )
 from settings import settings
 from utils.legislative_assembly import get_legislative_assembly_election_year
+from utils.oath import get_oaths, is_oath_of_attendance
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
 from utils.sitting_date import get_sitting_date_text
@@ -57,6 +58,7 @@ _QUESTION_REPORT_TYPES = (
 _FIRST_SPEAKER_REPORT_TYPES = (ReportType.BILL, ReportType.MOTION)
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
 _CHAMBER_TITLE_COUNT = 8
+_ADMINISTRATION_OF_OATHS_TITLE = "Administration of Oaths"
 _WRITTEN_ANSWER_REPORT_TYPES = (
     ReportType.WRITTEN_ANSWER,
     ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
@@ -238,11 +240,44 @@ def _get_attendance_id_to_offices(
     return attendance_id_to_offices
 
 
+def _get_attendance_id_to_oath_place(
+    attendances: list[Attendance], reports: list[Report], session: Session
+) -> dict[int, str]:
+    oath_report_ids = [
+        report.id
+        for report in reports
+        if report.title == _ADMINISTRATION_OF_OATHS_TITLE
+        and not is_report_slug_taken_down(report.report_id)
+    ]
+    if not oath_report_ids:
+        return {}
+    attendance_id_to_oath_place: dict[int, str] = {}
+    for oath_report in CRUDReport(session).get_all_by_ids_with_markdown_content(
+        oath_report_ids
+    ):
+        if oath_report.markdown_content is None:
+            continue
+        for oath in get_oaths(oath_report.markdown_content):
+            matching_attendances = [
+                attendance
+                for attendance in attendances
+                if is_oath_of_attendance(
+                    oath, attendance.speaker_name or "", attendance.location_name or ""
+                )
+            ]
+            if len(matching_attendances) == 1:
+                attendance_id_to_oath_place.setdefault(
+                    matching_attendances[0].id, oath.place
+                )
+    return attendance_id_to_oath_place
+
+
 def _get_attendance_data(
     attendance: Attendance,
     membership_id_to_person: dict[int, Person],
     membership_id_to_leave_note: dict[int, AttendanceLeaveNoteData],
     attendance_id_to_offices: dict[int, list[AttendanceOfficeData]],
+    attendance_id_to_oath_place: dict[int, str],
 ) -> AttendanceData:
     person = (
         membership_id_to_person.get(attendance.speaker_id)
@@ -264,6 +299,7 @@ def _get_attendance_data(
             person_name="",
             leave_note=leave_note,
             offices=attendance_id_to_offices.get(attendance.id, []),
+            oath_place=attendance_id_to_oath_place.get(attendance.id),
         )
     return AttendanceData(
         name=attendance.speaker_name or "",
@@ -274,6 +310,7 @@ def _get_attendance_data(
         person_name=person.canonical_name,
         leave_note=leave_note,
         offices=attendance_id_to_offices.get(attendance.id, []),
+        oath_place=attendance_id_to_oath_place.get(attendance.id),
     )
 
 
@@ -324,6 +361,9 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
     attendance_id_to_offices = _get_attendance_id_to_offices(
         attendances, sitting_date, session
     )
+    attendance_id_to_oath_place = _get_attendance_id_to_oath_place(
+        attendances, reports, session
+    )
     sitting_numbers = [
         report.sitting_number for report in reports if report.sitting_number is not None
     ]
@@ -356,6 +396,7 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
                     membership_id_to_person,
                     membership_id_to_leave_note,
                     attendance_id_to_offices,
+                    attendance_id_to_oath_place,
                 )
                 for attendance in attendances
             ),

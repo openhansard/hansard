@@ -357,6 +357,14 @@ class CRUDReport:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_by_ids_with_markdown_content(
+        self, report_ids: list[int]
+    ) -> list[Report]:
+        statement = (
+            select(Report).where(_get_is_id_any_of(report_ids)).order_by(col(Report.id))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_id_to_parliament_number_by_ids(
         self, report_ids: list[int]
     ) -> dict[int, int]:
