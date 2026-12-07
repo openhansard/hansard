@@ -89,9 +89,15 @@ describe('groupSittingsByYear', () => {
 
   it('keeps the order it was given', () => {
     const sittings = [
-      buildSitting('1960-01-05', 0),
-      buildSitting('1959-07-01', 0),
-      buildSitting('1959-03-19', 0),
+      buildSitting('1960-01-05', 0, {
+        legislative_assembly_election_year: 1959,
+      }),
+      buildSitting('1959-07-01', 0, {
+        legislative_assembly_election_year: 1959,
+      }),
+      buildSitting('1959-03-19', 0, {
+        legislative_assembly_election_year: 1955,
+      }),
     ]
     const flattened = groupSittingsByYear(sittings).flatMap((sittingYear) =>
       sittingYear.runs.flatMap((run) => run.sittings)
