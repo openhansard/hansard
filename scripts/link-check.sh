@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Sample Official Report links through the public API and check that each one
-# answers 2xx or 3xx. Prints one line per failing link or failed API call to
+# answers 200 or 3xx. A 202 fails, because Parliament's bot filter answers a
+# challenge with 202 instead of the page. Prints one line per failing link or failed API call to
 # stdout; progress goes to stderr. Pauses DELAY seconds between requests.
 # Retries a failed API call once after RETRY_DELAY seconds, so a short outage
 # of our own site, such as a migration's table lock, doesn't count.
@@ -42,7 +43,7 @@ for type in $TYPES; do
     echo "$status $type $url" >&2
     checked=$((checked + 1))
     case $status in
-      2* | 3*) ;;
+      200 | 3*) ;;
       *)
         failed=$((failed + 1))
         statuses+="$status"$'\n'
