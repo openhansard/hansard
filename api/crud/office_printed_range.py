@@ -1,3 +1,5 @@
+from datetime import date, datetime, time
+
 from sqlmodel import Session, col, func, select
 
 from database.office_printed_range import OfficePrintedRange
@@ -32,6 +34,18 @@ class CRUDOfficePrintedRange:
             .order_by(
                 col(OfficePrintedRange.first_sitting_date), col(OfficePrintedRange.id)
             )
+        )
+        return list(self.session.exec(statement).all())
+
+    def get_all_by_membership_ids_and_sitting_date_in_range(
+        self, membership_ids: list[int], sitting_date: date
+    ) -> list[OfficePrintedRange]:
+        sitting_datetime = datetime.combine(sitting_date, time.min)
+        statement = (
+            select(OfficePrintedRange)
+            .where(col(OfficePrintedRange.speaker_id).in_(membership_ids))
+            .where(col(OfficePrintedRange.first_sitting_date) <= sitting_datetime)
+            .where(col(OfficePrintedRange.last_sitting_date) >= sitting_datetime)
         )
         return list(self.session.exec(statement).all())
 

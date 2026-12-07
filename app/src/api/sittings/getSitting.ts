@@ -1,4 +1,5 @@
 import { apiGet } from '@/api/client'
+import type { OfficeClass } from '@/constants/offices/enums'
 import type { ReportType } from '@/constants/reports/enums'
 import { useQuery } from '@tanstack/react-query'
 
@@ -23,6 +24,11 @@ export interface AttendanceLeaveNoteData {
   end_text: string | null
 }
 
+export interface AttendanceOfficeData {
+  office_printed: string
+  office_class: OfficeClass
+}
+
 export interface AttendanceData {
   name: string
   is_present: boolean
@@ -31,6 +37,7 @@ export interface AttendanceData {
   person_slug: string
   person_name: string
   leave_note: AttendanceLeaveNoteData | null
+  offices: AttendanceOfficeData[]
 }
 
 export interface GetSittingResponse {

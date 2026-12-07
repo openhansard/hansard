@@ -5,10 +5,12 @@ from typing import Optional
 from sqlmodel import Session
 
 from crud.attendance import CRUDAttendance
+from crud.attendance_office import CRUDAttendanceOffice
 from crud.division import CRUDDivision
 from crud.leave_period import CRUDLeavePeriod
 from crud.leave_period_printing import CRUDLeavePeriodPrinting
 from crud.legislative_assembly import CRUDLegislativeAssembly
+from crud.office_printed_range import CRUDOfficePrintedRange
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.sitting import CRUDSitting
@@ -28,6 +30,7 @@ from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_
 from schemas.sitting import (
     AttendanceData,
     AttendanceLeaveNoteData,
+    AttendanceOfficeData,
     GetAllSittingsResponse,
     GetSittingResponse,
     SittingChamberTitleData,
@@ -200,10 +203,46 @@ def _get_membership_id_to_leave_note(
     return membership_id_to_leave_note
 
 
+def _get_attendance_id_to_offices(
+    attendances: list[Attendance], sitting_date: date, session: Session
+) -> dict[int, list[AttendanceOfficeData]]:
+    attendance_id_to_membership_id = {
+        attendance.id: attendance.speaker_id
+        for attendance in attendances
+        if attendance.speaker_id is not None
+    }
+    printed_ranges = CRUDOfficePrintedRange(
+        session
+    ).get_all_by_membership_ids_and_sitting_date_in_range(
+        sorted(set(attendance_id_to_membership_id.values())), sitting_date
+    )
+    membership_id_and_office_printed_to_office_class = {
+        (printed_range.speaker_id, printed_range.office_printed): (
+            printed_range.office_class
+        )
+        for printed_range in printed_ranges
+    }
+    attendance_id_to_offices: dict[int, list[AttendanceOfficeData]] = {}
+    for attendance_office in CRUDAttendanceOffice(session).get_all_by_attendance_ids(
+        list(attendance_id_to_membership_id)
+    ):
+        membership_id = attendance_id_to_membership_id[attendance_office.attendance_id]
+        attendance_id_to_offices.setdefault(attendance_office.attendance_id, []).append(
+            AttendanceOfficeData(
+                office_printed=attendance_office.office_printed,
+                office_class=membership_id_and_office_printed_to_office_class[
+                    (membership_id, attendance_office.office_printed)
+                ],
+            )
+        )
+    return attendance_id_to_offices
+
+
 def _get_attendance_data(
     attendance: Attendance,
     membership_id_to_person: dict[int, Person],
     membership_id_to_leave_note: dict[int, AttendanceLeaveNoteData],
+    attendance_id_to_offices: dict[int, list[AttendanceOfficeData]],
 ) -> AttendanceData:
     person = (
         membership_id_to_person.get(attendance.speaker_id)
@@ -224,6 +263,7 @@ def _get_attendance_data(
             person_slug="",
             person_name="",
             leave_note=leave_note,
+            offices=attendance_id_to_offices.get(attendance.id, []),
         )
     return AttendanceData(
         name=attendance.speaker_name or "",
@@ -233,6 +273,7 @@ def _get_attendance_data(
         person_slug=get_person_slug(person.canonical_name),
         person_name=person.canonical_name,
         leave_note=leave_note,
+        offices=attendance_id_to_offices.get(attendance.id, []),
     )
 
 
@@ -280,6 +321,9 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
         if settings.is_leave_endpoints_enabled
         else {}
     )
+    attendance_id_to_offices = _get_attendance_id_to_offices(
+        attendances, sitting_date, session
+    )
     sitting_numbers = [
         report.sitting_number for report in reports if report.sitting_number is not None
     ]
@@ -308,7 +352,10 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
         attendance=sorted(
             (
                 _get_attendance_data(
-                    attendance, membership_id_to_person, membership_id_to_leave_note
+                    attendance,
+                    membership_id_to_person,
+                    membership_id_to_leave_note,
+                    attendance_id_to_offices,
                 )
                 for attendance in attendances
             ),

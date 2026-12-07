@@ -3,6 +3,8 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from enums import OfficeClass
+
 
 class SittingReportData(BaseModel):
     report_slug: str
@@ -21,6 +23,11 @@ class AttendanceLeaveNoteData(BaseModel):
     end_text: Optional[str]
 
 
+class AttendanceOfficeData(BaseModel):
+    office_printed: str
+    office_class: OfficeClass
+
+
 class AttendanceData(BaseModel):
     name: str
     is_present: bool
@@ -29,6 +36,7 @@ class AttendanceData(BaseModel):
     person_slug: str
     person_name: str
     leave_note: Optional[AttendanceLeaveNoteData]
+    offices: list[AttendanceOfficeData]
 
 
 class SittingPersonData(BaseModel):

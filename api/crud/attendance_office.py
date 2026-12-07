@@ -19,6 +19,16 @@ class CRUDAttendanceOffice:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_by_attendance_ids(
+        self, attendance_ids: list[int]
+    ) -> list[AttendanceOffice]:
+        statement = (
+            select(AttendanceOffice)
+            .where(col(AttendanceOffice.attendance_id).in_(attendance_ids))
+            .order_by(col(AttendanceOffice.id))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_sitting_date_to_attendance_office_by_membership_id_and_office_printed_and_sitting_date_from_and_sitting_date_to(
         self,
         membership_id: int,
