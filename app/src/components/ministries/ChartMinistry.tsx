@@ -6,6 +6,7 @@ import type {
   LegislativeAssemblyData,
   ParliamentData,
 } from '@/api/parliaments/getAllParliaments'
+import { ChartAssemblyHeading } from '@/components/layout/ChartAssemblyHeading'
 import { ChartColumnShades } from '@/components/layout/ChartColumnShades'
 import { ChartParliamentAxis } from '@/components/layout/ChartParliamentAxis'
 import { ChartRecordBar } from '@/components/layout/ChartRecordBar'
@@ -291,6 +292,7 @@ export function ChartMinistry({
             columns={columns}
             className="left-[23.5rem] @max-[480px]:left-[12rem]"
           />
+          <ChartAssemblyHeading columns={columns} />
           <ChartParliamentAxis
             labels={parliamentLabels}
             trackRef={parliamentTrackRef}
