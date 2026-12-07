@@ -23,7 +23,6 @@ import {
   HTTP_GONE,
   REFERENCED_WRITTEN_ANSWER_LABEL,
   REFERENCING_ORAL_ANSWER_LABEL,
-  REPORT_RECORD_NAME,
   SPEECH_ANCHOR_MAX_LENGTH,
 } from '@/constants/reports/constants'
 import { SEARCH_WORDS_MAX_LENGTH } from '@/constants/search/constants'
@@ -115,7 +114,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
       useGetReportAttachedFiles({ report_slug: reportSlug })
     useDocumentTitle(
       data &&
-        `${formatReportPageTitle(data)}, ${formatSittingDate(data.sitting_date)}, ${REPORT_RECORD_NAME}`
+        `${formatReportPageTitle(data)}, ${formatSittingDate(data.sitting_date)}`
     )
 
     function retryReport() {

@@ -72,7 +72,6 @@ _DEFAULT_DESCRIPTION = (
     "Search by MP, constituency or date. Not an official Parliament site."
 )
 _HOME_TITLE = "Open Hansard: search Singapore Parliament debates since 1955"
-_REPORT_RECORD_NAME = "Singapore Hansard"
 _PERSON_TITLE_SUFFIX = "speeches in Parliament"
 _LEGISLATIVE_ASSEMBLY_PERSON_TITLE_SUFFIX = "speeches in the Legislative Assembly"
 _ACT_TITLE_SUFFIX = "Bills and debates in Parliament"
@@ -460,16 +459,16 @@ def _get_report_title(
     report_part: Optional[BillReportPart],
 ) -> str:
     if report_part == BillReportPart.MINISTERS_REPLY:
-        return f"{_MINISTERS_REPLY_TITLE_LABEL}, {title}, {sitting_date_label}, {_REPORT_RECORD_NAME}"
+        return f"{_MINISTERS_REPLY_TITLE_LABEL}, {title}, {sitting_date_label}"
     if report_part == BillReportPart.SECOND_READING_DEBATE_RESUMED:
-        return f"{_SECOND_READING_DEBATE_RESUMED_TITLE_LABEL}, {title}, {sitting_date_label}, {_REPORT_RECORD_NAME}"
+        return f"{_SECOND_READING_DEBATE_RESUMED_TITLE_LABEL}, {title}, {sitting_date_label}"
     if not stage_lines:
-        return f"{title}, {sitting_date_label}, {_REPORT_RECORD_NAME}"
+        return f"{title}, {sitting_date_label}"
     bill_title = _LEADING_THE.sub(_EMPTY_LABEL, title)
     if report_part == BillReportPart.SECOND_AND_THIRD_READING:
-        return f"{_SECOND_AND_THIRD_READING_TITLE_LABEL} of the {bill_title}, {sitting_date_label}, {_REPORT_RECORD_NAME}"
+        return f"{_SECOND_AND_THIRD_READING_TITLE_LABEL} of the {bill_title}, {sitting_date_label}"
     stage_label = _get_stage_title_label(stage_lines[0].stage)
-    return f"{stage_label} of the {bill_title}, {sitting_date_label}, {_REPORT_RECORD_NAME}"
+    return f"{stage_label} of the {bill_title}, {sitting_date_label}"
 
 
 # NOTE: a Bill debate opens on an order line with no speaker, so the description is that line, then the first speaker outside the chair, who moves the Bill
