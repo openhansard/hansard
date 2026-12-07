@@ -15,9 +15,11 @@ const SKELETON_ROLE_LANE_COUNT = 4
 
 const NO_AXIS_TITLE = ''
 
+// A current ministry's chart runs past one screen, so the skeleton fills the
+// screen and the footer stays out of view until the chart lands
 export function SkeletonMinistry() {
   return (
-    <div className="space-y-8">
+    <div className="min-h-screen space-y-8">
       <SkeletonPageHeader
         descriptionLineCount={0}
         breadcrumb={
