@@ -263,6 +263,10 @@ _POLICIES_PRIVACY_COUNTING_SUFFIX = " to collect anonymous statistics about visi
 _POLICIES_PRIVACY_LAST_VISIT_PARAGRAPH = "Your browser stores the date of your last visit to help count returning visitors. This date is never sent to the site."
 _COVERAGE_TITLE = "What the archive covers"
 # NOTE: the same words as the summary in app/src/routes/about.coverage.index.tsx
+_COVERAGE_EXCLUDED_COUNCIL_PARAGRAPH = (
+    "The record does not include debates of the Legislative Council (1948 to 1955)."
+)
+_COVERAGE_EXCLUDED_HOUSE_PARAGRAPH = "The record also excludes debates of Malaysia's House of Representatives (1963 to 1965). Fifteen Legislative Assembly members sat there during those years. Their debates there are in Malaysia's Official Report."
 _COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report."
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
@@ -1777,6 +1781,13 @@ def _get_coverage_summary_lines(coverage: GetCoverageResponse) -> list[str]:
     return [f"<p>{escape(summary)}</p>"]
 
 
+def _get_coverage_excluded_lines() -> list[str]:
+    return [
+        f"<p>{escape(_COVERAGE_EXCLUDED_COUNCIL_PARAGRAPH)}</p>",
+        f"<p>{escape(_COVERAGE_EXCLUDED_HOUSE_PARAGRAPH)}</p>",
+    ]
+
+
 def _get_coverage_report_an_error_lines(contact_email: Optional[str]) -> list[str]:
     if contact_email is None:
         return []
@@ -2041,6 +2052,7 @@ def _get_coverage_html(
             _PAGE_TEXT_START,
             f"<h1>{escape(_COVERAGE_TITLE)}</h1>",
             *_get_coverage_summary_lines(coverage),
+            *_get_coverage_excluded_lines(),
             *_get_coverage_holdings_lines(coverage),
             *_get_coverage_text_gathered_lines(),
             *_get_coverage_attribution_lines(),

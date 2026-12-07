@@ -481,12 +481,18 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
 
     lines = _get_root_contents(client.get("/about/coverage").text).split("\n")
 
-    assert lines[:3] == [
+    assert lines[:5] == [
         "<main data-page-text>",
         "<h1>What the archive covers</h1>",
         "<p>The archive covers debates of the Legislative Assembly and "
         "Parliament from 22 April 1955 to 4 August 2026. It copies text from "
         "Parliament&#x27;s Official Report.</p>",
+        "<p>The record does not include debates of the Legislative Council "
+        "(1948 to 1955).</p>",
+        "<p>The record also excludes debates of Malaysia&#x27;s House of "
+        "Representatives (1963 to 1965). Fifteen Legislative Assembly members "
+        "sat there during those years. Their debates there are in "
+        "Malaysia&#x27;s Official Report.</p>",
     ]
     assert [line for line in lines if line.startswith("<h2")] == [
         '<h2 id="counts">What the archive holds</h2>',

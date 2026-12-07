@@ -229,6 +229,18 @@ export const Route = createFileRoute('/about/coverage/')({
 
         {renderSummary()}
 
+        <p className="max-w-prose">
+          The record does not include debates of the Legislative Council (1948
+          to 1955).
+        </p>
+
+        <p className="max-w-prose">
+          The record also excludes debates of Malaysia&apos;s House of
+          Representatives (1963 to 1965). Fifteen Legislative Assembly members
+          sat there during those years. Their debates there are in
+          Malaysia&apos;s Official Report.
+        </p>
+
         {renderHoldings()}
 
         <section aria-labelledby="text-gathered" className="space-y-4">
