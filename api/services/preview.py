@@ -806,7 +806,15 @@ def _get_reports_sentence(reports: list[Report]) -> str:
     )
     if len(reports) > _LISTED_REPORT_COUNT:
         return f"{len(reports):,} reports, among them {listed_titles}."
-    return f"{listed_titles}."
+    word = _REPORT_WORD if len(reports) == 1 else _REPORTS_WORD
+    return f"{len(reports):,} {word}: {listed_titles}."
+
+
+def _get_sitting_chamber_sentence(report: Report) -> str:
+    parliament_label = _get_parliament_label(report.parliament_number)
+    if report.sitting_number is None:
+        return f"{parliament_label}."
+    return f"{parliament_label}, sitting {report.sitting_number}."
 
 
 def _get_sitting_description(reports: list[Report]) -> str:
@@ -815,7 +823,12 @@ def _get_sitting_description(reports: list[Report]) -> str:
     ]
     if not shown_reports:
         return _DEFAULT_DESCRIPTION
-    return _get_reports_sentence(shown_reports)
+    return _SENTENCE_SEPARATOR.join(
+        [
+            _get_sitting_chamber_sentence(shown_reports[0]),
+            _get_reports_sentence(shown_reports),
+        ]
+    )
 
 
 def _get_sitting_preview(sitting_date: date, session: Session) -> PreviewData:
