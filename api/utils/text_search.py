@@ -36,6 +36,11 @@ HIGHLIGHT_ALL_OPTIONS = "StartSel=<mark>, StopSel=</mark>, HighlightAll=true"
 _WORD_SEPARATOR = " "
 _PREFIX_MATCH = ":*"
 _TSQUERY_OR = " | "
+_SLASH_BETWEEN_WORD_CHARACTERS = "(?<=[[:alnum:]])/(?=[[:alnum:]])"
+_SPLIT_MARK = "\x01"
+_SPLIT_SLASH = "/" + _SPLIT_MARK
+_ALL_MATCHES_REPLACE_FLAG = "g"
+_NO_TEXT = ""
 
 
 # NOTE: rum 1.3 drops matches when one tsquery holds a lexeme both as a prefix and whole ('con':* | 'con' found 564 paragraphs where a scan finds 391,638), so the leading parts stop one letter short of the root, and a part equal to the root's stem becomes the stem's prefix; never put the root back among the parts
@@ -406,21 +411,38 @@ def _get_headline_tsquery(
     )
 
 
-def get_headline(query: str, text_column: ColumnElement, options: str) -> ColumnElement:
+# NOTE: the scraper's search vectors read a slash between letters or digits as a space, and ts_headline parses the text again, so it is given the text split the same way or it would not mark "Muslim" in "Malay/Muslim"; the split adds a character the record never prints after the slash, which _get_text_without_split_marks takes out, so the text shows as printed
+def _get_split_text(text_column: ColumnElement) -> ColumnElement:
+    return func.regexp_replace(
+        text_column,
+        _SLASH_BETWEEN_WORD_CHARACTERS,
+        _SPLIT_SLASH,
+        _ALL_MATCHES_REPLACE_FLAG,
+    )
+
+
+def _get_text_without_split_marks(headline: ColumnElement) -> ColumnElement:
+    return func.replace(headline, _SPLIT_MARK, _NO_TEXT)
+
+
+def _get_split_text_headline(
+    query: str, text_column: ColumnElement, options: str
+) -> ColumnElement:
     search_query_groups = get_search_query_groups(query)
+    split_text = _get_split_text(text_column)
     if (
         not is_quote_in_query(query)
         or get_quoted_websearch_query(search_query_groups) == ""
     ):
         return func.ts_headline(
             TEXT_SEARCH_CONFIGURATION,
-            text_column,
+            split_text,
             _get_headline_tsquery(query, search_query_groups),
             options,
         )
     exact_headline = func.ts_headline(
         EXACT_TEXT_SEARCH_CONFIGURATION,
-        text_column,
+        split_text,
         func.websearch_to_tsquery(
             EXACT_TEXT_SEARCH_CONFIGURATION,
             get_words_to_mark_websearch_query(search_query_groups),
@@ -451,4 +473,23 @@ def get_headline(query: str, text_column: ColumnElement, options: str) -> Column
         exact_headline,
         reduce(lambda left, right: left.op("||")(right), stemmed_tsqueries),
         HIGHLIGHT_ALL_OPTIONS,
+    )
+
+
+def get_headline(query: str, text_column: ColumnElement, options: str) -> ColumnElement:
+    return _get_text_without_split_marks(
+        _get_split_text_headline(query, text_column, options)
+    )
+
+
+def get_all_matches_marked_text(
+    text_column: ColumnElement, tsquery: ColumnElement
+) -> ColumnElement:
+    return _get_text_without_split_marks(
+        func.ts_headline(
+            TEXT_SEARCH_CONFIGURATION,
+            _get_split_text(text_column),
+            tsquery,
+            HIGHLIGHT_ALL_OPTIONS,
+        )
     )
