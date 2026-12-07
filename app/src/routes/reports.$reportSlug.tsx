@@ -171,7 +171,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
           )}
         </div>
         {isLoadingLinks || isWaitingForAttachedFiles ? (
-          <SkeletonReportEnd />
+          <SkeletonReportEnd sittingDate={data.sitting_date} />
         ) : (
           <>
             {hasRelatedReportLines && (

@@ -1,7 +1,7 @@
 import { SkeletonInline } from '@/components/layout/SkeletonInline'
 import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
+import { SkeletonSource } from '@/components/layout/SkeletonSource'
 import { BreadcrumbSitting } from '@/components/sittings/BreadcrumbSitting'
-import { SkeletonSittingSource } from '@/components/sittings/SkeletonSittingSource'
 import { TextAttendanceRowLabel } from '@/components/sittings/TextAttendanceRowLabel'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -93,7 +93,7 @@ export function SkeletonSitting() {
           ))}
         </div>
       </div>
-      <SkeletonSittingSource sittingDate={undefined} />
+      <SkeletonSource sittingDate={undefined} />
     </div>
   )
 }

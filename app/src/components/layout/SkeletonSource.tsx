@@ -6,13 +6,11 @@ import {
 } from '@/constants/constants'
 import { formatSittingDate } from '@/lib/format'
 
-interface SkeletonSittingSourceProps {
+interface SkeletonSourceProps {
   sittingDate: string | undefined
 }
 
-export function SkeletonSittingSource({
-  sittingDate,
-}: SkeletonSittingSourceProps) {
+export function SkeletonSource({ sittingDate }: SkeletonSourceProps) {
   return (
     <div className="border-separator space-y-1 border-t pt-4">
       <p className="print-source text-muted-foreground text-sm">

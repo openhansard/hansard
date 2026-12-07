@@ -6,6 +6,7 @@ import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { ListAttachedFiles } from '@/components/layout/ListAttachedFiles'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { SkeletonSource } from '@/components/layout/SkeletonSource'
 import { TextSource } from '@/components/layout/TextSource'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { BreadcrumbSitting } from '@/components/sittings/BreadcrumbSitting'
@@ -15,7 +16,6 @@ import { NoticeAttendanceUnavailable } from '@/components/sittings/NoticeAttenda
 import { NoticeErrorSitting } from '@/components/sittings/NoticeErrorSitting'
 import { NoticeNotFoundSitting } from '@/components/sittings/NoticeNotFoundSitting'
 import { SkeletonSitting } from '@/components/sittings/SkeletonSitting'
-import { SkeletonSittingSource } from '@/components/sittings/SkeletonSittingSource'
 import {
   ATTACHED_FILES_HEADING,
   ATTACHED_FILES_HEADING_ID,
@@ -152,7 +152,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           </section>
         )}
         {isLoadingAttachedFiles ? (
-          <SkeletonSittingSource sittingDate={data.sitting_date} />
+          <SkeletonSource sittingDate={data.sitting_date} />
         ) : (
           <div className="border-separator space-y-1 border-t pt-4">
             <TextSource

@@ -1,34 +1,23 @@
 import type { GetReportResponse } from '@/api/reports/getReport'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { LinkExternal } from '@/components/layout/LinkExternal'
+import { BreadcrumbReport } from '@/components/reports/BreadcrumbReport'
 import { ButtonCopyCitation } from '@/components/reports/ButtonCopyCitation'
 import { ListReportMetadata } from '@/components/reports/ListReportMetadata'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { PopoverTimeline } from '@/components/reports/PopoverTimeline'
 import { PopoverWhoSpoke } from '@/components/reports/PopoverWhoSpoke'
 import { TextAskedBy } from '@/components/reports/TextAskedBy'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import { PAGE_TITLE_CLASS_NAME } from '@/constants/constants'
 import {
   REPORT_HEADER_ACTION_CLASS_NAME,
   REPORT_HEADER_CLASS_NAME,
   REPORT_HEADER_MAIN_CLASS_NAME,
-  REPORT_HEADER_TRAIL_CLASS_NAME,
 } from '@/constants/reports/constants'
 import { isTimelineShown } from '@/lib/billTimeline'
 import { buildReportCitation } from '@/lib/citation'
-import { formatSittingDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { getWhoSpokeEntries, isWhoSpokeShown } from '@/lib/whoSpoke'
-import { Link } from '@tanstack/react-router'
-import { ChevronLeft } from 'lucide-react'
 
 interface SectionReportHeaderProps {
   report: GetReportResponse
@@ -45,36 +34,7 @@ export function SectionReportHeader({
   const hasWhoSpoke = isWhoSpokeShown(report, whoSpokeEntries)
   return (
     <div className={REPORT_HEADER_CLASS_NAME}>
-      <Breadcrumb
-        className={cn(REPORT_HEADER_TRAIL_CLASS_NAME, 'print:hidden')}
-      >
-        <BreadcrumbList>
-          <BreadcrumbItem className="max-sm:hidden">
-            <BreadcrumbLink asChild>
-              <Link to="/">Home</Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator className="max-sm:hidden" />
-          <BreadcrumbItem>
-            <BreadcrumbLink
-              asChild
-              className="max-sm:text-link max-sm:-my-1.5 max-sm:inline-flex max-sm:items-center max-sm:gap-1 max-sm:py-3 max-sm:font-medium"
-            >
-              <Link
-                to="/sittings/$sittingDate"
-                params={{ sittingDate: report.sitting_date }}
-              >
-                <ChevronLeft aria-hidden="true" className="size-4 sm:hidden" />
-                {formatSittingDate(report.sitting_date)}
-              </Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator className="max-sm:hidden" />
-          <BreadcrumbItem className="max-sm:hidden">
-            <BreadcrumbPage>Report</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <BreadcrumbReport sittingDate={report.sitting_date} />
       <div className={REPORT_HEADER_MAIN_CLASS_NAME}>
         <div className="mb-0.5 flex">
           <PopoverReportType reportType={report.report_type} />
