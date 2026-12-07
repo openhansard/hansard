@@ -63,6 +63,7 @@ export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
     const otherActCount = event.isNewestReading
       ? formatOtherActCount(event.bill.act_count)
       : null
+    const readingDate = formatSittingDate(event.report.sitting_date)
     return (
       <li
         className={cn(
@@ -70,15 +71,19 @@ export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
           TIMELINE_FILLED_MARKER_CLASS_NAME
         )}
       >
+        <span className="tabular-nums">{readingDate}</span>
+        <span className={TIMELINE_LABEL_CLASS_NAME}>{event.label}</span>
         <Link
           to="/reports/$reportSlug"
           params={{ reportSlug: event.report.report_slug }}
-          className={cn(VISITED_EMPHASISED_LINK_CLASS_NAME, 'tabular-nums')}
+          aria-label={`${event.report.title}, ${event.label}, ${readingDate}`}
+          className={cn(
+            VISITED_EMPHASISED_LINK_CLASS_NAME,
+            TIMELINE_TITLE_CLASS_NAME
+          )}
         >
-          {formatSittingDate(event.report.sitting_date)}
+          {event.report.title}
         </Link>
-        <span className={TIMELINE_LABEL_CLASS_NAME}>{event.label}</span>
-        <span className={TIMELINE_TITLE_CLASS_NAME}>{event.report.title}</span>
         {otherActCount !== null && (
           <span className={TIMELINE_LABEL_CLASS_NAME}>{otherActCount}</span>
         )}
