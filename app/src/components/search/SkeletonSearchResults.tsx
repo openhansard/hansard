@@ -1,5 +1,7 @@
+import { SkeletonInline } from '@/components/layout/SkeletonInline'
 import { TextWordFormsNote } from '@/components/search/TextWordFormsNote'
 import { Skeleton } from '@/components/ui/skeleton'
+import type { ReactNode } from 'react'
 
 const SPEECH_SNIPPET_COUNT = 2
 
@@ -11,6 +13,8 @@ interface SkeletonSearchResultsProps {
   hasWordFormsNote: boolean
   exactWord: string | undefined
   hasSnippets: boolean
+  pluralNoun?: string
+  sortControl?: ReactNode
 }
 
 export function SkeletonSearchResults({
@@ -19,6 +23,8 @@ export function SkeletonSearchResults({
   hasWordFormsNote,
   exactWord,
   hasSnippets,
+  pluralNoun,
+  sortControl,
 }: SkeletonSearchResultsProps) {
   const rows = (
     <ol aria-busy="true">
@@ -58,11 +64,10 @@ export function SkeletonSearchResults({
     <div className="space-y-4">
       <div className="space-y-2">
         <div className="flex flex-col items-start gap-2">
-          <Skeleton className="h-5 w-40" />
-          <div className="flex w-44 flex-col gap-2 min-[32rem]:hidden">
-            <Skeleton className="h-3.5 w-10" />
-            <Skeleton className="h-9 w-full" />
-          </div>
+          <p className="text-muted-foreground text-sm">
+            <SkeletonInline className="h-3.5 w-10" /> {pluralNoun}
+          </p>
+          {sortControl}
         </div>
         {hasWordFormsNote && (
           <div className="invisible" aria-hidden="true">

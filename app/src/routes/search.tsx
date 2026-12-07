@@ -397,8 +397,27 @@ export const Route = createFileRoute('/search')({
       return null
     }
 
+    const formDefaultValues: FormSearchValues = {
+      q: q ?? '',
+      parliament: parliament === undefined ? FILTER_ALL : String(parliament),
+      type: type ?? FILTER_ALL,
+      from: from ?? '',
+      to: to ?? '',
+      person: person ?? null,
+      constituency: constituency ?? '',
+      ministry: ministry ?? '',
+      act: act ?? '',
+      sort: sort ?? defaultSort,
+    }
+
     function renderForm() {
-      if (parliaments.isLoading) return <SkeletonFormSearch />
+      if (parliaments.isLoading)
+        return (
+          <SkeletonFormSearch
+            defaultValues={formDefaultValues}
+            onSubmit={applySearch}
+          />
+        )
       if (parliaments.isLoadingError || !parliaments.data) {
         return (
           <NoticeErrorParliaments
@@ -409,19 +428,7 @@ export const Route = createFileRoute('/search')({
       }
       return (
         <FormSearch
-          defaultValues={{
-            q: q ?? '',
-            parliament:
-              parliament === undefined ? FILTER_ALL : String(parliament),
-            type: type ?? FILTER_ALL,
-            from: from ?? '',
-            to: to ?? '',
-            person: person ?? null,
-            constituency: constituency ?? '',
-            ministry: ministry ?? '',
-            act: act ?? '',
-            sort: sort ?? defaultSort,
-          }}
+          defaultValues={formDefaultValues}
           parliaments={parliaments.data.parliaments}
           onSubmit={applySearch}
         />
@@ -437,6 +444,8 @@ export const Route = createFileRoute('/search')({
             hasWordFormsNote={hasWords}
             exactWord={exactWord}
             hasSnippets
+            pluralNoun={hasWords ? 'paragraph matches' : 'paragraphs'}
+            sortControl={renderSortControl()}
           />
         )
       if (speeches.isLoadingError || !speeches.data) {
@@ -523,6 +532,8 @@ export const Route = createFileRoute('/search')({
             hasWordFormsNote={hasWords}
             exactWord={exactWord}
             hasSnippets={false}
+            pluralNoun={hasWords ? 'title matches' : 'reports'}
+            sortControl={renderSortControl()}
           />
         )
       if (reports.isLoadingError || !reports.data) {
