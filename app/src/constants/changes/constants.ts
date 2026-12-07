@@ -13,7 +13,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/reports/$reportSlug',
-          params: { reportSlug: 'oral-answer-4258' },
+          params: { reportSlug: 'oral-answer-4089' },
         }),
       },
     ],
@@ -41,7 +41,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/people',
-          search: { sitting: 'true', constituency: 'Sengkang' },
+          search: { sitting: 'true', constituency: 'Punggol' },
         }),
       },
     ],
@@ -69,7 +69,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/ministries/$ministrySlug',
-          params: { ministrySlug: 'transport' },
+          params: { ministrySlug: 'energy-trade-and-industry' },
         }),
       },
     ],
@@ -83,8 +83,8 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/reports/$reportSlug',
-          params: { reportSlug: '00004766-WA.00002617-WA_1' },
-          hash: 's415',
+          params: { reportSlug: '00075636-WA.00073111-ZZ_1' },
+          hash: 's247',
           hashScrollIntoView: false,
         }),
       },
@@ -99,7 +99,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/people/$personSlug',
-          params: { personSlug: '170-k-shanmugam' },
+          params: { personSlug: '255-gan-kim-yong' },
           hash: 'reports',
         }),
       },
@@ -120,7 +120,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/people/$personSlug',
-          params: { personSlug: '384-desmond-choo' },
+          params: { personSlug: '255-gan-kim-yong' },
           search: { type: ReportType.WRITTEN_ANSWER },
           hash: 'reports',
         }),
@@ -136,7 +136,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/people/$personSlug',
-          params: { personSlug: '101-goh-chok-tong' },
+          params: { personSlug: '255-gan-kim-yong' },
         }),
       },
     ],
@@ -148,7 +148,10 @@ export const SITE_CHANGES: SiteChange[] = [
     examples: [
       {
         label: 'View example',
-        options: linkOptions({ to: '/search', search: { q: 'organi?ation' } }),
+        options: linkOptions({
+          to: '/search',
+          search: { q: 'organi?ation', person: 255 },
+        }),
       },
     ],
   },
@@ -161,7 +164,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/reports/$reportSlug',
-          params: { reportSlug: 'written-answer-25595' },
+          params: { reportSlug: 'written-answer-23348' },
         }),
       },
     ],
@@ -175,14 +178,14 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'See an Act',
         options: linkOptions({
           to: '/acts/$ssoCode',
-          params: { ssoCode: 'ACRAA2004' },
+          params: { ssoCode: 'CLLTCA2019' },
         }),
       },
       {
         label: 'See a Bill',
         options: linkOptions({
           to: '/reports/$reportSlug',
-          params: { reportSlug: 'bill-767' },
+          params: { reportSlug: 'bill-375' },
         }),
       },
     ],
@@ -194,7 +197,10 @@ export const SITE_CHANGES: SiteChange[] = [
     examples: [
       {
         label: 'View example',
-        options: linkOptions({ to: '/search', search: { q: 's 33B' } }),
+        options: linkOptions({
+          to: '/search',
+          search: { q: 'housing NOT HDB', person: 255 },
+        }),
       },
     ],
   },
@@ -207,7 +213,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/reports/$reportSlug',
-          params: { reportSlug: 'motion-2759' },
+          params: { reportSlug: 'oral-answer-4089' },
         }),
       },
     ],
@@ -221,7 +227,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/people/$personSlug',
-          params: { personSlug: '399-louis-ng-kok-kwang' },
+          params: { personSlug: '255-gan-kim-yong' },
         }),
       },
     ],
@@ -233,7 +239,10 @@ export const SITE_CHANGES: SiteChange[] = [
     examples: [
       {
         label: 'View example',
-        options: linkOptions({ to: '/search', search: { q: 'housing' } }),
+        options: linkOptions({
+          to: '/search',
+          search: { q: 'housing', person: 255 },
+        }),
       },
     ],
   },
@@ -247,8 +256,7 @@ export const SITE_CHANGES: SiteChange[] = [
         options: linkOptions({
           to: '/reports/$reportSlug',
           params: {
-            reportSlug:
-              '00069452-ZZ.00058799-ZZ_1#id010_19830323_S0003_T00042-budget',
+            reportSlug: '00004819-WA.00004598-WA_1',
           },
         }),
       },
@@ -263,7 +271,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/search',
-          search: { q: '-housing', person: 101 },
+          search: { q: '-housing', person: 255 },
         }),
       },
     ],
@@ -277,7 +285,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/reports/$reportSlug',
-          params: { reportSlug: 'matter-adj-1774' },
+          params: { reportSlug: 'oral-answer-4089' },
         }),
       },
     ],
@@ -289,7 +297,10 @@ export const SITE_CHANGES: SiteChange[] = [
     examples: [
       {
         label: 'View example',
-        options: linkOptions({ to: '/search', search: { q: 'transport' } }),
+        options: linkOptions({
+          to: '/search',
+          search: { q: 'transport', person: 255 },
+        }),
       },
     ],
   },
@@ -300,7 +311,10 @@ export const SITE_CHANGES: SiteChange[] = [
     examples: [
       {
         label: 'View example',
-        options: linkOptions({ to: '/search', search: { q: '"housing"' } }),
+        options: linkOptions({
+          to: '/search',
+          search: { q: '"housing"', person: 255 },
+        }),
       },
     ],
   },
@@ -313,7 +327,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/search',
-          search: { q: 'housing', constituency: 'sengkang' },
+          search: { q: 'housing', constituency: 'punggol' },
         }),
       },
     ],
