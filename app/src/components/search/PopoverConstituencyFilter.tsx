@@ -104,7 +104,7 @@ export function PopoverConstituencyFilter({
   }
 
   return (
-    <Popover modal open={isOpen} onOpenChange={changeOpen}>
+    <Popover open={isOpen} onOpenChange={changeOpen}>
       <PopoverTrigger asChild>
         <Button
           id={id}
