@@ -8,6 +8,7 @@ import { HeadingSection } from '@/components/layout/HeadingSection'
 import { NoticeErrorLoadMore } from '@/components/layout/NoticeErrorLoadMore'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
+import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
 import { ListPersonBillsByParliament } from '@/components/people/ListPersonBillsByParliament'
 import { ListPersonReports } from '@/components/people/ListPersonReports'
@@ -257,14 +258,6 @@ export const Route = createFileRoute('/people/$personSlug')({
       )
     }
 
-    function renderMutedCount(count: number | undefined) {
-      return count === undefined ? null : (
-        <span className="text-muted-foreground tabular-nums">
-          {count.toLocaleString(NUMBER_LOCALE)}
-        </span>
-      )
-    }
-
     if (!(personId >= LOWEST_PERSON_ID)) return <NoticeNotFoundPerson />
     if (person.isLoading) return <SkeletonPerson />
     if (person.isLoadingError && isNotFoundError(person.error)) {
@@ -406,15 +399,28 @@ export const Route = createFileRoute('/people/$personSlug')({
               >
                 <TabsTrigger value={FILTER_ALL}>
                   All reports
-                  {renderMutedCount(firstReportsPage?.total_count)}
+                  <TextMutedCount
+                    count={firstReportsPage?.total_count}
+                    isLoading={reports.isLoading}
+                  />
                 </TabsTrigger>
                 <TabsTrigger value={PersonReportFilter.ASKED}>
                   Questions asked
-                  {renderMutedCount(firstReportsPage?.questions_asked_count)}
+                  <TextMutedCount
+                    count={firstReportsPage?.questions_asked_count}
+                    isLoading={reports.isLoading}
+                  />
                 </TabsTrigger>
                 <TabsTrigger value={PersonBillsFilter.BILLS}>
                   Bills spoken on
-                  {renderMutedCount(billGroups && countPersonBills(billGroups))}
+                  <TextMutedCount
+                    count={billGroups && countPersonBills(billGroups)}
+                    isLoading={
+                      billGroups === undefined &&
+                      !bills.isLoadingError &&
+                      !bills.isFetchNextPageError
+                    }
+                  />
                 </TabsTrigger>
               </TabsList>
               {filter === undefined && (
@@ -436,7 +442,7 @@ export const Route = createFileRoute('/people/$personSlug')({
                       >
                         <span className="flex w-full justify-between gap-4">
                           {REPORT_TYPE_LABELS[typeCount.report_type]}
-                          {renderMutedCount(typeCount.count)}
+                          <TextMutedCount count={typeCount.count} />
                         </span>
                       </SelectItem>
                     ))}
