@@ -27,6 +27,7 @@ from enums import (
     SearchSort,
 )
 from exceptions.act import ActNotFoundException
+from exceptions.legislative_assembly import LegislativeAssemblyNotFoundException
 from exceptions.office import OfficeMinistryNotFoundException
 from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
@@ -65,7 +66,7 @@ from schemas.office import (
     OfficeMisreadData,
     PrintedRangeData,
 )
-from schemas.parliament import ParliamentData
+from schemas.parliament import LegislativeAssemblyData, ParliamentData
 from schemas.person import (
     GetPersonReportsResponse,
     GetPersonResponse,
@@ -570,6 +571,7 @@ _PRINTED_WITH_L_FOR_1_NOTE = (
 _NAME_LIST_SEPARATOR = ", "
 _NAME_LIST_LAST_SEPARATOR = " and "
 _PARLIAMENT_PARAMETER = "parliament"
+_ASSEMBLY_PARAMETER = "assembly"
 _SEARCH_PATH = "/search"
 _SEARCH_EXAMPLE_PATH = "/search?q=your+words"
 _SEARCH_FORM_HTML = (
@@ -1217,6 +1219,39 @@ def _get_parliament_label(parliament_number: int) -> str:
     return f"Parliament {parliament_number}"
 
 
+def _get_legislative_assembly_label(
+    first_sitting_date: date, last_sitting_date: date
+) -> str:
+    return (
+        f"{_LEGISLATIVE_ASSEMBLY_LABEL} "
+        f"({first_sitting_date.year}{_DATE_RANGE_SEPARATOR}{last_sitting_date.year})"
+    )
+
+
+def _get_election_year_to_legislative_assembly_label(
+    legislative_assemblies: list[LegislativeAssemblyData],
+) -> dict[int, str]:
+    return {
+        legislative_assembly.election_year: _get_legislative_assembly_label(
+            legislative_assembly.first_sitting_date,
+            legislative_assembly.last_sitting_date,
+        )
+        for legislative_assembly in legislative_assemblies
+    }
+
+
+def _get_membership_label(
+    parliament_number: int,
+    legislative_assembly_election_year: Optional[int],
+    election_year_to_legislative_assembly_label: dict[int, str],
+) -> str:
+    if legislative_assembly_election_year is None:
+        return _get_parliament_label(parliament_number)
+    return election_year_to_legislative_assembly_label[
+        legislative_assembly_election_year
+    ]
+
+
 def _get_sitting_item_html(sitting: SittingData) -> str:
     return (
         f'<li><a href="{SITTING_PATH_PREFIX}{escape(sitting.sitting_date.isoformat())}">'
@@ -1230,17 +1265,35 @@ def _get_search_example_url(site_url: Optional[str]) -> str:
     return f"{site_url.rstrip(URL_SEPARATOR)}{_SEARCH_EXAMPLE_PATH}"
 
 
+def _get_parliament_item_htmls(
+    parliament: ParliamentData, legislative_assemblies: list[LegislativeAssemblyData]
+) -> list[str]:
+    if parliament.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
+        return [
+            f'<li><a href="/sittings?{_ASSEMBLY_PARAMETER}={escape(str(legislative_assembly.election_year))}">'
+            f"{escape(_get_legislative_assembly_label(legislative_assembly.first_sitting_date, legislative_assembly.last_sitting_date))}</a></li>"
+            for legislative_assembly in legislative_assemblies
+        ]
+    return [
+        f'<li><a href="/sittings?parliament={escape(str(parliament.parliament_number))}">'
+        f"{escape(_get_parliament_label(parliament.parliament_number))}</a></li>"
+    ]
+
+
 def _get_home_html(
     title: str,
     description: str,
     search_example_url: str,
     parliaments: list[ParliamentData],
+    legislative_assemblies: list[LegislativeAssemblyData],
     recent_sittings: list[SittingData],
 ) -> str:
     parliament_items = [
-        f'<li><a href="/sittings?parliament={escape(str(parliament.parliament_number))}">'
-        f"{escape(_get_parliament_label(parliament.parliament_number))}</a></li>"
+        parliament_item
         for parliament in parliaments
+        for parliament_item in _get_parliament_item_htmls(
+            parliament, legislative_assemblies
+        )
     ]
     sitting_items = [_get_sitting_item_html(sitting) for sitting in recent_sittings]
     return _LINE_SEPARATOR.join(
@@ -1265,13 +1318,13 @@ def _get_home_html(
 
 
 def _get_parliament_sittings_html(
-    title: str, parliament_number: int, sittings: list[SittingData]
+    title: str, heading: str, sittings: list[SittingData]
 ) -> str:
     return _LINE_SEPARATOR.join(
         [
             _PAGE_TEXT_START,
             f"<h1>{escape(title)}</h1>",
-            f"<h2>{escape(_get_parliament_label(parliament_number))}</h2>",
+            f"<h2>{escape(heading)}</h2>",
             "<ul>",
             *[_get_sitting_item_html(sitting) for sitting in sittings],
             "</ul>",
@@ -2002,13 +2055,16 @@ def _get_coverage_html(
     )
 
 
-def _get_person_membership_text(membership: MembershipData) -> str:
+def _get_person_membership_text(
+    membership: MembershipData,
+    election_year_to_legislative_assembly_label: dict[int, str],
+) -> str:
     constituencies = "".join(
         f"{_CONSTITUENCY_SEPARATOR}{constituency}"
         for constituency in membership.constituencies
     )
     return (
-        f"{_get_parliament_label(membership.parliament_number)}"
+        f"{_get_membership_label(membership.parliament_number, membership.legislative_assembly_election_year, election_year_to_legislative_assembly_label)}"
         f"{constituencies}{_CONSTITUENCY_SEPARATOR}{membership.party}"
     )
 
@@ -2017,19 +2073,27 @@ def _is_sitting_member(person: PersonData) -> bool:
     return any(membership.is_sitting for membership in person.memberships)
 
 
-def _get_people_item_html(person: PersonData) -> str:
+def _get_people_item_html(
+    person: PersonData, election_year_to_legislative_assembly_label: dict[int, str]
+) -> str:
     link = (
         f'<a href="{_PEOPLE_PATH}/{person.person_id}-{escape(person.person_slug)}">'
         f"{escape(person.canonical_name)}</a>"
     )
     mark = _SITTING_MEMBER_MARK if _is_sitting_member(person) else ""
     memberships = "; ".join(
-        _get_person_membership_text(membership) for membership in person.memberships
+        _get_person_membership_text(
+            membership, election_year_to_legislative_assembly_label
+        )
+        for membership in person.memberships
     )
     return f"<li>{link}{mark}<br>{escape(memberships)}</li>"
 
 
-def _get_people_html(persons: list[PersonData]) -> str:
+def _get_people_html(
+    persons: list[PersonData],
+    election_year_to_legislative_assembly_label: dict[int, str],
+) -> str:
     noun = _PERSON_NOUN if len(persons) == 1 else _PEOPLE_NOUN
     return _LINE_SEPARATOR.join(
         [
@@ -2037,15 +2101,27 @@ def _get_people_html(persons: list[PersonData]) -> str:
             f"<h1>{_PEOPLE_TITLE}</h1>",
             f"<p>{len(persons):,} {noun}</p>",
             "<ul>",
-            *[_get_people_item_html(person) for person in persons],
+            *[
+                _get_people_item_html(
+                    person, election_year_to_legislative_assembly_label
+                )
+                for person in persons
+            ],
             "</ul>",
             "</main>",
         ]
     )
 
 
-def _get_membership_row_html(membership: PersonMembershipData) -> str:
-    parliament_label = _get_parliament_label(membership.parliament_number)
+def _get_membership_row_html(
+    membership: PersonMembershipData,
+    election_year_to_legislative_assembly_label: dict[int, str],
+) -> str:
+    parliament_label = _get_membership_label(
+        membership.parliament_number,
+        membership.legislative_assembly_election_year,
+        election_year_to_legislative_assembly_label,
+    )
     member_label = (
         parliament_label
         if membership.is_member
@@ -2123,7 +2199,9 @@ def _get_person_other_names_lines(person: GetPersonResponse) -> list[str]:
 
 
 def _get_person_html(
-    person: GetPersonResponse, person_reports: GetPersonReportsResponse
+    person: GetPersonResponse,
+    person_reports: GetPersonReportsResponse,
+    election_year_to_legislative_assembly_label: dict[int, str],
 ) -> str:
     person_search_query = urlencode({_PERSON_PARAMETER: person.person_id})
     return _LINE_SEPARATOR.join(
@@ -2135,7 +2213,9 @@ def _get_person_html(
             "<table>",
             _MEMBERSHIPS_HEADER_ROW_HTML,
             *[
-                _get_membership_row_html(membership)
+                _get_membership_row_html(
+                    membership, election_year_to_legislative_assembly_label
+                )
                 for membership in person.memberships
             ],
             "</table>",
@@ -2750,7 +2830,8 @@ def _get_report_page_text_html(report_slug: str) -> str:
 def _get_home_page_text_html(title: str, description: str) -> str:
     try:
         with Session(engine) as session:
-            parliaments = parliament_service.get_all_parliaments(session).parliaments
+            all_parliaments = parliament_service.get_all_parliaments(session)
+            parliaments = all_parliaments.parliaments
             if not parliaments:
                 return _NO_PAGE_TEXT
             latest_parliament_number = max(
@@ -2767,6 +2848,7 @@ def _get_home_page_text_html(title: str, description: str) -> str:
                 description,
                 _get_search_example_url(settings.site_url),
                 parliaments,
+                all_parliaments.legislative_assemblies,
                 recent_sittings,
             )
     except SQLAlchemyError:
@@ -2786,8 +2868,43 @@ def _get_parliament_sittings_page_text_html(
             ).sittings
             if not sittings:
                 return _NO_PAGE_TEXT
-            return _get_parliament_sittings_html(title, parliament_number, sittings)
+            return _get_parliament_sittings_html(
+                title, _get_parliament_label(parliament_number), sittings
+            )
     except ValueError:
+        return _NO_PAGE_TEXT
+    except SQLAlchemyError:
+        return _NO_PAGE_TEXT
+
+
+def _get_assembly_sittings_page_text_html(
+    title: str, assembly_text: Optional[str]
+) -> str:
+    if assembly_text is None:
+        return _NO_PAGE_TEXT
+    try:
+        election_year = int(assembly_text)
+        with Session(engine) as session:
+            sittings = sitting_service.get_all_sittings(
+                None, None, election_year, session
+            ).sittings
+            if not sittings:
+                return _NO_PAGE_TEXT
+            election_year_to_legislative_assembly_label = (
+                _get_election_year_to_legislative_assembly_label(
+                    parliament_service.get_all_parliaments(
+                        session
+                    ).legislative_assemblies
+                )
+            )
+            return _get_parliament_sittings_html(
+                title,
+                election_year_to_legislative_assembly_label[election_year],
+                sittings,
+            )
+    except ValueError:
+        return _NO_PAGE_TEXT
+    except LegislativeAssemblyNotFoundException:
         return _NO_PAGE_TEXT
     except SQLAlchemyError:
         return _NO_PAGE_TEXT
@@ -2822,6 +2939,11 @@ def _get_person_page_text_html(person_id: int) -> str:
                     None,
                     None,
                     session,
+                ),
+                _get_election_year_to_legislative_assembly_label(
+                    parliament_service.get_all_parliaments(
+                        session
+                    ).legislative_assemblies
                 ),
             )
     except PersonNotFoundException:
@@ -3538,7 +3660,12 @@ def _get_people_page_text_html() -> str:
     try:
         with Session(engine) as session:
             return _get_people_html(
-                person_service.get_all_persons(None, None, None, session).persons
+                person_service.get_all_persons(None, None, None, session).persons,
+                _get_election_year_to_legislative_assembly_label(
+                    parliament_service.get_all_parliaments(
+                        session
+                    ).legislative_assemblies
+                ),
             )
     except SQLAlchemyError:
         return _NO_PAGE_TEXT
@@ -3688,9 +3815,12 @@ def get_page_text_html(
     if path == _PEOPLE_PATH:
         return _get_people_page_text_html()
     if path == _SITTINGS_PATH:
-        return _get_parliament_sittings_page_text_html(
-            preview.title, query_parameters.get(_PARLIAMENT_PARAMETER)
-        )
+        parliament_text = query_parameters.get(_PARLIAMENT_PARAMETER)
+        if parliament_text is None:
+            return _get_assembly_sittings_page_text_html(
+                preview.title, query_parameters.get(_ASSEMBLY_PARAMETER)
+            )
+        return _get_parliament_sittings_page_text_html(preview.title, parliament_text)
     # NOTE: a browser's page load runs the search from React, so writing it here as well would spend a second of the three search slots on every visit
     if path == _SEARCH_PATH and not is_document_request:
         return _get_search_page_text_html(preview.title, query_parameters)

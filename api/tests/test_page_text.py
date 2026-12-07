@@ -13,6 +13,7 @@ from starlette.applications import Starlette
 from starlette.routing import Mount
 
 from enums import PreviewType, ReportType, SearchSort
+from exceptions.legislative_assembly import LegislativeAssemblyNotFoundException
 from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
 from exceptions.search import (
@@ -23,10 +24,17 @@ from exceptions.search import (
 from exceptions.sitting import SittingNotFoundException
 from middleware import frontend
 from schemas.coverage import GetCoverageResponse
-from schemas.parliament import GetAllParliamentsResponse, ParliamentData
+from schemas.parliament import (
+    GetAllParliamentsResponse,
+    LegislativeAssemblyData,
+    ParliamentData,
+)
 from schemas.person import (
+    GetAllPersonsResponse,
     GetPersonReportsResponse,
     GetPersonResponse,
+    MembershipData,
+    PersonData,
     PersonMembershipData,
     PersonReportData,
 )
@@ -59,6 +67,9 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _ROOT_CONTENTS = re.compile(r'<div id="root">(.*)</div>', re.DOTALL)
 _STRUCTURED_DATA = re.compile(r'<script type="application/ld\+json">(.*?)</script>')
 _EMPTY_ROOT = '<div id="root"></div>'
+_LEGISLATIVE_ASSEMBLY_1955_LABEL = "Legislative Assembly (1955 to 1959)"
+_LEGISLATIVE_ASSEMBLY_1959_LABEL = "Legislative Assembly (1959 to 1963)"
+_LEGISLATIVE_ASSEMBLY_1963_LABEL = "Legislative Assembly (1963 to 1965)"
 
 
 def _get_report_preview() -> PreviewData:
@@ -296,6 +307,36 @@ def test_a_page_that_is_not_a_found_report_or_home_gets_no_text(
     assert _EMPTY_ROOT in response.text
 
 
+def _get_legislative_assembly(
+    election_year: int, first_sitting_date: date, last_sitting_date: date
+) -> LegislativeAssemblyData:
+    return LegislativeAssemblyData(
+        election_year=election_year,
+        polling_day=first_sitting_date,
+        first_sitting_date=first_sitting_date,
+        last_sitting_date=last_sitting_date,
+        sitting_count=1,
+        report_count=1,
+        text_report_count=1,
+    )
+
+
+def _get_legislative_assemblies() -> list[LegislativeAssemblyData]:
+    return [
+        _get_legislative_assembly(1955, date(1955, 4, 22), date(1959, 3, 19)),
+        _get_legislative_assembly(1959, date(1959, 7, 1), date(1963, 8, 1)),
+        _get_legislative_assembly(1963, date(1963, 10, 22), date(1965, 6, 16)),
+    ]
+
+
+def _get_all_parliaments_response(
+    parliaments: list[ParliamentData],
+) -> GetAllParliamentsResponse:
+    return GetAllParliamentsResponse(
+        parliaments=parliaments, legislative_assemblies=_get_legislative_assemblies()
+    )
+
+
 def _get_parliament(parliament_number: int) -> ParliamentData:
     return ParliamentData(
         parliament_number=parliament_number,
@@ -354,9 +395,8 @@ def test_the_home_page_links_parliaments_people_and_recent_sittings(
     monkeypatch.setattr(
         parliament_service,
         "get_all_parliaments",
-        lambda session: GetAllParliamentsResponse(
-            parliaments=[_get_parliament(0), _get_parliament(15)],
-            legislative_assemblies=[],
+        lambda session: _get_all_parliaments_response(
+            [_get_parliament(0), _get_parliament(15)]
         ),
     )
     monkeypatch.setattr(sitting_service, "get_all_sittings", get_all_sittings)
@@ -385,7 +425,9 @@ def test_the_home_page_links_parliaments_people_and_recent_sittings(
         '<p><a href="/people">Members of Parliament</a></p>',
         "<h2>Parliaments</h2>",
         "<ul>",
-        '<li><a href="/sittings?parliament=0">Legislative Assembly</a></li>',
+        f'<li><a href="/sittings?assembly=1955">{_LEGISLATIVE_ASSEMBLY_1955_LABEL}</a></li>',
+        f'<li><a href="/sittings?assembly=1959">{_LEGISLATIVE_ASSEMBLY_1959_LABEL}</a></li>',
+        f'<li><a href="/sittings?assembly=1963">{_LEGISLATIVE_ASSEMBLY_1963_LABEL}</a></li>',
         '<li><a href="/sittings?parliament=15">Parliament 15</a></li>',
         "</ul>",
         "<h2>Recent sittings</h2>",
@@ -794,6 +836,59 @@ def test_the_sittings_page_of_a_parliament_links_each_sitting(
     ]
 
 
+def test_the_sittings_page_of_an_assembly_term_is_headed_by_its_years(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def get_all_sittings(
+        parliament_number: Optional[int],
+        year: Optional[int],
+        assembly_election_year: Optional[int],
+        session: Session,
+    ) -> GetAllSittingsResponse:
+        assert (parliament_number, year, assembly_election_year) == (None, None, 1959)
+        return GetAllSittingsResponse(sittings=[_get_sitting(date(1959, 7, 1))])
+
+    monkeypatch.setattr(sitting_service, "get_all_sittings", get_all_sittings)
+    monkeypatch.setattr(
+        parliament_service,
+        "get_all_parliaments",
+        lambda session: _get_all_parliaments_response([_get_parliament(0)]),
+    )
+    client = _get_client(tmp_path, monkeypatch, _get_sittings_preview())
+
+    root_contents = _get_root_contents(client.get("/sittings?assembly=1959").text)
+
+    assert root_contents.split("\n") == [
+        "<main data-page-text>",
+        "<h1>Sittings</h1>",
+        f"<h2>{_LEGISLATIVE_ASSEMBLY_1959_LABEL}</h2>",
+        "<ul>",
+        '<li><a href="/sittings/1959-07-01">1 July 1959</a></li>',
+        "</ul>",
+        "</main>",
+    ]
+
+
+@pytest.mark.parametrize("query", ["?assembly=nineteen", "?assembly=1800"])
+def test_an_assembly_sittings_page_with_no_such_term_gets_no_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str
+) -> None:
+    def raise_not_found(
+        parliament_number: Optional[int],
+        year: Optional[int],
+        assembly_election_year: Optional[int],
+        session: Session,
+    ) -> GetAllSittingsResponse:
+        raise LegislativeAssemblyNotFoundException
+
+    monkeypatch.setattr(sitting_service, "get_all_sittings", raise_not_found)
+    client = _get_client(tmp_path, monkeypatch, _get_sittings_preview())
+
+    response = client.get(f"/sittings{query}")
+
+    assert _EMPTY_ROOT in response.text
+
+
 @pytest.mark.parametrize("query", ["", "?parliament=fifteen", "?parliament=99"])
 def test_a_sittings_page_with_no_parliament_or_no_sittings_gets_no_text(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str
@@ -846,11 +941,15 @@ def _get_person_preview() -> PreviewData:
 
 
 def _get_person_membership(
-    parliament_number: int, party: str, is_member: bool, constituencies: list[str]
+    parliament_number: int,
+    party: str,
+    is_member: bool,
+    constituencies: list[str],
+    legislative_assembly_election_year: Optional[int] = None,
 ) -> PersonMembershipData:
     return PersonMembershipData(
         parliament_number=parliament_number,
-        legislative_assembly_election_year=None,
+        legislative_assembly_election_year=legislative_assembly_election_year,
         party=party,
         party_affiliations=[],
         is_legislative_assembly=parliament_number == 0,
@@ -938,6 +1037,11 @@ def test_a_person_page_lists_memberships_and_every_report_by_parliament(
         ),
     )
     monkeypatch.setattr(person_service, "get_person_reports", get_person_reports)
+    monkeypatch.setattr(
+        parliament_service,
+        "get_all_parliaments",
+        lambda session: _get_all_parliaments_response([]),
+    )
     client = _get_client(tmp_path, monkeypatch, _get_person_preview())
 
     response = client.get("/people/7-tan")
@@ -983,6 +1087,11 @@ def test_a_person_with_no_reports_says_so(
         "get_person_reports",
         lambda *arguments: _get_person_reports_response([], False),
     )
+    monkeypatch.setattr(
+        parliament_service,
+        "get_all_parliaments",
+        lambda session: _get_all_parliaments_response([]),
+    )
     client = _get_client(tmp_path, monkeypatch, _get_person_preview())
 
     root_lines = _get_root_contents(client.get("/people/7-tan").text).split("\n")
@@ -991,6 +1100,91 @@ def test_a_person_with_no_reports_says_so(
         '<p><a href="/search?person=7">Search this person&#x27;s speeches</a></p>',
         "<p>No paragraphs by this person are in the archive yet.</p>",
         "</main>",
+    ]
+
+
+def test_the_people_page_names_an_assembly_membership_by_its_term_years(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        person_service,
+        "get_all_persons",
+        lambda parliament_number, party, constituency, session: GetAllPersonsResponse(
+            persons=[
+                PersonData(
+                    person_id=7,
+                    person_slug="tan",
+                    canonical_name="Tan",
+                    name_variants=[],
+                    name_spellings=[],
+                    memberships=[
+                        MembershipData(
+                            parliament_number=0,
+                            legislative_assembly_election_year=1963,
+                            party="People's Action Party",
+                            party_affiliations=[],
+                            is_legislative_assembly=True,
+                            is_member=True,
+                            is_sitting=False,
+                            constituencies=["Nee Soon"],
+                        )
+                    ],
+                )
+            ]
+        ),
+    )
+    monkeypatch.setattr(
+        parliament_service,
+        "get_all_parliaments",
+        lambda session: _get_all_parliaments_response([]),
+    )
+    client = _get_client(tmp_path, monkeypatch, preview_service.get_default_preview())
+
+    root_contents = _get_root_contents(client.get("/people").text)
+
+    assert (
+        f'<li><a href="/people/7-tan">Tan</a><br>{_LEGISLATIVE_ASSEMBLY_1963_LABEL}, '
+        "Nee Soon, People&#x27;s Action Party</li>"
+    ) in root_contents.split("\n")
+
+
+def test_a_person_page_names_an_assembly_membership_by_its_term_years(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        person_service,
+        "get_person",
+        lambda person_id, session: _get_person(
+            [
+                _get_person_membership(0, "Labour Front", True, ["Cairnhill"], 1955),
+                _get_person_membership(
+                    0, "People's Action Party", True, ["Nee Soon"], 1963
+                ),
+                _get_person_membership(0, "", False, [], 1959),
+            ]
+        ),
+    )
+    monkeypatch.setattr(
+        person_service,
+        "get_person_reports",
+        lambda *arguments: _get_person_reports_response([], False),
+    )
+    monkeypatch.setattr(
+        parliament_service,
+        "get_all_parliaments",
+        lambda session: _get_all_parliaments_response([]),
+    )
+    client = _get_client(tmp_path, monkeypatch, _get_person_preview())
+
+    root_lines = _get_root_contents(client.get("/people/7-tan").text).split("\n")
+
+    assert root_lines[5:8] == [
+        f"<tr><td>{_LEGISLATIVE_ASSEMBLY_1955_LABEL}</td><td>Labour Front</td>"
+        "<td>Cairnhill</td></tr>",
+        f"<tr><td>{_LEGISLATIVE_ASSEMBLY_1963_LABEL}</td>"
+        "<td>People&#x27;s Action Party</td><td>Nee Soon</td></tr>",
+        f"<tr><td>{_LEGISLATIVE_ASSEMBLY_1959_LABEL} (not a member)</td>"
+        "<td></td><td></td></tr>",
     ]
 
 
