@@ -115,7 +115,7 @@ export function FormFilterPersons({
       </div>
       <Input
         id="filter-persons-name"
-        placeholder="Any word or its first letters"
+        placeholder="Given name, surname or first letters"
         value={values.name}
         onChange={changeName}
       />
