@@ -53,6 +53,9 @@ export const QUESTION_PUT_AGREED_LINE = 'Question put, and agreed to.'
 export const QUESTION_PUT_AGREED_DEFINITION =
   'The presiding officer put the question to the House, and it was agreed to by voice vote. No division was called, so there is no recorded vote count or record of how individual MPs voted. This does not necessarily mean that all MPs agreed. An MP may have their dissent recorded by name without calling for a division.'
 
+export const SITTING_MP_DEFINITION =
+  "A Member of Parliament who currently holds a seat in Singapore's 15th Parliament. This Parliament first met on 5 September 2025."
+
 export const BACKDATED_DEFINITION =
   'The law takes effect from a date earlier than the day its Bill, the proposed law, was first read in Parliament.'
 

@@ -348,7 +348,7 @@ _COVERAGE_GAP_SUBSECTIONS = (
 _COVERAGE_TERMS_HEADING = "Terms"
 _COVERAGE_TERMS_PREFIX = "These are the archive's words for its records and its "
 _COVERAGE_TERMS_SUFFIX = " types of report."
-# NOTE: the same as TEXT_NOT_IN_ARCHIVE_LABEL, ABSENCE_DEFINITION, DIVISION_DEFINITION, QUESTION_PUT_AGREED_LINE, QUESTION_PUT_AGREED_DEFINITION, QUESTION_DEFINITION, OFFICE_DATES_DEFINITION, REVISED_EDITION_DEFINITION and BACKDATED_DEFINITION in app/src/constants/constants.ts and app/src/constants/coverage/constants.ts; {oral_answer}, {written_answer} and {written_answer_na} are filled in with links to their report type rows when it prints
+# NOTE: the same as TEXT_NOT_IN_ARCHIVE_LABEL, ABSENCE_DEFINITION, DIVISION_DEFINITION, QUESTION_PUT_AGREED_LINE, QUESTION_PUT_AGREED_DEFINITION, QUESTION_DEFINITION, OFFICE_DATES_DEFINITION, REVISED_EDITION_DEFINITION, BACKDATED_DEFINITION and SITTING_MP_DEFINITION in app/src/constants/constants.ts and app/src/constants/coverage/constants.ts; {oral_answer}, {written_answer} and {written_answer_na} are filled in with links to their report type rows when it prints
 _COVERAGE_RECORD_TERM_GROUPS = (
     (
         "record",
@@ -401,6 +401,11 @@ _COVERAGE_RECORD_TERM_GROUPS = (
                 "membership",
                 "Membership",
                 "One person's entry for one Parliament, the term between general elections. It lists a member's seat; Governors and Presidents have entries without seats to credit their speeches, including those who previously held seats.",
+            ),
+            (
+                "sitting-mp",
+                "Sitting MP",
+                "A Member of Parliament who currently holds a seat in Singapore's 15th Parliament. This Parliament first met on 5 September 2025.",
             ),
             (
                 "speaker-label",

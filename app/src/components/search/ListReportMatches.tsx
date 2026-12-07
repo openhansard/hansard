@@ -1,7 +1,7 @@
 import type { ReportMatchData } from '@/api/search/getSearchReports'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
-import { BadgeReportType } from '@/components/reports/BadgeReportType'
 import { PopoverDivision } from '@/components/reports/PopoverDivision'
+import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -93,7 +93,7 @@ export function ListReportMatches({
                 <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                   <span>{formatSittingDate(result.sitting_date)}</span>
                   <span>{formatParliament(result.parliament_number)}</span>
-                  <BadgeReportType
+                  <PopoverReportType
                     reportType={result.report_type}
                     variant="tag-quiet"
                   />

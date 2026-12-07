@@ -30,6 +30,7 @@ import {
   REVISED_EDITION_DEFINITION,
   SECTION_HEADING_CLASS_NAME,
   SECTION_HEADING_ROW_CLASS_NAME,
+  SITTING_MP_DEFINITION,
   TEXT_NOT_IN_ARCHIVE_LABEL,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
@@ -546,6 +547,14 @@ export const Route = createFileRoute('/about/coverage/')({
                   general elections. It lists a member&apos;s seat; Governors
                   and Presidents have entries without seats to credit their
                   speeches, including those who previously held seats.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt id="sitting-mp" className={TERM_CLASS_NAME}>
+                  Sitting MP
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  {SITTING_MP_DEFINITION}
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>

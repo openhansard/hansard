@@ -1,6 +1,6 @@
 import type { MembershipData, PersonData } from '@/api/people/getAllPersons'
-import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
 import { ListPartyNotes } from '@/components/people/ListPartyNotes'
+import { PopoverSittingMember } from '@/components/people/PopoverSittingMember'
 import { TextMatchedNameSpelling } from '@/components/people/TextMatchedNameSpelling'
 import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
 import {
@@ -121,7 +121,7 @@ export function ListPersonMatches({
                     {person.canonical_name}
                   </Link>
                   {isSittingMember(person.memberships) && (
-                    <BadgeSittingMember />
+                    <PopoverSittingMember />
                   )}
                 </div>
                 <TextMatchedNameSpelling typedName={words} person={person} />

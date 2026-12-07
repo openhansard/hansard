@@ -1,5 +1,13 @@
 import { Badge } from '@/components/ui/badge'
 
-export function BadgeSittingMember() {
-  return <Badge variant="status">Sitting MP</Badge>
+interface BadgeSittingMemberProps {
+  className?: string
+}
+
+export function BadgeSittingMember({ className }: BadgeSittingMemberProps) {
+  return (
+    <Badge variant="status" className={className}>
+      Sitting MP
+    </Badge>
+  )
 }

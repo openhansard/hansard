@@ -9,7 +9,6 @@ import { NoticeErrorLoadMore } from '@/components/layout/NoticeErrorLoadMore'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
 import { TextMutedCount } from '@/components/layout/TextMutedCount'
-import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
 import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import { ListPersonBillsByParliament } from '@/components/people/ListPersonBillsByParliament'
 import { ListPersonReports } from '@/components/people/ListPersonReports'
@@ -17,6 +16,7 @@ import { NoticeErrorPerson } from '@/components/people/NoticeErrorPerson'
 import { NoticeErrorPersonBills } from '@/components/people/NoticeErrorPersonBills'
 import { NoticeErrorPersonReports } from '@/components/people/NoticeErrorPersonReports'
 import { NoticeNotFoundPerson } from '@/components/people/NoticeNotFoundPerson'
+import { PopoverSittingMember } from '@/components/people/PopoverSittingMember'
 import { SectionPersonRecord } from '@/components/people/SectionPersonRecord'
 import { SkeletonPerson } from '@/components/people/SkeletonPerson'
 import { TextHandAliasNoteMarker } from '@/components/people/TextHandAliasNoteMarker'
@@ -306,7 +306,7 @@ export const Route = createFileRoute('/people/$personSlug')({
               )}
             </>
           }
-          badge={isSittingMember(data.memberships) && <BadgeSittingMember />}
+          badge={isSittingMember(data.memberships) && <PopoverSittingMember />}
           description={
             <TextPersonSummary
               memberships={data.memberships}

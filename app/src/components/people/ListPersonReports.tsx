@@ -1,7 +1,7 @@
 import type { PersonReportData } from '@/api/people/getPersonReports'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
-import { BadgeReportType } from '@/components/reports/BadgeReportType'
 import { PopoverDivision } from '@/components/reports/PopoverDivision'
+import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { VISITED_EMPHASISED_LINK_CLASS_NAME } from '@/constants/constants'
 import { PersonReportFilter } from '@/constants/people/enums'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
@@ -78,7 +78,7 @@ export function ListPersonReports({
           <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <span>{formatSittingDate(report.sitting_date)}</span>
             <span>{formatParliament(report.parliament_number)}</span>
-            <BadgeReportType
+            <PopoverReportType
               reportType={report.report_type}
               variant="tag-quiet"
             />

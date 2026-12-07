@@ -3,7 +3,7 @@ import type {
   SpeechMatchData,
 } from '@/api/search/getSearchSpeeches'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
-import { BadgeReportType } from '@/components/reports/BadgeReportType'
+import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { ListSpeechMatchesInReport } from '@/components/search/ListSpeechMatchesInReport'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
 import { VISITED_LINK_CLASS_NAME } from '@/constants/constants'
@@ -120,7 +120,7 @@ export function ListSpeechMatches({
                   <span>
                     {formatParliament(group.speeches[0].parliament_number)}
                   </span>
-                  <BadgeReportType
+                  <PopoverReportType
                     reportType={group.speeches[0].report_type}
                     variant="tag-quiet"
                   />

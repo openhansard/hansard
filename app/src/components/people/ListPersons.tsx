@@ -1,8 +1,8 @@
 import type { PersonData } from '@/api/people/getAllPersons'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
-import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
 import { ListPartyNotes } from '@/components/people/ListPartyNotes'
+import { PopoverSittingMember } from '@/components/people/PopoverSittingMember'
 import { TextMatchedNameSpelling } from '@/components/people/TextMatchedNameSpelling'
 import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
 import { TextHighlighted } from '@/components/reports/TextHighlighted'
@@ -104,7 +104,7 @@ export function ListPersons({
               pattern={namePattern}
             />
           </Link>
-          {isSittingMember(person.memberships) && <BadgeSittingMember />}
+          {isSittingMember(person.memberships) && <PopoverSittingMember />}
         </div>
         <TextMatchedNameSpelling
           typedName={typedName}
