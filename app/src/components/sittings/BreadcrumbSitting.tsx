@@ -6,6 +6,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { getRunAnchorId } from '@/lib/sittingsByYear'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -14,6 +15,7 @@ const SITTINGS_LABEL = 'Sittings'
 
 interface SittingsLinkTarget {
   parliamentNumber: number
+  legislativeAssemblyElectionYear: number | null
   year: number
 }
 
@@ -22,8 +24,8 @@ interface BreadcrumbSittingProps {
   name: ReactNode
 }
 
-// The Sittings link opens the sitting's Parliament and year, so it needs the
-// sitting. Until it loads, the link is a span with the link's class.
+// The Sittings link opens the sitting's Parliament or Assembly term and year,
+// so it needs the sitting. Until it loads, the link is a span with the link's class.
 export function BreadcrumbSitting({ target, name }: BreadcrumbSittingProps) {
   const label = (
     <>
@@ -50,8 +52,20 @@ export function BreadcrumbSitting({ target, name }: BreadcrumbSittingProps) {
             ) : (
               <Link
                 to="/sittings"
-                search={{ parliament: target.parliamentNumber }}
-                hash={String(target.year)}
+                search={
+                  target.legislativeAssemblyElectionYear === null
+                    ? { parliament: target.parliamentNumber }
+                    : { assembly: target.legislativeAssemblyElectionYear }
+                }
+                hash={
+                  target.legislativeAssemblyElectionYear === null
+                    ? String(target.year)
+                    : getRunAnchorId(
+                        target.year,
+                        target.parliamentNumber,
+                        target.legislativeAssemblyElectionYear
+                      )
+                }
               >
                 {label}
               </Link>

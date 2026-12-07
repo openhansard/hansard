@@ -22,9 +22,11 @@ import { useActiveYear } from '@/hooks/useActiveYear'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useHasScrolledUp } from '@/hooks/useHasScrolledUp'
 import { useKeepYearInPlace } from '@/hooks/useKeepYearInPlace'
+import type { YearLink } from '@/lib/sittingsByYear'
 import {
   getParliamentYearLinks,
   getSittingYearsNewestFirst,
+  pickLegislativeAssemblyYearLink,
   pickParliamentYearLink,
   pickStartYear,
   sortSittingsNewestFirst,
@@ -43,26 +45,37 @@ import { z } from 'zod'
 const sittingsSearchSchema = z.object({
   year: z.coerce.number().int().min(0).optional(),
   parliament: z.coerce.number().int().min(0).optional(),
+  assembly: z.coerce.number().int().optional().catch(undefined),
 })
 
 export const Route = createFileRoute('/sittings/')({
   validateSearch: sittingsSearchSchema,
   component: function PageSittings() {
     useDocumentTitle('Sittings')
-    const { year, parliament } = Route.useSearch()
+    const { year, parliament, assembly } = Route.useSearch()
     const navigate = useNavigate()
     const hash = useLocation({ select: (location) => location.hash })
     const parliaments = useGetAllParliaments()
-    const parliamentYearLinks = useMemo(
-      () => getParliamentYearLinks(parliaments.data?.parliaments ?? []),
+    const legislativeAssemblies = useMemo(
+      () => parliaments.data?.legislative_assemblies ?? [],
       [parliaments.data]
+    )
+    const parliamentYearLinks = useMemo(
+      () =>
+        getParliamentYearLinks(
+          parliaments.data?.parliaments ?? [],
+          legislativeAssemblies
+        ),
+      [parliaments.data, legislativeAssemblies]
     )
     const years = useMemo(
       () => getSittingYearsNewestFirst(parliamentYearLinks),
       [parliamentYearLinks]
     )
     const startYear =
-      parliament === undefined ? pickStartYear(year, hash, years) : undefined
+      parliament === undefined && assembly === undefined
+        ? pickStartYear(year, hash, years)
+        : undefined
     const sittings = useGetAllSittingsByYear(
       startYear === undefined
         ? undefined
@@ -104,12 +117,23 @@ export const Route = createFileRoute('/sittings/')({
 
     useEffect(
       function redirectParliamentLinkToYear() {
-        if (parliament === undefined || !parliaments.data) return
-        const yearLink = pickParliamentYearLink(
-          parliamentYearLinks,
-          parliament,
-          hash
-        )
+        if (!parliaments.data) return
+        let yearLink: YearLink | undefined
+        if (assembly !== undefined) {
+          yearLink = pickLegislativeAssemblyYearLink(
+            parliamentYearLinks,
+            assembly,
+            hash
+          )
+        } else if (parliament !== undefined) {
+          yearLink = pickParliamentYearLink(
+            parliamentYearLinks,
+            parliament,
+            hash
+          )
+        } else {
+          return
+        }
         void navigate({
           to: '/sittings',
           search: yearLink === undefined ? {} : { year: yearLink.year },
@@ -117,7 +141,14 @@ export const Route = createFileRoute('/sittings/')({
           replace: true,
         })
       },
-      [parliament, parliaments.data, parliamentYearLinks, hash, navigate]
+      [
+        parliament,
+        assembly,
+        parliaments.data,
+        parliamentYearLinks,
+        hash,
+        navigate,
+      ]
     )
 
     function retryParliaments() {
@@ -174,7 +205,10 @@ export const Route = createFileRoute('/sittings/')({
             loadingRows={<SkeletonSittingsByYear />}
             shownCount={loadedSittings.length}
           />
-          <ListSittingsByYear sittingYears={sittingYears} />
+          <ListSittingsByYear
+            sittingYears={sittingYears}
+            legislativeAssemblies={legislativeAssemblies}
+          />
           <PaginationInfiniteScroll
             hasNextPage={
               sittings.hasNextPage && !sittings.isFetchingPreviousPage

@@ -1,6 +1,7 @@
+import type { LegislativeAssemblyData } from '@/api/parliaments/getAllParliaments'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { RowSitting } from '@/components/sittings/RowSitting'
-import { formatParliament } from '@/lib/format'
+import { formatMembershipParliament } from '@/lib/format'
 import { scrollAgainWhenFontsLoad } from '@/lib/scrollAgain'
 import { getRunAnchorIds, isRunAnchorId } from '@/lib/sittingsByYear'
 import type { SittingYear } from '@/lib/sittingYears'
@@ -10,9 +11,13 @@ import { Fragment, useEffect } from 'react'
 
 interface ListSittingsByYearProps {
   sittingYears: SittingYear[]
+  legislativeAssemblies: LegislativeAssemblyData[]
 }
 
-export function ListSittingsByYear({ sittingYears }: ListSittingsByYearProps) {
+export function ListSittingsByYear({
+  sittingYears,
+  legislativeAssemblies,
+}: ListSittingsByYearProps) {
   const hash = useLocation({ select: (location) => location.hash })
 
   useEffect(
@@ -57,7 +62,14 @@ export function ListSittingsByYear({ sittingYears }: ListSittingsByYearProps) {
                       index > 0 && 'mt-4'
                     )}
                   >
-                    {formatParliament(run.parliamentNumber)}
+                    {formatMembershipParliament(
+                      {
+                        parliament_number: run.parliamentNumber,
+                        legislative_assembly_election_year:
+                          run.legislativeAssemblyElectionYear,
+                      },
+                      legislativeAssemblies
+                    )}
                   </p>
                 )}
                 <ol>

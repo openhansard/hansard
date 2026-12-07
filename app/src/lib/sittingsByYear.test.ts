@@ -1,11 +1,14 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { SittingData } from '@/api/sittings/getAllSittings'
+import { LEGISLATIVE_ASSEMBLIES } from '@/lib/__fixtures__/legislativeAssemblies'
 import {
   getParliamentYearLinks,
+  getRunAnchorId,
   getRunAnchorIds,
   getSittingYearsNewestFirst,
   groupYearsByDecade,
   isRunAnchorId,
+  pickLegislativeAssemblyYearLink,
   pickParliamentYearLink,
   pickStartYear,
   sortSittingsNewestFirst,
@@ -56,7 +59,7 @@ const PARLIAMENTS = [
 
 describe('getParliamentYearLinks', () => {
   it('lists Parliaments and their years newest first', () => {
-    const links = getParliamentYearLinks(PARLIAMENTS)
+    const links = getParliamentYearLinks(PARLIAMENTS, [])
     expect(links.map((group) => group.parliamentNumber)).toEqual([14, 13])
     expect(links[0].yearLinks.map((link) => link.year)).toEqual([
       2025, 2024, 2023, 2022, 2021, 2020,
@@ -64,7 +67,7 @@ describe('getParliamentYearLinks', () => {
   })
 
   it('links the older Parliament of a shared year to its run label', () => {
-    const [newer, older] = getParliamentYearLinks(PARLIAMENTS)
+    const [newer, older] = getParliamentYearLinks(PARLIAMENTS, [])
     expect(newer.yearLinks[newer.yearLinks.length - 1]).toEqual({
       year: 2020,
       hash: '2020',
@@ -75,8 +78,55 @@ describe('getParliamentYearLinks', () => {
 
   it('gives each year once to the year bar', () => {
     expect(
-      getSittingYearsNewestFirst(getParliamentYearLinks(PARLIAMENTS))
+      getSittingYearsNewestFirst(getParliamentYearLinks(PARLIAMENTS, []))
     ).toEqual([2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016])
+  })
+})
+
+describe('getParliamentYearLinks with Assembly terms', () => {
+  const parliaments = [
+    buildParliament(0, '1955-04-22', '1965-06-16'),
+    buildParliament(1, '1965-12-08', '1968-01-24'),
+  ]
+  const links = getParliamentYearLinks(parliaments, LEGISLATIVE_ASSEMBLIES)
+
+  it('lists each term in place of the whole Assembly, newest first', () => {
+    expect(
+      links.map((group) => [
+        group.parliamentNumber,
+        group.legislativeAssemblyElectionYear,
+      ])
+    ).toEqual([
+      [1, null],
+      [0, 1963],
+      [0, 1959],
+      [0, 1955],
+    ])
+  })
+
+  it('links the older term of a shared year to its run label', () => {
+    const [, term1963, term1959, term1955] = links
+    expect(term1963.yearLinks[0]).toEqual({ year: 1965, hash: '1965-a1963' })
+    expect(term1959.yearLinks.find((link) => link.year === 1963)).toEqual({
+      year: 1963,
+      hash: '1963-a1959',
+    })
+    expect(term1959.yearLinks.find((link) => link.year === 1959)).toEqual({
+      year: 1959,
+      hash: '1959',
+    })
+    expect(term1955.yearLinks.find((link) => link.year === 1959)).toEqual({
+      year: 1959,
+      hash: '1959-a1955',
+    })
+  })
+
+  it('keeps the whole Assembly while the terms are not loaded', () => {
+    expect(
+      getParliamentYearLinks(parliaments, []).map(
+        (group) => group.parliamentNumber
+      )
+    ).toEqual([1, 0])
   })
 })
 
@@ -85,6 +135,22 @@ describe('isRunAnchorId', () => {
     expect(isRunAnchorId('2020-p13')).toBe(true)
     expect(isRunAnchorId('2020')).toBe(false)
     expect(isRunAnchorId('')).toBe(false)
+  })
+
+  it('accepts a term run label and rejects an unknown kind', () => {
+    expect(isRunAnchorId('1959-a1959')).toBe(true)
+    expect(isRunAnchorId('1959-x1')).toBe(false)
+  })
+})
+
+describe('getRunAnchorId', () => {
+  it('names a term run by its election year', () => {
+    expect(getRunAnchorId(1959, 0, 1959)).toBe('1959-a1959')
+    expect(getRunAnchorId(1959, 0, 1955)).toBe('1959-a1955')
+  })
+
+  it('names a Parliament run by its number', () => {
+    expect(getRunAnchorId(2020, 13, null)).toBe('2020-p13')
   })
 })
 
@@ -105,7 +171,7 @@ describe('pickStartYear', () => {
 })
 
 describe('pickParliamentYearLink', () => {
-  const parliamentYearLinks = getParliamentYearLinks(PARLIAMENTS)
+  const parliamentYearLinks = getParliamentYearLinks(PARLIAMENTS, [])
 
   it("opens on the Parliament's run in the year the link names", () => {
     expect(pickParliamentYearLink(parliamentYearLinks, 13, '2020')).toEqual({
@@ -134,6 +200,41 @@ describe('pickParliamentYearLink', () => {
   })
 })
 
+describe('pickLegislativeAssemblyYearLink', () => {
+  const parliamentYearLinks = getParliamentYearLinks(
+    [buildParliament(1, '1965-12-08', '1968-01-24')],
+    LEGISLATIVE_ASSEMBLIES
+  )
+
+  it("opens on the term's run in the year the link names", () => {
+    expect(
+      pickLegislativeAssemblyYearLink(parliamentYearLinks, 1955, '1959-a1955')
+    ).toEqual({ year: 1959, hash: '1959-a1955' })
+    expect(
+      pickLegislativeAssemblyYearLink(parliamentYearLinks, 1959, '1959-a1959')
+    ).toEqual({ year: 1959, hash: '1959' })
+  })
+
+  it("opens on the term's last year without a year in its range", () => {
+    expect(
+      pickLegislativeAssemblyYearLink(parliamentYearLinks, 1963, '')
+    ).toEqual({ year: 1965, hash: '1965-a1963' })
+  })
+
+  it('finds nothing for a term the archive lacks', () => {
+    expect(
+      pickLegislativeAssemblyYearLink(parliamentYearLinks, 1950, '')
+    ).toBeUndefined()
+  })
+
+  it('lets an old whole-Assembly link land on a year inside a term', () => {
+    expect(pickParliamentYearLink(parliamentYearLinks, 0, '1960')).toEqual({
+      year: 1960,
+      hash: '1960',
+    })
+  })
+})
+
 describe('getRunAnchorIds', () => {
   it('marks the first run of the older Parliament in a shared year', () => {
     const [sittingYear] = groupSittingsByYear(
@@ -147,6 +248,23 @@ describe('getRunAnchorIds', () => {
     expect(getRunAnchorIds(2020, sittingYear.runs)).toEqual([
       undefined,
       '2020-p13',
+    ])
+  })
+
+  it('marks the older term of a shared year by its election year', () => {
+    const [sittingYear] = groupSittingsByYear(
+      sortSittingsNewestFirst([
+        buildSitting('1959-03-19', 0, 1, {
+          legislative_assembly_election_year: 1955,
+        }),
+        buildSitting('1959-07-01', 0, 1, {
+          legislative_assembly_election_year: 1959,
+        }),
+      ])
+    )
+    expect(getRunAnchorIds(1959, sittingYear.runs)).toEqual([
+      undefined,
+      '1959-a1955',
     ])
   })
 })

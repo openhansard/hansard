@@ -1,3 +1,4 @@
+import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetRefresh } from '@/api/refresh/getRefresh'
 import { useGetSitting } from '@/api/sittings/getSitting'
 import { useGetSittingAttachedFiles } from '@/api/sittings/getSittingAttachedFiles'
@@ -26,6 +27,7 @@ import {
   canListAttachedFiles,
 } from '@/lib/attachedFiles'
 import { formatParliament, formatSittingDate } from '@/lib/format'
+import { getLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
 import { formatCount, isNotFoundError } from '@/lib/utils'
@@ -43,6 +45,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           : undefined
       )
     const refresh = useGetRefresh()
+    const parliaments = useGetAllParliaments()
     useDocumentTitle(
       data && `Sitting of ${formatSittingDate(data.sitting_date)}`
     )
@@ -104,6 +107,11 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             <BreadcrumbSitting
               target={{
                 parliamentNumber: data.parliament_number,
+                legislativeAssemblyElectionYear:
+                  getLegislativeAssemblyByDate(
+                    parliaments.data?.legislative_assemblies ?? [],
+                    data.sitting_date
+                  )?.election_year ?? null,
                 year: getSittingYear(data.sitting_date),
               }}
               name={formattedDate}
