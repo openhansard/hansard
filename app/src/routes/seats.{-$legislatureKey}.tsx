@@ -1,10 +1,10 @@
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
-import { NoticeNotFoundPage } from '@/components/layout/NoticeNotFoundPage'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SkeletonInline } from '@/components/layout/SkeletonInline'
 import { ChartSeats } from '@/components/seats/ChartSeats'
 import { ListSeatsNotes } from '@/components/seats/ListSeatsNotes'
 import { NoticeErrorSeats } from '@/components/seats/NoticeErrorSeats'
+import { NoticeNotFoundSeats } from '@/components/seats/NoticeNotFoundSeats'
 import { SelectLegislature } from '@/components/seats/SelectLegislature'
 import { SkeletonSeats } from '@/components/seats/SkeletonSeats'
 import { TextSeatsNoteMarker } from '@/components/seats/TextSeatsNoteMarker'
@@ -58,7 +58,7 @@ export const Route = createFileRoute('/seats/{-$legislatureKey}')({
       )
     }
     if (parliaments.data !== undefined && legislature === undefined) {
-      return <NoticeNotFoundPage />
+      return <NoticeNotFoundSeats />
     }
 
     return (
