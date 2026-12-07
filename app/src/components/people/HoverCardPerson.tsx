@@ -1,3 +1,4 @@
+import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetPerson } from '@/api/people/getPerson'
 import { useGetPersonPrintedRanges } from '@/api/people/getPersonPrintedRanges'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
@@ -77,8 +78,9 @@ function CardPersonSummary({
 }: CardPersonSummaryProps) {
   const person = useGetPerson({ person_id: personId })
   const printedRanges = useGetPersonPrintedRanges({ person_id: personId })
+  const parliaments = useGetAllParliaments()
 
-  if (person.isLoading || printedRanges.isLoading) {
+  if (person.isLoading || printedRanges.isLoading || parliaments.isLoading) {
     return (
       <SkeletonCardPersonSummary personId={personId} personSlug={personSlug} />
     )
@@ -94,7 +96,9 @@ function CardPersonSummary({
   const { data } = person
   const membership = getMembershipInParliament(
     data.memberships,
-    parliamentNumber
+    parliamentNumber,
+    sittingDate,
+    parliaments.data?.legislative_assemblies ?? []
   )
   const seat = formatSeatAtSitting(membership, printedSeat)
   const office =

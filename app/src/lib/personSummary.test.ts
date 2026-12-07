@@ -3,6 +3,7 @@ import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { PersonMembershipData } from '@/api/people/getPerson'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import { AttendanceOfficeSource, OfficeClass } from '@/constants/offices/enums'
+import { LEGISLATIVE_ASSEMBLIES } from '@/lib/__fixtures__/legislativeAssemblies'
 import {
   formatLatestPrintedOffice,
   formatPrintedOfficeAtSitting,
@@ -54,11 +55,12 @@ function buildOfficeMembership(
 
 function buildMembership(
   parliamentNumber: number,
-  isMember = true
+  isMember = true,
+  electionYear: number | null = null
 ): PersonMembershipData {
   return {
     parliament_number: parliamentNumber,
-    legislative_assembly_election_year: null,
+    legislative_assembly_election_year: electionYear,
     party: "People's Action Party",
     party_affiliations: [],
     is_legislative_assembly: false,
@@ -196,19 +198,70 @@ describe('getMembershipInParliament', () => {
   it("picks the membership of the sitting's Parliament", () => {
     const membership = buildMembership(15)
     expect(
-      getMembershipInParliament([buildMembership(14), membership], 15)
+      getMembershipInParliament(
+        [buildMembership(14), membership],
+        15,
+        '2026-01-12',
+        []
+      )
     ).toBe(membership)
   })
 
   it('reads a Legislative Assembly sitting into a membership continued into Parliament 1', () => {
     const membership = { ...buildMembership(1), is_legislative_assembly: true }
-    expect(getMembershipInParliament([membership, buildMembership(2)], 0)).toBe(
-      membership
-    )
+    expect(
+      getMembershipInParliament(
+        [membership, buildMembership(2)],
+        0,
+        '1964-01-01',
+        []
+      )
+    ).toBe(membership)
+  })
+
+  it('reads a 1960 sitting into the 1959 term', () => {
+    const term1955 = buildMembership(0, true, 1955)
+    const term1959 = buildMembership(0, true, 1959)
+
+    expect(
+      getMembershipInParliament(
+        [term1955, term1959],
+        0,
+        '1960-01-05',
+        LEGISLATIVE_ASSEMBLIES
+      )
+    ).toBe(term1959)
+  })
+
+  it('prefers the member row of a person who is also a head of state', () => {
+    const headOfState = buildMembership(0, false, 1955)
+    const member = buildMembership(0, true, 1955)
+
+    expect(
+      getMembershipInParliament(
+        [headOfState, member],
+        0,
+        '1955-04-22',
+        LEGISLATIVE_ASSEMBLIES
+      )
+    ).toBe(member)
+  })
+
+  it('finds no membership when the person sat in another term', () => {
+    expect(
+      getMembershipInParliament(
+        [buildMembership(0, true, 1955)],
+        0,
+        '1960-01-05',
+        LEGISLATIVE_ASSEMBLIES
+      )
+    ).toBeUndefined()
   })
 
   it('is undefined when the person had no membership in that Parliament', () => {
-    expect(getMembershipInParliament(SITTING_MEMBERSHIPS, 13)).toBeUndefined()
+    expect(
+      getMembershipInParliament(SITTING_MEMBERSHIPS, 13, '2016-01-15', [])
+    ).toBeUndefined()
   })
 })
 

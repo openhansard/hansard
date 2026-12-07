@@ -1,3 +1,4 @@
+import type { LegislativeAssemblyData } from '@/api/parliaments/getAllParliaments'
 import type { PersonData } from '@/api/people/getAllPersons'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
@@ -12,10 +13,11 @@ import {
   SECTION_HEADING_CLASS_NAME,
   SECTION_HEADING_ROW_CLASS_NAME,
 } from '@/constants/constants'
-import { formatParliament } from '@/lib/format'
+import { formatMembershipParliament } from '@/lib/format'
 import {
   buildPersonSlug,
   formatCount,
+  getMembershipListKey,
   getPersonsMembershipToPartyNote,
   isSittingMember,
 } from '@/lib/utils'
@@ -25,6 +27,7 @@ import { Fragment, startTransition, useEffect, useState } from 'react'
 
 interface ListPersonsProps {
   persons: PersonData[]
+  legislativeAssemblies: LegislativeAssemblyData[]
   typedName: string
   namePattern: RegExp | undefined
   constituencyPattern: RegExp | undefined
@@ -52,6 +55,7 @@ function groupPersonsByLetter(
 
 export function ListPersons({
   persons,
+  legislativeAssemblies,
   typedName,
   namePattern,
   constituencyPattern,
@@ -113,11 +117,9 @@ export function ListPersons({
         />
         <p className="text-muted-foreground text-sm">
           {person.memberships.map((membership, index) => (
-            <Fragment
-              key={`${membership.parliament_number}-${membership.party}`}
-            >
+            <Fragment key={getMembershipListKey(membership)}>
               {index > 0 && '; '}
-              {formatParliament(membership.parliament_number)}
+              {formatMembershipParliament(membership, legislativeAssemblies)}
               {membership.constituencies.map((constituency) => (
                 <Fragment key={constituency}>
                   {', '}

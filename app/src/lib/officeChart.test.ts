@@ -1,5 +1,8 @@
 import type { OfficeLaneData, PrintedRangeData } from '@/api/offices/getOffices'
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import type { PersonMembershipData } from '@/api/people/getPerson'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import {
@@ -877,20 +880,26 @@ describe('getOfficeChartMergedText', () => {
 describe('getOfficeChartSeatText', () => {
   function getFirstSeatText(
     memberships: PersonMembershipData[],
-    parliamentNumbers: number[]
+    legislativeAssemblies: LegislativeAssemblyData[] = []
   ) {
     const [lane] = buildOfficeChartPartyLanes(
       memberships,
-      parliamentNumbers.map((parliamentNumber) => ({
-        parliamentNumber,
-        legislativeAssemblyElectionYear: null,
+      memberships.map((membership) => ({
+        parliamentNumber: membership.parliament_number,
+        legislativeAssemblyElectionYear:
+          membership.legislative_assembly_election_year,
         firstDay: 0,
         lastDay: 0,
       })),
       new Map()
     )
     const [row] = lane.seatRows
-    return getOfficeChartSeatText(lane, row, row.spans[0])
+    return getOfficeChartSeatText(
+      lane,
+      row,
+      row.spans[0],
+      legislativeAssemblies
+    )
   }
 
   it('gives the party, seat, first and last sitting, Parliaments and attendance', () => {
@@ -909,7 +918,7 @@ describe('getOfficeChartSeatText', () => {
       absent_count: 15,
     }
 
-    expect(getFirstSeatText([tenth, eleventh], [10, 11])).toEqual({
+    expect(getFirstSeatText([tenth, eleventh])).toEqual({
       label: 'SDA, Potong Pasir',
       title: 'SDA',
       seat: 'Potong Pasir',
@@ -928,7 +937,7 @@ describe('getOfficeChartSeatText', () => {
       absent_count: 0,
     }
 
-    expect(getFirstSeatText([membership], [9])).toEqual({
+    expect(getFirstSeatText([membership])).toEqual({
       label: 'PAP, Aljunied, Kaki Bukit',
       title: 'PAP',
       seat: 'Aljunied, Kaki Bukit',
@@ -945,16 +954,64 @@ describe('getOfficeChartSeatText', () => {
       ['Nominated Member']
     )
 
-    const seatText = getFirstSeatText([membership], [12])
+    const seatText = getFirstSeatText([membership])
 
     expect(seatText.seat).toBe('')
     expect(seatText.label).toBe('Nominated Member of Parliament')
   })
 
+  it('names the term of an Assembly member and gives the attendance line', () => {
+    const membership = {
+      ...buildPersonMembership(0, 'PAP', ['Tanjong Pagar'], true, 1959),
+      first_sitting_date: '1959-07-01',
+      last_sitting_date: '1963-08-01',
+      present_count: 90,
+      absent_count: 10,
+    }
+
+    expect(getFirstSeatText([membership], LEGISLATIVE_ASSEMBLIES)).toEqual({
+      label: 'PAP, Tanjong Pagar',
+      title: 'PAP',
+      seat: 'Tanjong Pagar',
+      period: '1 July 1959 to 1 August 1963',
+      parliaments: 'Legislative Assembly (1959 to 1963)',
+      sittings: 'Present at 90 of 100 sittings',
+    })
+  })
+
+  it('gives the address count of a head of state in place of attendance', () => {
+    const membership = {
+      ...buildPersonMembership(0, 'Yang di-Pertuan Negara', [], false, 1959),
+      address_count: 2,
+    }
+
+    const seatText = getFirstSeatText([membership], LEGISLATIVE_ASSEMBLIES)
+
+    expect(seatText.seat).toBe('')
+    expect(seatText.sittings).toBe('Addresses: 2')
+    expect(seatText.parliaments).toBe('Legislative Assembly (1959 to 1963)')
+  })
+
+  it('lists the term and Parliament 1 of a seat held across them', () => {
+    const term1963 = buildPersonMembership(
+      0,
+      'PAP',
+      ['Tanjong Pagar'],
+      true,
+      1963
+    )
+    const parliament1 = buildPersonMembership(1, 'PAP', ['Tanjong Pagar'])
+
+    expect(
+      getFirstSeatText([term1963, parliament1], LEGISLATIVE_ASSEMBLIES)
+        .parliaments
+    ).toBe('Legislative Assembly (1963 to 1965), Parliament 1')
+  })
+
   it('leaves out the period and attendance of a seat with no attendance list', () => {
     const membership = buildPersonMembership(6, 'SPP', ['Potong Pasir'], false)
 
-    expect(getFirstSeatText([membership], [6])).toEqual({
+    expect(getFirstSeatText([membership])).toEqual({
       label: 'SPP (not a member), Potong Pasir',
       title: 'SPP (not a member)',
       seat: 'Potong Pasir',

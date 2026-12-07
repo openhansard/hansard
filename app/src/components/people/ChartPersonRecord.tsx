@@ -428,7 +428,12 @@ export function ChartPersonRecord({
             <div className={cn(CHART_TRACK_CLASS_NAME, 'h-5 self-start')}>
               {row.spans.map((span) => {
                 const { label, title, seat, period, parliaments, sittings } =
-                  getOfficeChartSeatText(lane, row, span)
+                  getOfficeChartSeatText(
+                    lane,
+                    row,
+                    span,
+                    legislativeAssemblies ?? []
+                  )
                 return (
                   <ChartRecordBar
                     key={span.firstIndex}

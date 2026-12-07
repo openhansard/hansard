@@ -119,6 +119,20 @@ export function getMembershipToPartyNote<
   return membershipToPartyNote
 }
 
+export function getMembershipListKey(membership: {
+  parliament_number: number
+  legislative_assembly_election_year: number | null
+  is_member: boolean
+  party: string
+}): string {
+  return [
+    membership.parliament_number,
+    membership.legislative_assembly_election_year ?? '',
+    membership.is_member,
+    membership.party,
+  ].join('-')
+}
+
 export function getPersonsMembershipToPartyNote(
   persons: PersonData[]
 ): Map<MembershipData, PartyNote> {

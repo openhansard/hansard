@@ -1,7 +1,11 @@
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import type { PersonMembershipData } from '@/api/people/getPerson'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import { LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER } from '@/constants/constants'
+import { getLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
 import { isSittingMember } from '@/lib/utils'
 
 const OFFICE_SEPARATOR = '; '
@@ -10,13 +14,30 @@ const SEAT_SEPARATOR = ', '
 
 export function getMembershipInParliament(
   memberships: PersonMembershipData[],
-  parliamentNumber: number
+  parliamentNumber: number,
+  sittingDate: string,
+  legislativeAssemblies: LegislativeAssemblyData[]
 ): PersonMembershipData | undefined {
-  return memberships.find(
+  if (parliamentNumber !== LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER) {
+    return memberships.find(
+      (membership) => membership.parliament_number === parliamentNumber
+    )
+  }
+  const electionYear = getLegislativeAssemblyByDate(
+    legislativeAssemblies,
+    sittingDate
+  )?.election_year
+  const assemblyMemberships = memberships.filter(
     (membership) =>
-      membership.parliament_number === parliamentNumber ||
-      (parliamentNumber === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER &&
-        membership.is_legislative_assembly)
+      (membership.parliament_number ===
+        LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
+        membership.is_legislative_assembly) &&
+      (electionYear === undefined ||
+        membership.legislative_assembly_election_year === electionYear)
+  )
+  return (
+    assemblyMemberships.find((membership) => membership.is_member) ??
+    assemblyMemberships[0]
   )
 }
 

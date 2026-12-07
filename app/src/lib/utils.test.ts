@@ -1,5 +1,8 @@
+import { DatePrecision } from '@/constants/people/enums'
 import {
   getFootnoteRefId,
+  getMembershipListKey,
+  getMembershipToPartyNote,
   groupFootnoteFactsBySource,
   isDateInRange,
 } from '@/lib/utils'
@@ -56,5 +59,52 @@ describe('isDateInRange', () => {
     expect(isDateInRange('1960-01-01', undefined, '1965-06-16')).toBe(true)
     expect(isDateInRange('1960-01-01', '1959-01-01', undefined)).toBe(true)
     expect(isDateInRange('1960-01-01', undefined, undefined)).toBe(true)
+  })
+})
+
+describe('getMembershipListKey', () => {
+  function buildTermMembership(electionYear: number) {
+    return {
+      parliament_number: 0,
+      legislative_assembly_election_year: electionYear,
+      is_member: true,
+      party: 'PAP',
+    }
+  }
+
+  it('gives three terms of one party three keys', () => {
+    const keys = [1955, 1959, 1963].map((electionYear) =>
+      getMembershipListKey(buildTermMembership(electionYear))
+    )
+
+    expect(new Set(keys).size).toBe(3)
+  })
+
+  it('tells a member from a head of state of the same term', () => {
+    expect(getMembershipListKey(buildTermMembership(1955))).not.toBe(
+      getMembershipListKey({ ...buildTermMembership(1955), is_member: false })
+    )
+  })
+})
+
+describe('getMembershipToPartyNote with Assembly terms', () => {
+  it('gives three term memberships three note numbers', () => {
+    const partyAffiliation = {
+      party: 'PAP',
+      started_on: '1954-11-21',
+      started_on_precision: DatePrecision.DAY,
+      is_started_on_upper_bound: false,
+      event: '',
+      source_url: null,
+      source_report: null,
+    }
+    const memberships = [1955, 1959, 1963].map((electionYear) => ({
+      electionYear,
+      party_affiliations: [partyAffiliation],
+    }))
+
+    const notes = [...getMembershipToPartyNote(memberships).values()]
+
+    expect(notes.map((note) => note.number)).toEqual([1, 2, 3])
   })
 })

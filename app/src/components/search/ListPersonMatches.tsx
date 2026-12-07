@@ -13,6 +13,7 @@ import { formatMembershipParliaments, getMembershipParties } from '@/lib/format'
 import { getPersonNameMatches } from '@/lib/personName'
 import {
   buildPersonSlug,
+  getMembershipListKey,
   getPersonsMembershipToPartyNote,
   isSittingMember,
 } from '@/lib/utils'
@@ -134,7 +135,7 @@ export function ListPersonMatches({
                         .filter((membership) => membership.party === party)
                         .map((membership) => (
                           <TextPartyNoteMarker
-                            key={membership.parliament_number}
+                            key={getMembershipListKey(membership)}
                             partyNote={membershipToPartyNote.get(membership)}
                           />
                         ))}

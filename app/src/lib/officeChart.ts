@@ -16,6 +16,8 @@ import {
 } from '@/constants/constants'
 import { OfficeMisreadNeighbourSide } from '@/constants/offices/enums'
 import {
+  OFFICE_CHART_ADDRESSES,
+  OFFICE_CHART_ADDRESSES_SLOT,
   OFFICE_CHART_ASSEMBLY_LABEL,
   OFFICE_CHART_ATTENDANCE,
   OFFICE_CHART_ATTENDANCE_PRESENT_SLOT,
@@ -44,6 +46,7 @@ import {
   OFFICE_CHART_SEAT_SEPARATOR,
 } from '@/constants/people/constants'
 import {
+  formatMembershipParliament,
   formatParliament,
   formatParliamentRuns,
   formatSittingDate,
@@ -699,10 +702,49 @@ function formatOfficeChartSeatAttendance(
   )
 }
 
+function formatOfficeChartSeatAddresses(
+  memberships: PersonMembershipData[]
+): string {
+  const addressCount = memberships.reduce(
+    (total, membership) => total + membership.address_count,
+    0
+  )
+  if (addressCount === 0) return ''
+  return OFFICE_CHART_ADDRESSES.replace(
+    OFFICE_CHART_ADDRESSES_SLOT,
+    addressCount.toLocaleString(NUMBER_LOCALE)
+  )
+}
+
+function formatOfficeChartSeatParliaments(
+  memberships: PersonMembershipData[],
+  legislativeAssemblies: LegislativeAssemblyData[]
+): string {
+  const termLabels = memberships
+    .filter(
+      (membership) => membership.legislative_assembly_election_year !== null
+    )
+    .map((membership) =>
+      formatMembershipParliament(membership, legislativeAssemblies)
+    )
+  const parliamentNumbers = memberships
+    .filter(
+      (membership) => membership.legislative_assembly_election_year === null
+    )
+    .map((membership) => membership.parliament_number)
+  return [
+    ...termLabels,
+    ...(parliamentNumbers.length === 0
+      ? []
+      : [formatParliamentRuns(parliamentNumbers)]),
+  ].join(OFFICE_CHART_SEAT_SEPARATOR)
+}
+
 export function getOfficeChartSeatText(
   lane: OfficeChartPartyLane,
   row: OfficeChartSeatRow,
-  span: OfficeChartSeatSpan
+  span: OfficeChartSeatSpan,
+  legislativeAssemblies: LegislativeAssemblyData[]
 ): OfficeChartSeatText {
   const title = lane.isMember
     ? lane.party
@@ -716,10 +758,13 @@ export function getOfficeChartSeatText(
     title,
     seat,
     period: formatOfficeChartSeatPeriod(span.memberships),
-    parliaments: formatParliamentRuns(
-      span.memberships.map((membership) => membership.parliament_number)
+    parliaments: formatOfficeChartSeatParliaments(
+      span.memberships,
+      legislativeAssemblies
     ),
-    sittings: formatOfficeChartSeatAttendance(span.memberships),
+    sittings:
+      formatOfficeChartSeatAttendance(span.memberships) ||
+      formatOfficeChartSeatAddresses(span.memberships),
   }
 }
 
