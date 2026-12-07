@@ -86,6 +86,7 @@ function buildPageHolder(
       {
         membership_id: 1,
         parliament_number: 12,
+        legislative_assembly_election_year: null,
         is_continued_into_parliament_1: false,
         ranges,
       },

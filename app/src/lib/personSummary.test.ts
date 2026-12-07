@@ -46,6 +46,7 @@ function buildOfficeMembership(
   return {
     membership_id: parliamentNumber + 1000,
     parliament_number: parliamentNumber,
+    legislative_assembly_election_year: null,
     is_continued_into_parliament_1: false,
     ranges,
   }

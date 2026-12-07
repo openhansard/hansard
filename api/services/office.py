@@ -8,6 +8,7 @@ from typing import Optional
 from sqlmodel import Session
 
 from crud.attendance_office import CRUDAttendanceOffice
+from crud.legislative_assembly import CRUDLegislativeAssembly
 from crud.membership import CRUDMembership
 from crud.ministry import CRUDMinistry
 from crud.minutes import CRUDMinutes
@@ -19,6 +20,7 @@ from crud.report import CRUDReport
 from crud.report_participant import CRUDReportParticipant
 from crud.report_put_to import CRUDReportPutTo
 from database.attendance_office import AttendanceOffice
+from database.legislative_assembly import LegislativeAssembly
 from database.ministry import Ministry
 from database.ministry_see_also import MinistrySeeAlso
 from database.office_printed_range import OfficePrintedRange
@@ -33,6 +35,9 @@ from enums import (
     MinistrySeeAlsoKind,
     OfficeMisreadNeighbourSide,
     ParticipantRole,
+)
+from exceptions.legislative_assembly import (
+    LegislativeAssemblySittingOutsideTermsException,
 )
 from exceptions.office import (
     OfficeMembershipNotFoundException,
@@ -87,6 +92,7 @@ from utils.effective_date import get_effective_date
 from utils.office_lane import OfficeLane, get_office_lanes
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
+from utils.sitting_date import ONE_DAY
 
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
 _FIRST_PARLIAMENT_NUMBER = 1
@@ -1133,7 +1139,7 @@ def _get_page_membership_datas(
         membership_datas.extend(
             membership_data
             for membership_data in _get_person_printed_ranges_membership_datas(
-                membership, page_printed_range_datas, session
+                membership, page_printed_range_datas, [], session
             )
             if len(membership_data.ranges) > 0
         )
@@ -1348,78 +1354,171 @@ def get_membership_printed_ranges(
     )
 
 
-def _get_assembly_printed_range_data(
-    printed_range_data: PrintedRangeData,
-    sitting_date_to_attendance_office: dict[date, AttendanceOffice],
-) -> PrintedRangeData:
-    sitting_dates = sorted(
-        sitting_date
-        for sitting_date in sitting_date_to_attendance_office
-        if sitting_date < _FIRST_PARLIAMENT_FIRST_SITTING_DATE
-    )
-    return PrintedRangeData(
-        office_printed=printed_range_data.office_printed,
-        office_class=printed_range_data.office_class,
-        ministries=printed_range_data.ministries,
-        lanes=printed_range_data.lanes,
-        sitting_count=len(sitting_dates),
-        first_print=printed_range_data.first_print,
-        last_print=_get_print_evidence_data(
-            sitting_dates[-1], sitting_date_to_attendance_office[sitting_dates[-1]]
-        ),
-        misread=printed_range_data.misread,
-        minutes_titles=printed_range_data.minutes_titles,
-    )
+@dataclass(frozen=True)
+class _PrintedRangePeriod:
+    parliament_number: int
+    legislative_assembly_election_year: Optional[int]
+    first_sitting_date: date
+    last_sitting_date: Optional[date]
+    is_continued_into_parliament_1: bool
 
 
-def _get_first_parliament_printed_range_data(
+def _is_sitting_date_in_period(
+    sitting_date: date,
+    period_first_sitting_date: date,
+    period_last_sitting_date: Optional[date],
+) -> bool:
+    if sitting_date < period_first_sitting_date:
+        return False
+    if period_last_sitting_date is None:
+        return True
+    return sitting_date <= period_last_sitting_date
+
+
+def _get_period_printed_range_data(
     printed_range_data: PrintedRangeData,
     sitting_date_to_attendance_office: dict[date, AttendanceOffice],
+    period_first_sitting_date: date,
+    period_last_sitting_date: Optional[date],
 ) -> Optional[PrintedRangeData]:
     sitting_dates = sorted(
         sitting_date
         for sitting_date in sitting_date_to_attendance_office
-        if sitting_date >= _FIRST_PARLIAMENT_FIRST_SITTING_DATE
+        if _is_sitting_date_in_period(
+            sitting_date, period_first_sitting_date, period_last_sitting_date
+        )
     )
     if not sitting_dates:
         return None
+    is_first_print_in_period = _is_sitting_date_in_period(
+        printed_range_data.first_print.sitting_date,
+        period_first_sitting_date,
+        period_last_sitting_date,
+    )
+    is_last_print_in_period = _is_sitting_date_in_period(
+        printed_range_data.last_print.sitting_date,
+        period_first_sitting_date,
+        period_last_sitting_date,
+    )
     return PrintedRangeData(
         office_printed=printed_range_data.office_printed,
         office_class=printed_range_data.office_class,
         ministries=printed_range_data.ministries,
         lanes=printed_range_data.lanes,
         sitting_count=len(sitting_dates),
-        first_print=_get_print_evidence_data(
-            sitting_dates[0], sitting_date_to_attendance_office[sitting_dates[0]]
+        first_print=(
+            printed_range_data.first_print
+            if is_first_print_in_period
+            else _get_print_evidence_data(
+                sitting_dates[0], sitting_date_to_attendance_office[sitting_dates[0]]
+            )
         ),
-        last_print=printed_range_data.last_print,
+        last_print=(
+            printed_range_data.last_print
+            if is_last_print_in_period
+            else _get_print_evidence_data(
+                sitting_dates[-1], sitting_date_to_attendance_office[sitting_dates[-1]]
+            )
+        ),
         misread=printed_range_data.misread,
         minutes_titles=printed_range_data.minutes_titles,
     )
+
+
+def _get_whole_printed_range_period(membership: Speaker) -> _PrintedRangePeriod:
+    return _PrintedRangePeriod(
+        parliament_number=membership.parliament_number,
+        legislative_assembly_election_year=None,
+        first_sitting_date=date.min,
+        last_sitting_date=None,
+        is_continued_into_parliament_1=False,
+    )
+
+
+def _get_first_parliament_printed_range_period(
+    membership: Speaker,
+) -> _PrintedRangePeriod:
+    return _PrintedRangePeriod(
+        parliament_number=membership.parliament_number,
+        legislative_assembly_election_year=None,
+        first_sitting_date=_FIRST_PARLIAMENT_FIRST_SITTING_DATE,
+        last_sitting_date=None,
+        is_continued_into_parliament_1=False,
+    )
+
+
+def _get_assembly_term_printed_range_periods(
+    legislative_assemblies: list[LegislativeAssembly],
+    is_continued_into_parliament_1: bool,
+) -> list[_PrintedRangePeriod]:
+    return [
+        _PrintedRangePeriod(
+            parliament_number=_LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+            legislative_assembly_election_year=legislative_assembly.election_year,
+            first_sitting_date=legislative_assembly.first_sitting_date,
+            last_sitting_date=legislative_assembly.last_sitting_date,
+            is_continued_into_parliament_1=is_continued_into_parliament_1,
+        )
+        for legislative_assembly in legislative_assemblies
+    ]
+
+
+def _get_printed_range_periods(
+    membership: Speaker, legislative_assemblies: list[LegislativeAssembly]
+) -> list[_PrintedRangePeriod]:
+    if membership.parliament_number == _FIRST_PARLIAMENT_NUMBER:
+        if not legislative_assemblies:
+            return [
+                _get_first_parliament_printed_range_period(membership),
+                _PrintedRangePeriod(
+                    parliament_number=_LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+                    legislative_assembly_election_year=None,
+                    first_sitting_date=date.min,
+                    last_sitting_date=_FIRST_PARLIAMENT_FIRST_SITTING_DATE - ONE_DAY,
+                    is_continued_into_parliament_1=True,
+                ),
+            ]
+        return [
+            _get_first_parliament_printed_range_period(membership),
+            *_get_assembly_term_printed_range_periods(legislative_assemblies, True),
+        ]
+    if not legislative_assemblies:
+        return [_get_whole_printed_range_period(membership)]
+    if membership.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER:
+        return _get_assembly_term_printed_range_periods(legislative_assemblies, False)
+    return [_get_whole_printed_range_period(membership)]
+
+
+def _get_validated_printed_range_period(
+    sitting_date: date, periods: list[_PrintedRangePeriod]
+) -> _PrintedRangePeriod:
+    for period in periods:
+        if _is_sitting_date_in_period(
+            sitting_date, period.first_sitting_date, period.last_sitting_date
+        ):
+            return period
+    raise LegislativeAssemblySittingOutsideTermsException
 
 
 def _get_person_printed_ranges_membership_datas(
     membership: Speaker,
     printed_range_datas: list[PrintedRangeData],
+    legislative_assemblies: list[LegislativeAssembly],
     session: Session,
 ) -> list[PersonPrintedRangesMembershipData]:
-    if membership.parliament_number != _FIRST_PARLIAMENT_NUMBER:
-        return [
-            PersonPrintedRangesMembershipData(
-                membership_id=membership.id,
-                parliament_number=membership.parliament_number,
-                is_continued_into_parliament_1=False,
-                ranges=printed_range_datas,
-            )
-        ]
-    assembly_printed_range_datas = []
-    first_parliament_printed_range_datas = []
+    periods = _get_printed_range_periods(membership, legislative_assemblies)
+    period_to_printed_range_datas: dict[_PrintedRangePeriod, list[PrintedRangeData]] = {
+        period: [] for period in periods
+    }
     for printed_range_data in printed_range_datas:
-        if (
-            printed_range_data.first_print.sitting_date
-            >= _FIRST_PARLIAMENT_FIRST_SITTING_DATE
-        ):
-            first_parliament_printed_range_datas.append(printed_range_data)
+        first_period = _get_validated_printed_range_period(
+            printed_range_data.first_print.sitting_date, periods
+        )
+        last_period = _get_validated_printed_range_period(
+            printed_range_data.last_print.sitting_date, periods
+        )
+        if first_period == last_period:
+            period_to_printed_range_datas[first_period].append(printed_range_data)
             continue
         sitting_date_to_attendance_office = CRUDAttendanceOffice(
             session
@@ -1429,35 +1528,38 @@ def _get_person_printed_ranges_membership_datas(
             printed_range_data.first_print.sitting_date,
             printed_range_data.last_print.sitting_date,
         )
-        assembly_printed_range_datas.append(
-            _get_assembly_printed_range_data(
-                printed_range_data, sitting_date_to_attendance_office
+        for period in periods:
+            period_printed_range_data = _get_period_printed_range_data(
+                printed_range_data,
+                sitting_date_to_attendance_office,
+                period.first_sitting_date,
+                period.last_sitting_date,
             )
-        )
-        first_parliament_printed_range_data = _get_first_parliament_printed_range_data(
-            printed_range_data, sitting_date_to_attendance_office
-        )
-        if first_parliament_printed_range_data is not None:
-            first_parliament_printed_range_datas.append(
-                first_parliament_printed_range_data
-            )
-    first_parliament_membership_data = PersonPrintedRangesMembershipData(
-        membership_id=membership.id,
-        parliament_number=membership.parliament_number,
-        is_continued_into_parliament_1=False,
-        ranges=first_parliament_printed_range_datas,
-    )
-    if not assembly_printed_range_datas:
-        return [first_parliament_membership_data]
-    return [
-        first_parliament_membership_data,
+            if period_printed_range_data is not None:
+                period_to_printed_range_datas[period].append(period_printed_range_data)
+    membership_datas = [
         PersonPrintedRangesMembershipData(
             membership_id=membership.id,
-            parliament_number=_LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
-            is_continued_into_parliament_1=True,
-            ranges=assembly_printed_range_datas,
-        ),
+            parliament_number=period.parliament_number,
+            legislative_assembly_election_year=period.legislative_assembly_election_year,
+            is_continued_into_parliament_1=period.is_continued_into_parliament_1,
+            ranges=period_printed_range_datas,
+        )
+        for period, period_printed_range_datas in period_to_printed_range_datas.items()
+        if len(period_printed_range_datas) > 0
+        or period.parliament_number == _FIRST_PARLIAMENT_NUMBER
     ]
+    if not membership_datas:
+        return [
+            PersonPrintedRangesMembershipData(
+                membership_id=membership.id,
+                parliament_number=membership.parliament_number,
+                legislative_assembly_election_year=None,
+                is_continued_into_parliament_1=False,
+                ranges=[],
+            )
+        ]
+    return membership_datas
 
 
 def get_person_printed_ranges(
@@ -1494,6 +1596,7 @@ def get_person_printed_ranges(
         membership_id_to_printed_ranges.setdefault(printed_range.speaker_id, []).append(
             printed_range
         )
+    legislative_assemblies = CRUDLegislativeAssembly(session).get_all()
     return GetPersonPrintedRangesResponse(
         person_id=person.id,
         memberships=[
@@ -1509,6 +1612,7 @@ def get_person_printed_ranges(
                     membership_id_to_minutes_title_prints.get(membership.id, []),
                     printed_range_id_and_lane_name_to_page_slug,
                 ),
+                legislative_assemblies,
                 session,
             )
         ],

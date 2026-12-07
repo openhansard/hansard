@@ -121,6 +121,7 @@ class GetMembershipPrintedRangesResponse(BaseModel):
 class PersonPrintedRangesMembershipData(BaseModel):
     membership_id: int
     parliament_number: int
+    legislative_assembly_election_year: Optional[int]
     is_continued_into_parliament_1: bool
     ranges: list[PrintedRangeData]
 
