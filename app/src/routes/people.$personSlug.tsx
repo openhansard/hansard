@@ -47,7 +47,6 @@ import {
 import {
   PERSON_ID_TO_HAND_ALIAS_NOTE,
   PERSON_ID_TO_SEAT_NOTE,
-  PERSON_TITLE_SUFFIX,
   SPELLING_NOTE_NUMBER,
 } from '@/constants/people/constants'
 import { PersonBillsFilter, PersonReportFilter } from '@/constants/people/enums'
@@ -55,6 +54,7 @@ import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import { useAllPersonBills } from '@/hooks/useAllPersonBills'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { formatPersonTitleSuffix } from '@/lib/format'
 import {
   countPersonBills,
   groupPersonBillsByParliament,
@@ -124,7 +124,8 @@ export const Route = createFileRoute('/people/$personSlug')({
         : undefined
     const canonicalSlug = person.data?.person_slug
     useDocumentTitle(
-      person.data && `${person.data.canonical_name}, ${PERSON_TITLE_SUFFIX}`
+      person.data &&
+        `${person.data.canonical_name}, ${formatPersonTitleSuffix(person.data.parliament_counts)}`
     )
 
     useEffect(

@@ -1,10 +1,15 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { MembershipData } from '@/api/people/getAllPersons'
+import type { ParliamentCountData } from '@/api/people/getPerson'
 import {
   LEGISLATIVE_ASSEMBLY_LABEL,
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   RANGE_SEPARATOR,
 } from '@/constants/constants'
+import {
+  LEGISLATIVE_ASSEMBLY_PERSON_TITLE_SUFFIX,
+  PERSON_TITLE_SUFFIX,
+} from '@/constants/people/constants'
 import { DatePrecision } from '@/constants/people/enums'
 import type { PartyAffiliationData } from '@/types/people/interfaces'
 import { format, parseISO } from 'date-fns'
@@ -42,6 +47,23 @@ export function formatParliament(parliamentNumber: number): string {
   return parliamentNumber === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
     ? LEGISLATIVE_ASSEMBLY_LABEL
     : `Parliament ${parliamentNumber}`
+}
+
+// api/services/preview.py picks the same suffix for the server's title, so the
+// two change together.
+export function formatPersonTitleSuffix(
+  parliamentCounts: ParliamentCountData[]
+): string {
+  const spokenParliamentNumbers = parliamentCounts
+    .filter((parliamentCount) => parliamentCount.speech_count > 0)
+    .map((parliamentCount) => parliamentCount.parliament_number)
+  return spokenParliamentNumbers.length > 0 &&
+    spokenParliamentNumbers.every(
+      (parliamentNumber) =>
+        parliamentNumber === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+    )
+    ? LEGISLATIVE_ASSEMBLY_PERSON_TITLE_SUFFIX
+    : PERSON_TITLE_SUFFIX
 }
 
 export function formatParliamentOption(parliament: ParliamentData): string {

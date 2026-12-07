@@ -65,6 +65,7 @@ _DEFAULT_DESCRIPTION = (
 _HOME_TITLE = "Open Hansard: search Singapore Parliament debates since 1955"
 _REPORT_RECORD_NAME = "Singapore Hansard"
 _PERSON_TITLE_SUFFIX = "speeches in Parliament"
+_LEGISLATIVE_ASSEMBLY_PERSON_TITLE_SUFFIX = "speeches in the Legislative Assembly"
 _ACT_TITLE_SUFFIX = "Bills and debates in Parliament"
 _MINISTRY_TITLE_SUFFIX = "roles and holders in Parliament's records"
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
@@ -664,12 +665,51 @@ def _get_parliament_label(parliament_number: int) -> str:
     return f"Parliament {parliament_number}"
 
 
-def _get_parliament_range_label(memberships: list[Speaker]) -> str:
-    first_label = _get_parliament_label(memberships[0].parliament_number)
-    last_label = _get_parliament_label(memberships[-1].parliament_number)
+def _get_parliament_range_label(parliament_numbers: list[int]) -> str:
+    first_label = _get_parliament_label(min(parliament_numbers))
+    last_label = _get_parliament_label(max(parliament_numbers))
     if first_label == last_label:
         return first_label
     return f"{first_label} to {last_label}"
+
+
+# NOTE: the membership rows file the 1959 to 1965 Legislative Assembly under Parliament 1, so the chamber comes from the reports the person spoke in
+def _get_chamber_range_label(report_parliament_numbers: list[int]) -> str:
+    parliament_numbers = [
+        parliament_number
+        for parliament_number in report_parliament_numbers
+        if parliament_number != _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+    ]
+    if not parliament_numbers:
+        return _LEGISLATIVE_ASSEMBLY_LABEL
+    parliament_range_label = _get_parliament_range_label(parliament_numbers)
+    if len(parliament_numbers) == len(report_parliament_numbers):
+        return parliament_range_label
+    return f"{_LEGISLATIVE_ASSEMBLY_LABEL} and {parliament_range_label}"
+
+
+def _get_person_report_parliament_numbers(
+    memberships: list[Speaker], session: Session
+) -> list[int]:
+    report_ids = set(
+        CRUDSpeech(session).get_report_id_to_speech_count_by_membership_ids(
+            [membership.id for membership in memberships]
+        )
+    ).difference(get_taken_down_report_ids(session))
+    return list(
+        CRUDReport(session)
+        .get_id_to_parliament_number_by_ids(sorted(report_ids))
+        .values()
+    )
+
+
+def _get_person_title_suffix(report_parliament_numbers: list[int]) -> str:
+    if report_parliament_numbers and all(
+        parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+        for parliament_number in report_parliament_numbers
+    ):
+        return _LEGISLATIVE_ASSEMBLY_PERSON_TITLE_SUFFIX
+    return _PERSON_TITLE_SUFFIX
 
 
 def _get_seat_labels(membership: Speaker, session: Session) -> list[str]:
@@ -683,23 +723,18 @@ def _get_seat_labels(membership: Speaker, session: Session) -> list[str]:
     return [label for label in labels if label != _EMPTY_LABEL]
 
 
-def _get_person_description(person_id: int, person_name: str, session: Session) -> str:
-    memberships = CRUDMembership(session).get_all_by_person_id(person_id)
-    report_id_to_speech_count = CRUDSpeech(
-        session
-    ).get_report_id_to_speech_count_by_membership_ids(
-        [membership.id for membership in memberships]
-    )
-    report_count = len(
-        set(report_id_to_speech_count).difference(get_taken_down_report_ids(session))
-    )
+def _get_person_description(
+    person_name: str,
+    memberships: list[Speaker],
+    report_parliament_numbers: list[int],
+    session: Session,
+) -> str:
+    report_count = len(report_parliament_numbers)
     lead_sentence = f"{person_name}'s speeches in Singapore's Hansard."
     if report_count == 0:
         return lead_sentence
     word = _REPORT_WORD if report_count == 1 else _REPORTS_WORD
-    report_sentence = (
-        f"{report_count:,} {word}, {_get_parliament_range_label(memberships)}."
-    )
+    report_sentence = f"{report_count:,} {word}, {_get_chamber_range_label(report_parliament_numbers)}."
     seat_labels = _get_seat_labels(memberships[-1], session)
     if not seat_labels:
         return _SENTENCE_SEPARATOR.join([lead_sentence, report_sentence])
@@ -712,9 +747,15 @@ def _get_person_preview(person_id: int, session: Session) -> PreviewData:
     person = CRUDPerson(session).get(person_id)
     if person is None:
         return get_not_found_preview()
+    memberships = CRUDMembership(session).get_all_by_person_id(person.id)
+    report_parliament_numbers = _get_person_report_parliament_numbers(
+        memberships, session
+    )
     return PreviewData(
-        title=f"{person.canonical_name}, {_PERSON_TITLE_SUFFIX}",
-        description=_get_person_description(person.id, person.canonical_name, session),
+        title=f"{person.canonical_name}, {_get_person_title_suffix(report_parliament_numbers)}",
+        description=_get_person_description(
+            person.canonical_name, memberships, report_parliament_numbers, session
+        ),
         preview_type=PreviewType.WEBSITE,
         path=f"{PERSON_PATH_PREFIX}{person.id}-{get_person_slug(person.canonical_name)}",
         is_found=True,

@@ -10,6 +10,9 @@ export const SITTING_MPS_LABEL = 'Sitting MPs'
 
 export const PERSON_TITLE_SUFFIX = 'speeches in Parliament'
 
+export const LEGISLATIVE_ASSEMBLY_PERSON_TITLE_SUFFIX =
+  'speeches in the Legislative Assembly'
+
 export const SPELLING_NOTE_ID = 'spelling-note'
 
 export const HAND_ALIAS_NOTE_ID = 'hand-alias-note'
