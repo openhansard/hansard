@@ -6,9 +6,9 @@ import {
 } from '@/lib/__fixtures__/legislativeAssemblies'
 import {
   findLegislativeAssembly,
+  findLegislativeAssemblyByDate,
   findLegislativeAssemblyByDateRange,
   formatLegislativeAssemblyOption,
-  getLegislativeAssemblyByDate,
   parseLegislativeAssemblyOption,
 } from '@/lib/legislativeAssemblies'
 import { describe, expect, it } from 'vitest'
@@ -27,43 +27,43 @@ describe('findLegislativeAssembly', () => {
   })
 })
 
-describe('getLegislativeAssemblyByDate', () => {
+describe('findLegislativeAssemblyByDate', () => {
   it('matches the first and last sitting dates of a term', () => {
     expect(
-      getLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1955-04-22')
+      findLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1955-04-22')
     ).toBe(LEGISLATIVE_ASSEMBLY_1955)
     expect(
-      getLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1959-03-19')
+      findLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1959-03-19')
     ).toBe(LEGISLATIVE_ASSEMBLY_1955)
     expect(
-      getLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1963-10-22')
+      findLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1963-10-22')
     ).toBe(LEGISLATIVE_ASSEMBLY_1963)
     expect(
-      getLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1965-06-16')
+      findLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1965-06-16')
     ).toBe(LEGISLATIVE_ASSEMBLY_1963)
   })
 
   it('finds the term in the middle of its range', () => {
     expect(
-      getLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1960-01-01')
+      findLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1960-01-01')
     ).toBe(LEGISLATIVE_ASSEMBLY_1959)
   })
 
   it('returns undefined in the gaps between terms', () => {
     expect(
-      getLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1959-03-20')
+      findLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1959-03-20')
     ).toBe(undefined)
     expect(
-      getLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1963-08-02')
+      findLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1963-08-02')
     ).toBe(undefined)
   })
 
   it('returns undefined outside every term', () => {
     expect(
-      getLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1955-04-21')
+      findLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1955-04-21')
     ).toBe(undefined)
     expect(
-      getLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1965-12-08')
+      findLegislativeAssemblyByDate(LEGISLATIVE_ASSEMBLIES, '1965-12-08')
     ).toBe(undefined)
   })
 })

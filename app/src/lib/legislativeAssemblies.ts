@@ -10,7 +10,7 @@ export function findLegislativeAssembly(
   )
 }
 
-export function getLegislativeAssemblyByDate(
+export function findLegislativeAssemblyByDate(
   legislativeAssemblies: LegislativeAssemblyData[],
   sittingDate: string
 ): LegislativeAssemblyData | undefined {

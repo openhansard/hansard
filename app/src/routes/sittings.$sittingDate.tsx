@@ -27,7 +27,7 @@ import {
   canListAttachedFiles,
 } from '@/lib/attachedFiles'
 import { formatParliament, formatSittingDate } from '@/lib/format'
-import { getLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
+import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
 import { formatCount, isNotFoundError } from '@/lib/utils'
@@ -108,7 +108,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
               target={{
                 parliamentNumber: data.parliament_number,
                 legislativeAssemblyElectionYear:
-                  getLegislativeAssemblyByDate(
+                  findLegislativeAssemblyByDate(
                     parliaments.data?.legislative_assemblies ?? [],
                     data.sitting_date
                   )?.election_year ?? null,

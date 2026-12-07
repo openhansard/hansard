@@ -1,7 +1,7 @@
 import type { LegislativeAssemblyData } from '@/api/parliaments/getAllParliaments'
 import type { PersonBillData } from '@/api/people/getPersonBills'
 import { LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER } from '@/constants/constants'
-import { getLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
+import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
 import type { MemberTimelineBill } from '@/lib/memberTimeline'
 import { getOfficeChartColumnKey } from '@/lib/officeChart'
 
@@ -31,7 +31,7 @@ export function groupPersonBillsByParliament(
     const firstReport = bill.reports[0]
     const legislativeAssemblyElectionYear =
       firstReport.parliament_number === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
-        ? (getLegislativeAssemblyByDate(
+        ? (findLegislativeAssemblyByDate(
             legislativeAssemblies,
             firstReport.sitting_date
           )?.election_year ?? null)

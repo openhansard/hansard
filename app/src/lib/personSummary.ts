@@ -5,7 +5,7 @@ import type {
 import type { PersonMembershipData } from '@/api/people/getPerson'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import { LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER } from '@/constants/constants'
-import { getLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
+import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
 import { isSittingMember } from '@/lib/utils'
 
 const OFFICE_SEPARATOR = '; '
@@ -23,7 +23,7 @@ export function getMembershipInParliament(
       (membership) => membership.parliament_number === parliamentNumber
     )
   }
-  const electionYear = getLegislativeAssemblyByDate(
+  const electionYear = findLegislativeAssemblyByDate(
     legislativeAssemblies,
     sittingDate
   )?.election_year

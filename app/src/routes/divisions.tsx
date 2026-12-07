@@ -31,9 +31,9 @@ import { ReportType } from '@/constants/reports/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
   findLegislativeAssembly,
+  findLegislativeAssemblyByDate,
   findLegislativeAssemblyByDateRange,
   formatLegislativeAssemblyOption,
-  getLegislativeAssemblyByDate,
   parseLegislativeAssemblyOption,
 } from '@/lib/legislativeAssemblies'
 import {
@@ -130,7 +130,7 @@ function getLegislativeAssembliesWithDivisions(
   const electionYears = new Set(
     divisions.map(
       (division) =>
-        getLegislativeAssemblyByDate(
+        findLegislativeAssemblyByDate(
           legislativeAssemblies,
           division.sitting_date
         )?.election_year
