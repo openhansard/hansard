@@ -82,22 +82,17 @@ export const Route = createFileRoute('/acts/')({
       })
     }
 
+    // The title field and tabs stay mounted while the list loads, so a reader
+    // who starts typing before it arrives keeps the field and what they typed
     function renderBody() {
-      if (acts.isLoading)
-        return (
-          <SkeletonActs
-            tab={activeTab}
-            typedTitle={typedTitle}
-            onChangeTab={changeTab}
-            onChangeTitle={changeTitle}
-          />
-        )
-      if (acts.isLoadingError || !acts.data) {
+      if (!acts.isLoading && (acts.isLoadingError || !acts.data)) {
         return (
           <NoticeErrorActs onRetry={retryActs} isRetrying={acts.isRefetching} />
         )
       }
-      const items = filterActs(acts.data.acts, typedTitle)
+      const items = acts.data
+        ? filterActs(acts.data.acts, typedTitle)
+        : undefined
       return (
         <div className="space-y-6">
           <FormFilterActs value={typedTitle} onChange={changeTitle} />
@@ -114,10 +109,18 @@ export const Route = createFileRoute('/acts/')({
               </TabsTrigger>
             </TabsList>
             <TabsContent value={ActsIndexTab.A_TO_Z}>
-              <ListActs items={items} />
+              {items === undefined ? (
+                <SkeletonActs tab={ActsIndexTab.A_TO_Z} />
+              ) : (
+                <ListActs items={items} />
+              )}
             </TabsContent>
             <TabsContent value={ActsIndexTab.BY_YEAR}>
-              <TableActsYears items={items} />
+              {items === undefined ? (
+                <SkeletonActs tab={ActsIndexTab.BY_YEAR} />
+              ) : (
+                <TableActsYears items={items} />
+              )}
             </TabsContent>
           </Tabs>
         </div>

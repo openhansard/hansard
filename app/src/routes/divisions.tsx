@@ -141,27 +141,8 @@ export const Route = createFileRoute('/divisions')({
       })
     }
 
-    const filterValues: FormFilterDivisionsValues = {
-      title: typedTitle,
-      parliament: parliament === undefined ? FILTER_ALL : String(parliament),
-      type: type ?? FILTER_ALL,
-      noes: noes ?? FILTER_ALL,
-      abstentions: abstentions ?? FILTER_ALL,
-    }
-
-    function renderBody() {
-      if (isLoading)
-        return (
-          <SkeletonDivisions values={filterValues} onChange={applyFilters} />
-        )
-      if (isLoadingError || !parliaments.data || !divisions.data) {
-        return (
-          <NoticeErrorDivisions
-            onRetry={retryDivisions}
-            isRetrying={isRefetching}
-          />
-        )
-      }
+    function renderDivisions() {
+      if (isLoading || !divisions.data) return <SkeletonDivisions />
       const filters: DivisionFilters = {
         titleWords: splitIntoWords(typedTitle),
         parliament,
@@ -173,16 +154,7 @@ export const Route = createFileRoute('/divisions')({
         isMatchingDivision(division, filters)
       )
       return (
-        <div className="space-y-6">
-          <FormFilterDivisions
-            values={filterValues}
-            parliaments={getParliamentsWithDivisions(
-              parliaments.data.parliaments,
-              divisions.data
-            )}
-            reportTypes={getReportTypesWithDivisions(divisions.data)}
-            onChange={applyFilters}
-          />
+        <>
           <ListDivisionsByParliament divisions={shownDivisions} />
           <div role="status">
             {shownDivisions.length === 0 ? (
@@ -197,6 +169,44 @@ export const Route = createFileRoute('/divisions')({
               </p>
             )}
           </div>
+        </>
+      )
+    }
+
+    // The filters stay mounted while the list loads, so a reader who starts
+    // typing before it arrives keeps the field and what they typed
+    function renderBody() {
+      if (
+        !isLoading &&
+        (isLoadingError || !parliaments.data || !divisions.data)
+      ) {
+        return (
+          <NoticeErrorDivisions
+            onRetry={retryDivisions}
+            isRetrying={isRefetching}
+          />
+        )
+      }
+      const loadedDivisions = divisions.data ?? []
+      return (
+        <div className="space-y-6">
+          <FormFilterDivisions
+            values={{
+              title: typedTitle,
+              parliament:
+                parliament === undefined ? FILTER_ALL : String(parliament),
+              type: type ?? FILTER_ALL,
+              noes: noes ?? FILTER_ALL,
+              abstentions: abstentions ?? FILTER_ALL,
+            }}
+            parliaments={getParliamentsWithDivisions(
+              parliaments.data?.parliaments ?? [],
+              loadedDivisions
+            )}
+            reportTypes={getReportTypesWithDivisions(loadedDivisions)}
+            onChange={applyFilters}
+          />
+          {renderDivisions()}
         </div>
       )
     }

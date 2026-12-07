@@ -194,39 +194,10 @@ export const Route = createFileRoute('/people/')({
       })
     }
 
-    const filterValues: FormFilterPersonsValues = {
-      parliament:
-        parliamentFilter === undefined ? FILTER_ALL : String(parliamentFilter),
-      party: party ?? FILTER_ALL,
-      constituency: typedConstituency,
-      name: typedName,
-    }
-
-    function renderBody() {
-      if (isLoading)
-        return <SkeletonPersons values={filterValues} onChange={applyFilters} />
-      if (isLoadingError || !parliaments.data || !persons.data) {
-        return (
-          <NoticeErrorPersons onRetry={retryPeople} isRetrying={isRefetching} />
-        )
-      }
+    function renderPersons() {
+      if (isLoading || !persons.data) return <SkeletonPersons />
       return (
-        <div className="space-y-6">
-          <FormFilterPersons
-            values={filterValues}
-            parliaments={parliaments.data.parliaments}
-            parliamentNumbers={getParliamentNumbersWithParty(
-              persons.data.persons,
-              parliamentFilter,
-              party
-            )}
-            parties={getPartiesInParliament(
-              persons.data.persons,
-              parliamentFilter,
-              party
-            )}
-            onChange={applyFilters}
-          />
+        <>
           {parliamentFilter !== undefined && constituencyWords.length > 0 && (
             <p className="text-sm">
               <Link
@@ -250,6 +221,48 @@ export const Route = createFileRoute('/people/')({
             namePattern={buildWordStartPattern(nameWords)}
             constituencyPattern={buildWordStartPattern(constituencyWords)}
           />
+        </>
+      )
+    }
+
+    // The filters stay mounted while the list loads, so a reader who starts
+    // typing before it arrives keeps the field and what they typed
+    function renderBody() {
+      if (
+        !isLoading &&
+        (isLoadingError || !parliaments.data || !persons.data)
+      ) {
+        return (
+          <NoticeErrorPersons onRetry={retryPeople} isRetrying={isRefetching} />
+        )
+      }
+      const loadedPersons = persons.data?.persons ?? []
+      return (
+        <div className="space-y-6">
+          <FormFilterPersons
+            values={{
+              parliament:
+                parliamentFilter === undefined
+                  ? FILTER_ALL
+                  : String(parliamentFilter),
+              party: party ?? FILTER_ALL,
+              constituency: typedConstituency,
+              name: typedName,
+            }}
+            parliaments={parliaments.data?.parliaments ?? []}
+            parliamentNumbers={getParliamentNumbersWithParty(
+              loadedPersons,
+              parliamentFilter,
+              party
+            )}
+            parties={getPartiesInParliament(
+              loadedPersons,
+              parliamentFilter,
+              party
+            )}
+            onChange={applyFilters}
+          />
+          {renderPersons()}
         </div>
       )
     }

@@ -31,7 +31,6 @@ import { NoticeErrorSearchWildcardRootTooShort } from '@/components/search/Notic
 import { NoticeSearchActNotFound } from '@/components/search/NoticeSearchActNotFound'
 import { NoticeSearchConstituencyNotFound } from '@/components/search/NoticeSearchConstituencyNotFound'
 import { NoticeSearchMinistryNotFound } from '@/components/search/NoticeSearchMinistryNotFound'
-import { SkeletonFormSearch } from '@/components/search/SkeletonFormSearch'
 import { SkeletonSearchResults } from '@/components/search/SkeletonSearchResults'
 import { TextSearchNote } from '@/components/search/TextSearchNote'
 import {
@@ -397,28 +396,13 @@ export const Route = createFileRoute('/search')({
       return null
     }
 
-    const formDefaultValues: FormSearchValues = {
-      q: q ?? '',
-      parliament: parliament === undefined ? FILTER_ALL : String(parliament),
-      type: type ?? FILTER_ALL,
-      from: from ?? '',
-      to: to ?? '',
-      person: person ?? null,
-      constituency: constituency ?? '',
-      ministry: ministry ?? '',
-      act: act ?? '',
-      sort: sort ?? defaultSort,
-    }
-
+    // The form stays mounted while the Parliaments load, so a reader who
+    // starts typing before they arrive keeps the field and what they typed
     function renderForm() {
-      if (parliaments.isLoading)
-        return (
-          <SkeletonFormSearch
-            defaultValues={formDefaultValues}
-            onSubmit={applySearch}
-          />
-        )
-      if (parliaments.isLoadingError || !parliaments.data) {
+      if (
+        !parliaments.isLoading &&
+        (parliaments.isLoadingError || !parliaments.data)
+      ) {
         return (
           <NoticeErrorParliaments
             onRetry={retryParliaments}
@@ -428,8 +412,20 @@ export const Route = createFileRoute('/search')({
       }
       return (
         <FormSearch
-          defaultValues={formDefaultValues}
-          parliaments={parliaments.data.parliaments}
+          defaultValues={{
+            q: q ?? '',
+            parliament:
+              parliament === undefined ? FILTER_ALL : String(parliament),
+            type: type ?? FILTER_ALL,
+            from: from ?? '',
+            to: to ?? '',
+            person: person ?? null,
+            constituency: constituency ?? '',
+            ministry: ministry ?? '',
+            act: act ?? '',
+            sort: sort ?? defaultSort,
+          }}
+          parliaments={parliaments.data?.parliaments ?? []}
           onSubmit={applySearch}
         />
       )
