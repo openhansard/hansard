@@ -348,6 +348,15 @@ pass   9.55  chart-bar-hover on background  (#e1b1a3 on #22110c, min 3)
 pass   8.52  chart-bar-hover on chart-shade  (#e1b1a3 on #301b16, min 3)
 ```
 
+## Gold Absent squares
+
+A sitting page shows each member who was absent as a square in the Absent row. A hollow square (a card-coloured fill with a `muted-foreground` border) is an Absent member with no printed permission. A gold square (`attendance-leave`, #a06f1e in the light theme and #d8a459 in the dark) is an Absent member whose permission to be absent the record prints for that sitting. A tap or hover on a gold square opens the printed permission note. No word marks the square as permitted. The two colours stay as decided on 6 Dec 2026, with the limits below recorded on 7 Dec 2026.
+
+Two limits come with that choice.
+
+- **Colour alone tells the squares apart.** A hollow square and a gold square differ in fill, not in shape, size or text, so a reader who cannot tell the two apart (WCAG 2.2 SC 1.4.1, use of colour) learns which members had permission only by tapping each square or by reading the screen-reader text in the row's names list. The gold passes the 3:1 contrast check against the page surfaces (`pnpm contrast`), so the square is visible. Contrast does not make it a second signal.
+- **Print drops the squares, the bars and the permission sentence.** The squares and the chart bars are CSS backgrounds, and browsers leave backgrounds out of print by default. Nothing in `app/src` sets `print-color-adjust`. The permission sentence is `sr-only`, so it does not print either. A printed sitting page shows the names lists, which print open, and none of the squares or permission marks. A printed person or ministry page shows the chart frame without its bars. This follows from default browser print settings and has not been test-printed.
+
 ## Serif
 
 **Source Serif 4** for headings and Hansard text, with Inter for the interface.
