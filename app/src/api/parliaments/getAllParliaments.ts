@@ -1,6 +1,6 @@
 import { apiGet } from '@/api/client'
 import { LIST_CACHE_TIME_MILLISECONDS } from '@/constants/constants'
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 
 export interface ParliamentData {
   parliament_number: number
@@ -19,11 +19,15 @@ async function getAllParliamentsResponse(): Promise<GetAllParliamentsResponse> {
   return apiGet<GetAllParliamentsResponse>('/parliaments')
 }
 
-export function useGetAllParliaments() {
-  return useQuery({
+export function getAllParliamentsQueryOptions() {
+  return queryOptions({
     queryKey: ['parliaments'],
     queryFn: getAllParliamentsResponse,
     staleTime: LIST_CACHE_TIME_MILLISECONDS,
     gcTime: LIST_CACHE_TIME_MILLISECONDS,
   })
+}
+
+export function useGetAllParliaments() {
+  return useQuery(getAllParliamentsQueryOptions())
 }

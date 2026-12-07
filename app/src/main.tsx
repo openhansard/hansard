@@ -58,6 +58,7 @@ function getScrollRestorationKey(location: ParsedLocation): string {
 
 const router = createRouter({
   routeTree,
+  context: { queryClient },
   defaultPreload: 'intent',
   defaultNotFoundComponent: NoticeNotFoundPage,
   defaultErrorComponent: NoticeErrorPage,

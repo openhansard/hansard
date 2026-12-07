@@ -1,6 +1,12 @@
-import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
-import { useGetPerson } from '@/api/people/getPerson'
-import { useGetPersonPrintedRanges } from '@/api/people/getPersonPrintedRanges'
+import {
+  getAllParliamentsQueryOptions,
+  useGetAllParliaments,
+} from '@/api/parliaments/getAllParliaments'
+import { getPersonQueryOptions, useGetPerson } from '@/api/people/getPerson'
+import {
+  getPersonPrintedRangesQueryOptions,
+  useGetPersonPrintedRanges,
+} from '@/api/people/getPersonPrintedRanges'
 import type { GetPersonReportsResponse } from '@/api/people/getPersonReports'
 import { useGetPersonReports } from '@/api/people/getPersonReports'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
@@ -61,6 +67,7 @@ import {
   isSittingMember,
   parsePersonSlug,
 } from '@/lib/utils'
+import type { QueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { z } from 'zod'
@@ -73,8 +80,25 @@ const personSearchSchema = z.object({
   type: z.enum(ReportType).optional().catch(undefined),
 })
 
+// Started, not awaited: the router runs the loader when a reader rests on a
+// person link, so the record is often in hand by the click, and a click still
+// shows the page at once instead of waiting for these requests
+function prefetchPersonRecord(queryClient: QueryClient, personSlug: string) {
+  const { personId } = parsePersonSlug(personSlug)
+  if (!(personId >= LOWEST_PERSON_ID)) return
+  const request = { person_id: personId }
+  void queryClient.prefetchQuery(getPersonQueryOptions(request))
+  void queryClient.prefetchQuery(getPersonPrintedRangesQueryOptions(request))
+  void queryClient.prefetchQuery(getAllParliamentsQueryOptions())
+}
+
 export const Route = createFileRoute('/people/$personSlug')({
   validateSearch: personSearchSchema,
+  // The loader rides in the page's own chunk, so the query modules it starts
+  // stay out of the JavaScript every first visit loads
+  codeSplitGroupings: [['loader', 'component']],
+  loader: ({ context, params }) =>
+    prefetchPersonRecord(context.queryClient, params.personSlug),
   component: function PagePerson() {
     const { personSlug } = Route.useParams()
     const { filter, type } = Route.useSearch()

@@ -3,7 +3,7 @@ import type {
   PartyAffiliationData,
   PersonNameSpellingData,
 } from '@/types/people/interfaces'
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 
 export interface GetPersonRequest {
   person_id: number
@@ -46,10 +46,14 @@ async function getPersonResponse(
   return apiGet<GetPersonResponse>(`/people/${request.person_id}`)
 }
 
-export function useGetPerson(request: GetPersonRequest) {
-  return useQuery({
+export function getPersonQueryOptions(request: GetPersonRequest) {
+  return queryOptions({
     queryKey: ['people', request.person_id],
     queryFn: () => getPersonResponse(request),
     enabled: !!request.person_id,
   })
+}
+
+export function useGetPerson(request: GetPersonRequest) {
+  return useQuery(getPersonQueryOptions(request))
 }

@@ -38,6 +38,8 @@ One file per endpoint, one exported hook per file. Both follow the same verb-res
 
 A file may hold only the interfaces that mirror an API schema, for the contract test, as `api/acts/getActPeople.ts` does. It then has no hook.
 
+A query that a route's `loader` starts on hover also exports its options as `get{Resource}QueryOptions`, built with `queryOptions`, and its hook passes them to `useQuery`, so the loader and the hook share one key and one fetch (`getPerson.ts`, started by the `loader` in `routes/people.$personSlug.tsx`). The fetch function stays private. The loader starts the request with `void queryClient.prefetchQuery(...)` and returns nothing, so a click never waits for it. The route sets `codeSplitGroupings: [['loader', 'component']]`, so the loader and the query modules it imports load with the page's own chunk and stay out of the JavaScript every first visit loads (`pnpm size`).
+
 ### File Structure
 
 **Query (GET):**

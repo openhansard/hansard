@@ -1,6 +1,6 @@
 import { apiGet } from '@/api/client'
 import type { PrintedRangeData } from '@/api/offices/getOffices'
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 
 export interface GetPersonPrintedRangesRequest {
   person_id: number
@@ -26,12 +26,18 @@ async function getPersonPrintedRangesResponse(
   )
 }
 
-export function useGetPersonPrintedRanges(
+export function getPersonPrintedRangesQueryOptions(
   request: GetPersonPrintedRangesRequest
 ) {
-  return useQuery({
+  return queryOptions({
     queryKey: ['people', request.person_id, 'printed-ranges'],
     queryFn: () => getPersonPrintedRangesResponse(request),
     enabled: !!request.person_id,
   })
+}
+
+export function useGetPersonPrintedRanges(
+  request: GetPersonPrintedRangesRequest
+) {
+  return useQuery(getPersonPrintedRangesQueryOptions(request))
 }
