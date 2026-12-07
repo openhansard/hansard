@@ -14,6 +14,7 @@ function buildMembership(
 ): MembershipData {
   return {
     parliament_number: parliamentNumber,
+    legislative_assembly_election_year: null,
     party: "People's Action Party",
     party_affiliations: [],
     is_legislative_assembly: parliamentNumber === 0,

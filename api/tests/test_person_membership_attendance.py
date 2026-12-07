@@ -4,6 +4,8 @@ from typing import Optional
 import pytest
 from sqlmodel import Session
 
+from database.attendance import Attendance
+from database.legislative_assembly import LegislativeAssembly
 from database.party_affiliation import PartyAffiliation
 from database.person import Person
 from database.person_name_spelling import PersonNameSpelling
@@ -15,6 +17,26 @@ _PERSON_ID = 140
 _TENTH_MEMBERSHIP_ID = 1
 _ELEVENTH_MEMBERSHIP_ID = 2
 _NINTH_MEMBERSHIP_ID = 3
+_LEGISLATIVE_ASSEMBLIES = (
+    LegislativeAssembly(
+        election_year=1955,
+        polling_day=date(1955, 4, 2),
+        first_sitting_date=date(1955, 4, 22),
+        last_sitting_date=date(1959, 3, 19),
+    ),
+    LegislativeAssembly(
+        election_year=1959,
+        polling_day=date(1959, 5, 30),
+        first_sitting_date=date(1959, 7, 1),
+        last_sitting_date=date(1963, 8, 1),
+    ),
+    LegislativeAssembly(
+        election_year=1963,
+        polling_day=date(1963, 9, 21),
+        first_sitting_date=date(1963, 10, 22),
+        last_sitting_date=date(1965, 6, 16),
+    ),
+)
 
 
 def _get_membership(membership_id: int, parliament_number: int) -> Speaker:
@@ -53,7 +75,7 @@ class _FakeAttendance:
     def __init__(self, session: Session):
         pass
 
-    def get_membership_id_to_location_names_by_membership_ids(
+    def get_membership_id_to_location_names_by_membership_ids_in_own_parliament(
         self, membership_ids: list[int]
     ) -> dict[int, list[str]]:
         return {}
@@ -61,6 +83,16 @@ class _FakeAttendance:
     def get_parliament_number_to_count_by_membership_ids_and_is_present(
         self, membership_ids: list[int], is_present: bool
     ) -> dict[int, int]:
+        return {}
+
+    def get_all_by_membership_ids_and_sitting_date_before(
+        self, membership_ids: list[int], sitting_date: date
+    ) -> list[Attendance]:
+        return []
+
+    def get_sitting_id_to_sitting_date_by_membership_ids_and_sitting_date_before(
+        self, membership_ids: list[int], sitting_date: date
+    ) -> dict[int, date]:
         return {}
 
     def get_membership_id_to_first_sitting_date_by_membership_ids_in_own_parliament(
@@ -88,6 +120,14 @@ class _FakeAttendance:
 
     def get_all_membership_ids_at_max_sitting_date(self) -> list[int]:
         return []
+
+
+class _FakeLegislativeAssembly:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all(self) -> list[LegislativeAssembly]:
+        return list(_LEGISLATIVE_ASSEMBLIES)
 
 
 class _FakePartyAffiliation:
@@ -130,6 +170,11 @@ class _FakeSpeech:
     ) -> dict[int, int]:
         return {}
 
+    def get_membership_id_to_sitting_dates_by_membership_ids_and_sitting_date_before(
+        self, membership_ids: list[int], sitting_date: date
+    ) -> dict[int, list[date]]:
+        return {}
+
 
 class _FakeReportAsker:
     def __init__(self, session: Session):
@@ -147,6 +192,9 @@ def _stub_reads(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(person_service, "CRUDMembership", _FakeMembership)
     monkeypatch.setattr(person_service, "CRUDAttendance", _FakeAttendance)
     monkeypatch.setattr(person_service, "CRUDPartyAffiliation", _FakePartyAffiliation)
+    monkeypatch.setattr(
+        person_service, "CRUDLegislativeAssembly", _FakeLegislativeAssembly
+    )
     monkeypatch.setattr(
         person_service, "CRUDPersonNameSpelling", _FakePersonNameSpelling
     )

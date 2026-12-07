@@ -23,6 +23,7 @@ class PartyAffiliationData(BaseModel):
 
 class MembershipData(BaseModel):
     parliament_number: int
+    legislative_assembly_election_year: Optional[int]
     party: str
     party_affiliations: list[PartyAffiliationData]
     is_legislative_assembly: bool
@@ -52,6 +53,7 @@ class GetAllPersonsResponse(BaseModel):
 
 class PersonMembershipData(BaseModel):
     parliament_number: int
+    legislative_assembly_election_year: Optional[int]
     party: str
     party_affiliations: list[PartyAffiliationData]
     is_legislative_assembly: bool

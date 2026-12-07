@@ -850,6 +850,7 @@ def _get_person_membership(
 ) -> PersonMembershipData:
     return PersonMembershipData(
         parliament_number=parliament_number,
+        legislative_assembly_election_year=None,
         party=party,
         party_affiliations=[],
         is_legislative_assembly=parliament_number == 0,

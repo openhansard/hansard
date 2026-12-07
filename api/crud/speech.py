@@ -301,6 +301,27 @@ class CRUDSpeech:
         rows = self.session.exec(statement).all()
         return {report_id: speech_count for report_id, speech_count in rows}
 
+    def get_membership_id_to_sitting_dates_by_membership_ids_and_sitting_date_before(
+        self, membership_ids: list[int], sitting_date: date
+    ) -> dict[int, list[date]]:
+        statement = (
+            select(col(Speech.speaker_id), func.date(col(Report.sitting_date)))
+            .join(Report, col(Report.id) == col(Speech.report_id))
+            .where(col(Speech.speaker_id).in_(membership_ids))
+            .where(col(Report.sitting_date) < datetime.combine(sitting_date, time.min))
+            .distinct()
+            .order_by(func.date(col(Report.sitting_date)))
+        )
+        rows = self.session.exec(statement).all()
+        membership_id_to_sitting_dates: dict[int, list[date]] = {}
+        for membership_id, speech_sitting_date in rows:
+            if membership_id is None:
+                continue
+            membership_id_to_sitting_dates.setdefault(membership_id, []).append(
+                speech_sitting_date
+            )
+        return membership_id_to_sitting_dates
+
     def get_report_id_to_first_speech_ordinal_by_membership_ids(
         self, membership_ids: list[int]
     ) -> dict[Optional[int], int]:

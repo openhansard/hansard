@@ -85,6 +85,7 @@ function buildPersonMembership(
 ): PersonMembershipData {
   return {
     parliament_number: parliamentNumber,
+    legislative_assembly_election_year: null,
     party,
     party_affiliations: [],
     is_legislative_assembly: false,

@@ -148,6 +148,53 @@ class CRUDAttendance:
             )
         return membership_id_to_location_names
 
+    def get_all_by_membership_ids_and_sitting_date_before(
+        self, membership_ids: list[int], sitting_date: date
+    ) -> list[Attendance]:
+        statement = (
+            select(Attendance)
+            .join(Sitting, col(Sitting.id) == col(Attendance.sitting_id))
+            .where(col(Attendance.speaker_id).in_(membership_ids))
+            .where(_get_sitting_date() < sitting_date)
+            .order_by(_get_sitting_date(), col(Attendance.id))
+        )
+        return list(self.session.exec(statement).all())
+
+    def get_sitting_id_to_sitting_date_by_membership_ids_and_sitting_date_before(
+        self, membership_ids: list[int], sitting_date: date
+    ) -> dict[int, date]:
+        statement = (
+            select(Sitting.id, _get_sitting_date())
+            .join(Attendance, col(Attendance.sitting_id) == col(Sitting.id))
+            .where(col(Attendance.speaker_id).in_(membership_ids))
+            .where(_get_sitting_date() < sitting_date)
+            .distinct()
+        )
+        rows = self.session.exec(statement).all()
+        return {
+            sitting_id: attendance_sitting_date
+            for sitting_id, attendance_sitting_date in rows
+        }
+
+    def get_membership_id_to_location_names_by_membership_ids_in_own_parliament(
+        self, membership_ids: list[int]
+    ) -> dict[int, list[str]]:
+        statement = (
+            _get_membership_id_and_value_in_own_parliament_statement(
+                col(Attendance.location_name).label("location_name"), membership_ids
+            )
+            .where(col(Attendance.location_name).is_not(None))
+            .group_by(col(Attendance.location_name))
+            .order_by(col(Attendance.speaker_id), col(Attendance.location_name))
+        )
+        rows = self.session.exec(statement).all()
+        membership_id_to_location_names: dict[int, list[str]] = {}
+        for membership_id, location_name in rows:
+            membership_id_to_location_names.setdefault(membership_id, []).append(
+                location_name
+            )
+        return membership_id_to_location_names
+
     def get_membership_id_to_location_name_by_sitting_date(
         self, sitting_date_text: str
     ) -> dict[int, str]:

@@ -15,6 +15,7 @@ export interface GetAllPersonsRequest {
 
 export interface MembershipData {
   parliament_number: number
+  legislative_assembly_election_year: number | null
   party: string
   party_affiliations: PartyAffiliationData[]
   is_legislative_assembly: boolean
