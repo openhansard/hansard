@@ -14,7 +14,7 @@ export function NoticeCountActs({ count }: NoticeCountActsProps) {
         <NoticeEmpty
           icon={SearchX}
           title="No Acts match"
-          description="Try fewer words, a different spelling, or the short code."
+          description="Try fewer words, a different spelling, or the short code. Acts passed but not yet in force are not listed here."
         />
       ) : (
         <p className="text-muted-foreground text-sm">

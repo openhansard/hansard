@@ -390,7 +390,7 @@ export const Route = createFileRoute('/about/coverage/')({
               className={SUBHEADING_ROW_CLASS_NAME}
               headingClassName={SUBHEADING_CLASS_NAME}
             />
-            <p className="max-w-prose">Reports and laws have four limits:</p>
+            <p className="max-w-prose">Reports and laws have five limits:</p>
             <ul className={GAP_LIST_CLASS_NAME}>
               <li>
                 Attachments such as planned spending lists sometimes have the
@@ -402,6 +402,12 @@ export const Route = createFileRoute('/about/coverage/')({
                 Links from 526 Acts to their Bills use copies of{' '}
                 {ACT_SOURCE_NAME} taken on 13 November 2026. Changes made after
                 that date aren&apos;t listed.
+              </li>
+              <li>
+                The Acts list covers {ACT_SOURCE_NAME}&apos;s current and
+                repealed Acts. Acts passed by Parliament but not yet in force
+                sit in its separate Uncommenced list. The site lists them only
+                once they take effect.
               </li>
               <li>
                 As of 30 November 2026, Parliament&apos;s online list lacks at
