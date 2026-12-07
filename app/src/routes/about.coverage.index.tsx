@@ -25,6 +25,8 @@ import {
   OFFICIAL_RECORD_SEARCH_URL,
   PHONE_MEDIA_QUERY,
   QUESTION_DEFINITION,
+  QUESTION_PUT_AGREED_DEFINITION,
+  QUESTION_PUT_AGREED_LINE,
   REVISED_EDITION_DEFINITION,
   SECTION_HEADING_CLASS_NAME,
   SECTION_HEADING_ROW_CLASS_NAME,
@@ -490,6 +492,14 @@ export const Route = createFileRoute('/about/coverage/')({
                   Division
                 </dt>
                 <dd className={DEFINITION_CLASS_NAME}>{DIVISION_DEFINITION}</dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt id="question-put-and-agreed-to" className={TERM_CLASS_NAME}>
+                  {QUESTION_PUT_AGREED_LINE}
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  {QUESTION_PUT_AGREED_DEFINITION}
+                </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
                 <dt id="text-not-in-this-archive" className={TERM_CLASS_NAME}>

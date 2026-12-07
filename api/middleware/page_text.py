@@ -347,7 +347,7 @@ _COVERAGE_GAP_SUBSECTIONS = (
 _COVERAGE_TERMS_HEADING = "Terms"
 _COVERAGE_TERMS_PREFIX = "These are the archive's words for its records and its "
 _COVERAGE_TERMS_SUFFIX = " types of report."
-# NOTE: the same as TEXT_NOT_IN_ARCHIVE_LABEL, ABSENCE_DEFINITION, DIVISION_DEFINITION, QUESTION_DEFINITION, OFFICE_DATES_DEFINITION, REVISED_EDITION_DEFINITION and BACKDATED_DEFINITION in app/src/constants/constants.ts and app/src/constants/coverage/constants.ts; {oral_answer}, {written_answer} and {written_answer_na} are filled in with links to their report type rows when it prints
+# NOTE: the same as TEXT_NOT_IN_ARCHIVE_LABEL, ABSENCE_DEFINITION, DIVISION_DEFINITION, QUESTION_PUT_AGREED_LINE, QUESTION_PUT_AGREED_DEFINITION, QUESTION_DEFINITION, OFFICE_DATES_DEFINITION, REVISED_EDITION_DEFINITION and BACKDATED_DEFINITION in app/src/constants/constants.ts and app/src/constants/coverage/constants.ts; {oral_answer}, {written_answer} and {written_answer_na} are filled in with links to their report type rows when it prints
 _COVERAGE_RECORD_TERM_GROUPS = (
     (
         "record",
@@ -374,6 +374,11 @@ _COVERAGE_RECORD_TERM_GROUPS = (
                 "division",
                 "Division",
                 "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A division is required for changes to the Constitution.",
+            ),
+            (
+                "question-put-and-agreed-to",
+                "Question put, and agreed to.",
+                "The presiding officer put the question to the House, and it was agreed to by voice vote. No division was called, so there is no recorded vote count or record of how individual MPs voted. This does not necessarily mean that all MPs agreed. An MP may have their dissent recorded by name without calling for a division.",
             ),
             (
                 "text-not-in-this-archive",

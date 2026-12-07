@@ -6,7 +6,11 @@ import { PopoverSpeechActions } from '@/components/reports/PopoverSpeechActions'
 import { TextTranscript } from '@/components/reports/TextTranscript'
 import { TooltipColumnNote } from '@/components/reports/TooltipColumnNote'
 import { COLUMN_MARKER_APPEARANCE_CLASS_NAME } from '@/constants/appearance/constants'
-import { ENTITY_LINK_CLASS_NAME } from '@/constants/constants'
+import {
+  ENTITY_LINK_CLASS_NAME,
+  QUESTION_PUT_AGREED_DEFINITION,
+  QUESTION_PUT_AGREED_LINE,
+} from '@/constants/constants'
 import {
   SPEAKER_NOT_RECORDED_LABEL,
   UNLABELLED_CREDIT_SENTENCES,
@@ -278,7 +282,13 @@ export function RowSpeech({
           transcriptStyle={getTranscriptStyle(speech)}
           highlightPattern={highlightPattern}
           trailing={<PopoverSpeechActions {...speechActionContext} />}
-          definition={divisionNoteText}
+          definition={
+            divisionNoteText ??
+            (speech.kind === SpeechKind.PROCEDURAL &&
+            speech.transcript.trim() === QUESTION_PUT_AGREED_LINE
+              ? QUESTION_PUT_AGREED_DEFINITION
+              : undefined)
+          }
           linkRanges={linkRanges}
           noteMarkers={noteMarkers}
         />

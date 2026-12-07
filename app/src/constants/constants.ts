@@ -48,6 +48,11 @@ export const ABSENCE_DEFINITION =
 export const DIVISION_DEFINITION =
   "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A division is required for changes to the Constitution."
 
+export const QUESTION_PUT_AGREED_LINE = 'Question put, and agreed to.'
+
+export const QUESTION_PUT_AGREED_DEFINITION =
+  'The presiding officer put the question to the House, and it was agreed to by voice vote. No division was called, so there is no recorded vote count or record of how individual MPs voted. This does not necessarily mean that all MPs agreed. An MP may have their dissent recorded by name without calling for a division.'
+
 export const BACKDATED_DEFINITION =
   'The law takes effect from a date earlier than the day its Bill, the proposed law, was first read in Parliament.'
 
