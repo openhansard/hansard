@@ -7,6 +7,7 @@ import { FormFilterDivisions } from '@/components/divisions/FormFilterDivisions'
 import { ListDivisionsByParliament } from '@/components/divisions/ListDivisionsByParliament'
 import { NoticeErrorDivisions } from '@/components/divisions/NoticeErrorDivisions'
 import { SkeletonDivisions } from '@/components/divisions/SkeletonDivisions'
+import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
@@ -200,6 +201,7 @@ export const Route = createFileRoute('/divisions')({
       <div className="space-y-8">
         <PageHeader
           title="Divisions"
+          titleAction={<ButtonCopyLink path="/divisions" />}
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>

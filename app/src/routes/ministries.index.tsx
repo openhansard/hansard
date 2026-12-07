@@ -1,4 +1,5 @@
 import { useGetAllMinistries } from '@/api/offices/getAllMinistries'
+import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ListMinistryEntries } from '@/components/ministries/ListMinistryEntries'
 import { ListMinistryNotes } from '@/components/ministries/ListMinistryNotes'
@@ -115,6 +116,7 @@ export const Route = createFileRoute('/ministries/')({
       <div className="space-y-8">
         <PageHeader
           title={MINISTRIES_TITLE}
+          titleAction={<ButtonCopyLink path="/ministries" />}
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>

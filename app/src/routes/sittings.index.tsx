@@ -1,5 +1,6 @@
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetAllSittingsByYear } from '@/api/sittings/getAllSittingsByYear'
+import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
 import { FormYearBar } from '@/components/sittings/FormYearBar'
@@ -228,6 +229,7 @@ export const Route = createFileRoute('/sittings/')({
       <div className="space-y-8">
         <PageHeader
           title="Sittings"
+          titleAction={<ButtonCopyLink path="/sittings" />}
           hasRule={false}
           breadcrumb={
             <Breadcrumb>

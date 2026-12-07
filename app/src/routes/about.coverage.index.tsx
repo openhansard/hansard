@@ -2,6 +2,7 @@ import { useGetCoverage } from '@/api/coverage/getCoverage'
 import { NoticeErrorCoverage } from '@/components/coverage/NoticeErrorCoverage'
 import { SkeletonCoverageSection } from '@/components/coverage/SkeletonCoverageSection'
 import { SkeletonCoverageSummary } from '@/components/coverage/SkeletonCoverageSummary'
+import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -198,6 +199,7 @@ export const Route = createFileRoute('/about/coverage/')({
       <div className="space-y-8">
         <PageHeader
           title="What the archive covers"
+          titleAction={<ButtonCopyLink path="/about/coverage" />}
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>

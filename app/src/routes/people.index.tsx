@@ -1,6 +1,7 @@
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import type { MembershipData, PersonData } from '@/api/people/getAllPersons'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
+import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import type { FormFilterPersonsValues } from '@/components/people/FormFilterPersons'
 import { FormFilterPersons } from '@/components/people/FormFilterPersons'
@@ -256,6 +257,7 @@ export const Route = createFileRoute('/people/')({
       <div className="space-y-8">
         <PageHeader
           title="People"
+          titleAction={<ButtonCopyLink path="/people" />}
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>

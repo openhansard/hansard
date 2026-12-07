@@ -1,3 +1,4 @@
+import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
@@ -94,6 +95,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
       <div className="space-y-8">
         <PageHeader
           title={PAGE_TITLE}
+          titleAction={<ButtonCopyLink path="/about/how-parliament-works" />}
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>
