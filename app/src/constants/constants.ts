@@ -157,6 +157,8 @@ export const MOUSE_POINTER_TYPE = 'mouse'
 
 export const HOVER_SELECTOR = ':hover'
 
+export const FOCUS_VISIBLE_SELECTOR = ':focus-visible'
+
 export const TAB_KEY = 'Tab'
 
 export const ARROW_DOWN_KEY = 'ArrowDown'

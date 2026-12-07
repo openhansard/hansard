@@ -6,6 +6,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import {
+  FOCUS_VISIBLE_SELECTOR,
   HOVER_SELECTOR,
   MOUSE_POINTER_TYPE,
   TAB_KEY,
@@ -75,11 +76,12 @@ export function PopoverFieldHint({
     closeAfterDelay()
   }
 
-  function openOnFocus() {
+  function openOnKeyboardFocus(event: FocusEvent<HTMLButtonElement>) {
     if (isSkippingReopenRef.current) {
       isSkippingReopenRef.current = false
       return
     }
+    if (!event.currentTarget.matches(FOCUS_VISIBLE_SELECTOR)) return
     cancelClose()
     setIsOpen(true)
   }
@@ -155,7 +157,7 @@ export function PopoverFieldHint({
           aria-describedby={hintId}
           onPointerEnter={openOnMouseEnter}
           onPointerLeave={closeOnMouseLeave}
-          onFocus={openOnFocus}
+          onFocus={openOnKeyboardFocus}
           onBlur={closeOnBlur}
           onClick={openOnClick}
           onKeyDown={moveFocusIntoHint}
