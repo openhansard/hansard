@@ -510,11 +510,12 @@ class CRUDReport:
             )
         if sitting_date_from is not None:
             statement = statement.where(
-                Report.sitting_date >= datetime.combine(sitting_date_from, time.min)
+                col(Report.sitting_date)
+                >= datetime.combine(sitting_date_from, time.min)
             )
         if sitting_date_to is not None:
             statement = statement.where(
-                Report.sitting_date
+                col(Report.sitting_date)
                 < datetime.combine(sitting_date_to + ONE_DAY, time.min)
             )
         rows = self.session.exec(statement).all()
