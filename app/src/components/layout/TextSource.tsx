@@ -1,4 +1,5 @@
 import { LinkExternal } from '@/components/layout/LinkExternal'
+import { SOURCE_NAME } from '@/constants/constants'
 import { formatSittingDate } from '@/lib/format'
 
 interface TextSourceProps {
@@ -6,8 +7,6 @@ interface TextSourceProps {
   sittingDate: string | null
   officialRecordUrl: string | null
 }
-
-const SOURCE_NAME = 'Parliament of Singapore, Official Report'
 
 export function TextSource({
   sourceName = SOURCE_NAME,

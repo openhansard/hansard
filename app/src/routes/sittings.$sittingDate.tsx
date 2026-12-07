@@ -8,6 +8,7 @@ import { ListAttachedFiles } from '@/components/layout/ListAttachedFiles'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { TextSource } from '@/components/layout/TextSource'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
+import { BreadcrumbSitting } from '@/components/sittings/BreadcrumbSitting'
 import { ChartAttendance } from '@/components/sittings/ChartAttendance'
 import { ListSittingReports } from '@/components/sittings/ListSittingReports'
 import { NoticeAttendanceUnavailable } from '@/components/sittings/NoticeAttendanceUnavailable'
@@ -15,14 +16,6 @@ import { NoticeErrorSitting } from '@/components/sittings/NoticeErrorSitting'
 import { NoticeNotFoundSitting } from '@/components/sittings/NoticeNotFoundSitting'
 import { SkeletonSitting } from '@/components/sittings/SkeletonSitting'
 import { SkeletonSittingSource } from '@/components/sittings/SkeletonSittingSource'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import {
   ATTACHED_FILES_HEADING,
   ATTACHED_FILES_HEADING_ID,
@@ -36,8 +29,7 @@ import { formatParliament, formatSittingDate } from '@/lib/format'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
 import { formatCount, isNotFoundError } from '@/lib/utils'
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { ChevronLeft } from 'lucide-react'
+import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/sittings/$sittingDate')({
   component: function PageSitting() {
@@ -109,38 +101,13 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             />
           }
           breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem className="max-sm:hidden">
-                  <BreadcrumbLink asChild>
-                    <Link to="/">Home</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="max-sm:hidden" />
-                <BreadcrumbItem>
-                  <BreadcrumbLink
-                    asChild
-                    className="max-sm:text-link max-sm:-my-1.5 max-sm:inline-flex max-sm:items-center max-sm:gap-1 max-sm:py-3 max-sm:font-medium"
-                  >
-                    <Link
-                      to="/sittings"
-                      search={{ parliament: data.parliament_number }}
-                      hash={String(getSittingYear(data.sitting_date))}
-                    >
-                      <ChevronLeft
-                        aria-hidden="true"
-                        className="size-4 sm:hidden"
-                      />
-                      Sittings
-                    </Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="max-sm:hidden" />
-                <BreadcrumbItem className="max-sm:hidden">
-                  <BreadcrumbPage>{formattedDate}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
+            <BreadcrumbSitting
+              target={{
+                parliamentNumber: data.parliament_number,
+                year: getSittingYear(data.sitting_date),
+              }}
+              name={formattedDate}
+            />
           }
         />
         <section aria-labelledby="attendance" className="space-y-4">
@@ -185,7 +152,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           </section>
         )}
         {isLoadingAttachedFiles ? (
-          <SkeletonSittingSource />
+          <SkeletonSittingSource sittingDate={data.sitting_date} />
         ) : (
           <div className="border-separator space-y-1 border-t pt-4">
             <TextSource

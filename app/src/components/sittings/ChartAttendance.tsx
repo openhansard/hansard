@@ -1,12 +1,10 @@
 import type { AttendanceData } from '@/api/sittings/getSitting'
 import { ListPanelMembers } from '@/components/layout/ListPanelMembers'
 import { RowPanel } from '@/components/layout/RowPanel'
-import { TooltipRowDefinition } from '@/components/layout/TooltipRowDefinition'
+import { TextAttendanceRowLabel } from '@/components/sittings/TextAttendanceRowLabel'
 import { TooltipAttendanceMember } from '@/components/sittings/TooltipAttendanceMember'
 import { TooltipLeaveMember } from '@/components/sittings/TooltipLeaveMember'
-import { ABSENCE_DEFINITION } from '@/constants/constants'
-import { ATTENDANCE_ROW_LABELS } from '@/constants/sittings/constants'
-import { AttendanceRowKey } from '@/constants/sittings/enums'
+import type { AttendanceRowKey } from '@/constants/sittings/enums'
 import {
   type AttendancePanelMember,
   type AttendanceRow,
@@ -17,12 +15,6 @@ interface ChartAttendanceProps {
   attendance: AttendanceData[]
   sittingDate: string
   parliamentNumber: number
-}
-
-function renderLabel(row: AttendanceRow) {
-  const label = ATTENDANCE_ROW_LABELS[row.key]
-  if (row.key !== AttendanceRowKey.ABSENT) return label
-  return <TooltipRowDefinition term={label} definition={ABSENCE_DEFINITION} />
 }
 
 function renderSquare(
@@ -89,7 +81,7 @@ export function ChartAttendance({
           {buildAttendancePanelRows(attendance).map((row) => (
             <RowPanel
               key={row.key}
-              label={renderLabel(row)}
+              label={<TextAttendanceRowLabel rowKey={row.key} />}
               squares={renderSquares(row)}
               countText={row.countText}
               hasRuleAbove={false}

@@ -78,6 +78,8 @@ export const DOCUMENT_TITLE_SEPARATOR = ' · '
 export const PAGE_TITLE_CLASS_NAME =
   'font-serif text-2xl font-semibold break-words outline-hidden lg:text-3xl'
 
+export const SOURCE_NAME = 'Parliament of Singapore, Official Report'
+
 export const SECTION_HEADING_ROW_CLASS_NAME = 'border-separator border-b pb-1'
 
 export const SECTION_HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
