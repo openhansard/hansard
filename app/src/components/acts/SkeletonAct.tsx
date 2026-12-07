@@ -1,4 +1,5 @@
 import { BreadcrumbAct } from '@/components/acts/BreadcrumbAct'
+import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ACT_SOURCE_NAME } from '@/constants/acts/constants'
@@ -9,10 +10,21 @@ import {
 
 const EVENT_ROW_COUNT = 8
 
-export function SkeletonAct() {
+// More than half of Act titles take two lines on a phone, by the live list of 7 Dec 2026
+const ACT_PHONE_TITLE_LINE_COUNT = 2
+
+interface SkeletonActProps {
+  ssoCode: string
+}
+
+export function SkeletonAct({ ssoCode }: SkeletonActProps) {
   return (
     <div className="space-y-8">
       <SkeletonPageHeader
+        phoneTitleLineCount={ACT_PHONE_TITLE_LINE_COUNT}
+        titleAction={
+          <ButtonCopyLink path={`/acts/${encodeURIComponent(ssoCode)}`} />
+        }
         descriptionLineCount={0}
         breadcrumb={<BreadcrumbAct name={<Skeleton className="h-4 w-40" />} />}
         belowDescription={

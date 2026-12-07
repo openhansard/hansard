@@ -51,7 +51,7 @@ export const Route = createFileRoute('/acts/$ssoCode')({
       void act.refetch()
     }
 
-    if (act.isLoading) return <SkeletonAct />
+    if (act.isLoading) return <SkeletonAct ssoCode={ssoCode} />
     if (act.isLoadingError && isActNotFoundError(act.error)) {
       return <NoticeNotFoundAct />
     }

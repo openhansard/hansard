@@ -7,6 +7,8 @@ const PHONE_ONLY_CLASS_NAME = 'min-[32rem]:hidden'
 
 interface SkeletonPageHeaderProps {
   title?: ReactNode
+  phoneTitleLineCount?: number
+  titleAction?: ReactNode
   description?: ReactNode
   descriptionLineCount: number
   phoneDescriptionLineCount?: number
@@ -17,6 +19,8 @@ interface SkeletonPageHeaderProps {
 
 export function SkeletonPageHeader({
   title,
+  phoneTitleLineCount = 1,
+  titleAction,
   description,
   descriptionLineCount,
   phoneDescriptionLineCount = descriptionLineCount,
@@ -31,11 +35,22 @@ export function SkeletonPageHeader({
       </div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          {title === undefined ? (
-            <Skeleton className="h-8 w-full max-w-md lg:h-9" />
-          ) : (
-            <h1 className={PAGE_TITLE_CLASS_NAME}>{title}</h1>
-          )}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {title === undefined ? (
+              <div className="w-full max-w-md">
+                <Skeleton className="h-8 w-full lg:h-9" />
+                {Array.from({ length: phoneTitleLineCount - 1 }, (_, index) => (
+                  <Skeleton
+                    key={index}
+                    className={cn('mt-2 h-6 w-2/3', PHONE_ONLY_CLASS_NAME)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <h1 className={PAGE_TITLE_CLASS_NAME}>{title}</h1>
+            )}
+            {titleAction && <span className="print:hidden">{titleAction}</span>}
+          </div>
           {description !== undefined && (
             <div className="text-muted-foreground max-w-prose text-base">
               {description}
