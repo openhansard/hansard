@@ -13,7 +13,7 @@ import { CodeXml, EllipsisVertical, Flag, Link2, Quote } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 const DOTS_WRAPPER_CLASS_NAME =
-  'float-right -mr-1.5 ml-1.5 flex h-lh items-center sm:hidden print:hidden'
+  'float-right -mr-1.5 ml-1.5 flex h-lh items-center print:hidden sm:pointer-fine:hidden'
 
 export function PopoverSpeechActions(props: SpeechActionContext) {
   const { ordinal, citation } = props
