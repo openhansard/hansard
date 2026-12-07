@@ -619,7 +619,7 @@ _HOW_PARLIAMENT_WORKS_PARLIAMENT_PARAGRAPHS = (
 )
 _HOW_PARLIAMENT_WORKS_HANSARD_PARAGRAPHS = (
     (
-        "The Hansard is the official written record of Parliament's debates. In Singapore, it is called the {link}. Its records go back to 1955, when Parliament was known as the Legislative Assembly.",
+        "The Hansard is the official written record of Parliament's debates. In Singapore, it is called the {link}. Its records go back to 1955, when Parliament was known as the Legislative Assembly. There were three elected Assemblies, chosen in 1955, 1959 and 1963. The Assembly elected in 1963 became the First Parliament in December 1965.",
         ((_OFFICIAL_REPORTS_URL, _OFFICIAL_REPORT_LABEL),),
         None,
     ),

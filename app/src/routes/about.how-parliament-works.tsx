@@ -147,7 +147,9 @@ export const Route = createFileRoute('/about/how-parliament-works')({
               Official Report
             </LinkExternal>
             . Its records go back to 1955, when Parliament was known as the
-            Legislative Assembly.
+            Legislative Assembly. There were three elected Assemblies, chosen in
+            1955, 1959 and 1963. The Assembly elected in 1963 became the First
+            Parliament in December 1965.
           </p>
           <p className="max-w-prose">
             Parliament publishes each sitting&apos;s report within seven working
