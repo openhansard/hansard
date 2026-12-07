@@ -78,6 +78,10 @@ _PATTERN_ALTERNATIVE = "|"
 _NON_CAPTURING_GROUP_START = "(?:"
 _GROUP_END = ")"
 _EXACT_WORD_MARK = re.compile(r'(?<![^\s(-])#([^\s"()]+)')
+_SLASH = "/"
+_SLASH_JOINED_WORD = re.compile(
+    r'(?<![^\s("-])[^\W_]+(?:[.-][^\W_]+)*(?:/[^\W_]+(?:[.-][^\W_]+)*)+(?![^\W_]|[/!*]|\?[^\W_])'
+)
 _PROVISION_CITATION = re.compile(
     r'(?<![^\s"(])(ss?|art|cl)\.?\s+(\d{1,3}[^\W\d_]{0,3})(?![^\W_])',
     re.IGNORECASE,
@@ -322,10 +326,23 @@ def _get_exact_word(exact_word_mark: re.Match[str]) -> str:
     return _QUOTE + exact_word_mark.group(1) + _QUOTE
 
 
+def _get_split_slash_joined_word(slash_joined_word: re.Match[str]) -> str:
+    if _CONNECTOR.fullmatch(slash_joined_word.group(0)) is not None:
+        return slash_joined_word.group(0)
+    split_word = slash_joined_word.group(0).replace(_SLASH, _WORD_SEPARATOR)
+    # NOTE: the scraper's search vectors read a slash between letters or digits as a space, because Postgres reads "Malay/Muslim" as one word that no search for Muslim finds; so the typed word becomes a phrase of its parts, quoted, which keeps the exact words the joined word matched before and also finds them printed apart
+    if _is_inside_quotes(slash_joined_word.string, slash_joined_word.start()):
+        return split_word
+    return _QUOTE + split_word + _QUOTE
+
+
 def _get_query_to_parse(query: str) -> str:
-    return _PROVISION_CITATION.sub(
-        _get_spelled_out_provision_citation,
-        _EXACT_WORD_MARK.sub(_get_exact_word, _CURLY_QUOTES.sub(_QUOTE, query)),
+    return _SLASH_JOINED_WORD.sub(
+        _get_split_slash_joined_word,
+        _PROVISION_CITATION.sub(
+            _get_spelled_out_provision_citation,
+            _EXACT_WORD_MARK.sub(_get_exact_word, _CURLY_QUOTES.sub(_QUOTE, query)),
+        ),
     )
 
 

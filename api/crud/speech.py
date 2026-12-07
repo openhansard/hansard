@@ -32,8 +32,8 @@ from utils.search_query import (
 from utils.sitting_date import ONE_DAY, SITTING_DATE_FORMAT
 from utils.text_search import (
     HEADLINE_OPTIONS,
-    HIGHLIGHT_ALL_OPTIONS,
     TEXT_SEARCH_CONFIGURATION,
+    get_all_matches_marked_text,
     get_excluded_words_filters,
     get_headline,
     get_match_filter,
@@ -713,12 +713,7 @@ class CRUDSpeech:
             .prefix_with("MATERIALIZED")
         )
         statement = select(
-            func.ts_headline(
-                TEXT_SEARCH_CONFIGURATION,
-                report_speeches.c.transcript,
-                tsquery,
-                HIGHLIGHT_ALL_OPTIONS,
-            )
+            get_all_matches_marked_text(report_speeches.c.transcript, tsquery)
         ).where(report_speeches.c.transcript_tsv.op("@@")(tsquery))
         return list(self.session.exec(statement).all())
 
