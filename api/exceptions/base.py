@@ -32,6 +32,10 @@ class ErrorCode(StrEnum):
     OFFICE_MINISTRY_NOT_FOUND = "office.ministry_not_found"
     OFFICE_MEMBERSHIP_NOT_FOUND = "office.membership_not_found"
     DIVISION_NOT_FOUND = "division.not_found"
+    LEGISLATIVE_ASSEMBLY_NOT_FOUND = "legislative_assembly.not_found"
+    LEGISLATIVE_ASSEMBLY_SITTING_OUTSIDE_TERMS = (
+        "legislative_assembly.sitting_outside_terms"
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +128,13 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
     ),
     ErrorCode.DIVISION_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Division not found."
+    ),
+    ErrorCode.LEGISLATIVE_ASSEMBLY_NOT_FOUND: ErrorSpec(
+        status.HTTP_404_NOT_FOUND, "Legislative Assembly not found."
+    ),
+    ErrorCode.LEGISLATIVE_ASSEMBLY_SITTING_OUTSIDE_TERMS: ErrorSpec(
+        status.HTTP_500_INTERNAL_SERVER_ERROR,
+        "Sitting outside every Legislative Assembly term.",
     ),
 }
 
