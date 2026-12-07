@@ -6,12 +6,18 @@ from urllib.parse import quote
 from sqlmodel import Session
 
 from crud.act import CRUDAct
+from crud.legislative_assembly import CRUDLegislativeAssembly
 from crud.person import CRUDPerson
 from crud.report import CRUDReport
 from exceptions.sitemap import SitemapNotFoundException
 from middleware.ministry_page import get_ministry_page_reading
 from middleware.takedown import get_taken_down_report_id_candidates
 from settings import settings
+from utils.legislature_key import (
+    get_legislative_assembly_key,
+    get_parliament_key,
+    get_seated_parliament_numbers,
+)
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
 from utils.site_address import (
@@ -19,6 +25,7 @@ from utils.site_address import (
     MINISTRY_PATH_PREFIX,
     PERSON_PATH_PREFIX,
     REPORT_PATH_PREFIX,
+    SEATS_PATH_PREFIX,
     SITTING_PATH_PREFIX,
     URL_SEPARATOR,
 )
@@ -76,6 +83,22 @@ def _get_person_page_last_modified_date(last_sitting_date: Optional[datetime]) -
     return max(last_sitting_date.date(), _PERSON_PAGES_LAST_REWRITTEN_DATE)
 
 
+# NOTE: the Seats pages sit in the pages file because none has an API record of its own; /seats is left out, because it shows the latest Parliament's page
+def _get_seats_paths(
+    legislative_assembly_election_years: list[int], parliament_numbers: list[int]
+) -> list[str]:
+    return [
+        *[
+            f"{SEATS_PATH_PREFIX}{get_legislative_assembly_key(election_year)}"
+            for election_year in sorted(legislative_assembly_election_years)
+        ],
+        *[
+            f"{SEATS_PATH_PREFIX}{get_parliament_key(parliament_number)}"
+            for parliament_number in get_seated_parliament_numbers(parliament_numbers)
+        ],
+    ]
+
+
 def _get_kind_to_sitemap_urls(
     site_origin: str, session: Session
 ) -> dict[_SitemapKind, list[SitemapUrl]]:
@@ -92,9 +115,17 @@ def _get_kind_to_sitemap_urls(
     reports = CRUDReport(session).get_all_with_text_not_in_report_ids(
         taken_down_report_id_candidates
     )
+    seats_paths = _get_seats_paths(
+        [
+            legislative_assembly.election_year
+            for legislative_assembly in CRUDLegislativeAssembly(session).get_all()
+        ],
+        list(CRUDReport(session).get_parliament_number_to_first_sitting_date()),
+    )
     return {
         _SitemapKind.PAGES: [
-            SitemapUrl(f"{site_origin}{page_path}", None) for page_path in _PAGE_PATHS
+            SitemapUrl(f"{site_origin}{page_path}", None)
+            for page_path in [*_PAGE_PATHS, *seats_paths]
         ],
         _SitemapKind.SITTINGS: [
             SitemapUrl(

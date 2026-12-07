@@ -41,15 +41,16 @@ async function getAllSittingsResponse(
   )
 }
 
-export function useGetAllSittings(request: GetAllSittingsRequest) {
+export function useGetAllSittings(request: GetAllSittingsRequest | undefined) {
   return useQuery({
     queryKey: [
       'sittings',
       'list',
-      request.parliament_number,
-      request.assembly_election_year,
+      request?.parliament_number,
+      request?.assembly_election_year,
     ],
-    queryFn: () => getAllSittingsResponse(request),
+    queryFn: () => getAllSittingsResponse(request!),
+    enabled: !!request,
     staleTime: LIST_CACHE_TIME_MILLISECONDS,
     gcTime: LIST_CACHE_TIME_MILLISECONDS,
   })

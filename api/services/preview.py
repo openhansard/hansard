@@ -11,6 +11,7 @@ from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
 from crud.attendance import CRUDAttendance
 from crud.bill_stage_line import CRUDBillStageLine
+from crud.legislative_assembly import CRUDLegislativeAssembly
 from crud.membership import CRUDMembership
 from crud.person import CRUDPerson
 from crud.person_name_spelling import CRUDPersonNameSpelling
@@ -43,6 +44,13 @@ from middleware.ministry_page import (
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.preview import PreviewData
 from utils.bill_opening_line import get_resumed_from_label
+from utils.legislature_key import (
+    LEGISLATIVE_ASSEMBLY_KEY_PREFIX,
+    PARLIAMENT_KEY_PREFIX,
+    get_legislative_assembly_key,
+    get_parliament_key,
+    get_seated_parliament_numbers,
+)
 from utils.other_names import get_other_names_line
 from utils.person_slug import get_person_slug
 from utils.repeal_status import get_repeal_status
@@ -52,6 +60,7 @@ from utils.site_address import (
     MINISTRY_PATH_PREFIX,
     PERSON_PATH_PREFIX,
     REPORT_PATH_PREFIX,
+    SEATS_PATH_PREFIX,
     SITTING_PATH_PREFIX,
     URL_SEPARATOR,
 )
@@ -99,6 +108,12 @@ _PERSON_PATH = re.compile(r"^/people/(\d+)(?:-[^/]*)?$")
 _ACT_PATH = re.compile(r"^/acts/([^/]+)$")
 _MINISTRY_PATH = re.compile(r"^/ministries/([^/]+)$")
 _SITTING_PATH = re.compile(r"^/sittings/(\d{4}-\d{2}-\d{2})$")
+_PARLIAMENT_SEATS_PATH = re.compile(
+    rf"^{SEATS_PATH_PREFIX}{PARLIAMENT_KEY_PREFIX}([1-9]\d*)$"
+)
+_LEGISLATIVE_ASSEMBLY_SEATS_PATH = re.compile(
+    rf"^{SEATS_PATH_PREFIX}{LEGISLATIVE_ASSEMBLY_KEY_PREFIX}(\d{{4}})$"
+)
 _HOME_PATH = "/"
 _UNTITLED_PAGE_PATHS = (
     "/design",
@@ -117,6 +132,7 @@ _SUPPORT_PATH = "/support"
 _CHANGES_PATH = "/about/changes"
 _MINISTRIES_PATH = "/ministries"
 _DIVISIONS_PATH = "/divisions"
+_SEATS_PATH = "/seats"
 _COVERAGE_TITLE = "Coverage"
 _ABOUT_TITLE = "About"
 _POLICIES_TITLE = "Policies"
@@ -129,6 +145,9 @@ _SUPPORT_TITLE = "Support the site"
 _CHANGES_TITLE = "What's new"
 _MINISTRIES_TITLE = "Ministries"
 _DIVISIONS_TITLE = "Divisions"
+_SEATS_TITLE = "Seats"
+# NOTE: useDocumentTitle in the app joins a Seats page's title parts with the same separator, so the two titles agree
+_TITLE_PART_SEPARATOR = " · "
 _MINISTRIES_DESCRIPTION = (
     "Names and titles in Parliament's attendance lists for Singapore's "
     "ministries, portfolios, and offices."
@@ -939,6 +958,63 @@ def _get_ministry_preview(ministry_slug: str, session: Session) -> PreviewData:
     )
 
 
+def _get_seats_preview(legislature_name: str, legislature_key: str) -> PreviewData:
+    return PreviewData(
+        title=f"{legislature_name}{_TITLE_PART_SEPARATOR}{_SEATS_TITLE}",
+        description=_DEFAULT_DESCRIPTION,
+        preview_type=PreviewType.WEBSITE,
+        path=f"{SEATS_PATH_PREFIX}{legislature_key}",
+        is_found=True,
+        report_title=_EMPTY_LABEL,
+        person_name=_EMPTY_LABEL,
+        sitting_date=None,
+    )
+
+
+def _get_seated_parliament_numbers(session: Session) -> list[int]:
+    return get_seated_parliament_numbers(
+        list(CRUDReport(session).get_parliament_number_to_first_sitting_date())
+    )
+
+
+def _get_parliament_seats_preview(
+    parliament_number: int, session: Session
+) -> PreviewData:
+    if parliament_number not in _get_seated_parliament_numbers(session):
+        return get_not_found_preview()
+    return _get_seats_preview(
+        _get_parliament_label(parliament_number), get_parliament_key(parliament_number)
+    )
+
+
+# NOTE: /seats shows the latest Parliament, so its preview and canonical link are that Parliament's page
+def _get_latest_seats_preview(session: Session) -> PreviewData:
+    seated_parliament_numbers = _get_seated_parliament_numbers(session)
+    if not seated_parliament_numbers:
+        return get_not_found_preview()
+    latest_parliament_number = seated_parliament_numbers[-1]
+    return _get_seats_preview(
+        _get_parliament_label(latest_parliament_number),
+        get_parliament_key(latest_parliament_number),
+    )
+
+
+def _get_legislative_assembly_seats_preview(
+    election_year: int, session: Session
+) -> PreviewData:
+    legislative_assembly = CRUDLegislativeAssembly(session).get(election_year)
+    if legislative_assembly is None:
+        return get_not_found_preview()
+    year_range_label = _get_year_range_label(
+        legislative_assembly.first_sitting_date.year,
+        legislative_assembly.last_sitting_date.year,
+    )
+    return _get_seats_preview(
+        f"{_LEGISLATIVE_ASSEMBLY_LABEL} ({year_range_label})",
+        get_legislative_assembly_key(election_year),
+    )
+
+
 def _get_uncached_preview(
     path: str, speech_ordinal: Optional[int], speech_anchor: str, session: Session
 ) -> PreviewData:
@@ -964,6 +1040,18 @@ def _get_uncached_preview(
     ministry_match = _MINISTRY_PATH.match(path)
     if ministry_match is not None:
         return _get_ministry_preview(ministry_match.group(1), session)
+    if path == _SEATS_PATH:
+        return _get_latest_seats_preview(session)
+    parliament_seats_match = _PARLIAMENT_SEATS_PATH.match(path)
+    if parliament_seats_match is not None:
+        return _get_parliament_seats_preview(
+            int(parliament_seats_match.group(1)), session
+        )
+    legislative_assembly_seats_match = _LEGISLATIVE_ASSEMBLY_SEATS_PATH.match(path)
+    if legislative_assembly_seats_match is not None:
+        return _get_legislative_assembly_seats_preview(
+            int(legislative_assembly_seats_match.group(1)), session
+        )
     return get_not_found_preview()
 
 
@@ -974,6 +1062,9 @@ def _is_database_path(path: str) -> bool:
         or _SITTING_PATH.match(path) is not None
         or _ACT_PATH.match(path) is not None
         or _MINISTRY_PATH.match(path) is not None
+        or path == _SEATS_PATH
+        or _PARLIAMENT_SEATS_PATH.match(path) is not None
+        or _LEGISLATIVE_ASSEMBLY_SEATS_PATH.match(path) is not None
     )
 
 

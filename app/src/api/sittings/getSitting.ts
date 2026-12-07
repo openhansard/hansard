@@ -58,9 +58,10 @@ async function getSittingResponse(
   return apiGet<GetSittingResponse>(`/sittings/${request.sitting_date}`)
 }
 
-export function useGetSitting(request: GetSittingRequest) {
+export function useGetSitting(request: GetSittingRequest | undefined) {
   return useQuery({
-    queryKey: ['sittings', request.sitting_date],
-    queryFn: () => getSittingResponse(request),
+    queryKey: ['sittings', request?.sitting_date],
+    queryFn: () => getSittingResponse(request!),
+    enabled: !!request,
   })
 }

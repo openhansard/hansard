@@ -4,7 +4,9 @@ import type { AttendanceData } from '@/api/sittings/getSitting'
 import { OfficeClass } from '@/constants/offices/enums'
 import { DatePrecision } from '@/constants/people/enums'
 import {
+  buildLegislatureKey,
   buildLegislatureSeating,
+  findLegislature,
   findNextSittingDate,
   type Legislature,
   listLegislatures,
@@ -14,6 +16,7 @@ import { describe, expect, it } from 'vitest'
 const PARLIAMENT: Legislature = {
   key: 'parliament-14',
   label: '14th Parliament',
+  name: 'Parliament 14',
   openingDate: '2020-08-24',
   parliamentNumber: 14,
   assemblyElectionYear: null,
@@ -22,6 +25,7 @@ const PARLIAMENT: Legislature = {
 const ASSEMBLY: Legislature = {
   key: 'legislative-assembly-1955',
   label: 'Legislative Assembly',
+  name: 'Legislative Assembly (1955 to 1959)',
   openingDate: '1955-04-22',
   parliamentNumber: 0,
   assemblyElectionYear: 1955,
@@ -127,6 +131,30 @@ describe('listLegislatures', () => {
     ])
     expect(legislatures[0].openingDate).toBe('1955-04-22')
     expect(legislatures[2].assemblyElectionYear).toBeNull()
+    expect(legislatures.map((legislature) => legislature.name)).toEqual([
+      'Legislative Assembly (1955 to 1959)',
+      'Legislative Assembly (1959 to 1963)',
+      'Parliament 1',
+      'Parliament 2',
+    ])
+  })
+})
+
+describe('buildLegislatureKey', () => {
+  it('keys a Parliament by its number and an Assembly by its election year', () => {
+    expect(buildLegislatureKey(4, null)).toBe('parliament-4')
+    expect(buildLegislatureKey(0, 1955)).toBe('legislative-assembly-1955')
+  })
+})
+
+describe('findLegislature', () => {
+  it('finds the legislature by key, the latest with no key, and none for an unknown key', () => {
+    const legislatures = [ASSEMBLY, PARLIAMENT]
+    expect(findLegislature(legislatures, 'legislative-assembly-1955')).toBe(
+      ASSEMBLY
+    )
+    expect(findLegislature(legislatures, undefined)).toBe(PARLIAMENT)
+    expect(findLegislature(legislatures, 'parliament-99')).toBeUndefined()
   })
 })
 

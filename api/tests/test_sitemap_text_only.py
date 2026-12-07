@@ -5,6 +5,7 @@ import pytest
 from sqlmodel import Session
 
 from database.act import Act
+from database.legislative_assembly import LegislativeAssembly
 from database.report import Report
 from middleware.ministry_page import (
     MinistryPage,
@@ -33,6 +34,13 @@ class _StubCRUDReport:
     ) -> dict[Optional[int], datetime]:
         return {}
 
+    def get_parliament_number_to_first_sitting_date(self) -> dict[int, datetime]:
+        return {
+            15: datetime(2025, 9, 5),
+            0: datetime(1955, 4, 22),
+            1: datetime(1965, 12, 8),
+        }
+
 
 class _StubCRUDPerson:
     def __init__(self, session: Session):
@@ -48,6 +56,22 @@ class _StubCRUDAct:
 
     def get_all(self) -> list[Act]:
         return [Act(id=1, sso_code="CAMC1999A2007", title="Carriage by Air Act")]
+
+
+class _StubCRUDLegislativeAssembly:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all(self) -> list[LegislativeAssembly]:
+        return [
+            LegislativeAssembly(
+                election_year=election_year,
+                polling_day=date(election_year, 4, 2),
+                first_sitting_date=date(election_year, 4, 22),
+                last_sitting_date=date(election_year + 4, 3, 30),
+            )
+            for election_year in (1959, 1955)
+        ]
 
 
 def _get_stub_ministry_page_reading(session: Session) -> MinistryPageReading:
@@ -74,6 +98,9 @@ def test_the_reports_file_lists_only_the_reports_the_crud_returns_as_having_text
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
     monkeypatch.setattr(
+        sitemap_service, "CRUDLegislativeAssembly", _StubCRUDLegislativeAssembly
+    )
+    monkeypatch.setattr(
         sitemap_service, "get_ministry_page_reading", _get_stub_ministry_page_reading
     )
 
@@ -92,6 +119,9 @@ def test_the_acts_file_lists_each_act_by_its_sso_code_with_no_last_modified_date
     monkeypatch.setattr(sitemap_service, "CRUDReport", _StubCRUDReport)
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
+    monkeypatch.setattr(
+        sitemap_service, "CRUDLegislativeAssembly", _StubCRUDLegislativeAssembly
+    )
     monkeypatch.setattr(
         sitemap_service, "get_ministry_page_reading", _get_stub_ministry_page_reading
     )
@@ -114,6 +144,9 @@ def test_the_ministries_file_lists_each_page_by_its_slug_with_no_last_modified_d
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
     monkeypatch.setattr(
+        sitemap_service, "CRUDLegislativeAssembly", _StubCRUDLegislativeAssembly
+    )
+    monkeypatch.setattr(
         sitemap_service, "get_ministry_page_reading", _get_stub_ministry_page_reading
     )
 
@@ -126,3 +159,33 @@ def test_the_ministries_file_lists_each_page_by_its_slug_with_no_last_modified_d
         f"<url><loc>{_SITE_URL}/ministries/manpower</loc></url>"
         in file_name_to_xml["sitemap-ministries-1.xml"]
     )
+
+
+def test_the_pages_file_lists_each_seats_page_but_not_the_latest_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sitemap_service, "CRUDReport", _StubCRUDReport)
+    monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
+    monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
+    monkeypatch.setattr(
+        sitemap_service, "CRUDLegislativeAssembly", _StubCRUDLegislativeAssembly
+    )
+    monkeypatch.setattr(
+        sitemap_service, "get_ministry_page_reading", _get_stub_ministry_page_reading
+    )
+
+    pages_xml = sitemap_service._get_uncached_file_name_to_xml(
+        _SITE_URL,
+        None,  # type: ignore[arg-type]
+    )["sitemap-pages-1.xml"]
+
+    seats_locations = [
+        f"<loc>{_SITE_URL}/seats/legislative-assembly-1955</loc>",
+        f"<loc>{_SITE_URL}/seats/legislative-assembly-1959</loc>",
+        f"<loc>{_SITE_URL}/seats/parliament-1</loc>",
+        f"<loc>{_SITE_URL}/seats/parliament-15</loc>",
+    ]
+    assert all(location in pages_xml for location in seats_locations)
+    assert sorted(seats_locations, key=pages_xml.index) == seats_locations
+    assert f"<loc>{_SITE_URL}/seats/parliament-0</loc>" not in pages_xml
+    assert f"<loc>{_SITE_URL}/seats</loc>" not in pages_xml

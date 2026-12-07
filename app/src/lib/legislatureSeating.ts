@@ -26,7 +26,11 @@ import {
   compareChamberMembers,
   seatChamberPlan,
 } from '@/lib/chamberPlanSeats'
-import { formatLegislativeAssembly, formatParliamentOption } from '@/lib/format'
+import {
+  formatLegislativeAssembly,
+  formatParliament,
+  formatParliamentOption,
+} from '@/lib/format'
 
 const FRONT_BENCH_OFFICE_CLASSES = new Set<OfficeClass>([
   OfficeClass.PRIME_MINISTER,
@@ -44,6 +48,8 @@ const CHIEF_MINISTER_PATTERN = /^chief minister/i
 export interface Legislature {
   key: string
   label: string
+  // The legislature as the site names it in a page title: "Parliament 4", or the Assembly with its years
+  name: string
   openingDate: string
   // 0 for an Assembly, as the API files it
   parliamentNumber: number
@@ -73,14 +79,27 @@ export interface LegislatureSeatingAnswers {
   persons: PersonData[]
 }
 
+export function buildLegislatureKey(
+  parliamentNumber: number,
+  assemblyElectionYear: number | null
+): string {
+  return assemblyElectionYear === null
+    ? `${PARLIAMENT_KEY_PREFIX}${parliamentNumber}`
+    : `${LEGISLATIVE_ASSEMBLY_KEY_PREFIX}${assemblyElectionYear}`
+}
+
 export function listLegislatures(
   answer: GetAllParliamentsResponse
 ): Legislature[] {
   const assemblies = [...answer.legislative_assemblies]
     .sort((first, second) => first.election_year - second.election_year)
     .map((legislativeAssembly) => ({
-      key: `${LEGISLATIVE_ASSEMBLY_KEY_PREFIX}${legislativeAssembly.election_year}`,
+      key: buildLegislatureKey(
+        LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+        legislativeAssembly.election_year
+      ),
       label: formatLegislativeAssembly(legislativeAssembly),
+      name: formatLegislativeAssembly(legislativeAssembly),
       openingDate: legislativeAssembly.first_sitting_date,
       parliamentNumber: LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
       assemblyElectionYear: legislativeAssembly.election_year,
@@ -92,13 +111,23 @@ export function listLegislatures(
     )
     .sort((first, second) => first.parliament_number - second.parliament_number)
     .map((parliament) => ({
-      key: `${PARLIAMENT_KEY_PREFIX}${parliament.parliament_number}`,
+      key: buildLegislatureKey(parliament.parliament_number, null),
       label: formatParliamentOption(parliament),
+      name: formatParliament(parliament.parliament_number),
       openingDate: parliament.first_sitting_date,
       parliamentNumber: parliament.parliament_number,
       assemblyElectionYear: null,
     }))
   return [...assemblies, ...parliaments]
+}
+
+// No key is the address /seats, which shows the latest legislature
+export function findLegislature(
+  legislatures: Legislature[],
+  legislatureKey: string | undefined
+): Legislature | undefined {
+  if (legislatureKey === undefined) return legislatures[legislatures.length - 1]
+  return legislatures.find((legislature) => legislature.key === legislatureKey)
 }
 
 export function findNextSittingDate(

@@ -16,7 +16,6 @@ export function ChartSeats({ seating }: ChartSeatsProps) {
               id={`room-${roomIndex}`}
               name={room.heading}
               headingClassName="font-serif text-lg lg:text-xl"
-              level="h3"
             />
           )}
           <ChartSeatsRoom

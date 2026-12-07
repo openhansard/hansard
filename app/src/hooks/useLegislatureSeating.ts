@@ -7,37 +7,46 @@ import {
   type Legislature,
 } from '@/lib/legislatureSeating'
 
-export function useLegislatureSeating(legislature: Legislature) {
+export function useLegislatureSeating(legislature: Legislature | undefined) {
   const sittings = useGetAllSittings(
-    legislature.assemblyElectionYear === null
-      ? { parliament_number: legislature.parliamentNumber }
-      : { assembly_election_year: legislature.assemblyElectionYear }
+    legislature === undefined
+      ? undefined
+      : legislature.assemblyElectionYear === null
+        ? { parliament_number: legislature.parliamentNumber }
+        : { assembly_election_year: legislature.assemblyElectionYear }
   )
-  const openingSitting = useGetSitting({
-    sitting_date: legislature.openingDate,
-  })
+  const openingSitting = useGetSitting(
+    legislature === undefined
+      ? undefined
+      : { sitting_date: legislature.openingDate }
+  )
   const nextSittingDate =
-    sittings.data === undefined
+    legislature === undefined || sittings.data === undefined
       ? null
       : findNextSittingDate(sittings.data.sittings, legislature.openingDate)
   // Until the next date is known this asks for the opening sitting again, which the cache already holds, so it sends no second request
-  const nextSitting = useGetSitting({
-    sitting_date: nextSittingDate ?? legislature.openingDate,
-  })
-  const persons = useGetAllPersons({
-    parliament_number: legislature.parliamentNumber,
-  })
-  const isLoadingSeating =
-    sittings.isLoading ||
-    openingSitting.isLoading ||
-    nextSitting.isLoading ||
-    persons.isLoading
+  const nextSitting = useGetSitting(
+    legislature === undefined
+      ? undefined
+      : { sitting_date: nextSittingDate ?? legislature.openingDate }
+  )
+  const persons = useGetAllPersons(
+    legislature === undefined
+      ? undefined
+      : { parliament_number: legislature.parliamentNumber }
+  )
   const isLoadingSeatingError =
     sittings.isLoadingError ||
     openingSitting.isLoadingError ||
     nextSitting.isLoadingError ||
     persons.isLoadingError
+  const isRetryingSeating =
+    sittings.isRefetching ||
+    openingSitting.isRefetching ||
+    nextSitting.isRefetching ||
+    persons.isRefetching
   const seating =
+    legislature === undefined ||
     sittings.data === undefined ||
     openingSitting.data === undefined ||
     nextSitting.data === undefined ||
@@ -51,5 +60,17 @@ export function useLegislatureSeating(legislature: Legislature) {
           persons: persons.data.persons,
         })
 
-  return { seating, isLoadingSeating, isLoadingSeatingError }
+  function retrySeating() {
+    if (sittings.isLoadingError) void sittings.refetch()
+    if (openingSitting.isLoadingError) void openingSitting.refetch()
+    if (nextSitting.isLoadingError) void nextSitting.refetch()
+    if (persons.isLoadingError) void persons.refetch()
+  }
+
+  return {
+    seating,
+    isLoadingSeatingError,
+    isRetryingSeating,
+    retrySeating,
+  }
 }

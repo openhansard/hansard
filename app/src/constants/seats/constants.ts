@@ -3,6 +3,8 @@ import type { SeatsNote } from '@/types/seats/interfaces'
 // Every room is drawn at this square size, at every width: the 1999 chamber is then 288px wide and fits a phone
 export const SEAT_SQUARE_SIZE = 12
 
+export const SEATS_TITLE = 'Seats'
+
 export const PARLIAMENT_KEY_PREFIX = 'parliament-'
 
 export const LEGISLATIVE_ASSEMBLY_KEY_PREFIX = 'legislative-assembly-'
