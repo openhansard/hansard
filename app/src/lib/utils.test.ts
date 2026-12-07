@@ -1,4 +1,8 @@
-import { getFootnoteRefId, groupFootnoteFactsBySource } from '@/lib/utils'
+import {
+  getFootnoteRefId,
+  groupFootnoteFactsBySource,
+  isDateInRange,
+} from '@/lib/utils'
 import { describe, expect, it } from 'vitest'
 
 describe('groupFootnoteFactsBySource', () => {
@@ -34,5 +38,23 @@ describe('getFootnoteRefId', () => {
 
   it('names each marker of a note marked twice by its letter', () => {
     expect(getFootnoteRefId('party-note-2', 'b')).toBe('party-note-2-ref-b')
+  })
+})
+
+describe('isDateInRange', () => {
+  it('includes both edges', () => {
+    expect(isDateInRange('1963-10-22', '1963-10-22', '1965-06-16')).toBe(true)
+    expect(isDateInRange('1965-06-16', '1963-10-22', '1965-06-16')).toBe(true)
+  })
+
+  it('excludes the days either side', () => {
+    expect(isDateInRange('1963-10-21', '1963-10-22', '1965-06-16')).toBe(false)
+    expect(isDateInRange('1965-06-17', '1963-10-22', '1965-06-16')).toBe(false)
+  })
+
+  it('leaves an unset end open', () => {
+    expect(isDateInRange('1960-01-01', undefined, '1965-06-16')).toBe(true)
+    expect(isDateInRange('1960-01-01', '1959-01-01', undefined)).toBe(true)
+    expect(isDateInRange('1960-01-01', undefined, undefined)).toBe(true)
   })
 })

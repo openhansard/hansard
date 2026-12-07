@@ -1,4 +1,7 @@
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import { TextConstituencyHint } from '@/components/people/TextConstituencyHint'
 import { PopoverConstituencyFilter } from '@/components/search/PopoverConstituencyFilter'
 import { PopoverFieldHint } from '@/components/search/PopoverFieldHint'
@@ -24,6 +27,7 @@ import {
 } from '@/components/ui/sheet'
 import {
   FILTER_ALL,
+  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   PHONE_MEDIA_QUERY,
   POPOVER_FILTER_LABEL_CLASS_NAME,
 } from '@/constants/constants'
@@ -33,7 +37,15 @@ import {
   SITTING_MPS_LABEL,
 } from '@/constants/people/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { formatParliament, formatParliamentOption } from '@/lib/format'
+import {
+  formatLegislativeAssembly,
+  formatParliament,
+  formatParliamentOption,
+} from '@/lib/format'
+import {
+  formatLegislativeAssemblyOption,
+  parseLegislativeAssemblyOption,
+} from '@/lib/legislativeAssemblies'
 import { Link } from '@tanstack/react-router'
 import { Info } from 'lucide-react'
 import type { ChangeEvent } from 'react'
@@ -55,6 +67,8 @@ function getParliamentNumberFilter(parliament: string): number | undefined {
   if (parliament === FILTER_ALL) return undefined
   if (parliament === SITTING_MPS_FILTER)
     return LATEST_MEMBERSHIP_PARLIAMENT_NUMBER
+  if (parseLegislativeAssemblyOption(parliament) !== undefined)
+    return LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
   return Number(parliament)
 }
 
@@ -76,6 +90,7 @@ export interface FormFilterPersonsValues {
 interface FormFilterPersonsProps {
   values: FormFilterPersonsValues
   parliaments: ParliamentData[]
+  legislativeAssemblies: LegislativeAssemblyData[]
   parliamentNumbers: number[]
   parties: string[]
   onChange: (values: FormFilterPersonsValues) => void
@@ -84,6 +99,7 @@ interface FormFilterPersonsProps {
 export function FormFilterPersons({
   values,
   parliaments,
+  legislativeAssemblies,
   parliamentNumbers,
   parties,
   onChange,
@@ -168,6 +184,16 @@ export function FormFilterPersons({
           <SelectItem value={SITTING_MPS_FILTER}>
             {SITTING_MPS_LABEL}
           </SelectItem>
+          {legislativeAssemblies.map((legislativeAssembly) => (
+            <SelectItem
+              key={legislativeAssembly.election_year}
+              value={formatLegislativeAssemblyOption(
+                legislativeAssembly.election_year
+              )}
+            >
+              {formatLegislativeAssembly(legislativeAssembly)}
+            </SelectItem>
+          ))}
           {parliamentNumbers.map((parliamentNumber) => (
             <SelectItem key={parliamentNumber} value={String(parliamentNumber)}>
               {getParliamentOptionLabel(parliaments, parliamentNumber)}

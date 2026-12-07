@@ -138,10 +138,10 @@ describe('formatParliamentOption', () => {
     ).toBe('Parliament 14 (2020)')
   })
 
-  it('names the Legislative Assembly', () => {
+  it('names the whole Legislative Assembly without years', () => {
     expect(
-      formatParliamentOption(buildParliament('1955-04-22', '1959-05-30', 0))
-    ).toBe('Legislative Assembly (1955 to 1959)')
+      formatParliamentOption(buildParliament('1955-04-22', '1965-06-16', 0))
+    ).toBe('Legislative Assembly')
   })
 })
 

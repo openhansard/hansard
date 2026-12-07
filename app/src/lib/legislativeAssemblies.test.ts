@@ -7,7 +7,9 @@ import {
 import {
   findLegislativeAssembly,
   findLegislativeAssemblyByDateRange,
+  formatLegislativeAssemblyOption,
   getLegislativeAssemblyByDate,
+  parseLegislativeAssemblyOption,
 } from '@/lib/legislativeAssemblies'
 import { describe, expect, it } from 'vitest'
 
@@ -92,5 +94,19 @@ describe('findLegislativeAssemblyByDateRange', () => {
         '1959-03-19'
       )
     ).toBe(undefined)
+  })
+})
+
+describe('parseLegislativeAssemblyOption', () => {
+  it('reads back the election year of a term option', () => {
+    expect(
+      parseLegislativeAssemblyOption(formatLegislativeAssemblyOption(1959))
+    ).toBe(1959)
+  })
+
+  it('returns undefined for a Parliament or filter option', () => {
+    expect(parseLegislativeAssemblyOption('0')).toBe(undefined)
+    expect(parseLegislativeAssemblyOption('all')).toBe(undefined)
+    expect(parseLegislativeAssemblyOption('assembly-x')).toBe(undefined)
   })
 })

@@ -1,4 +1,7 @@
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { TextConstituencyHint } from '@/components/people/TextConstituencyHint'
 import { FormSearchSort } from '@/components/search/FormSearchSort'
@@ -29,6 +32,7 @@ import {
 } from '@/components/ui/sheet'
 import {
   FILTER_ALL,
+  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   LOWEST_PERSON_ID,
   PHONE_MEDIA_QUERY,
   POPOVER_FILTER_LABEL_CLASS_NAME,
@@ -45,8 +49,21 @@ import {
 } from '@/constants/search/constants'
 import { SearchSort } from '@/constants/search/enums'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { formatParliamentOption, getToday } from '@/lib/format'
-import { filterParliamentsByMembership } from '@/lib/membershipFilter'
+import {
+  formatLegislativeAssembly,
+  formatParliamentOption,
+  getToday,
+} from '@/lib/format'
+import {
+  findLegislativeAssembly,
+  findLegislativeAssemblyByDateRange,
+  formatLegislativeAssemblyOption,
+  parseLegislativeAssemblyOption,
+} from '@/lib/legislativeAssemblies'
+import {
+  filterLegislativeAssembliesByMembership,
+  filterParliamentsByMembership,
+} from '@/lib/membershipFilter'
 import { getSearchDateError } from '@/lib/searchQuery'
 import { getSortWithoutWords } from '@/lib/utils'
 import type { MembershipFilters } from '@/types/search/interfaces'
@@ -117,12 +134,14 @@ export type FormSearchValues = z.infer<typeof formSchema>
 interface FormSearchProps {
   defaultValues: FormSearchValues
   parliaments: ParliamentData[]
+  legislativeAssemblies: LegislativeAssemblyData[]
   onSubmit: (values: FormSearchValues) => void
 }
 
 export function FormSearch({
   defaultValues,
   parliaments,
+  legislativeAssemblies,
   onSubmit,
 }: FormSearchProps) {
   const {
@@ -145,6 +164,8 @@ export function FormSearch({
   const activeFilterCount = countActiveFilters(defaultValues)
   const hasWords = useWatch({ control, name: 'q' }).trim() !== ''
   const parliament = useWatch({ control, name: 'parliament' })
+  const from = useWatch({ control, name: 'from' })
+  const to = useWatch({ control, name: 'to' })
   const personId = useWatch({ control, name: 'person' })
   const constituency = useWatch({ control, name: 'constituency' })
   const membershipFilters: MembershipFilters = {
@@ -154,7 +175,17 @@ export function FormSearch({
     constituency: constituency.trim(),
   }
   const persons = useGetAllPersons({})
-  const listedParliaments =
+  const selectedLegislativeAssembly =
+    parliament === FILTER_ALL
+      ? findLegislativeAssemblyByDateRange(legislativeAssemblies, from, to)
+      : undefined
+  const parliamentFieldValue =
+    selectedLegislativeAssembly === undefined
+      ? parliament
+      : formatLegislativeAssemblyOption(
+          selectedLegislativeAssembly.election_year
+        )
+  const matchedParliaments =
     persons.data === undefined
       ? parliaments
       : filterParliamentsByMembership(
@@ -162,6 +193,25 @@ export function FormSearch({
           persons.data.persons,
           membershipFilters
         )
+  const listedParliaments = matchedParliaments.filter(
+    (listedParliament) =>
+      listedParliament.parliament_number !==
+        LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
+      parliament === String(LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER)
+  )
+  const matchedLegislativeAssemblies =
+    persons.data === undefined
+      ? legislativeAssemblies
+      : filterLegislativeAssembliesByMembership(
+          legislativeAssemblies,
+          persons.data.persons,
+          membershipFilters
+        )
+  const listedLegislativeAssemblies = legislativeAssemblies.filter(
+    (legislativeAssembly) =>
+      legislativeAssembly === selectedLegislativeAssembly ||
+      matchedLegislativeAssemblies.includes(legislativeAssembly)
+  )
 
   function choosePersonInSheet(personId: number) {
     setValue('person', personId)
@@ -215,7 +265,22 @@ export function FormSearch({
   }
 
   function changeParliament(parliament: string) {
-    setValue('parliament', parliament)
+    const electionYear = parseLegislativeAssemblyOption(parliament)
+    const chosenLegislativeAssembly =
+      electionYear === undefined
+        ? undefined
+        : findLegislativeAssembly(legislativeAssemblies, electionYear)
+    if (chosenLegislativeAssembly !== undefined) {
+      setValue('parliament', FILTER_ALL)
+      setValue('from', chosenLegislativeAssembly.first_sitting_date)
+      setValue('to', chosenLegislativeAssembly.last_sitting_date)
+    } else {
+      if (selectedLegislativeAssembly !== undefined) {
+        setValue('from', '')
+        setValue('to', '')
+      }
+      setValue('parliament', parliament)
+    }
     applyFiltersOnDesktop()
   }
 
@@ -368,7 +433,7 @@ export function FormSearch({
         control={control}
         name="parliament"
         render={({ field }) => (
-          <Select value={field.value} onValueChange={changeParliament}>
+          <Select value={parliamentFieldValue} onValueChange={changeParliament}>
             <SelectTrigger
               ref={field.ref}
               id="search-parliament"
@@ -379,6 +444,16 @@ export function FormSearch({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={FILTER_ALL}>All Parliaments</SelectItem>
+              {listedLegislativeAssemblies.map((legislativeAssembly) => (
+                <SelectItem
+                  key={legislativeAssembly.election_year}
+                  value={formatLegislativeAssemblyOption(
+                    legislativeAssembly.election_year
+                  )}
+                >
+                  {formatLegislativeAssembly(legislativeAssembly)}
+                </SelectItem>
+              ))}
               {listedParliaments.map((parliament) => (
                 <SelectItem
                   key={parliament.parliament_number}

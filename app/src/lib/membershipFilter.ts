@@ -1,12 +1,39 @@
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import type { MembershipData, PersonData } from '@/api/people/getAllPersons'
-import { removeConstituencySuffix } from '@/lib/utils'
+import { LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER } from '@/constants/constants'
+import { SITTING_MPS_FILTER } from '@/constants/people/constants'
+import { isSittingMember, removeConstituencySuffix } from '@/lib/utils'
 import type {
   ConstituencyData,
   MembershipFilters,
 } from '@/types/search/interfaces'
 
 const CONSTITUENCY_SEPARATOR = /[\s-]+/g
+
+export interface LegislativeAssemblyFilter {
+  electionYear: number
+}
+
+export type ParliamentFilter =
+  number | typeof SITTING_MPS_FILTER | LegislativeAssemblyFilter | undefined
+
+export function isMatchingParliament(
+  membership: MembershipData,
+  parliament: ParliamentFilter
+): boolean {
+  if (parliament === undefined) return true
+  if (parliament === SITTING_MPS_FILTER) return isSittingMember([membership])
+  if (typeof parliament === 'object')
+    return (
+      membership.legislative_assembly_election_year === parliament.electionYear
+    )
+  return parliament === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+    ? membership.is_legislative_assembly
+    : membership.parliament_number === parliament
+}
 
 export function foldConstituencyName(constituency: string): string {
   return removeConstituencySuffix(
@@ -90,5 +117,23 @@ export function filterParliamentsByMembership(
     (parliament) =>
       heldParliamentNumbers.has(parliament.parliament_number) ||
       parliament.parliament_number === filters.parliamentNumber
+  )
+}
+
+export function filterLegislativeAssembliesByMembership(
+  legislativeAssemblies: LegislativeAssemblyData[],
+  persons: PersonData[],
+  filters: MembershipFilters
+): LegislativeAssemblyData[] {
+  if (filters.personId === undefined && filters.constituency === '')
+    return legislativeAssemblies
+  const heldElectionYears = new Set(
+    getMatchedMemberships(persons, {
+      ...filters,
+      parliamentNumber: undefined,
+    }).map((membership) => membership.legislative_assembly_election_year)
+  )
+  return legislativeAssemblies.filter((legislativeAssembly) =>
+    heldElectionYears.has(legislativeAssembly.election_year)
   )
 }

@@ -1,4 +1,7 @@
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -24,7 +27,8 @@ import { DivisionCountFilter } from '@/constants/divisions/enums'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import type { ReportType } from '@/constants/reports/enums'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { formatParliamentOption } from '@/lib/format'
+import { formatLegislativeAssembly, formatParliamentOption } from '@/lib/format'
+import { formatLegislativeAssemblyOption } from '@/lib/legislativeAssemblies'
 import { Link } from '@tanstack/react-router'
 import type { ChangeEvent } from 'react'
 import { useState } from 'react'
@@ -40,6 +44,7 @@ export interface FormFilterDivisionsValues {
 interface FormFilterDivisionsProps {
   values: FormFilterDivisionsValues
   parliaments: ParliamentData[]
+  legislativeAssemblies: LegislativeAssemblyData[]
   reportTypes: ReportType[]
   onChange: (values: FormFilterDivisionsValues) => void
 }
@@ -56,6 +61,7 @@ function countActiveFilters(values: FormFilterDivisionsValues): number {
 export function FormFilterDivisions({
   values,
   parliaments,
+  legislativeAssemblies,
   reportTypes,
   onChange,
 }: FormFilterDivisionsProps) {
@@ -107,6 +113,16 @@ export function FormFilterDivisions({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={FILTER_ALL}>All Parliaments</SelectItem>
+          {legislativeAssemblies.map((legislativeAssembly) => (
+            <SelectItem
+              key={legislativeAssembly.election_year}
+              value={formatLegislativeAssemblyOption(
+                legislativeAssembly.election_year
+              )}
+            >
+              {formatLegislativeAssembly(legislativeAssembly)}
+            </SelectItem>
+          ))}
           {parliaments.map((parliament) => (
             <SelectItem
               key={parliament.parliament_number}

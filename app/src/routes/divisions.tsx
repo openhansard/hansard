@@ -1,6 +1,9 @@
 import type { DivisionData } from '@/api/divisions/getAllDivisions'
 import { useGetAllDivisions } from '@/api/divisions/getAllDivisions'
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import type { FormFilterDivisionsValues } from '@/components/divisions/FormFilterDivisions'
 import { FormFilterDivisions } from '@/components/divisions/FormFilterDivisions'
@@ -18,13 +21,24 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import { FILTER_ALL } from '@/constants/constants'
+import {
+  FILTER_ALL,
+  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+} from '@/constants/constants'
 import { DivisionCountFilter } from '@/constants/divisions/enums'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
+  findLegislativeAssembly,
+  findLegislativeAssemblyByDateRange,
+  formatLegislativeAssemblyOption,
+  getLegislativeAssemblyByDate,
+  parseLegislativeAssemblyOption,
+} from '@/lib/legislativeAssemblies'
+import {
   formatCount,
+  isDateInRange,
   isEveryWordMatched,
   mapFilterToSearchValue,
   splitIntoWords,
@@ -37,6 +51,8 @@ import { z } from 'zod'
 const divisionsSearchSchema = z.object({
   title: z.string().optional(),
   parliament: z.coerce.number().int().min(0).optional(),
+  from: z.iso.date().optional().catch(undefined),
+  to: z.iso.date().optional().catch(undefined),
   type: z.enum(ReportType).optional().catch(undefined),
   noes: z.enum(DivisionCountFilter).optional().catch(undefined),
   abstentions: z.enum(DivisionCountFilter).optional().catch(undefined),
@@ -45,6 +61,8 @@ const divisionsSearchSchema = z.object({
 interface DivisionFilters {
   titleWords: string[]
   parliament: number | undefined
+  from: string | undefined
+  to: string | undefined
   type: ReportType | undefined
   noes: DivisionCountFilter | undefined
   abstentions: DivisionCountFilter | undefined
@@ -70,6 +88,7 @@ function isMatchingDivision(
     ) &&
     (filters.parliament === undefined ||
       division.parliament_number === filters.parliament) &&
+    isDateInRange(division.sitting_date, filters.from, filters.to) &&
     (filters.type === undefined || division.report_type === filters.type) &&
     isMatchingCount(division.noes, filters.noes) &&
     isMatchingCount(division.abstentions, filters.abstentions)
@@ -78,14 +97,50 @@ function isMatchingDivision(
 
 function getParliamentsWithDivisions(
   parliaments: ParliamentData[],
-  divisions: DivisionData[]
+  divisions: DivisionData[],
+  selectedParliament: number | undefined
 ): ParliamentData[] {
   const parliamentNumbers = new Set(
     divisions.map((division) => division.parliament_number)
   )
   return parliaments
-    .filter((parliament) => parliamentNumbers.has(parliament.parliament_number))
+    .filter(
+      (parliament) =>
+        parliamentNumbers.has(parliament.parliament_number) &&
+        (parliament.parliament_number !==
+          LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
+          selectedParliament === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER)
+    )
     .sort((first, second) => second.parliament_number - first.parliament_number)
+}
+
+function getParliamentFilterValue(
+  parliament: number | undefined,
+  legislativeAssembly: LegislativeAssemblyData | undefined
+): string {
+  if (legislativeAssembly !== undefined)
+    return formatLegislativeAssemblyOption(legislativeAssembly.election_year)
+  return parliament === undefined ? FILTER_ALL : String(parliament)
+}
+
+function getLegislativeAssembliesWithDivisions(
+  legislativeAssemblies: LegislativeAssemblyData[],
+  divisions: DivisionData[]
+): LegislativeAssemblyData[] {
+  const electionYears = new Set(
+    divisions.map(
+      (division) =>
+        getLegislativeAssemblyByDate(
+          legislativeAssemblies,
+          division.sitting_date
+        )?.election_year
+    )
+  )
+  return legislativeAssemblies
+    .filter((legislativeAssembly) =>
+      electionYears.has(legislativeAssembly.election_year)
+    )
+    .sort((first, second) => second.election_year - first.election_year)
 }
 
 function getReportTypesWithDivisions(divisions: DivisionData[]): ReportType[] {
@@ -99,7 +154,8 @@ export const Route = createFileRoute('/divisions')({
   validateSearch: divisionsSearchSchema,
   component: function PageDivisions() {
     useDocumentTitle('Divisions')
-    const { title, parliament, type, noes, abstentions } = Route.useSearch()
+    const { title, parliament, from, to, type, noes, abstentions } =
+      Route.useSearch()
     const navigate = useNavigate()
     const parliaments = useGetAllParliaments()
     const divisions = useGetAllDivisions()
@@ -112,6 +168,12 @@ export const Route = createFileRoute('/divisions')({
       setLastUrlTitle(title)
       setTypedTitle(title ?? '')
     }
+    const legislativeAssemblies = parliaments.data?.legislative_assemblies ?? []
+    const searchedLegislativeAssembly = findLegislativeAssemblyByDateRange(
+      legislativeAssemblies,
+      from,
+      to
+    )
     const isLoading = parliaments.isLoading || divisions.isLoading
     const isLoadingError =
       parliaments.isLoadingError || divisions.isLoadingError
@@ -123,7 +185,18 @@ export const Route = createFileRoute('/divisions')({
     }
 
     function applyFilters(values: FormFilterDivisionsValues) {
-      const parliamentValue = mapFilterToSearchValue(values.parliament)
+      const electionYear = parseLegislativeAssemblyOption(values.parliament)
+      const chosenLegislativeAssembly =
+        electionYear === undefined
+          ? undefined
+          : findLegislativeAssembly(legislativeAssemblies, electionYear)
+      const isDateRangeKept =
+        chosenLegislativeAssembly === undefined &&
+        searchedLegislativeAssembly === undefined
+      const parliamentValue =
+        chosenLegislativeAssembly === undefined
+          ? mapFilterToSearchValue(values.parliament)
+          : undefined
       setTypedTitle(values.title)
       void navigate({
         to: '/divisions',
@@ -131,6 +204,12 @@ export const Route = createFileRoute('/divisions')({
           title: values.title.trim() === '' ? undefined : values.title,
           parliament:
             parliamentValue === undefined ? undefined : Number(parliamentValue),
+          from:
+            chosenLegislativeAssembly?.first_sitting_date ??
+            (isDateRangeKept ? from : undefined),
+          to:
+            chosenLegislativeAssembly?.last_sitting_date ??
+            (isDateRangeKept ? to : undefined),
           type: mapFilterToSearchValue(values.type) as ReportType | undefined,
           noes: mapFilterToSearchValue(values.noes) as
             DivisionCountFilter | undefined,
@@ -146,6 +225,8 @@ export const Route = createFileRoute('/divisions')({
       const filters: DivisionFilters = {
         titleWords: splitIntoWords(typedTitle),
         parliament,
+        from,
+        to,
         type,
         noes,
         abstentions,
@@ -193,14 +274,21 @@ export const Route = createFileRoute('/divisions')({
           <FormFilterDivisions
             values={{
               title: typedTitle,
-              parliament:
-                parliament === undefined ? FILTER_ALL : String(parliament),
+              parliament: getParliamentFilterValue(
+                parliament,
+                searchedLegislativeAssembly
+              ),
               type: type ?? FILTER_ALL,
               noes: noes ?? FILTER_ALL,
               abstentions: abstentions ?? FILTER_ALL,
             }}
             parliaments={getParliamentsWithDivisions(
               parliaments.data?.parliaments ?? [],
+              loadedDivisions,
+              parliament
+            )}
+            legislativeAssemblies={getLegislativeAssembliesWithDivisions(
+              legislativeAssemblies,
               loadedDivisions
             )}
             reportTypes={getReportTypesWithDivisions(loadedDivisions)}

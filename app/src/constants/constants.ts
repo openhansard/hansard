@@ -40,6 +40,8 @@ export const LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
 
 export const LEGISLATIVE_ASSEMBLY_LABEL = 'Legislative Assembly'
 
+export const ASSEMBLY_OPTION_PREFIX = 'assembly-'
+
 export const TEXT_NOT_IN_ARCHIVE_LABEL = 'Text not in this archive'
 
 export const ABSENCE_DEFINITION =

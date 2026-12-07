@@ -143,6 +143,16 @@ export function isSittingMember(
   return memberships.some((membership) => membership.is_sitting)
 }
 
+export function isDateInRange(
+  date: string,
+  from: string | undefined,
+  to: string | undefined
+): boolean {
+  return (
+    (from === undefined || date >= from) && (to === undefined || date <= to)
+  )
+}
+
 export function mapFilterToSearchValue(value: string): string | undefined {
   return value === FILTER_ALL || value === '' ? undefined : value
 }

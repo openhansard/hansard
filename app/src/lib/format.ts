@@ -71,6 +71,8 @@ export function formatPersonTitleSuffix(
 }
 
 export function formatParliamentOption(parliament: ParliamentData): string {
+  if (parliament.parliament_number === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER)
+    return formatParliament(parliament.parliament_number)
   const firstYear = parseISO(parliament.first_sitting_date).getFullYear()
   const lastYear = parseISO(parliament.last_sitting_date).getFullYear()
   const years =

@@ -1,11 +1,14 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { MembershipData, PersonData } from '@/api/people/getAllPersons'
+import { LEGISLATIVE_ASSEMBLIES } from '@/lib/__fixtures__/legislativeAssemblies'
 import { getConstituencies } from '@/lib/constituency'
 import {
   filterConstituenciesByMembership,
+  filterLegislativeAssembliesByMembership,
   filterParliamentsByMembership,
   filterPersonsByMembership,
   foldConstituencyName,
+  isMatchingParliament,
 } from '@/lib/membershipFilter'
 import type { MembershipFilters } from '@/types/search/interfaces'
 import { describe, expect, it } from 'vitest'
@@ -18,11 +21,12 @@ const NO_FILTERS: MembershipFilters = {
 
 function buildMembership(
   parliamentNumber: number,
-  constituencies: string[]
+  constituencies: string[],
+  electionYear: number | null = null
 ): MembershipData {
   return {
     parliament_number: parliamentNumber,
-    legislative_assembly_election_year: null,
+    legislative_assembly_election_year: electionYear,
     party: "People's Action Party",
     party_affiliations: [],
     is_legislative_assembly: parliamentNumber === 0,
@@ -175,5 +179,71 @@ describe('filterParliamentsByMembership', () => {
 
   it('keeps every Parliament when no person or seat is chosen', () => {
     expect(getNumbers({ parliamentNumber: 8 })).toHaveLength(3)
+  })
+})
+
+describe('isMatchingParliament', () => {
+  const termMembership = buildMembership(0, ['Tanjong Pagar'], 1959)
+
+  it('matches a membership in the chosen term', () => {
+    expect(isMatchingParliament(termMembership, { electionYear: 1959 })).toBe(
+      true
+    )
+  })
+
+  it('misses a membership in another term', () => {
+    expect(isMatchingParliament(termMembership, { electionYear: 1963 })).toBe(
+      false
+    )
+  })
+
+  it('misses a membership with no term', () => {
+    expect(
+      isMatchingParliament(buildMembership(8, []), { electionYear: 1959 })
+    ).toBe(false)
+  })
+
+  it('keeps matching every Assembly membership for parliament 0', () => {
+    expect(isMatchingParliament(termMembership, 0)).toBe(true)
+    expect(isMatchingParliament(buildMembership(8, []), 0)).toBe(false)
+  })
+
+  it('matches a numbered Parliament by its number', () => {
+    expect(isMatchingParliament(buildMembership(8, []), 8)).toBe(true)
+    expect(isMatchingParliament(buildMembership(8, []), 9)).toBe(false)
+  })
+
+  it('matches every membership when no Parliament is chosen', () => {
+    expect(isMatchingParliament(termMembership, undefined)).toBe(true)
+  })
+})
+
+describe('filterLegislativeAssembliesByMembership', () => {
+  const termPersons = [
+    buildPerson(1, 'Lee Kuan Yew', [
+      buildMembership(0, ['Tanjong Pagar'], 1955),
+      buildMembership(0, ['Tanjong Pagar'], 1959),
+    ]),
+    buildPerson(2, 'Yeo Toon Chia', [buildMembership(0, ['Ang Mo Kio'], 1963)]),
+  ]
+
+  function getElectionYears(filters: Partial<MembershipFilters>): number[] {
+    return filterLegislativeAssembliesByMembership(
+      LEGISLATIVE_ASSEMBLIES,
+      termPersons,
+      { ...NO_FILTERS, ...filters }
+    ).map((legislativeAssembly) => legislativeAssembly.election_year)
+  }
+
+  it('keeps the terms the chosen person sat in', () => {
+    expect(getElectionYears({ personId: 1 })).toEqual([1955, 1959])
+  })
+
+  it('keeps the terms the chosen seat was held in', () => {
+    expect(getElectionYears({ constituency: 'Ang Mo Kio' })).toEqual([1963])
+  })
+
+  it('keeps every term when no person or seat is chosen', () => {
+    expect(getElectionYears({})).toEqual([1955, 1959, 1963])
   })
 })

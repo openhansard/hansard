@@ -426,6 +426,7 @@ export const Route = createFileRoute('/search')({
             sort: sort ?? defaultSort,
           }}
           parliaments={parliaments.data?.parliaments ?? []}
+          legislativeAssemblies={parliaments.data?.legislative_assemblies ?? []}
           onSubmit={applySearch}
         />
       )

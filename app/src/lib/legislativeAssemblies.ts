@@ -1,4 +1,5 @@
 import type { LegislativeAssemblyData } from '@/api/parliaments/getAllParliaments'
+import { ASSEMBLY_OPTION_PREFIX } from '@/constants/constants'
 
 export function findLegislativeAssembly(
   legislativeAssemblies: LegislativeAssemblyData[],
@@ -30,4 +31,16 @@ export function findLegislativeAssemblyByDateRange(
       legislativeAssembly.first_sitting_date === from &&
       legislativeAssembly.last_sitting_date === to
   )
+}
+
+export function formatLegislativeAssemblyOption(electionYear: number): string {
+  return `${ASSEMBLY_OPTION_PREFIX}${electionYear}`
+}
+
+export function parseLegislativeAssemblyOption(
+  optionValue: string
+): number | undefined {
+  if (!optionValue.startsWith(ASSEMBLY_OPTION_PREFIX)) return undefined
+  const electionYear = Number(optionValue.slice(ASSEMBLY_OPTION_PREFIX.length))
+  return Number.isInteger(electionYear) ? electionYear : undefined
 }

@@ -1,3 +1,4 @@
+import type { LegislativeAssemblyData } from '@/api/parliaments/getAllParliaments'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import type { MembershipData, PersonData } from '@/api/people/getAllPersons'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
@@ -28,10 +29,15 @@ import {
 } from '@/constants/people/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { buildWordStartPattern } from '@/lib/highlight'
+import {
+  formatLegislativeAssemblyOption,
+  parseLegislativeAssemblyOption,
+} from '@/lib/legislativeAssemblies'
+import type { ParliamentFilter } from '@/lib/membershipFilter'
+import { isMatchingParliament } from '@/lib/membershipFilter'
 import { getPersonNameMatches } from '@/lib/personName'
 import {
   isEveryWordMatched,
-  isSittingMember,
   mapFilterToSearchValue,
   splitIntoWords,
 } from '@/lib/utils'
@@ -41,6 +47,7 @@ import { z } from 'zod'
 
 const peopleSearchSchema = z.object({
   parliament: z.coerce.number().int().min(0).optional(),
+  assembly: z.coerce.number().int().optional().catch(undefined),
   sitting: z.literal('true').optional().catch(undefined),
   party: z.string().optional(),
   constituency: z.string().optional(),
@@ -51,19 +58,6 @@ function splitIntoConstituencyWords(text: string): string[] {
   return splitIntoWords(text).filter(
     (word) => !CONSTITUENCY_SUFFIX_WORDS.has(word)
   )
-}
-
-type ParliamentFilter = number | typeof SITTING_MPS_FILTER | undefined
-
-function isMatchingParliament(
-  membership: MembershipData,
-  parliament: ParliamentFilter
-): boolean {
-  if (parliament === undefined) return true
-  if (parliament === SITTING_MPS_FILTER) return isSittingMember([membership])
-  return parliament === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
-    ? membership.is_legislative_assembly
-    : membership.parliament_number === parliament
 }
 
 function isMatchingMembership(
@@ -127,19 +121,72 @@ function getParliamentNumbersWithParty(
   return MEMBERSHIP_PARLIAMENT_NUMBERS.filter(
     (parliamentNumber) =>
       parliamentNumber === parliament ||
+      (parliamentNumber !== LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER &&
+        memberships.some((membership) =>
+          isMatchingMembership(membership, parliamentNumber, party, [])
+        ))
+  )
+}
+
+function isSelectedAssembly(
+  parliament: ParliamentFilter,
+  legislativeAssembly: LegislativeAssemblyData
+): boolean {
+  return (
+    typeof parliament === 'object' &&
+    parliament.electionYear === legislativeAssembly.election_year
+  )
+}
+
+function getLegislativeAssembliesWithParty(
+  legislativeAssemblies: LegislativeAssemblyData[],
+  persons: PersonData[],
+  parliament: ParliamentFilter,
+  party: string | undefined
+): LegislativeAssemblyData[] {
+  const memberships = persons.flatMap((person) => person.memberships)
+  return legislativeAssemblies.filter(
+    (legislativeAssembly) =>
+      isSelectedAssembly(parliament, legislativeAssembly) ||
       memberships.some((membership) =>
-        isMatchingMembership(membership, parliamentNumber, party, [])
+        isMatchingMembership(
+          membership,
+          { electionYear: legislativeAssembly.election_year },
+          party,
+          []
+        )
       )
   )
+}
+
+function getParliamentFilterValue(parliament: ParliamentFilter): string {
+  if (parliament === undefined) return FILTER_ALL
+  if (typeof parliament === 'object')
+    return formatLegislativeAssemblyOption(parliament.electionYear)
+  return String(parliament)
+}
+
+function getSearchedParliamentFilter(
+  sitting: 'true' | undefined,
+  assembly: number | undefined,
+  parliament: number | undefined
+): ParliamentFilter {
+  if (sitting !== undefined) return SITTING_MPS_FILTER
+  if (assembly !== undefined) return { electionYear: assembly }
+  return parliament
 }
 
 export const Route = createFileRoute('/people/')({
   validateSearch: peopleSearchSchema,
   component: function PagePeople() {
     useDocumentTitle('People')
-    const { parliament, sitting, party, constituency, name } = Route.useSearch()
-    const parliamentFilter: ParliamentFilter =
-      sitting === undefined ? parliament : SITTING_MPS_FILTER
+    const { parliament, assembly, sitting, party, constituency, name } =
+      Route.useSearch()
+    const parliamentFilter = getSearchedParliamentFilter(
+      sitting,
+      assembly,
+      parliament
+    )
     const navigate = useNavigate()
     const parliaments = useGetAllParliaments()
     const persons = useGetAllPersons({})
@@ -175,9 +222,11 @@ export const Route = createFileRoute('/people/')({
 
     function applyFilters(values: FormFilterPersonsValues) {
       const isSittingPicked = values.parliament === SITTING_MPS_FILTER
-      const parliamentValue = isSittingPicked
-        ? undefined
-        : mapFilterToSearchValue(values.parliament)
+      const assemblyValue = parseLegislativeAssemblyOption(values.parliament)
+      const parliamentValue =
+        isSittingPicked || assemblyValue !== undefined
+          ? undefined
+          : mapFilterToSearchValue(values.parliament)
       setTypedName(values.name)
       setTypedConstituency(values.constituency)
       void navigate({
@@ -185,6 +234,7 @@ export const Route = createFileRoute('/people/')({
         search: {
           parliament:
             parliamentValue === undefined ? undefined : Number(parliamentValue),
+          assembly: assemblyValue,
           sitting: isSittingPicked ? 'true' : undefined,
           party: mapFilterToSearchValue(values.party),
           constituency: mapFilterToSearchValue(values.constituency),
@@ -241,15 +291,18 @@ export const Route = createFileRoute('/people/')({
         <div className="space-y-6">
           <FormFilterPersons
             values={{
-              parliament:
-                parliamentFilter === undefined
-                  ? FILTER_ALL
-                  : String(parliamentFilter),
+              parliament: getParliamentFilterValue(parliamentFilter),
               party: party ?? FILTER_ALL,
               constituency: typedConstituency,
               name: typedName,
             }}
             parliaments={parliaments.data?.parliaments ?? []}
+            legislativeAssemblies={getLegislativeAssembliesWithParty(
+              parliaments.data?.legislative_assemblies ?? [],
+              loadedPersons,
+              parliamentFilter,
+              party
+            )}
             parliamentNumbers={getParliamentNumbersWithParty(
               loadedPersons,
               parliamentFilter,
