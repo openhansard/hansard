@@ -584,7 +584,7 @@ _SNIPPET_MARK_END = "</mark>"
 # NOTE: parseSearchParams in app/src/lib/searchParams.ts reads a quoted JSON string back as the text inside it when that text is itself JSON, so wrapping any value JSON can parse keeps it as typed; the app's own links wrap fewer values, and both forms open the same highlight
 _APP_JSON_VALUE_START = re.compile(r"^(?:\s|[\"\[{\d-]|fa|nu|tr)")
 # NOTE: the same as HOW_PARLIAMENT_WORKS_LAST_REVISED, OFFICIAL_REPORTS_URL, ORDER_PAPER_URL, BILLS_INTRODUCED_URL and LEARNING_RESOURCES_URL in app/src/constants/howParliamentWorks/constants.ts
-_HOW_PARLIAMENT_WORKS_LAST_REVISED_DATE = date(2026, 12, 6)
+_HOW_PARLIAMENT_WORKS_LAST_REVISED_DATE = date(2026, 12, 7)
 _OFFICIAL_REPORTS_URL = (
     "https://www.parliament.gov.sg/parliamentary-business/official-reports"
 )
@@ -604,7 +604,7 @@ _HOW_PARLIAMENT_WORKS_NOTE_MARKER_NAME_SUFFIX = ", footnote"
 _ACTIVE_MOBILITY_QUESTION_PATH = f"{REPORT_PATH_PREFIX}oral-answer-2079"
 _ACTIVE_MOBILITY_STATEMENT_PATH = f"{REPORT_PATH_PREFIX}ministerial-statement-1196"
 _DIVISIONS_PATH = "/divisions"
-# NOTE: the copy of app/src/routes/about.how-parliament-works.tsx, word for word; each paragraph is its text with {link} where each of its links goes and {note} where its footnote marker goes, then its links as (address, words) and its footnote number
+# NOTE: the copy of app/src/routes/about.how-parliament-works.tsx, word for word; each paragraph and reading is its text with {link} where each of its links goes and {note} where each footnote marker goes, then its links as (address, words) and the number of its first footnote, each further {note} taking the next number
 _HOW_PARLIAMENT_WORKS_PARLIAMENT_PARAGRAPHS = (
     (
         "Parliament makes laws, decides what the Government may spend, and holds the Government to account. Members of Parliament (MPs) debate these matters.",
@@ -654,14 +654,17 @@ _HOW_PARLIAMENT_WORKS_READINGS = (
     (
         "At the first reading, the Bill's title is read out without debate. Parliament publishes the text of Bills as first introduced on its {link} page.",
         ((_BILLS_INTRODUCED_URL, "Bills Introduced"),),
+        None,
     ),
     (
-        "At the second reading, MPs debate the Bill's main ideas. Parliament usually then forms a committee of all MPs to go through the Bill. Any MP can propose a change to the Bill's wording, called an amendment. The committee votes on each amendment.",
+        "At the second reading, MPs debate the Bill's main ideas. Parliament usually then forms a committee of all MPs to go through the Bill. Any MP can propose a change to the Bill's wording, called an amendment. The committee votes on each amendment.{note}",
         (),
+        2,
     ),
     (
         "At the third reading, only minor corrections can be made to the Bill. Parliament then votes on whether to pass it.",
         (),
+        None,
     ),
 )
 _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
@@ -679,7 +682,7 @@ _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
     (
         "Most Bills are then referred to the Presidential Council for Minority Rights.{note} Once the President approves a Bill, it becomes an Act, as the Active Mobility Bill became {link}. An Act is published in the Government Gazette and takes effect on publication or on the date stated there.",
         ((f"{ACT_PATH_PREFIX}AMA2017", "the Active Mobility Act 2017"),),
-        2,
+        3,
     ),
     (
         "An Act often sets out the main law and leaves some details to be filled in later, without passing a new Act. These details are called subsidiary legislation. The Active Mobility Bill, for example, left the speed limit on footpaths to subsidiary legislation. Ministers and government agencies make subsidiary legislation using powers given to them by an Act.",
@@ -734,6 +737,11 @@ _HOW_PARLIAMENT_WORKS_SPENDING_PARAGRAPHS = (
         "At the end, Parliament passes the Supply Bill, which sets how much each ministry may spend in the coming financial year.",
         (),
         None,
+    ),
+    (
+        "After the Supply Bill passes, two select committees (the Estimates Committee{note} and the Public Accounts Committee{note}) review the Government's budget and spending.",
+        (),
+        4,
     ),
 )
 _HOW_PARLIAMENT_WORKS_ACCOUNT_PARAGRAPHS = (
@@ -827,8 +835,36 @@ _HOW_PARLIAMENT_WORKS_YOU_PARAGRAPHS = (
     ),
 )
 _HOW_PARLIAMENT_WORKS_NOTES = (
-    "By convention, Ministers are elected MPs from the party that forms the Government. NCMPs come from outside the Government, while NMPs cannot vote on Government spending Bills or a vote of no confidence, making either appointment highly unusual.",
-    "Money Bills deal only with financial matters such as taxation, public spending, or Government loans, and are exempt. Bills are also exempt if the Prime Minister certifies that they concern defence, security, public safety, peace, or good order, or are too urgent to delay in the public interest. An urgent Bill must still be sent to the Presidential Council for Minority Rights after it becomes an Act.",
+    (
+        "By convention, Ministers are elected MPs from the party that forms the Government. NCMPs come from outside the Government, while NMPs cannot vote on Government spending Bills or a vote of no confidence, making either appointment highly unusual.",
+        (),
+    ),
+    (
+        "After the second reading, Parliament may send a Bill to a smaller group of MPs called a select committee instead of the committee of all MPs. It examines complex details or hears views from experts and others, can call witnesses and request documents, and reports back to Parliament.",
+        (),
+    ),
+    (
+        "Money Bills deal only with financial matters such as taxation, public spending, or Government loans, and are exempt. Bills are also exempt if the Prime Minister certifies that they concern defence, security, public safety, peace, or good order, or are too urgent to delay in the public interest. An urgent Bill must still be sent to the Presidential Council for Minority Rights after it becomes an Act.",
+        (),
+    ),
+    (
+        "The Estimates Committee examines the Government's budget. It looks for ways to reduce costs and improve how the Government works without changing its existing policies. It usually reports to Parliament later in the year. For example, in 2026, the committee {link}.",
+        (
+            (
+                f"{REPORT_PATH_PREFIX}written-answer-na-24646",
+                "called for clearer information on whether the Pioneer, Merdeka Generation, and Majulah Package Funds would have enough money",
+            ),
+        ),
+    ),
+    (
+        "The Public Accounts Committee examines how the Government has spent public money. It reviews the findings of the Auditor-General's Office, which audits the Government's accounts. The committee can ask government agencies to explain problems and take steps to fix them. It usually reports to Parliament in January, before the next Budget. For example, Parliament heard in February 2020 that the committee had {link}.",
+        (
+            (
+                f"{REPORT_PATH_PREFIX}budget-1298",
+                "asked senior officials from four ministries to explain spending problems and how they would fix them",
+            ),
+        ),
+    ),
 )
 _COVERAGE_NOTE = (
     "This is an unofficial, English-only archive of Singapore's "
@@ -1565,15 +1601,26 @@ def _get_how_parliament_works_linked_text_html(
     )
 
 
+def _get_how_parliament_works_marked_text_html(
+    passage: tuple[str, tuple[tuple[str, str], ...], Optional[int]],
+) -> str:
+    text, links, first_footnote_number = passage
+    linked_text_html = _get_how_parliament_works_linked_text_html(text, links)
+    if first_footnote_number is None:
+        return linked_text_html
+    text_parts = linked_text_html.split(_HOW_PARLIAMENT_WORKS_NOTE_SLOT)
+    return text_parts[0] + "".join(
+        f"{_get_how_parliament_works_note_marker_html(footnote_number)}{text_part}"
+        for footnote_number, text_part in enumerate(
+            text_parts[1:], start=first_footnote_number
+        )
+    )
+
+
 def _get_how_parliament_works_paragraph_html(
     paragraph: tuple[str, tuple[tuple[str, str], ...], Optional[int]],
 ) -> str:
-    text, links, footnote_number = paragraph
-    linked_text_html = _get_how_parliament_works_linked_text_html(text, links)
-    if footnote_number is None:
-        return f"<p>{linked_text_html}</p>"
-    marker_html = _get_how_parliament_works_note_marker_html(footnote_number)
-    return f"<p>{linked_text_html.replace(_HOW_PARLIAMENT_WORKS_NOTE_SLOT, marker_html)}</p>"
+    return f"<p>{_get_how_parliament_works_marked_text_html(paragraph)}</p>"
 
 
 def _get_how_parliament_works_paragraph_lines(
@@ -1584,7 +1631,10 @@ def _get_how_parliament_works_paragraph_lines(
     ]
 
 
-def _get_how_parliament_works_note_item_html(footnote_number: int, note: str) -> str:
+def _get_how_parliament_works_note_item_html(
+    footnote_number: int, note: tuple[str, tuple[tuple[str, str], ...]]
+) -> str:
+    text, links = note
     back_link = (
         f'<a href="#{_get_how_parliament_works_note_ref_id(footnote_number)}" '
         f'aria-label="{escape(_FOOTNOTE_BACK_LINK_NAME)}">'
@@ -1592,7 +1642,7 @@ def _get_how_parliament_works_note_item_html(footnote_number: int, note: str) ->
     )
     return (
         f'<li id="{_get_how_parliament_works_note_id(footnote_number)}">'
-        f"<p>{back_link} {escape(note)}</p></li>"
+        f"<p>{back_link} {_get_how_parliament_works_linked_text_html(text, links)}</p></li>"
     )
 
 
@@ -1619,8 +1669,8 @@ def _get_how_parliament_works_html() -> str:
             f"<p>{escape(_HOW_PARLIAMENT_WORKS_LAWS_INTRODUCTION)}</p>",
             "<ol>",
             *[
-                f"<li>{_get_how_parliament_works_linked_text_html(text, links)}</li>"
-                for text, links in _HOW_PARLIAMENT_WORKS_READINGS
+                f"<li>{_get_how_parliament_works_marked_text_html(reading)}</li>"
+                for reading in _HOW_PARLIAMENT_WORKS_READINGS
             ],
             "</ol>",
             *_get_how_parliament_works_paragraph_lines(

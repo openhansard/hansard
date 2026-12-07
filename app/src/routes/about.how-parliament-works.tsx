@@ -226,6 +226,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
               Parliament usually then forms a committee of all MPs to go through
               the Bill. Any MP can propose a change to the Bill&apos;s wording,
               called an amendment. The committee votes on each amendment.
+              {renderFootnoteMarker(2)}
             </li>
             <li>
               At the third reading, only minor corrections can be made to the
@@ -242,7 +243,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
           <p className="max-w-prose">
             Most Bills are then referred to the Presidential Council for
-            Minority Rights.{renderFootnoteMarker(2)} Once the President
+            Minority Rights.{renderFootnoteMarker(3)} Once the President
             approves a Bill, it becomes an Act, as the Active Mobility Bill
             became{' '}
             <Link
@@ -328,6 +329,12 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           <p className="max-w-prose">
             At the end, Parliament passes the Supply Bill, which sets how much
             each ministry may spend in the coming financial year.
+          </p>
+          <p className="max-w-prose">
+            After the Supply Bill passes, two select committees (the Estimates
+            Committee{renderFootnoteMarker(4)} and the Public Accounts Committee
+            {renderFootnoteMarker(5)}) review the Government&apos;s budget and
+            spending.
           </p>
         </section>
 
@@ -471,7 +478,17 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             </li>
             <li id={getFootnoteId(2)}>
               <p>
-                <LinkFootnoteBack noteId={getFootnoteId(2)} /> Money Bills deal
+                <LinkFootnoteBack noteId={getFootnoteId(2)} /> After the second
+                reading, Parliament may send a Bill to a smaller group of MPs
+                called a select committee instead of the committee of all MPs.
+                It examines complex details or hears views from experts and
+                others, can call witnesses and request documents, and reports
+                back to Parliament.
+              </p>
+            </li>
+            <li id={getFootnoteId(3)}>
+              <p>
+                <LinkFootnoteBack noteId={getFootnoteId(3)} /> Money Bills deal
                 only with financial matters such as taxation, public spending,
                 or Government loans, and are exempt. Bills are also exempt if
                 the Prime Minister certifies that they concern defence,
@@ -479,6 +496,41 @@ export const Route = createFileRoute('/about/how-parliament-works')({
                 to delay in the public interest. An urgent Bill must still be
                 sent to the Presidential Council for Minority Rights after it
                 becomes an Act.
+              </p>
+            </li>
+            <li id={getFootnoteId(4)}>
+              <p>
+                <LinkFootnoteBack noteId={getFootnoteId(4)} /> The{' '}
+                <strong className="font-semibold">Estimates Committee</strong>{' '}
+                examines the Government&apos;s budget. It looks for ways to
+                reduce costs and improve how the Government works without
+                changing its existing policies. It usually reports to Parliament
+                later in the year. For example, in 2026, the committee{' '}
+                {renderReportLink(
+                  'written-answer-na-24646',
+                  'called for clearer information on whether the Pioneer, Merdeka Generation, and Majulah Package Funds would have enough money'
+                )}
+                .
+              </p>
+            </li>
+            <li id={getFootnoteId(5)}>
+              <p>
+                <LinkFootnoteBack noteId={getFootnoteId(5)} /> The{' '}
+                <strong className="font-semibold">
+                  Public Accounts Committee
+                </strong>{' '}
+                examines how the Government has spent public money. It reviews
+                the findings of the Auditor-General&apos;s Office, which audits
+                the Government&apos;s accounts. The committee can ask government
+                agencies to explain problems and take steps to fix them. It
+                usually reports to Parliament in January, before the next
+                Budget. For example, Parliament heard in February 2020 that the
+                committee had{' '}
+                {renderReportLink(
+                  'budget-1298',
+                  'asked senior officials from four ministries to explain spending problems and how they would fix them'
+                )}
+                .
               </p>
             </li>
           </ol>
