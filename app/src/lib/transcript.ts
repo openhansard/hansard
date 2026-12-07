@@ -1,3 +1,4 @@
+import { QUESTION_PUT_AGREED_WORDINGS } from '@/constants/reports/constants'
 import { TranscriptSegmentKind } from '@/constants/reports/enums'
 
 export interface TranscriptSegment {
@@ -40,4 +41,12 @@ export function parseTranscriptInline(transcript: string): TranscriptSegment[] {
     .split(INLINE_MARKUP)
     .filter((part) => part !== '')
     .map(buildTranscriptSegment)
+}
+
+export function isQuestionPutAgreedLine(transcript: string): boolean {
+  const words = transcript
+    .toLowerCase()
+    .replace(/[^a-z]+/g, ' ')
+    .trim()
+  return QUESTION_PUT_AGREED_WORDINGS.has(words)
 }

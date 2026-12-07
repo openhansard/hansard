@@ -347,3 +347,16 @@ export const POPOVER_SIDE_OFFSET = 6
 export const POPOVER_COLLISION_PADDING = 16
 
 export const WHO_SPOKE_MIN_MEMBER_COUNT = 3
+
+// The record prints the line in several short forms, some with stray punctuation, so a paragraph matches on its words
+export const QUESTION_PUT_AGREED_WORDINGS = new Set([
+  'question put and agreed to',
+  'question put agreed to',
+  'original question put and agreed to',
+  'main question put and agreed to',
+  'question on the motion put and agreed to',
+  'question for third reading put and agreed to',
+  'question as amended put and agreed to',
+  'original question as amended put and agreed to',
+  'main question as amended put and agreed to',
+])

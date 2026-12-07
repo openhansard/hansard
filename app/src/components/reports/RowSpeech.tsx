@@ -9,7 +9,6 @@ import { COLUMN_MARKER_APPEARANCE_CLASS_NAME } from '@/constants/appearance/cons
 import {
   ENTITY_LINK_CLASS_NAME,
   QUESTION_PUT_AGREED_DEFINITION,
-  QUESTION_PUT_AGREED_LINE,
 } from '@/constants/constants'
 import {
   SPEAKER_NOT_RECORDED_LABEL,
@@ -27,6 +26,7 @@ import {
   buildInferredCreditSentences,
   getSpeakerLabelSource,
 } from '@/lib/speakerLabel'
+import { isQuestionPutAgreedLine } from '@/lib/transcript'
 import { buildPersonSlug, buildSpeechAnchorId, cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
@@ -285,7 +285,7 @@ export function RowSpeech({
           definition={
             divisionNoteText ??
             (speech.kind === SpeechKind.PROCEDURAL &&
-            speech.transcript.trim() === QUESTION_PUT_AGREED_LINE
+            isQuestionPutAgreedLine(speech.transcript)
               ? QUESTION_PUT_AGREED_DEFINITION
               : undefined)
           }
