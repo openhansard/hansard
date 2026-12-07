@@ -13,6 +13,7 @@ from crud.attendance import CRUDAttendance
 from crud.bill_stage_line import CRUDBillStageLine
 from crud.membership import CRUDMembership
 from crud.person import CRUDPerson
+from crud.person_name_spelling import CRUDPersonNameSpelling
 from crud.repealed_act_entry import CRUDRepealedActEntry
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
@@ -23,7 +24,14 @@ from database.bill_stage_line import BillStageLine
 from database.report import Report
 from database.speaker import Speaker
 from database.speech import Speech
-from enums import BillReportPart, BillStage, ParticipantRole, PreviewType, ReportType
+from enums import (
+    BillReportPart,
+    BillStage,
+    ParticipantRole,
+    PersonNameSpellingKind,
+    PreviewType,
+    ReportType,
+)
 from exceptions.office import OfficeMinistryNotFoundException
 from middleware.bill import get_bill_id_to_visible_bill
 from middleware.bill_part import ReportBill, get_report_bill, get_report_bill_part
@@ -35,6 +43,7 @@ from middleware.ministry_page import (
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.preview import PreviewData
 from utils.bill_opening_line import get_resumed_from_label
+from utils.other_names import get_other_names_line
 from utils.person_slug import get_person_slug
 from utils.repeal_status import get_repeal_status
 from utils.report_slug import get_report_id_candidates, get_report_slug
@@ -70,6 +79,8 @@ _ACT_TITLE_SUFFIX = "Bills and debates in Parliament"
 _MINISTRY_TITLE_SUFFIX = "roles and holders in Parliament's records"
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
 _LEGISLATIVE_ASSEMBLY_LABEL = "Legislative Assembly"
+_LEGISLATIVE_ASSEMBLY_PHRASE = "the Legislative Assembly"
+_LATEST_MEMBERSHIP_LABEL = "Latest membership:"
 _ORAL_ANSWER_LABEL = "Oral answer"
 _WRITTEN_ANSWER_LABEL = "Written answer"
 _WRITTEN_ANSWER_TO_ORAL_QUESTION_LABEL = "Written answer to oral question"
@@ -681,26 +692,20 @@ def _get_chamber_range_label(report_parliament_numbers: list[int]) -> str:
         if parliament_number != _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
     ]
     if not parliament_numbers:
-        return _LEGISLATIVE_ASSEMBLY_LABEL
+        return _LEGISLATIVE_ASSEMBLY_PHRASE
     parliament_range_label = _get_parliament_range_label(parliament_numbers)
     if len(parliament_numbers) == len(report_parliament_numbers):
         return parliament_range_label
-    return f"{_LEGISLATIVE_ASSEMBLY_LABEL} and {parliament_range_label}"
+    return f"{_LEGISLATIVE_ASSEMBLY_PHRASE} and {parliament_range_label}"
 
 
-def _get_person_report_parliament_numbers(
-    memberships: list[Speaker], session: Session
-) -> list[int]:
+def _get_person_reports(memberships: list[Speaker], session: Session) -> list[Report]:
     report_ids = set(
         CRUDSpeech(session).get_report_id_to_speech_count_by_membership_ids(
             [membership.id for membership in memberships]
         )
     ).difference(get_taken_down_report_ids(session))
-    return list(
-        CRUDReport(session)
-        .get_id_to_parliament_number_by_ids(sorted(report_ids))
-        .values()
-    )
+    return CRUDReport(session).get_by_ids(sorted(report_ids))
 
 
 def _get_person_title_suffix(report_parliament_numbers: list[int]) -> str:
@@ -723,23 +728,56 @@ def _get_seat_labels(membership: Speaker, session: Session) -> list[str]:
     return [label for label in labels if label != _EMPTY_LABEL]
 
 
+def _get_person_reports_sentence(person_name: str, reports: list[Report]) -> str:
+    if not reports:
+        return f"No reports in this archive for {person_name}."
+    word = _REPORT_WORD if len(reports) == 1 else _REPORTS_WORD
+    chamber_range_label = _get_chamber_range_label(
+        [report.parliament_number for report in reports]
+    )
+    years = [report.sitting_date.year for report in reports]
+    return (
+        f"{len(reports):,} {word} in {chamber_range_label}, "
+        f"{_get_year_range_label(min(years), max(years))}."
+    )
+
+
+def _get_person_other_names_line(person_id: int, session: Session) -> str:
+    name_spellings = CRUDPersonNameSpelling(session).get_all_by_person_ids([person_id])
+    return get_other_names_line(
+        [
+            name_spelling.spelling
+            for name_spelling in name_spellings
+            if name_spelling.kind == PersonNameSpellingKind.OTHER_SPELLING
+            or name_spelling.kind == PersonNameSpellingKind.TRANSLITERATION
+        ],
+        [
+            name_spelling.spelling
+            for name_spelling in name_spellings
+            if name_spelling.kind == PersonNameSpellingKind.OTHER_NAME
+        ],
+    )
+
+
 def _get_person_description(
+    person_id: int,
     person_name: str,
     memberships: list[Speaker],
-    report_parliament_numbers: list[int],
+    reports: list[Report],
     session: Session,
 ) -> str:
-    report_count = len(report_parliament_numbers)
-    lead_sentence = f"{person_name}'s speeches in Singapore's Hansard."
-    if report_count == 0:
-        return lead_sentence
-    word = _REPORT_WORD if report_count == 1 else _REPORTS_WORD
-    report_sentence = f"{report_count:,} {word}, {_get_chamber_range_label(report_parliament_numbers)}."
-    seat_labels = _get_seat_labels(memberships[-1], session)
-    if not seat_labels:
-        return _SENTENCE_SEPARATOR.join([lead_sentence, report_sentence])
+    seat_labels = [] if not memberships else _get_seat_labels(memberships[-1], session)
+    other_names_line = _get_person_other_names_line(person_id, session)
     return _SENTENCE_SEPARATOR.join(
-        [lead_sentence, report_sentence, f"{_SEAT_SEPARATOR.join(seat_labels)}."]
+        [
+            _get_person_reports_sentence(person_name, reports),
+            *(
+                [f"{_LATEST_MEMBERSHIP_LABEL} {_SEAT_SEPARATOR.join(seat_labels)}."]
+                if seat_labels
+                else []
+            ),
+            *([f"{other_names_line}."] if other_names_line != _EMPTY_LABEL else []),
+        ]
     )
 
 
@@ -748,13 +786,11 @@ def _get_person_preview(person_id: int, session: Session) -> PreviewData:
     if person is None:
         return get_not_found_preview()
     memberships = CRUDMembership(session).get_all_by_person_id(person.id)
-    report_parliament_numbers = _get_person_report_parliament_numbers(
-        memberships, session
-    )
+    reports = _get_person_reports(memberships, session)
     return PreviewData(
-        title=f"{person.canonical_name}, {_get_person_title_suffix(report_parliament_numbers)}",
+        title=f"{person.canonical_name}, {_get_person_title_suffix([report.parliament_number for report in reports])}",
         description=_get_person_description(
-            person.canonical_name, memberships, report_parliament_numbers, session
+            person.id, person.canonical_name, memberships, reports, session
         ),
         preview_type=PreviewType.WEBSITE,
         path=f"{PERSON_PATH_PREFIX}{person.id}-{get_person_slug(person.canonical_name)}",

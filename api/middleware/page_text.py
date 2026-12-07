@@ -21,6 +21,7 @@ from enums import (
     ColumnNote,
     MinistrySeeAlsoDirection,
     OfficeMisreadNeighbourSide,
+    PersonNameSpellingKind,
     PictureKind,
     ReportType,
     SearchSort,
@@ -106,6 +107,7 @@ from services import sitting as sitting_service
 from settings import settings
 from utils.effective_date import get_effective_date
 from utils.law_name import get_law_name
+from utils.other_names import get_other_names_line
 from utils.search_query import (
     MIN_WILDCARD_ROOT_LETTER_COUNT,
     is_operator_word_in_query,
@@ -141,6 +143,7 @@ _NO_ROOT_ELEMENT = ""
 _NO_SPEAKER_LABEL = ""
 _NO_SUBTITLE = ""
 _NO_CAPTION = ""
+_NO_OTHER_NAMES = ""
 _NO_HEADING = ""
 _NO_QUERY = ""
 _ROOT_ELEMENT = '<div id="root"></div>'
@@ -2100,6 +2103,25 @@ def _get_person_report_lines(person_reports: GetPersonReportsResponse) -> list[s
     ]
 
 
+def _get_person_other_names_lines(person: GetPersonResponse) -> list[str]:
+    other_names_line = get_other_names_line(
+        [
+            name_spelling.spelling
+            for name_spelling in person.name_spellings
+            if name_spelling.kind == PersonNameSpellingKind.OTHER_SPELLING
+            or name_spelling.kind == PersonNameSpellingKind.TRANSLITERATION
+        ],
+        [
+            name_spelling.spelling
+            for name_spelling in person.name_spellings
+            if name_spelling.kind == PersonNameSpellingKind.OTHER_NAME
+        ],
+    )
+    if other_names_line == _NO_OTHER_NAMES:
+        return []
+    return [f"<p>{escape(other_names_line)}</p>"]
+
+
 def _get_person_html(
     person: GetPersonResponse, person_reports: GetPersonReportsResponse
 ) -> str:
@@ -2108,6 +2130,7 @@ def _get_person_html(
         [
             _PAGE_TEXT_START,
             f"<h1>{escape(person.canonical_name)}</h1>",
+            *_get_person_other_names_lines(person),
             f"<h2>{_MEMBERSHIPS_HEADING}</h2>",
             "<table>",
             _MEMBERSHIPS_HEADER_ROW_HTML,
