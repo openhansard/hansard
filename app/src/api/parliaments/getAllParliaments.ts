@@ -11,8 +11,19 @@ export interface ParliamentData {
   last_sitting_date: string
 }
 
+export interface LegislativeAssemblyData {
+  election_year: number
+  polling_day: string
+  first_sitting_date: string
+  last_sitting_date: string
+  sitting_count: number
+  report_count: number
+  text_report_count: number
+}
+
 export interface GetAllParliamentsResponse {
   parliaments: ParliamentData[]
+  legislative_assemblies: LegislativeAssemblyData[]
 }
 
 async function getAllParliamentsResponse(): Promise<GetAllParliamentsResponse> {

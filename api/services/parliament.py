@@ -2,12 +2,51 @@ from typing import Optional
 
 from sqlmodel import Session
 
+from crud.legislative_assembly import CRUDLegislativeAssembly
 from crud.report import CRUDReport
 from middleware.takedown import get_taken_down_report_ids
-from schemas.parliament import GetAllParliamentsResponse, ParliamentData
+from schemas.parliament import (
+    GetAllParliamentsResponse,
+    LegislativeAssemblyData,
+    ParliamentData,
+)
 
 # NOTE: replaced whole and never mutated, so a request thread never reads a half-written answer
 _cached_all_parliaments: Optional[GetAllParliamentsResponse] = None
+
+
+def _get_legislative_assembly_datas(
+    taken_down_report_ids: list[int], session: Session
+) -> list[LegislativeAssemblyData]:
+    return [
+        LegislativeAssemblyData(
+            election_year=legislative_assembly.election_year,
+            polling_day=legislative_assembly.polling_day,
+            first_sitting_date=legislative_assembly.first_sitting_date,
+            last_sitting_date=legislative_assembly.last_sitting_date,
+            sitting_count=CRUDReport(
+                session
+            ).get_sitting_count_by_sitting_date_from_and_sitting_date_to(
+                legislative_assembly.first_sitting_date,
+                legislative_assembly.last_sitting_date,
+            ),
+            report_count=CRUDReport(
+                session
+            ).get_report_count_by_sitting_date_from_and_sitting_date_to_excluding_ids(
+                legislative_assembly.first_sitting_date,
+                legislative_assembly.last_sitting_date,
+                taken_down_report_ids,
+            ),
+            text_report_count=CRUDReport(
+                session
+            ).get_text_report_count_by_sitting_date_from_and_sitting_date_to_excluding_ids(
+                legislative_assembly.first_sitting_date,
+                legislative_assembly.last_sitting_date,
+                taken_down_report_ids,
+            ),
+        )
+        for legislative_assembly in CRUDLegislativeAssembly(session).get_all()
+    ]
 
 
 def _get_uncached_all_parliaments(session: Session) -> GetAllParliamentsResponse:
@@ -44,7 +83,10 @@ def _get_uncached_all_parliaments(session: Session) -> GetAllParliamentsResponse
                 ].date(),
             )
             for parliament_number in sorted(parliament_number_to_report_count)
-        ]
+        ],
+        legislative_assemblies=_get_legislative_assembly_datas(
+            taken_down_report_ids, session
+        ),
     )
 
 

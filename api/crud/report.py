@@ -1,10 +1,11 @@
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Optional
 
 from sqlalchemy import (
     ARRAY,
     ColumnElement,
     Integer,
+    and_,
     any_,
     bindparam,
     exists,
@@ -39,6 +40,15 @@ _COLUMNS_WITHOUT_MARKDOWN_CONTENT = tuple(
 
 def _get_is_text_available() -> ColumnElement:
     return exists().where(Speech.report_id == Report.id)
+
+
+def _get_is_sitting_date_from_and_sitting_date_to(
+    sitting_date_from: date, sitting_date_to: date
+) -> ColumnElement:
+    return and_(
+        Report.sitting_date >= datetime.combine(sitting_date_from, time.min),
+        Report.sitting_date < datetime.combine(sitting_date_to + ONE_DAY, time.min),
+    )
 
 
 def _get_is_id_any_of(report_ids: list[int]) -> ColumnElement:
@@ -412,6 +422,48 @@ class CRUDReport:
             parliament_number: last_sitting_date
             for parliament_number, last_sitting_date in rows
         }
+
+    def get_sitting_count_by_sitting_date_from_and_sitting_date_to(
+        self, sitting_date_from: date, sitting_date_to: date
+    ) -> int:
+        statement = select(func.count(func.distinct(Report.sitting_date))).where(
+            _get_is_sitting_date_from_and_sitting_date_to(
+                sitting_date_from, sitting_date_to
+            )
+        )
+        return self.session.exec(statement).one()
+
+    def get_report_count_by_sitting_date_from_and_sitting_date_to_excluding_ids(
+        self,
+        sitting_date_from: date,
+        sitting_date_to: date,
+        excluded_report_ids: list[int],
+    ) -> int:
+        statement = select(
+            func.count().filter(Report.id.not_in(excluded_report_ids))
+        ).where(
+            _get_is_sitting_date_from_and_sitting_date_to(
+                sitting_date_from, sitting_date_to
+            )
+        )
+        return self.session.exec(statement).one()
+
+    def get_text_report_count_by_sitting_date_from_and_sitting_date_to_excluding_ids(
+        self,
+        sitting_date_from: date,
+        sitting_date_to: date,
+        excluded_report_ids: list[int],
+    ) -> int:
+        statement = select(
+            func.count()
+            .filter(_get_is_text_available())
+            .filter(Report.id.not_in(excluded_report_ids))
+        ).where(
+            _get_is_sitting_date_from_and_sitting_date_to(
+                sitting_date_from, sitting_date_to
+            )
+        )
+        return self.session.exec(statement).one()
 
     def get_person_id_to_last_sitting_date_not_in_report_ids(
         self, excluded_report_ids: list[str]

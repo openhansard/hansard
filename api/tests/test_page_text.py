@@ -351,7 +351,8 @@ def test_the_home_page_links_parliaments_people_and_recent_sittings(
         parliament_service,
         "get_all_parliaments",
         lambda session: GetAllParliamentsResponse(
-            parliaments=[_get_parliament(0), _get_parliament(15)]
+            parliaments=[_get_parliament(0), _get_parliament(15)],
+            legislative_assemblies=[],
         ),
     )
     monkeypatch.setattr(sitting_service, "get_all_sittings", get_all_sittings)

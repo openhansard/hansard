@@ -10,6 +10,8 @@ from schemas.sitting import GetAllSittingsResponse, GetSittingResponse
 
 pytestmark = pytest.mark.database
 
+_LEGISLATIVE_ASSEMBLY_ELECTION_YEARS = (1955, 1959, 1963)
+
 
 def test_all_parliaments_answer_200_with_their_shape(api_client: TestClient) -> None:
     response = api_client.get("/parliaments")
@@ -21,6 +23,22 @@ def test_all_parliaments_answer_200_with_their_shape(api_client: TestClient) -> 
         GetAllParliamentsResponse.model_validate(body).model_dump(mode="json") == body
     )
     assert body["parliaments"]
+
+
+def test_all_parliaments_list_the_legislative_assemblies(
+    api_client: TestClient,
+) -> None:
+    legislative_assemblies = api_client.get("/parliaments").json()[
+        "legislative_assemblies"
+    ]
+
+    assert (
+        tuple(
+            legislative_assembly["election_year"]
+            for legislative_assembly in legislative_assemblies
+        )
+        == _LEGISLATIVE_ASSEMBLY_ELECTION_YEARS
+    )
 
 
 def test_all_sittings_of_a_parliament_answer_200_with_their_shape(

@@ -67,6 +67,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ),
     ("ParliamentData", f"{_PARLIAMENTS_INTERFACES_FILE}::ParliamentData"),
     (
+        "LegislativeAssemblyData",
+        f"{_PARLIAMENTS_INTERFACES_FILE}::LegislativeAssemblyData",
+    ),
+    (
         "GetRefreshResponse",
         "src/api/refresh/getRefresh.ts::GetRefreshResponse",
     ),
