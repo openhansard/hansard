@@ -1,5 +1,11 @@
+import { BreadcrumbAct } from '@/components/acts/BreadcrumbAct'
 import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ACT_SOURCE_NAME } from '@/constants/acts/constants'
+import {
+  CONTACT_EMAIL,
+  UNDERLINED_LINK_CLASS_NAME,
+} from '@/constants/constants'
 
 const EVENT_ROW_COUNT = 8
 
@@ -8,7 +14,15 @@ export function SkeletonAct() {
     <div className="space-y-8">
       <SkeletonPageHeader
         descriptionLineCount={0}
-        belowDescription={<Skeleton className="h-5 w-56" />}
+        breadcrumb={<BreadcrumbAct name={<Skeleton className="h-4 w-40" />} />}
+        belowDescription={
+          <p className="print-source text-muted-foreground text-sm">
+            Source:{' '}
+            <span className={UNDERLINED_LINK_CLASS_NAME}>
+              {ACT_SOURCE_NAME}
+            </span>
+          </p>
+        }
       />
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
@@ -24,7 +38,11 @@ export function SkeletonAct() {
         </ol>
       </div>
       <div className="border-separator border-t pt-4">
-        <Skeleton className="h-5 w-64" />
+        {CONTACT_EMAIL && (
+          <p className="text-sm print:hidden">
+            <span className={UNDERLINED_LINK_CLASS_NAME}>Report an error</span>
+          </p>
+        )}
       </div>
     </div>
   )
