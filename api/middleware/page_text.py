@@ -2855,11 +2855,7 @@ def _get_home_page_text_html(title: str, description: str) -> str:
         return _NO_PAGE_TEXT
 
 
-def _get_parliament_sittings_page_text_html(
-    title: str, parliament_text: Optional[str]
-) -> str:
-    if parliament_text is None:
-        return _NO_PAGE_TEXT
+def _get_parliament_sittings_page_text_html(title: str, parliament_text: str) -> str:
     try:
         parliament_number = int(parliament_text)
         with Session(engine) as session:
