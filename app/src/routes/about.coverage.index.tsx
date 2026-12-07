@@ -1,7 +1,9 @@
 import { useGetCoverage } from '@/api/coverage/getCoverage'
 import { NoticeErrorCoverage } from '@/components/coverage/NoticeErrorCoverage'
-import { SkeletonCoverageSection } from '@/components/coverage/SkeletonCoverageSection'
+import { SkeletonCoverageHoldings } from '@/components/coverage/SkeletonCoverageHoldings'
 import { SkeletonCoverageSummary } from '@/components/coverage/SkeletonCoverageSummary'
+import { TextCoverageHoldings } from '@/components/coverage/TextCoverageHoldings'
+import { TextCoverageSummary } from '@/components/coverage/TextCoverageSummary'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
@@ -69,8 +71,6 @@ const SUBHEADING_CLASS_NAME = 'text-lg font-semibold'
 const SUBSECTION_CLASS_NAME = 'space-y-2'
 
 const GAP_LIST_CLASS_NAME = 'max-w-prose list-disc space-y-2 pl-5'
-
-const HOLDINGS_SKELETON_PARAGRAPHS = [{ wideLineCount: 2, phoneLineCount: 4 }]
 
 const TERM_LIST_CLASS_NAME = 'max-w-prose'
 
@@ -152,20 +152,16 @@ export const Route = createFileRoute('/about/coverage/')({
         return null
 
       return (
-        <p id="about-the-text" className="max-w-prose">
-          The archive covers debates of the Legislative Assembly and Parliament
-          from {formatSittingDate(coverageData.first_sitting_date)} to{' '}
-          {formatSittingDate(coverageData.last_sitting_date)}. It copies text
-          from Parliament&apos;s Official Report.
-        </p>
+        <TextCoverageSummary
+          id="about-the-text"
+          firstSittingDate={formatSittingDate(coverageData.first_sitting_date)}
+          lastSittingDate={formatSittingDate(coverageData.last_sitting_date)}
+        />
       )
     }
 
     function renderHoldings() {
-      if (coverage.isLoading)
-        return (
-          <SkeletonCoverageSection paragraphs={HOLDINGS_SKELETON_PARAGRAPHS} />
-        )
+      if (coverage.isLoading) return <SkeletonCoverageHoldings />
       if (coverage.isLoadingError || !coverage.data) return null
 
       const coverageData = coverage.data
@@ -184,16 +180,21 @@ export const Route = createFileRoute('/about/coverage/')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p className="max-w-prose">
-            The archive includes{' '}
-            {coverageData.report_count.toLocaleString(NUMBER_LOCALE)} reports
-            from {coverageData.sitting_count.toLocaleString(NUMBER_LOCALE)}{' '}
-            sittings, {coverageData.speech_count.toLocaleString(NUMBER_LOCALE)}{' '}
-            paragraphs, and{' '}
-            {coverageData.person_count.toLocaleString(NUMBER_LOCALE)} people. It
-            credits about {linkedSpeechShare} of these paragraphs to a named
-            person.
-          </p>
+          <TextCoverageHoldings
+            reportCount={coverageData.report_count.toLocaleString(
+              NUMBER_LOCALE
+            )}
+            sittingCount={coverageData.sitting_count.toLocaleString(
+              NUMBER_LOCALE
+            )}
+            speechCount={coverageData.speech_count.toLocaleString(
+              NUMBER_LOCALE
+            )}
+            personCount={coverageData.person_count.toLocaleString(
+              NUMBER_LOCALE
+            )}
+            linkedSpeechShare={linkedSpeechShare}
+          />
         </section>
       )
     }

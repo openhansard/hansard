@@ -1,13 +1,11 @@
-import { SkeletonCoverageParagraph } from '@/components/coverage/SkeletonCoverageSection'
-
-const SUMMARY_WIDE_LINE_COUNT = 2
-const SUMMARY_PHONE_LINE_COUNT = 5
+import { TextCoverageSummary } from '@/components/coverage/TextCoverageSummary'
+import { SkeletonInline } from '@/components/layout/SkeletonInline'
 
 export function SkeletonCoverageSummary() {
   return (
-    <SkeletonCoverageParagraph
-      wideLineCount={SUMMARY_WIDE_LINE_COUNT}
-      phoneLineCount={SUMMARY_PHONE_LINE_COUNT}
+    <TextCoverageSummary
+      firstSittingDate={<SkeletonInline className="h-4 w-32" />}
+      lastSittingDate={<SkeletonInline className="h-4 w-32" />}
     />
   )
 }
