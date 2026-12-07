@@ -10,7 +10,10 @@ import type {
   MinistryRenameData,
   MinistrySeeAlsoData,
 } from '@/api/offices/getMinistry'
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import { RANGE_SEPARATOR } from '@/constants/constants'
 import {
   MINISTRY_ACTING_PREFIX,
@@ -41,6 +44,7 @@ import {
   formatSittingDate,
   getNameListSeparator,
 } from '@/lib/format'
+import { findLegislativeAssembly } from '@/lib/legislativeAssemblies'
 import type { OfficeChartColumn, OfficeChartRange } from '@/lib/officeChart'
 import { getOfficeChartRanges } from '@/lib/officeChart'
 import { format, parseISO } from 'date-fns'
@@ -276,7 +280,8 @@ export function getMinistryNameParliamentNumbers(
 
 export function buildMinistryChartYearLabels(
   columns: OfficeChartColumn[],
-  parliaments: ParliamentData[]
+  parliaments: ParliamentData[],
+  legislativeAssemblies: LegislativeAssemblyData[]
 ): string[] {
   const parliamentNumberToFirstSittingDate = new Map(
     parliaments.map((parliament) => [
@@ -284,9 +289,19 @@ export function buildMinistryChartYearLabels(
       parliament.first_sitting_date,
     ])
   )
-  return columns.map((column) =>
-    formatYear(parliamentNumberToFirstSittingDate.get(column.parliamentNumber)!)
-  )
+  return columns.map((column) => {
+    const legislativeAssembly =
+      column.legislativeAssemblyElectionYear === null
+        ? undefined
+        : findLegislativeAssembly(
+            legislativeAssemblies,
+            column.legislativeAssemblyElectionYear
+          )
+    return formatYear(
+      legislativeAssembly?.first_sitting_date ??
+        parliamentNumberToFirstSittingDate.get(column.parliamentNumber)!
+    )
+  })
 }
 
 function getMinistryRoleRank(role: string): number {

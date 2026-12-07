@@ -2,7 +2,10 @@ import type {
   GetMinistryResponse,
   MinistryPrintedNameData,
 } from '@/api/offices/getMinistry'
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import { ChartColumnShades } from '@/components/layout/ChartColumnShades'
 import { ChartParliamentAxis } from '@/components/layout/ChartParliamentAxis'
 import { ChartRecordBar } from '@/components/layout/ChartRecordBar'
@@ -56,6 +59,7 @@ const MARKED_NAME_CLASS_NAME =
 interface ChartMinistryProps {
   ministry: GetMinistryResponse
   parliaments: ParliamentData[]
+  legislativeAssemblies: LegislativeAssemblyData[]
   markedPersonId: number | undefined
 }
 
@@ -90,6 +94,7 @@ function getPrintedNameLines(
 export function ChartMinistry({
   ministry,
   parliaments,
+  legislativeAssemblies,
   markedPersonId,
 }: ChartMinistryProps) {
   const memberships = useMemo(
@@ -101,12 +106,15 @@ export function ChartMinistry({
       buildOfficeChartColumns(
         memberships,
         memberships.map((membership) =>
-          getOfficeChartColumnKey(membership.parliament_number, null)
+          getOfficeChartColumnKey(
+            membership.parliament_number,
+            membership.legislative_assembly_election_year
+          )
         ),
         parliaments,
-        []
+        legislativeAssemblies
       ),
-    [memberships, parliaments]
+    [memberships, parliaments, legislativeAssemblies]
   )
   const lanes = useMemo(
     () => buildMinistryChartLanes(ministry.holders, ministry.name),
@@ -123,8 +131,9 @@ export function ChartMinistry({
     [columns]
   )
   const yearLabels = useMemo(
-    () => buildMinistryChartYearLabels(columns, parliaments),
-    [columns, parliaments]
+    () =>
+      buildMinistryChartYearLabels(columns, parliaments, legislativeAssemblies),
+    [columns, parliaments, legislativeAssemblies]
   )
   const {
     trackRef: parliamentTrackRef,

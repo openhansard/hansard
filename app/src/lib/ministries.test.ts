@@ -17,6 +17,7 @@ import {
   MinistrySeeAlsoDirection,
   OfficeClass,
 } from '@/constants/offices/enums'
+import { LEGISLATIVE_ASSEMBLIES } from '@/lib/__fixtures__/legislativeAssemblies'
 import {
   buildMinistryChartLanes,
   buildMinistryChartYearLabels,
@@ -382,9 +383,28 @@ describe('buildMinistryChartYearLabels', () => {
     expect(
       buildMinistryChartYearLabels(
         [buildColumn(0), buildColumn(12), buildColumn(13)],
-        parliaments
+        parliaments,
+        []
       )
     ).toEqual(['1955', '2011', '2016'])
+  })
+
+  it('gives the year each Legislative Assembly term first sat', () => {
+    const parliaments = [
+      buildParliament(0, '1955-04-22'),
+      buildParliament(1, '1965-12-08'),
+    ]
+    expect(
+      buildMinistryChartYearLabels(
+        [
+          { ...buildColumn(0), legislativeAssemblyElectionYear: 1959 },
+          { ...buildColumn(0), legislativeAssemblyElectionYear: 1963 },
+          buildColumn(1),
+        ],
+        parliaments,
+        LEGISLATIVE_ASSEMBLIES
+      )
+    ).toEqual(['1959', '1963', '1965'])
   })
 
   it('reads columns whose Parliaments come later in the list', () => {
@@ -396,7 +416,8 @@ describe('buildMinistryChartYearLabels', () => {
     expect(
       buildMinistryChartYearLabels(
         [buildColumn(12), buildColumn(13), buildColumn(14)],
-        parliaments
+        parliaments,
+        []
       )
     ).toEqual(['2011', '2016', '2020'])
   })

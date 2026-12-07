@@ -89,6 +89,7 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
         <ChartMinistry
           ministry={data}
           parliaments={parliaments.data.parliaments}
+          legislativeAssemblies={parliaments.data.legislative_assemblies}
           markedPersonId={person}
         />
         {data.see_also.length > 0 && (
