@@ -18,6 +18,7 @@ function buildMembership(
     party_affiliations: [],
     is_legislative_assembly: parliamentNumber === 0,
     is_member: isMember,
+    is_sitting: false,
     constituencies,
   }
 }

@@ -19,6 +19,7 @@ export interface MembershipData {
   party_affiliations: PartyAffiliationData[]
   is_legislative_assembly: boolean
   is_member: boolean
+  is_sitting: boolean
   constituencies: string[]
 }
 

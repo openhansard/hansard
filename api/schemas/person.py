@@ -27,6 +27,7 @@ class MembershipData(BaseModel):
     party_affiliations: list[PartyAffiliationData]
     is_legislative_assembly: bool
     is_member: bool
+    is_sitting: bool
     constituencies: list[str]
 
 
@@ -55,6 +56,7 @@ class PersonMembershipData(BaseModel):
     party_affiliations: list[PartyAffiliationData]
     is_legislative_assembly: bool
     is_member: bool
+    is_sitting: bool
     constituencies: list[str]
     first_sitting_date: Optional[date]
     last_sitting_date: Optional[date]

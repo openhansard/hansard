@@ -86,6 +86,9 @@ class _FakeAttendance:
             return {_TENTH_MEMBERSHIP_ID: 127, _ELEVENTH_MEMBERSHIP_ID: 112}
         return {_TENTH_MEMBERSHIP_ID: 8, _ELEVENTH_MEMBERSHIP_ID: 15}
 
+    def get_all_membership_ids_at_max_sitting_date(self) -> list[int]:
+        return []
+
 
 class _FakePartyAffiliation:
     def __init__(self, session: Session):

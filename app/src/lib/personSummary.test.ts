@@ -61,6 +61,7 @@ function buildMembership(
     party_affiliations: [],
     is_legislative_assembly: false,
     is_member: isMember,
+    is_sitting: isMember && parliamentNumber === 15,
     constituencies: ['Ang Mo Kio'],
     first_sitting_date: null,
     last_sitting_date: null,

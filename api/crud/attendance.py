@@ -1,6 +1,7 @@
 from datetime import date
 
-from sqlalchemy import ColumnElement, func, true
+from sqlalchemy import ColumnElement, exists, func, true
+from sqlalchemy.orm import aliased
 from sqlalchemy.sql.selectable import LateralFromClause
 from sqlmodel import Session, col, select
 from sqlmodel.sql.expression import Select
@@ -161,3 +162,23 @@ class CRUDAttendance:
             for membership_id, location_name in rows
             if membership_id is not None and location_name is not None
         }
+
+    def get_all_membership_ids_at_max_sitting_date(self) -> list[int]:
+        sitting_attendance = aliased(Attendance)
+        max_sitting_id = (
+            select(Sitting.id)
+            .where(
+                exists().where(col(sitting_attendance.sitting_id) == col(Sitting.id))
+            )
+            .order_by(_get_sitting_date().desc())
+            .limit(1)
+            .scalar_subquery()
+        )
+        statement = select(Attendance.speaker_id).where(
+            col(Attendance.sitting_id) == max_sitting_id
+        )
+        return [
+            membership_id
+            for membership_id in self.session.exec(statement).all()
+            if membership_id is not None
+        ]

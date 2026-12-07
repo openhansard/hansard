@@ -89,6 +89,7 @@ function buildPersonMembership(
     party_affiliations: [],
     is_legislative_assembly: false,
     is_member: isMember,
+    is_sitting: false,
     constituencies,
     first_sitting_date: null,
     last_sitting_date: null,

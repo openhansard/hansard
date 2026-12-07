@@ -212,6 +212,9 @@ def get_all_persons(
     membership_id_to_location_names = CRUDAttendance(
         session
     ).get_membership_id_to_location_names_by_membership_ids(membership_ids)
+    sitting_membership_ids = set(
+        CRUDAttendance(session).get_all_membership_ids_at_max_sitting_date()
+    )
     person_id_to_name_spellings = _get_person_id_to_name_spellings(person_ids, session)
     person_id_to_memberships: dict[int, list[Speaker]] = {}
     for membership in memberships:
@@ -237,6 +240,7 @@ def get_all_persons(
                         ),
                         is_legislative_assembly=membership.is_legislative_assembly,
                         is_member=membership.is_member,
+                        is_sitting=membership.id in sitting_membership_ids,
                         constituencies=membership_id_to_location_names.get(
                             membership.id, []
                         ),
@@ -259,6 +263,9 @@ def get_person(person_id: int, session: Session) -> GetPersonResponse:
     membership_id_to_location_names = CRUDAttendance(
         session
     ).get_membership_id_to_location_names_by_membership_ids(membership_ids)
+    sitting_membership_ids = set(
+        CRUDAttendance(session).get_all_membership_ids_at_max_sitting_date()
+    )
     parliament_number_to_speech_count = _get_parliament_number_to_speech_count(
         membership_ids, session
     )
@@ -321,6 +328,7 @@ def get_person(person_id: int, session: Session) -> GetPersonResponse:
                 ),
                 is_legislative_assembly=membership.is_legislative_assembly,
                 is_member=membership.is_member,
+                is_sitting=membership.id in sitting_membership_ids,
                 constituencies=membership_id_to_location_names.get(membership.id, []),
                 first_sitting_date=membership_id_to_first_sitting_date.get(
                     membership.id

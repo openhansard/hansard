@@ -1961,11 +1961,7 @@ def _get_person_membership_text(membership: MembershipData) -> str:
 
 
 def _is_sitting_member(person: PersonData) -> bool:
-    return any(
-        membership.parliament_number == _LATEST_MEMBERSHIP_PARLIAMENT_NUMBER
-        and membership.is_member
-        for membership in person.memberships
-    )
+    return any(membership.is_sitting for membership in person.memberships)
 
 
 def _get_people_item_html(person: PersonData) -> str:

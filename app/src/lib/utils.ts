@@ -12,10 +12,7 @@ import {
   NUMBER_LOCALE,
 } from '@/constants/constants'
 import { MINISTRY_NOT_FOUND_ERROR_CODE } from '@/constants/ministries/constants'
-import {
-  CONSTITUENCY_SUFFIX_WORDS,
-  LATEST_MEMBERSHIP_PARLIAMENT_NUMBER,
-} from '@/constants/people/constants'
+import { CONSTITUENCY_SUFFIX_WORDS } from '@/constants/people/constants'
 import { TEXTLESS_ASSENT_FIRST_SITTING } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import {
@@ -127,13 +124,9 @@ export function getPersonsMembershipToPartyNote(
 }
 
 export function isSittingMember(
-  memberships: { parliament_number: number; is_member: boolean }[]
+  memberships: { is_sitting: boolean }[]
 ): boolean {
-  return memberships.some(
-    (membership) =>
-      membership.parliament_number === LATEST_MEMBERSHIP_PARLIAMENT_NUMBER &&
-      membership.is_member
-  )
+  return memberships.some((membership) => membership.is_sitting)
 }
 
 export function mapFilterToSearchValue(value: string): string | undefined {

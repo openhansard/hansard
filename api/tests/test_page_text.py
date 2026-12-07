@@ -841,6 +841,7 @@ def _get_person_membership(
         party_affiliations=[],
         is_legislative_assembly=parliament_number == 0,
         is_member=is_member,
+        is_sitting=False,
         constituencies=constituencies,
         first_sitting_date=None,
         last_sitting_date=None,
