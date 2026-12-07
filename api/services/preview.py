@@ -8,18 +8,22 @@ from urllib.parse import quote, urlencode
 from sqlmodel import Session
 
 from crud.act import CRUDAct
+from crud.act_history_entry import CRUDActHistoryEntry
 from crud.attendance import CRUDAttendance
 from crud.bill_stage_line import CRUDBillStageLine
 from crud.membership import CRUDMembership
 from crud.person import CRUDPerson
+from crud.repealed_act_entry import CRUDRepealedActEntry
 from crud.report import CRUDReport
 from crud.speech import CRUDSpeech
+from database.act import Act
 from database.bill_stage_line import BillStageLine
 from database.report import Report
 from database.speaker import Speaker
 from database.speech import Speech
 from enums import BillReportPart, BillStage, PreviewType, ReportType
 from exceptions.office import OfficeMinistryNotFoundException
+from middleware.bill import get_bill_id_to_visible_bill
 from middleware.bill_part import ReportBill, get_report_bill, get_report_bill_part
 from middleware.membership import get_membership_id_to_person
 from middleware.ministry_page import (
@@ -30,6 +34,7 @@ from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_
 from schemas.preview import PreviewData
 from utils.bill_opening_line import get_resumed_from_label
 from utils.person_slug import get_person_slug
+from utils.repeal_status import get_repeal_status
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.site_address import (
     ACT_PATH_PREFIX,
@@ -146,6 +151,11 @@ _SPEECH_ORDINAL_PARAMETER = "s"
 _SPEECH_ANCHOR_PARAMETER = "q"
 _REPORT_WORD = "report"
 _REPORTS_WORD = "reports"
+_BILL_COUNT_WORD = "Bill"
+_BILLS_COUNT_WORD = "Bills"
+_DEBATE_REPORT_WORD = "debate report"
+_DEBATE_REPORTS_WORD = "debate reports"
+_STATUTES_ONLINE_SENTENCE = "Text on Singapore Statutes Online."
 _FIRST_READING_TITLE_LABEL = "First reading"
 _SECOND_READING_TITLE_LABEL = "Second reading"
 _THIRD_READING_TITLE_LABEL = "Third reading"
@@ -668,13 +678,68 @@ def _get_sitting_preview(sitting_date: date, session: Session) -> PreviewData:
     )
 
 
+def _get_year_range_label(first_year: int, last_year: int) -> str:
+    if first_year == last_year:
+        return f"{first_year}"
+    return f"{first_year} to {last_year}"
+
+
+def _get_act_bill_ids(act: Act, session: Session) -> list[int]:
+    entry_bill_ids = [
+        entry.bill_id
+        for entry in CRUDActHistoryEntry(session).get_all_by_act_id(act.id)
+    ]
+    return sorted(
+        {bill_id for bill_id in [act.bill_id, *entry_bill_ids] if bill_id is not None}
+    )
+
+
+def _get_act_debate_sentence(act: Act, session: Session) -> str:
+    visible_bills = get_bill_id_to_visible_bill(
+        _get_act_bill_ids(act, session), get_taken_down_report_ids(session), session
+    ).values()
+    report_id_to_report = {
+        report.id: report
+        for visible_bill in visible_bills
+        for report in visible_bill.reports
+    }
+    if not report_id_to_report:
+        return f"No debate reports in this archive for {act.title}."
+    bill_word = _BILL_COUNT_WORD if len(visible_bills) == 1 else _BILLS_COUNT_WORD
+    report_word = (
+        _DEBATE_REPORT_WORD if len(report_id_to_report) == 1 else _DEBATE_REPORTS_WORD
+    )
+    years = [report.sitting_date.year for report in report_id_to_report.values()]
+    return (
+        f"{len(visible_bills):,} {bill_word} with debates in "
+        f"{len(report_id_to_report):,} {report_word}, "
+        f"{_get_year_range_label(min(years), max(years))}."
+    )
+
+
+def _get_act_description(act: Act, session: Session) -> str:
+    debate_sentence = _get_act_debate_sentence(act, session)
+    if act.repealed_act_entry_id is None:
+        return _SENTENCE_SEPARATOR.join([debate_sentence, _STATUTES_ONLINE_SENTENCE])
+    repealed_act_entry = CRUDRepealedActEntry(session).get_by_ids(
+        [act.repealed_act_entry_id]
+    )[0]
+    return _SENTENCE_SEPARATOR.join(
+        [
+            debate_sentence,
+            f"{get_repeal_status(repealed_act_entry.printed_title)}.",
+            _STATUTES_ONLINE_SENTENCE,
+        ]
+    )
+
+
 def _get_act_preview(sso_code: str, session: Session) -> PreviewData:
     act = CRUDAct(session).get_by_sso_code(sso_code)
     if act is None:
         return get_not_found_preview()
     return PreviewData(
         title=f"{act.title}, {_ACT_TITLE_SUFFIX}",
-        description=_DEFAULT_DESCRIPTION,
+        description=_get_act_description(act, session),
         preview_type=PreviewType.WEBSITE,
         path=f"{ACT_PATH_PREFIX}{quote(act.sso_code, safe='')}",
         is_found=True,

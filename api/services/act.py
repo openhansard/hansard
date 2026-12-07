@@ -41,15 +41,8 @@ from schemas.act import (
 from schemas.select_committee_report import SelectCommitteeReportData
 from utils.act_url import get_act_sso_url, get_repealed_act_sso_url
 from utils.person_slug import get_person_slug
+from utils.repeal_status import get_repeal_status
 from utils.report_slug import get_report_slug
-
-_REPEAL_STATUS_OPENING = "("
-_REPEAL_STATUS_CLOSING = ")"
-
-
-def _get_repeal_status(printed_title: str) -> str:
-    printed_status = printed_title.rsplit(_REPEAL_STATUS_OPENING, 1)[-1]
-    return printed_status.removesuffix(_REPEAL_STATUS_CLOSING)
 
 
 def _get_validated_act(sso_code: str, session: Session) -> Act:
@@ -207,7 +200,7 @@ def get_act(sso_code: str, session: Session) -> GetActResponse:
         sso_code=act.sso_code,
         title=act.title,
         sso_url=get_repealed_act_sso_url(repealed_act_entry.link),
-        repeal_status=_get_repeal_status(repealed_act_entry.printed_title),
+        repeal_status=get_repeal_status(repealed_act_entry.printed_title),
         entries=entry_datas,
         bill=act_bill_data,
     )
