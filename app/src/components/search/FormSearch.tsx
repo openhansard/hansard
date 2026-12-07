@@ -83,6 +83,7 @@ const formSchema = z
     person: z.number().int().min(LOWEST_PERSON_ID).nullable(),
     constituency: z.string(),
     ministry: z.string(),
+    act: z.string(),
     sort: z.enum(SearchSort),
   })
   .refine(
@@ -94,7 +95,8 @@ const formSchema = z
       values.to !== '' ||
       values.person !== null ||
       values.constituency.trim() !== '' ||
-      values.ministry !== '',
+      values.ministry !== '' ||
+      values.act !== '',
     { error: 'Enter search words or choose a filter.', path: ['q'] }
   )
 

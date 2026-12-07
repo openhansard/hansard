@@ -419,6 +419,7 @@ export const Route = createFileRoute('/search')({
             person: person ?? null,
             constituency: constituency ?? '',
             ministry: ministry ?? '',
+            act: act ?? '',
             sort: sort ?? defaultSort,
           }}
           parliaments={parliaments.data.parliaments}
