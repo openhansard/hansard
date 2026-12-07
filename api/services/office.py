@@ -1112,6 +1112,7 @@ def _get_page_membership_datas(
     printed_range_id_and_lane_name_to_page_slug = get_ministry_page_reading(
         session
     ).printed_range_id_and_lane_name_to_page_slug
+    legislative_assemblies = CRUDLegislativeAssembly(session).get_all()
     membership_datas: list[PersonPrintedRangesMembershipData] = []
     for membership in sorted(
         CRUDMembership(session).get_by_ids(membership_ids),
@@ -1139,7 +1140,7 @@ def _get_page_membership_datas(
         membership_datas.extend(
             membership_data
             for membership_data in _get_person_printed_ranges_membership_datas(
-                membership, page_printed_range_datas, [], session
+                membership, page_printed_range_datas, legislative_assemblies, session
             )
             if len(membership_data.ranges) > 0
         )
