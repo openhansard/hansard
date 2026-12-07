@@ -20,6 +20,8 @@ import { SkeletonSitting } from '@/components/sittings/SkeletonSitting'
 import {
   ATTACHED_FILES_HEADING,
   ATTACHED_FILES_HEADING_ID,
+  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+  UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
@@ -28,10 +30,11 @@ import {
 } from '@/lib/attachedFiles'
 import { formatParliament, formatSittingDate } from '@/lib/format'
 import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
+import { buildLegislatureKey } from '@/lib/legislatureSeating'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
 import { formatCount, isNotFoundError } from '@/lib/utils'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/sittings/$sittingDate')({
   component: function PageSitting() {
@@ -72,9 +75,17 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
 
     const formattedDate = formatSittingDate(data.sitting_date)
     const reportCount = data.reports.length
-    const description = [
-      formatCount(reportCount, 'report', 'reports'),
-      formatParliament(data.parliament_number),
+    const legislativeAssemblyElectionYear =
+      findLegislativeAssemblyByDate(
+        parliaments.data?.legislative_assemblies ?? [],
+        data.sitting_date
+      )?.election_year ?? null
+    const parliamentLabel = formatParliament(data.parliament_number)
+    // An Assembly sitting links its term's Seats page once the terms have loaded, and until then its label is plain text
+    const isLegislatureKnown =
+      data.parliament_number !== LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
+      legislativeAssemblyElectionYear !== null
+    const detailsAfterParliament = [
       `volume ${data.volume_number}`,
       data.sitting_number !== null ? `sitting ${data.sitting_number}` : '',
       data.session_number !== null ? `session ${data.session_number}` : '',
@@ -92,7 +103,26 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           title={`Sitting of ${formattedDate}`}
           description={
             <span className="print-source flex flex-wrap gap-x-5">
-              {description}
+              <span>
+                {formatCount(reportCount, 'report', 'reports')},{' '}
+                {isLegislatureKnown ? (
+                  <Link
+                    to="/seats/{-$legislatureKey}"
+                    params={{
+                      legislatureKey: buildLegislatureKey(
+                        data.parliament_number,
+                        legislativeAssemblyElectionYear
+                      ),
+                    }}
+                    className={UNDERLINED_LINK_CLASS_NAME}
+                  >
+                    {parliamentLabel}
+                  </Link>
+                ) : (
+                  parliamentLabel
+                )}
+                , {detailsAfterParliament}
+              </span>
               <LinkExternal href={buildSittingRecordUrl(data.sitting_date)}>
                 source
               </LinkExternal>
@@ -107,11 +137,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             <BreadcrumbSitting
               target={{
                 parliamentNumber: data.parliament_number,
-                legislativeAssemblyElectionYear:
-                  findLegislativeAssemblyByDate(
-                    parliaments.data?.legislative_assemblies ?? [],
-                    data.sitting_date
-                  )?.election_year ?? null,
+                legislativeAssemblyElectionYear,
                 year: getSittingYear(data.sitting_date),
               }}
               name={formattedDate}
