@@ -1,5 +1,6 @@
 import type { ActEntryData, GetActResponse } from '@/api/acts/getAct'
 import type { ReportBillActData, ReportBillData } from '@/api/reports/getReport'
+import { BillStage } from '@/constants/bills/enums'
 import {
   getFirstReadingIndex,
   getReportLabels,
@@ -77,7 +78,9 @@ export function isTimelineShown(bill: ReportBillData): boolean {
     bill.acts.length > 0 ||
     bill.reports.length + bill.select_committee_reports.length > 1 ||
     (bill.bill_text_url !== null &&
-      getFirstReadingIndex(sortBySittingDateOldestFirst(bill.reports)) !== -1)
+      bill.reports.some((report) =>
+        report.stages.includes(BillStage.FIRST_READING)
+      ))
   )
 }
 

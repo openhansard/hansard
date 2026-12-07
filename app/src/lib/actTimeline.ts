@@ -129,7 +129,6 @@ export function getReportLabels(
   })
 }
 
-// NOTE: the First reading row is the oldest report the record labels First reading, so a Bill with no such report shows no Bill text link.
 export function getFirstReadingIndex(
   reportsOldestFirst: Pick<ActEntryReportData, 'stages'>[]
 ): number {

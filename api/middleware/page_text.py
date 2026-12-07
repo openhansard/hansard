@@ -2155,7 +2155,6 @@ def _get_act_entry_date_text(entries_up_to_entry: list[ActEntryData]) -> str:
     return _NO_ACT_EVENT_DATE
 
 
-# NOTE: the First reading row is the oldest report the record labels First reading, so a Bill with no such report shows no Bill text link
 def _get_first_reading_index(reports: list[ActEntryReportData]) -> Optional[int]:
     for index, report in enumerate(reports):
         if BillStage.FIRST_READING in report.stages:
