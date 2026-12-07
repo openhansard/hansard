@@ -19,6 +19,7 @@ from database.division_vote import DivisionVote
 from database.engine import engine
 from database.leave_period import LeavePeriod
 from database.leave_period_printing import LeavePeriodPrinting
+from database.legislative_assembly import LegislativeAssembly
 from database.ministry import Ministry
 from database.ministry_see_also import MinistrySeeAlso
 from database.minutes import Minutes
@@ -68,6 +69,7 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         DivisionVote,
         LeavePeriod,
         LeavePeriodPrinting,
+        LegislativeAssembly,
         Ministry,
         MinistrySeeAlso,
         Minutes,

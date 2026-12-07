@@ -137,6 +137,16 @@ Check it as `hansard_api`: `SELECT id, printed_title, link FROM repealedactentry
 
 `GET /acts/{sso_code}`, the `act` filter of speech search and a Bill report's `bill.acts` read `act.bill_id`, from the scraper's migration `33a249e16f28`. The `act` table has a whole-table grant, so the column needs no grant. The API's `Act` model selects the column in every read of `act`, so the migration must be on the database before the site deploys. Without it, every Act page, the Acts index, the sitemap, the `act` search filter and the report page of every Bill debate fail.
 
+## Legislative Assembly terms
+
+The API reads the three Legislative Assembly terms the scraper stores in `legislative_assembly`. The table holds only dates and printed text, so it takes a whole-table grant. Run it as the owner role after the scraper's migration is applied:
+
+```sql
+GRANT SELECT ON legislative_assembly TO hansard_api;
+```
+
+Check it as `hansard_api` with `SELECT count(*) FROM legislative_assembly;`, which returns a row, and `UPDATE legislative_assembly SET election_year = election_year WHERE false;`, which fails with "cannot execute UPDATE in a read-only transaction".
+
 ## Check the role
 
 Connect as `hansard_api` and run:
