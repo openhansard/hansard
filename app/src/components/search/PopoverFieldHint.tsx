@@ -170,7 +170,9 @@ export function PopoverFieldHint({
         align="start"
         className={cn(
           'max-h-(--radix-popover-content-available-height) overflow-y-auto text-sm',
-          hasAnchor ? 'w-(--radix-popover-trigger-width) md:min-w-72' : 'w-72'
+          hasAnchor
+            ? 'w-(--radix-popover-trigger-width) md:min-w-72 xl:min-w-xl'
+            : 'w-72'
         )}
         onPointerEnter={openOnMouseEnter}
         onPointerLeave={closeOnMouseLeave}
