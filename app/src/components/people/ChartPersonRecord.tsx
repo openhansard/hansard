@@ -38,15 +38,15 @@ import type {
   OfficeChartColumnSpan,
 } from '@/lib/officeChart'
 import {
+  buildOfficeChartBars,
   buildOfficeChartColumns,
   buildOfficeChartLanes,
   buildOfficeChartPartyLanes,
   formatOfficeChartAssemblyGapNote,
   formatOfficeChartParliament,
-  getOfficeChartBarSpan,
+  getOfficeChartMergedText,
   getOfficeChartRangeText,
   getOfficeChartSeatText,
-  separateOfficeChartBarSpans,
 } from '@/lib/officeChart'
 import { cn, getNewestMembershipPartyNote } from '@/lib/utils'
 import type { PartyNote } from '@/types/people/interfaces'
@@ -419,25 +419,42 @@ export function ChartPersonRecord({
               </div>
             )}
             <div className={cn(CHART_TRACK_CLASS_NAME, 'min-h-5')}>
-              {separateOfficeChartBarSpans(
-                row.ranges.map((chartRange) =>
-                  getOfficeChartBarSpan(columns, chartRange.range)
-                ),
-                trackWidth
-              ).map((span, rangeIndex) => {
-                const { title, period, parliament, sittings, note } =
-                  getOfficeChartRangeText(row.ranges[rangeIndex])
-                return (
-                  <ChartRecordBar
-                    key={`${laneIndex}-${rowIndex}-${rangeIndex}`}
-                    style={{ left: `${span.left}%`, width: `${span.width}%` }}
-                    label={title}
-                    title={title}
-                    lines={[period, parliament, sittings]}
-                    note={note}
-                  />
-                )
-              })}
+              {buildOfficeChartBars(columns, row.ranges, trackWidth).map(
+                ({ span, chartRanges }, barIndex) => {
+                  const style = {
+                    left: `${span.left}%`,
+                    width: `${span.width}%`,
+                  }
+                  const key = `${laneIndex}-${rowIndex}-${barIndex}`
+                  if (chartRanges.length === 1) {
+                    const { title, period, parliament, sittings, note } =
+                      getOfficeChartRangeText(chartRanges[0])
+                    return (
+                      <ChartRecordBar
+                        key={key}
+                        style={style}
+                        label={title}
+                        title={title}
+                        lines={[period, parliament, sittings]}
+                        note={note}
+                      />
+                    )
+                  }
+                  const { label, parliaments, printings, note } =
+                    getOfficeChartMergedText(chartRanges)
+                  return (
+                    <ChartRecordBar
+                      key={key}
+                      style={style}
+                      label={label}
+                      title={row.role === '' ? lane.name : row.role}
+                      lines={[parliaments]}
+                      printings={printings}
+                      note={note}
+                    />
+                  )
+                }
+              )}
             </div>
           </Fragment>
         ))}

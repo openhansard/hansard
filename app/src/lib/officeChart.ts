@@ -20,6 +20,11 @@ import {
   OFFICE_CHART_ATTENDANCE,
   OFFICE_CHART_ATTENDANCE_PRESENT_SLOT,
   OFFICE_CHART_ATTENDANCE_SITTINGS_SLOT,
+  OFFICE_CHART_MERGED_LABEL,
+  OFFICE_CHART_MERGED_LABEL_DATES_SLOT,
+  OFFICE_CHART_MERGED_LABEL_SEPARATOR,
+  OFFICE_CHART_MERGED_LABEL_TITLES_SLOT,
+  OFFICE_CHART_MERGED_NOTE,
   OFFICE_CHART_MINUTES_NOTE_COUNT_SLOT,
   OFFICE_CHART_MINUTES_NOTE_MINUTES_SLOT,
   OFFICE_CHART_MINUTES_NOTE_ONE,
@@ -33,6 +38,9 @@ import {
   OFFICE_CHART_MISREAD_NOTE_READING_SLOT,
   OFFICE_CHART_NOT_A_MEMBER_SUFFIX,
   OFFICE_CHART_NOTE_SEPARATOR,
+  OFFICE_CHART_PRINTING_LINE,
+  OFFICE_CHART_PRINTING_LINE_DATES_SLOT,
+  OFFICE_CHART_PRINTING_LINE_SITTINGS_SLOT,
   OFFICE_CHART_SEAT_SEPARATOR,
 } from '@/constants/people/constants'
 import {
@@ -105,11 +113,28 @@ export interface OfficeChartBarSpan {
   width: number
 }
 
+export interface OfficeChartBar {
+  span: OfficeChartBarSpan
+  chartRanges: OfficeChartRange[]
+}
+
 export interface OfficeChartRangeText {
   title: string
   period: string
   parliament: string
   sittings: string
+  note: string
+}
+
+export interface OfficeChartPrinting {
+  title: string
+  lines: string[]
+}
+
+export interface OfficeChartMergedText {
+  label: string
+  parliaments: string
+  printings: OfficeChartPrinting[]
   note: string
 }
 
@@ -358,43 +383,61 @@ export function getOfficeChartBarSpan(
   return { left, width: Math.max(right - left, 0) }
 }
 
-export function separateOfficeChartBarSpans(
+// A merge may cross sittings that print the holder under no title in the row,
+// because the tooltip lists each run with its own dates. Bars keep their true
+// dates even under WCAG 2.5.8's 24 px target, because a bar's place and length
+// are the dates it shows.
+export function mergeOfficeChartBarSpans(
   spans: OfficeChartBarSpan[],
   trackWidth: number
-): OfficeChartBarSpan[] {
-  if (trackWidth === 0) return spans
-  let previousRight = -Infinity
-  let previousDrawnRight = -Infinity
-  let isPreviousMoved = false
-  let isMovedOffDate = false
-  const separatedSpans = spans.map((span) => {
+): number[][] {
+  if (trackWidth === 0) return spans.map((_, index) => [index])
+  const groups: number[][] = []
+  let groupLeft = 0
+  let groupRight = -Infinity
+  let groupDrawnRight = -Infinity
+  spans.forEach((span, index) => {
     const left = (span.left / 100) * trackWidth
     const width = (span.width / 100) * trackWidth
+    const isShort = width < BAR_MIN_WIDTH_PIXELS
+    const isGroupWidened =
+      groupDrawnRight - groupRight > BAR_TOUCH_TOLERANCE_PIXELS
     if (
-      isPreviousMoved &&
-      previousDrawnRight - left > BAR_TOUCH_TOLERANCE_PIXELS
+      groups.length > 0 &&
+      left - groupDrawnRight < BAR_GAP_PIXELS &&
+      (isShort || isGroupWidened)
     ) {
-      isMovedOffDate = true
+      groups[groups.length - 1].push(index)
+      groupRight = Math.max(groupRight, left + width)
+      groupDrawnRight = Math.max(groupRight, groupLeft + BAR_MIN_WIDTH_PIXELS)
+      return
     }
-    // a range that carries on from the one before across a Parliament boundary keeps touching it
-    const isApart = left - previousRight > BAR_TOUCH_TOLERANCE_PIXELS
-    const drawnLeft = isApart
-      ? Math.max(left, previousDrawnRight + BAR_GAP_PIXELS)
-      : left
-    previousRight = left + width
-    previousDrawnRight = drawnLeft + Math.max(width, BAR_MIN_WIDTH_PIXELS)
-    const isMoved = drawnLeft > left
-    if (
-      isMoved &&
-      previousDrawnRight - trackWidth > BAR_TOUCH_TOLERANCE_PIXELS
-    ) {
-      isMovedOffDate = true
-    }
-    isPreviousMoved = isMoved
-    return { left: (drawnLeft / trackWidth) * 100, width: span.width }
+    groups.push([index])
+    groupLeft = left
+    groupRight = left + width
+    groupDrawnRight = left + Math.max(width, BAR_MIN_WIDTH_PIXELS)
   })
-  // spacing out a crowded row would draw its later ranges after their real dates
-  return isMovedOffDate ? spans : separatedSpans
+  return groups
+}
+
+export function buildOfficeChartBars(
+  columns: OfficeChartColumn[],
+  chartRanges: OfficeChartRange[],
+  trackWidth: number
+): OfficeChartBar[] {
+  const spans = chartRanges.map((chartRange) =>
+    getOfficeChartBarSpan(columns, chartRange.range)
+  )
+  return mergeOfficeChartBarSpans(spans, trackWidth).map((indexes) => {
+    const left = spans[indexes[0]].left
+    const right = Math.max(
+      ...indexes.map((index) => spans[index].left + spans[index].width)
+    )
+    return {
+      span: { left, width: right - left },
+      chartRanges: indexes.map((index) => chartRanges[index]),
+    }
+  })
 }
 
 function getOfficeChartMisreadNoteTemplate(
@@ -469,17 +512,109 @@ export function formatOfficeChartNote(range: PrintedRangeData): string {
   return sentences.join(OFFICE_CHART_NOTE_SEPARATOR)
 }
 
+function formatOfficeChartRangePeriod(range: PrintedRangeData): string {
+  return getPrintedRangeSittingDates(range)
+    .map(formatSittingDate)
+    .join(RANGE_SEPARATOR)
+}
+
 export function getOfficeChartRangeText(
   chartRange: OfficeChartRange
 ): OfficeChartRangeText {
   return {
     title: chartRange.range.office_printed,
-    period: getPrintedRangeSittingDates(chartRange.range)
-      .map(formatSittingDate)
-      .join(RANGE_SEPARATOR),
+    period: formatOfficeChartRangePeriod(chartRange.range),
     parliament: formatParliament(chartRange.parliamentNumber),
     sittings: formatPrintedRangeSittingCount(chartRange.range.sitting_count),
     note: formatOfficeChartNote(chartRange.range),
+  }
+}
+
+function formatOfficeChartPrintingLine(range: PrintedRangeData): string {
+  return OFFICE_CHART_PRINTING_LINE.replace(
+    OFFICE_CHART_PRINTING_LINE_DATES_SLOT,
+    formatOfficeChartRangePeriod(range)
+  ).replace(
+    OFFICE_CHART_PRINTING_LINE_SITTINGS_SLOT,
+    formatPrintedRangeSittingCount(range.sitting_count)
+  )
+}
+
+function formatOfficeChartMergedMinutesSentences(
+  ranges: PrintedRangeData[]
+): string[] {
+  const minutesToCount = new Map<string, number>()
+  for (const range of ranges) {
+    for (const minutesTitle of range.minutes_titles) {
+      minutesToCount.set(
+        minutesTitle.office_printed,
+        (minutesToCount.get(minutesTitle.office_printed) ?? 0) +
+          minutesTitle.sitting_count
+      )
+    }
+  }
+  const sittingCount = ranges.reduce(
+    (total, range) => total + range.sitting_count,
+    0
+  )
+  return [...minutesToCount].map(([officePrinted, count]) =>
+    formatOfficeChartMinutesSentence(
+      { office_printed: officePrinted, sitting_count: count },
+      sittingCount
+    )
+  )
+}
+
+// runs can overlap, so the last run is not always the one that ends latest
+function formatOfficeChartMergedPeriod(ranges: PrintedRangeData[]): string {
+  const firstSittingDate = ranges[0].first_print.sitting_date
+  const lastSittingDate = ranges
+    .map((range) => range.last_print.sitting_date)
+    .reduce((latest, sittingDate) =>
+      sittingDate > latest ? sittingDate : latest
+    )
+  return (
+    firstSittingDate === lastSittingDate
+      ? [firstSittingDate]
+      : [firstSittingDate, lastSittingDate]
+  )
+    .map(formatSittingDate)
+    .join(RANGE_SEPARATOR)
+}
+
+// A merged bar names each title once, in the order it first appears, with each
+// run under it. The sentence on a misspelt title's neighbours is left out,
+// because those neighbours are listed in the same tooltip.
+export function getOfficeChartMergedText(
+  chartRanges: OfficeChartRange[]
+): OfficeChartMergedText {
+  const ranges = chartRanges.map((chartRange) => chartRange.range)
+  const titleToRanges = new Map<string, PrintedRangeData[]>()
+  for (const range of ranges) {
+    titleToRanges.set(range.office_printed, [
+      ...(titleToRanges.get(range.office_printed) ?? []),
+      range,
+    ])
+  }
+  return {
+    label: OFFICE_CHART_MERGED_LABEL.replace(
+      OFFICE_CHART_MERGED_LABEL_TITLES_SLOT,
+      [...titleToRanges.keys()].join(OFFICE_CHART_MERGED_LABEL_SEPARATOR)
+    ).replace(
+      OFFICE_CHART_MERGED_LABEL_DATES_SLOT,
+      formatOfficeChartMergedPeriod(ranges)
+    ),
+    parliaments: formatParliamentRuns(
+      chartRanges.map((chartRange) => chartRange.parliamentNumber)
+    ),
+    printings: [...titleToRanges].map(([title, titleRanges]) => ({
+      title,
+      lines: [
+        ...titleRanges.map(formatOfficeChartPrintingLine),
+        ...formatOfficeChartMergedMinutesSentences(titleRanges),
+      ],
+    })),
+    note: titleToRanges.size > 1 ? OFFICE_CHART_MERGED_NOTE : '',
   }
 }
 

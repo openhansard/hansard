@@ -15,7 +15,7 @@ export function SkeletonMinistry() {
       <SkeletonChartFrame>
         <SkeletonChartAxis />
         {Array.from({ length: SKELETON_ROLE_LANE_COUNT }, (_, index) => (
-          <SkeletonChartLane key={index} />
+          <SkeletonChartLane key={index} hasTallRow />
         ))}
         <div className="border-separator border-t">
           <SkeletonChartAxis />

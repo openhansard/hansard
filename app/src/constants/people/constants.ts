@@ -52,6 +52,23 @@ export const OFFICE_CHART_MINUTES_NOTE_MINUTES_SLOT = '{minutes}'
 
 export const OFFICE_CHART_NOTE_SEPARATOR = ' '
 
+export const OFFICE_CHART_MERGED_LABEL_TITLES_SLOT = '{titles}'
+
+export const OFFICE_CHART_MERGED_LABEL_DATES_SLOT = '{dates}'
+
+export const OFFICE_CHART_MERGED_LABEL = 'Office titles: {titles}; {dates}'
+
+export const OFFICE_CHART_MERGED_LABEL_SEPARATOR = '; '
+
+export const OFFICE_CHART_PRINTING_LINE_DATES_SLOT = '{dates}'
+
+export const OFFICE_CHART_PRINTING_LINE_SITTINGS_SLOT = '{sittings}'
+
+export const OFFICE_CHART_PRINTING_LINE = '{dates}, {sittings}'
+
+export const OFFICE_CHART_MERGED_NOTE =
+  "Each title stays as Parliament's copy reads it. The site does not correct misspellings."
+
 export const OFFICE_CHART_NOT_A_MEMBER_SUFFIX = ' (not a member)'
 
 export const OFFICE_CHART_SEAT_SEPARATOR = ', '

@@ -46,10 +46,13 @@ export function SkeletonChartAxis() {
 
 interface SkeletonChartLaneProps {
   hasPhoneTrack?: boolean
+  // In step with ChartMinistry's 24 px rows, so the page doesn't move when it loads
+  hasTallRow?: boolean
 }
 
 export function SkeletonChartLane({
   hasPhoneTrack = true,
+  hasTallRow = false,
 }: SkeletonChartLaneProps) {
   const phoneTrackClassName = !hasPhoneTrack && '@max-[480px]:hidden'
   return (
@@ -57,15 +60,21 @@ export function SkeletonChartLane({
       className={CHART_LANE_CLASS_NAME}
       style={{ '--row-count': 1 } as CSSProperties}
     >
-      <div className={CHART_LANE_NAME_CLASS_NAME}>
+      <div className={cn(CHART_LANE_NAME_CLASS_NAME, hasTallRow && 'pt-0.5')}>
         <Skeleton className="h-5 w-20" />
       </div>
       <div className={cn(CHART_LANE_ROW_LABEL_CLASS_NAME, phoneTrackClassName)}>
         <Skeleton className="h-5 w-24" />
       </div>
-      <div className={cn(CHART_TRACK_CLASS_NAME, 'h-5', phoneTrackClassName)}>
+      <div
+        className={cn(
+          CHART_TRACK_CLASS_NAME,
+          hasTallRow ? 'h-6' : 'h-5',
+          phoneTrackClassName
+        )}
+      >
         <Skeleton
-          className="absolute inset-y-0 h-5"
+          className="absolute inset-y-0 my-auto h-5"
           style={{
             left: `${SKELETON_BAR_LEFT_PERCENT}%`,
             width: `${SKELETON_BAR_WIDTH_PERCENT}%`,

@@ -3,6 +3,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import type { OfficeChartPrinting } from '@/lib/officeChart'
 import { cn } from '@/lib/utils'
 import type { CSSProperties, MouseEvent } from 'react'
 import { useState } from 'react'
@@ -13,6 +14,7 @@ interface ChartRecordBarProps {
   title: string
   lines: string[]
   note: string
+  printings?: OfficeChartPrinting[]
 }
 
 export function ChartRecordBar({
@@ -21,9 +23,14 @@ export function ChartRecordBar({
   title,
   lines,
   note,
+  printings = [],
 }: ChartRecordBarProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const shownLines = lines.filter((line) => line !== '')
+  const spokenLines = [
+    ...shownLines,
+    ...printings.flatMap((printing) => [printing.title, ...printing.lines]),
+  ]
 
   function openOnClick(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
@@ -47,12 +54,20 @@ export function ChartRecordBar({
       </TooltipTrigger>
       <TooltipContent
         hideWhenDetached
-        aria-label={`${shownLines.join(', ')}${note === '' ? '' : `. ${note}`}`}
+        aria-label={`${spokenLines.join(', ')}${note === '' ? '' : `. ${note}`}`}
         className="max-w-72 text-left"
       >
         <p className="font-medium">{title}</p>
         {shownLines.map((line) => (
           <p key={line}>{line}</p>
+        ))}
+        {printings.map((printing) => (
+          <div key={printing.title} className="mt-2">
+            <p>{printing.title}</p>
+            {printing.lines.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
         ))}
         {note !== '' && <p className="mt-2">{note}</p>}
       </TooltipContent>

@@ -26,12 +26,12 @@ import {
 } from '@/lib/ministries'
 import type { OfficeChartBarSpan, OfficeChartColumn } from '@/lib/officeChart'
 import {
+  buildOfficeChartBars,
   buildOfficeChartColumns,
   formatOfficeChartParliament,
-  getOfficeChartBarSpan,
+  getOfficeChartMergedText,
   getOfficeChartPercent,
   getOfficeChartRangeText,
-  separateOfficeChartBarSpans,
 } from '@/lib/officeChart'
 import { scrollAgainWhenFontsLoad } from '@/lib/scrollAgain'
 import { buildPersonSlug, cn } from '@/lib/utils'
@@ -40,6 +40,12 @@ import type { CSSProperties } from 'react'
 import { Fragment, useEffect, useMemo, useRef } from 'react'
 
 const NO_AXIS_TITLE = ''
+
+// Rows sit 24 px apart, so a short bar meets WCAG 2.5.8's spacing test
+// against the rows above and below.
+const ROW_TRACK_CLASS_NAME = cn(CHART_TRACK_CLASS_NAME, 'min-h-6')
+const ROW_LABEL_CLASS_NAME = cn(CHART_LANE_ROW_LABEL_CLASS_NAME, 'leading-6')
+const LANE_NAME_CLASS_NAME = cn(CHART_LANE_NAME_CLASS_NAME, 'pt-0.5')
 
 // A linked speech's fading tint, in a search match's shape, pulled back so
 // the names stay lined up.
@@ -150,9 +156,7 @@ export function ChartMinistry({
         className={CHART_LANE_CLASS_NAME}
         style={{ '--row-count': ministry.names.length } as CSSProperties}
       >
-        <div className={CHART_LANE_NAME_CLASS_NAME}>
-          {PRINTED_AS_LANE_LABEL}
-        </div>
+        <div className={LANE_NAME_CLASS_NAME}>{PRINTED_AS_LANE_LABEL}</div>
         {ministry.names.map((printedName) => {
           const span = getPrintedNameBarSpan(columns, printedName)
           return (
@@ -160,14 +164,11 @@ export function ChartMinistry({
               key={`${printedName.name}-${printedName.first_sitting_date}`}
             >
               <div
-                className={cn(
-                  CHART_LANE_ROW_LABEL_CLASS_NAME,
-                  'text-muted-foreground'
-                )}
+                className={cn(ROW_LABEL_CLASS_NAME, 'text-muted-foreground')}
               >
                 {printedName.name}
               </div>
-              <div className={cn(CHART_TRACK_CLASS_NAME, 'min-h-5')}>
+              <div className={ROW_TRACK_CLASS_NAME}>
                 <ChartRecordBar
                   style={{ left: `${span.left}%`, width: `${span.width}%` }}
                   label={printedName.name}
@@ -190,7 +191,7 @@ export function ChartMinistry({
         className={CHART_LANE_CLASS_NAME}
         style={{ '--row-count': lane.rows.length } as CSSProperties}
       >
-        <div className={CHART_LANE_NAME_CLASS_NAME}>{lane.label}</div>
+        <div className={LANE_NAME_CLASS_NAME}>{lane.label}</div>
         {lane.rows.map((row) => (
           <Fragment key={row.holder.person_id}>
             <div
@@ -200,7 +201,7 @@ export function ChartMinistry({
                   ? firstMarkedRowRef
                   : undefined
               }
-              className={cn(CHART_LANE_ROW_LABEL_CLASS_NAME, 'scroll-mt-24')}
+              className={cn(ROW_LABEL_CLASS_NAME, 'scroll-mt-24')}
             >
               <Link
                 to="/people/$personSlug"
@@ -219,26 +220,43 @@ export function ChartMinistry({
                 {row.holder.name}
               </Link>
             </div>
-            <div className={cn(CHART_TRACK_CLASS_NAME, 'min-h-5')}>
-              {separateOfficeChartBarSpans(
-                row.chartRanges.map((chartRange) =>
-                  getOfficeChartBarSpan(columns, chartRange.range)
-                ),
-                trackWidth
-              ).map((span, rangeIndex) => {
-                const { title, period, parliament, sittings, note } =
-                  getOfficeChartRangeText(row.chartRanges[rangeIndex])
-                return (
-                  <ChartRecordBar
-                    key={`${row.holder.person_id}-${rangeIndex}`}
-                    style={{ left: `${span.left}%`, width: `${span.width}%` }}
-                    label={title}
-                    title={row.holder.name}
-                    lines={[title, period, parliament, sittings]}
-                    note={note}
-                  />
-                )
-              })}
+            <div className={ROW_TRACK_CLASS_NAME}>
+              {buildOfficeChartBars(columns, row.chartRanges, trackWidth).map(
+                ({ span, chartRanges }, barIndex) => {
+                  const style = {
+                    left: `${span.left}%`,
+                    width: `${span.width}%`,
+                  }
+                  const key = `${row.holder.person_id}-${barIndex}`
+                  if (chartRanges.length === 1) {
+                    const { title, period, parliament, sittings, note } =
+                      getOfficeChartRangeText(chartRanges[0])
+                    return (
+                      <ChartRecordBar
+                        key={key}
+                        style={style}
+                        label={title}
+                        title={row.holder.name}
+                        lines={[title, period, parliament, sittings]}
+                        note={note}
+                      />
+                    )
+                  }
+                  const { label, parliaments, printings, note } =
+                    getOfficeChartMergedText(chartRanges)
+                  return (
+                    <ChartRecordBar
+                      key={key}
+                      style={style}
+                      label={label}
+                      title={row.holder.name}
+                      lines={[parliaments]}
+                      printings={printings}
+                      note={note}
+                    />
+                  )
+                }
+              )}
             </div>
           </Fragment>
         ))}

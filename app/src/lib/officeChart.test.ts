@@ -10,6 +10,7 @@ import {
 import { DatePrecision } from '@/constants/people/enums'
 import type { OfficeChartColumn } from '@/lib/officeChart'
 import {
+  buildOfficeChartBars,
   buildOfficeChartColumns,
   buildOfficeChartLanes,
   buildOfficeChartPartyLanes,
@@ -19,11 +20,12 @@ import {
   formatOfficeChartNote,
   formatOfficeChartParliament,
   getOfficeChartBarSpan,
+  getOfficeChartMergedText,
   getOfficeChartPercent,
   getOfficeChartRangeText,
   getOfficeChartSeatText,
+  mergeOfficeChartBarSpans,
   OfficeChartLabelAlign,
-  separateOfficeChartBarSpans,
 } from '@/lib/officeChart'
 import type { PartyAffiliationData, PartyNote } from '@/types/people/interfaces'
 import { describe, expect, it } from 'vitest'
@@ -490,178 +492,297 @@ describe('getOfficeChartPercent', () => {
   })
 })
 
-describe('separateOfficeChartBarSpans', () => {
-  it('moves a bar 2 px clear of a one-sitting bar drawn over it', () => {
-    const [first, second] = separateOfficeChartBarSpans(
-      [
-        { left: 1.875, width: 0 },
-        { left: 9.625, width: 0 },
-      ],
-      80
-    )
-
-    expect(first.left).toBe(1.875)
-    expect(second.left).toBeCloseTo(14.375)
-  })
-
-  it('keeps a range that carries on into the next Parliament touching the one before', () => {
-    const spans = [
-      { left: 0, width: 50 },
-      { left: 50, width: 50 },
-    ]
-    expect(separateOfficeChartBarSpans(spans, 400)).toEqual(spans)
-  })
-
-  it('leaves bars that are already apart where they are', () => {
-    const spans = [
-      { left: 0, width: 10 },
-      { left: 50, width: 10 },
-    ]
-    expect(separateOfficeChartBarSpans(spans, 400)).toEqual(spans)
-  })
-
-  it('keeps a row on its true dates when spacing it out would pass the end', () => {
-    const ranges = [
-      ['The Honourable Mr SPEAKER', '1955-04-22', '1957-08-21'],
-      ['The Honourable Mr Speaker', '1957-09-11', '1957-09-11'],
-      ['The Honourable Mr SPEAKER', '1957-09-12', '1959-03-19'],
-      ['Mr SPEAKER', '1959-07-01', '1960-08-05'],
-      ['Mr Speaker', '1960-08-08', '1960-08-11'],
-      ['Mr SPEAKER', '1960-09-21', '1960-11-29'],
-      ['Mr Speaker', '1960-12-08', '1960-12-08'],
-      ['Mr SPEAKER', '1960-12-09', '1960-12-15'],
-      ['Mr Speaker', '1960-12-19', '1960-12-23'],
-      ['Mr SPEAKER', '1960-12-29', '1963-08-01'],
-    ].map(([officePrinted, firstSittingDate, lastSittingDate]) =>
-      buildPrintedRange(officePrinted, firstSittingDate, lastSittingDate, [])
-    )
-    const columns = buildOfficeChartColumns(
-      [buildMembership(0, ranges)],
-      [0],
-      PARLIAMENTS
-    )
-    const spans = ranges.map((range) => getOfficeChartBarSpan(columns, range))
-
-    expect(separateOfficeChartBarSpans(spans, 80)).toEqual(spans)
-  })
-
-  it('keeps a row on its true dates when spacing it out would cover a later range', () => {
-    const spans = [
-      { left: 0, width: 0 },
-      { left: 1, width: 0 },
-      { left: 2, width: 48 },
-      { left: 50, width: 50 },
-    ]
-    expect(separateOfficeChartBarSpans(spans, 400)).toEqual(spans)
-  })
-
-  it('draws every bar of a crowded row in date order', () => {
-    const assemblyRanges = [
-      ['Deputy Prime Minister', '1959-07-01', '1959-07-01'],
-      [
-        'Deputy Prime Minister and Leader of the House',
-        '1959-07-15',
-        '1960-06-01',
-      ],
-      [
-        'Deputy Prime Minister, Minister for National Development and Leader of the House',
-        '1960-07-20',
-        '1960-08-04',
-      ],
-      [
-        'Deputy Prime Minister, Minister for National Development, and Leader of the House',
-        '1960-08-05',
-        '1960-08-05',
-      ],
-      [
-        'Deputy Prime Minister, Minister for National Development and Leader of the House',
-        '1960-08-08',
-        '1960-08-11',
-      ],
-      [
-        'Deputy Prime Minister and Leader of the House',
-        '1960-09-21',
-        '1963-07-24',
-      ],
-      [
-        'Deputy Prime Minster and Leader of the House',
-        '1963-07-25',
-        '1963-07-25',
-      ],
-      [
-        'Deputy Prime Minister and Leader of the House',
-        '1963-07-26',
-        '1963-07-26',
-      ],
-      [
-        'Deputy Prime Minster and Leader of the House',
-        '1963-07-29',
-        '1963-07-30',
-      ],
-      [
-        'Deputy Prime Minister and Leader of the House',
-        '1963-07-31',
-        '1965-06-16',
-      ],
-    ].map(([officePrinted, firstSittingDate, lastSittingDate]) =>
-      buildPrintedRange(officePrinted, firstSittingDate, lastSittingDate, [])
-    )
-    const firstParliamentRanges = [
-      [
-        'Deputy Prime Minister and Leader of the House',
-        '1965-12-08',
-        '1965-12-22',
-      ],
-      [
-        'Deputy. Prime Minister and Leader of the House',
-        '1965-12-23',
-        '1965-12-23',
-      ],
-      [
-        'Deputy Prime Minister and Leader of the House',
-        '1965-12-24',
-        '1968-01-24',
-      ],
-    ].map(([officePrinted, firstSittingDate, lastSittingDate]) =>
-      buildPrintedRange(officePrinted, firstSittingDate, lastSittingDate, [])
-    )
-    const columns = buildOfficeChartColumns(
-      [
-        buildMembership(0, assemblyRanges),
-        buildMembership(1, firstParliamentRanges),
-      ],
-      [0, 1, 2],
-      [
-        buildParliament(0, '1955-04-22', '1965-06-16'),
-        buildParliament(1, '1965-12-08', '1968-01-24'),
-        buildParliament(2, '1968-05-06', '1972-06-02'),
-      ]
-    )
-    const spans = [...assemblyRanges, ...firstParliamentRanges].map((range) =>
-      getOfficeChartBarSpan(columns, range)
-    )
-
-    for (const trackWidth of [120, 240, 740]) {
-      const lefts = separateOfficeChartBarSpans(spans, trackWidth).map(
-        (span) => span.left
+describe('mergeOfficeChartBarSpans', () => {
+  it('joins a one-sitting bar drawn within 2 px of the one before', () => {
+    expect(
+      mergeOfficeChartBarSpans(
+        [
+          { left: 1.875, width: 0 },
+          { left: 9.625, width: 0 },
+        ],
+        80
       )
-      expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+    ).toEqual([[0, 1]])
+  })
+
+  it('keeps a one-sitting bar 2 px clear of the one before apart', () => {
+    expect(
+      mergeOfficeChartBarSpans(
+        [
+          { left: 0, width: 0 },
+          { left: 2.5, width: 0 },
+        ],
+        400
+      )
+    ).toEqual([[0], [1]])
+  })
+
+  it('keeps a range that carries on into the next Parliament apart from the one before', () => {
+    expect(
+      mergeOfficeChartBarSpans(
+        [
+          { left: 0, width: 50 },
+          { left: 50, width: 50 },
+        ],
+        400
+      )
+    ).toEqual([[0], [1]])
+  })
+
+  it('joins a short bar that touches a long bar before it', () => {
+    expect(
+      mergeOfficeChartBarSpans(
+        [
+          { left: 0, width: 10 },
+          { left: 10.2, width: 0 },
+        ],
+        400
+      )
+    ).toEqual([[0, 1]])
+  })
+
+  it('lets a group drawn wider than its dates take a long bar after it', () => {
+    expect(
+      mergeOfficeChartBarSpans(
+        [
+          { left: 0, width: 0 },
+          { left: 1, width: 48 },
+          { left: 50, width: 50 },
+        ],
+        400
+      )
+    ).toEqual([[0, 1], [2]])
+  })
+
+  it('draws each bar on its own before the track is measured', () => {
+    expect(
+      mergeOfficeChartBarSpans(
+        [
+          { left: 0, width: 0 },
+          { left: 0, width: 0 },
+        ],
+        0
+      )
+    ).toEqual([[0], [1]])
+  })
+})
+
+describe('buildOfficeChartBars', () => {
+  const ASSEMBLY = [buildParliament(0, '1955-04-22', '1965-06-16')]
+
+  it('joins two one-sitting printings across a break too small to see', () => {
+    const chartRanges = [
+      buildPrintedRange(
+        'Chief Secretary (Acting)',
+        '1955-06-29',
+        '1955-06-29',
+        [],
+        1
+      ),
+      buildPrintedRange(
+        'Chief Secretary (Acting)',
+        '1956-04-12',
+        '1956-04-12',
+        [],
+        1
+      ),
+    ].map((range) => ({ range, parliamentNumber: 0 }))
+    const columns = buildOfficeChartColumns(
+      [
+        buildMembership(
+          0,
+          chartRanges.map((chartRange) => chartRange.range)
+        ),
+      ],
+      [0],
+      ASSEMBLY
+    )
+    const firstLeft = getOfficeChartPercent(columns, '1955-06-29')
+    const lastLeft = getOfficeChartPercent(columns, '1956-04-12')
+
+    for (const trackWidth of [56, 80]) {
+      const [bar, ...rest] = buildOfficeChartBars(
+        columns,
+        chartRanges,
+        trackWidth
+      )
+      expect(rest).toEqual([])
+      expect(bar.chartRanges).toEqual(chartRanges)
+      expect(bar.span.left).toBe(firstLeft)
+      expect(bar.span.width).toBeCloseTo(lastLeft - firstLeft)
     }
   })
 
-  it('still spaces out a row whose one-sitting bar on the last sitting passes the end', () => {
-    const [first, second, last] = separateOfficeChartBarSpans(
+  it('draws a bar that stands alone on its own dates', () => {
+    const chartRanges = [
+      buildPrintedRange('Prime Minister', '1959-07-01', '1962-07-01', []),
+      buildPrintedRange('Prime Minister', '1962-07-02', '1965-06-16', []),
+    ].map((range) => ({ range, parliamentNumber: 0 }))
+    const columns = buildOfficeChartColumns(
       [
-        { left: 0, width: 0 },
-        { left: 5, width: 0 },
-        { left: 100, width: 0 },
+        buildMembership(
+          0,
+          chartRanges.map((chartRange) => chartRange.range)
+        ),
       ],
-      80
+      [0],
+      ASSEMBLY
     )
 
-    expect(first.left).toBe(0)
-    expect(second.left).toBeCloseTo(12.5)
-    expect(last.left).toBe(100)
+    expect(buildOfficeChartBars(columns, chartRanges, 400)).toEqual(
+      chartRanges.map((chartRange) => ({
+        span: getOfficeChartBarSpan(columns, chartRange.range),
+        chartRanges: [chartRange],
+      }))
+    )
+  })
+})
+
+describe('getOfficeChartMergedText', () => {
+  const LEADER = 'Deputy Prime Minister and Leader of the House'
+  const MINSTER = 'Deputy Prime Minster and Leader of the House'
+  const DEVELOPMENT =
+    'Deputy Prime Minister, Minister for National Development and Leader of the House'
+  const DEVELOPMENT_COMMA =
+    'Deputy Prime Minister, Minister for National Development, and Leader of the House'
+  const MISREAD = {
+    neighbour_office_printed: LEADER,
+    neighbour_side: OfficeMisreadNeighbourSide.BOTH,
+  }
+
+  it('lists each title once with each of its runs, without the misread sentence', () => {
+    const ranges: PrintedRangeData[] = [
+      buildPrintedRange(
+        'Deputy Prime Minister',
+        '1959-07-01',
+        '1959-07-01',
+        [],
+        1
+      ),
+      buildPrintedRange(LEADER, '1959-07-15', '1960-06-01', [], 31),
+      buildPrintedRange(DEVELOPMENT, '1960-07-20', '1960-08-04', [], 3),
+      buildPrintedRange(DEVELOPMENT_COMMA, '1960-08-05', '1960-08-05', [], 1),
+      buildPrintedRange(DEVELOPMENT, '1960-08-08', '1960-08-11', [], 4),
+      buildPrintedRange(LEADER, '1960-09-21', '1963-07-24', [], 101),
+      {
+        ...buildPrintedRange(MINSTER, '1963-07-25', '1963-07-25', [], 1),
+        misread: MISREAD,
+      },
+      buildPrintedRange(LEADER, '1963-07-26', '1963-07-26', [], 1),
+      {
+        ...buildPrintedRange(MINSTER, '1963-07-29', '1963-07-30', [], 2),
+        misread: MISREAD,
+      },
+    ]
+
+    expect(
+      getOfficeChartMergedText(
+        ranges.map((range) => ({ range, parliamentNumber: 0 }))
+      )
+    ).toEqual({
+      label: `Office titles: Deputy Prime Minister; ${LEADER}; ${DEVELOPMENT}; ${DEVELOPMENT_COMMA}; ${MINSTER}; 1 July 1959 to 30 July 1963`,
+      parliaments: 'Legislative Assembly',
+      printings: [
+        { title: 'Deputy Prime Minister', lines: ['1 July 1959, 1 sitting'] },
+        {
+          title: LEADER,
+          lines: [
+            '15 July 1959 to 1 June 1960, 31 sittings',
+            '21 September 1960 to 24 July 1963, 101 sittings',
+            '26 July 1963, 1 sitting',
+          ],
+        },
+        {
+          title: DEVELOPMENT,
+          lines: [
+            '20 July 1960 to 4 August 1960, 3 sittings',
+            '8 August 1960 to 11 August 1960, 4 sittings',
+          ],
+        },
+        { title: DEVELOPMENT_COMMA, lines: ['5 August 1960, 1 sitting'] },
+        {
+          title: MINSTER,
+          lines: [
+            '25 July 1963, 1 sitting',
+            '29 July 1963 to 30 July 1963, 2 sittings',
+          ],
+        },
+      ],
+      note: "Each title stays as Parliament's copy reads it. The site does not correct misspellings.",
+    })
+  })
+
+  it('lists the runs of one title across a break, with no note', () => {
+    const chartRanges = [
+      {
+        range: buildPrintedRange(
+          'Chief Secretary (Acting)',
+          '1955-06-29',
+          '1955-06-29',
+          [],
+          1
+        ),
+        parliamentNumber: 0,
+      },
+      {
+        range: buildPrintedRange(
+          'Chief Secretary (Acting)',
+          '1956-04-12',
+          '1956-04-12',
+          [],
+          1
+        ),
+        parliamentNumber: 0,
+      },
+    ]
+
+    expect(getOfficeChartMergedText(chartRanges)).toEqual({
+      label:
+        'Office titles: Chief Secretary (Acting); 29 June 1955 to 12 April 1956',
+      parliaments: 'Legislative Assembly',
+      printings: [
+        {
+          title: 'Chief Secretary (Acting)',
+          lines: ['29 June 1955, 1 sitting', '12 April 1956, 1 sitting'],
+        },
+      ],
+      note: '',
+    })
+  })
+
+  it('ends the label on the latest sitting of any run', () => {
+    const chartRanges = [
+      buildPrintedRange('Speaker', '1960-01-01', '1960-03-01', []),
+      buildPrintedRange('Mr Speaker', '1960-02-01', '1960-02-01', []),
+    ].map((range) => ({ range, parliamentNumber: 0 }))
+
+    expect(getOfficeChartMergedText(chartRanges).label).toBe(
+      'Office titles: Speaker; Mr Speaker; 1 January 1960 to 1 March 1960'
+    )
+  })
+
+  it('adds up the minutes sittings of a title across its runs', () => {
+    const chartRanges = [
+      {
+        ...buildPrintedRange(LEADER, '1960-01-01', '1960-01-10', [], 4),
+        minutes_titles: [{ office_printed: 'Leader', sitting_count: 1 }],
+      },
+      {
+        ...buildPrintedRange(LEADER, '1960-02-01', '1960-02-10', [], 6),
+        minutes_titles: [{ office_printed: 'Leader', sitting_count: 2 }],
+      },
+    ].map((range) => ({ range, parliamentNumber: 0 }))
+
+    expect(getOfficeChartMergedText(chartRanges).printings).toEqual([
+      {
+        title: LEADER,
+        lines: [
+          '1 January 1960 to 10 January 1960, 4 sittings',
+          '1 February 1960 to 10 February 1960, 6 sittings',
+          "Parliament's minutes for 3 of these 10 sittings, the Votes and Proceedings, read 'Leader'.",
+        ],
+      },
+    ])
   })
 })
 
