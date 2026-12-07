@@ -38,6 +38,8 @@ import {
 } from '@/constants/people/constants'
 import { useFitChartAxisLabels } from '@/hooks/useFitChartAxisLabels'
 import { isConstituency } from '@/lib/constituency'
+import { formatLegislativeAssembly } from '@/lib/format'
+import { findLegislativeAssembly } from '@/lib/legislativeAssemblies'
 import type {
   OfficeChartColumn,
   OfficeChartColumnSpan,
@@ -343,6 +345,21 @@ export function ChartPersonRecord({
           ),
     [isPersonLoading, columns]
   )
+  const parliamentAccessibleLabels = useMemo(
+    () =>
+      parliamentLabels.map((label, index) => {
+        const electionYear = columns[index]?.legislativeAssemblyElectionYear
+        if (electionYear === null || electionYear === undefined) return label
+        const legislativeAssembly = findLegislativeAssembly(
+          legislativeAssemblies ?? [],
+          electionYear
+        )
+        return legislativeAssembly === undefined
+          ? label
+          : formatLegislativeAssembly(legislativeAssembly)
+      }),
+    [parliamentLabels, columns, legislativeAssemblies]
+  )
   const { trackRef, fits, trackWidth } = useFitChartAxisLabels(parliamentLabels)
 
   function renderCount(countRow: CountRow, column: OfficeChartColumn) {
@@ -586,6 +603,7 @@ export function ChartPersonRecord({
           )}
           <ChartParliamentAxis
             labels={parliamentLabels}
+            accessibleLabels={parliamentAccessibleLabels}
             trackRef={trackRef}
             fits={fits}
             isLoading={isPersonLoading}

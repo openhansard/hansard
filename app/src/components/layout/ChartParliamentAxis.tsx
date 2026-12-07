@@ -14,6 +14,7 @@ const PARLIAMENT_AXIS_TITLE = 'Parliament'
 interface ChartParliamentAxisProps {
   title?: string
   labels: string[]
+  accessibleLabels?: string[]
   trackRef: RefObject<HTMLDivElement | null>
   fits: OfficeChartLabelFit[] | undefined
   isLoading?: boolean
@@ -32,6 +33,7 @@ function getLabelStyle(
 export function ChartParliamentAxis({
   title = PARLIAMENT_AXIS_TITLE,
   labels,
+  accessibleLabels,
   trackRef,
   fits,
   isLoading = false,
@@ -53,6 +55,9 @@ export function ChartParliamentAxis({
         )}
         {labels.map((label, index) => {
           const fit = fits?.[index]
+          const accessibleLabel = accessibleLabels?.[index]
+          const hasAccessibleLabel =
+            accessibleLabel !== undefined && accessibleLabel !== label
           return (
             <span
               key={label}
@@ -64,7 +69,14 @@ export function ChartParliamentAxis({
                 !fit?.isVisible && 'invisible'
               )}
             >
-              {label}
+              {hasAccessibleLabel ? (
+                <>
+                  <span aria-hidden="true">{label}</span>
+                  <span className="sr-only">{accessibleLabel}</span>
+                </>
+              ) : (
+                label
+              )}
             </span>
           )
         })}
