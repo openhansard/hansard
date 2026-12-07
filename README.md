@@ -28,7 +28,7 @@ I opened the site to the public on 20 October 2026.
 
 ## What you can do
 
-- [Follow a member](https://openhansard.sg/people/399-louis-ng-kok-kwang) across their parliamentary career, including their speeches, questions, attendance, and contributions to Bills.
+- [Follow a member](https://openhansard.sg/people/255-gan-kim-yong) across their parliamentary career, including their speeches, questions, attendance, and contributions to Bills.
 - [Search debates](https://openhansard.sg/search?q=hawker%20w/5%20rent) using phrases, search operators, proximity searches, and filters. For example, `hawker w/5 rent` finds the two words within five words of each other.
 - [Browse a sitting](https://openhansard.sg/sittings/2024-03-06) to see the business conducted that day and who attended.
 - [Link to an individual passage](https://openhansard.sg/reports/written-answer-16079?s=1&q=asked+the+minister+for+manpower+a+apart+from) when citing or sharing the record.
