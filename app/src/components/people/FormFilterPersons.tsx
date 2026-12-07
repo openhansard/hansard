@@ -22,7 +22,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
-import { FILTER_ALL, PHONE_MEDIA_QUERY } from '@/constants/constants'
+import {
+  FILTER_ALL,
+  PHONE_MEDIA_QUERY,
+  POPOVER_FILTER_LABEL_CLASS_NAME,
+} from '@/constants/constants'
 import {
   LATEST_MEMBERSHIP_PARLIAMENT_NUMBER,
   SITTING_MPS_FILTER,
@@ -125,7 +129,12 @@ export function FormFilterPersons({
   const constituencyField = (
     <div className="flex w-full flex-col gap-2 md:w-56">
       <div className="flex h-6 items-center gap-1">
-        <Label htmlFor="filter-persons-constituency">Constituency</Label>
+        <Label
+          htmlFor="filter-persons-constituency"
+          className={POPOVER_FILTER_LABEL_CLASS_NAME}
+        >
+          Constituency
+        </Label>
         <PopoverFieldHint
           icon={Info}
           label="Constituency boundaries"

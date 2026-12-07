@@ -107,6 +107,9 @@ export const FOLD_SUMMARY_CLASS_NAME =
 export const FOLD_CHEVRON_CLASS_NAME =
   'text-muted-foreground size-4 shrink-0 transition-transform duration-200 group-open:rotate-180'
 
+// NOTE: a browser treats a hover or click on a label as one on its control, so the labels of the popover filters take no pointer events. They still name their controls.
+export const POPOVER_FILTER_LABEL_CLASS_NAME = 'pointer-events-none'
+
 export const NOTES_HEADING = 'Notes'
 
 export const NOTES_HEADING_ID = 'notes'

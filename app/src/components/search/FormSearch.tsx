@@ -31,6 +31,7 @@ import {
   FILTER_ALL,
   LOWEST_PERSON_ID,
   PHONE_MEDIA_QUERY,
+  POPOVER_FILTER_LABEL_CLASS_NAME,
 } from '@/constants/constants'
 import { REPORT_TYPE_DROPDOWN_OPTIONS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
@@ -59,10 +60,6 @@ import {
   useWatch,
 } from 'react-hook-form'
 import { z } from 'zod'
-
-// A browser treats a hover or click on a label as one on its control, so
-// these labels take no pointer events. They still name their controls.
-const POPOVER_FILTER_LABEL_CLASS_NAME = 'pointer-events-none'
 
 const formSchema = z
   .object({
