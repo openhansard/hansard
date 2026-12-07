@@ -1,4 +1,7 @@
-import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import type { MembershipData } from '@/api/people/getAllPersons'
 import type { ParliamentCountData } from '@/api/people/getPerson'
 import {
@@ -11,6 +14,7 @@ import {
   PERSON_TITLE_SUFFIX,
 } from '@/constants/people/constants'
 import { DatePrecision } from '@/constants/people/enums'
+import { findLegislativeAssembly } from '@/lib/legislativeAssemblies'
 import type { PartyAffiliationData } from '@/types/people/interfaces'
 import { format, parseISO } from 'date-fns'
 
@@ -74,6 +78,39 @@ export function formatParliamentOption(parliament: ParliamentData): string {
       ? firstYear
       : `${firstYear}${RANGE_SEPARATOR}${lastYear}`
   return `${formatParliament(parliament.parliament_number)} (${years})`
+}
+
+export function formatLegislativeAssembly(
+  legislativeAssembly: LegislativeAssemblyData
+): string {
+  const firstYear = parseISO(
+    legislativeAssembly.first_sitting_date
+  ).getFullYear()
+  const lastYear = parseISO(legislativeAssembly.last_sitting_date).getFullYear()
+  const years =
+    firstYear === lastYear
+      ? firstYear
+      : `${firstYear}${RANGE_SEPARATOR}${lastYear}`
+  return `${LEGISLATIVE_ASSEMBLY_LABEL} (${years})`
+}
+
+export function formatMembershipParliament(
+  membership: {
+    parliament_number: number
+    legislative_assembly_election_year: number | null
+  },
+  legislativeAssemblies: LegislativeAssemblyData[]
+): string {
+  if (membership.legislative_assembly_election_year === null) {
+    return formatParliament(membership.parliament_number)
+  }
+  const legislativeAssembly = findLegislativeAssembly(
+    legislativeAssemblies,
+    membership.legislative_assembly_election_year
+  )
+  return legislativeAssembly === undefined
+    ? formatParliament(LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER)
+    : formatLegislativeAssembly(legislativeAssembly)
 }
 
 export function formatParliamentRange(parliamentNumbers: number[]): string {

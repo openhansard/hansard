@@ -1,7 +1,15 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import { DatePrecision } from '@/constants/people/enums'
 import {
+  LEGISLATIVE_ASSEMBLIES,
+  LEGISLATIVE_ASSEMBLY_1955,
+  LEGISLATIVE_ASSEMBLY_1959,
+  LEGISLATIVE_ASSEMBLY_1963,
+} from '@/lib/__fixtures__/legislativeAssemblies'
+import {
   formatCalendarDate,
+  formatLegislativeAssembly,
+  formatMembershipParliament,
   formatMembershipSeats,
   formatParliamentOption,
   formatParliamentRuns,
@@ -134,6 +142,68 @@ describe('formatParliamentOption', () => {
     expect(
       formatParliamentOption(buildParliament('1955-04-22', '1959-05-30', 0))
     ).toBe('Legislative Assembly (1955 to 1959)')
+  })
+})
+
+describe('formatLegislativeAssembly', () => {
+  it('names each term by its years', () => {
+    expect(formatLegislativeAssembly(LEGISLATIVE_ASSEMBLY_1955)).toBe(
+      'Legislative Assembly (1955 to 1959)'
+    )
+    expect(formatLegislativeAssembly(LEGISLATIVE_ASSEMBLY_1959)).toBe(
+      'Legislative Assembly (1959 to 1963)'
+    )
+    expect(formatLegislativeAssembly(LEGISLATIVE_ASSEMBLY_1963)).toBe(
+      'Legislative Assembly (1963 to 1965)'
+    )
+  })
+
+  it('shows one year when the first and last sittings share it', () => {
+    expect(
+      formatLegislativeAssembly({
+        ...LEGISLATIVE_ASSEMBLY_1963,
+        first_sitting_date: '1963-10-22',
+        last_sitting_date: '1963-12-31',
+      })
+    ).toBe('Legislative Assembly (1963)')
+  })
+})
+
+describe('formatMembershipParliament', () => {
+  it('names a Parliament when the membership has no term', () => {
+    expect(
+      formatMembershipParliament(
+        { parliament_number: 14, legislative_assembly_election_year: null },
+        LEGISLATIVE_ASSEMBLIES
+      )
+    ).toBe('Parliament 14')
+  })
+
+  it('names the whole Assembly when parliament 0 has no term', () => {
+    expect(
+      formatMembershipParliament(
+        { parliament_number: 0, legislative_assembly_election_year: null },
+        LEGISLATIVE_ASSEMBLIES
+      )
+    ).toBe('Legislative Assembly')
+  })
+
+  it('names the term of a matched election year', () => {
+    expect(
+      formatMembershipParliament(
+        { parliament_number: 0, legislative_assembly_election_year: 1959 },
+        LEGISLATIVE_ASSEMBLIES
+      )
+    ).toBe('Legislative Assembly (1959 to 1963)')
+  })
+
+  it('names the whole Assembly when no term matches the year yet', () => {
+    expect(
+      formatMembershipParliament(
+        { parliament_number: 0, legislative_assembly_election_year: 1959 },
+        []
+      )
+    ).toBe('Legislative Assembly')
   })
 })
 
