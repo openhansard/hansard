@@ -29,7 +29,10 @@ export function SkeletonPageHeader({
                 <Skeleton
                   key={index}
                   className={cn(
-                    'h-6 w-full',
+                    'my-0.5 h-5 w-full',
+                    phoneDescriptionLineCount > 1 &&
+                      index === phoneDescriptionLineCount - 1 &&
+                      'w-2/3',
                     index >= descriptionLineCount && PHONE_ONLY_CLASS_NAME
                   )}
                 />
