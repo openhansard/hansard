@@ -79,8 +79,9 @@ _NON_CAPTURING_GROUP_START = "(?:"
 _GROUP_END = ")"
 _EXACT_WORD_MARK = re.compile(r'(?<![^\s(-])#([^\s"()]+)')
 _SLASH = "/"
+# NOTE: a slash-joined word runs from a space, bracket or quote to the next, marks included, because the scraper's search vectors also split the slash in "$94/MWh" and "_Malay/Muslim"; it never starts after a letter, digit, slash or wildcard mark, never holds a wildcard mark and leaves a leading dash outside, so a wildcard word and an exclusion keep their reading
 _SLASH_JOINED_WORD = re.compile(
-    r'(?<![^\s("-])[^\W_]+(?:[.-][^\W_]+)*(?:/[^\W_]+(?:[.-][^\W_]+)*)+(?![^\W_]|[/!*]|\?[^\W_])'
+    r'(?<![^\W_]|[/!*?])(?!-)(?:[^\s"()!*?]|\?(?![^\W_]))*/(?:[^\s"()!*?]|\?(?![^\W_]))*(?=[\s"()]|$)'
 )
 _SLASH_JOINED_RUN = re.compile(r"[^\W_]+(?:/[^\W_]+)+")
 _LETTER = re.compile(r"[^\W\d_]")
