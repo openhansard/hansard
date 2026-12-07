@@ -46,8 +46,9 @@ def _get_is_sitting_date_from_and_sitting_date_to(
     sitting_date_from: date, sitting_date_to: date
 ) -> ColumnElement:
     return and_(
-        Report.sitting_date >= datetime.combine(sitting_date_from, time.min),
-        Report.sitting_date < datetime.combine(sitting_date_to + ONE_DAY, time.min),
+        col(Report.sitting_date) >= datetime.combine(sitting_date_from, time.min),
+        col(Report.sitting_date)
+        < datetime.combine(sitting_date_to + ONE_DAY, time.min),
     )
 
 
@@ -440,7 +441,7 @@ class CRUDReport:
         excluded_report_ids: list[int],
     ) -> int:
         statement = select(
-            func.count().filter(Report.id.not_in(excluded_report_ids))
+            func.count().filter(col(Report.id).not_in(excluded_report_ids))
         ).where(
             _get_is_sitting_date_from_and_sitting_date_to(
                 sitting_date_from, sitting_date_to
@@ -457,7 +458,7 @@ class CRUDReport:
         statement = select(
             func.count()
             .filter(_get_is_text_available())
-            .filter(Report.id.not_in(excluded_report_ids))
+            .filter(col(Report.id).not_in(excluded_report_ids))
         ).where(
             _get_is_sitting_date_from_and_sitting_date_to(
                 sitting_date_from, sitting_date_to

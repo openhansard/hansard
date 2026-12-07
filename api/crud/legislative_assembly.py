@@ -1,6 +1,6 @@
 from typing import Optional
 
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from database.legislative_assembly import LegislativeAssembly
 
@@ -14,6 +14,6 @@ class CRUDLegislativeAssembly:
 
     def get_all(self) -> list[LegislativeAssembly]:
         statement = select(LegislativeAssembly).order_by(
-            LegislativeAssembly.election_year
+            col(LegislativeAssembly.election_year)
         )
         return list(self.session.exec(statement).all())
