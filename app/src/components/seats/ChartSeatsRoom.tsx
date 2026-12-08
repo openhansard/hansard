@@ -88,9 +88,9 @@ export function ChartSeatsRoom({
   return (
     <div className="@container min-w-0">
       <div className="bg-card border-separator rounded-lg border px-3 py-3 @lg:px-4">
-        <div className="flex flex-col gap-4">
-          {renderDrawing(room)}
-          <div className="grid gap-y-3 @lg:grid-cols-[fit-content(15rem)_minmax(0,1fr)_auto_1rem] @lg:gap-x-4 @lg:gap-y-2">
+        <div className="flex flex-col gap-4 @lg:flex-row @lg:items-start @lg:gap-10">
+          <div className="@lg:shrink-0">{renderDrawing(room)}</div>
+          <div className="grid min-w-0 flex-1 gap-y-3 @lg:grid-cols-[fit-content(15rem)_minmax(0,1fr)_auto_1rem] @lg:gap-x-4 @lg:gap-y-2">
             {rows.map((row, index) => (
               <RowSeatsParty
                 key={row.block.key}
