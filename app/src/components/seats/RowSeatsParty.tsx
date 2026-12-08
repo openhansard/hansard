@@ -32,6 +32,7 @@ export function RowSeatsParty({
       squares={null}
       countText={row.members.length.toLocaleString(NUMBER_LOCALE)}
       hasRuleAbove={hasRuleAbove}
+      hasFullWidthNames
     >
       <ListSeatsMembers
         members={row.members}

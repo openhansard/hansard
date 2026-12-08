@@ -85,6 +85,7 @@ export function ChartAttendance({
               squares={renderSquares(row)}
               countText={row.countText}
               hasRuleAbove={false}
+              hasFullWidthNames={false}
             >
               {renderNames(row, sittingDate, parliamentNumber)}
             </RowPanel>

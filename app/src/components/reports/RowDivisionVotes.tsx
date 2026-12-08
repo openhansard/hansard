@@ -59,6 +59,7 @@ export function RowDivisionVotes({ row, hasRuleAbove }: RowDivisionVotesProps) {
       squares={renderSquares(row)}
       countText={row.countText}
       hasRuleAbove={hasRuleAbove}
+      hasFullWidthNames={false}
     >
       {row.groups.map((group) => (
         <div key={group.choice} className="not-first:mt-2">

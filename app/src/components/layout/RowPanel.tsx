@@ -16,6 +16,7 @@ interface RowPanelProps {
   squares: ReactNode
   countText: string
   hasRuleAbove: boolean
+  hasFullWidthNames: boolean
   children: ReactNode
 }
 
@@ -24,6 +25,7 @@ export function RowPanel({
   squares,
   countText,
   hasRuleAbove,
+  hasFullWidthNames,
   children,
 }: RowPanelProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false)
@@ -96,7 +98,10 @@ export function RowPanel({
       </button>
       <div
         ref={namesRef}
-        className="col-span-full @lg:col-[2/-1] [&[hidden]]:absolute"
+        className={cn(
+          'col-span-full [&[hidden]]:absolute',
+          !hasFullWidthNames && '@lg:col-[2/-1]'
+        )}
       >
         {children}
       </div>
