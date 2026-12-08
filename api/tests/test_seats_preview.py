@@ -53,6 +53,7 @@ def test_a_parliament_seats_page_is_titled_by_its_parliament() -> None:
     assert preview.is_found
     assert preview.title == "Parliament 4 · Seats"
     assert preview.path == "/seats/parliament-4"
+    assert preview.description == "Opened: 7 February 1977"
 
 
 def test_an_assembly_seats_page_is_titled_by_its_term_years() -> None:
@@ -63,6 +64,7 @@ def test_an_assembly_seats_page_is_titled_by_its_term_years() -> None:
     assert preview.is_found
     assert preview.title == "Legislative Assembly (1955 to 1959) · Seats"
     assert preview.path == "/seats/legislative-assembly-1955"
+    assert preview.description == "Opened: 22 April 1955"
 
 
 def test_the_seats_address_takes_the_latest_parliament_as_its_canonical_page() -> None:
@@ -71,6 +73,7 @@ def test_the_seats_address_takes_the_latest_parliament_as_its_canonical_page() -
     assert preview.is_found
     assert preview.title == "Parliament 15 · Seats"
     assert preview.path == "/seats/parliament-15"
+    assert preview.description == "Opened: 5 September 2025"
 
 
 @pytest.mark.parametrize(

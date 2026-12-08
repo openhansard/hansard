@@ -186,6 +186,7 @@ _DIVISIONS_DESCRIPTION = (
     "Every division in the archive, a vote recorded by name, with its counts "
     "and report."
 )
+_SEATS_DESCRIPTION_PREFIX = "Opened: "
 _SPEECH_ORDINAL_PARAMETER = "s"
 _SPEECH_ANCHOR_PARAMETER = "q"
 _REPORT_WORD = "report"
@@ -958,10 +959,12 @@ def _get_ministry_preview(ministry_slug: str, session: Session) -> PreviewData:
     )
 
 
-def _get_seats_preview(legislature_name: str, legislature_key: str) -> PreviewData:
+def _get_seats_preview(
+    legislature_name: str, legislature_key: str, opening_date: date
+) -> PreviewData:
     return PreviewData(
         title=f"{legislature_name}{_TITLE_PART_SEPARATOR}{_SEATS_TITLE}",
-        description=_DEFAULT_DESCRIPTION,
+        description=f"{_SEATS_DESCRIPTION_PREFIX}{get_sitting_date_label(opening_date)}",
         preview_type=PreviewType.WEBSITE,
         path=f"{SEATS_PATH_PREFIX}{legislature_key}",
         is_found=True,
@@ -971,31 +974,47 @@ def _get_seats_preview(legislature_name: str, legislature_key: str) -> PreviewDa
     )
 
 
-def _get_seated_parliament_numbers(session: Session) -> list[int]:
-    return get_seated_parliament_numbers(
-        list(CRUDReport(session).get_parliament_number_to_first_sitting_date())
-    )
+def _get_seated_parliament_number_to_opening_date(session: Session) -> dict[int, date]:
+    parliament_number_to_first_sitting_date = CRUDReport(
+        session
+    ).get_parliament_number_to_first_sitting_date()
+    return {
+        parliament_number: parliament_number_to_first_sitting_date[
+            parliament_number
+        ].date()
+        for parliament_number in get_seated_parliament_numbers(
+            list(parliament_number_to_first_sitting_date)
+        )
+    }
 
 
 def _get_parliament_seats_preview(
     parliament_number: int, session: Session
 ) -> PreviewData:
-    if parliament_number not in _get_seated_parliament_numbers(session):
+    seated_parliament_number_to_opening_date = (
+        _get_seated_parliament_number_to_opening_date(session)
+    )
+    if parliament_number not in seated_parliament_number_to_opening_date:
         return get_not_found_preview()
     return _get_seats_preview(
-        _get_parliament_label(parliament_number), get_parliament_key(parliament_number)
+        _get_parliament_label(parliament_number),
+        get_parliament_key(parliament_number),
+        seated_parliament_number_to_opening_date[parliament_number],
     )
 
 
 # NOTE: /seats shows the latest Parliament, so its preview and canonical link are that Parliament's page
 def _get_latest_seats_preview(session: Session) -> PreviewData:
-    seated_parliament_numbers = _get_seated_parliament_numbers(session)
-    if not seated_parliament_numbers:
+    seated_parliament_number_to_opening_date = (
+        _get_seated_parliament_number_to_opening_date(session)
+    )
+    if not seated_parliament_number_to_opening_date:
         return get_not_found_preview()
-    latest_parliament_number = seated_parliament_numbers[-1]
+    latest_parliament_number = max(seated_parliament_number_to_opening_date)
     return _get_seats_preview(
         _get_parliament_label(latest_parliament_number),
         get_parliament_key(latest_parliament_number),
+        seated_parliament_number_to_opening_date[latest_parliament_number],
     )
 
 
@@ -1012,6 +1031,7 @@ def _get_legislative_assembly_seats_preview(
     return _get_seats_preview(
         f"{_LEGISLATIVE_ASSEMBLY_LABEL} ({year_range_label})",
         get_legislative_assembly_key(election_year),
+        legislative_assembly.first_sitting_date,
     )
 
 
