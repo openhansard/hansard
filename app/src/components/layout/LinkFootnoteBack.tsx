@@ -1,4 +1,8 @@
-import { FOOTNOTE_BACK_LINK_NAME, LINK_CLASS_NAME } from '@/constants/constants'
+import {
+  FOOTNOTE_BACK_LINK_NAME,
+  LINK_CLASS_NAME,
+  UNDERLINED_LINK_CLASS_NAME,
+} from '@/constants/constants'
 import { getFootnoteRefId } from '@/lib/utils'
 import { Fragment } from 'react'
 
@@ -16,7 +20,7 @@ export function LinkFootnoteBack({
       <a
         href={`#${getFootnoteRefId(noteId)}`}
         aria-label={FOOTNOTE_BACK_LINK_NAME}
-        className={LINK_CLASS_NAME}
+        className={UNDERLINED_LINK_CLASS_NAME}
       >
         ^
       </a>

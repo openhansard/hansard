@@ -9,9 +9,9 @@ import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
 import { TextHighlighted } from '@/components/reports/TextHighlighted'
 import {
   ENTITY_LINK_CLASS_NAME,
-  LINK_CLASS_NAME,
   SECTION_HEADING_CLASS_NAME,
   SECTION_HEADING_ROW_CLASS_NAME,
+  UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import { formatMembershipParliament } from '@/lib/format'
 import {
@@ -126,7 +126,7 @@ export function ListPersons({
                   <Link
                     to="/search"
                     search={{ constituency }}
-                    className={LINK_CLASS_NAME}
+                    className={UNDERLINED_LINK_CLASS_NAME}
                   >
                     <TextHighlighted
                       text={constituency}
