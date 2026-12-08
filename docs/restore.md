@@ -4,7 +4,7 @@ How to copy the production database into another Postgres server and check that 
 
 ## Weekly backups
 
-The private repo `openhansard/hansard-backups` holds a weekly dump of production. A GitHub Actions workflow there takes it on a cron of Sunday 00:17 Singapore time, which GitHub starts hours late (the first scheduled run started at 06:43), and attaches it to a release named `production-YYYY-MM-DD`, then keeps the 4 newest releases and the first of each of the last 12 months. Download one with `gh release download production-YYYY-MM-DD -R openhansard/hansard-backups` and restore it as below. A dump over 2 GB comes in parts, which `cat` joins.
+The private repo `openhansard/hansard-backups` holds a weekly dump of production. A GitHub Actions workflow there takes it on a cron of Sunday 00:17 Singapore time, which GitHub starts hours late (the first scheduled run started at 06:43), and attaches it to a release named `production-YYYY-MM-DD`, then keeps the 4 newest releases and the first of each of the last 12 months. Download one with `gh release download production-YYYY-MM-DD -R openhansard/hansard-backups` and restore it as below. A dump over 2 GB comes in parts, which `cat` joins. After each backup, that repo's Restore check workflow restores the dump on a GitHub runner and attaches every table's row count to the release.
 
 The workflow logs in as `hansard_backup`, because `hansard_readonly` cannot read the sequences. The role was made on 3 December 2026 with this SQL, run as the owner:
 
@@ -25,7 +25,7 @@ The dump holds an ACCESS SHARE lock on every table while it runs. Only DDL waits
 
 ## Take a dump
 
-- Use pg_dump 17. Production runs PostgreSQL 17, and an older pg_dump refuses a newer server. The `postgres:17` image has it.
+- Use pg_dump 17.12 or later. Production runs PostgreSQL 17.12, and an older pg_dump refuses a newer server. The `postgres:17` image has it.
 - Log in as the database owner. `hansard_readonly` cannot dump every sequence: it stops on `act_id_seq`.
 - Pass the login as environment variables (`PGHOST`, `PGUSER`, `PGPASSWORD` and the rest, given to `docker run -e` by name only). A password in a command line shows in `ps`.
 - Write the file through a mounted folder with `-f`, not through `docker run`'s standard output. On 3 December 2026 a dump through standard output stalled at 185 MB, with the server waiting to send.
@@ -39,22 +39,13 @@ docker run --rm --network host --user "$(id -u):$(id -g)" -v "$BACKUP_DIR":/out 
 
 ## Restore it
 
-The target needs Postgres 17 with the `postgresql-17-rum` package, as the `schema-drift` job in `.github/workflows/ci.yml` installs it. Create an empty database, then:
+The target needs PostgreSQL 17.12 or later with the `postgresql-17-rum` package, as the `schema-drift` job in `.github/workflows/ci.yml` installs it. Create an empty database, then:
 
 ```bash
 pg_restore -d <database> --no-owner --no-privileges -j 2 production-YYYY-MM-DD.dump
 ```
 
-Expect 9 errors, all from `minutes_run`. Every column of that table on production carries the option `pg_attver`, which stock Postgres does not recognise, so its `CREATE TABLE` fails and everything that depends on it follows. Restore that table on its own with the option lines removed, then its key, index and default:
-
-```bash
-pg_restore --no-owner --no-privileges -t minutes_run -f - production-YYYY-MM-DD.dump \
-  | sed '/pg_attver/d' | psql -d <database> -v ON_ERROR_STOP=1
-pg_restore -l production-YYYY-MM-DD.dump \
-  | grep -E "SEQUENCE OWNED BY public minutes_run_id_seq|DEFAULT public minutes_run id|CONSTRAINT public minutes_run minutes_run_pkey|INDEX public ix_minutes_run_started_at" \
-  > minutes_run.list
-pg_restore -d <database> --no-owner --no-privileges -L minutes_run.list production-YYYY-MM-DD.dump
-```
+Use PostgreSQL 17.12 or later for both pg_dump and the target, as the weekly Restore check does. With those, the release of 6 December 2026 restored with no errors. The 3 December drill restored into 17.11 and stopped on `minutes_run`, whose columns carry a `pg_attver` option that the older server did not know.
 
 ## Check the copy
 
@@ -67,3 +58,4 @@ pg_restore -d <database> --no-owner --no-privileges -L minutes_run.list producti
 | Date | Dump | Restore | Result |
 | --- | --- | --- | --- |
 | 3 December 2026 | 1.3 GB in 40 minutes, from a 4.3 GB database | 167 seconds with `-j 2` on the desktop, then `minutes_run` by hand | 52 tables, 162 indexes and 156 constraints, as production. 46,963 reports, 1,119,813 paragraphs and 573 people. Every answer above matched the live site except `/people`, where person 552's two Parliament 0 memberships came back in the other order. The API orders memberships by Parliament alone, so a tie follows the rows' physical order. |
+| 8 December 2026 | `production-2026-12-06`, 1.3 GB | 297 seconds with `-j 2` on a GitHub runner, PostgreSQL 17.12, by the Restore check workflow | 55 tables with no errors. 46,963 reports, 1,119,813 paragraphs and 574 people. |
