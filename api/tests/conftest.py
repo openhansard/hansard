@@ -18,12 +18,14 @@ os.environ["DATABASE_URL"] = os.environ.get(
     _DESKTOP_COPY_URL_VARIABLE, _SCRATCH_DATABASE_URL
 )
 
+from collections import OrderedDict
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.engine import URL, make_url
 
 from main import app
-from middleware import response_cache
+from middleware import response_cache, search_rate_limit
 from settings import settings
 
 
@@ -85,6 +87,13 @@ def pytest_collection_modifyitems(
 @pytest.fixture(autouse=True)
 def reset_response_cache(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(response_cache, "_cache_key_to_cached_response", {})
+
+
+@pytest.fixture(autouse=True)
+def reset_search_rate_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        search_rate_limit, "_client_address_to_search_times", OrderedDict()
+    )
 
 
 @pytest.fixture

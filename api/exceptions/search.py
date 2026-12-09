@@ -11,6 +11,11 @@ class SearchBusyException(AppHttpExceptionBase):
         super().__init__(ErrorCode.SEARCH_BUSY)
 
 
+class SearchRateLimitedException(AppHttpExceptionBase):
+    def __init__(self):
+        super().__init__(ErrorCode.SEARCH_RATE_LIMITED)
+
+
 class SearchFilterRequiredException(AppHttpExceptionBase):
     def __init__(self):
         super().__init__(ErrorCode.SEARCH_FILTER_REQUIRED)

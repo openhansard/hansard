@@ -19,6 +19,7 @@ class ErrorCode(StrEnum):
     SEARCH_TIMED_OUT = "search.timed_out"
     SEARCH_FILTER_REQUIRED = "search.filter_required"
     SEARCH_BUSY = "search.busy"
+    SEARCH_RATE_LIMITED = "search.rate_limited"
     SEARCH_EXCLUDED_WORDS_ONLY = "search.excluded_words_only"
     SEARCH_TOO_MANY_ALTERNATIVES = "search.too_many_alternatives"
     SEARCH_CONNECTOR_WITHOUT_OPERAND = "search.connector_without_operand"
@@ -83,6 +84,10 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
     ErrorCode.SEARCH_BUSY: ErrorSpec(
         status.HTTP_429_TOO_MANY_REQUESTS,
         "Search is busy.",
+    ),
+    ErrorCode.SEARCH_RATE_LIMITED: ErrorSpec(
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        "Search is rate limited.",
     ),
     ErrorCode.SEARCH_EXCLUDED_WORDS_ONLY: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,

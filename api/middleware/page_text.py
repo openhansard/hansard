@@ -38,6 +38,7 @@ from exceptions.search import (
     SearchExcludedWordsOnlyException,
     SearchFilterRequiredException,
     SearchMinistryNotFoundException,
+    SearchRateLimitedException,
     SearchTimedOutException,
     SearchTooManyAlternativesException,
     SearchTooManyDistanceChecksException,
@@ -916,6 +917,7 @@ _NEXT_PAGE_LINK_TEXT = "Next page"
 _SEARCH_BUSY_NOTE = (
     "Search is busy. Too many searches are running. Try again in a moment."
 )
+_SEARCH_RATE_LIMITED_NOTE = "Couldn't run the search. Try again in a moment."
 _SEARCH_TIMED_OUT_NOTE = (
     "The search took too long. Choose a report type or use From and To to search "
     "a shorter period. Then try again."
@@ -3795,6 +3797,8 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
         )
     except SearchBusyException:
         return _get_search_note_html(title, _SEARCH_BUSY_NOTE)
+    except SearchRateLimitedException:
+        return _get_search_note_html(title, _SEARCH_RATE_LIMITED_NOTE)
     except SearchTimedOutException:
         return _get_search_note_html(title, _SEARCH_TIMED_OUT_NOTE)
     except SQLAlchemyError:

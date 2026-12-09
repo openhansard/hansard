@@ -12,6 +12,7 @@ from middleware.basic_auth import BasicAuthMiddleware
 from middleware.cache_fill import (
     fill_coverage_parliament_ministry_and_sitemap_caches_after_each_refresh,
 )
+from middleware.client_address import ClientAddressMiddleware
 from middleware.frontend import FrontendFiles
 from middleware.page_redirect import PageRedirectMiddleware
 from middleware.security_headers import SecurityHeadersMiddleware
@@ -58,6 +59,8 @@ if not website_settings.is_public_mode:
 app.add_middleware(GZipMiddleware, compresslevel=GZIP_COMPRESSION_LEVEL)
 
 app.add_middleware(SecurityHeadersMiddleware)
+
+app.add_middleware(ClientAddressMiddleware)
 
 app.include_router(sitemap.router)
 app.include_router(embed.router)

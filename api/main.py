@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
+from middleware.client_address import ClientAddressMiddleware
 from middleware.request_log import RequestLogMiddleware
 from middleware.response_cache import ResponseCacheMiddleware
 from routers import (
@@ -50,6 +51,8 @@ app.add_middleware(
     allow_methods=_ANY_METHOD_OR_HEADER,
     allow_headers=_ANY_METHOD_OR_HEADER,
 )
+
+app.add_middleware(ClientAddressMiddleware)
 
 app.add_middleware(RequestLogMiddleware)
 

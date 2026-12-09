@@ -7,6 +7,8 @@ from sqlalchemy.exc import OperationalError
 
 from enums import SearchEndpoint
 from exceptions.search import SearchBusyException, SearchTimedOutException
+from middleware.client_address import get_client_address
+from middleware.search_rate_limit import record_client_search
 from services.search_count import count_search, count_search_refusal
 
 _MAX_RUNNING_SEARCHES = 3
@@ -16,6 +18,7 @@ _search_slots = BoundedSemaphore(_MAX_RUNNING_SEARCHES)
 
 @contextmanager
 def hold_search_slot(search_endpoint: SearchEndpoint) -> Generator[None, None, None]:
+    record_client_search(get_client_address())
     count_search(search_endpoint)
     if not _search_slots.acquire(blocking=False):
         count_search_refusal(search_endpoint)

@@ -12,7 +12,7 @@ The API has no raw SQL. Queries use SQLModel expressions, which bind every value
 
 ## Load
 
-Search is the slow path. It has its own connection pool, and at most three searches run at once. A fourth is refused with a 429 (`api/middleware/search_slot.py`). A 200 answer from the API is kept in process memory for an hour and served again (`api/middleware/response_cache.py`).
+Search is the slow path. It has its own connection pool, and at most three searches run at once. A fourth is refused with a 429 (`api/middleware/search_slot.py`). Each client, by the address App Platform's edge passes in `do-connecting-ip`, gets 30 searches in any rolling minute, and the 31st is refused with a 429 (`api/middleware/search_rate_limit.py`). A 200 answer from the API is kept in process memory for an hour and served again (`api/middleware/response_cache.py`).
 
 ## Who can reach it
 
