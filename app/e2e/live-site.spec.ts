@@ -7,7 +7,31 @@ const LIVE_PAGES = [
   { name: 'home', path: '/' },
   { name: 'report', path: '/reports/written-answer-16079' },
   { name: 'search', path: '/search?q=heat+stress' },
+  { name: 'sitting', path: '/sittings/2026-11-04' },
+  { name: 'sittings index', path: '/sittings' },
+  { name: 'person', path: '/people/255-gan-kim-yong' },
+  { name: 'people index', path: '/people' },
+  { name: 'act', path: '/acts/AA2004' },
+  { name: 'acts index', path: '/acts' },
+  { name: 'ministry', path: '/ministries/health' },
+  { name: 'ministries index', path: '/ministries' },
+  { name: 'divisions', path: '/divisions' },
+  { name: 'seats', path: '/seats' },
+  { name: 'about', path: '/about' },
+  { name: 'coverage', path: '/about/coverage' },
+  { name: 'changes', path: '/about/changes' },
+  { name: 'how parliament works', path: '/about/how-parliament-works' },
+  { name: 'policies', path: '/about/policies' },
+  { name: 'palette', path: '/about/palette' },
+  { name: 'researchers', path: '/researchers' },
+  { name: 'support', path: '/support' },
 ]
+
+// Royce accepted office chart bars under the 24 px target, because a wider bar
+// would show the wrong dates (docs/sgds-tokens.md, Control heights).
+function isOfficeChartBarTarget(ruleId: string, html: string) {
+  return ruleId === 'target-size' && html.includes('before:bg-chart-bar')
+}
 
 let page: Page
 const consoleErrors: string[] = []
@@ -37,10 +61,14 @@ for (const livePage of LIVE_PAGES) {
       .withTags(WCAG_TAGS)
       .analyze()
     expect(
-      violations.map(({ id, nodes }) => ({
-        id,
-        targets: nodes.map((node) => node.target),
-      }))
+      violations
+        .map(({ id, nodes }) => ({
+          id,
+          targets: nodes
+            .filter((node) => !isOfficeChartBarTarget(id, node.html))
+            .map((node) => node.target),
+        }))
+        .filter(({ targets }) => targets.length > 0)
     ).toEqual([])
   })
 }

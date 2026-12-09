@@ -65,7 +65,7 @@ The `api` job runs the ruff check, the format check, a basedpyright type check t
 
 The `schema-drift` job builds the scraper's tables with the scraper's migrations in a throwaway Postgres and runs the API's `schema_drift` tests against them.
 
-After a deploy, the `live-site` job opens the home page, a report and a search in headless Chrome. It checks that a heading shows, that the console has no errors and that axe finds no WCAG A or AA violations. The deploy does not wait for it.
+After a deploy, the `live-site` job opens one page of each kind in headless Chrome, 21 in all. It checks that a heading shows, that the console has no errors and that axe finds no WCAG A or AA violations. It lets one failure through: office chart bars under the 24 px target size, because a wider bar would show the wrong dates. The deploy does not wait for it.
 
 A separate `audit` job runs `pnpm audit --audit-level high` on the frontend and `pip-audit` on the API's exported lockfile, and uploads a CycloneDX SBOM for each as a build artifact. The deploy does not wait for that job either.
 
