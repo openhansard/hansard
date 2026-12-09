@@ -11,8 +11,9 @@ const ROW_LAYOUT_CLASS_NAME =
 
 const ROW_RULE_ABOVE_CLASS_NAME = 'border-separator border-t pt-2'
 
-// Firefox can paint one frame of a closing row with the names already out of flow but not yet hidden, so they spill over the panel; opacity hides that frame, where visibility: hidden would stop find in page reaching the names
-const FOLDED_NAMES_CLASS_NAME = '[&[hidden]]:absolute [&[hidden]]:opacity-0'
+// Firefox can paint one frame of a closing row with the names already out of flow but not yet hidden, so they spill over the panel; a 0×0 clip hides that frame (opacity 0 still let 1 close in 40 through), and visibility: hidden would stop find in page reaching the names
+const FOLDED_NAMES_CLASS_NAME =
+  '[&[hidden]]:absolute [&[hidden]]:size-0 [&[hidden]]:overflow-hidden'
 
 interface RowPanelProps {
   label: ReactNode

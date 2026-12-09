@@ -178,7 +178,9 @@ body[data-scroll-locked]:has([data-slot='select-content']) {
     display: block !important;
     content-visibility: visible !important;
     position: static !important;
-    opacity: 1 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 }
 
