@@ -1,5 +1,5 @@
 import { PARTY_SQUARE_CLASS_NAMES } from '@/constants/seats/constants'
-import { type ChamberBlock, ChamberBlockKind } from '@/lib/chamberPlanSeats'
+import { type ChamberBlock, ChamberBlockKind } from '@/lib/chamberRows'
 import { cn } from '@/lib/utils'
 import type { ComponentProps } from 'react'
 

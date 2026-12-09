@@ -1,6 +1,6 @@
 import { HoverCardPerson } from '@/components/people/HoverCardPerson'
 import { ENTITY_LINK_CLASS_NAME } from '@/constants/constants'
-import type { ChamberMember } from '@/lib/chamberPlanSeats'
+import type { ChamberMember } from '@/lib/chamberRows'
 import { buildPersonSlug, cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 

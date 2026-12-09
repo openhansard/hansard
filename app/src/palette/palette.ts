@@ -242,13 +242,6 @@ export const COLOURS = [
     derivation: 'L 0.96, C 0.03',
   },
   {
-    name: 'floor-carpet-98',
-    hex: '#fcf9ea',
-    source: 'chamber',
-    derivedFrom: 'floor-carpet',
-    derivation: 'L 0.98, C 0.02',
-  },
-  {
     name: 'floor-carpet-timber-93',
     hex: '#f3e8d3',
     source: 'chamber',
@@ -554,13 +547,6 @@ export const COLOURS = [
     source: 'house-2010',
     derivedFrom: 'sky-blue',
     derivation: 'L 0.75, C 0.07',
-  },
-  {
-    name: 'sky-blue-96',
-    hex: '#eaf3fc',
-    source: 'house-2010',
-    derivedFrom: 'sky-blue',
-    derivation: 'L 0.96, C 0.015',
   },
   {
     name: 'orchid-lilac-44',
@@ -949,42 +935,6 @@ export const TOKENS: readonly Token[] = [
     group: 'accents',
     light: 'crest-gold-58',
     dark: 'crest-gold',
-  },
-  {
-    name: 'chamber-floor',
-    group: 'surfaces',
-    light: 'floor-carpet-98',
-    dark: 'panelling-28',
-  },
-  {
-    name: 'chamber-floor-old',
-    group: 'surfaces',
-    light: 'sky-blue-96',
-    dark: 'panelling-28',
-  },
-  {
-    name: 'chamber-table',
-    group: 'surfaces',
-    light: 'table-timber-88',
-    dark: 'table-timber-43',
-  },
-  {
-    name: 'chamber-timber',
-    group: 'accents',
-    light: 'table-timber',
-    dark: 'table-timber',
-  },
-  {
-    name: 'chamber-mace',
-    group: 'accents',
-    light: 'crest-gold',
-    dark: 'crest-gold',
-  },
-  {
-    name: 'chamber-rostrum',
-    group: 'accents',
-    light: 'table-timber-83',
-    dark: 'panelling-35',
   },
   {
     name: 'chamber-no-party',

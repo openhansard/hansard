@@ -102,9 +102,7 @@ export const Route = createFileRoute('/seats/{-$legislatureKey}')({
           {seating !== undefined ? (
             <ChartSeats seating={seating} />
           ) : (
-            legislature !== undefined && (
-              <SkeletonSeats legislature={legislature} />
-            )
+            <SkeletonSeats />
           )}
         </div>
         {note !== undefined && <ListSeatsNotes note={note} />}

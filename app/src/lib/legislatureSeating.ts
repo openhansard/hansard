@@ -8,7 +8,6 @@ import {
   ASSEMBLY_NOMINATED_SEAT,
   EX_OFFICIO_SEAT,
   FIRST_LEADER_OF_OPPOSITION_PARLIAMENT_NUMBER,
-  FIRST_SHARED_FRONT_BENCH_PARLIAMENT_NUMBER,
   LEADER_OF_OPPOSITION_OFFICE,
   LEGISLATIVE_ASSEMBLY_KEY_PREFIX,
   NO_PARTY_STORED_PARTIES,
@@ -16,16 +15,14 @@ import {
   PARLIAMENT_HOUSE_PLACE,
   PARLIAMENT_KEY_PREFIX,
   ROOM_HEADING_PREFIX,
-  SEAT_SQUARE_SIZE,
 } from '@/constants/seats/constants'
-import { buildChamberPlan, type ChamberPlan } from '@/lib/chamberPlan'
 import {
   buildChamberParties,
+  buildChamberRows,
   type ChamberMember,
-  type ChamberPlanSeating,
+  type ChamberRow,
   compareChamberMembers,
-  seatChamberPlan,
-} from '@/lib/chamberPlanSeats'
+} from '@/lib/chamberRows'
 import {
   formatLegislativeAssembly,
   formatParliament,
@@ -42,8 +39,6 @@ const SPEAKER_PATTERN = /speaker/i
 
 const DEPUTY_SPEAKER_PATTERN = /deputy speaker/i
 
-const CHIEF_MINISTER_PATTERN = /^chief minister/i
-
 // One of the 18 legislatures: the three Legislative Assemblies, then the Parliaments
 export interface Legislature {
   key: string
@@ -58,8 +53,7 @@ export interface Legislature {
 
 export interface SeatsRoom {
   heading: string | null
-  plan: ChamberPlan
-  seating: ChamberPlanSeating
+  rows: ChamberRow[]
 }
 
 export interface LegislatureSeating {
@@ -201,11 +195,6 @@ function buildListMember(
     isFrontBench: row.offices.some((office) =>
       FRONT_BENCH_OFFICE_CLASSES.has(office.office_class)
     ),
-    isPrimeMinister: row.offices.some(
-      (office) =>
-        office.office_class === OfficeClass.PRIME_MINISTER ||
-        CHIEF_MINISTER_PATTERN.test(office.office_printed)
-    ),
     isLeaderOfOpposition:
       legislature.parliamentNumber >=
         FIRST_LEADER_OF_OPPOSITION_PARLIAMENT_NUMBER &&
@@ -273,7 +262,6 @@ function findNominatedBatch(
         partyOnDay: '',
         isSpeaker: false,
         isFrontBench: false,
-        isPrimeMinister: false,
         isLeaderOfOpposition: false,
         nominatedFrom: firstSittingDate,
         isExOfficio: false,
@@ -330,29 +318,15 @@ export function buildLegislatureSeating(
       rows.flatMap((row) => (row.person_id === null ? [] : [row.person_id]))
     )
   )
-  const parties = buildChamberParties(members)
-  const isFrontRowKept =
-    legislature.parliamentNumber < FIRST_SHARED_FRONT_BENCH_PARLIAMENT_NUMBER
-  const rooms = groupMembersByPlace(rows, members).map((room, roomIndex) => {
-    const isFirstRoom = roomIndex === 0
-    const plan = buildChamberPlan({
-      sittingDate: legislature.openingDate,
-      squareSize: SEAT_SQUARE_SIZE,
-      isPlainRoom: room.place !== null && room.place !== PARLIAMENT_HOUSE_PLACE,
-    })
-    return {
-      heading:
-        room.place === null ? null : `${ROOM_HEADING_PREFIX}${room.place}`,
-      plan,
-      seating: seatChamberPlan(
-        plan,
-        [...room.members].sort(compareChamberMembers),
-        isFirstRoom && batch !== null ? batch.members : [],
-        parties,
-        isFrontRowKept
-      ),
-    }
-  })
+  const partyBlocks = buildChamberParties(members)
+  const rooms = groupMembersByPlace(rows, members).map((room, roomIndex) => ({
+    heading: room.place === null ? null : `${ROOM_HEADING_PREFIX}${room.place}`,
+    rows: buildChamberRows(
+      room.members,
+      roomIndex === 0 && batch !== null ? batch.members : [],
+      partyBlocks
+    ),
+  }))
   return {
     openingDate: legislature.openingDate,
     parliamentNumber: legislature.parliamentNumber,

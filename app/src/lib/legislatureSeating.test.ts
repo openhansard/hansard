@@ -3,6 +3,7 @@ import type { SittingData } from '@/api/sittings/getAllSittings'
 import type { AttendanceData } from '@/api/sittings/getSitting'
 import { OfficeClass } from '@/constants/offices/enums'
 import { DatePrecision } from '@/constants/people/enums'
+import { SPEAKER_BLOCK } from '@/lib/chamberRows'
 import {
   buildLegislatureKey,
   buildLegislatureSeating,
@@ -98,7 +99,7 @@ function buildAffiliation(party: string, startedOn: string) {
 
 function listPlacedNames(seating: ReturnType<typeof buildLegislatureSeating>) {
   return seating.rooms.map((room) =>
-    room.seating.places.map((place) => place.member.name).sort()
+    room.rows.flatMap((row) => row.members.map((member) => member.name)).sort()
   )
 }
 
@@ -187,10 +188,9 @@ describe('buildLegislatureSeating', () => {
       ],
     })
     const blockByName = new Map(
-      seating.rooms[0].seating.places.map((place) => [
-        place.member.name,
-        place.block.key,
-      ])
+      seating.rooms[0].rows.flatMap((row) =>
+        row.members.map((member) => [member.name, row.block.key])
+      )
     )
     expect(blockByName.get('Switched Later')).toBe('First Party')
     expect(blockByName.get('Stored')).toBe('Stored Party')
@@ -210,7 +210,7 @@ describe('buildLegislatureSeating', () => {
     expect(listPlacedNames(seating)).toEqual([['Next', 'Opening']])
   })
 
-  it('puts the Speaker in the chair and not a Deputy Speaker', () => {
+  it('puts the Speaker in their own row and not a Deputy Speaker', () => {
     const seating = buildLegislatureSeating({
       legislature: PARLIAMENT,
       openingAttendance: [
@@ -231,7 +231,9 @@ describe('buildLegislatureSeating', () => {
       nextAttendance: [],
       persons: [],
     })
-    expect(seating.rooms[0].seating.speaker?.name).toBe('Chair')
+    const [speakerRow] = seating.rooms[0].rows
+    expect(speakerRow.block).toBe(SPEAKER_BLOCK)
+    expect(speakerRow.members.map((member) => member.name)).toEqual(['Chair'])
   })
 
   it('splits the House by oath place, Parliament House first with the members on no oath list', () => {
@@ -249,7 +251,6 @@ describe('buildLegislatureSeating', () => {
       'At Parliament House',
       'At The Arts House',
     ])
-    expect(seating.rooms[1].plan.speakerChair).toBeNull()
     expect(listPlacedNames(seating)).toEqual([
       ['House', 'Unlisted'],
       ['Elsewhere'],
@@ -308,8 +309,10 @@ describe('buildLegislatureSeating', () => {
         ]),
       ],
     })
-    expect(
-      seating.rooms[0].seating.legendRows.map((row) => row.block.key)
-    ).toEqual(['Labour Front', 'ex-officio', 'nominated'])
+    expect(seating.rooms[0].rows.map((row) => row.block.key)).toEqual([
+      'Labour Front',
+      'ex-officio',
+      'nominated',
+    ])
   })
 })

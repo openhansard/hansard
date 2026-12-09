@@ -20,4 +20,6 @@ The colours come from three places. Each party's squares take the colours its sy
 
 The Speaker's square is the gold lace of the Speaker's gown (source S6 in `docs/palette.md`), so the chair reads apart from every party. ADR 0002 still applies: a colour from the gown, no insignia. The Mace is drawn as a plain gold line in the crest gold, from 10 Sep 1958, the sitting where the record says the House first had one. The sentence above, that no Mace is sampled or shown, still holds for the palette's source photos and for the rest of the site. No picture of the Mace appears on the Seats page.
 
+Amended 9 Dec 2026. The Seats page no longer draws the chamber. Royce picked one row per party with a square for each member, as on a sitting page's Attendance panel (inbox round 152, Draft 4). The room, the Table and the Mace line are gone, so no Mace is drawn anywhere on the site. The party colours stay on the squares, and only on the Seats page.
+
 ADR 0015 still holds on that page. It draws one legislature's opening list at a time, counts only members of that one room, and sets no party beside another across the record.

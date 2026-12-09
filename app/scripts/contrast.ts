@@ -96,36 +96,24 @@ const PAIRS: Pair[] = [
   ...pairs('chart-bar-hover', ['background', 'chart-shade'], UI_MINIMUM),
   ...pairs('vote-no', SURFACES, UI_MINIMUM),
   ...pairs('attendance-leave', SURFACES, UI_MINIMUM),
-  // The chamber drawing's squares for the Speaker and for members of no party
+  // The Seats squares for the Speaker and for members of no party
   ...pairs('chamber-no-party', SURFACES, UI_MINIMUM),
   ...pairs('chamber-speaker', ['card'], UI_MINIMUM),
-  // The rim of every chamber square, against the floors and the legend's card
-  // around it and against both halves of the most common two-colour square
+  // The rim of every Seats square, against the card around it and against both
+  // halves of the most common two-colour square
   ...pairs(
     'chamber-seat-rim',
-    [
-      'card',
-      'chamber-floor',
-      'chamber-floor-old',
-      'party-pap',
-      'party-pap-bottom-left',
-    ],
+    ['card', 'party-pap', 'party-pap-bottom-left'],
     UI_MINIMUM
   ),
 ]
 
-// Tokens with no contrast minimum (decorative lines, the dialog scrim, the
-// chamber drawing's room, and the party colours, whose squares carry a 1px
-// chamber-seat-rim edge) that must still be defined in both themes.
+// Tokens with no contrast minimum (decorative lines, the dialog scrim, and the
+// party colours, whose squares carry a 1px chamber-seat-rim edge) that must
+// still be defined in both themes.
 const REQUIRED = [
   'separator',
   'overlay',
-  'chamber-floor',
-  'chamber-floor-old',
-  'chamber-table',
-  'chamber-timber',
-  'chamber-mace',
-  'chamber-rostrum',
   'party-pap',
   'party-pap-bottom-left',
   'party-wp',

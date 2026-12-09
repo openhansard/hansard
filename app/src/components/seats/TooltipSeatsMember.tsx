@@ -4,34 +4,20 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import type { ChamberPoint } from '@/lib/chamberPlan'
-import type { ChamberBlock } from '@/lib/chamberPlanSeats'
+import type { ChamberBlock } from '@/lib/chamberRows'
 
 interface TooltipSeatsMemberProps {
   block: ChamberBlock
   name: string
-  point: ChamberPoint
-  squareSize: number
 }
 
-export function TooltipSeatsMember({
-  block,
-  name,
-  point,
-  squareSize,
-}: TooltipSeatsMemberProps) {
+export function TooltipSeatsMember({ block, name }: TooltipSeatsMemberProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <SwatchSeatsParty
           block={block}
-          className="hover:ring-foreground hover:ring-offset-card absolute hover:ring-2 hover:ring-offset-2"
-          style={{
-            left: point.x,
-            top: point.y,
-            width: squareSize,
-            height: squareSize,
-          }}
+          className="hover:ring-foreground hover:ring-offset-card hover:ring-2 hover:ring-offset-2"
         />
       </TooltipTrigger>
       <TooltipContent>{name}</TooltipContent>

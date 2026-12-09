@@ -120,12 +120,6 @@ Roles: surface (a background something sits on), text, accent (brand colour and 
 | chart-bar | accent (chart mark) | #6d3e31 | #a57c67 | panelling / table-timber-62 | C1 / derived from C5 |
 | chart-bar-hover | accent (chart mark, hover) | #a64f17 | #e1b1a3 | table-timber / panelling-80 | C5 / derived from C1 |
 | attendance-leave | accent (Absent square with permission) | #a06f1e | #d8a459 | crest-gold-58 / crest-gold | derived from S19 (v1) / S19 (v1) |
-| chamber-floor | surface (chamber aisle) | #fcf9ea | #38231d | floor-carpet-98 / panelling-28 | derived from C6 / derived from C1 |
-| chamber-floor-old | surface (old chamber aisle) | #eaf3fc | #38231d | sky-blue-96 / panelling-28 | derived from S22 (v1) / derived from C1 |
-| chamber-table | surface (chamber Table) | #efd0c1 | #674837 | table-timber-88 / table-timber-43 | derived from C5 / derived from C5 |
-| chamber-timber | accent (lecterns, Mace stands) | #a64f17 | #a64f17 | table-timber / table-timber | C5 / C5 |
-| chamber-mace | accent (Mace) | #d8a459 | #d8a459 | crest-gold / crest-gold | S19 (v1) / S19 (v1) |
-| chamber-rostrum | accent (bench rostrums) | #e1bfae | #4d332c | table-timber-83 / panelling-35 | derived from C5 / derived from C1 |
 | chamber-no-party | accent (the squares of Nominated Members, officials and independents) | #281c19 | #eee8d2 | panelling-24 / floor-carpet-93 | derived from C1 / derived from C6 |
 | chamber-speaker | accent (the Speaker's square) | #a68758 | #a68758 | gold-lace / gold-lace | S6 (v1) / S6 (v1) |
 | chamber-seat-rim | border (the rim of every chamber square, set apart from a white half and a navy half in both themes) | #a57c67 | #a57c67 | table-timber-62 / table-timber-62 | derived from C5 / derived from C5 |
@@ -164,25 +158,24 @@ Each derived colour keeps its parent's OKLCH hue. L is OKLCH lightness (0 to 1),
 | floor-carpet-76 | #b7b19c | C6 floor-carpet | L 0.76, C 0.03 | muted-foreground (dark) |
 | floor-carpet-93 | #eee8d2 | C6 floor-carpet | L 0.93, C 0.03 | foreground (dark), card-foreground (dark), popover-foreground (dark), primary-foreground (dark), secondary-foreground (dark), accent-foreground (dark), highlight-foreground (dark), tag-foreground (dark), band-foreground (dark), chamber-no-party (dark) |
 | floor-carpet-96 | #f8f2dc | C6 floor-carpet | L 0.96, C 0.03 | background (light) |
-| floor-carpet-98 | #fcf9ea | C6 floor-carpet | L 0.98, C 0.02 | chamber-floor (light) |
 | floor-carpet-timber-93 | #f3e8d3 | floor-carpet-96 and table-timber-83 | mixed 80:20, so L 0.93, C 0.03, hue 84 | chart-shade (light) |
 | panelling-20 | #22110c | C1 panelling | L 0.20, C 0.03 | background (dark), destructive-foreground (dark), success-foreground (dark), warning-foreground (dark), info-foreground (dark), overlay (light), overlay (dark) |
 | panelling-24 | #281c19 | C1 panelling | L 0.24, C 0.02 | foreground (light), card-foreground (light), popover-foreground (light), secondary-foreground (light), accent-foreground (light), highlight-foreground (light), chamber-no-party (light) |
 | panelling-25 | #301b16 | C1 panelling | L 0.25, C 0.035 | card (dark), popover (dark), band (dark) |
-| panelling-28 | #38231d | C1 panelling | L 0.28, C 0.035 | muted (dark), chamber-floor (dark), chamber-floor-old (dark) |
+| panelling-28 | #38231d | C1 panelling | L 0.28, C 0.035 | muted (dark) |
 | panelling-31 | #422922 | C1 panelling | L 0.31, C 0.04 | secondary (dark), band-hover (dark) |
-| panelling-35 | #4d332c | C1 panelling | L 0.35, C 0.04 | separator (dark), secondary-hover (dark), band-active (dark), band-edge (dark), chamber-rostrum (dark) |
+| panelling-35 | #4d332c | C1 panelling | L 0.35, C 0.04 | separator (dark), secondary-hover (dark), band-active (dark), band-edge (dark) |
 | panelling-37 | #533831 | C1 panelling | L 0.37, C 0.04 | secondary-active (dark) |
 | panelling-80 | #e1b1a3 | C1 panelling | L 0.80, C 0.06 | band-border (light), primary-border (dark), primary-rest-border (dark) |
 | table-timber-33 | #4a2d1e | C5 table-timber | L 0.33, C 0.05 | accent (dark) |
-| table-timber-43 | #674837 | C5 table-timber | L 0.43, C 0.05 | muted-foreground (light), highlight (dark), chamber-table (dark) |
+| table-timber-43 | #674837 | C5 table-timber | L 0.43, C 0.05 | muted-foreground (light), highlight (dark) |
 | table-timber-55 | #8f6753 | C5 table-timber | L 0.55, C 0.06 | border (dark) |
 | table-timber-58 | #9d6e56 | C5 table-timber | L 0.58, C 0.07 | border (light), input (light) |
 | table-timber-62 | #a57c67 | C5 table-timber | L 0.62, C 0.06 | band-border (dark), input (dark), chamber-seat-rim |
-| table-timber-83 | #e1bfae | C5 table-timber | L 0.83, C 0.045 | separator (light), highlight (light), chamber-rostrum (light) |
+| table-timber-83 | #e1bfae | C5 table-timber | L 0.83, C 0.045 | separator (light), highlight (light) |
 | table-timber-84 | #e4c2b2 | C5 table-timber | L 0.84, C 0.045 | secondary-active (light) |
 | table-timber-87 | #ebcdbe | C5 table-timber | L 0.87, C 0.04 | secondary-hover (light) |
-| table-timber-88 | #efd0c1 | C5 table-timber | L 0.88, C 0.04 | accent (light), chamber-table (light) |
+| table-timber-88 | #efd0c1 | C5 table-timber | L 0.88, C 0.04 | accent (light) |
 | table-timber-90 | #f3d8ca | C5 table-timber | L 0.90, C 0.035 | secondary (light) |
 | table-timber-93 | #f7e3da | C5 table-timber | L 0.93, C 0.025 | muted (light) |
 | lawn-30 | #293214 | S13 (v1) lawn | L 0.30, C 0.05 | status (dark) |
@@ -195,7 +188,6 @@ Each derived colour keeps its parent's OKLCH hue. L is OKLCH lightness (0 to 1),
 | orchid-lilac-80 | #dca4f9 | S20 (v1) orchid-lilac | L 0.80, C 0.13 | visited (dark) |
 | crest-gold-58 | #a06f1e | S19 (v1) crest-gold | L 0.58 | ring (light) |
 | crest-gold-66 | #ba873b | S19 (v1) crest-gold | L 0.66 | ring (dark) |
-| sky-blue-96 | #eaf3fc | S22 (v1) sky-blue | L 0.96, C 0.015 | chamber-floor-old (light) |
 
 Why the steps:
 
@@ -210,7 +202,7 @@ Why the steps:
 - `crest-gold-58` and `-66` are the focus mark, drawn as a control's edge, a link's underline or the outline. Crest gold is 2.0:1 on the light page, so the light step is dark enough to clear 3:1 on every fill a ring can sit on, the hover fill lowest at 3.02:1. The dark step is 5.74:1 on the page.
 - `table-timber-83` and `-43` are the search highlight, behind body text at 9.7:1 in light and 6.7:1 in dark.
 - `floor-carpet-timber-93` is the shaded column of the Offices chart on a Member's page: the page mixed 80:20 with the separator, so it is the one derived colour that does not keep a parent's hue. Muted text on it is 6.76:1. In dark the shade is `panelling-25`, the card colour. The chart's bars reuse the panelling and `table-timber-62`, and hover to the table timber and `panelling-80`, at least 4.39:1 on the page and on the shade in both themes.
-- The `chamber-` tokens draw the room on the Seats page. `floor-carpet-98` is today's aisle, a carpet paler than the page so the squares stand out against it. `sky-blue-96` is the aisle of the old chamber, which held sittings up to 6 September 1999 and had a light grey carpet from July 1954. The palette has no grey, so the step is a near-white of the sky's hue. Both aisles are `panelling-28` in dark, the muted panel. The Table is the pale timber, its lecterns and the Mace's stands are the table timber, the Mace is the crest gold, and the rostrums on the benches are the separator's timber. The Speaker's square is the gold lace of the Speaker's gown, so the chair reads as neither a party nor the Nominated Members, who take the text colour with the officials and independents.
+- On the Seats page the Speaker's square is the gold lace of the Speaker's gown, so the chair reads as neither a party nor the Nominated Members, who take the text colour with the officials and independents.
 
 ## Party colours
 
@@ -239,18 +231,12 @@ A party with no colours here, independents, the officials and the Nominated Memb
 
 ## Contrast
 
-Minimums: 4.5:1 for text (WCAG 2.2 AA, 1.4.3); 3:1 for the borders of controls (`border`, `input`), focus rings, the band, status and budget edges, the chart's bars and the chamber drawing's squares (1.4.11). `separator`, `overlay`, the room's `chamber-` tokens and the `party-` tokens have no minimum: WCAG 2.2 AA sets no ratio for decorative lines or a drawing's background, the overlay is a scrim, and a party's square carries its edge. The checker only requires that each exists in both themes. Output of `pnpm contrast` from `app/`, unedited:
+Minimums: 4.5:1 for text (WCAG 2.2 AA, 1.4.3); 3:1 for the borders of controls (`border`, `input`), focus rings, the band, status and budget edges, the chart's bars and the Seats squares (1.4.11). `separator`, `overlay` and the `party-` tokens have no minimum: WCAG 2.2 AA sets no ratio for decorative lines, the overlay is a scrim, and a party's square carries its edge. The checker only requires that each exists in both themes. Output of `pnpm contrast` from `app/`, unedited:
 
 ```
 light
 pass  separator #e1bfae (no minimum)
 pass  overlay #22110c (no minimum)
-pass  chamber-floor #fcf9ea (no minimum)
-pass  chamber-floor-old #eaf3fc (no minimum)
-pass  chamber-table #efd0c1 (no minimum)
-pass  chamber-timber #a64f17 (no minimum)
-pass  chamber-mace #d8a459 (no minimum)
-pass  chamber-rostrum #e1bfae (no minimum)
 pass  party-pap #fdfdfd (no minimum)
 pass  party-pap-bottom-left #0504ac (no minimum)
 pass  party-wp #1968ad (no minimum)
@@ -356,20 +342,12 @@ pass  14.74  chamber-no-party on background  (#281c19 on #f8f2dc, min 3)
 pass  16.53  chamber-no-party on card  (#281c19 on #ffffff, min 3)
 pass   3.37  chamber-speaker on card  (#a68758 on #ffffff, min 3)
 pass   3.70  chamber-seat-rim on card  (#a57c67 on #ffffff, min 3)
-pass   3.50  chamber-seat-rim on chamber-floor  (#a57c67 on #fcf9ea, min 3)
-pass   3.30  chamber-seat-rim on chamber-floor-old  (#a57c67 on #eaf3fc, min 3)
 pass   3.64  chamber-seat-rim on party-pap  (#a57c67 on #fdfdfd, min 3)
 pass   3.51  chamber-seat-rim on party-pap-bottom-left  (#a57c67 on #0504ac, min 3)
 
 dark
 pass  separator #4d332c (no minimum)
 pass  overlay #22110c (no minimum)
-pass  chamber-floor #38231d (no minimum)
-pass  chamber-floor-old #38231d (no minimum)
-pass  chamber-table #674837 (no minimum)
-pass  chamber-timber #a64f17 (no minimum)
-pass  chamber-mace #d8a459 (no minimum)
-pass  chamber-rostrum #4d332c (no minimum)
 pass  party-pap #fdfdfd (no minimum)
 pass  party-pap-bottom-left #0504ac (no minimum)
 pass  party-wp #1968ad (no minimum)
@@ -475,8 +453,6 @@ pass  14.83  chamber-no-party on background  (#eee8d2 on #22110c, min 3)
 pass  13.22  chamber-no-party on card  (#eee8d2 on #301b16, min 3)
 pass   4.81  chamber-speaker on card  (#a68758 on #301b16, min 3)
 pass   4.39  chamber-seat-rim on card  (#a57c67 on #301b16, min 3)
-pass   3.98  chamber-seat-rim on chamber-floor  (#a57c67 on #38231d, min 3)
-pass   3.98  chamber-seat-rim on chamber-floor-old  (#a57c67 on #38231d, min 3)
 pass   3.64  chamber-seat-rim on party-pap  (#a57c67 on #fdfdfd, min 3)
 pass   3.51  chamber-seat-rim on party-pap-bottom-left  (#a57c67 on #0504ac, min 3)
 ```
