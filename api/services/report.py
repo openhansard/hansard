@@ -246,6 +246,7 @@ def _is_correction_report(report_type: str) -> bool:
     return (
         report_type == ReportType.CLARIFICATION
         or report_type == ReportType.WRITTEN_STATEMENT
+        or report_type == ReportType.PERSONAL_EXPLANATION
     )
 
 
