@@ -146,6 +146,7 @@
   --chamber-rostrum: var(--table-timber-83);
   --chamber-no-party: var(--panelling-24);
   --chamber-speaker: var(--gold-lace);
+  --chamber-seat-rim: var(--table-timber-62);
   --party-pap: var(--pap-white);
   --party-pap-bottom-left: var(--pap-blue);
   --party-wp: var(--wp-blue);
@@ -238,6 +239,7 @@
   --chamber-rostrum: var(--panelling-35);
   --chamber-no-party: var(--floor-carpet-93);
   --chamber-speaker: var(--gold-lace);
+  --chamber-seat-rim: var(--table-timber-62);
   --party-pap: var(--pap-white);
   --party-pap-bottom-left: var(--pap-blue);
   --party-wp: var(--wp-blue);
@@ -331,6 +333,7 @@
     --chamber-rostrum: var(--table-timber-83);
     --chamber-no-party: var(--panelling-24);
     --chamber-speaker: var(--gold-lace);
+    --chamber-seat-rim: var(--table-timber-62);
     --party-pap: var(--pap-white);
     --party-pap-bottom-left: var(--pap-blue);
     --party-wp: var(--wp-blue);

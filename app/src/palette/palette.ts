@@ -999,6 +999,12 @@ export const TOKENS: readonly Token[] = [
     dark: 'gold-lace',
   },
   {
+    name: 'chamber-seat-rim',
+    group: 'borders',
+    light: 'table-timber-62',
+    dark: 'table-timber-62',
+  },
+  {
     name: 'party-pap',
     group: 'accents',
     light: 'pap-white',

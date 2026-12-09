@@ -80,23 +80,23 @@ export const SEATS_NOTES: Record<string, SeatsNote> = {
   },
 }
 
-// Each class is written whole so Tailwind finds it. A two-colour party's square splits on the diagonal from the top left corner, its second colour in the bottom left half
+// Each class is written whole so Tailwind finds it. A two-colour party's square splits on the diagonal from the top left corner, its second colour in the bottom left half. The two colours blend across one pixel at the diagonal, because Chrome paints a hard stop with no smoothing and the edge steps unevenly
 export const PARTY_SQUARE_CLASS_NAMES: Record<string, string> = {
   "People's Action Party":
-    'bg-linear-to-tr from-party-pap-bottom-left from-50% to-party-pap to-50%',
+    'bg-linear-to-tr from-party-pap-bottom-left from-[calc(50%-0.5px)] to-party-pap to-[calc(50%+0.5px)]',
   "Workers' Party": 'bg-party-wp',
   'Barisan Sosialis':
-    'bg-linear-to-tr from-party-barisan-bottom-left from-50% to-party-barisan to-50%',
+    'bg-linear-to-tr from-party-barisan-bottom-left from-[calc(50%-0.5px)] to-party-barisan to-[calc(50%+0.5px)]',
   'Singapore Democratic Party':
-    'bg-linear-to-tr from-party-sdp-bottom-left from-50% to-party-sdp to-50%',
+    'bg-linear-to-tr from-party-sdp-bottom-left from-[calc(50%-0.5px)] to-party-sdp to-[calc(50%+0.5px)]',
   "Singapore People's Party":
-    'bg-linear-to-tr from-party-spp-bottom-left from-50% to-party-spp to-50%',
+    'bg-linear-to-tr from-party-spp-bottom-left from-[calc(50%-0.5px)] to-party-spp to-[calc(50%+0.5px)]',
   'Singapore Democratic Alliance':
-    'bg-linear-to-tr from-party-sda-bottom-left from-50% to-party-sda to-50%',
+    'bg-linear-to-tr from-party-sda-bottom-left from-[calc(50%-0.5px)] to-party-sda to-[calc(50%+0.5px)]',
   'Progress Singapore Party': 'bg-party-psp',
   "Singapore People's Alliance": 'bg-party-spa',
   'United Malays National Organisation':
-    'bg-linear-to-tr from-party-umno-bottom-left from-50% to-party-umno to-50%',
+    'bg-linear-to-tr from-party-umno-bottom-left from-[calc(50%-0.5px)] to-party-umno to-[calc(50%+0.5px)]',
   'Labour Front': 'bg-party-labour-front',
   'Singapore Alliance': 'bg-party-singapore-alliance',
   'Singapore Progressive Party': 'bg-party-progressive-party',

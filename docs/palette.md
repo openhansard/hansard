@@ -128,6 +128,7 @@ Roles: surface (a background something sits on), text, accent (brand colour and 
 | chamber-rostrum | accent (bench rostrums) | #e1bfae | #4d332c | table-timber-83 / panelling-35 | derived from C5 / derived from C1 |
 | chamber-no-party | accent (the squares of Nominated Members, officials and independents) | #281c19 | #eee8d2 | panelling-24 / floor-carpet-93 | derived from C1 / derived from C6 |
 | chamber-speaker | accent (the Speaker's square) | #a68758 | #a68758 | gold-lace / gold-lace | S6 (v1) / S6 (v1) |
+| chamber-seat-rim | border (the rim of every chamber square, set apart from a white half and a navy half in both themes) | #a57c67 | #a57c67 | table-timber-62 / table-timber-62 | derived from C5 / derived from C5 |
 | party-pap | accent (People's Action Party, top right half) | #fdfdfd | #fdfdfd | pap-white / pap-white | Party colours |
 | party-pap-bottom-left | accent (People's Action Party, bottom left half) | #0504ac | #0504ac | pap-blue / pap-blue | Party colours |
 | party-wp | accent (Workers' Party, whole square) | #1968ad | #1968ad | wp-blue / wp-blue | Party colours |
@@ -177,7 +178,7 @@ Each derived colour keeps its parent's OKLCH hue. L is OKLCH lightness (0 to 1),
 | table-timber-43 | #674837 | C5 table-timber | L 0.43, C 0.05 | muted-foreground (light), highlight (dark), chamber-table (dark) |
 | table-timber-55 | #8f6753 | C5 table-timber | L 0.55, C 0.06 | border (dark) |
 | table-timber-58 | #9d6e56 | C5 table-timber | L 0.58, C 0.07 | border (light), input (light) |
-| table-timber-62 | #a57c67 | C5 table-timber | L 0.62, C 0.06 | band-border (dark), input (dark) |
+| table-timber-62 | #a57c67 | C5 table-timber | L 0.62, C 0.06 | band-border (dark), input (dark), chamber-seat-rim |
 | table-timber-83 | #e1bfae | C5 table-timber | L 0.83, C 0.045 | separator (light), highlight (light), chamber-rostrum (light) |
 | table-timber-84 | #e4c2b2 | C5 table-timber | L 0.84, C 0.045 | secondary-active (light) |
 | table-timber-87 | #ebcdbe | C5 table-timber | L 0.87, C 0.04 | secondary-hover (light) |
@@ -213,7 +214,7 @@ Why the steps:
 
 ## Party colours
 
-The Seats page fills each member's square with the colours of their party on the day, as Royce ruled on 7 Dec 2026. A square with two colours is split on the diagonal from its top left corner to its bottom right, and a square with one colour is solid. Every square has a 1px edge in the text colour, which carries the 3:1 contrast, so the party tokens have no minimum. Several fills alone are under 3:1 on the card, such as the PAP's white in light and its blue in dark.
+The Seats page fills each member's square with the colours of their party on the day, as Royce ruled on 7 Dec 2026. A square with two colours is split on the diagonal from its top left corner to its bottom right, and a square with one colour is solid. Every square has a 1px edge in `chamber-seat-rim`, which carries the 3:1 contrast, so the party tokens have no minimum. The edge is the timber at L 0.62 in both themes, because an edge in the text colour matched the PAP's white in dark and its blue in light, and that half merged with it (Royce's ruling of 9 Dec 2026). The two halves blend across one pixel at the diagonal, because Chrome paints a hard colour stop with no smoothing and the edge stepped unevenly. Several fills alone are under 3:1 on the card, such as the PAP's white in light and its blue in dark.
 
 The values come from the party images on https://www.sg-elections.com/political-parties.html, fetched 7 Dec 2026 and not committed. Each image is the party's ballot symbol inside a band of colour. The band is that site's colour, not the party's, so a square takes the symbol's own colours: the commonest top right and the next bottom left. Five symbols are drawn only in their band's colour, so those parties take the band colour, as Royce ruled on 7 Dec 2026. Two parties follow Royce's words instead. The PAP takes a white top right and a blue bottom left. The Workers' Party takes a solid blue, the primary colour of the stylesheet on https://www.wp.sg, because no image on the elections page shows its blue. Every named colour below is used by its party's token in both themes.
 
@@ -354,6 +355,11 @@ pass   4.39  attendance-leave on card  (#a06f1e on #ffffff, min 3)
 pass  14.74  chamber-no-party on background  (#281c19 on #f8f2dc, min 3)
 pass  16.53  chamber-no-party on card  (#281c19 on #ffffff, min 3)
 pass   3.37  chamber-speaker on card  (#a68758 on #ffffff, min 3)
+pass   3.70  chamber-seat-rim on card  (#a57c67 on #ffffff, min 3)
+pass   3.50  chamber-seat-rim on chamber-floor  (#a57c67 on #fcf9ea, min 3)
+pass   3.30  chamber-seat-rim on chamber-floor-old  (#a57c67 on #eaf3fc, min 3)
+pass   3.64  chamber-seat-rim on party-pap  (#a57c67 on #fdfdfd, min 3)
+pass   3.51  chamber-seat-rim on party-pap-bottom-left  (#a57c67 on #0504ac, min 3)
 
 dark
 pass  separator #4d332c (no minimum)
@@ -468,6 +474,11 @@ pass   7.24  attendance-leave on card  (#d8a459 on #301b16, min 3)
 pass  14.83  chamber-no-party on background  (#eee8d2 on #22110c, min 3)
 pass  13.22  chamber-no-party on card  (#eee8d2 on #301b16, min 3)
 pass   4.81  chamber-speaker on card  (#a68758 on #301b16, min 3)
+pass   4.39  chamber-seat-rim on card  (#a57c67 on #301b16, min 3)
+pass   3.98  chamber-seat-rim on chamber-floor  (#a57c67 on #38231d, min 3)
+pass   3.98  chamber-seat-rim on chamber-floor-old  (#a57c67 on #38231d, min 3)
+pass   3.64  chamber-seat-rim on party-pap  (#a57c67 on #fdfdfd, min 3)
+pass   3.51  chamber-seat-rim on party-pap-bottom-left  (#a57c67 on #0504ac, min 3)
 ```
 
 ## Gold Absent squares
