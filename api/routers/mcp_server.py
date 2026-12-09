@@ -58,7 +58,7 @@ _COMPACT_JSON_SEPARATORS = (",", ":")
 _NO_HTTP_REQUEST_MESSAGE = "The tool was not called over HTTP."
 
 _SERVER_INSTRUCTIONS = (
-    "Singapore Parliament Hansard from Open Hansard (openhansard.sg), an unofficial site. "
+    "Singapore Parliament Hansard from Open Hansard (openhansard.sg). Not an official Parliament site. "
     "Each tool returns one kind of item: a report, a list of reports, paragraphs, a person or an Act, with the text as the record prints it. "
     "Fields that end in _url hold openhansard.sg addresses of a report, a paragraph, a person or an Act. "
     "The site counts only within one item. It holds no comparison of parties, no ranking of people by a count "
