@@ -2,10 +2,13 @@ import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SkeletonInline } from '@/components/layout/SkeletonInline'
 import { ChartSeats } from '@/components/seats/ChartSeats'
+import { FormLegislatureBar } from '@/components/seats/FormLegislatureBar'
+import { ListLegislatureColumn } from '@/components/seats/ListLegislatureColumn'
 import { ListSeatsNotes } from '@/components/seats/ListSeatsNotes'
 import { NoticeErrorSeats } from '@/components/seats/NoticeErrorSeats'
 import { NoticeNotFoundSeats } from '@/components/seats/NoticeNotFoundSeats'
-import { SelectLegislature } from '@/components/seats/SelectLegislature'
+import { SkeletonLegislatureBar } from '@/components/seats/SkeletonLegislatureBar'
+import { SkeletonLegislatureColumn } from '@/components/seats/SkeletonLegislatureColumn'
 import { SkeletonSeats } from '@/components/seats/SkeletonSeats'
 import { TextSeatsNoteMarker } from '@/components/seats/TextSeatsNoteMarker'
 import { TextSeatsOpening } from '@/components/seats/TextSeatsOpening'
@@ -20,16 +23,30 @@ import {
 import { SEATS_NOTES, SEATS_TITLE } from '@/constants/seats/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLegislatureSeating } from '@/hooks/useLegislatureSeating'
-import { findLegislature, listLegislatures } from '@/lib/legislatureSeating'
+import {
+  findLegislature,
+  groupLegislaturesNewestFirst,
+  listLegislatures,
+} from '@/lib/legislatureSeating'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useMemo } from 'react'
 
 export const Route = createFileRoute('/seats/{-$legislatureKey}')({
   component: function PageSeats() {
     const { legislatureKey } = Route.useParams()
     const navigate = useNavigate()
     const parliaments = useGetAllParliaments()
-    const legislatures =
-      parliaments.data === undefined ? [] : listLegislatures(parliaments.data)
+    const legislatures = useMemo(
+      () =>
+        parliaments.data === undefined
+          ? []
+          : listLegislatures(parliaments.data),
+      [parliaments.data]
+    )
+    const legislatureGroups = useMemo(
+      () => groupLegislaturesNewestFirst(legislatures),
+      [legislatures]
+    )
     const legislature = findLegislature(legislatures, legislatureKey)
     const { seating, isLoadingSeatingError, isRetryingSeating, retrySeating } =
       useLegislatureSeating(legislature)
@@ -62,7 +79,7 @@ export const Route = createFileRoute('/seats/{-$legislatureKey}')({
     }
 
     return (
-      <div className="max-w-[70ch] space-y-8">
+      <div className="space-y-8">
         <PageHeader
           title={
             <>
@@ -77,6 +94,7 @@ export const Route = createFileRoute('/seats/{-$legislatureKey}')({
               <TextSeatsOpening seating={seating} />
             )
           }
+          hasRule={false}
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>
@@ -93,19 +111,33 @@ export const Route = createFileRoute('/seats/{-$legislatureKey}')({
             </Breadcrumb>
           }
         />
-        <div className="space-y-4">
-          <SelectLegislature
-            legislatureKey={legislature?.key ?? ''}
-            legislatures={legislatures}
+        {legislature !== undefined ? (
+          <FormLegislatureBar
+            legislatureKey={legislature.key}
+            legislatures={legislatureGroups.flat()}
             onSelectLegislature={selectLegislature}
           />
-          {seating !== undefined ? (
-            <ChartSeats seating={seating} />
+        ) : (
+          <SkeletonLegislatureBar />
+        )}
+        <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:items-start md:gap-x-12">
+          {legislature !== undefined ? (
+            <ListLegislatureColumn
+              legislatureGroups={legislatureGroups}
+              legislatureKey={legislature.key}
+            />
           ) : (
-            <SkeletonSeats />
+            <SkeletonLegislatureColumn />
           )}
+          <div className="max-w-[70ch] space-y-8">
+            {seating !== undefined ? (
+              <ChartSeats seating={seating} />
+            ) : (
+              <SkeletonSeats />
+            )}
+            {note !== undefined && <ListSeatsNotes note={note} />}
+          </div>
         </div>
-        {note !== undefined && <ListSeatsNotes note={note} />}
       </div>
     )
   },

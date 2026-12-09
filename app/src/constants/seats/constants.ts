@@ -36,6 +36,8 @@ export const ROOM_HEADING_PREFIX = 'At '
 
 export const LEGISLATURE_SELECT_LABEL = 'Parliament'
 
+export const LEGISLATURES_NAV_LABEL = 'Parliaments'
+
 export const SEATS_NOTE_NUMBER = 1
 
 const NO_OPPOSITION_NOTE_TEXT =

@@ -108,6 +108,21 @@ export function listLegislatures(
   return [...assemblies, ...parliaments]
 }
 
+// The Parliaments, then the Legislative Assemblies, each newest first, as the Sittings year column orders its years
+export function groupLegislaturesNewestFirst(
+  legislatures: Legislature[]
+): Legislature[][] {
+  const newestFirst = [...legislatures].reverse()
+  return [
+    newestFirst.filter(
+      (legislature) => legislature.assemblyElectionYear === null
+    ),
+    newestFirst.filter(
+      (legislature) => legislature.assemblyElectionYear !== null
+    ),
+  ].filter((group) => group.length > 0)
+}
+
 // No key is the address /seats, which shows the latest legislature
 export function findLegislature(
   legislatures: Legislature[],

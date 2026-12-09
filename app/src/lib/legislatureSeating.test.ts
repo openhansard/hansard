@@ -10,6 +10,7 @@ import {
   buildLegislatureSeating,
   findLegislature,
   findOpeningSitting,
+  groupLegislaturesNewestFirst,
   type Legislature,
   listLegislatures,
 } from '@/lib/legislatureSeating'
@@ -124,6 +125,27 @@ describe('findLegislature', () => {
     )
     expect(findLegislature(legislatures, undefined)).toBe(PARLIAMENT)
     expect(findLegislature(legislatures, 'parliament-99')).toBeUndefined()
+  })
+})
+
+describe('groupLegislaturesNewestFirst', () => {
+  it('lists the Parliaments, then the Assemblies, each newest first', () => {
+    const groups = groupLegislaturesNewestFirst([
+      ASSEMBLY,
+      {
+        ...ASSEMBLY,
+        key: 'legislative-assembly-1959',
+        assemblyElectionYear: 1959,
+      },
+      { ...PARLIAMENT, key: 'parliament-13', parliamentNumber: 13 },
+      PARLIAMENT,
+    ])
+    expect(
+      groups.map((group) => group.map((legislature) => legislature.key))
+    ).toEqual([
+      ['parliament-14', 'parliament-13'],
+      ['legislative-assembly-1959', 'legislative-assembly-1955'],
+    ])
   })
 })
 
