@@ -44,10 +44,10 @@ _PAGE_PATHS = (
     "/about/how-parliament-works",
     "/about/policies",
 )
-# NOTE: the last day a change rewrote every report page, when the page text gained volume and column numbers; the next change that rewrites every report page moves this date on
-_REPORT_PAGES_LAST_REWRITTEN_DATE = date(2026, 11, 21)
-# NOTE: the last day a change rewrote every person page, when the page text began listing all of a person's reports; the next change that rewrites every person page moves this date on
-_PERSON_PAGES_LAST_REWRITTEN_DATE = date(2026, 11, 21)
+# NOTE: the last day a change rewrote every report page, when report titles dropped the record name; the next change that rewrites every report page moves this date on
+_REPORT_PAGES_LAST_REWRITTEN_DATE = date(2026, 12, 7)
+# NOTE: the last day a change rewrote every person page, when person descriptions gained report years; the next change that rewrites every person page moves this date on
+_PERSON_PAGES_LAST_REWRITTEN_DATE = date(2026, 12, 7)
 # NOTE: a crawler obeys only the most specific group that names it, so the fetchers a person sends, which these groups name, may open /search while other crawlers may not
 _ROBOTS_TXT_LINES = (
     "User-agent: *",
