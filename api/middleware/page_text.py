@@ -190,6 +190,8 @@ _POLICIES_LABEL = "Policies"
 _CHANGES_PATH = "/about/changes"
 _CHANGES_LABEL = "What's new"
 _GITHUB_LABEL = "GitHub"
+_API_DOCS_PATH = "/api/docs"
+_API_DOCS_LABEL = "API"
 _POLICIES_TITLE = "Policies"
 _POLICIES_LAST_REVISED_DATE = date(2026, 12, 3)
 _LAST_REVISED_PREFIX = "Last revised "
@@ -1516,6 +1518,7 @@ def _get_about_html(contact_email: Optional[str]) -> str:
             _get_link_item_html(_CHANGES_PATH, _CHANGES_LABEL),
             _get_link_item_html(_SUPPORT_PATH, _SUPPORT_LINK_TEXT),
             _get_link_item_html(_SOURCE_CODE_URL, _GITHUB_LABEL),
+            _get_link_item_html(_API_DOCS_PATH, _API_DOCS_LABEL),
             "</ul>",
             _get_about_closing_html(contact_email),
             "</main>",

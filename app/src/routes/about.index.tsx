@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/breadcrumb'
 import { ABOUT_NOT_OFFICIAL_SECTION_ID } from '@/constants/about/constants'
 import {
+  API_DOCS_URL,
   CONTACT_EMAIL,
   LINK_CLASS_NAME,
   OFFICIAL_RECORD_SEARCH_URL,
@@ -55,6 +56,7 @@ const ABOUT_LINK_COLUMNS = [
         { label: "What's new", to: '/about/changes' },
         { label: 'Support the site', to: '/support' },
         { label: 'GitHub', href: SOURCE_CODE_URL },
+        { label: 'API', href: API_DOCS_URL },
       ],
     },
   ],
