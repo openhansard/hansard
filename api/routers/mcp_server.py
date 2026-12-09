@@ -59,63 +59,66 @@ _NO_HTTP_REQUEST_MESSAGE = "The tool was not called over HTTP."
 
 _SERVER_INSTRUCTIONS = (
     "Singapore Parliament Hansard from Open Hansard (openhansard.sg), an unofficial site. "
-    "Every tool reads one item at a time and returns the text as the record prints it. "
-    "Quote the openhansard.sg addresses in the fields that end in _url when you cite a report, a paragraph, a person or an Act. "
-    "The site counts only within one item. It does not compare parties, rank people by a count, "
-    "or say how a member's views changed, so do not build that from these tools."
+    "Each tool returns one kind of item: a report, a list of reports, paragraphs, a person or an Act, with the text as the record prints it. "
+    "Fields that end in _url hold openhansard.sg addresses of a report, a paragraph, a person or an Act. "
+    "The site counts only within one item. It holds no comparison of parties, no ranking of people by a count "
+    "and no account of how a member's views changed."
 )
 _RECORD_NOTE = (
-    " The text is the record as printed. Every answer carries openhansard.sg addresses in fields that end in _url."
-    " The site does not count, rank or compare people or parties, and says nothing about how a member's views changed."
+    " The text is the record as printed. Fields that end in _url hold openhansard.sg addresses."
+    " Counts are within one item; the data holds no comparison or ranking of people or parties"
+    " and nothing on how a member's views changed."
 )
 _GET_ALL_ACTS_DESCRIPTION = (
-    "List every Act the site holds, each with its SSO code and title." + _RECORD_NOTE
+    "Lists every Act the site holds, each with its SSO code and title." + _RECORD_NOTE
 )
 _GET_ACT_DESCRIPTION = (
-    "One Act by its SSO code, such as AMA2017: its history entries and, for each, the Bill that made it "
+    "Returns one Act by its SSO code, such as AMA2017: its history entries and, for each, the Bill that made it "
     "with the reports that debated it, in the order the Bill went through Parliament."
     + _RECORD_NOTE
 )
 _GET_REPORT_DESCRIPTION = (
-    "One report in full: a debate, an answer, a statement or a Bill reading, by its slug. "
-    "It returns the paragraphs with their speaker labels as printed, the divisions, pictures and Bill links the report holds, "
-    "and the previous and next report of its sitting. A long report can run to hundreds of kilobytes, "
+    "Returns one report by its slug: a debate, an answer, a statement or a Bill reading. "
+    "It holds the paragraphs with their speaker labels as printed, the divisions, pictures and Bill links, "
+    "and the previous and next report of its sitting. A long report runs to hundreds of kilobytes, "
     "so the paragraphs come a page at a time: first_ordinal is the ordinal to start at (ordinals count up from 1) "
     "and paragraph_count the number of paragraphs, 40 by default and 50 at most. "
     "paragraph_total is the report's whole paragraph count and next_first_ordinal is where the next page starts, null on the last page. "
     "Pictures and divisions are those printed after a paragraph on the page. "
-    "Pass speech_ordinal and speech_anchor from a search result to check that a paragraph link still points at the same words; "
-    "that check covers the whole report, whichever page is returned." + _RECORD_NOTE
+    "With speech_ordinal and speech_anchor from a search result, speech_link says whether that paragraph link "
+    "still points at the same words; the check covers the whole report, whichever page is returned."
+    + _RECORD_NOTE
 )
 _SEARCH_SPEECHES_DESCRIPTION = (
-    "Search paragraphs of the record. Words are matched after stemming. "
-    "Quote a phrase, join alternatives with a capital OR, put a minus sign before a word to leave it out, "
-    "and use connectors such as /3 for words within 3 of each other. "
+    "Searches the paragraphs of the record. Words are matched after stemming. "
+    "A quoted phrase matches as written, a capital OR joins alternatives, a minus sign before a word leaves it out, "
+    "and a connector such as /3 matches words within 3 of each other. "
     "Each result is one paragraph with a snippet, its report and its speaker label. "
     "At least one word or one filter is required. Results come a page at a time, "
     "and the total is a capped count of this one search." + _RECORD_NOTE
 )
 _SEARCH_REPORTS_DESCRIPTION = (
-    "Search the titles of reports, with the same word rules as search_speeches. It does not search the text of a report, "
-    "so a title with no match does not mean no report holds the words; use search_speeches for the text. "
+    "Searches the titles of reports, with the same word rules as search_speeches. It holds titles only, not the text of a report, "
+    "so a title with no match does not mean no report holds the words. "
     "Each result is one report. At least one word or one filter is required. "
     "Results come a page at a time." + _RECORD_NOTE
 )
 _GET_ALL_PERSONS_DESCRIPTION = (
-    "List the people the record names, in name order, not ranked. Each row has the person's id, name, "
+    "Lists the people the record names, in name order, not ranked. Each row has the person's id, name, "
     "openhansard.sg address, the other spellings and printed names, and the first and last year of their terms. "
     "The name parameter keeps the people whose name, other spelling or printed name holds those letters, ignoring case. "
     "The Parliament, party and constituency parameters narrow the list by one Parliament, party or constituency. "
     "Each term, with its party and constituency, is in get_person." + _RECORD_NOTE
 )
 _GET_PERSON_DESCRIPTION = (
-    "One person by id, such as 255: the spellings of their name, each term with its party and constituency, "
+    "Returns one person by id, such as 255: the spellings of their name, each term with its party and constituency, "
     "and for each Parliament the counts of their own paragraphs, questions asked and sittings attended."
     + _RECORD_NOTE
 )
 _GET_PERSON_REPORTS_DESCRIPTION = (
-    "The reports one person spoke in, newest first, a page at a time, each with the number of their paragraphs in it. "
-    "Set report_filter to asked to list only the questions they asked." + _RECORD_NOTE
+    "Lists the reports one person spoke in, newest first, a page at a time, each with the number of their own paragraphs in it. "
+    "With report_filter set to asked, it lists only the questions they asked."
+    + _RECORD_NOTE
 )
 
 _READ_ONLY_ANNOTATIONS = ToolAnnotations(
