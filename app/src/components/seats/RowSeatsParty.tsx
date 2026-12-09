@@ -2,8 +2,10 @@ import { RowPanel } from '@/components/layout/RowPanel'
 import { ListSeatsMembers } from '@/components/seats/ListSeatsMembers'
 import { TooltipSeatsMember } from '@/components/seats/TooltipSeatsMember'
 import { NUMBER_LOCALE } from '@/constants/constants'
+import { NOMINATED_MEMBERS_JOINED_LABEL } from '@/constants/seats/constants'
 import { ChamberBlockKind, type ChamberRow } from '@/lib/chamberRows'
 import { splitIntoRuns } from '@/lib/divisionPanel'
+import { formatSittingDate } from '@/lib/format'
 
 interface RowSeatsPartyProps {
   row: ChamberRow
@@ -26,6 +28,22 @@ function renderSquares(row: ChamberRow) {
   ))
 }
 
+// A row of Nominated Members who joined after the opening gives the day they joined under its label, as a report row's meta line sits under its title (ListPersonBills)
+function renderLabel(row: ChamberRow) {
+  const joinedDate =
+    row.members.find((member) => member.nominatedFrom !== null)
+      ?.nominatedFrom ?? null
+  if (joinedDate === null) return row.block.label
+  return (
+    <span className="flex flex-col gap-1">
+      <span>{row.block.label}</span>
+      <span className="text-muted-foreground">
+        {NOMINATED_MEMBERS_JOINED_LABEL} {formatSittingDate(joinedDate)}
+      </span>
+    </span>
+  )
+}
+
 export function RowSeatsParty({
   row,
   openingDate,
@@ -34,7 +52,7 @@ export function RowSeatsParty({
 }: RowSeatsPartyProps) {
   return (
     <RowPanel
-      label={row.block.label}
+      label={renderLabel(row)}
       squares={renderSquares(row)}
       countText={row.members.length.toLocaleString(NUMBER_LOCALE)}
       hasRuleAbove={hasRuleAbove}

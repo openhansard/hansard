@@ -261,8 +261,16 @@ describe('buildLegislatureSeating', () => {
         ]
       )
     )
-    expect(seating.nominatedFrom).toBe('2020-10-05')
-    expect(seating.nominatedCount).toBe(2)
+    expect(
+      seating.rooms
+        .flatMap((room) => room.rows)
+        .flatMap((row) => row.members)
+        .filter((member) => member.nominatedFrom !== null)
+        .map((member) => [member.name, member.nominatedFrom])
+    ).toEqual([
+      ['Also First', '2020-10-05'],
+      ['First Batch', '2020-10-05'],
+    ])
     expect(listPlacedNames(seating)).toEqual([
       ['Already Seated', 'Also First', 'First Batch', 'House'],
       ['Elsewhere'],

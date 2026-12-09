@@ -61,8 +61,6 @@ export interface SeatsRoom {
 export interface LegislatureSeating {
   openingDate: string
   parliamentNumber: number
-  nominatedFrom: string | null
-  nominatedCount: number
   rooms: SeatsRoom[]
 }
 
@@ -194,45 +192,37 @@ function buildListMember(
   }
 }
 
-interface NominatedBatch {
-  firstSittingDate: string
-  members: ChamberMember[]
-}
-
 // The Nominated Members who first sat on the earliest date any did, drawn at the opening they were not at
 function findNominatedBatch(
   nominatedMembers: OpeningSittingNominatedMemberData[],
   seatedPersonIds: Set<number>
-): NominatedBatch | null {
+): ChamberMember[] {
   const nominated = nominatedMembers.filter(
     (nominatedMember) => !seatedPersonIds.has(nominatedMember.person_id)
   )
-  if (nominated.length === 0) return null
+  if (nominated.length === 0) return []
   const firstSittingDate = nominated
     .map((nominatedMember) => nominatedMember.first_sitting_date)
     .sort()[0]
-  return {
-    firstSittingDate,
-    members: nominated
-      .filter(
-        (nominatedMember) =>
-          nominatedMember.first_sitting_date === firstSittingDate
-      )
-      .map((nominatedMember) => ({
-        name: nominatedMember.person_name,
-        personId: nominatedMember.person_id,
-        personSlug: nominatedMember.person_slug,
-        seat: NOMINATED_MEMBER_SEAT,
-        partyOnDay: '',
-        isSpeaker: false,
-        isFrontBench: false,
-        isLeaderOfOpposition: false,
-        nominatedFrom: firstSittingDate,
-        isExOfficio: false,
-        isNominatedOnList: false,
-      }))
-      .sort(compareChamberMembers),
-  }
+  return nominated
+    .filter(
+      (nominatedMember) =>
+        nominatedMember.first_sitting_date === firstSittingDate
+    )
+    .map((nominatedMember) => ({
+      name: nominatedMember.person_name,
+      personId: nominatedMember.person_id,
+      personSlug: nominatedMember.person_slug,
+      seat: NOMINATED_MEMBER_SEAT,
+      partyOnDay: '',
+      isSpeaker: false,
+      isFrontBench: false,
+      isLeaderOfOpposition: false,
+      nominatedFrom: firstSittingDate,
+      isExOfficio: false,
+      isNominatedOnList: false,
+    }))
+    .sort(compareChamberMembers)
 }
 
 interface RoomMembers {
@@ -281,15 +271,13 @@ export function buildLegislatureSeating(
     heading: room.place === null ? null : `${ROOM_HEADING_PREFIX}${room.place}`,
     rows: buildChamberRows(
       room.members,
-      roomIndex === 0 && batch !== null ? batch.members : [],
+      roomIndex === 0 ? batch : [],
       partyBlocks
     ),
   }))
   return {
     openingDate: legislature.openingDate,
     parliamentNumber: legislature.parliamentNumber,
-    nominatedFrom: batch?.firstSittingDate ?? null,
-    nominatedCount: batch?.members.length ?? 0,
     rooms,
   }
 }
