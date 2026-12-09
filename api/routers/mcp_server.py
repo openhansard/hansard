@@ -22,6 +22,7 @@ from middleware.mcp_request_context import (
     REQUEST_CONTEXT_SCOPE_KEY,
     McpRequestContextMiddleware,
 )
+from schemas.mcp import GetReportPageResponse
 from services import act as act_service
 from services import person as person_service
 from services import report as report_service
@@ -46,6 +47,9 @@ _DEFAULT_PAGE_SIZE = 20
 _MAX_PAGE_SIZE = 100
 _MAX_SPEECH_ANCHOR_LENGTH = 200
 _MAX_REPORT_SLUG_LENGTH = 200
+_DEFAULT_PARAGRAPH_COUNT = 40
+_MAX_PARAGRAPH_COUNT = 50
+_BEFORE_FIRST_PARAGRAPH_ORDINAL = 0
 _LOCAL_HOSTS = ("127.0.0.1:*", "localhost:*", "[::1]:*")
 _LOCAL_ORIGINS = ("http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*")
 _COMPACT_JSON_SEPARATORS = (",", ":")
@@ -72,11 +76,14 @@ _GET_ACT_DESCRIPTION = (
 )
 _GET_REPORT_DESCRIPTION = (
     "One report in full: a debate, an answer, a statement or a Bill reading, by its slug. "
-    "It returns every paragraph with its speaker label as printed, the divisions, pictures and Bill links the report holds, "
+    "It returns the paragraphs with their speaker labels as printed, the divisions, pictures and Bill links the report holds, "
     "and the previous and next report of its sitting. A long report can run to hundreds of kilobytes, "
-    "so find the paragraph with search_speeches first when you need one passage."
-    " Pass speech_ordinal and speech_anchor from a search result to check that a paragraph link still points at the same words."
-    + _RECORD_NOTE
+    "so the paragraphs come a page at a time: first_ordinal is the ordinal to start at (ordinals count up from 1) "
+    "and paragraph_count the number of paragraphs, 40 by default and 50 at most. "
+    "paragraph_total is the report's whole paragraph count and next_first_ordinal is where the next page starts, null on the last page. "
+    "Pictures and divisions are those printed after a paragraph on the page. "
+    "Pass speech_ordinal and speech_anchor from a search result to check that a paragraph link still points at the same words; "
+    "that check covers the whole report, whichever page is returned." + _RECORD_NOTE
 )
 _SEARCH_SPEECHES_DESCRIPTION = (
     "Search paragraphs of the record. Words are matched after stemming. "
@@ -163,6 +170,85 @@ def _raise_app_error_as_tool_error() -> Generator[None, None, None]:
         raise ToolError(error.error_message) from error
 
 
+def _is_placed_on_page(
+    follows_ordinal: Optional[int],
+    page_ordinals: set[int],
+    report_ordinals: set[int],
+    is_first_page: bool,
+    is_last_page: bool,
+) -> bool:
+    if follows_ordinal in page_ordinals:
+        return True
+    if follows_ordinal == _BEFORE_FIRST_PARAGRAPH_ORDINAL:
+        return is_first_page
+    if follows_ordinal not in report_ordinals:
+        return is_last_page
+    return False
+
+
+def _get_report_page(
+    report_slug: str,
+    speech_ordinal: Optional[int],
+    speech_anchor: Optional[str],
+    first_ordinal: int,
+    paragraph_count: int,
+    session: Session,
+) -> GetReportPageResponse:
+    report = report_service.get_report(
+        report_slug, speech_ordinal, speech_anchor, session
+    )
+    later_speeches = [
+        speech for speech in report.speeches if speech.ordinal >= first_ordinal
+    ]
+    page_speeches = later_speeches[:paragraph_count]
+    next_speeches = later_speeches[paragraph_count:]
+    page_ordinals = {speech.ordinal for speech in page_speeches}
+    report_ordinals = {speech.ordinal for speech in report.speeches}
+    is_first_page = len(later_speeches) == len(report.speeches)
+    is_last_page = len(next_speeches) == 0
+    return GetReportPageResponse(
+        **{
+            **dict(report),
+            "speeches": page_speeches,
+            "pictures": [
+                picture
+                for picture in report.pictures
+                if _is_placed_on_page(
+                    picture.follows_ordinal,
+                    page_ordinals,
+                    report_ordinals,
+                    is_first_page,
+                    is_last_page,
+                )
+            ],
+            "division_notes": [
+                division_note
+                for division_note in report.division_notes
+                if _is_placed_on_page(
+                    division_note.count_line_ordinal,
+                    page_ordinals,
+                    report_ordinals,
+                    is_first_page,
+                    is_last_page,
+                )
+            ],
+            "divisions": [
+                division
+                for division in report.divisions
+                if _is_placed_on_page(
+                    division.count_line_ordinal,
+                    page_ordinals,
+                    report_ordinals,
+                    is_first_page,
+                    is_last_page,
+                )
+            ],
+            "paragraph_total": len(report.speeches),
+            "next_first_ordinal": None if is_last_page else next_speeches[0].ordinal,
+        }
+    )
+
+
 def _get_tool_answer(
     get_response: Callable[[Session], BaseModel],
     get_session_to_use: Callable[[], Generator[Session, None, None]],
@@ -240,9 +326,20 @@ def get_report(
     speech_anchor: Annotated[
         Optional[str], Field(max_length=_MAX_SPEECH_ANCHOR_LENGTH)
     ] = None,
+    first_ordinal: Annotated[int, Field(ge=0, le=MAX_INTEGER_COLUMN_VALUE)] = 0,
+    paragraph_count: Annotated[
+        int, Field(ge=1, le=_MAX_PARAGRAPH_COUNT)
+    ] = _DEFAULT_PARAGRAPH_COUNT,
 ) -> str:
     return _get_tool_answer(
-        partial(report_service.get_report, report_slug, speech_ordinal, speech_anchor),
+        partial(
+            _get_report_page,
+            report_slug,
+            speech_ordinal,
+            speech_anchor,
+            first_ordinal,
+            paragraph_count,
+        ),
         get_session,
         ctx,
     )
