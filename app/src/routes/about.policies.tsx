@@ -294,20 +294,15 @@ export const Route = createFileRoute('/about/policies')({
             </code>
             .
           </p>
-          <p className="max-w-prose">
-            Copying the whole archive through the site is not allowed, and there
-            is no bulk download.
-            {RESEARCHERS_FORM_URL && (
-              <>
-                {' '}
-                To ask for more data, use the{' '}
-                <Link to="/researchers" hash={RESEARCHERS_FORM_HEADING_ID}>
-                  researchers&apos; form
-                </Link>{' '}
-                to describe what you need and what it is for.
-              </>
-            )}
-          </p>
+          {RESEARCHERS_FORM_URL && (
+            <p className="max-w-prose">
+              To ask for more data, use the{' '}
+              <Link to="/researchers" hash={RESEARCHERS_FORM_HEADING_ID}>
+                researchers&apos; form
+              </Link>{' '}
+              to describe what you need and what it is for.
+            </p>
+          )}
         </section>
 
         <section aria-labelledby="who-runs" className="space-y-4">

@@ -645,10 +645,6 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         for line in lines
     )
     assert (
-        "<p>Copying the whole archive through the site is not allowed, and there is "
-        "no bulk download.</p>"
-    ) in lines
-    assert (
         f"<p>To report an accessibility issue, email {_POLICIES_EMAIL_LINK}.</p>"
     ) in lines
     assert (
