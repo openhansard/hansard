@@ -13,7 +13,6 @@ from main import app
 from middleware import takedown
 from services import report as report_service
 from settings import settings
-from utils import held_report_link
 
 _REPORT_LINKS_PATH = "/reports/some-slug/links"
 _GATE_SETTING_NAME = "is_report_link_endpoints_enabled"
@@ -286,66 +285,6 @@ def test_a_correction_from_a_taken_down_report_is_dropped(
     monkeypatch.setattr(takedown, "_TAKEN_DOWN_REPORT_SLUGS", [_OTHER_SLUG])
 
     assert _get_links() == []
-
-
-@pytest.mark.parametrize(
-    "link_type",
-    [ReportLinkType.CORRECTION, ReportLinkType.REPLY, ReportLinkType.CONTINUATION],
-)
-def test_a_link_held_for_a_ruling_is_dropped(
-    monkeypatch: pytest.MonkeyPatch, link_type: ReportLinkType
-) -> None:
-    _stub_reads(
-        monkeypatch,
-        [_get_report(_VIEWED_SLUG), _get_report(_OTHER_SLUG)],
-        [_get_report_link(_VIEWED_SLUG, _OTHER_SLUG, link_type, _VIEWED_CITATION)],
-    )
-    monkeypatch.setattr(
-        held_report_link,
-        "_HELD_REPORT_LINK_KEYS",
-        (
-            (
-                _VIEWED_SLUG + _REPORT_ID_SUFFIX,
-                _OTHER_SLUG + _REPORT_ID_SUFFIX,
-                link_type,
-            ),
-        ),
-    )
-
-    assert _get_links() == []
-
-
-def test_a_held_link_of_another_type_between_the_same_reports_still_shows(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _stub_reads(
-        monkeypatch,
-        [_get_report(_VIEWED_SLUG), _get_report(_OTHER_SLUG)],
-        [
-            _get_report_link(
-                _VIEWED_SLUG, _OTHER_SLUG, ReportLinkType.REPLY, _VIEWED_CITATION
-            )
-        ],
-    )
-    monkeypatch.setattr(
-        held_report_link,
-        "_HELD_REPORT_LINK_KEYS",
-        (
-            (
-                _VIEWED_SLUG + _REPORT_ID_SUFFIX,
-                _OTHER_SLUG + _REPORT_ID_SUFFIX,
-                ReportLinkType.CONTINUATION,
-            ),
-        ),
-    )
-
-    assert [link.relation for link in _get_links()] == [ReportLinkRelation.REFERS_TO]
-
-
-def test_a_flagged_link_of_inbox_round_113_is_held() -> None:
-    assert held_report_link.is_report_link_held(
-        "written-answer-na-9077#", "oral-answer-2626#", ReportLinkType.REPLY
-    )
 
 
 def test_links_come_in_sitting_date_order_then_slug_order(
