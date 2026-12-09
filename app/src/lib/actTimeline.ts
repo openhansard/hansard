@@ -7,6 +7,7 @@ import type { SelectCommitteeReportData } from '@/api/reports/getReport'
 import { ACT_EVENT_KIND_SEPARATOR } from '@/constants/acts/constants'
 import { ActEventKind } from '@/constants/acts/enums'
 import {
+  APPENDIX_LABEL,
   DEBATE_LABEL,
   FIRST_READING_LABEL,
   SECOND_READING_CONTINUED_LABEL,
@@ -26,6 +27,7 @@ const PUNCTUATION_PATTERN = /[,.]/g
 const WHITESPACE_PATTERN = /\s+/g
 const TRAILING_YEAR_PATTERN = /\s+(of\s+)?\d{4}$/i
 const ORDINANCE_PATTERN = /\bordinance\b/gi
+const APPENDIX_TITLE_PATTERN = /^appendix\b/i
 
 const ORIGINAL_KINDS = new Set<ActHistoryEntryKind>([
   ActHistoryEntryKind.ACT,
@@ -81,9 +83,9 @@ function isActEventKind(value: string): value is ActEventKind {
   return ACT_EVENT_KINDS.has(value)
 }
 
-// NOTE: one label per report, worked out in date order. A report the record names no reading for reads "Debate", or "Second reading continued" once a second reading has opened and not yet been agreed. A report with the third reading order or the passing line reads "Third reading", and once an order has opened with no passing line, later reports read "Third reading continued".
+// NOTE: one label per report, worked out in date order. A report the record names no reading for reads "Debate", or "Second reading continued" once a second reading has opened and not yet been agreed. A report with the third reading order or the passing line reads "Third reading", and once an order has opened with no passing line, later reports read "Third reading continued". A report whose printed title begins APPENDIX and names no reading reads "Appendix", the record's own word, because it holds tables printed with the debate, not a reading.
 export function getReportLabels(
-  reports: Pick<ActEntryReportData, 'stages'>[]
+  reports: Pick<ActEntryReportData, 'stages' | 'title'>[]
 ): string[] {
   let isSecondReadingOpen = false
   let isSecondReadingAgreed = false
@@ -113,7 +115,9 @@ export function getReportLabels(
       )
     }
     if (labels.length === 0) {
-      if (isThirdReadingContinued) {
+      if (APPENDIX_TITLE_PATTERN.test(report.title)) {
+        labels.push(APPENDIX_LABEL)
+      } else if (isThirdReadingContinued) {
         labels.push(THIRD_READING_CONTINUED_LABEL)
       } else {
         labels.push(isContinued ? SECOND_READING_CONTINUED_LABEL : DEBATE_LABEL)

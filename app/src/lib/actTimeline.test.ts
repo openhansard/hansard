@@ -20,11 +20,12 @@ import { describe, expect, it } from 'vitest'
 function buildReport(
   sittingDate: string,
   stages: BillStage[],
-  slug = `bill-${sittingDate}`
+  slug = `bill-${sittingDate}`,
+  title = 'STRATEGIC GOODS (CONTROL) BILL'
 ): ActEntryReportData {
   return {
     report_slug: slug,
-    title: 'STRATEGIC GOODS (CONTROL) BILL',
+    title,
     report_type: ReportType.BILL,
     sitting_date: sittingDate,
     stages,
@@ -186,6 +187,21 @@ describe('getReportLabels', () => {
         buildReport('1969-12-23', [BillStage.THIRD_READING_ORDER]),
       ])
     ).toEqual(['First reading', 'Second reading', 'Third reading'])
+  })
+
+  it('reads Appendix for a report whose printed title begins APPENDIX and names no reading', () => {
+    expect(
+      getReportLabels([
+        buildReport('1969-12-23', [BillStage.THIRD_READING_ORDER]),
+        buildReport(
+          '1969-12-23',
+          [],
+          'appendix-1969-12-23',
+          'APPENDIX - ABORTION BILL'
+        ),
+        buildReport('1969-12-24', [BillStage.THIRD_READING]),
+      ])
+    ).toEqual(['Third reading', 'Appendix', 'Third reading continued'])
   })
 })
 

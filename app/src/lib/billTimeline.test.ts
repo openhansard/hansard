@@ -46,6 +46,7 @@ function buildBill(
     acts,
     reports: reportSlugs.map((slug) => ({
       report_slug: slug,
+      title: 'SOME BILL',
       sitting_date: `2024-01-0${slug.slice(1)}`,
       stages: [BillStage.SECOND_READING_AGREED],
     })),
@@ -142,21 +143,25 @@ describe('getBillTimelineReadings', () => {
       reports: [
         {
           report_slug: 'w1',
+          title: "WOMEN'S CHARTER (AMENDMENT) BILL",
           sitting_date: '1996-01-18',
           stages: [BillStage.FIRST_READING],
         },
         {
           report_slug: 'w2',
+          title: "WOMEN'S CHARTER (AMENDMENT) BILL",
           sitting_date: '1996-05-02',
           stages: [BillStage.SECOND_READING_ORDER],
         },
         {
           report_slug: 'w3',
+          title: "WOMEN'S CHARTER (AMENDMENT) BILL",
           sitting_date: '1996-08-27',
           stages: [BillStage.THIRD_READING_ORDER],
         },
         {
           report_slug: 'w4',
+          title: "WOMEN'S CHARTER (AMENDMENT) BILL",
           sitting_date: '1996-08-27',
           stages: [BillStage.THIRD_READING],
         },

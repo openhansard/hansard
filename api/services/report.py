@@ -380,6 +380,7 @@ def _get_report_bill_data(report: Report, session: Session) -> Optional[ReportBi
         reports=[
             ReportBillReportData(
                 report_slug=get_report_slug(reading_report.report_id),
+                title=reading_report.title,
                 sitting_date=reading_report.sitting_date.date(),
                 stages=list(
                     dict.fromkeys(

@@ -12,6 +12,8 @@ export const SELECT_COMMITTEE_REPORT_LABEL = 'Select Committee report'
 
 export const DEBATE_LABEL = 'Debate'
 
+export const APPENDIX_LABEL = 'Appendix'
+
 export const FIRST_READING_TITLE_LABEL = 'First reading'
 
 export const SECOND_READING_TITLE_LABEL = 'Second reading'

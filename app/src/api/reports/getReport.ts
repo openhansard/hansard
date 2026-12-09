@@ -57,6 +57,7 @@ export interface AskerData {
 
 export interface ReportBillReportData {
   report_slug: string
+  title: string
   sitting_date: string
   stages: BillStage[]
 }

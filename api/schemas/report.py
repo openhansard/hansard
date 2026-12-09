@@ -53,6 +53,7 @@ class AskerData(BaseModel):
 
 class ReportBillReportData(BaseModel):
     report_slug: str
+    title: str
     sitting_date: date
     stages: list[BillStage]
 
