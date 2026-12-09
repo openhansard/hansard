@@ -4,9 +4,9 @@ from datetime import date
 from html import escape
 from itertools import accumulate
 from typing import Optional
-from urllib.parse import quote, urlencode
 
-from utils.site_address import NO_SAFE_CHARACTERS, REPORT_PATH_PREFIX, SITE_NAME
+from utils.page_address import get_speech_path
+from utils.site_address import SITE_NAME
 from utils.sitting_date import get_sitting_date_label
 
 _MAX_QUOTE_LENGTH = 900
@@ -20,11 +20,8 @@ _BOLD_TAG_NAME = "strong"
 _ITALIC_TAG_NAME = "em"
 _NOT_FOUND_INDEX = -1
 _NO_SPEAKER_LABEL = ""
-_NO_ANCHOR = ""
 _NO_MARKUP = ""
 _NO_SPEAKER_LABEL_HTML = ""
-_SPEECH_ORDINAL_PARAMETER = "s"
-_SPEECH_ANCHOR_PARAMETER = "q"
 _NEW_TAB_LABEL = " (opens in a new tab)"
 # NOTE: the light theme's foreground, muted foreground, separator and link from app/src/palette.css. The page has no background of its own, so the host page's shows through, and no dark theme, because the host's background stays light when the reader's system is dark. A host frame has the fixed height the copied code set, so in a frame too short for the paragraph the quote scrolls and the source line stays in view
 _EMBED_STYLE = (
@@ -121,16 +118,6 @@ def _get_quote_html(transcript: str) -> str:
     return f"{''.join(part_htmls)}{_WORD_SEPARATOR}{_ELLIPSIS}"
 
 
-def _get_speech_path(report_slug: str, ordinal: int, anchor: str) -> str:
-    report_path = f"{REPORT_PATH_PREFIX}{quote(report_slug, safe=NO_SAFE_CHARACTERS)}"
-    if anchor == _NO_ANCHOR:
-        return f"{report_path}#s{ordinal}"
-    query = urlencode(
-        {_SPEECH_ORDINAL_PARAMETER: ordinal, _SPEECH_ANCHOR_PARAMETER: anchor}
-    )
-    return f"{report_path}?{query}"
-
-
 def _get_embed_document_html(title: str, body_html: str) -> str:
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
@@ -156,7 +143,7 @@ def get_speech_embed_html(
     speaker_label: str,
     transcript: str,
 ) -> str:
-    speech_path = _get_speech_path(report_slug, ordinal, anchor)
+    speech_path = get_speech_path(report_slug, ordinal, anchor)
     sitting_date_label = get_sitting_date_label(sitting_date)
     return _get_embed_document_html(
         report_title,
