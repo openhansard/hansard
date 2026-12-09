@@ -5,6 +5,7 @@ from database.engine import get_session
 from exceptions.base import ErrorCode
 from schemas.office import GetAllMinistriesResponse, GetMinistryResponse
 from services import office as office_service
+from utils.api_example import EXAMPLE_MINISTRY_SLUG, get_example_extra
 from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_MINISTRY_SLUG_LENGTH, NO_NUL_BYTE_PATTERN
 
@@ -26,7 +27,9 @@ def get_all_ministries(
 )
 def get_ministry(
     ministry_slug: str = Path(
-        pattern=NO_NUL_BYTE_PATTERN, max_length=MAX_MINISTRY_SLUG_LENGTH
+        pattern=NO_NUL_BYTE_PATTERN,
+        max_length=MAX_MINISTRY_SLUG_LENGTH,
+        json_schema_extra=get_example_extra(EXAMPLE_MINISTRY_SLUG),
     ),
     session: Session = Depends(get_session),
 ) -> GetMinistryResponse:

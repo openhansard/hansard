@@ -8,6 +8,7 @@ from schemas.leave_period import (
     GetPersonLeavePeriodsResponse,
 )
 from services import leave_period as leave_period_service
+from utils.api_example import EXAMPLE_PERSON_ID, get_example_extra
 from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
 from validators.unreleased_endpoint import validate_can_read_leave_endpoint
@@ -23,7 +24,11 @@ router = APIRouter(dependencies=[Depends(validate_can_read_leave_endpoint)])
     tags=["people"],
 )
 def get_person_leave_periods(
-    person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
+    person_id: int = Path(
+        ge=1,
+        le=MAX_INTEGER_COLUMN_VALUE,
+        json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
+    ),
     session: Session = Depends(get_session),
 ) -> GetPersonLeavePeriodsResponse:
     return leave_period_service.get_person_leave_periods(person_id, session)

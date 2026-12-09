@@ -1,0 +1,17 @@
+EXAMPLE_REPORT_SLUG = "written-answer-na-25767"
+EXAMPLE_MATCHED_WORD_QUERY = "policies"
+EXAMPLE_PICTURE_REPORT_SLUG = "written-answer-23348"
+EXAMPLE_PICTURE_SHA256 = (
+    "4f91b9240a9cd3ec518d988fe9e873bbdb327a4b2f80a31f3414a392b0027f33"
+)
+EXAMPLE_ATTACHED_FILES_REPORT_SLUG = "bill-667"
+EXAMPLE_PERSON_ID = 255
+EXAMPLE_SITTING_DATE = "2017-01-09"
+EXAMPLE_PARLIAMENT_NUMBER = 15
+EXAMPLE_SSO_CODE = "AA2004"
+EXAMPLE_MINISTRY_SLUG = "health"
+EXAMPLE_SEARCH_QUERY = "healthcare"
+
+
+def get_example_extra(example: str | int) -> dict[str, str | int]:
+    return {"example": example}

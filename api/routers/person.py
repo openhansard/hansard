@@ -12,6 +12,7 @@ from schemas.person import (
     GetPersonResponse,
 )
 from services import person as person_service
+from utils.api_example import EXAMPLE_PERSON_ID, get_example_extra
 from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE, NO_NUL_BYTE_PATTERN
 
@@ -46,7 +47,11 @@ def get_all_persons(
     responses=get_error_responses(ErrorCode.PERSON_NOT_FOUND),
 )
 def get_person(
-    person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
+    person_id: int = Path(
+        ge=1,
+        le=MAX_INTEGER_COLUMN_VALUE,
+        json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
+    ),
     session: Session = Depends(get_session),
 ) -> GetPersonResponse:
     return person_service.get_person(person_id, session)
@@ -59,7 +64,11 @@ def get_person(
     responses=get_error_responses(ErrorCode.PERSON_NOT_FOUND),
 )
 def get_person_reports(
-    person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
+    person_id: int = Path(
+        ge=1,
+        le=MAX_INTEGER_COLUMN_VALUE,
+        json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
+    ),
     page: int = Query(default=1, ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     page_size: int = Query(default=_DEFAULT_PAGE_SIZE, ge=1, le=_MAX_PAGE_SIZE),
     report_filter: Optional[PersonReportFilter] = Query(default=None, alias="filter"),

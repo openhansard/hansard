@@ -7,6 +7,13 @@ from database.engine import get_search_session, get_session
 from exceptions.base import ErrorCode
 from schemas.report import GetReportMatchedWordsResponse, GetReportResponse
 from services import report as report_service
+from utils.api_example import (
+    EXAMPLE_MATCHED_WORD_QUERY,
+    EXAMPLE_PICTURE_REPORT_SLUG,
+    EXAMPLE_PICTURE_SHA256,
+    EXAMPLE_REPORT_SLUG,
+    get_example_extra,
+)
 from utils.error_responses import get_error_responses
 from validators.request_limits import NO_NUL_BYTE_PATTERN
 from validators.search import validate_can_get_report_matched_words
@@ -29,7 +36,10 @@ router = APIRouter(prefix="/reports", tags=["reports"])
     ),
 )
 def get_report(
-    report_slug: str = Path(pattern=NO_NUL_BYTE_PATTERN),
+    report_slug: str = Path(
+        pattern=NO_NUL_BYTE_PATTERN,
+        json_schema_extra=get_example_extra(EXAMPLE_REPORT_SLUG),
+    ),
     speech_ordinal: Optional[int] = Query(default=None, alias="s", ge=0),
     speech_anchor: Optional[str] = Query(
         default=None, alias="q", max_length=_MAX_SPEECH_ANCHOR_LENGTH
@@ -59,9 +69,15 @@ def get_report(
     ),
 )
 def get_report_matched_words(
-    report_slug: str = Path(pattern=NO_NUL_BYTE_PATTERN),
+    report_slug: str = Path(
+        pattern=NO_NUL_BYTE_PATTERN,
+        json_schema_extra=get_example_extra(EXAMPLE_REPORT_SLUG),
+    ),
     words: str = Query(
-        alias="q", max_length=_MAX_WORDS_LENGTH, pattern=NO_NUL_BYTE_PATTERN
+        alias="q",
+        max_length=_MAX_WORDS_LENGTH,
+        pattern=NO_NUL_BYTE_PATTERN,
+        json_schema_extra=get_example_extra(EXAMPLE_MATCHED_WORD_QUERY),
     ),
     session: Session = Depends(get_search_session),
 ) -> GetReportMatchedWordsResponse:
@@ -80,8 +96,14 @@ def get_report_matched_words(
     ),
 )
 def get_report_picture(
-    report_slug: str = Path(pattern=NO_NUL_BYTE_PATTERN),
-    sha256: str = Path(pattern=_SHA256_PATTERN),
+    report_slug: str = Path(
+        pattern=NO_NUL_BYTE_PATTERN,
+        json_schema_extra=get_example_extra(EXAMPLE_PICTURE_REPORT_SLUG),
+    ),
+    sha256: str = Path(
+        pattern=_SHA256_PATTERN,
+        json_schema_extra=get_example_extra(EXAMPLE_PICTURE_SHA256),
+    ),
     session: Session = Depends(get_session),
 ) -> Response:
     report_picture = report_service.get_report_picture(report_slug, sha256, session)

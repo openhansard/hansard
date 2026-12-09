@@ -9,6 +9,7 @@ from enums import ReportType, SearchSort
 from exceptions.base import ErrorCode
 from schemas.search import SearchReportsResponse, SearchSpeechesResponse
 from services import search as search_service
+from utils.api_example import EXAMPLE_PERSON_ID, EXAMPLE_SEARCH_QUERY, get_example_extra
 from utils.error_responses import get_error_responses
 from validators.request_limits import (
     EARLIEST_SEARCH_DATE,
@@ -57,6 +58,7 @@ def search_speeches(
         alias="q",
         max_length=MAX_SEARCH_QUERY_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
+        json_schema_extra=get_example_extra(EXAMPLE_SEARCH_QUERY),
     ),
     parliament_number: Optional[int] = Query(
         default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
@@ -68,7 +70,12 @@ def search_speeches(
         default=None, ge=EARLIEST_SEARCH_DATE, le=LATEST_SEARCH_DATE
     ),
     report_type: Optional[ReportType] = None,
-    person_id: Optional[int] = Query(default=None, ge=1, le=MAX_INTEGER_COLUMN_VALUE),
+    person_id: Optional[int] = Query(
+        default=None,
+        ge=1,
+        le=MAX_INTEGER_COLUMN_VALUE,
+        json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
+    ),
     constituency: Optional[str] = Query(
         default=None,
         min_length=1,
@@ -153,6 +160,7 @@ def search_reports(
         alias="q",
         max_length=MAX_SEARCH_QUERY_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
+        json_schema_extra=get_example_extra(EXAMPLE_SEARCH_QUERY),
     ),
     parliament_number: Optional[int] = Query(
         default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
