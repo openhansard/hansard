@@ -9,7 +9,26 @@ from enums import ReportType, SearchSort
 from exceptions.base import ErrorCode
 from schemas.search import SearchReportsResponse, SearchSpeechesResponse
 from services import search as search_service
-from utils.api_docs_text import SEARCH_REPORTS_DESCRIPTION, SEARCH_SPEECHES_DESCRIPTION
+from utils.api_docs_text import (
+    PARAMETER_ACT_DESCRIPTION,
+    PARAMETER_CONSTITUENCY_DESCRIPTION,
+    PARAMETER_DATE_FROM_DESCRIPTION,
+    PARAMETER_DATE_TO_DESCRIPTION,
+    PARAMETER_IS_TEXT_AVAILABLE_DESCRIPTION,
+    PARAMETER_MATCHES_PER_REPORT_DESCRIPTION,
+    PARAMETER_MINISTRY_DESCRIPTION,
+    PARAMETER_PAGE_SIZE_DESCRIPTION,
+    PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
+    PARAMETER_PERSON_ID_DESCRIPTION,
+    PARAMETER_Q_REPORTS_DESCRIPTION,
+    PARAMETER_Q_SPEECHES_DESCRIPTION,
+    PARAMETER_REPORT_QUERY_DESCRIPTION,
+    PARAMETER_REPORT_TYPE_DESCRIPTION,
+    PARAMETER_SEARCH_PAGE_DESCRIPTION,
+    PARAMETER_SORT_DESCRIPTION,
+    SEARCH_REPORTS_DESCRIPTION,
+    SEARCH_SPEECHES_DESCRIPTION,
+)
 from utils.api_example import EXAMPLE_PERSON_ID, EXAMPLE_SEARCH_QUERY, get_example_extra
 from utils.error_responses import get_error_responses
 from validators.request_limits import (
@@ -57,6 +76,7 @@ router = APIRouter(prefix="/search", tags=["search"])
 )
 def search_speeches(
     query: str = Query(
+        description=PARAMETER_Q_SPEECHES_DESCRIPTION,
         default="",
         alias="q",
         max_length=MAX_SEARCH_QUERY_LENGTH,
@@ -64,49 +84,82 @@ def search_speeches(
         json_schema_extra=get_example_extra(EXAMPLE_SEARCH_QUERY),
     ),
     parliament_number: Optional[int] = Query(
-        default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
+        description=PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
+        default=None,
+        ge=0,
+        le=MAX_INTEGER_COLUMN_VALUE,
     ),
     date_from: Optional[date] = Query(
-        default=None, ge=EARLIEST_SEARCH_DATE, le=LATEST_SEARCH_DATE
+        description=PARAMETER_DATE_FROM_DESCRIPTION,
+        default=None,
+        ge=EARLIEST_SEARCH_DATE,
+        le=LATEST_SEARCH_DATE,
     ),
     date_to: Optional[date] = Query(
-        default=None, ge=EARLIEST_SEARCH_DATE, le=LATEST_SEARCH_DATE
+        description=PARAMETER_DATE_TO_DESCRIPTION,
+        default=None,
+        ge=EARLIEST_SEARCH_DATE,
+        le=LATEST_SEARCH_DATE,
     ),
-    report_type: Optional[ReportType] = None,
+    report_type: Optional[ReportType] = Query(
+        default=None, description=PARAMETER_REPORT_TYPE_DESCRIPTION
+    ),
     person_id: Optional[int] = Query(
+        description=PARAMETER_PERSON_ID_DESCRIPTION,
         default=None,
         ge=1,
         le=MAX_INTEGER_COLUMN_VALUE,
         json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
     ),
     constituency: Optional[str] = Query(
+        description=PARAMETER_CONSTITUENCY_DESCRIPTION,
         default=None,
         min_length=1,
         max_length=MAX_CONSTITUENCY_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
     report_slug: Optional[str] = Query(
+        description=PARAMETER_REPORT_QUERY_DESCRIPTION,
         default=None,
         alias="report",
         max_length=_MAX_REPORT_SLUG_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
     act_sso_code: Optional[str] = Query(
+        description=PARAMETER_ACT_DESCRIPTION,
         default=None,
         alias="act",
         max_length=MAX_ACT_SSO_CODE_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
     ministry_slug: Optional[str] = Query(
+        description=PARAMETER_MINISTRY_DESCRIPTION,
         default=None,
         alias="ministry",
         max_length=MAX_MINISTRY_SLUG_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
-    sort: SearchSort = SearchSort.RELEVANCE,
-    page: int = Query(default=1, ge=1, le=search_service.MAX_SEARCH_PAGE),
-    page_size: int = Query(default=_DEFAULT_PAGE_SIZE, ge=1, le=_MAX_PAGE_SIZE),
-    matches_per_report: Optional[int] = Query(default=None, ge=1, le=_MAX_PAGE_SIZE),
+    sort: SearchSort = Query(
+        default=SearchSort.RELEVANCE, description=PARAMETER_SORT_DESCRIPTION
+    ),
+    page: int = Query(
+        description=PARAMETER_SEARCH_PAGE_DESCRIPTION,
+        default=1,
+        ge=1,
+        le=search_service.MAX_SEARCH_PAGE,
+    ),
+    page_size: int = Query(
+        description=PARAMETER_PAGE_SIZE_DESCRIPTION,
+        default=_DEFAULT_PAGE_SIZE,
+        ge=1,
+        le=_MAX_PAGE_SIZE,
+    ),
+    matches_per_report: Optional[int] = Query(
+        description=PARAMETER_MATCHES_PER_REPORT_DESCRIPTION,
+        default=None,
+        ge=1,
+        le=_MAX_PAGE_SIZE,
+    ),
     session: Session = Depends(get_search_session),
 ) -> SearchSpeechesResponse:
     validate_can_search_speeches(
@@ -161,6 +214,7 @@ def search_speeches(
 )
 def search_reports(
     query: str = Query(
+        description=PARAMETER_Q_REPORTS_DESCRIPTION,
         default="",
         alias="q",
         max_length=MAX_SEARCH_QUERY_LENGTH,
@@ -168,25 +222,51 @@ def search_reports(
         json_schema_extra=get_example_extra(EXAMPLE_SEARCH_QUERY),
     ),
     parliament_number: Optional[int] = Query(
-        default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
+        description=PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
+        default=None,
+        ge=0,
+        le=MAX_INTEGER_COLUMN_VALUE,
     ),
     date_from: Optional[date] = Query(
-        default=None, ge=EARLIEST_SEARCH_DATE, le=LATEST_SEARCH_DATE
+        description=PARAMETER_DATE_FROM_DESCRIPTION,
+        default=None,
+        ge=EARLIEST_SEARCH_DATE,
+        le=LATEST_SEARCH_DATE,
     ),
     date_to: Optional[date] = Query(
-        default=None, ge=EARLIEST_SEARCH_DATE, le=LATEST_SEARCH_DATE
+        description=PARAMETER_DATE_TO_DESCRIPTION,
+        default=None,
+        ge=EARLIEST_SEARCH_DATE,
+        le=LATEST_SEARCH_DATE,
     ),
-    report_type: Optional[ReportType] = None,
-    is_text_available: Optional[bool] = None,
+    report_type: Optional[ReportType] = Query(
+        default=None, description=PARAMETER_REPORT_TYPE_DESCRIPTION
+    ),
+    is_text_available: Optional[bool] = Query(
+        default=None, description=PARAMETER_IS_TEXT_AVAILABLE_DESCRIPTION
+    ),
     ministry_slug: Optional[str] = Query(
+        description=PARAMETER_MINISTRY_DESCRIPTION,
         default=None,
         alias="ministry",
         max_length=MAX_MINISTRY_SLUG_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
-    sort: SearchSort = SearchSort.RELEVANCE,
-    page: int = Query(default=1, ge=1, le=search_service.MAX_SEARCH_PAGE),
-    page_size: int = Query(default=_DEFAULT_PAGE_SIZE, ge=1, le=_MAX_PAGE_SIZE),
+    sort: SearchSort = Query(
+        default=SearchSort.RELEVANCE, description=PARAMETER_SORT_DESCRIPTION
+    ),
+    page: int = Query(
+        description=PARAMETER_SEARCH_PAGE_DESCRIPTION,
+        default=1,
+        ge=1,
+        le=search_service.MAX_SEARCH_PAGE,
+    ),
+    page_size: int = Query(
+        description=PARAMETER_PAGE_SIZE_DESCRIPTION,
+        default=_DEFAULT_PAGE_SIZE,
+        ge=1,
+        le=_MAX_PAGE_SIZE,
+    ),
     session: Session = Depends(get_search_session),
 ) -> SearchReportsResponse:
     validate_can_search_reports(

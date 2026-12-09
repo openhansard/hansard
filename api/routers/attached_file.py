@@ -10,6 +10,10 @@ from schemas.attached_file import (
     GetSittingAttachedFilesResponse,
 )
 from services import attached_file as attached_file_service
+from utils.api_docs_text import (
+    PARAMETER_REPORT_SLUG_PATH_DESCRIPTION,
+    PARAMETER_SITTING_DATE_DESCRIPTION,
+)
 from utils.api_example import (
     EXAMPLE_ATTACHED_FILES_REPORT_SLUG,
     EXAMPLE_SITTING_DATE,
@@ -34,6 +38,7 @@ router = APIRouter(dependencies=[Depends(validate_can_read_attached_file_endpoin
 )
 def get_report_attached_files(
     report_slug: str = Path(
+        description=PARAMETER_REPORT_SLUG_PATH_DESCRIPTION,
         pattern=NO_NUL_BYTE_PATTERN,
         json_schema_extra=get_example_extra(EXAMPLE_ATTACHED_FILES_REPORT_SLUG),
     ),
@@ -52,7 +57,8 @@ def get_report_attached_files(
 )
 def get_sitting_attached_files(
     sitting_date: date = Path(
-        json_schema_extra=get_example_extra(EXAMPLE_SITTING_DATE)
+        description=PARAMETER_SITTING_DATE_DESCRIPTION,
+        json_schema_extra=get_example_extra(EXAMPLE_SITTING_DATE),
     ),
     session: Session = Depends(get_session),
 ) -> GetSittingAttachedFilesResponse:

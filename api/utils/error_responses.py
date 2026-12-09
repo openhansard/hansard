@@ -7,7 +7,7 @@ from schemas.error import ErrorResponse
 
 _SCHEMA_REFERENCE_PREFIX = "#/components/schemas/"
 _FASTAPI_VALIDATION_SCHEMA_NAME = "HTTPValidationError"
-_VALIDATION_LIST_LINE = "`detail` as a list: a parameter failed its check."
+_VALIDATION_LIST_LINE = "A parameter is missing, has the wrong type, or falls outside its allowed values. `detail` is a list identifying the invalid parameters."
 
 
 def _get_error_response_description(

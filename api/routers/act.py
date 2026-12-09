@@ -5,6 +5,7 @@ from database.engine import get_session
 from exceptions.base import ErrorCode
 from schemas.act import GetActPeopleResponse, GetActResponse, GetAllActsResponse
 from services import act as act_service
+from utils.api_docs_text import PARAMETER_SSO_CODE_DESCRIPTION
 from utils.api_example import EXAMPLE_SSO_CODE, get_example_extra
 from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE, NO_NUL_BYTE_PATTERN
@@ -32,6 +33,7 @@ def get_all_acts(
 )
 def get_act(
     sso_code: str = Path(
+        description=PARAMETER_SSO_CODE_DESCRIPTION,
         pattern=NO_NUL_BYTE_PATTERN,
         json_schema_extra=get_example_extra(EXAMPLE_SSO_CODE),
     ),

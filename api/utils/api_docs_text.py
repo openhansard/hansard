@@ -14,3 +14,64 @@ LIST_OPENING_SITTINGS_DESCRIPTION = "Lists the first sitting of each Parliament 
 LIST_LATEST_SITTING_LEAVE_PERIODS_DESCRIPTION = "Uses the latest sitting with recorded leave entries and returns the periods covering that sitting."
 GET_COVERAGE_DESCRIPTION = "Returns archive counts, sitting dates, and attribution figures by group of Parliaments. `speech_count` counts paragraphs. Attribution shares are fractions from 0 to 1."
 GET_REFRESH_DESCRIPTION = "Returns the latest sitting date with text and the date of the last successful check of Parliament's records, in Singapore time. Dates are null when no successful check is available."
+PARAMETER_Q_SPEECHES_DESCRIPTION = "Search words, up to 256 characters, or leave empty when a filter other than `report` is set."
+PARAMETER_Q_REPORTS_DESCRIPTION = "Words to find in report titles, up to 256 characters, or leave empty when a filter is set."
+PARAMETER_Q_MATCHED_DESCRIPTION = "Search words to highlight, up to 512 characters."
+PARAMETER_S_ORDINAL_DESCRIPTION = "The paragraph's `ordinal` from a speech search result, supplied with `q` to check its link."
+PARAMETER_Q_ANCHOR_DESCRIPTION = "The paragraph's `anchor` from a speech search result, its first eight words, supplied with `s` to check its link."
+PARAMETER_REPORT_SLUG_PATH_DESCRIPTION = (
+    "The `report_slug` from a search result or sitting's reports."
+)
+PARAMETER_SHA256_DESCRIPTION = "The picture's hash from the report's `pictures` list."
+PARAMETER_PERSON_ID_DESCRIPTION = "The `person_id` from `GET /people`."
+PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION = (
+    "The Parliament number, or `0` for the Legislative Assembly from 1955 to 1965."
+)
+PARAMETER_ASSEMBLY_ELECTION_YEAR_DESCRIPTION = (
+    "The Legislative Assembly term's election year: `1955`, `1959`, or `1963`."
+)
+PARAMETER_YEAR_DESCRIPTION = "The calendar year of the sitting."
+PARAMETER_SITTING_DATE_DESCRIPTION = "The sitting date in `YYYY-MM-DD` form."
+PARAMETER_PARTY_DESCRIPTION = "The party name as recorded in a person's membership."
+PARAMETER_CONSTITUENCY_DESCRIPTION = (
+    "The constituency name as recorded in a person's membership."
+)
+PARAMETER_REPORT_FILTER_DESCRIPTION = (
+    "Set to `asked` for only the reports where the person asked the question."
+)
+PARAMETER_PERSON_REPORT_TYPE_DESCRIPTION = (
+    "A report type code, such as `oral-answer`, `written-answer`, or `bill`."
+)
+PARAMETER_REPORT_TYPE_DESCRIPTION = (
+    "A report type code, such as `oral-answer`, `written-answer`, or `bill`."
+)
+PARAMETER_DATE_FROM_DESCRIPTION = (
+    "Include sittings on or after this date, in `YYYY-MM-DD` form."
+)
+PARAMETER_DATE_TO_DESCRIPTION = (
+    "Include sittings on or before this date, in `YYYY-MM-DD` form."
+)
+PARAMETER_REPORT_QUERY_DESCRIPTION = (
+    "A report's `report_slug`, supplied with search words or another filter."
+)
+PARAMETER_ACT_DESCRIPTION = (
+    "An Act's `sso_code` from `GET /acts`, to search the reports linked to its Bills."
+)
+PARAMETER_MINISTRY_DESCRIPTION = "A ministry's `slug` from `GET /offices/ministries`, to search questions put to that ministry."
+PARAMETER_IS_TEXT_AVAILABLE_DESCRIPTION = (
+    "Set to `true` for reports with typed text or `false` for reports without it."
+)
+PARAMETER_SORT_DESCRIPTION = "Order by `relevance` by default, `date` for newest first, or `oldest` for oldest first."
+PARAMETER_SEARCH_PAGE_DESCRIPTION = "Page number from 1 to 50, default 1."
+PARAMETER_PAGE_DESCRIPTION = "Page number starting at 1, default 1."
+PARAMETER_PAGE_SIZE_DESCRIPTION = "Results per page from 1 to 100, default 20."
+PARAMETER_MATCHES_PER_REPORT_DESCRIPTION = (
+    "Limit the matching paragraphs returned from each report to a number from 1 to 100."
+)
+PARAMETER_SSO_CODE_DESCRIPTION = (
+    "The Singapore Statutes Online code from `GET /acts`, such as `AA2004`."
+)
+PARAMETER_MINISTRY_SLUG_DESCRIPTION = "The `slug` from `GET /offices/ministries`."
+PARAMETER_DIVISION_REPORT_SLUG_DESCRIPTION = (
+    "A report's `report_slug`, to return only its recorded votes."
+)

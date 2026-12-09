@@ -10,6 +10,11 @@ from services import report as report_service
 from utils.api_docs_text import (
     GET_REPORT_MATCHED_WORDS_DESCRIPTION,
     GET_REPORT_PICTURE_DESCRIPTION,
+    PARAMETER_Q_ANCHOR_DESCRIPTION,
+    PARAMETER_Q_MATCHED_DESCRIPTION,
+    PARAMETER_REPORT_SLUG_PATH_DESCRIPTION,
+    PARAMETER_S_ORDINAL_DESCRIPTION,
+    PARAMETER_SHA256_DESCRIPTION,
 )
 from utils.api_example import (
     EXAMPLE_MATCHED_WORD_QUERY,
@@ -42,12 +47,18 @@ router = APIRouter(prefix="/reports", tags=["reports"])
 )
 def get_report(
     report_slug: str = Path(
+        description=PARAMETER_REPORT_SLUG_PATH_DESCRIPTION,
         pattern=NO_NUL_BYTE_PATTERN,
         json_schema_extra=get_example_extra(EXAMPLE_REPORT_SLUG),
     ),
-    speech_ordinal: Optional[int] = Query(default=None, alias="s", ge=0),
+    speech_ordinal: Optional[int] = Query(
+        description=PARAMETER_S_ORDINAL_DESCRIPTION, default=None, alias="s", ge=0
+    ),
     speech_anchor: Optional[str] = Query(
-        default=None, alias="q", max_length=_MAX_SPEECH_ANCHOR_LENGTH
+        description=PARAMETER_Q_ANCHOR_DESCRIPTION,
+        default=None,
+        alias="q",
+        max_length=_MAX_SPEECH_ANCHOR_LENGTH,
     ),
     session: Session = Depends(get_session),
 ) -> GetReportResponse:
@@ -77,10 +88,12 @@ def get_report(
 )
 def get_report_matched_words(
     report_slug: str = Path(
+        description=PARAMETER_REPORT_SLUG_PATH_DESCRIPTION,
         pattern=NO_NUL_BYTE_PATTERN,
         json_schema_extra=get_example_extra(EXAMPLE_REPORT_SLUG),
     ),
     words: str = Query(
+        description=PARAMETER_Q_MATCHED_DESCRIPTION,
         alias="q",
         max_length=_MAX_WORDS_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
@@ -106,10 +119,12 @@ def get_report_matched_words(
 )
 def get_report_picture(
     report_slug: str = Path(
+        description=PARAMETER_REPORT_SLUG_PATH_DESCRIPTION,
         pattern=NO_NUL_BYTE_PATTERN,
         json_schema_extra=get_example_extra(EXAMPLE_PICTURE_REPORT_SLUG),
     ),
     sha256: str = Path(
+        description=PARAMETER_SHA256_DESCRIPTION,
         pattern=_SHA256_PATTERN,
         json_schema_extra=get_example_extra(EXAMPLE_PICTURE_SHA256),
     ),

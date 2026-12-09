@@ -15,6 +15,10 @@ from services import sitting as sitting_service
 from utils.api_docs_text import (
     LIST_OPENING_SITTINGS_DESCRIPTION,
     LIST_SITTINGS_DESCRIPTION,
+    PARAMETER_ASSEMBLY_ELECTION_YEAR_DESCRIPTION,
+    PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
+    PARAMETER_SITTING_DATE_DESCRIPTION,
+    PARAMETER_YEAR_DESCRIPTION,
 )
 from utils.api_example import (
     EXAMPLE_PARLIAMENT_NUMBER,
@@ -40,14 +44,20 @@ router = APIRouter(prefix="/sittings", tags=["sittings"])
 )
 def get_all_sittings(
     parliament_number: Optional[int] = Query(
+        description=PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
         default=None,
         ge=0,
         le=MAX_INTEGER_COLUMN_VALUE,
         json_schema_extra=get_example_extra(EXAMPLE_PARLIAMENT_NUMBER),
     ),
-    year: Optional[int] = Query(default=None, ge=1, le=MAX_SITTING_YEAR),
+    year: Optional[int] = Query(
+        description=PARAMETER_YEAR_DESCRIPTION, default=None, ge=1, le=MAX_SITTING_YEAR
+    ),
     assembly_election_year: Optional[int] = Query(
-        default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
+        description=PARAMETER_ASSEMBLY_ELECTION_YEAR_DESCRIPTION,
+        default=None,
+        ge=0,
+        le=MAX_INTEGER_COLUMN_VALUE,
     ),
     session: Session = Depends(get_session),
 ) -> GetAllSittingsResponse:
@@ -79,7 +89,8 @@ def get_all_opening_sittings(
 )
 def get_sitting(
     sitting_date: date = Path(
-        json_schema_extra=get_example_extra(EXAMPLE_SITTING_DATE)
+        description=PARAMETER_SITTING_DATE_DESCRIPTION,
+        json_schema_extra=get_example_extra(EXAMPLE_SITTING_DATE),
     ),
     session: Session = Depends(get_session),
 ) -> GetSittingResponse:
