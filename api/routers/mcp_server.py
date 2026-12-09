@@ -87,8 +87,9 @@ _SEARCH_SPEECHES_DESCRIPTION = (
     "and the total is a capped count of this one search." + _RECORD_NOTE
 )
 _SEARCH_REPORTS_DESCRIPTION = (
-    "Search whole reports of the record by the words in their text, with the same word rules as search_speeches. "
-    "Each result is one report with a snippet. At least one word or one filter is required. "
+    "Search the titles of reports, with the same word rules as search_speeches. It does not search the text of a report, "
+    "so a title with no match does not mean no report holds the words; use search_speeches for the text. "
+    "Each result is one report. At least one word or one filter is required. "
     "Results come a page at a time." + _RECORD_NOTE
 )
 _GET_ALL_PERSONS_DESCRIPTION = (
