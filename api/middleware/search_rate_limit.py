@@ -24,6 +24,17 @@ def _drop_search_times_before(search_times: deque[float], window_start: float) -
         search_times.popleft()
 
 
+def _drop_clients_last_searched_before(window_start: float) -> None:
+    while len(_client_address_to_search_times) > 0:
+        least_recent_search_times = next(iter(_client_address_to_search_times.values()))
+        if (
+            len(least_recent_search_times) > 0
+            and least_recent_search_times[-1] > window_start
+        ):
+            return
+        _client_address_to_search_times.popitem(last=False)
+
+
 def _get_max_searches_per_window(client_address: str) -> int:
     try:
         parsed_address = ip_address(client_address)
@@ -37,6 +48,7 @@ def _get_max_searches_per_window(client_address: str) -> int:
 def record_client_search(client_address: str) -> None:
     searched_at = monotonic()
     with _search_times_lock:
+        _drop_clients_last_searched_before(searched_at - _WINDOW_SECONDS)
         search_times = _client_address_to_search_times.setdefault(
             client_address, deque()
         )
