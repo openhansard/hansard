@@ -11,9 +11,11 @@ const ROW_LAYOUT_CLASS_NAME =
 
 const ROW_RULE_ABOVE_CLASS_NAME = 'border-separator border-t pt-2'
 
-// Firefox can paint one frame of a closing row with the names already out of flow but not yet hidden, so they spill over the panel; a 0×0 clip hides that frame (opacity 0 still let 1 close in 40 through), and visibility: hidden would stop find in page reaching the names
-const FOLDED_NAMES_CLASS_NAME =
-  '[&[hidden]]:absolute [&[hidden]]:size-0 [&[hidden]]:overflow-hidden'
+// The button and its names share one grid item so a folded row stays in flow; Firefox can paint one frame with the names box's old content-visibility, and in flow that frame looks like the open or the folded row instead of names spilled over the panel
+const ROW_GROUP_CLASS_NAME = 'grid @lg:col-span-full @lg:grid-cols-subgrid'
+
+// The panel grids' row gap (gap-y-3 @lg:gap-y-2), set inside the names so a folded box adds no height
+const NAMES_GAP_CLASS_NAME = 'pt-3 @lg:pt-2'
 
 interface RowPanelProps {
   label: ReactNode
@@ -84,7 +86,7 @@ export function RowPanel({
   }
 
   return (
-    <>
+    <div className={ROW_GROUP_CLASS_NAME}>
       <button
         type="button"
         aria-expanded={isOpen}
@@ -102,14 +104,10 @@ export function RowPanel({
       </button>
       <div
         ref={namesRef}
-        className={cn(
-          'col-span-full',
-          FOLDED_NAMES_CLASS_NAME,
-          !hasFullWidthNames && '@lg:col-[2/-1]'
-        )}
+        className={cn('col-span-full', !hasFullWidthNames && '@lg:col-[2/-1]')}
       >
-        {children}
+        <div className={NAMES_GAP_CLASS_NAME}>{children}</div>
       </div>
-    </>
+    </div>
   )
 }

@@ -177,10 +177,6 @@ body[data-scroll-locked]:has([data-slot='select-content']) {
   [hidden='until-found'] {
     display: block !important;
     content-visibility: visible !important;
-    position: static !important;
-    width: auto !important;
-    height: auto !important;
-    overflow: visible !important;
   }
 }
 
