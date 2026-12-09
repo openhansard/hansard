@@ -12,6 +12,7 @@ from schemas.person import (
     GetPersonResponse,
 )
 from services import person as person_service
+from utils.api_docs_text import LIST_PERSON_REPORTS_DESCRIPTION
 from utils.api_example import EXAMPLE_PERSON_ID, get_example_extra
 from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE, NO_NUL_BYTE_PATTERN
@@ -22,7 +23,7 @@ _MAX_PAGE_SIZE = 100
 router = APIRouter(prefix="/people", tags=["people"])
 
 
-@router.get("", status_code=200, operation_id="listPeople")
+@router.get("", status_code=200, operation_id="listPeople", summary="List people")
 def get_all_persons(
     parliament_number: Optional[int] = Query(
         default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
@@ -44,6 +45,7 @@ def get_all_persons(
     "/{person_id}",
     status_code=200,
     operation_id="getPerson",
+    summary="Get a person",
     responses=get_error_responses(ErrorCode.PERSON_NOT_FOUND),
 )
 def get_person(
@@ -61,6 +63,8 @@ def get_person(
     "/{person_id}/reports",
     status_code=200,
     operation_id="listPersonReports",
+    summary="List a person's reports",
+    description=LIST_PERSON_REPORTS_DESCRIPTION,
     responses=get_error_responses(ErrorCode.PERSON_NOT_FOUND),
 )
 def get_person_reports(

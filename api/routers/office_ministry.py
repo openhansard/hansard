@@ -12,7 +12,12 @@ from validators.request_limits import MAX_MINISTRY_SLUG_LENGTH, NO_NUL_BYTE_PATT
 router = APIRouter(prefix="/offices", tags=["offices"])
 
 
-@router.get("/ministries", status_code=200, operation_id="listMinistries")
+@router.get(
+    "/ministries",
+    status_code=200,
+    operation_id="listMinistries",
+    summary="List ministries, portfolios, and offices",
+)
 def get_all_ministries(
     session: Session = Depends(get_session),
 ) -> GetAllMinistriesResponse:
@@ -23,6 +28,7 @@ def get_all_ministries(
     "/ministries/{ministry_slug}",
     status_code=200,
     operation_id="getMinistry",
+    summary="Get a ministry",
     responses=get_error_responses(ErrorCode.OFFICE_MINISTRY_NOT_FOUND),
 )
 def get_ministry(

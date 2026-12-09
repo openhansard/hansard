@@ -7,6 +7,10 @@ from database.engine import get_search_session, get_session
 from exceptions.base import ErrorCode
 from schemas.report import GetReportMatchedWordsResponse, GetReportResponse
 from services import report as report_service
+from utils.api_docs_text import (
+    GET_REPORT_MATCHED_WORDS_DESCRIPTION,
+    GET_REPORT_PICTURE_DESCRIPTION,
+)
 from utils.api_example import (
     EXAMPLE_MATCHED_WORD_QUERY,
     EXAMPLE_PICTURE_REPORT_SLUG,
@@ -31,6 +35,7 @@ router = APIRouter(prefix="/reports", tags=["reports"])
     "/{report_slug}",
     status_code=200,
     operation_id="getReport",
+    summary="Get a report",
     responses=get_error_responses(
         ErrorCode.REPORT_NOT_FOUND, ErrorCode.REPORT_TAKEN_DOWN
     ),
@@ -55,6 +60,8 @@ def get_report(
     "/{report_slug}/matched-words",
     status_code=200,
     operation_id="getReportMatchedWords",
+    summary="Get words to highlight in a report",
+    description=GET_REPORT_MATCHED_WORDS_DESCRIPTION,
     responses=get_error_responses(
         ErrorCode.REPORT_NOT_FOUND,
         ErrorCode.REPORT_TAKEN_DOWN,
@@ -89,6 +96,8 @@ def get_report_matched_words(
     "/{report_slug}/pictures/{sha256}",
     status_code=200,
     operation_id="getReportPicture",
+    summary="Get a report picture",
+    description=GET_REPORT_PICTURE_DESCRIPTION,
     responses=get_error_responses(
         ErrorCode.REPORT_NOT_FOUND,
         ErrorCode.REPORT_PICTURE_NOT_FOUND,

@@ -16,7 +16,7 @@ _MAX_PAGE_SIZE = 100
 router = APIRouter(prefix="/acts", tags=["acts"])
 
 
-@router.get("", status_code=200, operation_id="listActs")
+@router.get("", status_code=200, operation_id="listActs", summary="List Acts")
 def get_all_acts(
     session: Session = Depends(get_session),
 ) -> GetAllActsResponse:
@@ -27,6 +27,7 @@ def get_all_acts(
     "/{sso_code}",
     status_code=200,
     operation_id="getAct",
+    summary="Get an Act",
     responses=get_error_responses(ErrorCode.ACT_NOT_FOUND),
 )
 def get_act(

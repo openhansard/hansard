@@ -26,6 +26,7 @@ router = APIRouter(dependencies=[Depends(validate_can_read_attached_file_endpoin
     "/reports/{report_slug}/attached-files",
     status_code=200,
     operation_id="getReportAttachedFiles",
+    summary="List a report's file references",
     responses=get_error_responses(
         ErrorCode.REPORT_NOT_FOUND, ErrorCode.REPORT_TAKEN_DOWN
     ),
@@ -45,6 +46,7 @@ def get_report_attached_files(
     "/sittings/{sitting_date}/attached-files",
     status_code=200,
     operation_id="getSittingAttachedFiles",
+    summary="List a sitting's attached files",
     responses=get_error_responses(ErrorCode.SITTING_NOT_FOUND),
     tags=["sittings"],
 )

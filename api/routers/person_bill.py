@@ -5,6 +5,7 @@ from database.engine import get_session
 from exceptions.base import ErrorCode
 from schemas.bill import GetPersonBillsResponse
 from services import bill as bill_service
+from utils.api_docs_text import LIST_PERSON_BILLS_DESCRIPTION
 from utils.api_example import EXAMPLE_PERSON_ID, get_example_extra
 from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
@@ -19,6 +20,8 @@ router = APIRouter(prefix="/people", tags=["people"])
     "/{person_id}/bills",
     status_code=200,
     operation_id="listPersonBills",
+    summary="List Bills the person spoke on",
+    description=LIST_PERSON_BILLS_DESCRIPTION,
     responses=get_error_responses(ErrorCode.PERSON_NOT_FOUND),
 )
 def get_person_bills(

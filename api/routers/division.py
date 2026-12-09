@@ -19,7 +19,9 @@ router = APIRouter(
 )
 
 
-@router.get("", status_code=200, operation_id="listDivisions")
+@router.get(
+    "", status_code=200, operation_id="listDivisions", summary="List recorded votes"
+)
 def get_all_divisions(
     page: int = Query(default=1, ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     page_size: int = Query(default=_DEFAULT_PAGE_SIZE, ge=1, le=_MAX_PAGE_SIZE),

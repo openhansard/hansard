@@ -12,6 +12,10 @@ from schemas.sitting import (
     GetSittingResponse,
 )
 from services import sitting as sitting_service
+from utils.api_docs_text import (
+    LIST_OPENING_SITTINGS_DESCRIPTION,
+    LIST_SITTINGS_DESCRIPTION,
+)
 from utils.api_example import (
     EXAMPLE_PARLIAMENT_NUMBER,
     EXAMPLE_SITTING_DATE,
@@ -28,6 +32,8 @@ router = APIRouter(prefix="/sittings", tags=["sittings"])
     "",
     status_code=200,
     operation_id="listSittings",
+    summary="List sittings",
+    description=LIST_SITTINGS_DESCRIPTION,
     responses=get_error_responses(
         ErrorCode.LEGISLATIVE_ASSEMBLY_NOT_FOUND, ErrorCode.SITTING_FILTER_REQUIRED
     ),
@@ -51,7 +57,13 @@ def get_all_sittings(
     )
 
 
-@router.get("/openings", status_code=200, operation_id="listOpeningSittings")
+@router.get(
+    "/openings",
+    status_code=200,
+    operation_id="listOpeningSittings",
+    summary="List opening sittings and members",
+    description=LIST_OPENING_SITTINGS_DESCRIPTION,
+)
 def get_all_opening_sittings(
     session: Session = Depends(get_session),
 ) -> GetAllOpeningSittingsResponse:
@@ -62,6 +74,7 @@ def get_all_opening_sittings(
     "/{sitting_date}",
     status_code=200,
     operation_id="getSitting",
+    summary="Get a sitting",
     responses=get_error_responses(ErrorCode.SITTING_NOT_FOUND),
 )
 def get_sitting(

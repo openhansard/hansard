@@ -9,6 +9,7 @@ from enums import ReportType, SearchSort
 from exceptions.base import ErrorCode
 from schemas.search import SearchReportsResponse, SearchSpeechesResponse
 from services import search as search_service
+from utils.api_docs_text import SEARCH_REPORTS_DESCRIPTION, SEARCH_SPEECHES_DESCRIPTION
 from utils.api_example import EXAMPLE_PERSON_ID, EXAMPLE_SEARCH_QUERY, get_example_extra
 from utils.error_responses import get_error_responses
 from validators.request_limits import (
@@ -34,6 +35,8 @@ router = APIRouter(prefix="/search", tags=["search"])
     "/speeches",
     status_code=200,
     operation_id="searchSpeeches",
+    summary="Search speeches",
+    description=SEARCH_SPEECHES_DESCRIPTION,
     responses=get_error_responses(
         ErrorCode.SEARCH_CONSTITUENCY_NOT_FOUND,
         ErrorCode.REPORT_NOT_FOUND,
@@ -140,6 +143,8 @@ def search_speeches(
     "/reports",
     status_code=200,
     operation_id="searchReports",
+    summary="Search reports",
+    description=SEARCH_REPORTS_DESCRIPTION,
     responses=get_error_responses(
         ErrorCode.SEARCH_MINISTRY_NOT_FOUND,
         ErrorCode.SEARCH_FILTER_REQUIRED,

@@ -21,6 +21,7 @@ router = APIRouter(
     "/{report_slug}/links",
     status_code=200,
     operation_id="getReportLinks",
+    summary="List related reports",
     responses=get_error_responses(
         ErrorCode.REPORT_NOT_FOUND, ErrorCode.REPORT_TAKEN_DOWN
     ),
