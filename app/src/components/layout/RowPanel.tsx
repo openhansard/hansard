@@ -11,6 +11,9 @@ const ROW_LAYOUT_CLASS_NAME =
 
 const ROW_RULE_ABOVE_CLASS_NAME = 'border-separator border-t pt-2'
 
+// Firefox can paint one frame of a closing row with the names already out of flow but not yet hidden, so they spill over the panel; opacity hides that frame, where visibility: hidden would stop find in page reaching the names
+const FOLDED_NAMES_CLASS_NAME = '[&[hidden]]:absolute [&[hidden]]:opacity-0'
+
 interface RowPanelProps {
   label: ReactNode
   squares: ReactNode
@@ -99,7 +102,8 @@ export function RowPanel({
       <div
         ref={namesRef}
         className={cn(
-          'col-span-full [&[hidden]]:absolute',
+          'col-span-full',
+          FOLDED_NAMES_CLASS_NAME,
           !hasFullWidthNames && '@lg:col-[2/-1]'
         )}
       >
