@@ -45,6 +45,35 @@ def _is_route_public(route_context: RouteContext) -> bool:
     return _is_dependant_released(route_context.dependant)
 
 
+def _get_public_tags(route_contexts: list[RouteContext]) -> list[dict[str, str]]:
+    heading_order = (
+        "search",
+        "reports",
+        "people",
+        "sittings",
+        "parliaments",
+        "acts",
+        "divisions",
+        "offices",
+        "coverage",
+        "refresh",
+    )
+    public_tags = dict.fromkeys(
+        str(tag)
+        for route_context in route_contexts
+        if isinstance(route_context.original_route, APIRoute)
+        and route_context.original_route.include_in_schema
+        for tag in route_context.original_route.tags
+    )
+    return [
+        {"name": tag}
+        for tag in (
+            *(tag for tag in heading_order if tag in public_tags),
+            *(tag for tag in public_tags if tag not in heading_order),
+        )
+    ]
+
+
 def _get_servers(root_path: str) -> Optional[list[dict[str, str]]]:
     if root_path == "":
         return None
@@ -52,15 +81,17 @@ def _get_servers(root_path: str) -> Optional[list[dict[str, str]]]:
 
 
 def _get_uncached_public_openapi_schema(app: FastAPI, root_path: str) -> dict[str, Any]:
+    public_route_contexts = [
+        route_context
+        for route_context in iter_route_contexts(app.routes)
+        if _is_route_public(route_context)
+    ]
     return get_openapi(
         title=app.title,
         version=app.version,
         description=_GUIDE_PATH.read_text(),
-        routes=[
-            route_context
-            for route_context in iter_route_contexts(app.routes)
-            if _is_route_public(route_context)
-        ],
+        routes=public_route_contexts,
+        tags=_get_public_tags(public_route_contexts),
         servers=_get_servers(root_path),
     )
 

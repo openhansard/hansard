@@ -1,0 +1,60 @@
+from typing import Any
+
+import pytest
+
+from main import app
+from services.openapi import _get_uncached_public_openapi_schema
+from settings import settings
+
+_RELEASE_SETTING_NAMES = (
+    "is_leave_endpoints_enabled",
+    "is_report_link_endpoints_enabled",
+    "is_attached_file_endpoints_enabled",
+)
+_HEADING_ORDER = (
+    "search",
+    "reports",
+    "people",
+    "sittings",
+    "parliaments",
+    "acts",
+    "divisions",
+    "offices",
+    "coverage",
+    "refresh",
+)
+_RELEASED_OPERATION_COUNT = 26
+
+
+def _get_public_schema(
+    is_released: bool, monkeypatch: pytest.MonkeyPatch
+) -> dict[str, Any]:
+    for setting_name in _RELEASE_SETTING_NAMES:
+        monkeypatch.setattr(settings, setting_name, is_released)
+    return _get_uncached_public_openapi_schema(app, "")
+
+
+def _get_operation_tags(schema: dict[str, Any]) -> set[str]:
+    return {
+        tag
+        for path_item in schema["paths"].values()
+        for operation in path_item.values()
+        for tag in operation["tags"]
+    }
+
+
+def test_the_headings_follow_the_fixed_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    schema = _get_public_schema(True, monkeypatch)
+
+    assert tuple(tag["name"] for tag in schema["tags"]) == _HEADING_ORDER
+    assert sum(len(path_item) for path_item in schema["paths"].values()) == (
+        _RELEASED_OPERATION_COUNT
+    )
+
+
+def test_every_heading_holds_an_operation_while_the_gates_are_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    schema = _get_public_schema(False, monkeypatch)
+
+    assert {tag["name"] for tag in schema["tags"]} == _get_operation_tags(schema)
