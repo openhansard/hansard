@@ -38,6 +38,8 @@ export const LEGISLATURE_SELECT_LABEL = 'Parliament'
 
 export const LEGISLATURES_NAV_LABEL = 'Parliaments'
 
+export const PARLIAMENT_RUN_LABEL = 'Parliament'
+
 export const NOMINATED_MEMBERS_JOINED_LABEL = 'joined on'
 
 export const SEATS_NOTE_NUMBER = 1

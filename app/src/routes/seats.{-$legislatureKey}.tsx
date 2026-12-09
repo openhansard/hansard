@@ -3,12 +3,12 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { SkeletonInline } from '@/components/layout/SkeletonInline'
 import { ChartSeats } from '@/components/seats/ChartSeats'
 import { FormLegislatureBar } from '@/components/seats/FormLegislatureBar'
-import { ListLegislatureColumn } from '@/components/seats/ListLegislatureColumn'
+import { ListLegislatureNumbers } from '@/components/seats/ListLegislatureNumbers'
 import { ListSeatsNotes } from '@/components/seats/ListSeatsNotes'
 import { NoticeErrorSeats } from '@/components/seats/NoticeErrorSeats'
 import { NoticeNotFoundSeats } from '@/components/seats/NoticeNotFoundSeats'
 import { SkeletonLegislatureBar } from '@/components/seats/SkeletonLegislatureBar'
-import { SkeletonLegislatureColumn } from '@/components/seats/SkeletonLegislatureColumn'
+import { SkeletonLegislatureNumbers } from '@/components/seats/SkeletonLegislatureNumbers'
 import { SkeletonSeats } from '@/components/seats/SkeletonSeats'
 import { TextSeatsNoteMarker } from '@/components/seats/TextSeatsNoteMarker'
 import { TextSeatsOpening } from '@/components/seats/TextSeatsOpening'
@@ -23,11 +23,7 @@ import {
 import { SEATS_NOTES, SEATS_TITLE } from '@/constants/seats/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLegislatureSeating } from '@/hooks/useLegislatureSeating'
-import {
-  findLegislature,
-  groupLegislaturesNewestFirst,
-  listLegislatures,
-} from '@/lib/legislatureSeating'
+import { findLegislature, listLegislatures } from '@/lib/legislatureSeating'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useMemo } from 'react'
 
@@ -43,8 +39,8 @@ export const Route = createFileRoute('/seats/{-$legislatureKey}')({
           : listLegislatures(parliaments.data),
       [parliaments.data]
     )
-    const legislatureGroups = useMemo(
-      () => groupLegislaturesNewestFirst(legislatures),
+    const legislaturesNewestFirst = useMemo(
+      () => [...legislatures].reverse(),
       [legislatures]
     )
     const legislature = findLegislature(legislatures, legislatureKey)
@@ -114,29 +110,27 @@ export const Route = createFileRoute('/seats/{-$legislatureKey}')({
         {legislature !== undefined ? (
           <FormLegislatureBar
             legislatureKey={legislature.key}
-            legislatures={legislatureGroups.flat()}
+            legislatures={legislaturesNewestFirst}
             onSelectLegislature={selectLegislature}
           />
         ) : (
           <SkeletonLegislatureBar />
         )}
-        <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)] md:items-start md:gap-x-12">
+        <div className="max-w-[70ch] space-y-8">
           {legislature !== undefined ? (
-            <ListLegislatureColumn
-              legislatureGroups={legislatureGroups}
+            <ListLegislatureNumbers
+              legislatures={legislatures}
               legislatureKey={legislature.key}
             />
           ) : (
-            <SkeletonLegislatureColumn />
+            <SkeletonLegislatureNumbers />
           )}
-          <div className="max-w-[70ch] space-y-8">
-            {seating !== undefined ? (
-              <ChartSeats seating={seating} />
-            ) : (
-              <SkeletonSeats />
-            )}
-            {note !== undefined && <ListSeatsNotes note={note} />}
-          </div>
+          {seating !== undefined ? (
+            <ChartSeats seating={seating} />
+          ) : (
+            <SkeletonSeats />
+          )}
+          {note !== undefined && <ListSeatsNotes note={note} />}
         </div>
       </div>
     )
