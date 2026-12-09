@@ -1,7 +1,9 @@
 import type { GetAllParliamentsResponse } from '@/api/parliaments/getAllParliaments'
-import type { MembershipData, PersonData } from '@/api/people/getAllPersons'
-import type { SittingData } from '@/api/sittings/getAllSittings'
-import type { AttendanceData } from '@/api/sittings/getSitting'
+import type {
+  OpeningSittingData,
+  OpeningSittingMemberData,
+  OpeningSittingNominatedMemberData,
+} from '@/api/sittings/getAllOpeningSittings'
 import { LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER } from '@/constants/constants'
 import { OfficeClass } from '@/constants/offices/enums'
 import {
@@ -64,15 +66,6 @@ export interface LegislatureSeating {
   rooms: SeatsRoom[]
 }
 
-export interface LegislatureSeatingAnswers {
-  legislature: Legislature
-  openingAttendance: AttendanceData[]
-  // The attendance of the sitting after the opening, whose list adds any member the opening list leaves out
-  nextAttendance: AttendanceData[]
-  // GET /people for the Parliament, or for the Assemblies (parliament number 0)
-  persons: PersonData[]
-}
-
 export function buildLegislatureKey(
   parliamentNumber: number,
   assemblyElectionYear: number | null
@@ -124,63 +117,39 @@ export function findLegislature(
   return legislatures.find((legislature) => legislature.key === legislatureKey)
 }
 
-export function findNextSittingDate(
-  sittings: SittingData[],
-  openingDate: string
-): string | null {
-  const laterDates = sittings
-    .map((sitting) => sitting.sitting_date)
-    .filter((sittingDate) => sittingDate > openingDate)
-    .sort()
-  return laterDates.length > 0 ? laterDates[0] : null
-}
-
-function findLegislatureMembership(
-  person: PersonData | undefined,
+export function findOpeningSitting(
+  openingSittings: OpeningSittingData[],
   legislature: Legislature
-): MembershipData | undefined {
-  return person?.memberships.find(
-    (membership) =>
-      membership.is_member &&
-      membership.parliament_number === legislature.parliamentNumber &&
-      membership.legislative_assembly_election_year ===
+): OpeningSittingData | undefined {
+  return openingSittings.find(
+    (openingSitting) =>
+      openingSitting.parliament_number === legislature.parliamentNumber &&
+      openingSitting.legislative_assembly_election_year ===
         legislature.assemblyElectionYear
   )
 }
 
-// A Parliament: the latest dated affiliation started on or before the opening, else the stored party. An Assembly term's party is already the one on its first list, and an official's or an appointed member's names no party
+// An official's or an appointed member's stored party in an Assembly names no party
 function getPartyOnDay(
-  membership: MembershipData | undefined,
+  row: OpeningSittingMemberData,
   legislature: Legislature
 ): string {
-  if (membership === undefined) return ''
-  if (legislature.assemblyElectionYear !== null) {
-    return NO_PARTY_STORED_PARTIES.includes(membership.party)
-      ? ''
-      : membership.party
+  if (
+    legislature.assemblyElectionYear !== null &&
+    NO_PARTY_STORED_PARTIES.includes(row.party)
+  ) {
+    return ''
   }
-  const started = membership.party_affiliations
-    .filter((affiliation) => affiliation.started_on <= legislature.openingDate)
-    .sort((first, second) => first.started_on.localeCompare(second.started_on))
-  return started.length > 0
-    ? started[started.length - 1].party
-    : membership.party
+  return row.party
 }
 
 function buildListMember(
-  row: AttendanceData,
-  personsById: Map<number, PersonData>,
+  row: OpeningSittingMemberData,
   legislature: Legislature
 ): ChamberMember {
   const isLinked = row.person_id !== null
   const isAssembly = legislature.assemblyElectionYear !== null
-  const partyOnDay = getPartyOnDay(
-    findLegislatureMembership(
-      row.person_id === null ? undefined : personsById.get(row.person_id),
-      legislature
-    ),
-    legislature
-  )
+  const partyOnDay = getPartyOnDay(row, legislature)
   return {
     name: isLinked ? row.person_name : row.name,
     personId: row.person_id,
@@ -210,19 +179,6 @@ function buildListMember(
   }
 }
 
-// The opening list plus any member the next list adds. The list prints absent members last, so one alphabetical order keeps a seat from saying who attended
-function listSeatedRows(answers: LegislatureSeatingAnswers): AttendanceData[] {
-  const openingPersonIds = new Set(
-    answers.openingAttendance.map((row) => row.person_id)
-  )
-  return [
-    ...answers.openingAttendance,
-    ...answers.nextAttendance.filter(
-      (row) => row.person_id !== null && !openingPersonIds.has(row.person_id)
-    ),
-  ]
-}
-
 interface NominatedBatch {
   firstSittingDate: string
   members: ChamberMember[]
@@ -230,34 +186,27 @@ interface NominatedBatch {
 
 // The Nominated Members who first sat on the earliest date any did, drawn at the opening they were not at
 function findNominatedBatch(
-  persons: PersonData[],
-  legislature: Legislature,
+  nominatedMembers: OpeningSittingNominatedMemberData[],
   seatedPersonIds: Set<number>
 ): NominatedBatch | null {
-  const nominated = persons.flatMap((person) => {
-    const membership = findLegislatureMembership(person, legislature)
-    if (
-      membership === undefined ||
-      membership.first_sitting_date === null ||
-      !membership.constituencies.includes(NOMINATED_MEMBER_SEAT) ||
-      seatedPersonIds.has(person.person_id)
-    ) {
-      return []
-    }
-    return [{ person, firstSittingDate: membership.first_sitting_date }]
-  })
+  const nominated = nominatedMembers.filter(
+    (nominatedMember) => !seatedPersonIds.has(nominatedMember.person_id)
+  )
   if (nominated.length === 0) return null
   const firstSittingDate = nominated
-    .map((entry) => entry.firstSittingDate)
+    .map((nominatedMember) => nominatedMember.first_sitting_date)
     .sort()[0]
   return {
     firstSittingDate,
     members: nominated
-      .filter((entry) => entry.firstSittingDate === firstSittingDate)
-      .map(({ person }) => ({
-        name: person.canonical_name,
-        personId: person.person_id,
-        personSlug: person.person_slug,
+      .filter(
+        (nominatedMember) =>
+          nominatedMember.first_sitting_date === firstSittingDate
+      )
+      .map((nominatedMember) => ({
+        name: nominatedMember.person_name,
+        personId: nominatedMember.person_id,
+        personSlug: nominatedMember.person_slug,
         seat: NOMINATED_MEMBER_SEAT,
         partyOnDay: '',
         isSpeaker: false,
@@ -278,7 +227,7 @@ interface RoomMembers {
 
 // The House opened in one room unless the oath record puts members in more than one place. Then Parliament House, where a member on no oath list sits, comes first, and the other places follow in the order the list first names them
 function groupMembersByPlace(
-  rows: AttendanceData[],
+  rows: OpeningSittingMemberData[],
   members: ChamberMember[]
 ): RoomMembers[] {
   if (rows.every((row) => row.oath_place === null)) {
@@ -301,19 +250,13 @@ function groupMembersByPlace(
 }
 
 export function buildLegislatureSeating(
-  answers: LegislatureSeatingAnswers
+  legislature: Legislature,
+  openingSitting: OpeningSittingData
 ): LegislatureSeating {
-  const { legislature } = answers
-  const personsById = new Map(
-    answers.persons.map((person) => [person.person_id, person])
-  )
-  const rows = listSeatedRows(answers)
-  const members = rows.map((row) =>
-    buildListMember(row, personsById, legislature)
-  )
+  const rows = openingSitting.members
+  const members = rows.map((row) => buildListMember(row, legislature))
   const batch = findNominatedBatch(
-    answers.persons,
-    legislature,
+    openingSitting.nominated_members,
     new Set(
       rows.flatMap((row) => (row.person_id === null ? [] : [row.person_id]))
     )
