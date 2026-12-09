@@ -22,13 +22,14 @@ from middleware.mcp_request_context import (
     REQUEST_CONTEXT_SCOPE_KEY,
     McpRequestContextMiddleware,
 )
-from schemas.mcp import GetReportPageResponse
+from schemas.mcp import GetPersonListResponse, GetReportPageResponse, PersonListData
+from schemas.person import GetAllPersonsResponse, PersonData
 from services import act as act_service
 from services import person as person_service
 from services import report as report_service
 from services import search as search_service
 from settings import settings
-from utils.page_address import get_json_with_page_addresses
+from utils.page_address import get_json_with_page_addresses, get_person_path
 from utils.site_address import URL_SEPARATOR
 from validators.request_limits import (
     EARLIEST_SEARCH_DATE,
@@ -50,6 +51,7 @@ _MAX_REPORT_SLUG_LENGTH = 200
 _DEFAULT_PARAGRAPH_COUNT = 40
 _MAX_PARAGRAPH_COUNT = 50
 _BEFORE_FIRST_PARAGRAPH_ORDINAL = 0
+_MAX_PERSON_NAME_LENGTH = 200
 _LOCAL_HOSTS = ("127.0.0.1:*", "localhost:*", "[::1]:*")
 _LOCAL_ORIGINS = ("http://127.0.0.1:*", "http://localhost:*", "http://[::1]:*")
 _COMPACT_JSON_SEPARATORS = (",", ":")
@@ -100,11 +102,11 @@ _SEARCH_REPORTS_DESCRIPTION = (
     "Results come a page at a time." + _RECORD_NOTE
 )
 _GET_ALL_PERSONS_DESCRIPTION = (
-    "List the people the record names, each with the spellings of their name, "
-    "and the Parliaments, parties and constituencies of their terms, as printed. "
-    "The filters narrow the list by one Parliament, party or constituency. The list is in name order, not ranked. "
-    "With no filter it runs to about 600 kilobytes, so pass one when you can."
-    + _RECORD_NOTE
+    "List the people the record names, in name order, not ranked. Each row has the person's id, name, "
+    "openhansard.sg address, the other spellings and printed names, and the first and last year of their terms. "
+    "The name parameter keeps the people whose name, other spelling or printed name holds those letters, ignoring case. "
+    "The Parliament, party and constituency parameters narrow the list by one Parliament, party or constituency. "
+    "Each term, with its party and constituency, is in get_person." + _RECORD_NOTE
 )
 _GET_PERSON_DESCRIPTION = (
     "One person by id, such as 255: the spellings of their name, each term with its party and constituency, "
@@ -246,6 +248,61 @@ def _get_report_page(
             "paragraph_total": len(report.speeches),
             "next_first_ordinal": None if is_last_page else next_speeches[0].ordinal,
         }
+    )
+
+
+def _is_person_named(person: PersonData, name: str) -> bool:
+    folded_name = name.casefold()
+    return any(
+        folded_name in printed_name.casefold()
+        for printed_name in (
+            person.canonical_name,
+            *person.name_variants,
+            *(name_spelling.spelling for name_spelling in person.name_spellings),
+        )
+    )
+
+
+def _get_person_list_data(person: PersonData) -> PersonListData:
+    first_years = [
+        membership.first_sitting_date.year
+        for membership in person.memberships
+        if membership.first_sitting_date is not None
+    ]
+    last_years = [
+        membership.last_sitting_date.year
+        for membership in person.memberships
+        if membership.last_sitting_date is not None
+    ]
+    return PersonListData(
+        person_id=person.person_id,
+        canonical_name=person.canonical_name,
+        name_variants=person.name_variants,
+        name_spellings=[
+            name_spelling.spelling for name_spelling in person.name_spellings
+        ],
+        person_url=f"{_get_site_origin()}{get_person_path(person.person_id, person.person_slug)}",
+        first_year=min(first_years, default=None),
+        last_year=max(last_years, default=None),
+    )
+
+
+def _get_person_list(
+    name: Optional[str],
+    parliament_number: Optional[int],
+    party: Optional[str],
+    constituency: Optional[str],
+    session: Session,
+) -> GetPersonListResponse:
+    all_persons: GetAllPersonsResponse = person_service.get_all_persons(
+        parliament_number, party, constituency, session
+    )
+    return GetPersonListResponse(
+        persons=[
+            _get_person_list_data(person)
+            for person in all_persons.persons
+            if name is None or _is_person_named(person, name)
+        ]
     )
 
 
@@ -476,9 +533,17 @@ def get_all_persons(
     constituency: Annotated[
         Optional[str], Field(min_length=1, pattern=NO_NUL_BYTE_PATTERN)
     ] = None,
+    name: Annotated[
+        Optional[str],
+        Field(
+            min_length=1,
+            max_length=_MAX_PERSON_NAME_LENGTH,
+            pattern=NO_NUL_BYTE_PATTERN,
+        ),
+    ] = None,
 ) -> str:
     return _get_tool_answer(
-        partial(person_service.get_all_persons, parliament_number, party, constituency),
+        partial(_get_person_list, name, parliament_number, party, constituency),
         get_session,
         ctx,
     )
