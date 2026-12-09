@@ -95,7 +95,8 @@ _SEARCH_REPORTS_DESCRIPTION = (
 _GET_ALL_PERSONS_DESCRIPTION = (
     "List the people the record names, each with the spellings of their name, "
     "and the Parliaments, parties and constituencies of their terms, as printed. "
-    "The filters narrow the list by one Parliament, party or constituency. The list is in name order, not ranked."
+    "The filters narrow the list by one Parliament, party or constituency. The list is in name order, not ranked. "
+    "With no filter it runs to about 600 kilobytes, so pass one when you can."
     + _RECORD_NOTE
 )
 _GET_PERSON_DESCRIPTION = (
