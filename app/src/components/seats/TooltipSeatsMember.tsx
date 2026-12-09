@@ -4,6 +4,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { useAdjacentTooltip } from '@/hooks/useAdjacentTooltip'
 import type { ChamberBlock } from '@/lib/chamberRows'
 
 interface TooltipSeatsMemberProps {
@@ -11,17 +12,18 @@ interface TooltipSeatsMemberProps {
   name: string
 }
 
-// Radix keeps a hoverable tooltip open while the pointer heads toward it, and the slide-in covers the square, so a pointer sliding along a row was shown the last square's name. This one closes as the pointer leaves and lets the pointer through
 export function TooltipSeatsMember({ block, name }: TooltipSeatsMemberProps) {
+  const { isOpen, openOnPointerEnter, setIsOpen } = useAdjacentTooltip()
+
   return (
-    <Tooltip disableHoverableContent>
-      <TooltipTrigger asChild>
+    <Tooltip open={isOpen} onOpenChange={setIsOpen}>
+      <TooltipTrigger asChild onPointerEnter={openOnPointerEnter}>
         <SwatchSeatsParty
           block={block}
           className="hover:ring-foreground hover:ring-offset-card hover:ring-2 hover:ring-offset-2"
         />
       </TooltipTrigger>
-      <TooltipContent className="pointer-events-none">{name}</TooltipContent>
+      <TooltipContent>{name}</TooltipContent>
     </Tooltip>
   )
 }

@@ -3,10 +3,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { useAdjacentTooltip } from '@/hooks/useAdjacentTooltip'
 import type { OfficeChartPrinting } from '@/lib/officeChart'
 import { cn } from '@/lib/utils'
 import type { CSSProperties, MouseEvent } from 'react'
-import { useState } from 'react'
 
 interface ChartRecordBarProps {
   style: CSSProperties
@@ -17,7 +17,6 @@ interface ChartRecordBarProps {
   printings?: OfficeChartPrinting[]
 }
 
-// Closes as the pointer leaves the bar and lets the pointer through, or a slide across the chart shows the last bar's lines (TooltipSeatsMember)
 export function ChartRecordBar({
   style,
   label,
@@ -26,7 +25,8 @@ export function ChartRecordBar({
   note,
   printings = [],
 }: ChartRecordBarProps) {
-  const [isOpen, setIsOpen] = useState<boolean>(false)
+  const { isOpen, openTooltip, openOnPointerEnter, setIsOpen } =
+    useAdjacentTooltip()
   const shownLines = lines.filter((line) => line !== '')
   const spokenLines = [
     ...shownLines,
@@ -35,12 +35,12 @@ export function ChartRecordBar({
 
   function openOnClick(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
-    setIsOpen(true)
+    openTooltip()
   }
 
   return (
-    <Tooltip open={isOpen} onOpenChange={setIsOpen} disableHoverableContent>
-      <TooltipTrigger asChild>
+    <Tooltip open={isOpen} onOpenChange={setIsOpen}>
+      <TooltipTrigger asChild onPointerEnter={openOnPointerEnter}>
         <button
           type="button"
           aria-label={label}
@@ -56,7 +56,7 @@ export function ChartRecordBar({
       <TooltipContent
         hideWhenDetached
         aria-label={`${spokenLines.join(', ')}${note === '' ? '' : `. ${note}`}`}
-        className="pointer-events-none max-w-72 text-left"
+        className="max-w-72 text-left"
       >
         <p className="font-medium">{title}</p>
         {shownLines.map((line) => (
