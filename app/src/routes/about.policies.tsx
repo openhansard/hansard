@@ -356,7 +356,11 @@ export const Route = createFileRoute('/about/policies')({
           <p className="max-w-prose">
             Open Hansard sets no cookies of its own. Cloudflare sets a 30-minute
             cookie to distinguish bots from people. Cloudflare and DigitalOcean
-            receive visitors&apos; IP addresses.
+            receive visitors&apos; IP addresses. To count searches, the
+            site&apos;s server keeps your IP address only in memory, never on
+            disk or in a log. It forgets the address when it next handles a
+            search after a minute without searches from that address, or when
+            the server restarts.
           </p>
           {ANALYTICS_URL && (
             <>

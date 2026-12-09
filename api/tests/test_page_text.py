@@ -660,7 +660,7 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         "<p>Your browser stores the date of your last visit to help count returning "
         "visitors. This date is never sent to the site.</p>"
     ) in lines
-    assert lines[-2] == "<p>Last revised 3 December 2026.</p>"
+    assert lines[-2] == "<p>Last revised 9 December 2026.</p>"
 
 
 def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
@@ -686,7 +686,7 @@ def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
         line.endswith("keyboard navigation and VoiceOver.</p>") for line in lines
     )
     assert lines[-3].startswith("<p>Open Hansard sets no cookies of its own.")
-    assert lines[-2] == "<p>Last revised 3 December 2026.</p>"
+    assert lines[-2] == "<p>Last revised 9 December 2026.</p>"
 
 
 def test_the_app_page_has_the_empty_root_the_server_fills() -> None:
