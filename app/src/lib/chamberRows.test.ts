@@ -40,11 +40,7 @@ function buildRows(
   members: ChamberMember[],
   nominatedMembers: ChamberMember[] = []
 ) {
-  return buildChamberRows(
-    members,
-    nominatedMembers,
-    buildChamberParties(members)
-  )
+  return buildChamberRows(members, nominatedMembers)
 }
 
 function listRowNames(rows: ReturnType<typeof buildRows>) {

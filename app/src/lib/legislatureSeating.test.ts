@@ -66,9 +66,9 @@ function buildOpeningSitting(
 }
 
 function listPlacedNames(seating: ReturnType<typeof buildLegislatureSeating>) {
-  return seating.rooms.map((room) =>
-    room.rows.flatMap((row) => row.members.map((member) => member.name)).sort()
-  )
+  return seating.rows
+    .flatMap((row) => row.members.map((member) => member.name))
+    .sort()
 }
 
 describe('listLegislatures', () => {
@@ -156,7 +156,7 @@ describe('buildLegislatureSeating', () => {
       ])
     )
     const blockByName = new Map(
-      seating.rooms[0].rows.flatMap((row) =>
+      seating.rows.flatMap((row) =>
         row.members.map((member) => [member.name, row.block.key])
       )
     )
@@ -184,31 +184,12 @@ describe('buildLegislatureSeating', () => {
         }),
       ])
     )
-    const [speakerRow] = seating.rooms[0].rows
+    const [speakerRow] = seating.rows
     expect(speakerRow.block).toBe(SPEAKER_BLOCK)
     expect(speakerRow.members.map((member) => member.name)).toEqual(['Chair'])
   })
 
-  it('splits the House by oath place, Parliament House first with the members on no oath list', () => {
-    const seating = buildLegislatureSeating(
-      PARLIAMENT,
-      buildOpeningSitting(PARLIAMENT, [
-        buildRow(1, 'Elsewhere', { oath_place: 'The Arts House' }),
-        buildRow(2, 'House', { oath_place: 'Parliament House' }),
-        buildRow(3, 'Unlisted'),
-      ])
-    )
-    expect(seating.rooms.map((room) => room.heading)).toEqual([
-      'At Parliament House',
-      'At The Arts House',
-    ])
-    expect(listPlacedNames(seating)).toEqual([
-      ['House', 'Unlisted'],
-      ['Elsewhere'],
-    ])
-  })
-
-  it('draws the earliest batch of Nominated Members missing from the lists, in the first room only', () => {
+  it('draws the earliest batch of Nominated Members missing from the lists', () => {
     const nominated = (
       personId: number,
       name: string,
@@ -224,7 +205,7 @@ describe('buildLegislatureSeating', () => {
       buildOpeningSitting(
         PARLIAMENT,
         [
-          buildRow(1, 'Elsewhere', { oath_place: 'The Arts House' }),
+          buildRow(1, 'Elsewhere'),
           buildRow(2, 'House'),
           buildRow(3, 'Already Seated', {
             constituency: 'Nominated Member',
@@ -240,8 +221,7 @@ describe('buildLegislatureSeating', () => {
       )
     )
     expect(
-      seating.rooms
-        .flatMap((room) => room.rows)
+      seating.rows
         .flatMap((row) => row.members)
         .filter((member) => member.nominatedFrom !== null)
         .map((member) => [member.name, member.nominatedFrom])
@@ -250,8 +230,11 @@ describe('buildLegislatureSeating', () => {
       ['First Batch', '2020-10-05'],
     ])
     expect(listPlacedNames(seating)).toEqual([
-      ['Already Seated', 'Also First', 'First Batch', 'House'],
-      ['Elsewhere'],
+      'Already Seated',
+      'Also First',
+      'Elsewhere',
+      'First Batch',
+      'House',
     ])
   })
 
@@ -270,7 +253,7 @@ describe('buildLegislatureSeating', () => {
         buildRow(3, 'Elected', { party: 'Labour Front' }),
       ])
     )
-    expect(seating.rooms[0].rows.map((row) => row.block.key)).toEqual([
+    expect(seating.rows.map((row) => row.block.key)).toEqual([
       'Labour Front',
       'ex-officio',
       'nominated',

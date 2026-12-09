@@ -29,11 +29,6 @@ export const LEADER_OF_OPPOSITION_OFFICE = 'Leader of the Opposition'
 // The seat opposite the Prime Minister is named from the 14th, the first list to print the office
 export const FIRST_LEADER_OF_OPPOSITION_PARLIAMENT_NUMBER = 14
 
-// The Proclamation of 24 Aug 2020 appointed Parliament House for the opening (report 11296), so a member on no oath list sits there
-export const PARLIAMENT_HOUSE_PLACE = 'Parliament House'
-
-export const ROOM_HEADING_PREFIX = 'At '
-
 export const LEGISLATURE_SELECT_LABEL = 'Parliament'
 
 export const LEGISLATURES_NAV_LABEL = 'Parliaments'
@@ -47,7 +42,7 @@ export const SEATS_NOTE_NUMBER = 1
 const NO_OPPOSITION_NOTE_TEXT =
   'No opposition member was elected at the general election.'
 
-// A note only where the rows show something a reader would not expect: a House with no opposition, or the House in two rooms
+// A note only where the opening held something a reader would not expect: a House with no opposition, or a House that opened in two rooms
 export const SEATS_NOTES: Record<string, SeatsNote> = {
   'parliament-1': {
     text: 'The 13 Barisan Sosialis members shown here boycotted Parliament.',

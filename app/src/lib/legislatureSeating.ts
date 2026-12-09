@@ -14,12 +14,9 @@ import {
   LEGISLATIVE_ASSEMBLY_KEY_PREFIX,
   NO_PARTY_STORED_PARTIES,
   NOMINATED_MEMBER_SEAT,
-  PARLIAMENT_HOUSE_PLACE,
   PARLIAMENT_KEY_PREFIX,
-  ROOM_HEADING_PREFIX,
 } from '@/constants/seats/constants'
 import {
-  buildChamberParties,
   buildChamberRows,
   type ChamberMember,
   type ChamberRow,
@@ -53,15 +50,10 @@ export interface Legislature {
   assemblyElectionYear: number | null
 }
 
-export interface SeatsRoom {
-  heading: string | null
-  rows: ChamberRow[]
-}
-
 export interface LegislatureSeating {
   openingDate: string
   parliamentNumber: number
-  rooms: SeatsRoom[]
+  rows: ChamberRow[]
 }
 
 export function buildLegislatureKey(
@@ -210,59 +202,24 @@ function findNominatedBatch(
     .sort(compareChamberMembers)
 }
 
-interface RoomMembers {
-  place: string | null
-  members: ChamberMember[]
-}
-
-// The House opened in one room unless the oath record puts members in more than one place. Then Parliament House, where a member on no oath list sits, comes first, and the other places follow in the order the list first names them
-function groupMembersByPlace(
-  rows: OpeningSittingMemberData[],
-  members: ChamberMember[]
-): RoomMembers[] {
-  if (rows.every((row) => row.oath_place === null)) {
-    return [{ place: null, members }]
-  }
-  const places = [
-    PARLIAMENT_HOUSE_PLACE,
-    ...new Set(
-      rows
-        .map((row) => row.oath_place)
-        .filter((place) => place !== null && place !== PARLIAMENT_HOUSE_PLACE)
-    ),
-  ]
-  return places.map((place) => ({
-    place,
-    members: members.filter(
-      (_, index) => (rows[index].oath_place ?? PARLIAMENT_HOUSE_PLACE) === place
-    ),
-  }))
-}
-
 export function buildLegislatureSeating(
   legislature: Legislature,
   openingSitting: OpeningSittingData
 ): LegislatureSeating {
-  const rows = openingSitting.members
-  const members = rows.map((row) => buildListMember(row, legislature))
+  const members = openingSitting.members.map((row) =>
+    buildListMember(row, legislature)
+  )
   const batch = findNominatedBatch(
     openingSitting.nominated_members,
     new Set(
-      rows.flatMap((row) => (row.person_id === null ? [] : [row.person_id]))
+      members.flatMap((member) =>
+        member.personId === null ? [] : [member.personId]
+      )
     )
   )
-  const partyBlocks = buildChamberParties(members)
-  const rooms = groupMembersByPlace(rows, members).map((room, roomIndex) => ({
-    heading: room.place === null ? null : `${ROOM_HEADING_PREFIX}${room.place}`,
-    rows: buildChamberRows(
-      room.members,
-      roomIndex === 0 ? batch : [],
-      partyBlocks
-    ),
-  }))
   return {
     openingDate: legislature.openingDate,
     parliamentNumber: legislature.parliamentNumber,
-    rooms,
+    rows: buildChamberRows(members, batch),
   }
 }

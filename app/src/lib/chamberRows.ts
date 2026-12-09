@@ -100,7 +100,6 @@ function getMostCommonPartyKey(members: ChamberMember[]): string | null {
 }
 
 // Every party in seat order: the government party, its coalition (parties with a minister beside the government party's, seated on its side: the Singapore Alliance in 1955), then the opposition from the middle of the front bench opposite, then independents.
-// One order for the whole legislature, so a party keeps its place in both rooms of the 14th
 export function buildChamberParties(members: ChamberMember[]): ChamberBlock[] {
   const seatable = members.filter(isPartyMember)
   const partied = seatable.filter(
@@ -134,12 +133,12 @@ export function buildChamberParties(members: ChamberMember[]): ChamberBlock[] {
   return hasIndependents ? [...partyBlocks, INDEPENDENT_BLOCK] : partyBlocks
 }
 
-// A Speaker with no party, then each party in seat order, then the officials and the Nominated Members, each with its members in this room in name order
+// A Speaker with no party, then each party in seat order, then the officials and the Nominated Members, each with its members in name order
 export function buildChamberRows(
   members: ChamberMember[],
-  nominatedMembers: ChamberMember[],
-  partyBlocks: ChamberBlock[]
+  nominatedMembers: ChamberMember[]
 ): ChamberRow[] {
+  const partyBlocks = buildChamberParties(members)
   const blocksByKey = new Map(partyBlocks.map((block) => [block.key, block]))
 
   function getBlock(member: ChamberMember): ChamberBlock {
