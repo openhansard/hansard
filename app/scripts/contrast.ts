@@ -96,45 +96,37 @@ const PAIRS: Pair[] = [
   ...pairs('chart-bar-hover', ['background', 'chart-shade'], UI_MINIMUM),
   ...pairs('vote-no', SURFACES, UI_MINIMUM),
   ...pairs('attendance-leave', SURFACES, UI_MINIMUM),
-  // The Seats squares for the Speaker and for members of no party
+  // The Seats squares for the Speaker, for members of no party and for each
+  // party with one colour, against the card they sit on
   ...pairs('chamber-no-party', SURFACES, UI_MINIMUM),
   ...pairs('chamber-speaker', ['card'], UI_MINIMUM),
-  // The rim of every Seats square, against the card around it and against both
-  // halves of the most common two-colour square
-  ...pairs(
-    'chamber-seat-rim',
-    ['card', 'party-pap', 'party-pap-bottom-left'],
-    UI_MINIMUM
-  ),
+  ...[
+    'party-wp',
+    'party-psp',
+    'party-spa',
+    'party-labour-front',
+    'party-singapore-alliance',
+    'party-progressive-party',
+    'party-democratic-party',
+    'party-upp',
+  ].flatMap((token) => pairs(token, ['card'], UI_MINIMUM)),
 ]
 
-// Tokens with no contrast minimum (decorative lines, the dialog scrim, and the
-// party colours, whose squares carry a 1px chamber-seat-rim edge) that must
-// still be defined in both themes.
-const REQUIRED = [
-  'separator',
-  'overlay',
-  'party-pap',
-  'party-pap-bottom-left',
-  'party-wp',
-  'party-barisan',
-  'party-barisan-bottom-left',
-  'party-sdp',
-  'party-sdp-bottom-left',
-  'party-spp',
-  'party-spp-bottom-left',
-  'party-sda',
-  'party-sda-bottom-left',
-  'party-psp',
-  'party-spa',
-  'party-umno',
-  'party-umno-bottom-left',
-  'party-labour-front',
-  'party-singapore-alliance',
-  'party-progressive-party',
-  'party-democratic-party',
-  'party-upp',
+// A two-colour Seats square reads against the card when one of its halves
+// does. The other half may be paler: a white or yellow half on the white card
+// can't reach 3:1 and still read as white or yellow.
+const SPLIT_SQUARES: [string, string][] = [
+  ['party-pap', 'party-pap-bottom-left'],
+  ['party-barisan', 'party-barisan-bottom-left'],
+  ['party-sdp', 'party-sdp-bottom-left'],
+  ['party-spp', 'party-spp-bottom-left'],
+  ['party-sda', 'party-sda-bottom-left'],
+  ['party-umno', 'party-umno-bottom-left'],
 ]
+
+// Tokens with no contrast minimum (decorative lines and the dialog scrim) that
+// must still be defined in both themes.
+const REQUIRED = ['separator', 'overlay']
 
 type Theme = Record<string, string>
 
@@ -213,6 +205,22 @@ function check(name: string, theme: Theme): boolean {
     passed &&= ok
     console.log(
       `${ok ? 'pass' : 'FAIL'}  ${ratio.toFixed(2).padStart(5)}  ${pair.foreground} on ${pair.background}  (${foreground} on ${background}, min ${pair.minimum})`
+    )
+  }
+  for (const [topRight, bottomLeft] of SPLIT_SQUARES) {
+    const halves = [theme[topRight], theme[bottomLeft]]
+    if (!halves[0] || !halves[1] || !theme.card) {
+      passed = false
+      console.log(
+        `MISSING  ${topRight} or ${bottomLeft} on card: no 6-digit hex value`
+      )
+      continue
+    }
+    const ratio = Math.max(...halves.map((half) => contrast(half, theme.card)))
+    const ok = ratio >= UI_MINIMUM
+    passed &&= ok
+    console.log(
+      `${ok ? 'pass' : 'FAIL'}  ${ratio.toFixed(2).padStart(5)}  ${topRight} or ${bottomLeft} on card  (${halves.join(' or ')} on ${theme.card}, min ${UI_MINIMUM} for one half)`
     )
   }
   return passed

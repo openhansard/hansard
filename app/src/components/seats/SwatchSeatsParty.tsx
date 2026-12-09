@@ -16,7 +16,6 @@ function getBlockClassName(block: ChamberBlock): string {
   return PARTY_SQUARE_CLASS_NAMES[block.key] ?? NO_PARTY_CLASS_NAME
 }
 
-// Every square takes a mid-tone rim, which stands apart from a white half, a navy half and the floor in both themes
 export function SwatchSeatsParty({
   block,
   className,
@@ -25,7 +24,7 @@ export function SwatchSeatsParty({
   return (
     <span
       className={cn(
-        'border-chamber-seat-rim box-border block size-2 shrink-0 rounded-xs border',
+        'box-border block size-2 shrink-0 rounded-xs',
         getBlockClassName(block),
         className
       )}

@@ -122,27 +122,26 @@ Roles: surface (a background something sits on), text, accent (brand colour and 
 | attendance-leave | accent (Absent square with permission) | #a06f1e | #d8a459 | crest-gold-58 / crest-gold | derived from S19 (v1) / S19 (v1) |
 | chamber-no-party | accent (the squares of Nominated Members, officials and independents) | #281c19 | #eee8d2 | panelling-24 / floor-carpet-93 | derived from C1 / derived from C6 |
 | chamber-speaker | accent (the Speaker's square) | #a68758 | #a68758 | gold-lace / gold-lace | S6 (v1) / S6 (v1) |
-| chamber-seat-rim | border (the rim of every chamber square, set apart from a white half and a navy half in both themes) | #a57c67 | #a57c67 | table-timber-62 / table-timber-62 | derived from C5 / derived from C5 |
-| party-pap | accent (People's Action Party, top right half) | #fdfdfd | #fdfdfd | pap-white / pap-white | Party colours |
-| party-pap-bottom-left | accent (People's Action Party, bottom left half) | #0504ac | #0504ac | pap-blue / pap-blue | Party colours |
-| party-wp | accent (Workers' Party, whole square) | #1968ad | #1968ad | wp-blue / wp-blue | Party colours |
-| party-barisan | accent (Barisan Sosialis, top right half) | #0503aa | #0503aa | barisan-blue / barisan-blue | Party colours |
-| party-barisan-bottom-left | accent (Barisan Sosialis, bottom left half) | #d82228 | #d82228 | barisan-red / barisan-red | Party colours |
-| party-sdp | accent (Singapore Democratic Party, top right half) | #ec0606 | #ec0606 | sdp-red / sdp-red | Party colours |
-| party-sdp-bottom-left | accent (Singapore Democratic Party, bottom left half) | #fdfbfa | #fdfbfa | sdp-white / sdp-white | Party colours |
-| party-spp | accent (Singapore People's Party, top right half) | #0b0892 | #0b0892 | spp-blue / spp-blue | Party colours |
-| party-spp-bottom-left | accent (Singapore People's Party, bottom left half) | #d80808 | #d80808 | spp-red / spp-red | Party colours |
-| party-sda | accent (Singapore Democratic Alliance, top right half) | #d6070b | #d6070b | sda-red / sda-red | Party colours |
-| party-sda-bottom-left | accent (Singapore Democratic Alliance, bottom left half) | #3531a0 | #3531a0 | sda-blue / sda-blue | Party colours |
-| party-psp | accent (Progress Singapore Party, whole square) | #ca0d0f | #ca0d0f | psp-red / psp-red | Party colours |
-| party-spa | accent (Singapore People's Alliance, whole square) | #d30a09 | #d30a09 | spa-red / spa-red | Party colours |
-| party-umno | accent (United Malays National Organisation, top right half) | #f9ec03 | #f9ec03 | umno-yellow / umno-yellow | Party colours |
-| party-umno-bottom-left | accent (United Malays National Organisation, bottom left half) | #e40501 | #e40501 | umno-red / umno-red | Party colours |
-| party-labour-front | accent (Labour Front, whole square) | #aa5634 | #aa5634 | labour-front-band / labour-front-band | Party colours |
-| party-singapore-alliance | accent (Singapore Alliance, whole square) | #00cd00 | #00cd00 | singapore-alliance-band / singapore-alliance-band | Party colours |
-| party-progressive-party | accent (Singapore Progressive Party, whole square) | #7689ed | #7689ed | progressive-party-band / progressive-party-band | Party colours |
-| party-democratic-party | accent (Democratic Party, whole square) | #dd6677 | #dd6677 | democratic-party-band / democratic-party-band | Party colours |
-| party-upp | accent (United People's Party, whole square) | #0056fc | #0056fc | upp-band / upp-band | Party colours |
+| party-pap | accent (People's Action Party, top right half) | #c3ccd4 | #eaf3fc | sky-blue-84 / sky-blue-96 | Party colours |
+| party-pap-bottom-left | accent (People's Action Party, bottom left half) | #24418d | #2f59c8 | pap-blue-40 / pap-blue-50 | Party colours |
+| party-wp | accent (Workers' Party, whole square) | #3f7fb8 | #a0c9f0 | sky-blue-58 / sky-blue-82 | Party colours |
+| party-barisan | accent (Barisan Sosialis, top right half) | #24418d | #5174c4 | barisan-blue-40 / barisan-blue-57 | Party colours |
+| party-barisan-bottom-left | accent (Barisan Sosialis, bottom left half) | #b94547 | #e47b79 | crest-red-55 / crest-red-70 | Party colours |
+| party-sdp | accent (Singapore Democratic Party, top right half) | #b94547 | #e47b79 | crest-red-55 / crest-red-70 | Party colours |
+| party-sdp-bottom-left | accent (Singapore Democratic Party, bottom left half) | #c3ccd4 | #eaf3fc | sky-blue-84 / sky-blue-96 | Party colours |
+| party-spp | accent (Singapore People's Party, top right half) | #27418d | #5473c4 | spp-blue-40 / spp-blue-57 | Party colours |
+| party-spp-bottom-left | accent (Singapore People's Party, bottom left half) | #b94547 | #e47b79 | crest-red-55 / crest-red-70 | Party colours |
+| party-sda | accent (Singapore Democratic Alliance, top right half) | #b94547 | #e47b79 | crest-red-55 / crest-red-70 | Party colours |
+| party-sda-bottom-left | accent (Singapore Democratic Alliance, bottom left half) | #383c8c | #646ec3 | sda-blue-40 / sda-blue-57 | Party colours |
+| party-psp | accent (Progress Singapore Party, whole square) | #b94547 | #e47b79 | crest-red-55 / crest-red-70 | Party colours |
+| party-spa | accent (Singapore People's Alliance, whole square) | #b94547 | #e47b79 | crest-red-55 / crest-red-70 | Party colours |
+| party-umno | accent (United Malays National Organisation, top right half) | #d6d064 | #ddd66b | umno-yellow-84 / umno-yellow-86 | Party colours |
+| party-umno-bottom-left | accent (United Malays National Organisation, bottom left half) | #b94547 | #e47b79 | crest-red-55 / crest-red-70 | Party colours |
+| party-labour-front | accent (Labour Front, whole square) | #a64f17 | #b05925 | table-timber / table-timber-56 | Party colours |
+| party-singapore-alliance | accent (Singapore Alliance, whole square) | #596d2c | #a5b961 | lawn / lawn-sunlit-75 | Party colours |
+| party-progressive-party | accent (Singapore Progressive Party, whole square) | #6474c1 | #90a0e4 | progressive-party-band-58 / progressive-party-band-72 | Party colours |
+| party-democratic-party | accent (Democratic Party, whole square) | #c15c69 | #f3afb5 | democratic-party-band-60 / democratic-party-band-82 | Party colours |
+| party-upp | accent (United People's Party, whole square) | #4f78c7 | #8caeee | upp-band-58 / upp-band-75 | Party colours |
 | border | border | #9d6e56 | #8f6753 | table-timber-58 / table-timber-55 | derived from C5 / derived from C5 |
 | input | border | #9d6e56 | #a57c67 | table-timber-58 / table-timber-62 | derived from C5 / derived from C5 |
 | ring | border (focus) | #a06f1e | #ba873b | crest-gold-58 / crest-gold-66 | derived from S19 (v1) / derived from S19 (v1) |
@@ -170,8 +169,9 @@ Each derived colour keeps its parent's OKLCH hue. L is OKLCH lightness (0 to 1),
 | table-timber-33 | #4a2d1e | C5 table-timber | L 0.33, C 0.05 | accent (dark) |
 | table-timber-43 | #674837 | C5 table-timber | L 0.43, C 0.05 | muted-foreground (light), highlight (dark) |
 | table-timber-55 | #8f6753 | C5 table-timber | L 0.55, C 0.06 | border (dark) |
+| table-timber-56 | #b05925 | C5 table-timber | L 0.56, C 0.13 | party-labour-front (dark) |
 | table-timber-58 | #9d6e56 | C5 table-timber | L 0.58, C 0.07 | border (light), input (light) |
-| table-timber-62 | #a57c67 | C5 table-timber | L 0.62, C 0.06 | band-border (dark), input (dark), chamber-seat-rim |
+| table-timber-62 | #a57c67 | C5 table-timber | L 0.62, C 0.06 | band-border (dark), input (dark) |
 | table-timber-83 | #e1bfae | C5 table-timber | L 0.83, C 0.045 | separator (light), highlight (light) |
 | table-timber-84 | #e4c2b2 | C5 table-timber | L 0.84, C 0.045 | secondary-active (light) |
 | table-timber-87 | #ebcdbe | C5 table-timber | L 0.87, C 0.04 | secondary-hover (light) |
@@ -188,6 +188,12 @@ Each derived colour keeps its parent's OKLCH hue. L is OKLCH lightness (0 to 1),
 | orchid-lilac-80 | #dca4f9 | S20 (v1) orchid-lilac | L 0.80, C 0.13 | visited (dark) |
 | crest-gold-58 | #a06f1e | S19 (v1) crest-gold | L 0.58 | ring (light) |
 | crest-gold-66 | #ba873b | S19 (v1) crest-gold | L 0.66 | ring (dark) |
+| sky-blue-58 | #3f7fb8 | S22 (v1) sky-blue | L 0.58, C 0.11 | party-wp (light) |
+| sky-blue-82 | #a0c9f0 | S22 (v1) sky-blue | L 0.82, C 0.07 | party-wp (dark) |
+| sky-blue-84 | #c3ccd4 | S22 (v1) sky-blue | L 0.84, C 0.015 | party-pap (light), party-sdp-bottom-left (light) |
+| sky-blue-96 | #eaf3fc | S22 (v1) sky-blue | L 0.96, C 0.015 | party-pap (dark), party-sdp-bottom-left (dark) |
+| crest-red-55 | #b94547 | S18 (v1) crest-red | L 0.55, C 0.15 | the red of every party (light) |
+| crest-red-70 | #e47b79 | S18 (v1) crest-red | L 0.70, C 0.13 | the red of every party (dark) |
 
 Why the steps:
 
@@ -206,57 +212,60 @@ Why the steps:
 
 ## Party colours
 
-The Seats page fills each member's square with the colours of their party on the day, as Royce ruled on 7 Dec 2026. A square with two colours is split on the diagonal from its top left corner to its bottom right, and a square with one colour is solid. Every square has a 1px edge in `chamber-seat-rim`, which carries the 3:1 contrast, so the party tokens have no minimum. The edge is the timber at L 0.62 in both themes, because an edge in the text colour matched the PAP's white in dark and its blue in light, and that half merged with it (Royce's ruling of 9 Dec 2026). The two halves blend across one pixel at the diagonal, because Chrome paints a hard colour stop with no smoothing and the edge stepped unevenly. Several fills alone are under 3:1 on the card, such as the PAP's white in light and its blue in dark.
+The Seats page fills each member's square with the colours of their party on the day, as Royce ruled on 7 Dec 2026. A square with two colours is split on the diagonal from its top left corner to its bottom right. A square with one colour is solid. The two halves blend across one pixel at the diagonal, because Chrome paints a hard colour stop with no smoothing and the edge stepped unevenly. The squares have no edge, as on a sitting page's Attendance panel.
 
-The values come from the party images on https://www.sg-elections.com/political-parties.html, fetched 7 Dec 2026 and not committed. Each image is the party's ballot symbol inside a band of colour. The band is that site's colour, not the party's, so a square takes the symbol's own colours: the commonest top right and the next bottom left. Five symbols are drawn only in their band's colour, so those parties take the band colour, as Royce ruled on 7 Dec 2026. Two parties follow Royce's words instead. The PAP takes a white top right and a blue bottom left. The Workers' Party takes a solid blue, the primary colour of the stylesheet on https://www.wp.sg, because no image on the elections page shows its blue. Every named colour below is used by its party's token in both themes.
+The colours fit the site, Royce's pick of 9 Dec 2026 (inbox round 153, Draft 1). Each party keeps its hue family. Its lightness and chroma move onto the steps of the site's own accents: L 0.40 to 0.60 in light, near `info`, `success` and `visited`, and L 0.56 to 0.86 in dark, near `info` and `success`. Where a party's hue sits near a site colour, the party takes that colour. Every red is the crest red. The PAP's and the SDP's white is a pale step of the sky blue, because nothing white shows on the white card. The Workers' Party is the sky blue, the Labour Front the table timber and the Singapore Alliance the lawn. The navy halves, UMNO's yellow and the bands of the Singapore Progressive Party, the Democratic Party and the United People's Party keep their party's own hue. Those hues come from the party images on https://www.sg-elections.com/political-parties.html, fetched 7 Dec 2026 and not committed.
 
-| Party | Tokens | Top right, or whole | Bottom left | Source |
-|---|---|---|---|---|
-| People's Action Party | party-pap, party-pap-bottom-left | pap-white #fdfdfd | pap-blue #0504ac | sg-elections.com, white and blue as Royce named them |
-| Workers' Party | party-wp | wp-blue #1968ad | none, solid | wp.sg stylesheet, `--primary--400`, as Royce named it |
-| Barisan Sosialis | party-barisan, party-barisan-bottom-left | barisan-blue #0503aa | barisan-red #d82228 | sg-elections.com, symbol |
-| Singapore Democratic Party | party-sdp, party-sdp-bottom-left | sdp-red #ec0606 | sdp-white #fdfbfa | sg-elections.com, symbol |
-| Singapore People's Party | party-spp, party-spp-bottom-left | spp-blue #0b0892 | spp-red #d80808 | sg-elections.com, symbol |
-| Singapore Democratic Alliance | party-sda, party-sda-bottom-left | sda-red #d6070b | sda-blue #3531a0 | sg-elections.com, symbol |
-| Progress Singapore Party | party-psp | psp-red #ca0d0f | none, solid | sg-elections.com, symbol |
-| Singapore People's Alliance | party-spa | spa-red #d30a09 | none, solid | sg-elections.com, symbol |
-| United Malays National Organisation | party-umno, party-umno-bottom-left | umno-yellow #f9ec03 | umno-red #e40501 | sg-elections.com, symbol |
-| Labour Front | party-labour-front | labour-front-band #aa5634 | none, solid | sg-elections.com, band |
-| Singapore Alliance | party-singapore-alliance | singapore-alliance-band #00cd00 | none, solid | sg-elections.com, band |
-| Singapore Progressive Party | party-progressive-party | progressive-party-band #7689ed | none, solid | sg-elections.com, band |
-| Democratic Party | party-democratic-party | democratic-party-band #dd6677 | none, solid | sg-elections.com, band |
-| United People's Party | party-upp | upp-band #0056fc | none, solid | sg-elections.com, band |
+Every square reaches 3:1 on the card through one half at least, and `pnpm contrast` checks a two-colour square by its stronger half. Three halves are paler in light: the PAP's and the SDP's white (1.63:1) and UMNO's yellow (1.61:1). A white or yellow half can't reach 3:1 on the white card and still read as white or yellow. In dark the PAP's blue half is 2.61:1. It is darker than the Workers' Party's blue so that the two stay apart, after Royce found them too close on 9 Dec 2026. The other half of each of those squares is 5.2:1 or more.
 
-A party with no colours here, independents, the officials and the Nominated Members take `chamber-no-party`, and the Speaker takes `chamber-speaker`.
+| Party | Tokens | Top right, or whole: light / dark | Bottom left: light / dark |
+|---|---|---|---|
+| People's Action Party | party-pap, party-pap-bottom-left | sky-blue-84 / sky-blue-96 | pap-blue-40 / pap-blue-50 |
+| Workers' Party | party-wp | sky-blue-58 / sky-blue-82 | none, solid |
+| Barisan Sosialis | party-barisan, party-barisan-bottom-left | barisan-blue-40 / barisan-blue-57 | crest-red-55 / crest-red-70 |
+| Singapore Democratic Party | party-sdp, party-sdp-bottom-left | crest-red-55 / crest-red-70 | sky-blue-84 / sky-blue-96 |
+| Singapore People's Party | party-spp, party-spp-bottom-left | spp-blue-40 / spp-blue-57 | crest-red-55 / crest-red-70 |
+| Singapore Democratic Alliance | party-sda, party-sda-bottom-left | crest-red-55 / crest-red-70 | sda-blue-40 / sda-blue-57 |
+| Progress Singapore Party | party-psp | crest-red-55 / crest-red-70 | none, solid |
+| Singapore People's Alliance | party-spa | crest-red-55 / crest-red-70 | none, solid |
+| United Malays National Organisation | party-umno, party-umno-bottom-left | umno-yellow-84 / umno-yellow-86 | crest-red-55 / crest-red-70 |
+| Labour Front | party-labour-front | table-timber / table-timber-56 | none, solid |
+| Singapore Alliance | party-singapore-alliance | lawn / lawn-sunlit-75 | none, solid |
+| Singapore Progressive Party | party-progressive-party | progressive-party-band-58 / -72 | none, solid |
+| Democratic Party | party-democratic-party | democratic-party-band-60 / -82 | none, solid |
+| United People's Party | party-upp | upp-band-58 / upp-band-75 | none, solid |
+
+A step of a party's own hue keeps its parent's OKLCH hue. Each parent is the party's colour on sg-elections.com.
+
+| Name | Value | Parent | How |
+|---|---|---|---|
+| pap-blue-40 | #24418d | pap-blue #0504ac | L 0.40, C 0.13 |
+| pap-blue-50 | #2f59c8 | pap-blue #0504ac | L 0.50, C 0.18 |
+| barisan-blue-40 | #24418d | barisan-blue #0503aa | L 0.40, C 0.13 |
+| barisan-blue-57 | #5174c4 | barisan-blue #0503aa | L 0.57, C 0.13 |
+| spp-blue-40 | #27418d | spp-blue #0b0892 | L 0.40, C 0.13 |
+| spp-blue-57 | #5473c4 | spp-blue #0b0892 | L 0.57, C 0.13 |
+| sda-blue-40 | #383c8c | sda-blue #3531a0 | L 0.40, C 0.13 |
+| sda-blue-57 | #646ec3 | sda-blue #3531a0 | L 0.57, C 0.13 |
+| umno-yellow-84 | #d6d064 | umno-yellow #f9ec03 | L 0.84, C 0.13 |
+| umno-yellow-86 | #ddd66b | umno-yellow #f9ec03 | L 0.86, C 0.13 |
+| progressive-party-band-58 | #6474c1 | progressive-party-band #7689ed | L 0.58, C 0.12 |
+| progressive-party-band-72 | #90a0e4 | progressive-party-band #7689ed | L 0.72, C 0.10 |
+| democratic-party-band-60 | #c15c69 | democratic-party-band #dd6677 | L 0.60, C 0.13 |
+| democratic-party-band-82 | #f3afb5 | democratic-party-band #dd6677 | L 0.82, C 0.08 |
+| upp-band-58 | #4f78c7 | upp-band #0056fc | L 0.58, C 0.13 |
+| upp-band-75 | #8caeee | upp-band #0056fc | L 0.75, C 0.10 |
+
+Independents, the officials and the Nominated Members take `chamber-no-party`. A Speaker with no party, chosen from outside the House, takes `chamber-speaker`.
 
 ## Contrast
 
-Minimums: 4.5:1 for text (WCAG 2.2 AA, 1.4.3); 3:1 for the borders of controls (`border`, `input`), focus rings, the band, status and budget edges, the chart's bars and the Seats squares (1.4.11). `separator`, `overlay` and the `party-` tokens have no minimum: WCAG 2.2 AA sets no ratio for decorative lines, the overlay is a scrim, and a party's square carries its edge. The checker only requires that each exists in both themes. Output of `pnpm contrast` from `app/`, unedited:
+Minimums: 4.5:1 for text (WCAG 2.2 AA, 1.4.3); 3:1 for the borders of controls (`border`, `input`), focus rings, the band, status and budget edges, the chart's bars and the Seats squares (1.4.11). A two-colour Seats square passes when one of its halves reaches 3:1 on the card. `separator` and `overlay` have no minimum: WCAG 2.2 AA sets no ratio for decorative lines, and the overlay is a scrim. The checker only requires that each exists in both themes. Output of `pnpm contrast` from `app/`, unedited:
 
 ```
 light
 pass  separator #e1bfae (no minimum)
 pass  overlay #22110c (no minimum)
-pass  party-pap #fdfdfd (no minimum)
-pass  party-pap-bottom-left #0504ac (no minimum)
-pass  party-wp #1968ad (no minimum)
-pass  party-barisan #0503aa (no minimum)
-pass  party-barisan-bottom-left #d82228 (no minimum)
-pass  party-sdp #ec0606 (no minimum)
-pass  party-sdp-bottom-left #fdfbfa (no minimum)
-pass  party-spp #0b0892 (no minimum)
-pass  party-spp-bottom-left #d80808 (no minimum)
-pass  party-sda #d6070b (no minimum)
-pass  party-sda-bottom-left #3531a0 (no minimum)
-pass  party-psp #ca0d0f (no minimum)
-pass  party-spa #d30a09 (no minimum)
-pass  party-umno #f9ec03 (no minimum)
-pass  party-umno-bottom-left #e40501 (no minimum)
-pass  party-labour-front #aa5634 (no minimum)
-pass  party-singapore-alliance #00cd00 (no minimum)
-pass  party-progressive-party #7689ed (no minimum)
-pass  party-democratic-party #dd6677 (no minimum)
-pass  party-upp #0056fc (no minimum)
 pass  14.74  foreground on background  (#281c19 on #f8f2dc, min 4.5)
 pass  13.35  foreground on muted  (#281c19 on #f7e3da, min 4.5)
 pass  12.19  foreground on secondary  (#281c19 on #f3d8ca, min 4.5)
@@ -341,33 +350,24 @@ pass   4.39  attendance-leave on card  (#a06f1e on #ffffff, min 3)
 pass  14.74  chamber-no-party on background  (#281c19 on #f8f2dc, min 3)
 pass  16.53  chamber-no-party on card  (#281c19 on #ffffff, min 3)
 pass   3.37  chamber-speaker on card  (#a68758 on #ffffff, min 3)
-pass   3.70  chamber-seat-rim on card  (#a57c67 on #ffffff, min 3)
-pass   3.64  chamber-seat-rim on party-pap  (#a57c67 on #fdfdfd, min 3)
-pass   3.51  chamber-seat-rim on party-pap-bottom-left  (#a57c67 on #0504ac, min 3)
+pass   4.25  party-wp on card  (#3f7fb8 on #ffffff, min 3)
+pass   5.24  party-psp on card  (#b94547 on #ffffff, min 3)
+pass   5.24  party-spa on card  (#b94547 on #ffffff, min 3)
+pass   5.60  party-labour-front on card  (#a64f17 on #ffffff, min 3)
+pass   5.76  party-singapore-alliance on card  (#596d2c on #ffffff, min 3)
+pass   4.37  party-progressive-party on card  (#6474c1 on #ffffff, min 3)
+pass   4.20  party-democratic-party on card  (#c15c69 on #ffffff, min 3)
+pass   4.34  party-upp on card  (#4f78c7 on #ffffff, min 3)
+pass   9.48  party-pap or party-pap-bottom-left on card  (#c3ccd4 or #24418d on #ffffff, min 3 for one half)
+pass   9.48  party-barisan or party-barisan-bottom-left on card  (#24418d or #b94547 on #ffffff, min 3 for one half)
+pass   5.24  party-sdp or party-sdp-bottom-left on card  (#b94547 or #c3ccd4 on #ffffff, min 3 for one half)
+pass   9.43  party-spp or party-spp-bottom-left on card  (#27418d or #b94547 on #ffffff, min 3 for one half)
+pass   9.58  party-sda or party-sda-bottom-left on card  (#b94547 or #383c8c on #ffffff, min 3 for one half)
+pass   5.24  party-umno or party-umno-bottom-left on card  (#d6d064 or #b94547 on #ffffff, min 3 for one half)
 
 dark
 pass  separator #4d332c (no minimum)
 pass  overlay #22110c (no minimum)
-pass  party-pap #fdfdfd (no minimum)
-pass  party-pap-bottom-left #0504ac (no minimum)
-pass  party-wp #1968ad (no minimum)
-pass  party-barisan #0503aa (no minimum)
-pass  party-barisan-bottom-left #d82228 (no minimum)
-pass  party-sdp #ec0606 (no minimum)
-pass  party-sdp-bottom-left #fdfbfa (no minimum)
-pass  party-spp #0b0892 (no minimum)
-pass  party-spp-bottom-left #d80808 (no minimum)
-pass  party-sda #d6070b (no minimum)
-pass  party-sda-bottom-left #3531a0 (no minimum)
-pass  party-psp #ca0d0f (no minimum)
-pass  party-spa #d30a09 (no minimum)
-pass  party-umno #f9ec03 (no minimum)
-pass  party-umno-bottom-left #e40501 (no minimum)
-pass  party-labour-front #aa5634 (no minimum)
-pass  party-singapore-alliance #00cd00 (no minimum)
-pass  party-progressive-party #7689ed (no minimum)
-pass  party-democratic-party #dd6677 (no minimum)
-pass  party-upp #0056fc (no minimum)
 pass  14.83  foreground on background  (#eee8d2 on #22110c, min 4.5)
 pass  12.00  foreground on muted  (#eee8d2 on #38231d, min 4.5)
 pass  10.88  foreground on secondary  (#eee8d2 on #422922, min 4.5)
@@ -452,9 +452,20 @@ pass   7.24  attendance-leave on card  (#d8a459 on #301b16, min 3)
 pass  14.83  chamber-no-party on background  (#eee8d2 on #22110c, min 3)
 pass  13.22  chamber-no-party on card  (#eee8d2 on #301b16, min 3)
 pass   4.81  chamber-speaker on card  (#a68758 on #301b16, min 3)
-pass   4.39  chamber-seat-rim on card  (#a57c67 on #301b16, min 3)
-pass   3.64  chamber-seat-rim on party-pap  (#a57c67 on #fdfdfd, min 3)
-pass   3.51  chamber-seat-rim on party-pap-bottom-left  (#a57c67 on #0504ac, min 3)
+pass   9.36  party-wp on card  (#a0c9f0 on #301b16, min 3)
+pass   5.72  party-psp on card  (#e47b79 on #301b16, min 3)
+pass   5.72  party-spa on card  (#e47b79 on #301b16, min 3)
+pass   3.32  party-labour-front on card  (#b05925 on #301b16, min 3)
+pass   7.51  party-singapore-alliance on card  (#a5b961 on #301b16, min 3)
+pass   6.44  party-progressive-party on card  (#90a0e4 on #301b16, min 3)
+pass   8.97  party-democratic-party on card  (#f3afb5 on #301b16, min 3)
+pass   7.27  party-upp on card  (#8caeee on #301b16, min 3)
+pass  14.47  party-pap or party-pap-bottom-left on card  (#eaf3fc or #2f59c8 on #301b16, min 3 for one half)
+pass   5.72  party-barisan or party-barisan-bottom-left on card  (#5174c4 or #e47b79 on #301b16, min 3 for one half)
+pass  14.47  party-sdp or party-sdp-bottom-left on card  (#e47b79 or #eaf3fc on #301b16, min 3 for one half)
+pass   5.72  party-spp or party-spp-bottom-left on card  (#5473c4 or #e47b79 on #301b16, min 3 for one half)
+pass   5.72  party-sda or party-sda-bottom-left on card  (#e47b79 or #646ec3 on #301b16, min 3 for one half)
+pass  10.75  party-umno or party-umno-bottom-left on card  (#ddd66b or #e47b79 on #301b16, min 3 for one half)
 ```
 
 ## Gold Absent squares
