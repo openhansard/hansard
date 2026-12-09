@@ -23,7 +23,7 @@ from settings import WebsiteSettings
 website_settings = WebsiteSettings()
 
 
-# NOTE: the fill runs on a thread so the platform's health check never waits for it; the lifespan is here, not in main.py, because Starlette does not run a mounted app's lifespan
+# NOTE: the fill runs on a thread so the platform's health check never waits for it; the lifespan is here, not in main.py, because Starlette does not run a mounted app's lifespan, which is also why it enters the API app's own
 @asynccontextmanager
 async def _fill_caches_at_startup(_: FastAPI) -> AsyncIterator[None]:
     # NOTE: a full collection fires on about 1 request in 20 and scans every object made at startup; freezing moves them out of the collector, and the pause falls from 25.7 to 1.9 ms
@@ -32,7 +32,8 @@ async def _fill_caches_at_startup(_: FastAPI) -> AsyncIterator[None]:
         target=fill_coverage_parliament_ministry_and_sitemap_caches_after_each_refresh,
         daemon=True,
     ).start()
-    yield
+    async with api_app.router.lifespan_context(api_app):
+        yield
 
 
 app = FastAPI(

@@ -1,6 +1,14 @@
+from typing import Optional
 from urllib.parse import quote, urlencode
 
-from utils.site_address import NO_SAFE_CHARACTERS, REPORT_PATH_PREFIX
+from pydantic import JsonValue
+
+from utils.site_address import (
+    ACT_PATH_PREFIX,
+    NO_SAFE_CHARACTERS,
+    PERSON_PATH_PREFIX,
+    REPORT_PATH_PREFIX,
+)
 
 _NO_ANCHOR = ""
 _SPEECH_ORDINAL_PARAMETER = "s"
@@ -19,3 +27,59 @@ def get_speech_path(report_slug: str, ordinal: int, anchor: str) -> str:
         {_SPEECH_ORDINAL_PARAMETER: ordinal, _SPEECH_ANCHOR_PARAMETER: anchor}
     )
     return f"{report_path}?{query}"
+
+
+def get_person_path(person_id: int, person_slug: str) -> str:
+    return f"{PERSON_PATH_PREFIX}{person_id}-{person_slug}"
+
+
+def get_act_path(sso_code: str) -> str:
+    return f"{ACT_PATH_PREFIX}{quote(sso_code, safe=NO_SAFE_CHARACTERS)}"
+
+
+def _get_node_addresses(
+    node: dict[str, JsonValue], site_origin: str, report_slug: Optional[str]
+) -> dict[str, str]:
+    addresses: dict[str, str] = {}
+    own_report_slug = node.get("report_slug")
+    ordinal = node.get("ordinal")
+    anchor = node.get("anchor")
+    person_id = node.get("person_id")
+    person_slug = node.get("person_slug")
+    sso_code = node.get("sso_code")
+    if isinstance(own_report_slug, str):
+        addresses["report_url"] = f"{site_origin}{get_report_path(own_report_slug)}"
+    if report_slug is not None and isinstance(ordinal, int) and isinstance(anchor, str):
+        addresses["paragraph_url"] = (
+            f"{site_origin}{get_speech_path(report_slug, ordinal, anchor)}"
+        )
+    if isinstance(person_id, int) and isinstance(person_slug, str):
+        addresses["person_url"] = (
+            f"{site_origin}{get_person_path(person_id, person_slug)}"
+        )
+    if isinstance(sso_code, str):
+        addresses["act_url"] = f"{site_origin}{get_act_path(sso_code)}"
+    return addresses
+
+
+def get_json_with_page_addresses(
+    node: JsonValue, site_origin: str, report_slug: Optional[str]
+) -> JsonValue:
+    if isinstance(node, list):
+        return [
+            get_json_with_page_addresses(item, site_origin, report_slug)
+            for item in node
+        ]
+    if not isinstance(node, dict):
+        return node
+    own_report_slug = node.get("report_slug")
+    enclosing_report_slug = (
+        own_report_slug if isinstance(own_report_slug, str) else report_slug
+    )
+    return {
+        **{
+            key: get_json_with_page_addresses(value, site_origin, enclosing_report_slug)
+            for key, value in node.items()
+        },
+        **_get_node_addresses(node, site_origin, enclosing_report_slug),
+    }

@@ -1,9 +1,12 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.routing import Route
 
 from middleware.client_address import ClientAddressMiddleware
 from middleware.request_log import RequestLogMiddleware
@@ -33,6 +36,7 @@ from routers import (
     seat,
     sitting,
 )
+from routers.mcp_server import MCP_PATH, mcp_endpoint, mcp_server
 from settings import settings
 
 _OPENAPI_URL = "/openapi.json"
@@ -41,9 +45,18 @@ _API_DOCS_DIRECTORY = Path(__file__).parent / "static" / "api-docs"
 _ANY_METHOD_OR_HEADER = ("*",)
 GZIP_COMPRESSION_LEVEL = 4
 
+
+# NOTE: Starlette does not run a mounted app's lifespan, so website.py enters this one for the container
+@asynccontextmanager
+async def _run_mcp_session_manager(_: FastAPI) -> AsyncIterator[None]:
+    async with mcp_server.session_manager.run():
+        yield
+
+
 app = FastAPI(
     title="Open Hansard API",
     openapi_url=None if settings.is_public_mode else _OPENAPI_URL,
+    lifespan=_run_mcp_session_manager,
 )
 
 # NOTE: level 4, not the default 9, because a long report then compresses in about 40% of the time for 6 to 9% more bytes
@@ -84,6 +97,7 @@ app.include_router(office.router)
 app.include_router(attached_file.router)
 app.include_router(division.router)
 app.include_router(minutes.router)
+app.routes.append(Route(MCP_PATH, mcp_endpoint))
 
 if settings.is_public_mode:
     app.include_router(openapi.router)
