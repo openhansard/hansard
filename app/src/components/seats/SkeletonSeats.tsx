@@ -1,10 +1,9 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-// The Speaker, the government, an opposition party and the Nominated Members, near most openings' rows
+// The government, an opposition party and the Nominated Members, near most openings' rows
 const ROW_SHAPES = [
-  { labelWidth: 'w-16', runCount: 1 },
-  { labelWidth: 'w-40', runCount: 8 },
+  { labelWidth: 'w-40', runCount: 9 },
   { labelWidth: 'w-28', runCount: 1 },
   { labelWidth: 'w-36', runCount: 1 },
 ]

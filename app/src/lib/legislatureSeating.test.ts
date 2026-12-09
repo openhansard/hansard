@@ -210,7 +210,7 @@ describe('buildLegislatureSeating', () => {
     expect(listPlacedNames(seating)).toEqual([['Next', 'Opening']])
   })
 
-  it('puts the Speaker in their own row and not a Deputy Speaker', () => {
+  it('puts a Speaker with no party in their own row, and not a Deputy Speaker', () => {
     const seating = buildLegislatureSeating({
       legislature: PARLIAMENT,
       openingAttendance: [

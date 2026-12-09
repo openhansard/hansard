@@ -85,7 +85,7 @@ describe('buildChamberParties', () => {
 })
 
 describe('buildChamberRows', () => {
-  it('puts the Speaker first, then each party in seat order, each in name order', () => {
+  it("counts the Speaker in their party's row, each party in seat order and in name order", () => {
     const rows = buildRows([
       buildMember('Z Minister', 'Government', { isFrontBench: true }),
       buildMember('Speaker', 'Government', { isSpeaker: true }),
@@ -96,15 +96,31 @@ describe('buildChamberRows', () => {
       buildMember('Independent', ''),
     ])
     expect(rows.map((row) => row.block.key)).toEqual([
-      SPEAKER_BLOCK.key,
       'Government',
       'Opposition Party',
       'independent',
     ])
     expect(listRowNames(rows)).toEqual([
-      ['Speaker'],
-      ['A Minister', 'Z Minister'],
+      ['A Minister', 'Speaker', 'Z Minister'],
       ['Leader'],
+      ['Independent'],
+    ])
+  })
+
+  it('puts a Speaker with no party first, in a row of their own, beside independents too', () => {
+    const rows = buildRows([
+      buildMember('Speaker', '', { isSpeaker: true }),
+      buildMember('Minister', 'Government', { isFrontBench: true }),
+      buildMember('Independent', ''),
+    ])
+    expect(rows.map((row) => row.block)).toEqual([
+      SPEAKER_BLOCK,
+      rows[1].block,
+      rows[2].block,
+    ])
+    expect(listRowNames(rows)).toEqual([
+      ['Speaker'],
+      ['Minister'],
       ['Independent'],
     ])
   })

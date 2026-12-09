@@ -134,7 +134,7 @@ export function buildChamberParties(members: ChamberMember[]): ChamberBlock[] {
   return hasIndependents ? [...partyBlocks, INDEPENDENT_BLOCK] : partyBlocks
 }
 
-// The Speaker, then each party in seat order, then the officials and the Nominated Members, each with its members in this room in name order
+// A Speaker with no party, then each party in seat order, then the officials and the Nominated Members, each with its members in this room in name order
 export function buildChamberRows(
   members: ChamberMember[],
   nominatedMembers: ChamberMember[],
@@ -143,12 +143,18 @@ export function buildChamberRows(
   const blocksByKey = new Map(partyBlocks.map((block) => [block.key, block]))
 
   function getBlock(member: ChamberMember): ChamberBlock {
-    if (member.isSpeaker) return SPEAKER_BLOCK
     if (member.isExOfficio) return EX_OFFICIO_BLOCK
     if (member.isNominatedOnList || member.nominatedFrom !== null) {
       return NOMINATED_BLOCK
     }
     const block = blocksByKey.get(getPartyKey(member))
+    // NOTE: a Speaker is counted in their party's row, as Royce ruled on 9 Dec 2026 (inbox round 152). A Speaker with no party, from outside the House, keeps a row of their own at the top, since the House is theirs (Royce's ruling of 7 Dec 2026)
+    if (
+      member.isSpeaker &&
+      (block === undefined || block === INDEPENDENT_BLOCK)
+    ) {
+      return SPEAKER_BLOCK
+    }
     if (block === undefined) {
       throw new Error(`No party block for ${member.name}`)
     }
@@ -156,7 +162,6 @@ export function buildChamberRows(
   }
 
   const listed = [...members, ...nominatedMembers].sort(compareChamberMembers)
-  // NOTE: the Speaker leads the rows, over every other Member, since the House is theirs. Royce's ruling of 7 Dec 2026.
   return [SPEAKER_BLOCK, ...partyBlocks, EX_OFFICIO_BLOCK, NOMINATED_BLOCK]
     .map((block) => ({
       block,
