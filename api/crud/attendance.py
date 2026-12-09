@@ -130,6 +130,40 @@ class CRUDAttendance:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_by_sitting_ids(self, sitting_ids: list[int]) -> list[Attendance]:
+        statement = select(Attendance).where(
+            col(Attendance.sitting_id).in_(sitting_ids)
+        )
+        return list(self.session.exec(statement).all())
+
+    def get_all_membership_ids_by_location_name(self, location_name: str) -> list[int]:
+        statement = (
+            select(Attendance.speaker_id)
+            .where(Attendance.location_name == location_name)
+            .distinct()
+        )
+        return [
+            membership_id
+            for membership_id in self.session.exec(statement).all()
+            if membership_id is not None
+        ]
+
+    def get_all_membership_ids_by_membership_ids_and_sitting_date_before(
+        self, membership_ids: list[int], sitting_date: date
+    ) -> list[int]:
+        statement = (
+            select(Attendance.speaker_id)
+            .join(Sitting, col(Sitting.id) == col(Attendance.sitting_id))
+            .where(col(Attendance.speaker_id).in_(membership_ids))
+            .where(_get_sitting_date() < sitting_date)
+            .distinct()
+        )
+        return [
+            membership_id
+            for membership_id in self.session.exec(statement).all()
+            if membership_id is not None
+        ]
+
     def get_membership_id_to_location_names_by_membership_ids(
         self, membership_ids: list[int]
     ) -> dict[int, list[str]]:

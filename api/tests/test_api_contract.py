@@ -27,6 +27,7 @@ _REPORT_ATTACHED_FILES_INTERFACES_FILE = "src/api/reports/getReportAttachedFiles
 _SITTING_ATTACHED_FILES_INTERFACES_FILE = "src/api/sittings/getSittingAttachedFiles.ts"
 _SITTING_INTERFACES_FILE = "src/api/sittings/getSitting.ts"
 _ALL_SITTINGS_INTERFACES_FILE = "src/api/sittings/getAllSittings.ts"
+_OPENING_SITTINGS_INTERFACES_FILE = "src/api/sittings/getAllOpeningSittings.ts"
 _COVERAGE_INTERFACES_FILE = "src/api/coverage/getCoverage.ts"
 _PARLIAMENTS_INTERFACES_FILE = "src/api/parliaments/getAllParliaments.ts"
 _ALL_PERSONS_INTERFACES_FILE = "src/api/people/getAllPersons.ts"
@@ -192,6 +193,22 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     (
         "SittingAttachedFilePointerData",
         f"{_SITTING_ATTACHED_FILES_INTERFACES_FILE}::SittingAttachedFilePointerData",
+    ),
+    (
+        "GetAllOpeningSittingsResponse",
+        f"{_OPENING_SITTINGS_INTERFACES_FILE}::GetAllOpeningSittingsResponse",
+    ),
+    (
+        "OpeningSittingData",
+        f"{_OPENING_SITTINGS_INTERFACES_FILE}::OpeningSittingData",
+    ),
+    (
+        "OpeningSittingMemberData",
+        f"{_OPENING_SITTINGS_INTERFACES_FILE}::OpeningSittingMemberData",
+    ),
+    (
+        "OpeningSittingNominatedMemberData",
+        f"{_OPENING_SITTINGS_INTERFACES_FILE}::OpeningSittingNominatedMemberData",
     ),
     ("GetSittingResponse", f"{_SITTING_INTERFACES_FILE}::GetSittingResponse"),
     ("SittingReportData", f"{_SITTING_INTERFACES_FILE}::SittingReportData"),

@@ -1,4 +1,6 @@
 import re
+from bisect import bisect_right
+from dataclasses import dataclass
 from datetime import date, datetime, time
 from typing import Optional
 
@@ -10,7 +12,9 @@ from crud.division import CRUDDivision
 from crud.leave_period import CRUDLeavePeriod
 from crud.leave_period_printing import CRUDLeavePeriodPrinting
 from crud.legislative_assembly import CRUDLegislativeAssembly
+from crud.membership import CRUDMembership
 from crud.office_printed_range import CRUDOfficePrintedRange
+from crud.party_affiliation import CRUDPartyAffiliation
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.sitting import CRUDSitting
@@ -19,10 +23,13 @@ from database.attendance import Attendance
 from database.leave_period import LeavePeriod
 from database.leave_period_printing import LeavePeriodPrinting
 from database.legislative_assembly import LegislativeAssembly
+from database.office_printed_range import OfficePrintedRange
+from database.party_affiliation import PartyAffiliation
 from database.person import Person
 from database.report import Report
 from database.sitting import Sitting
-from enums import ReportType
+from database.speaker import Speaker
+from enums import OfficeClass, ReportType
 from exceptions.legislative_assembly import LegislativeAssemblyNotFoundException
 from exceptions.sitting import SittingNotFoundException
 from middleware.membership import get_membership_id_to_person
@@ -31,8 +38,12 @@ from schemas.sitting import (
     AttendanceData,
     AttendanceLeaveNoteData,
     AttendanceOfficeData,
+    GetAllOpeningSittingsResponse,
     GetAllSittingsResponse,
     GetSittingResponse,
+    OpeningSittingData,
+    OpeningSittingMemberData,
+    OpeningSittingNominatedMemberData,
     SittingChamberTitleData,
     SittingData,
     SittingPersonData,
@@ -57,6 +68,9 @@ _QUESTION_REPORT_TYPES = (
 )
 _FIRST_SPEAKER_REPORT_TYPES = (ReportType.BILL, ReportType.MOTION)
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
+_FIRST_PARLIAMENT_NUMBER = 1
+_FIRST_PARLIAMENT_FIRST_SITTING_DATE = date(1965, 12, 8)
+_NOMINATED_MEMBER_LOCATION_NAME = "Nominated Member"
 _CHAMBER_TITLE_COUNT = 8
 _ADMINISTRATION_OF_OATHS_TITLE = "Administration of Oaths"
 _WRITTEN_ANSWER_REPORT_TYPES = (
@@ -240,9 +254,7 @@ def _get_attendance_id_to_offices(
     return attendance_id_to_offices
 
 
-def _get_attendance_id_to_oath_place(
-    attendances: list[Attendance], reports: list[Report], session: Session
-) -> dict[int, str]:
+def _get_oath_reports(reports: list[Report], session: Session) -> list[Report]:
     oath_report_ids = [
         report.id
         for report in reports
@@ -250,11 +262,15 @@ def _get_attendance_id_to_oath_place(
         and not is_report_slug_taken_down(report.report_id)
     ]
     if not oath_report_ids:
-        return {}
+        return []
+    return CRUDReport(session).get_all_by_ids_with_markdown_content(oath_report_ids)
+
+
+def _get_attendance_id_to_oath_place(
+    attendances: list[Attendance], oath_reports: list[Report]
+) -> dict[int, str]:
     attendance_id_to_oath_place: dict[int, str] = {}
-    for oath_report in CRUDReport(session).get_all_by_ids_with_markdown_content(
-        oath_report_ids
-    ):
+    for oath_report in oath_reports:
         if oath_report.markdown_content is None:
             continue
         for oath in get_oaths(oath_report.markdown_content):
@@ -362,7 +378,7 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
         attendances, sitting_date, session
     )
     attendance_id_to_oath_place = _get_attendance_id_to_oath_place(
-        attendances, reports, session
+        attendances, _get_oath_reports(reports, session)
     )
     sitting_numbers = [
         report.sitting_number for report in reports if report.sitting_number is not None
@@ -673,3 +689,440 @@ def get_all_sittings(
         for sitting_date, volume_number in sitting_date_to_volume_number.items()
     ]
     return GetAllSittingsResponse(sittings=sittings)
+
+
+@dataclass(frozen=True)
+class _Opening:
+    sitting_date: date
+    parliament_number: int
+    legislative_assembly_election_year: Optional[int]
+    next_sitting_date: Optional[date]
+
+
+def _get_next_sitting_date(
+    sitting_dates: list[date], sitting_date: date
+) -> Optional[date]:
+    later_sitting_date_index = bisect_right(sitting_dates, sitting_date)
+    if later_sitting_date_index == len(sitting_dates):
+        return None
+    return sitting_dates[later_sitting_date_index]
+
+
+def _get_openings(session: Session) -> list[_Opening]:
+    sitting_dates = sorted(
+        sitting_datetime.date()
+        for sitting_datetime in CRUDReport(session).get_all_sitting_dates()
+    )
+    legislative_assembly_openings = [
+        _Opening(
+            sitting_date=legislative_assembly.first_sitting_date,
+            parliament_number=_LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+            legislative_assembly_election_year=legislative_assembly.election_year,
+            next_sitting_date=_get_next_sitting_date(
+                sitting_dates, legislative_assembly.first_sitting_date
+            ),
+        )
+        for legislative_assembly in CRUDLegislativeAssembly(session).get_all()
+    ]
+    parliament_openings = [
+        _Opening(
+            sitting_date=first_sitting_datetime.date(),
+            parliament_number=parliament_number,
+            legislative_assembly_election_year=None,
+            next_sitting_date=_get_next_sitting_date(
+                sitting_dates, first_sitting_datetime.date()
+            ),
+        )
+        for parliament_number, first_sitting_datetime in sorted(
+            CRUDReport(session).get_parliament_number_to_first_sitting_date().items()
+        )
+        if parliament_number != _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+    ]
+    return [*legislative_assembly_openings, *parliament_openings]
+
+
+def _get_office_class_on_sitting_date(
+    printed_ranges: list[OfficePrintedRange], sitting_datetime: datetime
+) -> OfficeClass:
+    return [
+        printed_range.office_class
+        for printed_range in printed_ranges
+        if printed_range.first_sitting_date <= sitting_datetime
+        and printed_range.last_sitting_date >= sitting_datetime
+    ][-1]
+
+
+def _get_opening_attendance_id_to_offices(
+    attendances: list[Attendance],
+    sitting_id_to_sitting_date: dict[int, date],
+    session: Session,
+) -> dict[int, list[AttendanceOfficeData]]:
+    attendance_id_to_membership_id = {
+        attendance.id: attendance.speaker_id
+        for attendance in attendances
+        if attendance.speaker_id is not None
+    }
+    attendance_id_to_sitting_datetime = {
+        attendance.id: datetime.combine(
+            sitting_id_to_sitting_date[attendance.sitting_id], time.min
+        )
+        for attendance in attendances
+        if attendance.sitting_id is not None
+    }
+    membership_id_and_office_printed_to_printed_ranges: dict[
+        tuple[int, str], list[OfficePrintedRange]
+    ] = {}
+    for printed_range in CRUDOfficePrintedRange(session).get_all_by_membership_ids(
+        sorted(set(attendance_id_to_membership_id.values()))
+    ):
+        membership_id_and_office_printed_to_printed_ranges.setdefault(
+            (printed_range.speaker_id, printed_range.office_printed), []
+        ).append(printed_range)
+    attendance_id_to_offices: dict[int, list[AttendanceOfficeData]] = {}
+    for attendance_office in CRUDAttendanceOffice(session).get_all_by_attendance_ids(
+        list(attendance_id_to_membership_id)
+    ):
+        attendance_id_to_offices.setdefault(attendance_office.attendance_id, []).append(
+            AttendanceOfficeData(
+                office_printed=attendance_office.office_printed,
+                office_class=_get_office_class_on_sitting_date(
+                    membership_id_and_office_printed_to_printed_ranges[
+                        (
+                            attendance_id_to_membership_id[
+                                attendance_office.attendance_id
+                            ],
+                            attendance_office.office_printed,
+                        )
+                    ],
+                    attendance_id_to_sitting_datetime[attendance_office.attendance_id],
+                ),
+            )
+        )
+    return attendance_id_to_offices
+
+
+def _get_party_affiliation_sort_key(
+    party_affiliation: PartyAffiliation,
+) -> tuple[date, int]:
+    return (party_affiliation.started_on, party_affiliation.id)
+
+
+def _get_term_party_affiliations(
+    party_affiliations: list[PartyAffiliation],
+    opening: _Opening,
+    is_legislative_assembly_member: bool,
+) -> list[PartyAffiliation]:
+    if opening.parliament_number != _FIRST_PARLIAMENT_NUMBER:
+        return party_affiliations
+    if not is_legislative_assembly_member:
+        return party_affiliations
+    # NOTE: a member of the 1st Parliament who sat in the Legislative Assembly kept the one membership, so an affiliation dated before the 1st Parliament's opening is an Assembly term's, as the People page files it
+    return [
+        party_affiliation
+        for party_affiliation in party_affiliations
+        if party_affiliation.started_on >= opening.sitting_date
+    ]
+
+
+def _get_party_on_opening_date(
+    membership: Speaker, party_affiliations: list[PartyAffiliation], opening_date: date
+) -> str:
+    if not membership.is_member:
+        return ""
+    started_party_affiliations = [
+        party_affiliation
+        for party_affiliation in party_affiliations
+        if party_affiliation.started_on <= opening_date
+    ]
+    if not started_party_affiliations:
+        return membership.party
+    return max(started_party_affiliations, key=_get_party_affiliation_sort_key).party
+
+
+def _get_opening_sitting_member_data(
+    attendance: Attendance,
+    person: Optional[Person],
+    party: str,
+    attendance_id_to_offices: dict[int, list[AttendanceOfficeData]],
+    attendance_id_to_oath_place: dict[int, str],
+) -> OpeningSittingMemberData:
+    if person is None:
+        return OpeningSittingMemberData(
+            name=attendance.speaker_name or "",
+            constituency=attendance.location_name or "",
+            person_id=None,
+            person_slug="",
+            person_name="",
+            party="",
+            offices=attendance_id_to_offices.get(attendance.id, []),
+            oath_place=attendance_id_to_oath_place.get(attendance.id),
+        )
+    return OpeningSittingMemberData(
+        name=attendance.speaker_name or "",
+        constituency=attendance.location_name or "",
+        person_id=person.id,
+        person_slug=get_person_slug(person.canonical_name),
+        person_name=person.canonical_name,
+        party=party,
+        offices=attendance_id_to_offices.get(attendance.id, []),
+        oath_place=attendance_id_to_oath_place.get(attendance.id),
+    )
+
+
+def _get_listed_attendance_sort_key(
+    attendance: Attendance, person: Optional[Person]
+) -> tuple[bool, str]:
+    if person is None:
+        return (not attendance.is_present, (attendance.speaker_name or "").casefold())
+    return (not attendance.is_present, person.canonical_name.casefold())
+
+
+def _get_attendance_person(
+    attendance: Attendance, membership_id_to_person: dict[int, Person]
+) -> Optional[Person]:
+    if attendance.speaker_id is None:
+        return None
+    return membership_id_to_person.get(attendance.speaker_id)
+
+
+def _get_attendance_party(
+    attendance: Attendance,
+    opening: _Opening,
+    membership_id_to_membership: dict[int, Speaker],
+    membership_id_to_party_affiliations: dict[int, list[PartyAffiliation]],
+    legislative_assembly_member_ids: set[int],
+) -> str:
+    if attendance.speaker_id is None:
+        return ""
+    return _get_party_on_opening_date(
+        membership_id_to_membership[attendance.speaker_id],
+        _get_term_party_affiliations(
+            membership_id_to_party_affiliations.get(attendance.speaker_id, []),
+            opening,
+            attendance.speaker_id in legislative_assembly_member_ids,
+        ),
+        opening.sitting_date,
+    )
+
+
+def _get_next_sitting_attendances(
+    opening: _Opening, sitting_date_to_attendances: dict[date, list[Attendance]]
+) -> list[Attendance]:
+    if opening.next_sitting_date is None:
+        return []
+    return sitting_date_to_attendances.get(opening.next_sitting_date, [])
+
+
+def _get_opening_sitting_member_datas(
+    opening: _Opening,
+    sitting_date_to_attendances: dict[date, list[Attendance]],
+    membership_id_to_person: dict[int, Person],
+    membership_id_to_membership: dict[int, Speaker],
+    membership_id_to_party_affiliations: dict[int, list[PartyAffiliation]],
+    legislative_assembly_member_ids: set[int],
+    attendance_id_to_offices: dict[int, list[AttendanceOfficeData]],
+    attendance_id_to_oath_place: dict[int, str],
+) -> list[OpeningSittingMemberData]:
+    opening_attendances = sitting_date_to_attendances.get(opening.sitting_date, [])
+    opening_person_ids = {
+        membership_id_to_person[attendance.speaker_id].id
+        for attendance in opening_attendances
+        if attendance.speaker_id is not None
+        and attendance.speaker_id in membership_id_to_person
+    }
+    # NOTE: the next sitting's list adds any member the opening list leaves out, so every member of the House is seated
+    added_attendances = [
+        attendance
+        for attendance in _get_next_sitting_attendances(
+            opening, sitting_date_to_attendances
+        )
+        if attendance.speaker_id is not None
+        and attendance.speaker_id in membership_id_to_person
+        and membership_id_to_person[attendance.speaker_id].id not in opening_person_ids
+    ]
+    return [
+        _get_opening_sitting_member_data(
+            attendance,
+            _get_attendance_person(attendance, membership_id_to_person),
+            _get_attendance_party(
+                attendance,
+                opening,
+                membership_id_to_membership,
+                membership_id_to_party_affiliations,
+                legislative_assembly_member_ids,
+            ),
+            attendance_id_to_offices,
+            attendance_id_to_oath_place,
+        )
+        for listed_attendances in (opening_attendances, added_attendances)
+        for attendance in sorted(
+            listed_attendances,
+            key=lambda attendance: _get_listed_attendance_sort_key(
+                attendance, _get_attendance_person(attendance, membership_id_to_person)
+            ),
+        )
+    ]
+
+
+def _get_opening_sitting_nominated_member_datas(
+    opening: _Opening,
+    nominated_membership_ids: list[int],
+    membership_id_to_person: dict[int, Person],
+    membership_id_to_membership: dict[int, Speaker],
+    membership_id_to_location_names: dict[int, list[str]],
+    membership_id_to_first_sitting_date: dict[int, date],
+) -> list[OpeningSittingNominatedMemberData]:
+    if opening.legislative_assembly_election_year is not None:
+        return []
+    return sorted(
+        (
+            OpeningSittingNominatedMemberData(
+                person_id=membership_id_to_person[membership_id].id,
+                person_slug=get_person_slug(
+                    membership_id_to_person[membership_id].canonical_name
+                ),
+                person_name=membership_id_to_person[membership_id].canonical_name,
+                first_sitting_date=membership_id_to_first_sitting_date[membership_id],
+            )
+            for membership_id in nominated_membership_ids
+            if membership_id in membership_id_to_person
+            and membership_id_to_membership[membership_id].parliament_number
+            == opening.parliament_number
+            and membership_id_to_membership[membership_id].is_member
+            and _NOMINATED_MEMBER_LOCATION_NAME
+            in membership_id_to_location_names.get(membership_id, [])
+            and membership_id in membership_id_to_first_sitting_date
+        ),
+        key=lambda nominated_member: nominated_member.person_name.casefold(),
+    )
+
+
+def get_all_opening_sittings(session: Session) -> GetAllOpeningSittingsResponse:
+    openings = _get_openings(session)
+    listed_sitting_dates = sorted(
+        {opening.sitting_date for opening in openings}
+        | {
+            opening.next_sitting_date
+            for opening in openings
+            if opening.next_sitting_date is not None
+        }
+    )
+    sitting_date_text_to_sitting_date = {
+        get_sitting_date_text(sitting_date): sitting_date
+        for sitting_date in listed_sitting_dates
+    }
+    sitting_id_to_sitting_date = {
+        sitting.id: sitting_date_text_to_sitting_date[sitting.sitting_date]
+        for sitting in CRUDSitting(session).get_all_by_sitting_dates(
+            list(sitting_date_text_to_sitting_date)
+        )
+        if sitting.sitting_date is not None
+    }
+    attendances = CRUDAttendance(session).get_all_by_sitting_ids(
+        list(sitting_id_to_sitting_date)
+    )
+    sitting_date_to_attendances: dict[date, list[Attendance]] = {}
+    for attendance in attendances:
+        if attendance.sitting_id is None:
+            continue
+        sitting_date_to_attendances.setdefault(
+            sitting_id_to_sitting_date[attendance.sitting_id], []
+        ).append(attendance)
+    listed_membership_ids = sorted(
+        {
+            attendance.speaker_id
+            for attendance in attendances
+            if attendance.speaker_id is not None
+        }
+    )
+    nominated_membership_ids = CRUDAttendance(
+        session
+    ).get_all_membership_ids_by_location_name(_NOMINATED_MEMBER_LOCATION_NAME)
+    membership_ids = sorted({*listed_membership_ids, *nominated_membership_ids})
+    membership_id_to_person = get_membership_id_to_person(membership_ids, session)
+    membership_id_to_membership = {
+        membership.id: membership
+        for membership in CRUDMembership(session).get_by_ids(membership_ids)
+    }
+    membership_id_to_party_affiliations: dict[int, list[PartyAffiliation]] = {}
+    for party_affiliation in CRUDPartyAffiliation(session).get_all_by_membership_ids(
+        listed_membership_ids
+    ):
+        membership_id_to_party_affiliations.setdefault(
+            party_affiliation.speaker_id, []
+        ).append(party_affiliation)
+    legislative_assembly_member_ids = set(
+        CRUDAttendance(
+            session
+        ).get_all_membership_ids_by_membership_ids_and_sitting_date_before(
+            [
+                membership_id
+                for membership_id in listed_membership_ids
+                if membership_id_to_membership[membership_id].parliament_number
+                == _FIRST_PARLIAMENT_NUMBER
+            ],
+            _FIRST_PARLIAMENT_FIRST_SITTING_DATE,
+        )
+    )
+    attendance_id_to_offices = _get_opening_attendance_id_to_offices(
+        attendances, sitting_id_to_sitting_date, session
+    )
+    sitting_date_to_oath_reports: dict[date, list[Report]] = {}
+    for oath_report in CRUDReport(session).get_all_by_sitting_dates_and_title(
+        [
+            datetime.combine(sitting_date, time.min)
+            for sitting_date in listed_sitting_dates
+        ],
+        _ADMINISTRATION_OF_OATHS_TITLE,
+    ):
+        if is_report_slug_taken_down(oath_report.report_id):
+            continue
+        sitting_date_to_oath_reports.setdefault(
+            oath_report.sitting_date.date(), []
+        ).append(oath_report)
+    attendance_id_to_oath_place = {
+        attendance_id: oath_place
+        for sitting_date in listed_sitting_dates
+        for attendance_id, oath_place in _get_attendance_id_to_oath_place(
+            sitting_date_to_attendances.get(sitting_date, []),
+            sitting_date_to_oath_reports.get(sitting_date, []),
+        ).items()
+    }
+    membership_id_to_location_names = CRUDAttendance(
+        session
+    ).get_membership_id_to_location_names_by_membership_ids_in_own_parliament(
+        nominated_membership_ids
+    )
+    membership_id_to_first_sitting_date = CRUDAttendance(
+        session
+    ).get_membership_id_to_first_sitting_date_by_membership_ids_in_own_parliament(
+        nominated_membership_ids
+    )
+    return GetAllOpeningSittingsResponse(
+        opening_sittings=[
+            OpeningSittingData(
+                sitting_date=opening.sitting_date,
+                parliament_number=opening.parliament_number,
+                legislative_assembly_election_year=opening.legislative_assembly_election_year,
+                members=_get_opening_sitting_member_datas(
+                    opening,
+                    sitting_date_to_attendances,
+                    membership_id_to_person,
+                    membership_id_to_membership,
+                    membership_id_to_party_affiliations,
+                    legislative_assembly_member_ids,
+                    attendance_id_to_offices,
+                    attendance_id_to_oath_place,
+                ),
+                nominated_members=_get_opening_sitting_nominated_member_datas(
+                    opening,
+                    nominated_membership_ids,
+                    membership_id_to_person,
+                    membership_id_to_membership,
+                    membership_id_to_location_names,
+                    membership_id_to_first_sitting_date,
+                ),
+            )
+            for opening in openings
+        ]
+    )

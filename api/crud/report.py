@@ -604,6 +604,17 @@ class CRUDReport:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_by_sitting_dates_and_title(
+        self, sitting_dates: list[datetime], title: str
+    ) -> list[Report]:
+        statement = (
+            select(Report)
+            .where(col(Report.sitting_date).in_(sitting_dates))
+            .where(Report.title == title)
+            .order_by(col(Report.id))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_min_sitting_date(self) -> Optional[datetime]:
         statement = select(func.min(Report.sitting_date))
         return self.session.exec(statement).one()

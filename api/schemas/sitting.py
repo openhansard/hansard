@@ -82,3 +82,33 @@ class SittingData(BaseModel):
 
 class GetAllSittingsResponse(BaseModel):
     sittings: list[SittingData]
+
+
+class OpeningSittingMemberData(BaseModel):
+    name: str
+    constituency: str
+    person_id: Optional[int]
+    person_slug: str
+    person_name: str
+    party: str
+    offices: list[AttendanceOfficeData]
+    oath_place: Optional[str]
+
+
+class OpeningSittingNominatedMemberData(BaseModel):
+    person_id: int
+    person_slug: str
+    person_name: str
+    first_sitting_date: date
+
+
+class OpeningSittingData(BaseModel):
+    sitting_date: date
+    parliament_number: int
+    legislative_assembly_election_year: Optional[int]
+    members: list[OpeningSittingMemberData]
+    nominated_members: list[OpeningSittingNominatedMemberData]
+
+
+class GetAllOpeningSittingsResponse(BaseModel):
+    opening_sittings: list[OpeningSittingData]
