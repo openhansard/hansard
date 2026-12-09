@@ -15,12 +15,13 @@ interface TooltipAttendanceMemberProps {
   name: string
 }
 
+// Radix keeps a hoverable tooltip open while the pointer heads toward it, and the slide-in covers the square, so a pointer sliding along a row was shown the last square's name. This one closes as the pointer leaves and lets the pointer through
 export function TooltipAttendanceMember({
   rowKey,
   name,
 }: TooltipAttendanceMemberProps) {
   return (
-    <Tooltip>
+    <Tooltip disableHoverableContent>
       <TooltipTrigger asChild>
         <span
           className={cn(
@@ -29,7 +30,7 @@ export function TooltipAttendanceMember({
           )}
         />
       </TooltipTrigger>
-      <TooltipContent>{name}</TooltipContent>
+      <TooltipContent className="pointer-events-none">{name}</TooltipContent>
     </Tooltip>
   )
 }
