@@ -3,8 +3,8 @@ window.ui = SwaggerUIBundle({
   dom_id: '#swagger-ui',
   layout: 'BaseLayout',
   deepLinking: true,
-  showExtensions: true,
-  showCommonExtensions: true,
+  defaultModelsExpandDepth: -1,
+  syntaxHighlight: { activated: false },
   validatorUrl: null,
   presets: [
     SwaggerUIBundle.presets.apis,
