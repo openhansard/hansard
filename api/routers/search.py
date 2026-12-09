@@ -27,7 +27,7 @@ _MAX_REPORT_SLUG_LENGTH = 200
 router = APIRouter(prefix="/search", tags=["search"])
 
 
-@router.get("/speeches", status_code=200)
+@router.get("/speeches", status_code=200, operation_id="searchSpeeches")
 def search_speeches(
     query: str = Query(
         default="",
@@ -106,7 +106,7 @@ def search_speeches(
     )
 
 
-@router.get("/reports", status_code=200)
+@router.get("/reports", status_code=200, operation_id="searchReports")
 def search_reports(
     query: str = Query(
         default="",

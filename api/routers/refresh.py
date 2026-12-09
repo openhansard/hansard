@@ -8,6 +8,6 @@ from services import refresh as refresh_service
 router = APIRouter(prefix="/refresh", tags=["refresh"])
 
 
-@router.get("", status_code=200)
+@router.get("", status_code=200, operation_id="getRefresh")
 def get_refresh(session: Session = Depends(get_session)) -> GetRefreshResponse:
     return refresh_service.get_refresh(session)

@@ -14,7 +14,7 @@ router = APIRouter(
 )
 
 
-@router.get("/{report_slug}/links", status_code=200)
+@router.get("/{report_slug}/links", status_code=200, operation_id="getReportLinks")
 def get_report_links(
     report_slug: str = Path(pattern=NO_NUL_BYTE_PATTERN),
     session: Session = Depends(get_session),

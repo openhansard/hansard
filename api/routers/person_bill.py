@@ -12,7 +12,7 @@ _MAX_PAGE_SIZE = 100
 router = APIRouter(prefix="/people", tags=["people"])
 
 
-@router.get("/{person_id}/bills", status_code=200)
+@router.get("/{person_id}/bills", status_code=200, operation_id="listPersonBills")
 def get_person_bills(
     person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     page: int = Query(default=1, ge=1, le=MAX_INTEGER_COLUMN_VALUE),

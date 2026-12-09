@@ -9,14 +9,14 @@ from validators.request_limits import MAX_MINISTRY_SLUG_LENGTH, NO_NUL_BYTE_PATT
 router = APIRouter(prefix="/offices", tags=["offices"])
 
 
-@router.get("/ministries", status_code=200)
+@router.get("/ministries", status_code=200, operation_id="listMinistries")
 def get_all_ministries(
     session: Session = Depends(get_session),
 ) -> GetAllMinistriesResponse:
     return office_service.get_all_ministries(session)
 
 
-@router.get("/ministries/{ministry_slug}", status_code=200)
+@router.get("/ministries/{ministry_slug}", status_code=200, operation_id="getMinistry")
 def get_ministry(
     ministry_slug: str = Path(
         pattern=NO_NUL_BYTE_PATTERN, max_length=MAX_MINISTRY_SLUG_LENGTH

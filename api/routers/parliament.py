@@ -8,7 +8,7 @@ from services import parliament as parliament_service
 router = APIRouter(prefix="/parliaments", tags=["parliaments"])
 
 
-@router.get("", status_code=200)
+@router.get("", status_code=200, operation_id="listParliaments")
 def get_all_parliaments(
     session: Session = Depends(get_session),
 ) -> GetAllParliamentsResponse:

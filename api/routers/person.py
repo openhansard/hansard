@@ -19,7 +19,7 @@ _MAX_PAGE_SIZE = 100
 router = APIRouter(prefix="/people", tags=["people"])
 
 
-@router.get("", status_code=200)
+@router.get("", status_code=200, operation_id="listPeople")
 def get_all_persons(
     parliament_number: Optional[int] = Query(
         default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
@@ -37,7 +37,7 @@ def get_all_persons(
     )
 
 
-@router.get("/{person_id}", status_code=200)
+@router.get("/{person_id}", status_code=200, operation_id="getPerson")
 def get_person(
     person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     session: Session = Depends(get_session),
@@ -45,7 +45,7 @@ def get_person(
     return person_service.get_person(person_id, session)
 
 
-@router.get("/{person_id}/reports", status_code=200)
+@router.get("/{person_id}/reports", status_code=200, operation_id="listPersonReports")
 def get_person_reports(
     person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     page: int = Query(default=1, ge=1, le=MAX_INTEGER_COLUMN_VALUE),

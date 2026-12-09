@@ -13,7 +13,12 @@ from validators.unreleased_endpoint import validate_can_read_leave_endpoint
 router = APIRouter(dependencies=[Depends(validate_can_read_leave_endpoint)])
 
 
-@router.get("/people/{person_id}/leave-periods", status_code=200, tags=["people"])
+@router.get(
+    "/people/{person_id}/leave-periods",
+    status_code=200,
+    operation_id="listPersonLeavePeriods",
+    tags=["people"],
+)
 def get_person_leave_periods(
     person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     session: Session = Depends(get_session),
@@ -21,7 +26,12 @@ def get_person_leave_periods(
     return leave_period_service.get_person_leave_periods(person_id, session)
 
 
-@router.get("/leave-periods/latest-sitting", status_code=200, tags=["sittings"])
+@router.get(
+    "/leave-periods/latest-sitting",
+    status_code=200,
+    operation_id="listLatestSittingLeavePeriods",
+    tags=["sittings"],
+)
 def get_latest_sitting_leave_periods(
     session: Session = Depends(get_session),
 ) -> GetLatestSittingLeavePeriodsResponse:

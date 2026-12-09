@@ -18,7 +18,7 @@ _IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable"
 router = APIRouter(prefix="/reports", tags=["reports"])
 
 
-@router.get("/{report_slug}", status_code=200)
+@router.get("/{report_slug}", status_code=200, operation_id="getReport")
 def get_report(
     report_slug: str = Path(pattern=NO_NUL_BYTE_PATTERN),
     speech_ordinal: Optional[int] = Query(default=None, alias="s", ge=0),
@@ -32,7 +32,11 @@ def get_report(
     )
 
 
-@router.get("/{report_slug}/matched-words", status_code=200)
+@router.get(
+    "/{report_slug}/matched-words",
+    status_code=200,
+    operation_id="getReportMatchedWords",
+)
 def get_report_matched_words(
     report_slug: str = Path(pattern=NO_NUL_BYTE_PATTERN),
     words: str = Query(
@@ -44,7 +48,9 @@ def get_report_matched_words(
     return report_service.get_report_matched_words(report_slug, words, session)
 
 
-@router.get("/{report_slug}/pictures/{sha256}", status_code=200)
+@router.get(
+    "/{report_slug}/pictures/{sha256}", status_code=200, operation_id="getReportPicture"
+)
 def get_report_picture(
     report_slug: str = Path(pattern=NO_NUL_BYTE_PATTERN),
     sha256: str = Path(pattern=_SHA256_PATTERN),

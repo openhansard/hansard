@@ -17,7 +17,7 @@ from validators.sitting import validate_can_list_sittings
 router = APIRouter(prefix="/sittings", tags=["sittings"])
 
 
-@router.get("", status_code=200)
+@router.get("", status_code=200, operation_id="listSittings")
 def get_all_sittings(
     parliament_number: Optional[int] = Query(
         default=None, ge=0, le=MAX_INTEGER_COLUMN_VALUE
@@ -34,14 +34,14 @@ def get_all_sittings(
     )
 
 
-@router.get("/openings", status_code=200)
+@router.get("/openings", status_code=200, operation_id="listOpeningSittings")
 def get_all_opening_sittings(
     session: Session = Depends(get_session),
 ) -> GetAllOpeningSittingsResponse:
     return sitting_service.get_all_opening_sittings(session)
 
 
-@router.get("/{sitting_date}", status_code=200)
+@router.get("/{sitting_date}", status_code=200, operation_id="getSitting")
 def get_sitting(
     sitting_date: date, session: Session = Depends(get_session)
 ) -> GetSittingResponse:

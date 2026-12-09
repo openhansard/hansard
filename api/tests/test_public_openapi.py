@@ -1,3 +1,4 @@
+import re
 from typing import Any
 
 import pytest
@@ -24,6 +25,7 @@ _HEADING_ORDER = (
     "refresh",
 )
 _RELEASED_OPERATION_COUNT = 26
+_OPERATION_ID_PATTERN = re.compile(r"^[a-z][A-Za-z]+$")
 
 
 def _get_public_schema(
@@ -58,3 +60,19 @@ def test_every_heading_holds_an_operation_while_the_gates_are_closed(
     schema = _get_public_schema(False, monkeypatch)
 
     assert {tag["name"] for tag in schema["tags"]} == _get_operation_tags(schema)
+
+
+def test_every_operation_has_a_short_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    schema = _get_public_schema(True, monkeypatch)
+
+    operation_ids = [
+        operation["operationId"]
+        for path_item in schema["paths"].values()
+        for operation in path_item.values()
+    ]
+
+    assert len(operation_ids) == _RELEASED_OPERATION_COUNT
+    assert all(
+        _OPERATION_ID_PATTERN.fullmatch(operation_id) for operation_id in operation_ids
+    )
+    assert len(set(operation_ids)) == len(operation_ids)

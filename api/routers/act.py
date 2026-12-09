@@ -13,14 +13,14 @@ _MAX_PAGE_SIZE = 100
 router = APIRouter(prefix="/acts", tags=["acts"])
 
 
-@router.get("", status_code=200)
+@router.get("", status_code=200, operation_id="listActs")
 def get_all_acts(
     session: Session = Depends(get_session),
 ) -> GetAllActsResponse:
     return act_service.get_all_acts(session)
 
 
-@router.get("/{sso_code}", status_code=200)
+@router.get("/{sso_code}", status_code=200, operation_id="getAct")
 def get_act(
     sso_code: str = Path(pattern=NO_NUL_BYTE_PATTERN),
     session: Session = Depends(get_session),
