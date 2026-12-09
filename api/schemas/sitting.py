@@ -92,7 +92,6 @@ class OpeningSittingMemberData(BaseModel):
     person_name: str
     party: str
     offices: list[AttendanceOfficeData]
-    oath_place: Optional[str]
 
 
 class OpeningSittingNominatedMemberData(BaseModel):

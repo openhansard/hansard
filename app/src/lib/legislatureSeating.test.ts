@@ -46,7 +46,6 @@ function buildRow(
     person_name: personId === null ? '' : name,
     party: personId === null ? '' : 'Stored Party',
     offices: [],
-    oath_place: null,
     ...overrides,
   }
 }

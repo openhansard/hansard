@@ -844,7 +844,6 @@ def _get_opening_sitting_member_data(
     person: Optional[Person],
     party: str,
     attendance_id_to_offices: dict[int, list[AttendanceOfficeData]],
-    attendance_id_to_oath_place: dict[int, str],
 ) -> OpeningSittingMemberData:
     if person is None:
         return OpeningSittingMemberData(
@@ -855,7 +854,6 @@ def _get_opening_sitting_member_data(
             person_name="",
             party="",
             offices=attendance_id_to_offices.get(attendance.id, []),
-            oath_place=attendance_id_to_oath_place.get(attendance.id),
         )
     return OpeningSittingMemberData(
         name=attendance.speaker_name or "",
@@ -865,7 +863,6 @@ def _get_opening_sitting_member_data(
         person_name=person.canonical_name,
         party=party,
         offices=attendance_id_to_offices.get(attendance.id, []),
-        oath_place=attendance_id_to_oath_place.get(attendance.id),
     )
 
 
@@ -921,7 +918,6 @@ def _get_opening_sitting_member_datas(
     membership_id_to_party_affiliations: dict[int, list[PartyAffiliation]],
     legislative_assembly_member_ids: set[int],
     attendance_id_to_offices: dict[int, list[AttendanceOfficeData]],
-    attendance_id_to_oath_place: dict[int, str],
 ) -> list[OpeningSittingMemberData]:
     opening_attendances = sitting_date_to_attendances.get(opening.sitting_date, [])
     opening_person_ids = {
@@ -952,7 +948,6 @@ def _get_opening_sitting_member_datas(
                 legislative_assembly_member_ids,
             ),
             attendance_id_to_offices,
-            attendance_id_to_oath_place,
         )
         for listed_attendances in (opening_attendances, added_attendances)
         for attendance in sorted(
@@ -1067,27 +1062,6 @@ def get_all_opening_sittings(session: Session) -> GetAllOpeningSittingsResponse:
     attendance_id_to_offices = _get_opening_attendance_id_to_offices(
         attendances, sitting_id_to_sitting_date, session
     )
-    sitting_date_to_oath_reports: dict[date, list[Report]] = {}
-    for oath_report in CRUDReport(session).get_all_by_sitting_dates_and_title(
-        [
-            datetime.combine(sitting_date, time.min)
-            for sitting_date in listed_sitting_dates
-        ],
-        _ADMINISTRATION_OF_OATHS_TITLE,
-    ):
-        if is_report_slug_taken_down(oath_report.report_id):
-            continue
-        sitting_date_to_oath_reports.setdefault(
-            oath_report.sitting_date.date(), []
-        ).append(oath_report)
-    attendance_id_to_oath_place = {
-        attendance_id: oath_place
-        for sitting_date in listed_sitting_dates
-        for attendance_id, oath_place in _get_attendance_id_to_oath_place(
-            sitting_date_to_attendances.get(sitting_date, []),
-            sitting_date_to_oath_reports.get(sitting_date, []),
-        ).items()
-    }
     membership_id_to_location_names = CRUDAttendance(
         session
     ).get_membership_id_to_location_names_by_membership_ids_in_own_parliament(
@@ -1112,7 +1086,6 @@ def get_all_opening_sittings(session: Session) -> GetAllOpeningSittingsResponse:
                     membership_id_to_party_affiliations,
                     legislative_assembly_member_ids,
                     attendance_id_to_offices,
-                    attendance_id_to_oath_place,
                 ),
                 nominated_members=_get_opening_sitting_nominated_member_datas(
                     opening,

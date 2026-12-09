@@ -12,7 +12,6 @@ export interface OpeningSittingMemberData {
   // The party on the opening day, empty for a member with no membership of the House, such as a Speaker chosen from outside it
   party: string
   offices: AttendanceOfficeData[]
-  oath_place: string | null
 }
 
 export interface OpeningSittingNominatedMemberData {
