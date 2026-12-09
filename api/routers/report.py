@@ -4,8 +4,10 @@ from fastapi import APIRouter, Depends, Path, Query, Response
 from sqlmodel import Session
 
 from database.engine import get_search_session, get_session
+from exceptions.base import ErrorCode
 from schemas.report import GetReportMatchedWordsResponse, GetReportResponse
 from services import report as report_service
+from utils.error_responses import get_error_responses
 from validators.request_limits import NO_NUL_BYTE_PATTERN
 from validators.search import validate_can_get_report_matched_words
 
@@ -18,7 +20,14 @@ _IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable"
 router = APIRouter(prefix="/reports", tags=["reports"])
 
 
-@router.get("/{report_slug}", status_code=200, operation_id="getReport")
+@router.get(
+    "/{report_slug}",
+    status_code=200,
+    operation_id="getReport",
+    responses=get_error_responses(
+        ErrorCode.REPORT_NOT_FOUND, ErrorCode.REPORT_TAKEN_DOWN
+    ),
+)
 def get_report(
     report_slug: str = Path(pattern=NO_NUL_BYTE_PATTERN),
     speech_ordinal: Optional[int] = Query(default=None, alias="s", ge=0),
@@ -36,6 +45,18 @@ def get_report(
     "/{report_slug}/matched-words",
     status_code=200,
     operation_id="getReportMatchedWords",
+    responses=get_error_responses(
+        ErrorCode.REPORT_NOT_FOUND,
+        ErrorCode.REPORT_TAKEN_DOWN,
+        ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND,
+        ErrorCode.SEARCH_WILDCARD_ROOT_TOO_SHORT,
+        ErrorCode.SEARCH_TOO_MANY_ALTERNATIVES,
+        ErrorCode.SEARCH_WILDCARD_IN_NEGATED_PROXIMITY,
+        ErrorCode.SEARCH_TOO_MANY_DISTANCE_CHECKS,
+        ErrorCode.SEARCH_RATE_LIMITED,
+        ErrorCode.SEARCH_BUSY,
+        ErrorCode.SEARCH_TIMED_OUT,
+    ),
 )
 def get_report_matched_words(
     report_slug: str = Path(pattern=NO_NUL_BYTE_PATTERN),
@@ -49,7 +70,14 @@ def get_report_matched_words(
 
 
 @router.get(
-    "/{report_slug}/pictures/{sha256}", status_code=200, operation_id="getReportPicture"
+    "/{report_slug}/pictures/{sha256}",
+    status_code=200,
+    operation_id="getReportPicture",
+    responses=get_error_responses(
+        ErrorCode.REPORT_NOT_FOUND,
+        ErrorCode.REPORT_PICTURE_NOT_FOUND,
+        ErrorCode.REPORT_TAKEN_DOWN,
+    ),
 )
 def get_report_picture(
     report_slug: str = Path(pattern=NO_NUL_BYTE_PATTERN),

@@ -2,8 +2,10 @@ from fastapi import APIRouter, Depends, Path, Query
 from sqlmodel import Session
 
 from database.engine import get_session
+from exceptions.base import ErrorCode
 from schemas.act import GetActPeopleResponse, GetActResponse, GetAllActsResponse
 from services import act as act_service
+from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE, NO_NUL_BYTE_PATTERN
 from validators.unreleased_endpoint import validate_can_read_unreleased_endpoint
 
@@ -20,7 +22,12 @@ def get_all_acts(
     return act_service.get_all_acts(session)
 
 
-@router.get("/{sso_code}", status_code=200, operation_id="getAct")
+@router.get(
+    "/{sso_code}",
+    status_code=200,
+    operation_id="getAct",
+    responses=get_error_responses(ErrorCode.ACT_NOT_FOUND),
+)
 def get_act(
     sso_code: str = Path(pattern=NO_NUL_BYTE_PATTERN),
     session: Session = Depends(get_session),

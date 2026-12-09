@@ -1,3 +1,4 @@
+import json
 import re
 from typing import Any
 
@@ -25,6 +26,14 @@ _HEADING_ORDER = (
     "refresh",
 )
 _RELEASED_OPERATION_COUNT = 26
+_HELD_FEATURE_STRINGS = (
+    "seat.",
+    "bill.not_found",
+    "endpoint.not_found",
+    "legislative_assembly.sitting_outside_terms",
+    "sitemap.not_found",
+)
+_SCHEMA_REFERENCE_PATTERN = re.compile(r'"\$ref": "#/components/schemas/([^"]+)"')
 _OPERATION_ID_PATTERN = re.compile(r"^[a-z][A-Za-z]+$")
 
 
@@ -76,3 +85,19 @@ def test_every_operation_has_a_short_id(monkeypatch: pytest.MonkeyPatch) -> None
         _OPERATION_ID_PATTERN.fullmatch(operation_id) for operation_id in operation_ids
     )
     assert len(set(operation_ids)) == len(operation_ids)
+
+
+def test_the_document_names_no_error_code_of_a_held_feature(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    document_text = json.dumps(_get_public_schema(True, monkeypatch))
+
+    assert [text for text in _HELD_FEATURE_STRINGS if text in document_text] == []
+
+
+def test_every_schema_reference_has_a_schema(monkeypatch: pytest.MonkeyPatch) -> None:
+    schema = _get_public_schema(True, monkeypatch)
+
+    referenced_names = set(_SCHEMA_REFERENCE_PATTERN.findall(json.dumps(schema)))
+
+    assert referenced_names <= set(schema["components"]["schemas"])

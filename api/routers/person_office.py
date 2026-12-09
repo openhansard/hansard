@@ -2,8 +2,10 @@ from fastapi import APIRouter, Depends, Path
 from sqlmodel import Session
 
 from database.engine import get_session
+from exceptions.base import ErrorCode
 from schemas.office import GetPersonPrintedRangesResponse
 from services import office as office_service
+from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
 
 router = APIRouter(prefix="/people", tags=["people"])
@@ -13,6 +15,7 @@ router = APIRouter(prefix="/people", tags=["people"])
     "/{person_id}/printed-ranges",
     status_code=200,
     operation_id="listPersonPrintedRanges",
+    responses=get_error_responses(ErrorCode.PERSON_NOT_FOUND),
 )
 def get_person_printed_ranges(
     person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),

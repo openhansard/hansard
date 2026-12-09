@@ -2,8 +2,10 @@ from fastapi import APIRouter, Depends, Path, Query
 from sqlmodel import Session
 
 from database.engine import get_session
+from exceptions.base import ErrorCode
 from schemas.bill import GetPersonBillsResponse
 from services import bill as bill_service
+from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
 
 _DEFAULT_PAGE_SIZE = 20
@@ -12,7 +14,12 @@ _MAX_PAGE_SIZE = 100
 router = APIRouter(prefix="/people", tags=["people"])
 
 
-@router.get("/{person_id}/bills", status_code=200, operation_id="listPersonBills")
+@router.get(
+    "/{person_id}/bills",
+    status_code=200,
+    operation_id="listPersonBills",
+    responses=get_error_responses(ErrorCode.PERSON_NOT_FOUND),
+)
 def get_person_bills(
     person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     page: int = Query(default=1, ge=1, le=MAX_INTEGER_COLUMN_VALUE),

@@ -6,8 +6,10 @@ from sqlmodel import Session
 
 from database.engine import get_search_session
 from enums import ReportType, SearchSort
+from exceptions.base import ErrorCode
 from schemas.search import SearchReportsResponse, SearchSpeechesResponse
 from services import search as search_service
+from utils.error_responses import get_error_responses
 from validators.request_limits import (
     EARLIEST_SEARCH_DATE,
     LATEST_SEARCH_DATE,
@@ -27,7 +29,28 @@ _MAX_REPORT_SLUG_LENGTH = 200
 router = APIRouter(prefix="/search", tags=["search"])
 
 
-@router.get("/speeches", status_code=200, operation_id="searchSpeeches")
+@router.get(
+    "/speeches",
+    status_code=200,
+    operation_id="searchSpeeches",
+    responses=get_error_responses(
+        ErrorCode.SEARCH_CONSTITUENCY_NOT_FOUND,
+        ErrorCode.REPORT_NOT_FOUND,
+        ErrorCode.ACT_NOT_FOUND,
+        ErrorCode.SEARCH_MINISTRY_NOT_FOUND,
+        ErrorCode.REPORT_TAKEN_DOWN,
+        ErrorCode.SEARCH_FILTER_REQUIRED,
+        ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND,
+        ErrorCode.SEARCH_WILDCARD_ROOT_TOO_SHORT,
+        ErrorCode.SEARCH_TOO_MANY_ALTERNATIVES,
+        ErrorCode.SEARCH_WILDCARD_IN_NEGATED_PROXIMITY,
+        ErrorCode.SEARCH_TOO_MANY_DISTANCE_CHECKS,
+        ErrorCode.SEARCH_EXCLUDED_WORDS_ONLY,
+        ErrorCode.SEARCH_RATE_LIMITED,
+        ErrorCode.SEARCH_BUSY,
+        ErrorCode.SEARCH_TIMED_OUT,
+    ),
+)
 def search_speeches(
     query: str = Query(
         default="",
@@ -106,7 +129,24 @@ def search_speeches(
     )
 
 
-@router.get("/reports", status_code=200, operation_id="searchReports")
+@router.get(
+    "/reports",
+    status_code=200,
+    operation_id="searchReports",
+    responses=get_error_responses(
+        ErrorCode.SEARCH_MINISTRY_NOT_FOUND,
+        ErrorCode.SEARCH_FILTER_REQUIRED,
+        ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND,
+        ErrorCode.SEARCH_WILDCARD_ROOT_TOO_SHORT,
+        ErrorCode.SEARCH_TOO_MANY_ALTERNATIVES,
+        ErrorCode.SEARCH_WILDCARD_IN_NEGATED_PROXIMITY,
+        ErrorCode.SEARCH_TOO_MANY_DISTANCE_CHECKS,
+        ErrorCode.SEARCH_EXCLUDED_WORDS_ONLY,
+        ErrorCode.SEARCH_RATE_LIMITED,
+        ErrorCode.SEARCH_BUSY,
+        ErrorCode.SEARCH_TIMED_OUT,
+    ),
+)
 def search_reports(
     query: str = Query(
         default="",

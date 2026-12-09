@@ -43,6 +43,7 @@ class ErrorCode(StrEnum):
 class ErrorSpec:
     status_code: int
     message: str
+    public_line: str = ""
 
 
 class ErrorDetail(TypedDict):
@@ -52,72 +53,85 @@ class ErrorDetail(TypedDict):
 
 ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
     ErrorCode.REPORT_NOT_FOUND: ErrorSpec(
-        status.HTTP_404_NOT_FOUND, "Report not found."
+        status.HTTP_404_NOT_FOUND, "Report not found.", "Report not found."
     ),
-    ErrorCode.REPORT_TAKEN_DOWN: ErrorSpec(status.HTTP_410_GONE, "Report taken down."),
+    ErrorCode.REPORT_TAKEN_DOWN: ErrorSpec(
+        status.HTTP_410_GONE, "Report taken down.", "Report taken down."
+    ),
     ErrorCode.REPORT_PICTURE_NOT_FOUND: ErrorSpec(
-        status.HTTP_404_NOT_FOUND, "Picture not found."
+        status.HTTP_404_NOT_FOUND, "Picture not found.", "Picture not found."
     ),
     ErrorCode.SITTING_NOT_FOUND: ErrorSpec(
-        status.HTTP_404_NOT_FOUND, "Sitting not found."
+        status.HTTP_404_NOT_FOUND, "Sitting not found.", "Sitting not found."
     ),
     ErrorCode.SITTING_FILTER_REQUIRED: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "The sittings list has no Parliament, Assembly term or year.",
+        "The sittings list has no Parliament, Assembly term or year.",
     ),
     ErrorCode.PERSON_NOT_FOUND: ErrorSpec(
-        status.HTTP_404_NOT_FOUND, "Person not found."
+        status.HTTP_404_NOT_FOUND, "Person not found.", "Person not found."
     ),
     ErrorCode.BILL_NOT_FOUND: ErrorSpec(status.HTTP_404_NOT_FOUND, "Bill not found."),
-    ErrorCode.ACT_NOT_FOUND: ErrorSpec(status.HTTP_404_NOT_FOUND, "Act not found."),
+    ErrorCode.ACT_NOT_FOUND: ErrorSpec(
+        status.HTTP_404_NOT_FOUND, "Act not found.", "Act not found."
+    ),
     ErrorCode.SITEMAP_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Sitemap not found."
     ),
     ErrorCode.SEARCH_TIMED_OUT: ErrorSpec(
         status.HTTP_503_SERVICE_UNAVAILABLE,
         "The search took too long and was stopped.",
+        "The search took too long and was stopped.",
     ),
     ErrorCode.SEARCH_FILTER_REQUIRED: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "The search has no words and no filter.",
+        "The search has no words and no filter.",
     ),
     ErrorCode.SEARCH_BUSY: ErrorSpec(
-        status.HTTP_429_TOO_MANY_REQUESTS,
-        "Search is busy.",
+        status.HTTP_429_TOO_MANY_REQUESTS, "Search is busy.", "Search is busy."
     ),
     ErrorCode.SEARCH_RATE_LIMITED: ErrorSpec(
         status.HTTP_429_TOO_MANY_REQUESTS,
+        "Search is rate limited.",
         "Search is rate limited.",
     ),
     ErrorCode.SEARCH_EXCLUDED_WORDS_ONLY: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "The search has only excluded words.",
+        "The search has only excluded words.",
     ),
     ErrorCode.SEARCH_TOO_MANY_ALTERNATIVES: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "The search has too many alternatives.",
         "The search has too many alternatives.",
     ),
     ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "The search has a connector without a usable word or phrase.",
+        "The search has a connector without a usable word or phrase.",
     ),
     ErrorCode.SEARCH_WILDCARD_ROOT_TOO_SHORT: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
+        "The search has too few letters before a wildcard.",
         "The search has too few letters before a wildcard.",
     ),
     ErrorCode.SEARCH_TOO_MANY_DISTANCE_CHECKS: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "The search has too many word-distance checks.",
+        "The search has too many word-distance checks.",
     ),
     ErrorCode.SEARCH_WILDCARD_IN_NEGATED_PROXIMITY: ErrorSpec(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "The search has a wildcard in linked words with an exclusion.",
+        "The search has a wildcard in linked words with an exclusion.",
     ),
     ErrorCode.SEARCH_CONSTITUENCY_NOT_FOUND: ErrorSpec(
-        status.HTTP_404_NOT_FOUND, "Constituency not found."
+        status.HTTP_404_NOT_FOUND, "Constituency not found.", "Constituency not found."
     ),
     ErrorCode.SEARCH_MINISTRY_NOT_FOUND: ErrorSpec(
-        status.HTTP_404_NOT_FOUND, "Ministry not found."
+        status.HTTP_404_NOT_FOUND, "Ministry not found.", "Ministry not found."
     ),
     ErrorCode.SEAT_CONSTITUENCY_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Seat constituency not found."
@@ -126,7 +140,7 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
         status.HTTP_404_NOT_FOUND, "Endpoint not found."
     ),
     ErrorCode.OFFICE_MINISTRY_NOT_FOUND: ErrorSpec(
-        status.HTTP_404_NOT_FOUND, "Ministry not found."
+        status.HTTP_404_NOT_FOUND, "Ministry not found.", "Ministry not found."
     ),
     ErrorCode.OFFICE_MEMBERSHIP_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Membership not found."
@@ -135,7 +149,9 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
         status.HTTP_404_NOT_FOUND, "Division not found."
     ),
     ErrorCode.LEGISLATIVE_ASSEMBLY_NOT_FOUND: ErrorSpec(
-        status.HTTP_404_NOT_FOUND, "Legislative Assembly not found."
+        status.HTTP_404_NOT_FOUND,
+        "Legislative Assembly not found.",
+        "Legislative Assembly not found.",
     ),
     ErrorCode.LEGISLATIVE_ASSEMBLY_SITTING_OUTSIDE_TERMS: ErrorSpec(
         status.HTTP_500_INTERNAL_SERVER_ERROR,

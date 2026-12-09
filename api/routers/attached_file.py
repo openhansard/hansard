@@ -4,11 +4,13 @@ from fastapi import APIRouter, Depends, Path
 from sqlmodel import Session
 
 from database.engine import get_session
+from exceptions.base import ErrorCode
 from schemas.attached_file import (
     GetReportAttachedFilesResponse,
     GetSittingAttachedFilesResponse,
 )
 from services import attached_file as attached_file_service
+from utils.error_responses import get_error_responses
 from validators.request_limits import NO_NUL_BYTE_PATTERN
 from validators.unreleased_endpoint import validate_can_read_attached_file_endpoint
 
@@ -19,6 +21,9 @@ router = APIRouter(dependencies=[Depends(validate_can_read_attached_file_endpoin
     "/reports/{report_slug}/attached-files",
     status_code=200,
     operation_id="getReportAttachedFiles",
+    responses=get_error_responses(
+        ErrorCode.REPORT_NOT_FOUND, ErrorCode.REPORT_TAKEN_DOWN
+    ),
     tags=["reports"],
 )
 def get_report_attached_files(
@@ -32,6 +37,7 @@ def get_report_attached_files(
     "/sittings/{sitting_date}/attached-files",
     status_code=200,
     operation_id="getSittingAttachedFiles",
+    responses=get_error_responses(ErrorCode.SITTING_NOT_FOUND),
     tags=["sittings"],
 )
 def get_sitting_attached_files(

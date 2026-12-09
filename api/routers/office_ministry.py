@@ -2,8 +2,10 @@ from fastapi import APIRouter, Depends, Path
 from sqlmodel import Session
 
 from database.engine import get_session
+from exceptions.base import ErrorCode
 from schemas.office import GetAllMinistriesResponse, GetMinistryResponse
 from services import office as office_service
+from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_MINISTRY_SLUG_LENGTH, NO_NUL_BYTE_PATTERN
 
 router = APIRouter(prefix="/offices", tags=["offices"])
@@ -16,7 +18,12 @@ def get_all_ministries(
     return office_service.get_all_ministries(session)
 
 
-@router.get("/ministries/{ministry_slug}", status_code=200, operation_id="getMinistry")
+@router.get(
+    "/ministries/{ministry_slug}",
+    status_code=200,
+    operation_id="getMinistry",
+    responses=get_error_responses(ErrorCode.OFFICE_MINISTRY_NOT_FOUND),
+)
 def get_ministry(
     ministry_slug: str = Path(
         pattern=NO_NUL_BYTE_PATTERN, max_length=MAX_MINISTRY_SLUG_LENGTH

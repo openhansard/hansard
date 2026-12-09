@@ -2,11 +2,13 @@ from fastapi import APIRouter, Depends, Path
 from sqlmodel import Session
 
 from database.engine import get_session
+from exceptions.base import ErrorCode
 from schemas.leave_period import (
     GetLatestSittingLeavePeriodsResponse,
     GetPersonLeavePeriodsResponse,
 )
 from services import leave_period as leave_period_service
+from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
 from validators.unreleased_endpoint import validate_can_read_leave_endpoint
 
@@ -17,6 +19,7 @@ router = APIRouter(dependencies=[Depends(validate_can_read_leave_endpoint)])
     "/people/{person_id}/leave-periods",
     status_code=200,
     operation_id="listPersonLeavePeriods",
+    responses=get_error_responses(ErrorCode.PERSON_NOT_FOUND),
     tags=["people"],
 )
 def get_person_leave_periods(

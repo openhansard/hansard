@@ -5,12 +5,14 @@ from sqlmodel import Session
 
 from database.engine import get_session
 from enums import PersonReportFilter, ReportType
+from exceptions.base import ErrorCode
 from schemas.person import (
     GetAllPersonsResponse,
     GetPersonReportsResponse,
     GetPersonResponse,
 )
 from services import person as person_service
+from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE, NO_NUL_BYTE_PATTERN
 
 _DEFAULT_PAGE_SIZE = 20
@@ -37,7 +39,12 @@ def get_all_persons(
     )
 
 
-@router.get("/{person_id}", status_code=200, operation_id="getPerson")
+@router.get(
+    "/{person_id}",
+    status_code=200,
+    operation_id="getPerson",
+    responses=get_error_responses(ErrorCode.PERSON_NOT_FOUND),
+)
 def get_person(
     person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     session: Session = Depends(get_session),
@@ -45,7 +52,12 @@ def get_person(
     return person_service.get_person(person_id, session)
 
 
-@router.get("/{person_id}/reports", status_code=200, operation_id="listPersonReports")
+@router.get(
+    "/{person_id}/reports",
+    status_code=200,
+    operation_id="listPersonReports",
+    responses=get_error_responses(ErrorCode.PERSON_NOT_FOUND),
+)
 def get_person_reports(
     person_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
     page: int = Query(default=1, ge=1, le=MAX_INTEGER_COLUMN_VALUE),
