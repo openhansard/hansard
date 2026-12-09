@@ -5,7 +5,7 @@ from database.engine import get_session
 from schemas.coverage import GetCoverageResponse
 from services import coverage as coverage_service
 
-router = APIRouter(prefix="/coverage", tags=["coverage"])
+router = APIRouter(prefix="/coverage", tags=["archive"])
 
 
 @router.get("", status_code=200, operation_id="getCoverage")

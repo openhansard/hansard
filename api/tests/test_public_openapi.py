@@ -22,8 +22,8 @@ _HEADING_ORDER = (
     "acts",
     "divisions",
     "offices",
-    "coverage",
-    "refresh",
+    "archive",
+    "updates",
 )
 _RELEASED_OPERATION_COUNT = 26
 _HELD_FEATURE_STRINGS = (

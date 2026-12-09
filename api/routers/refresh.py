@@ -5,7 +5,7 @@ from database.engine import get_session
 from schemas.refresh import GetRefreshResponse
 from services import refresh as refresh_service
 
-router = APIRouter(prefix="/refresh", tags=["refresh"])
+router = APIRouter(prefix="/refresh", tags=["updates"])
 
 
 @router.get("", status_code=200, operation_id="getRefresh")
