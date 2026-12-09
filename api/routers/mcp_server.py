@@ -101,6 +101,7 @@ _SEARCH_REPORTS_DESCRIPTION = (
     "Searches the titles of reports, with the same word rules as search_speeches. It holds titles only, not the text of a report, "
     "so a title with no match does not mean no report holds the words. "
     "Each result is one report. At least one word or one filter is required. "
+    "With no words and date_from equal to date_to, it lists the reports of the sitting on that date. "
     "Results come a page at a time." + _RECORD_NOTE
 )
 _GET_ALL_PERSONS_DESCRIPTION = (
