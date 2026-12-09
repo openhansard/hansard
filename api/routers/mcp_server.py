@@ -349,6 +349,7 @@ mcp_server = _get_mcp_server()
 
 
 @mcp_server.tool(
+    title="List Acts",
     description=_GET_ALL_ACTS_DESCRIPTION,
     annotations=_READ_ONLY_ANNOTATIONS,
     structured_output=False,
@@ -358,6 +359,7 @@ def get_all_acts(ctx: Context) -> str:
 
 
 @mcp_server.tool(
+    title="Get an Act",
     description=_GET_ACT_DESCRIPTION,
     annotations=_READ_ONLY_ANNOTATIONS,
     structured_output=False,
@@ -372,6 +374,7 @@ def get_act(
 
 
 @mcp_server.tool(
+    title="Get a report",
     description=_GET_REPORT_DESCRIPTION,
     annotations=_READ_ONLY_ANNOTATIONS,
     structured_output=False,
@@ -403,6 +406,7 @@ def get_report(
 
 
 @mcp_server.tool(
+    title="Search speeches",
     description=_SEARCH_SPEECHES_DESCRIPTION,
     annotations=_READ_ONLY_ANNOTATIONS,
     structured_output=False,
@@ -473,6 +477,7 @@ def search_speeches(
 
 
 @mcp_server.tool(
+    title="Search reports",
     description=_SEARCH_REPORTS_DESCRIPTION,
     annotations=_READ_ONLY_ANNOTATIONS,
     structured_output=False,
@@ -520,6 +525,7 @@ def search_reports(
 
 
 @mcp_server.tool(
+    title="List people",
     description=_GET_ALL_PERSONS_DESCRIPTION,
     annotations=_READ_ONLY_ANNOTATIONS,
     structured_output=False,
@@ -550,6 +556,7 @@ def get_all_persons(
 
 
 @mcp_server.tool(
+    title="Get a person",
     description=_GET_PERSON_DESCRIPTION,
     annotations=_READ_ONLY_ANNOTATIONS,
     structured_output=False,
@@ -561,6 +568,7 @@ def get_person(person_id: PersonId, ctx: Context) -> str:
 
 
 @mcp_server.tool(
+    title="List a person's reports",
     description=_GET_PERSON_REPORTS_DESCRIPTION,
     annotations=_READ_ONLY_ANNOTATIONS,
     structured_output=False,
