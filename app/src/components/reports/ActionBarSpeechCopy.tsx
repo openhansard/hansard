@@ -41,10 +41,7 @@ export function ActionBarSpeechCopy(props: SpeechActionContext) {
         open={copyLinkTooltip.isOpen}
         onOpenChange={copyLinkTooltip.setIsOpen}
       >
-        <TooltipTrigger
-          asChild
-          onPointerEnter={copyLinkTooltip.openOnPointerEnter}
-        >
+        <TooltipTrigger asChild {...copyLinkTooltip.triggerProps}>
           <Button
             type="button"
             variant="quiet"
@@ -55,17 +52,16 @@ export function ActionBarSpeechCopy(props: SpeechActionContext) {
             <Link2 aria-hidden="true" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Copy link</TooltipContent>
+        <TooltipContent {...copyLinkTooltip.contentProps}>
+          Copy link
+        </TooltipContent>
       </Tooltip>
       {citation !== undefined && (
         <Tooltip
           open={copyCitationTooltip.isOpen}
           onOpenChange={copyCitationTooltip.setIsOpen}
         >
-          <TooltipTrigger
-            asChild
-            onPointerEnter={copyCitationTooltip.openOnPointerEnter}
-          >
+          <TooltipTrigger asChild {...copyCitationTooltip.triggerProps}>
             <Button
               type="button"
               variant="quiet"
@@ -76,14 +72,13 @@ export function ActionBarSpeechCopy(props: SpeechActionContext) {
               <Quote aria-hidden="true" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Copy citation</TooltipContent>
+          <TooltipContent {...copyCitationTooltip.contentProps}>
+            Copy citation
+          </TooltipContent>
         </Tooltip>
       )}
       <Tooltip open={embedTooltip.isOpen} onOpenChange={embedTooltip.setIsOpen}>
-        <TooltipTrigger
-          asChild
-          onPointerEnter={embedTooltip.openOnPointerEnter}
-        >
+        <TooltipTrigger asChild {...embedTooltip.triggerProps}>
           <Button
             ref={embedButtonRef}
             type="button"
@@ -95,17 +90,14 @@ export function ActionBarSpeechCopy(props: SpeechActionContext) {
             <CodeXml aria-hidden="true" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Embed</TooltipContent>
+        <TooltipContent {...embedTooltip.contentProps}>Embed</TooltipContent>
       </Tooltip>
       {CONTACT_EMAIL && (
         <Tooltip
           open={reportErrorTooltip.isOpen}
           onOpenChange={reportErrorTooltip.setIsOpen}
         >
-          <TooltipTrigger
-            asChild
-            onPointerEnter={reportErrorTooltip.openOnPointerEnter}
-          >
+          <TooltipTrigger asChild {...reportErrorTooltip.triggerProps}>
             <Button asChild variant="quiet" size="icon-sm">
               <a
                 href={errorEmailHref}
@@ -115,7 +107,9 @@ export function ActionBarSpeechCopy(props: SpeechActionContext) {
               </a>
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Report an error</TooltipContent>
+          <TooltipContent {...reportErrorTooltip.contentProps}>
+            Report an error
+          </TooltipContent>
         </Tooltip>
       )}
       <DialogEmbedCode

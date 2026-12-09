@@ -20,11 +20,11 @@ export function TooltipAttendanceMember({
   rowKey,
   name,
 }: TooltipAttendanceMemberProps) {
-  const { isOpen, openOnPointerEnter, setIsOpen } = useAdjacentTooltip()
+  const { isOpen, setIsOpen, triggerProps, contentProps } = useAdjacentTooltip()
 
   return (
     <Tooltip open={isOpen} onOpenChange={setIsOpen}>
-      <TooltipTrigger asChild onPointerEnter={openOnPointerEnter}>
+      <TooltipTrigger asChild {...triggerProps}>
         <span
           className={cn(
             ATTENDANCE_SQUARE_BASE_CLASS_NAME,
@@ -32,7 +32,7 @@ export function TooltipAttendanceMember({
           )}
         />
       </TooltipTrigger>
-      <TooltipContent>{name}</TooltipContent>
+      <TooltipContent {...contentProps}>{name}</TooltipContent>
     </Tooltip>
   )
 }

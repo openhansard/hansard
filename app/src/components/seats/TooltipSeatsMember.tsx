@@ -13,17 +13,17 @@ interface TooltipSeatsMemberProps {
 }
 
 export function TooltipSeatsMember({ block, name }: TooltipSeatsMemberProps) {
-  const { isOpen, openOnPointerEnter, setIsOpen } = useAdjacentTooltip()
+  const { isOpen, setIsOpen, triggerProps, contentProps } = useAdjacentTooltip()
 
   return (
     <Tooltip open={isOpen} onOpenChange={setIsOpen}>
-      <TooltipTrigger asChild onPointerEnter={openOnPointerEnter}>
+      <TooltipTrigger asChild {...triggerProps}>
         <SwatchSeatsParty
           block={block}
           className="hover:ring-foreground hover:ring-offset-card hover:ring-2 hover:ring-offset-2"
         />
       </TooltipTrigger>
-      <TooltipContent>{name}</TooltipContent>
+      <TooltipContent {...contentProps}>{name}</TooltipContent>
     </Tooltip>
   )
 }

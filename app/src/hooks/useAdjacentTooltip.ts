@@ -1,9 +1,11 @@
 import type { PointerEvent } from 'react'
 import { useId, useSyncExternalStore } from 'react'
 
-// Radix keeps a tooltip open while the pointer heads toward it and blocks every other trigger until the pointer gets there, so a pointer sliding along a row of squares or bars kept showing the last one's tooltip. Here the last trigger the pointer enters opens, and the tooltip can still be hovered: the pointer reaches it by moving straight up from its trigger
+// Radix keeps a tooltip open while the pointer heads toward it and blocks every other trigger until the pointer gets there, so a pointer sliding along a row of squares or bars kept showing the last one's tooltip. Here the last trigger the pointer enters opens, and the tooltip can still be hovered wherever it covers no other trigger
 let openTooltipId: string | null = null
 const openTooltipListeners = new Set<() => void>()
+
+const TOOLTIP_ID_ATTRIBUTE = 'data-adjacent-tooltip-id'
 
 function setOpenTooltipId(tooltipId: string | null) {
   openTooltipId = tooltipId
@@ -15,6 +17,18 @@ function subscribeToOpenTooltip(listener: () => void) {
   return () => {
     openTooltipListeners.delete(listener)
   }
+}
+
+// An open tooltip can lie over the squares or bars beside its own, as a lower line's tooltip lies over the line above. A pointer on the tooltip over one of them opens that one, as the pointer would with no tooltip in the way
+function openTriggerUnderTooltip(event: PointerEvent) {
+  if (event.pointerType === 'touch') return
+  const coveredTooltipId =
+    document
+      .elementsFromPoint(event.clientX, event.clientY)
+      .find((element) => element.hasAttribute(TOOLTIP_ID_ATTRIBUTE))
+      ?.getAttribute(TOOLTIP_ID_ATTRIBUTE) ?? null
+  if (coveredTooltipId === null || coveredTooltipId === openTooltipId) return
+  setOpenTooltipId(coveredTooltipId)
 }
 
 export function useAdjacentTooltip() {
@@ -39,5 +53,11 @@ export function useAdjacentTooltip() {
     else if (openTooltipId === tooltipId) setOpenTooltipId(null)
   }
 
-  return { isOpen, openTooltip, openOnPointerEnter, setIsOpen }
+  const triggerProps = {
+    [TOOLTIP_ID_ATTRIBUTE]: tooltipId,
+    onPointerEnter: openOnPointerEnter,
+  }
+  const contentProps = { onPointerMove: openTriggerUnderTooltip }
+
+  return { isOpen, openTooltip, setIsOpen, triggerProps, contentProps }
 }

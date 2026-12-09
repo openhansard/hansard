@@ -25,7 +25,7 @@ export function ChartRecordBar({
   note,
   printings = [],
 }: ChartRecordBarProps) {
-  const { isOpen, openTooltip, openOnPointerEnter, setIsOpen } =
+  const { isOpen, openTooltip, setIsOpen, triggerProps, contentProps } =
     useAdjacentTooltip()
   const shownLines = lines.filter((line) => line !== '')
   const spokenLines = [
@@ -40,7 +40,7 @@ export function ChartRecordBar({
 
   return (
     <Tooltip open={isOpen} onOpenChange={setIsOpen}>
-      <TooltipTrigger asChild onPointerEnter={openOnPointerEnter}>
+      <TooltipTrigger asChild {...triggerProps}>
         <button
           type="button"
           aria-label={label}
@@ -54,6 +54,7 @@ export function ChartRecordBar({
         />
       </TooltipTrigger>
       <TooltipContent
+        {...contentProps}
         hideWhenDetached
         aria-label={`${spokenLines.join(', ')}${note === '' ? '' : `. ${note}`}`}
         className="max-w-72 text-left"

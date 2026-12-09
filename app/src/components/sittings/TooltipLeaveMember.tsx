@@ -23,7 +23,7 @@ export function TooltipLeaveMember({
   name,
   leaveNoteText,
 }: TooltipLeaveMemberProps) {
-  const { isOpen, openTooltip, openOnPointerEnter, setIsOpen } =
+  const { isOpen, openTooltip, setIsOpen, triggerProps, contentProps } =
     useAdjacentTooltip()
 
   function openOnClick(event: MouseEvent<HTMLSpanElement>) {
@@ -34,7 +34,7 @@ export function TooltipLeaveMember({
 
   return (
     <Tooltip open={isOpen} onOpenChange={setIsOpen}>
-      <TooltipTrigger asChild onPointerEnter={openOnPointerEnter}>
+      <TooltipTrigger asChild {...triggerProps}>
         <span
           className={cn(
             ATTENDANCE_SQUARE_BASE_CLASS_NAME,
@@ -44,7 +44,7 @@ export function TooltipLeaveMember({
           onClick={openOnClick}
         />
       </TooltipTrigger>
-      <TooltipContent className="max-w-72 text-left">
+      <TooltipContent {...contentProps} className="max-w-72 text-left">
         <p className="font-medium">{name}</p>
         <p>{leaveNoteText}</p>
       </TooltipContent>

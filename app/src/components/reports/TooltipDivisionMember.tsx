@@ -16,17 +16,17 @@ export function TooltipDivisionMember({
   choice,
   name,
 }: TooltipDivisionMemberProps) {
-  const { isOpen, openOnPointerEnter, setIsOpen } = useAdjacentTooltip()
+  const { isOpen, setIsOpen, triggerProps, contentProps } = useAdjacentTooltip()
 
   return (
     <Tooltip open={isOpen} onOpenChange={setIsOpen}>
-      <TooltipTrigger asChild onPointerEnter={openOnPointerEnter}>
+      <TooltipTrigger asChild {...triggerProps}>
         <SwatchDivisionChoice
           choice={choice}
           className="hover:ring-foreground hover:ring-offset-card hover:ring-2 hover:ring-offset-2"
         />
       </TooltipTrigger>
-      <TooltipContent>{name}</TooltipContent>
+      <TooltipContent {...contentProps}>{name}</TooltipContent>
     </Tooltip>
   )
 }
