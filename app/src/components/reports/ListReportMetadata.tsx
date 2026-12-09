@@ -1,24 +1,51 @@
+import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import type { GetReportResponse } from '@/api/reports/getReport'
 import {
-  LEGISLATIVE_ASSEMBLY_LABEL,
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+  UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
+import { formatParliament } from '@/lib/format'
+import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
+import { buildLegislatureKey } from '@/lib/legislatureSeating'
 import { cn } from '@/lib/utils'
+import { Link } from '@tanstack/react-router'
 
 interface ListReportMetadataProps {
   report: GetReportResponse
 }
 
 export function ListReportMetadata({ report }: ListReportMetadataProps) {
-  const isLegislativeAssembly =
-    report.parliament_number === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+  const parliaments = useGetAllParliaments()
+  const legislativeAssemblyElectionYear =
+    findLegislativeAssemblyByDate(
+      parliaments.data?.legislative_assemblies ?? [],
+      report.sitting_date
+    )?.election_year ?? null
+  const parliamentLabel = formatParliament(report.parliament_number)
+  // An Assembly's Seats address needs its term's election year, which comes with the Parliaments list, so until that loads the label is plain text, as on the sitting page
+  const isLegislatureKnown =
+    report.parliament_number !== LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
+    legislativeAssemblyElectionYear !== null
   const facts = [
     {
       label: 'Parliament',
-      value: isLegislativeAssembly
-        ? LEGISLATIVE_ASSEMBLY_LABEL
-        : report.parliament_number,
-      isLabelHidden: isLegislativeAssembly,
+      value: isLegislatureKnown ? (
+        <Link
+          to="/seats/{-$legislatureKey}"
+          params={{
+            legislatureKey: buildLegislatureKey(
+              report.parliament_number,
+              legislativeAssemblyElectionYear
+            ),
+          }}
+          className={UNDERLINED_LINK_CLASS_NAME}
+        >
+          {parliamentLabel}
+        </Link>
+      ) : (
+        parliamentLabel
+      ),
+      isLabelHidden: true,
     },
     { label: 'Volume', value: report.volume_number },
     ...(report.sitting_number !== null
