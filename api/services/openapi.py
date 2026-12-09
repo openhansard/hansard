@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import FastAPI
@@ -10,6 +11,7 @@ from validators import unreleased_endpoint
 
 _HEALTH_PATH = "/health"
 _SEARCH_COUNTS_PATH = "/search-counts"
+_GUIDE_PATH = Path(__file__).parent.parent / "static" / "api-docs-guide.md"
 
 _root_path_to_cached_schema: dict[str, dict[str, Any]] = {}
 
@@ -53,6 +55,7 @@ def _get_uncached_public_openapi_schema(app: FastAPI, root_path: str) -> dict[st
     return get_openapi(
         title=app.title,
         version=app.version,
+        description=_GUIDE_PATH.read_text(),
         routes=[
             route_context
             for route_context in iter_route_contexts(app.routes)
