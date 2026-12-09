@@ -17,6 +17,7 @@ interface ChartRecordBarProps {
   printings?: OfficeChartPrinting[]
 }
 
+// Closes as the pointer leaves the bar and lets the pointer through, or a slide across the chart shows the last bar's lines (TooltipSeatsMember)
 export function ChartRecordBar({
   style,
   label,
@@ -38,7 +39,7 @@ export function ChartRecordBar({
   }
 
   return (
-    <Tooltip open={isOpen} onOpenChange={setIsOpen}>
+    <Tooltip open={isOpen} onOpenChange={setIsOpen} disableHoverableContent>
       <TooltipTrigger asChild>
         <button
           type="button"
@@ -55,7 +56,7 @@ export function ChartRecordBar({
       <TooltipContent
         hideWhenDetached
         aria-label={`${spokenLines.join(', ')}${note === '' ? '' : `. ${note}`}`}
-        className="max-w-72 text-left"
+        className="pointer-events-none max-w-72 text-left"
       >
         <p className="font-medium">{title}</p>
         {shownLines.map((line) => (

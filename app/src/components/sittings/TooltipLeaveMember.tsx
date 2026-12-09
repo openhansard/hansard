@@ -18,7 +18,9 @@ interface TooltipLeaveMemberProps {
 
 // An Absent square whose printed permission covers the sitting. A tap opens
 // the note, since a phone has no hover. A square with no note keeps the row's
-// tap, which opens the names list.
+// tap, which opens the names list. It closes as the pointer leaves and lets the
+// pointer through, or a slide along the row shows the last square's note
+// (TooltipSeatsMember).
 export function TooltipLeaveMember({
   name,
   leaveNoteText,
@@ -32,7 +34,7 @@ export function TooltipLeaveMember({
   }
 
   return (
-    <Tooltip open={isOpen} onOpenChange={setIsOpen}>
+    <Tooltip open={isOpen} onOpenChange={setIsOpen} disableHoverableContent>
       <TooltipTrigger asChild>
         <span
           className={cn(
@@ -43,7 +45,7 @@ export function TooltipLeaveMember({
           onClick={openOnClick}
         />
       </TooltipTrigger>
-      <TooltipContent className="max-w-72 text-left">
+      <TooltipContent className="pointer-events-none max-w-72 text-left">
         <p className="font-medium">{name}</p>
         <p>{leaveNoteText}</p>
       </TooltipContent>
