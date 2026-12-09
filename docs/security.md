@@ -16,7 +16,7 @@ Search is the slow path. It has its own connection pool, and at most three searc
 
 ## Who can reach it
 
-While `PUBLIC_MODE` is anything other than `true`, every page and API call needs a basic-auth password, checked with a constant-time comparison, and every response carries `noindex`. Production runs with `PUBLIC_MODE` set to `true` (`.do/app.yaml`). The deployed app sets no OpenAPI document, so the API has no interactive docs (`api/website.py`).
+While `PUBLIC_MODE` is anything other than `true`, every page and API call needs a basic-auth password, checked with a constant-time comparison, and every response carries `noindex`. Production runs with `PUBLIC_MODE` set to `true` (`.do/app.yaml`). In public mode the API serves an OpenAPI document at `/api/openapi.json` with only the released routes, and Swagger UI at `/api/docs`, served from the site itself and started from a script file, so the Content Security Policy below covers it unchanged (`api/routers/openapi.py`).
 
 ## The browser
 

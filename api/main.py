@@ -1,6 +1,9 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from middleware.client_address import ClientAddressMiddleware
 from middleware.request_log import RequestLogMiddleware
@@ -17,6 +20,7 @@ from routers import (
     minutes,
     office,
     office_ministry,
+    openapi,
     parliament,
     person,
     person_bill,
@@ -32,6 +36,8 @@ from routers import (
 from settings import settings
 
 _OPENAPI_URL = "/openapi.json"
+_API_DOCS_PATH = "/docs"
+_API_DOCS_DIRECTORY = Path(__file__).parent / "static" / "api-docs"
 _ANY_METHOD_OR_HEADER = ("*",)
 GZIP_COMPRESSION_LEVEL = 4
 
@@ -78,3 +84,11 @@ app.include_router(office.router)
 app.include_router(attached_file.router)
 app.include_router(division.router)
 app.include_router(minutes.router)
+
+if settings.is_public_mode:
+    app.include_router(openapi.router)
+    app.mount(
+        _API_DOCS_PATH,
+        StaticFiles(directory=_API_DOCS_DIRECTORY),
+        name="api-docs",
+    )
