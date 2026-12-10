@@ -579,6 +579,8 @@ _PRINTED_WITH_L_FOR_1_NOTE = (
 )
 _NAME_LIST_SEPARATOR = ", "
 _NAME_LIST_LAST_SEPARATOR = " and "
+_NAME_LIST_OXFORD_LAST_SEPARATOR = ", and "
+_OXFORD_COMMA_NAME_COUNT = 3
 _PARLIAMENT_PARAMETER = "parliament"
 _ASSEMBLY_PARAMETER = "assembly"
 _SEARCH_PATH = "/search"
@@ -1351,7 +1353,13 @@ def _get_person_link_html(person: SittingPersonData) -> str:
 def _get_name_list_separator(index: int, count: int) -> str:
     if index == 0:
         return ""
-    return _NAME_LIST_LAST_SEPARATOR if index == count - 1 else _NAME_LIST_SEPARATOR
+    if index == count - 1:
+        return (
+            _NAME_LIST_OXFORD_LAST_SEPARATOR
+            if count >= _OXFORD_COMMA_NAME_COUNT
+            else _NAME_LIST_LAST_SEPARATOR
+        )
+    return _NAME_LIST_SEPARATOR
 
 
 def _get_asker_names_html(askers: list[SittingPersonData]) -> str:
@@ -3083,8 +3091,6 @@ _MINISTRY_SOURCE_HOST_WWW_PREFIX = "www."
 _MINISTRY_PRIME_MINISTERS_OFFICE_NAME = "Prime Minister's Office"
 _MINISTRY_ACTING_PREFIX = "Acting "
 _MINISTRY_HOLDER_ROLE_SEPARATOR = ", "
-_MINISTRY_NAME_LIST_OXFORD_LAST_SEPARATOR = ", and "
-_MINISTRY_OXFORD_COMMA_NAME_COUNT = 3
 _MINISTRY_YEAR_TEXT_LENGTH = 4
 _MINISTRY_MONTH_TEXT_LENGTH = 7
 _MINISTRY_BLANK_ROLE = ""
@@ -3162,18 +3168,10 @@ def _get_effective_date_printed_text(effective_date_printed: str) -> str:
 
 
 def _join_ministry_names(names: list[str]) -> str:
-    joined_names = ""
-    for index, name in enumerate(names):
-        is_oxford_last = (
-            len(names) >= _MINISTRY_OXFORD_COMMA_NAME_COUNT and index == len(names) - 1
-        )
-        separator = (
-            _MINISTRY_NAME_LIST_OXFORD_LAST_SEPARATOR
-            if is_oxford_last
-            else _get_name_list_separator(index, len(names))
-        )
-        joined_names = f"{joined_names}{separator}{name}"
-    return joined_names
+    return "".join(
+        f"{_get_name_list_separator(index, len(names))}{name}"
+        for index, name in enumerate(names)
+    )
 
 
 def _get_ministry_role_group_line(role: str, names: list[str]) -> str:

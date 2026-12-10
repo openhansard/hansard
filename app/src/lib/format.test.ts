@@ -217,7 +217,7 @@ describe('getNameListSeparator', () => {
   })
 
   it('puts commas between names and and before the last', () => {
-    expect(joinNames(['Lim', 'Tan', 'Ong'])).toBe('Lim, Tan and Ong')
+    expect(joinNames(['Lim', 'Tan', 'Ong'])).toBe('Lim, Tan, and Ong')
   })
 })
 

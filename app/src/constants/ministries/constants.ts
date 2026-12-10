@@ -64,10 +64,6 @@ export const MINISTRY_ACTING_PREFIX = 'Acting '
 
 export const MINISTRY_HOLDER_ROLE_SEPARATOR = ', '
 
-export const MINISTRY_NAME_LIST_OXFORD_LAST_SEPARATOR = ', and '
-
-export const OXFORD_COMMA_NAME_COUNT = 3
-
 export const MINISTRY_ROLE_ORDER = [
   'Prime Minister',
   'Deputy Prime Minister',

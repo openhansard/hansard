@@ -21,7 +21,6 @@ import {
   MINISTRY_EARLIER_NAME_SLOT,
   MINISTRY_HOLDER_ROLE_SEPARATOR,
   MINISTRY_LATER_NAME_SLOT,
-  MINISTRY_NAME_LIST_OXFORD_LAST_SEPARATOR,
   MINISTRY_NAME_SLOT,
   MINISTRY_NOTE_DATE_IN_PREFIX,
   MINISTRY_NOTE_DATE_ON_PREFIX,
@@ -36,7 +35,6 @@ import {
   MINISTRY_SOURCE_SITE_HOST,
   MINISTRY_SOURCE_TEMPLATE,
   MINISTRY_VACANT_TEMPLATE,
-  OXFORD_COMMA_NAME_COUNT,
 } from '@/constants/ministries/constants'
 import { MinistrySeeAlsoDirection } from '@/constants/offices/enums'
 import {
@@ -76,14 +74,7 @@ function formatYear(isoDate: string): string {
 
 function joinNames(names: string[]): string {
   return names
-    .map((name, index) => {
-      const isOxfordLast =
-        names.length >= OXFORD_COMMA_NAME_COUNT && index === names.length - 1
-      const separator = isOxfordLast
-        ? MINISTRY_NAME_LIST_OXFORD_LAST_SEPARATOR
-        : getNameListSeparator(index, names.length)
-      return `${separator}${name}`
-    })
+    .map((name, index) => `${getNameListSeparator(index, names.length)}${name}`)
     .join('')
 }
 

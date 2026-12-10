@@ -78,7 +78,7 @@ _UNOFFICIAL_TRANSCRIPT = "Unofficial transcript"
 _DEFAULT_TITLE = "Open Hansard"
 _DEFAULT_DESCRIPTION = (
     "A free, unofficial archive of Singapore's Hansard since 1955. "
-    "Search by MP, constituency or date. Not an official Parliament site."
+    "Search by MP, constituency, or date. Not an official Parliament site."
 )
 _HOME_TITLE = "Open Hansard: search Singapore Parliament debates since 1955"
 _PERSON_TITLE_SUFFIX = "speeches in Parliament"
@@ -100,6 +100,8 @@ _SEAT_SEPARATOR = ", "
 _NAME_SEPARATOR = ", "
 _SENTENCE_SEPARATOR = " "
 _LAST_NAME_SEPARATOR = " and "
+_OXFORD_LAST_NAME_SEPARATOR = ", and "
+_OXFORD_COMMA_NAME_COUNT = 3
 _DEBATE_RESUMED_FROM = "Debate resumed from"
 _LISTED_SPEAKER_COUNT = 3
 _LISTED_REPORT_COUNT = 3
@@ -343,7 +345,12 @@ def _get_report_path(report_id: str) -> str:
 def _get_names_label(names: list[str]) -> str:
     if len(names) == 1:
         return names[0]
-    return f"{_NAME_SEPARATOR.join(names[:-1])}{_LAST_NAME_SEPARATOR}{names[-1]}"
+    last_separator = (
+        _OXFORD_LAST_NAME_SEPARATOR
+        if len(names) >= _OXFORD_COMMA_NAME_COUNT
+        else _LAST_NAME_SEPARATOR
+    )
+    return f"{_NAME_SEPARATOR.join(names[:-1])}{last_separator}{names[-1]}"
 
 
 def _get_speaker_names_in_speaking_order(report_id: int, session: Session) -> list[str]:

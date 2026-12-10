@@ -25,6 +25,8 @@ const ISO_DATE_FORMAT = 'yyyy-MM-dd'
 const WWW_PREFIX = /^www\./
 const NAME_LIST_SEPARATOR = ', '
 const NAME_LIST_LAST_SEPARATOR = ' and '
+const NAME_LIST_OXFORD_LAST_SEPARATOR = ', and '
+const OXFORD_COMMA_NAME_COUNT = 3
 const MEMBERSHIP_LIST_SEPARATOR = ', '
 
 export function getToday(): string {
@@ -216,5 +218,10 @@ export function formatSourceUrlHost(sourceUrl: string): string {
 
 export function getNameListSeparator(index: number, count: number): string {
   if (index === 0) return ''
-  return index === count - 1 ? NAME_LIST_LAST_SEPARATOR : NAME_LIST_SEPARATOR
+  if (index === count - 1) {
+    return count >= OXFORD_COMMA_NAME_COUNT
+      ? NAME_LIST_OXFORD_LAST_SEPARATOR
+      : NAME_LIST_LAST_SEPARATOR
+  }
+  return NAME_LIST_SEPARATOR
 }

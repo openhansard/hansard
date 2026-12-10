@@ -128,7 +128,7 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
   },
   {
     queries: ['ss 33A', 'Art 12', 'cl 5'],
-    meaning: 'Finds "sections 33A", "article 12" or "clause 5"',
+    meaning: 'Finds "sections 33A", "article 12", or "clause 5"',
   },
 ]
 
