@@ -12,7 +12,7 @@ from sqlmodel import Session
 from starlette.applications import Starlette
 from starlette.routing import Mount
 
-from enums import PreviewType, ReportType, SearchSort
+from enums import MinutesStatus, PreviewType, ReportType, SearchSort
 from exceptions.legislative_assembly import LegislativeAssemblyNotFoundException
 from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
@@ -24,6 +24,7 @@ from exceptions.search import (
 from exceptions.sitting import SittingNotFoundException
 from middleware import frontend
 from schemas.coverage import GetCoverageResponse
+from schemas.minutes import GetAllMinutesResponse, MinutesData
 from schemas.parliament import (
     GetAllParliamentsResponse,
     LegislativeAssemblyData,
@@ -57,6 +58,7 @@ from schemas.sitting import (
     SittingReportPeopleData,
 )
 from services import coverage as coverage_service
+from services import minutes as minutes_service
 from services import parliament as parliament_service
 from services import person as person_service
 from services import preview as preview_service
@@ -720,8 +722,48 @@ def _get_sitting_report(
     )
 
 
+def _get_all_minutes_response(
+    sitting_date: date, file_urls: list[Optional[str]]
+) -> GetAllMinutesResponse:
+    return GetAllMinutesResponse(
+        minutes=[
+            MinutesData(
+                sitting_date=sitting_date,
+                status=MinutesStatus.TEXT_STORED,
+                printed_label=None,
+                printed_parliament=None,
+                file_url=file_url,
+                archive_timestamp=None,
+                file_format=None,
+            )
+            for file_url in file_urls
+        ],
+        page=1,
+        page_size=1,
+        has_next_page=False,
+        total_count=len(file_urls),
+    )
+
+
+@pytest.mark.parametrize(
+    ("file_urls", "minutes_lines"),
+    [
+        (
+            ["https://example.sg/votes?day=1&kind=minutes"],
+            [
+                '<p><a href="https://example.sg/votes?day=1&amp;kind=minutes">'
+                "Votes and Proceedings</a></p>"
+            ],
+        ),
+        ([None], []),
+        ([], []),
+    ],
+)
 def test_a_sitting_page_links_each_report_of_the_sitting(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    file_urls: list[Optional[str]],
+    minutes_lines: list[str],
 ) -> None:
     def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
         assert sitting_date == date(2026, 10, 7)
@@ -754,10 +796,24 @@ def test_a_sitting_page_links_each_report_of_the_sitting(
             ),
         }
 
+    def get_all_minutes(
+        page: int,
+        page_size: int,
+        status: Optional[MinutesStatus],
+        date_from: Optional[date],
+        date_to: Optional[date],
+        session: Session,
+    ) -> GetAllMinutesResponse:
+        assert status is None
+        assert date_from == date(2026, 10, 7)
+        assert date_to == date(2026, 10, 7)
+        return _get_all_minutes_response(date(2026, 10, 7), file_urls)
+
     monkeypatch.setattr(sitting_service, "get_sitting", get_sitting)
     monkeypatch.setattr(
         sitting_service, "get_sitting_report_people", get_sitting_report_people
     )
+    monkeypatch.setattr(minutes_service, "get_all_minutes", get_all_minutes)
     client = _get_client(tmp_path, monkeypatch, _get_sitting_preview())
 
     root_contents = _get_root_contents(client.get("/sittings/2026-10-07").text)
@@ -765,6 +821,7 @@ def test_a_sitting_page_links_each_report_of_the_sitting(
     assert root_contents.split("\n") == [
         "<main data-page-text>",
         '<h1>Sitting of <time datetime="2026-10-07">7 October 2026</time></h1>',
+        *minutes_lines,
         "<ul>",
         '<li><a href="/reports/bill-1">SUPPLY &lt;BILL&gt;</a><br>Second Reading<br>'
         'Bill. <a href="/people/1-grace-fu">Grace &lt;Fu&gt;</a> spoke first.</li>',

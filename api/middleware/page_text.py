@@ -102,6 +102,7 @@ from schemas.sitting import (
 )
 from services import act as act_service
 from services import coverage as coverage_service
+from services import minutes as minutes_service
 from services import office as office_service
 from services import parliament as parliament_service
 from services import person as person_service
@@ -161,6 +162,8 @@ _REPORT_PATH = re.compile(r"^/reports/([^/]+)$")
 _SITTINGS_PATH = "/sittings"
 _SITTING_PATH = re.compile(r"^/sittings/(\d{4}-\d{2}-\d{2})$")
 _SITTING_TITLE_PREFIX = "Sitting of"
+_MINUTES_LINK_TEXT = "Votes and Proceedings"
+_SITTING_MINUTES_PAGE_SIZE = 1
 _PEOPLE_PATH = "/people"
 _BEFORE_FIRST_PARAGRAPH_ORDINAL = 0
 _MIN_ACT_COUNT_WITH_OTHERS = 2
@@ -1417,13 +1420,20 @@ def _get_sitting_report_item_html(
 def _get_sitting_html(
     sitting: GetSittingResponse,
     report_slug_to_people: dict[str, SittingReportPeopleData],
+    minutes_file_url: Optional[str],
 ) -> str:
+    minutes_lines = (
+        []
+        if minutes_file_url is None
+        else [f"<p>{_get_link_html(minutes_file_url, _MINUTES_LINK_TEXT)}</p>"]
+    )
     return _LINE_SEPARATOR.join(
         [
             _PAGE_TEXT_START,
             f"<h1>{_SITTING_TITLE_PREFIX} "
             f'<time datetime="{escape(sitting.sitting_date.isoformat())}">'
             f"{escape(get_sitting_date_label(sitting.sitting_date))}</time></h1>",
+            *minutes_lines,
             "<ul>",
             *[
                 _get_sitting_report_item_html(report, report_slug_to_people)
@@ -2973,6 +2983,20 @@ def _get_assembly_sittings_page_text_html(
         return _NO_PAGE_TEXT
 
 
+def _get_minutes_file_url(sitting_date: date, session: Session) -> Optional[str]:
+    minutes = minutes_service.get_all_minutes(
+        _FIRST_PAGE,
+        _SITTING_MINUTES_PAGE_SIZE,
+        None,
+        sitting_date,
+        sitting_date,
+        session,
+    ).minutes
+    if minutes == []:
+        return None
+    return minutes[0].file_url
+
+
 def _get_sitting_page_text_html(sitting_date_text: str) -> str:
     try:
         sitting_date = date.fromisoformat(sitting_date_text)
@@ -2981,6 +3005,7 @@ def _get_sitting_page_text_html(sitting_date_text: str) -> str:
             return _get_sitting_html(
                 sitting,
                 sitting_service.get_sitting_report_people(sitting_date, session),
+                _get_minutes_file_url(sitting_date, session),
             )
     except ValueError:
         return _NO_PAGE_TEXT
