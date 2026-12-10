@@ -7,25 +7,22 @@ from schemas.error import ErrorResponse
 
 _SCHEMA_REFERENCE_PREFIX = "#/components/schemas/"
 _FASTAPI_VALIDATION_SCHEMA_NAME = "HTTPValidationError"
-_VALIDATION_LIST_LINE = "A parameter is missing, has the wrong type, or falls outside its allowed values. `detail` is a list identifying the invalid parameters."
 
 
-def _get_error_response_description(
-    status_code: int, error_codes: list[ErrorCode]
-) -> str:
-    lines = [
-        f"`{error_code}`: {ERRORS[error_code].public_line}"
+def _get_error_response_description(error_codes: list[ErrorCode]) -> str:
+    if len(error_codes) == 1:
+        error_code = error_codes[0]
+        return f"`{error_code}`: {ERRORS[error_code].public_line}"
+    return "\n".join(
+        f"- `{error_code}`: {ERRORS[error_code].public_line}"
         for error_code in error_codes
-    ]
-    if status_code == status.HTTP_422_UNPROCESSABLE_CONTENT:
-        lines.append(_VALIDATION_LIST_LINE)
-    return "\n\n".join(lines)
+    )
 
 
 def _get_error_response(
     status_code: int, error_codes: list[ErrorCode]
 ) -> dict[str, Any]:
-    description = _get_error_response_description(status_code, error_codes)
+    description = _get_error_response_description(error_codes)
     if status_code != status.HTTP_422_UNPROCESSABLE_CONTENT:
         return {"description": description}
     return {

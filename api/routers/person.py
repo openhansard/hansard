@@ -15,12 +15,7 @@ from services import person as person_service
 from utils.api_docs_text import (
     LIST_PERSON_REPORTS_DESCRIPTION,
     PARAMETER_CONSTITUENCY_DESCRIPTION,
-    PARAMETER_PAGE_DESCRIPTION,
-    PARAMETER_PAGE_SIZE_DESCRIPTION,
     PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
-    PARAMETER_PARTY_DESCRIPTION,
-    PARAMETER_PERSON_ID_DESCRIPTION,
-    PARAMETER_PERSON_REPORT_TYPE_DESCRIPTION,
     PARAMETER_REPORT_FILTER_DESCRIPTION,
 )
 from utils.api_example import EXAMPLE_PERSON_ID, get_example_extra
@@ -42,7 +37,6 @@ def get_all_persons(
         le=MAX_INTEGER_COLUMN_VALUE,
     ),
     party: Optional[str] = Query(
-        description=PARAMETER_PARTY_DESCRIPTION,
         default=None,
         min_length=1,
         pattern=NO_NUL_BYTE_PATTERN,
@@ -69,7 +63,6 @@ def get_all_persons(
 )
 def get_person(
     person_id: int = Path(
-        description=PARAMETER_PERSON_ID_DESCRIPTION,
         ge=1,
         le=MAX_INTEGER_COLUMN_VALUE,
         json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
@@ -89,19 +82,16 @@ def get_person(
 )
 def get_person_reports(
     person_id: int = Path(
-        description=PARAMETER_PERSON_ID_DESCRIPTION,
         ge=1,
         le=MAX_INTEGER_COLUMN_VALUE,
         json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
     ),
     page: int = Query(
-        description=PARAMETER_PAGE_DESCRIPTION,
         default=1,
         ge=1,
         le=MAX_INTEGER_COLUMN_VALUE,
     ),
     page_size: int = Query(
-        description=PARAMETER_PAGE_SIZE_DESCRIPTION,
         default=_DEFAULT_PAGE_SIZE,
         ge=1,
         le=_MAX_PAGE_SIZE,
@@ -109,9 +99,7 @@ def get_person_reports(
     report_filter: Optional[PersonReportFilter] = Query(
         description=PARAMETER_REPORT_FILTER_DESCRIPTION, default=None, alias="filter"
     ),
-    report_type: Optional[ReportType] = Query(
-        description=PARAMETER_PERSON_REPORT_TYPE_DESCRIPTION, default=None, alias="type"
-    ),
+    report_type: Optional[ReportType] = Query(default=None, alias="type"),
     session: Session = Depends(get_session),
 ) -> GetPersonReportsResponse:
     return person_service.get_person_reports(

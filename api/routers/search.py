@@ -15,23 +15,12 @@ from schemas.search import (
 from services import search as search_service
 from utils.api_docs_text import (
     PARAMETER_ACT_DESCRIPTION,
-    PARAMETER_DATE_FROM_DESCRIPTION,
-    PARAMETER_DATE_TO_DESCRIPTION,
-    PARAMETER_IS_TEXT_AVAILABLE_DESCRIPTION,
     PARAMETER_MATCHES_PER_REPORT_DESCRIPTION,
     PARAMETER_MINISTRY_DESCRIPTION,
-    PARAMETER_PAGE_SIZE_DESCRIPTION,
     PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
-    PARAMETER_PERSON_ID_DESCRIPTION,
     PARAMETER_PERSON_ID_REPORT_MATCHES_DESCRIPTION,
-    PARAMETER_Q_REPORT_MATCHES_DESCRIPTION,
-    PARAMETER_Q_REPORTS_DESCRIPTION,
-    PARAMETER_Q_SPEECHES_DESCRIPTION,
     PARAMETER_REPORT_QUERY_DESCRIPTION,
-    PARAMETER_REPORT_TYPE_DESCRIPTION,
     PARAMETER_SEARCH_CONSTITUENCY_DESCRIPTION,
-    PARAMETER_SEARCH_PAGE_DESCRIPTION,
-    PARAMETER_SORT_DESCRIPTION,
     SEARCH_REPORT_MATCHES_DESCRIPTION,
     SEARCH_REPORT_MATCHES_SUMMARY,
     SEARCH_REPORTS_DESCRIPTION,
@@ -88,7 +77,6 @@ router = APIRouter(prefix="/search", tags=["search"])
 )
 def search_speeches(
     query: str = Query(
-        description=PARAMETER_Q_SPEECHES_DESCRIPTION,
         default="",
         alias="q",
         max_length=MAX_SEARCH_QUERY_LENGTH,
@@ -102,22 +90,17 @@ def search_speeches(
         le=MAX_INTEGER_COLUMN_VALUE,
     ),
     date_from: Optional[date] = Query(
-        description=PARAMETER_DATE_FROM_DESCRIPTION,
         default=None,
         ge=EARLIEST_SEARCH_DATE,
         le=LATEST_SEARCH_DATE,
     ),
     date_to: Optional[date] = Query(
-        description=PARAMETER_DATE_TO_DESCRIPTION,
         default=None,
         ge=EARLIEST_SEARCH_DATE,
         le=LATEST_SEARCH_DATE,
     ),
-    report_type: Optional[ReportType] = Query(
-        default=None, description=PARAMETER_REPORT_TYPE_DESCRIPTION
-    ),
+    report_type: Optional[ReportType] = Query(default=None),
     person_id: Optional[int] = Query(
-        description=PARAMETER_PERSON_ID_DESCRIPTION,
         default=None,
         ge=1,
         le=MAX_INTEGER_COLUMN_VALUE,
@@ -151,17 +134,13 @@ def search_speeches(
         max_length=MAX_MINISTRY_SLUG_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
-    sort: SearchSort = Query(
-        default=SearchSort.RELEVANCE, description=PARAMETER_SORT_DESCRIPTION
-    ),
+    sort: SearchSort = Query(default=SearchSort.RELEVANCE),
     page: int = Query(
-        description=PARAMETER_SEARCH_PAGE_DESCRIPTION,
         default=1,
         ge=1,
         le=search_service.MAX_SEARCH_PAGE,
     ),
     page_size: int = Query(
-        description=PARAMETER_PAGE_SIZE_DESCRIPTION,
         default=_DEFAULT_PAGE_SIZE,
         ge=1,
         le=_MAX_PAGE_SIZE,
@@ -226,7 +205,6 @@ def search_speeches(
 )
 def search_reports(
     query: str = Query(
-        description=PARAMETER_Q_REPORTS_DESCRIPTION,
         default="",
         alias="q",
         max_length=MAX_SEARCH_QUERY_LENGTH,
@@ -240,23 +218,17 @@ def search_reports(
         le=MAX_INTEGER_COLUMN_VALUE,
     ),
     date_from: Optional[date] = Query(
-        description=PARAMETER_DATE_FROM_DESCRIPTION,
         default=None,
         ge=EARLIEST_SEARCH_DATE,
         le=LATEST_SEARCH_DATE,
     ),
     date_to: Optional[date] = Query(
-        description=PARAMETER_DATE_TO_DESCRIPTION,
         default=None,
         ge=EARLIEST_SEARCH_DATE,
         le=LATEST_SEARCH_DATE,
     ),
-    report_type: Optional[ReportType] = Query(
-        default=None, description=PARAMETER_REPORT_TYPE_DESCRIPTION
-    ),
-    is_text_available: Optional[bool] = Query(
-        default=None, description=PARAMETER_IS_TEXT_AVAILABLE_DESCRIPTION
-    ),
+    report_type: Optional[ReportType] = Query(default=None),
+    is_text_available: Optional[bool] = Query(default=None),
     ministry_slug: Optional[str] = Query(
         description=PARAMETER_MINISTRY_DESCRIPTION,
         default=None,
@@ -264,17 +236,13 @@ def search_reports(
         max_length=MAX_MINISTRY_SLUG_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
-    sort: SearchSort = Query(
-        default=SearchSort.RELEVANCE, description=PARAMETER_SORT_DESCRIPTION
-    ),
+    sort: SearchSort = Query(default=SearchSort.RELEVANCE),
     page: int = Query(
-        description=PARAMETER_SEARCH_PAGE_DESCRIPTION,
         default=1,
         ge=1,
         le=search_service.MAX_SEARCH_PAGE,
     ),
     page_size: int = Query(
-        description=PARAMETER_PAGE_SIZE_DESCRIPTION,
         default=_DEFAULT_PAGE_SIZE,
         ge=1,
         le=_MAX_PAGE_SIZE,
@@ -328,7 +296,6 @@ def search_reports(
 )
 def search_report_matches(
     query: str = Query(
-        description=PARAMETER_Q_REPORT_MATCHES_DESCRIPTION,
         default="",
         alias="q",
         max_length=MAX_SEARCH_QUERY_LENGTH,
@@ -342,20 +309,16 @@ def search_report_matches(
         le=MAX_INTEGER_COLUMN_VALUE,
     ),
     date_from: Optional[date] = Query(
-        description=PARAMETER_DATE_FROM_DESCRIPTION,
         default=None,
         ge=EARLIEST_SEARCH_DATE,  # pyright: ignore[reportArgumentType]
         le=LATEST_SEARCH_DATE,  # pyright: ignore[reportArgumentType]
     ),
     date_to: Optional[date] = Query(
-        description=PARAMETER_DATE_TO_DESCRIPTION,
         default=None,
         ge=EARLIEST_SEARCH_DATE,  # pyright: ignore[reportArgumentType]
         le=LATEST_SEARCH_DATE,  # pyright: ignore[reportArgumentType]
     ),
-    report_type: Optional[ReportType] = Query(
-        default=None, description=PARAMETER_REPORT_TYPE_DESCRIPTION
-    ),
+    report_type: Optional[ReportType] = Query(default=None),
     person_id: Optional[int] = Query(
         description=PARAMETER_PERSON_ID_REPORT_MATCHES_DESCRIPTION,
         default=None,
@@ -377,17 +340,13 @@ def search_report_matches(
         max_length=MAX_MINISTRY_SLUG_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
-    sort: SearchSort = Query(
-        default=SearchSort.RELEVANCE, description=PARAMETER_SORT_DESCRIPTION
-    ),
+    sort: SearchSort = Query(default=SearchSort.RELEVANCE),
     page: int = Query(
-        description=PARAMETER_SEARCH_PAGE_DESCRIPTION,
         default=1,
         ge=1,
         le=search_service.MAX_SEARCH_PAGE,
     ),
     page_size: int = Query(
-        description=PARAMETER_PAGE_SIZE_DESCRIPTION,
         default=_DEFAULT_PAGE_SIZE,
         ge=1,
         le=_MAX_PAGE_SIZE,

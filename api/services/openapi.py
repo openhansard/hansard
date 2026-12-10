@@ -7,18 +7,6 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.routing import APIRoute, RouteContext, iter_route_contexts
 
 from exceptions.endpoint import EndpointNotFoundException
-from utils.api_docs_text import (
-    TAG_ACTS_DESCRIPTION,
-    TAG_ARCHIVE_DESCRIPTION,
-    TAG_DIVISIONS_DESCRIPTION,
-    TAG_OFFICES_DESCRIPTION,
-    TAG_PARLIAMENTS_DESCRIPTION,
-    TAG_PEOPLE_DESCRIPTION,
-    TAG_REPORTS_DESCRIPTION,
-    TAG_SEARCH_DESCRIPTION,
-    TAG_SITTINGS_DESCRIPTION,
-    TAG_UPDATES_DESCRIPTION,
-)
 from utils.error_responses import get_error_component_schemas
 from validators import unreleased_endpoint
 
@@ -58,30 +46,6 @@ def _is_route_public(route_context: RouteContext) -> bool:
     return _is_dependant_released(route_context.dependant)
 
 
-def _get_tag_description(tag: str) -> str:
-    if tag == "search":
-        return TAG_SEARCH_DESCRIPTION
-    if tag == "reports":
-        return TAG_REPORTS_DESCRIPTION
-    if tag == "people":
-        return TAG_PEOPLE_DESCRIPTION
-    if tag == "sittings":
-        return TAG_SITTINGS_DESCRIPTION
-    if tag == "parliaments":
-        return TAG_PARLIAMENTS_DESCRIPTION
-    if tag == "acts":
-        return TAG_ACTS_DESCRIPTION
-    if tag == "divisions":
-        return TAG_DIVISIONS_DESCRIPTION
-    if tag == "offices":
-        return TAG_OFFICES_DESCRIPTION
-    if tag == "archive":
-        return TAG_ARCHIVE_DESCRIPTION
-    if tag == "updates":
-        return TAG_UPDATES_DESCRIPTION
-    return ""
-
-
 def _get_public_tags(route_contexts: list[RouteContext]) -> list[dict[str, str]]:
     heading_order = (
         "search",
@@ -103,7 +67,7 @@ def _get_public_tags(route_contexts: list[RouteContext]) -> list[dict[str, str]]
         for tag in route_context.original_route.tags
     )
     return [
-        {"name": tag, "description": _get_tag_description(tag)}
+        {"name": tag}
         for tag in (
             *(tag for tag in heading_order if tag in public_tags),
             *(tag for tag in public_tags if tag not in heading_order),

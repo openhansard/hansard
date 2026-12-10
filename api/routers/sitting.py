@@ -17,8 +17,6 @@ from utils.api_docs_text import (
     LIST_SITTINGS_DESCRIPTION,
     PARAMETER_ASSEMBLY_ELECTION_YEAR_DESCRIPTION,
     PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
-    PARAMETER_SITTING_DATE_DESCRIPTION,
-    PARAMETER_YEAR_DESCRIPTION,
 )
 from utils.api_example import (
     EXAMPLE_PARLIAMENT_NUMBER,
@@ -50,9 +48,7 @@ def get_all_sittings(
         le=MAX_INTEGER_COLUMN_VALUE,
         json_schema_extra=get_example_extra(EXAMPLE_PARLIAMENT_NUMBER),
     ),
-    year: Optional[int] = Query(
-        description=PARAMETER_YEAR_DESCRIPTION, default=None, ge=1, le=MAX_SITTING_YEAR
-    ),
+    year: Optional[int] = Query(default=None, ge=1, le=MAX_SITTING_YEAR),
     assembly_election_year: Optional[int] = Query(
         description=PARAMETER_ASSEMBLY_ELECTION_YEAR_DESCRIPTION,
         default=None,
@@ -89,7 +85,6 @@ def get_all_opening_sittings(
 )
 def get_sitting(
     sitting_date: date = Path(
-        description=PARAMETER_SITTING_DATE_DESCRIPTION,
         json_schema_extra=get_example_extra(EXAMPLE_SITTING_DATE),
     ),
     session: Session = Depends(get_session),
