@@ -1,14 +1,16 @@
 # Track B asset research
 
-Track B looked past the first palette round for more colours, page furniture and texture ideas that fit a Hansard reader. It had three scouts (the chamber and building, printed records, the civic district around the Old Parliament House) and three fetch passes that sampled the photos. This note records what was found. The proposals that came out of it are in `docs/palette.md`, section "Proposed v2 changes". Nothing here changes an approved v1 token.
+> Archival research note (13 October 2026) from before the switch to the debating-chamber palette ([ADR 0005](../adr/0005-palette-from-the-chamber.md)). Kept as the historical record behind `## Gaps` and the committed Track B photos.
+
+Track B looked past the first palette round for more colours, page furniture, and texture ideas that fit a Hansard reader. It had three scouts (the chamber and building, printed records, and the civic district around the Old Parliament House) and three fetch passes that sampled the photos. This note records what was found. The proposals that came out of it are in the [pinned version of `docs/palette.md` (`f2841f6d`)](https://github.com/openhansard/hansard/blob/f2841f6d/docs/palette.md), section "Proposed v2 changes". Nothing here changes an approved v1 token.
 
 Three rules applied throughout.
 
 1. Political neutrality. No proposed colour sits near a party colour in a primary role. The party table below lists what to stay clear of, and every candidate says whether it is near one. The v1 primary, the gown red `#8d0f14`, is Royce's decision and is not re-opened here.
-2. ADR 0002 (`docs/adr/0002-no-government-identity-marks.md`). Colours and patterns only. No crest, lion head, Merlion, Parliament logo or Mace image was committed or sampled. Whole-building photos that show the facade are accepted, as in v1. Some committed photos show a crest, logo, flag, sign or people incidentally (noted per photo below). None of those were cropped or sampled.
+2. ADR 0002 (`docs/adr/0002-no-government-identity-marks.md`). Colours and patterns only. No crest, lion head, Merlion, Parliament logo, or Mace image was committed or sampled. Whole-building photos that show the facade are accepted, as in v1. Some committed photos show a crest, logo, flag, sign, or people incidentally (noted per photo below). None of those were cropped or sampled.
 3. Licence and traceability. Every photo cited here has a row in `docs/palette/sources/SOURCES.md` under "Track B research photos (2026-10-13)". Only images with a known open licence (CC BY, CC BY-SA, public domain) were kept. Photos that no finding cites were removed. Recheck a photo's licence on its source page before reusing it.
 
-Method as in v1: PIL k-means on a crop box (fractions of the image: left, top, right, bottom), recording hex, share of the crop and lighting. The fetch workers' values are listed as reported. Where a value looked wrong or was needed for a proposal, it was re-sampled during writing and the new value is marked "resample". All photos were viewed before being cited.
+Method as in v1: PIL k-means on a crop box (fractions of the image: left, top, right, bottom), recording hex, share of the crop, and lighting. The fetch workers' values are listed as reported. Where a value looked wrong or was needed for a proposal, it was re-sampled during writing and the new value is marked "resample". All photos were viewed before being cited.
 
 ## Party colours to stay clear of
 
@@ -254,7 +256,7 @@ The Padang's turf with faint white chalk lines, a white goal frame and a road be
 | `#84a552` | Turf (resample) | same | 39.8% | L 0.678, C 0.117, h 127.1 |
 | `#8cab5b` | Lit patch | per the fetch notes | n/a | L 0.699, C 0.113, h 126.5 |
 
-Use: candidate for `chart-2` or `success`. It is a cleaner, more saturated green than the Parliament lawn (hue 127 against 120 to 124), but the hue is within a few degrees and the lightness is the same as v1's dark `chart-2`. A derived light value (`#526e20`) differs from v1 `chart-2` by an OKLab distance of 0.017, which is not visible. Not proposed; the reasons are in `docs/palette.md`.
+Use: candidate for `chart-2` or `success`. It is a cleaner, more saturated green than the Parliament lawn (hue 127 against 120 to 124), but the hue is within a few degrees and the lightness is the same as v1's dark `chart-2`. A derived light value (`#526e20`) differs from v1 `chart-2` by an OKLab distance of 0.017, which is not visible. Not proposed; the reasons are in the [pinned version of `docs/palette.md` (`f2841f6d`)](https://github.com/openhansard/hansard/blob/f2841f6d/docs/palette.md), section "Considered and not proposed".
 
 Near a party colour: no.
 

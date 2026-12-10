@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* Tokens are generated into palette.css from src/palette/palette.ts (`pnpm palette`).
-   Values and sources: docs/palette.md. Check contrast with `pnpm contrast`. */
+   Values: app/src/palette/palette.ts. Sources: docs/palette.md. Check contrast with `pnpm contrast`. */
 
 @theme inline {
   --font-sans:

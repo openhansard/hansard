@@ -2,7 +2,7 @@
 
 One row per file in this directory. Every file was resized so its long edge is at most 1600 px. Only images with a known open licence are here. Recheck a file's licence on its source page before reusing it. All files were fetched on 2026-10-13 from Wikimedia Commons.
 
-Not committed: the State Crest, the Parliament logo and the national flag. Their colours come from published specifications and are cited in `docs/palette.md`. No openly licensed photo of the Serjeant-at-Arms, Parliament staff uniforms, the Mace, the Clerks' robes or a government official portrait was found, so those categories have no source photo.
+Not committed: the State Crest, the Parliament logo, and the national flag. Their colours come from published specifications and are cited in `docs/palette.md`. No openly licensed photo of the Serjeant-at-Arms, Parliament staff uniforms, the Mace, the Clerks' robes, or a government official portrait was found, so those categories have no source photo.
 
 | File | Source | Author | Licence | What was sampled |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ Not committed: the State Crest, the Parliament logo and the national flag. Their
 | `parliament-place-road.jpg` | https://commons.wikimedia.org/wiki/File:Parliament_Place.JPG | Terence Ong | CC BY 2.5 | Parliament Place asphalt and concrete kerb |
 | `speaker-ceremonial-gown-01.jpg` | https://commons.wikimedia.org/wiki/File:Ceremonial_gown_of_the_Speaker_of_the_Parliament_of_Singapore,_ParlConnect,_Parliament_House,_Singapore_-_20150306-01.jpg | Smuconlaw | CC BY-SA 4.0 | Speaker's ceremonial gown on museum display: black cloth, red satin facing, gold lace on the front and on the cuff |
 | `former-chamber-strangers-gallery.jpg` | https://commons.wikimedia.org/wiki/File:Strangers%27_Gallery,_former_Parliamentary_Chamber,_The_Arts_House_at_the_Old_Parliament,_Singapore_-_20110407-01.JPG | Smuconlaw | CC BY-SA 4.0 | Strangers' Gallery front timber panelling, lit face (teak) |
-| `former-chamber-leather-seat.jpg` | https://commons.wikimedia.org/wiki/File:Former_Parliamentary_Chamber,_The_Arts_House_at_the_Old_Parliament,_Singapore_-_20110407-12.JPG | Smuconlaw | CC BY-SA 4.0 | Red-maroon leather seat upholstery, lit face and shadow; varnished timber floor. Sampled but no token uses it (see `docs/palette.md`, open points) |
+| `former-chamber-leather-seat.jpg` | https://commons.wikimedia.org/wiki/File:Former_Parliamentary_Chamber,_The_Arts_House_at_the_Old_Parliament,_Singapore_-_20110407-12.JPG | Smuconlaw | CC BY-SA 4.0 | Red-maroon leather seat upholstery, lit face and shadow; varnished timber floor. Sampled for version 1 and dropped in gate decision 4; no token uses it |
 
 ## Removed
 
@@ -39,11 +39,11 @@ Every photo was viewed. None of the remaining files is a close-up of a mark, and
 
 ## Not used
 
-Every photo of the chamber interior on Commons with an open licence shows the former chamber in the Old Parliament House (now The Arts House), not the current chamber. The timber and seat tokens are therefore sampled from the former chamber, and `docs/palette.md` says so.
+Every photo of the chamber interior on Commons with an open licence shows the former chamber in the Old Parliament House (now The Arts House), not the current chamber. In version 1 of the palette, the timber and seat tokens were therefore sampled from the former chamber; the current chamber palette switched to uncommitted photos of the current debating chamber below ([ADR 0005](../../adr/0005-palette-from-the-chamber.md)).
 
 ## Track B research photos (2026-10-13)
 
-Fetched from Wikimedia Commons and the files' own pages on 2026-10-13 for the wider asset research in `docs/palette/research.md`. Same rules as above: long edge at most 1600 px, known open licence only. The Gazette files are page images taken from the Commons PDFs. Colours only; some files show a crest, logo, flag or people incidentally, and none of those were cropped or sampled.
+Fetched from Wikimedia Commons and the files' own pages on 2026-10-13 for the wider asset research in `docs/palette/research.md`. Same rules as above: long edge at most 1600 px, known open licence only. The Gazette files are page images taken from the Commons PDFs. Colours only; some files show a crest, logo, flag, or people incidentally, and none of those were cropped or sampled.
 
 | File | Source | Author | Licence | What was sampled |
 |---|---|---|---|---|
@@ -73,7 +73,8 @@ The current palette is sampled from photos of the debating chamber in Parliament
 | Photo | Page | Publisher | What was sampled |
 |---|---|---|---|
 | `TheChamber.png`, 670 by 377 px | https://www.parliament.gov.sg/about-us/facilities | Parliament of Singapore | Speaker's wall panelling, seat leather, table of the House, floor carpet, stone wall. Every token colour from the chamber comes from this photo |
-| MDDI sitting broadcast frame, 1280 by 720 px | https://www.youtube.com/watch?v=vSzKCk0BCXk | Ministry of Digital Development and Information | Rechecks of the panelling, leather, table and carpet; side wall |
+| MDDI sitting broadcast frame, 1280 by 720 px | https://www.youtube.com/watch?v=vSzKCk0BCXk | Ministry of Digital Development and Information | Rechecks of the panelling, leather, table, and carpet; side wall |
 | CNA frame of the Speaker, 2022, 1280 by 720 px | https://www.youtube.com/watch?v=hCueuqgesEg | CNA | Recheck of the side panelling and the chair canopy, clear of the crest |
+| Party symbol images, fetched 7 Dec 2026 | https://www.sg-elections.com/political-parties.html | sg-elections.com | Party-specific hue families for the Seats page (navy halves, UMNO yellow, and the Singapore Progressive Party, Democratic Party, and United People's Party bands), not committed |
 
-Since the switch, no token cites `parliament-house-2023-079.jpg`, `parliament-place-road.jpg`, `former-chamber-strangers-gallery.jpg`, `civic-chamber-benches.jpg` or `civic-cavenagh-pylon.jpg`. They stay here as the record behind the version 1 palette, and their `/palette` thumbnails were removed.
+Five of the 26 committed photos in this directory are still cited by `app/src/palette/palette.ts` and mirrored as cropped thumbnails in `app/public/palette-photos/`: `speaker-ceremonial-gown-01.jpg`, `parliament-house-2023-01.jpg`, `parliament-house-2013-02-25.jpg`, `parliament-house-2010-08-03.jpg`, and `pc-vanda-miss-joaquim.jpg`. The other 21 stay here as the record behind the version 1 palette, and their `/about/palette` thumbnails were removed.

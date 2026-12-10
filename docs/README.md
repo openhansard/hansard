@@ -14,14 +14,12 @@ I keep the project's background, runbooks, and architecture decisions here. If y
 | [takedown.md](takedown.md) | How to toggle public mode, take a report down, and verify it is hidden. | Maintainers |
 | [api-database-role.md](api-database-role.md) | SQL to create the API's read-only Postgres role and check that it cannot write. | Anyone setting up or changing database access |
 | [security.md](security.md) | What the site exposes, the controls on each part, and what was left out. | Reviewers and maintainers |
-| [required-indexes.md](required-indexes.md) | Database indexes behind the API's queries, with definitions, query plans, and past timings. | Anyone changing queries or the database |
+| [required-indexes.md](required-indexes.md) | Register of database indexes behind the API's queries, planner traps, production planner settings, and how to reproduce plans with `scripts/bench.py --buffers`. | Anyone changing queries or the database |
 | [database-upgrade.md](database-upgrade.md) | Triggers for upgrading the database plan, and what to try first. | Maintainers |
 | [restore.md](restore.md) | How to restore the production database onto another Postgres server and verify the site, plus a log of drills. | Maintainers |
-| [palette.md](palette.md) | Where the site's colours come from and how contrast was checked, with earlier choices kept for reference. | Anyone working with colours |
-| [palette-preview.html](palette-preview.html) | Browser preview of the palette in light and dark themes. | Anyone working with colours |
-| [palette-v2-preview.html](palette-v2-preview.html) | Browser preview of the v2 palette changes, kept alongside [palette.md](palette.md). | Anyone checking colour history |
-| [sgds-tokens.md](sgds-tokens.md) | How spacing, typography, and other non-colour Singapore Government Design System tokens map to the Tailwind theme. | Anyone working on layout or typography |
-| [palette/](palette/) | Colour research in [research.md](palette/research.md), source notes, and reusable assets. Chamber photos lack an open licence and are cited in [palette.md](palette.md). | Anyone tracing colours or asset sources |
+| [palette.md](palette.md) | Palette sources, colour-system and party-colour rules, contrast minimums, serif rationale, and identity-mark limits (hex values live in `app/src/palette/palette.ts` and on `/about/palette`). | Anyone working with colours or typography |
+| [sgds-tokens.md](sgds-tokens.md) | SGDS v3 non-colour token mapping, deliberate departures from SGDS, and the register of overrides to shadcn defaults. | Anyone working on layout, typography, or `components/ui/` |
+| [palette/](palette/) | Historical Track B research in [research.md](palette/research.md) and photo licence attributions in [SOURCES.md](palette/sources/SOURCES.md). Uncommitted chamber and party-colour sources are cited in [palette.md](palette.md). | Anyone tracing colours or asset sources |
 | [images/](images/) | Banner and report screenshots used in the main README. | Anyone updating README images |
 | [report/](report/) | Audit and validation reports for `hansard-user-stories`, built with the process in [how-this-was-built.md](how-this-was-built.md). Their plan files stay in gitignored `plans/`. | Reviewers |
 
