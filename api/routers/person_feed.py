@@ -14,6 +14,7 @@ from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
 _FEED_CONTENT_TYPE = f"{ATOM_MEDIA_TYPE}; charset=utf-8"
 _WEAK_ENTITY_TAG_PREFIX = "W/"
 _ENTITY_TAG_SEPARATOR = ","
+_ANY_ENTITY_TAG = "*"
 _IF_NONE_MATCH_HEADER = "If-None-Match"
 _USER_AGENT_HEADER = "User-Agent"
 
@@ -26,6 +27,8 @@ def _get_entity_tag(feed_xml: str) -> str:
 
 # NOTE: the edge rewrites a tag between weak and strong depending on whether the reader accepts gzip, so both sides are compared without W/
 def _is_entity_tag_matched(if_none_match: str, entity_tag: str) -> bool:
+    if if_none_match.strip() == _ANY_ENTITY_TAG:
+        return True
     return any(
         sent_entity_tag.strip().removeprefix(_WEAK_ENTITY_TAG_PREFIX) == entity_tag
         for sent_entity_tag in if_none_match.split(_ENTITY_TAG_SEPARATOR)
