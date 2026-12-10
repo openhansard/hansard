@@ -16,7 +16,7 @@ export function PopoverReadOutBy({
 }: PopoverReadOutByProps) {
   return (
     <PopoverDefinition
-      definition={`The record lists this question under ${printedName}, and ${readerName} asked it on their behalf.`}
+      definition={`The record lists this question under ${printedName}. ${readerName} asked it on their behalf.`}
       termsLink={{
         label: QUESTION_CREDIT_LINK_LABEL,
         hash: METHODS_QUESTIONS_ASKED_TERM_ID,

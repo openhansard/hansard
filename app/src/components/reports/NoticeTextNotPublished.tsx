@@ -6,7 +6,7 @@ export function NoticeTextNotPublished() {
     <NoticeEmpty
       icon={FileText}
       title="Published without text"
-      description="The Parliament website publishes this type of report without text."
+      description="Parliament's site publishes these reports from 10 September 2012 onwards without text."
     />
   )
 }

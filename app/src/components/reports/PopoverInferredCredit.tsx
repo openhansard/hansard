@@ -88,7 +88,7 @@ export function PopoverInferredCredit({
             onBlur={closeOnBlur}
             onClick={openOnClick}
           >
-            i<span className="sr-only">, inferred credit</span>
+            i<span className="sr-only">, how this speaker was identified</span>
           </button>
         </PopoverTrigger>
       </sup>

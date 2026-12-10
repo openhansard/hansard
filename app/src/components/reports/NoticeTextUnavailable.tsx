@@ -14,7 +14,7 @@ export function NoticeTextUnavailable({
     <NoticeEmpty
       icon={FileText}
       title={TEXT_NOT_IN_ARCHIVE_LABEL}
-      description="The archive did not receive this report's text from Parliament's site, so only its title and details are here."
+      description="The archive couldn't get this report's text from Parliament's site. Only its title and details are here."
       action={
         <Button variant="outline" asChild>
           <a href={officialRecordUrl} target="_blank" rel="noreferrer">

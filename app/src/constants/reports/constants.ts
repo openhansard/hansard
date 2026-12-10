@@ -32,11 +32,11 @@ export const REPORT_TYPE_LABELS: Record<ReportType, string> = {
 
 export const REPORT_TYPE_DESCRIPTIONS: Record<ReportType, string> = {
   [ReportType.ORAL_ANSWER]:
-    "A member's question asked in a sitting and answered aloud by a minister during Question Time.",
+    "A member's question asked in a sitting and answered aloud by a minister.",
   [ReportType.WRITTEN_ANSWER]:
     "A question a member sent in for a written reply, with the minister's reply.",
   [ReportType.WRITTEN_ANSWER_NA]:
-    'A question a member sent in to be answered aloud. Question Time ran out before it was reached, so the minister replied in writing.',
+    'A question a member sent in to be answered aloud. Time for questions ran out before it was reached. The minister replied in writing.',
   [ReportType.CLARIFICATION]:
     'A correction or addition someone makes aloud to something said earlier.',
   [ReportType.MOTION]:
@@ -44,25 +44,25 @@ export const REPORT_TYPE_DESCRIPTIONS: Record<ReportType, string> = {
   [ReportType.MATTER_ADJ]:
     'A short debate a member raises at the end of a sitting.',
   [ReportType.BILL]:
-    "A Bill's first, second, or third reading. A Bill is a proposed law, and each reading is one stage of Parliament's work on it.",
+    "A Bill's first, second, or third reading. A Bill is a proposed law. Each reading is one stage of Parliament's work on it.",
   [ReportType.BILL_INTRO]:
     'A notice that a Bill was brought before Parliament.',
   [ReportType.MINISTERIAL_STATEMENT]:
     'A statement a minister makes to Parliament, not in answer to a question.',
   [ReportType.WRITTEN_STATEMENT]:
-    'A written correction to something a minister or other office holder said earlier, shared with the permission of the person running the sitting.',
+    'A written correction to something a minister or other office holder said earlier. It needs the permission of the person running the sitting.',
   [ReportType.BUDGET]:
-    "Parliament's debate on Government spending, including the Committee of Supply, where it debates each ministry's spending.",
+    "Parliament's debate on Government spending. This includes the Committee of Supply, where MPs debate each ministry's spending.",
   [ReportType.SPEAKER]:
     'A statement or decision by the presiding officer, the person running the sitting.',
   [ReportType.DEPUTY_SPEAKER]: 'A statement by the Deputy Speaker.',
   [ReportType.PERSONAL_EXPLANATION]:
-    'A member explaining or correcting something that concerns them, with the permission of the person running the sitting.',
+    'A member explaining or correcting something that concerns them. They need the permission of the person running the sitting.',
   [ReportType.POINT_OF_ORDER]:
     'A member asking the person running the sitting to decide whether Parliament is following its rules.',
   [ReportType.TRIBUTE]: 'Words honouring a member or a public figure.',
   [ReportType.PRESIDENT_ADDRESS]:
-    "The President's speech at the opening of a session, a period of Parliament's work, with the debate on it and each ministry's written plans.",
+    "The President's speech at the opening of a session, a period of Parliament's work. This also covers the debate on the speech and each ministry's written plans.",
   [ReportType.PETITION]: 'A formal written request presented to Parliament.',
   [ReportType.ADMIN_OATHS]:
     'Members taking the Oath of Allegiance or making the Affirmation of Allegiance, a formal promise of loyalty.',
@@ -275,9 +275,9 @@ export const SPEAKER_NOT_RECORDED_LABEL = 'Speaker not recorded'
 
 export const INFERRED_CREDIT_CLOSE_DELAY_MS = 150
 export const INFERRED_CREDIT_METHOD_TEXT =
-  'The archive credits the person who held the role at the time, using the dates they held office or the names given in the sitting record.'
+  'The archive credits whoever held the role at the time. It uses the dates they held office or the names in the sitting record.'
 export const INFERRED_CREDIT_CAVEAT_TEXT =
-  'If the role changed hands and the record does not say so, this credit can be wrong.'
+  "If the role changed hands and the record doesn't say so, this credit can be wrong."
 export const UNLABELLED_CREDIT_SENTENCES = [
   'The record prints no name here.',
   "The credit is the archive's reading of the rest of the report.",

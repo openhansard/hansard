@@ -20,7 +20,7 @@ function renderPreview({ chamber_titles, report_count }: SittingData) {
     return (
       report_count > 0 && (
         <p className="text-muted-foreground mt-0.5 text-sm tabular-nums">
-          {formatCount(report_count, 'item', 'items')}
+          {formatCount(report_count, 'report', 'reports')}
         </p>
       )
     )

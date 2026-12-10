@@ -25,7 +25,7 @@ export function ListActEvents({
   if (events.length === 0) {
     return (
       <p className="text-muted-foreground text-sm">
-        No events match the filter.
+        No history matches the filter.
       </p>
     )
   }

@@ -50,7 +50,7 @@ export function DialogEmbedCode({
     void copyTextWithToast(
       embedCode,
       'Embed code copied',
-      "Couldn't copy the code"
+      "Couldn't copy the embed code"
     )
   }
 
@@ -80,7 +80,7 @@ export function DialogEmbedCode({
         />
         <Button type="button" onClick={copyEmbedCode} className="self-end">
           <Copy aria-hidden="true" />
-          Copy code
+          Copy embed code
         </Button>
       </DialogContent>
     </Dialog>

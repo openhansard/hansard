@@ -8,7 +8,7 @@ export function NoticeNotFoundAct() {
     <NoticeEmpty
       icon={SearchX}
       title="Act not found"
-      description="No Act page has this address."
+      description="No Act has this address."
       level="h1"
       action={
         <Button variant="outline" asChild>

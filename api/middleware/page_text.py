@@ -523,7 +523,7 @@ _PEOPLE_LINK_TEXT = "Members of Parliament"
 _PERSON_PATH = re.compile(r"^/people/(\d+)(?:-[^/]*)?$")
 _ACT_PATH = re.compile(r"^/acts/([^/]+)$")
 _ACT_SOURCE_NAME = "Singapore Statutes Online"
-_ACT_SEARCH_LINK_TEXT = "Search the debates on this Act"
+_ACT_SEARCH_LINK_TEXT = "Search the reports on this Act"
 _NO_ACT_HISTORY_NOTE = "No history is listed for this Act."
 _FIRST_READING_LABEL = "First reading"
 _SECOND_READING_LABEL = "Second reading"
@@ -1823,11 +1823,13 @@ def _get_coverage_report_an_error_lines(contact_email: Optional[str]) -> list[st
 # NOTE: the same words as REPORT_TYPE_DESCRIPTIONS in app/src/constants/reports/constants.ts
 def _get_report_type_description(report_type: ReportType) -> str:
     if report_type == ReportType.ORAL_ANSWER:
-        return "A member's question asked in a sitting and answered aloud by a minister during Question Time."
+        return (
+            "A member's question asked in a sitting and answered aloud by a minister."
+        )
     if report_type == ReportType.WRITTEN_ANSWER:
         return "A question a member sent in for a written reply, with the minister's reply."
     if report_type == ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION:
-        return "A question a member sent in to be answered aloud. Question Time ran out before it was reached, so the minister replied in writing."
+        return "A question a member sent in to be answered aloud. Time for questions ran out before it was reached. The minister replied in writing."
     if report_type == ReportType.CLARIFICATION:
         return "A correction or addition someone makes aloud to something said earlier."
     if report_type == ReportType.MOTION:
@@ -1835,7 +1837,7 @@ def _get_report_type_description(report_type: ReportType) -> str:
     if report_type == ReportType.ADJOURNMENT_MATTER:
         return "A short debate a member raises at the end of a sitting."
     if report_type == ReportType.BILL:
-        return "A Bill's first, second, or third reading. A Bill is a proposed law, and each reading is one stage of Parliament's work on it."
+        return "A Bill's first, second, or third reading. A Bill is a proposed law. Each reading is one stage of Parliament's work on it."
     if report_type == ReportType.BILL_INTRODUCTION:
         return "A notice that a Bill was brought before Parliament."
     if report_type == ReportType.MINISTERIAL_STATEMENT:
@@ -1843,21 +1845,21 @@ def _get_report_type_description(report_type: ReportType) -> str:
             "A statement a minister makes to Parliament, not in answer to a question."
         )
     if report_type == ReportType.WRITTEN_STATEMENT:
-        return "A written correction to something a minister or other office holder said earlier, shared with the permission of the person running the sitting."
+        return "A written correction to something a minister or other office holder said earlier. It needs the permission of the person running the sitting."
     if report_type == ReportType.BUDGET:
-        return "Parliament's debate on Government spending, including the Committee of Supply, where it debates each ministry's spending."
+        return "Parliament's debate on Government spending. This includes the Committee of Supply, where MPs debate each ministry's spending."
     if report_type == ReportType.SPEAKER:
         return "A statement or decision by the presiding officer, the person running the sitting."
     if report_type == ReportType.DEPUTY_SPEAKER:
         return "A statement by the Deputy Speaker."
     if report_type == ReportType.PERSONAL_EXPLANATION:
-        return "A member explaining or correcting something that concerns them, with the permission of the person running the sitting."
+        return "A member explaining or correcting something that concerns them. They need the permission of the person running the sitting."
     if report_type == ReportType.POINT_OF_ORDER:
         return "A member asking the person running the sitting to decide whether Parliament is following its rules."
     if report_type == ReportType.TRIBUTE:
         return "Words honouring a member or a public figure."
     if report_type == ReportType.PRESIDENT_ADDRESS:
-        return "The President's speech at the opening of a session, a period of Parliament's work, with the debate on it and each ministry's written plans."
+        return "The President's speech at the opening of a session, a period of Parliament's work. This also covers the debate on the speech and each ministry's written plans."
     if report_type == ReportType.PETITION:
         return "A formal written request presented to Parliament."
     if report_type == ReportType.ADMIN_OATHS:

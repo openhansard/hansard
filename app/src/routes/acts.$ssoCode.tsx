@@ -116,7 +116,7 @@ export const Route = createFileRoute('/acts/$ssoCode')({
               {hasSearchLink && (
                 <Button asChild variant="link" size="sm">
                   <Link to="/search" search={{ act: data.sso_code }}>
-                    Search the debates on this Act
+                    Search the reports on this Act
                   </Link>
                 </Button>
               )}
