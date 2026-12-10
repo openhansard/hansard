@@ -24,6 +24,10 @@ Search allows 30 searches a minute per IP address across speeches, report titles
 
 The server may answer the same request within an hour from a cache.
 
+### Errors
+
+Errors from the API's own checks return a JSON `detail` object containing a stable `error_code` and a `message`, with codes listed by status under each endpoint in the reference.
+
 ### MCP
 
 Add `https://openhansard.sg/api/mcp` to an MCP client using Streamable HTTP, without login. The server searches speeches and report titles and reads reports, people, and Acts. Each answer includes the openhansard.sg address of what it returns.
