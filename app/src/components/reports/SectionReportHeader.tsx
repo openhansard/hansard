@@ -54,7 +54,10 @@ export function SectionReportHeader({
             {report.subtitle}
           </p>
         )}
-        <TextAskedBy askers={report.askers} />
+        <TextAskedBy
+          askers={report.askers}
+          continuedReports={report.continued_reports}
+        />
         <div className="print-source text-muted-foreground mt-2 flex flex-wrap gap-x-5 text-sm">
           <ListReportMetadata report={report} />
           {officialRecordUrl !== null && (

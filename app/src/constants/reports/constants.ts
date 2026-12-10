@@ -358,3 +358,34 @@ export const QUESTION_PUT_AGREED_WORDINGS = new Set([
   'original question as amended put and agreed to',
   'main question as amended put and agreed to',
 ])
+
+export const REPEAT_LABEL_ONE_REPORT = '(counted in another report)'
+
+export const REPEAT_LABEL_SEVERAL_REPORTS = '(counted in other reports)'
+
+export const REPEAT_LABEL_CONTINUED = '(continued in another report)'
+
+export const REPEAT_DEFERRED_NOTE =
+  'This question was put off. It counts in the report where it was answered.'
+
+export const REPEAT_WRITTEN_COPY_NOTE =
+  'This question was answered in another report. It counts there.'
+
+export const REPEAT_CONTINUED_NOTE =
+  'This exchange began in another report. This question counts there.'
+
+export const REPEAT_FURTHER_INFORMATION_NOTE =
+  'This report adds information to an earlier answer. The question counts in the earlier report.'
+
+export const REPEAT_TAKEN_IN_STATEMENT_NOTE =
+  'Permission was requested to take this question in a ministerial statement. The question counts in the other report that prints it.'
+
+export const REPEAT_SEVERAL_REPORTS_NOTE =
+  'These questions were put off. They count in the reports where they were answered.'
+
+export const REPEAT_CONTINUED_REPORT_NOTE =
+  'This exchange continues in another report. This question counts here.'
+
+export const REPEAT_START_OF_EXCHANGE_LINK_LABEL = 'Start of the exchange'
+
+export const REPEAT_REST_OF_EXCHANGE_LINK_LABEL = 'Rest of the exchange'
