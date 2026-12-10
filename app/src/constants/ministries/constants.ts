@@ -1,4 +1,4 @@
-export const MINISTRY_TITLE_SUFFIX = "roles and holders in Parliament's records"
+export const MINISTRY_TITLE_SUFFIX = "roles and holders in Parliament's record"
 
 export const MINISTRIES_TITLE = 'Ministries'
 
@@ -46,7 +46,7 @@ export const MINISTRY_NOTE_RENAME_TEMPLATE =
   '{earlier_name} was renamed {later_name} {date}.'
 
 export const MINISTRY_NOTE_MARKER_NAME_TEMPLATE =
-  'Note {number}: earlier names of {name}'
+  '{number}, earlier names of {name}'
 
 export const MINISTRY_NOTE_DATE_IN_PREFIX = 'in '
 

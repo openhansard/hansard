@@ -1,11 +1,11 @@
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
 
-export const UNMATCHED_NAMES_LABEL = 'Names not matched to Members'
+export const UNMATCHED_NAMES_LABEL = 'Names not matched to members'
 
 export const ALL_DIVISIONS_LINK_LABEL = 'All divisions'
 
 export const UNCERTAIN_PARTY_NOTE =
-  "The record does not settle every Member's party on this day. A Member's page lists their party changes."
+  "The record does not settle every member's party on this day. Each person page lists their party changes."
 
 export const DIVISION_SQUARES_PER_RUN = 10
 

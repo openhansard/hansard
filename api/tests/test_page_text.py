@@ -1102,8 +1102,8 @@ def test_a_person_with_no_reports_says_so(
     root_lines = _get_root_contents(client.get("/people/7-tan").text).split("\n")
 
     assert root_lines[-3:] == [
-        '<p><a href="/search?person=7">Search this person&#x27;s speeches</a></p>',
-        "<p>No paragraphs by this person are in the archive yet.</p>",
+        "<h2>Reports</h2>",
+        "<p>The archive has no paragraphs credited to Tan &lt;b&gt;&amp; Lee.</p>",
         "</main>",
     ]
 

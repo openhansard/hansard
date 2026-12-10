@@ -8,7 +8,7 @@ export function NoticeNotFoundSeats() {
     <NoticeEmpty
       icon={SearchX}
       title="Page not found"
-      description="No page has this address. Check it for a typo, or start again from the home page."
+      description="No page has this address."
       level="h1"
       action={
         <Button variant="outline" asChild>

@@ -532,7 +532,7 @@ describe('formatMinistryNoteMarkerName', () => {
   it('carries the number and the entry name', () => {
     expect(
       formatMinistryNoteMarkerName(2, 'Sustainability and the Environment')
-    ).toBe('Note 2: earlier names of Sustainability and the Environment')
+    ).toBe('2, earlier names of Sustainability and the Environment')
   })
 })
 

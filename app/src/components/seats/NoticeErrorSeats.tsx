@@ -11,8 +11,8 @@ export function NoticeErrorSeats({
 }: NoticeErrorSeatsProps) {
   return (
     <NoticeError
-      title="Couldn't load this page"
-      description="Try again in a moment, or return to the home page."
+      title="Couldn't load the seats"
+      description="Try again in a moment."
       onRetry={onRetry}
       isRetrying={isRetrying}
       level="h1"

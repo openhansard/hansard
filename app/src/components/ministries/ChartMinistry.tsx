@@ -19,7 +19,12 @@ import {
 } from '@/constants/constants'
 import { PRINTED_AS_LANE_LABEL } from '@/constants/ministries/constants'
 import { useFitChartAxisLabels } from '@/hooks/useFitChartAxisLabels'
-import { formatParliamentRuns } from '@/lib/format'
+import {
+  formatLegislativeAssembly,
+  formatParliament,
+  formatParliamentRuns,
+} from '@/lib/format'
+import { findLegislativeAssembly } from '@/lib/legislativeAssemblies'
 import {
   buildMinistryChartLanes,
   buildMinistryChartYearLabels,
@@ -130,6 +135,22 @@ export function ChartMinistry({
         )
       ),
     [columns]
+  )
+  const parliamentAccessibleLabels = useMemo(
+    () =>
+      columns.map((column, index) => {
+        if (column.legislativeAssemblyElectionYear === null) {
+          return formatParliament(column.parliamentNumber)
+        }
+        const legislativeAssembly = findLegislativeAssembly(
+          legislativeAssemblies,
+          column.legislativeAssemblyElectionYear
+        )
+        return legislativeAssembly === undefined
+          ? parliamentLabels[index]
+          : formatLegislativeAssembly(legislativeAssembly)
+      }),
+    [columns, legislativeAssemblies, parliamentLabels]
   )
   const yearLabels = useMemo(
     () =>
@@ -252,7 +273,7 @@ export function ChartMinistry({
                       <ChartRecordBar
                         key={key}
                         style={style}
-                        label={title}
+                        label={`${row.holder.name}, ${title}, ${period}`}
                         title={row.holder.name}
                         lines={[title, period, parliament, sittings]}
                         note={note}
@@ -295,6 +316,7 @@ export function ChartMinistry({
           <ChartAssemblyHeading columns={columns} />
           <ChartParliamentAxis
             labels={parliamentLabels}
+            accessibleLabels={parliamentAccessibleLabels}
             trackRef={parliamentTrackRef}
             fits={parliamentFits}
           />

@@ -11,7 +11,7 @@ export function TextSpellingNoteMarker() {
       <a
         id={getFootnoteRefId(SPELLING_NOTE_ID)}
         href={`#${SPELLING_NOTE_ID}`}
-        aria-label="Spelling note"
+        aria-label={`${SPELLING_NOTE_NUMBER}, spelling note`}
         className={LINK_CLASS_NAME}
       >
         {SPELLING_NOTE_NUMBER}

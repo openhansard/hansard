@@ -553,7 +553,7 @@ export function ChartPersonRecord({
                       <ChartRecordBar
                         key={key}
                         style={style}
-                        label={title}
+                        label={`${title}, ${period}`}
                         title={title}
                         lines={[period, parliament, sittings]}
                         note={note}

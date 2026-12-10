@@ -51,22 +51,22 @@ export const OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT = '{printed}'
 export const OFFICE_CHART_MISREAD_NOTE_READING_SLOT = '{reading}'
 
 export const OFFICE_CHART_MISREAD_NOTE_BOTH_SIDES =
-  "Parliament's copy reads '{printed}' here. The sittings before and after read '{reading}'."
+  'Parliament\'s copy reads "{printed}" here. The sittings before and after read "{reading}".'
 
 export const OFFICE_CHART_MISREAD_NOTE_BEFORE =
-  "Parliament's copy reads '{printed}' here. The sittings before read '{reading}'."
+  'Parliament\'s copy reads "{printed}" here. The sittings before read "{reading}".'
 
 export const OFFICE_CHART_MISREAD_NOTE_AFTER =
-  "Parliament's copy reads '{printed}' here. The sittings after read '{reading}'."
+  'Parliament\'s copy reads "{printed}" here. The sittings after read "{reading}".'
 
 export const OFFICE_CHART_MINUTES_NOTE_OPENING =
-  "Parliament's copy reads '{printed}' here."
+  'Parliament\'s copy reads "{printed}" here.'
 
 export const OFFICE_CHART_MINUTES_NOTE_SOME =
-  "Parliament's minutes for {n} of these {m} sittings, the Votes and Proceedings, read '{minutes}'."
+  'Parliament\'s minutes for {n} of these {m} sittings, the Votes and Proceedings, read "{minutes}".'
 
 export const OFFICE_CHART_MINUTES_NOTE_ONE =
-  "Parliament's minutes for this sitting, the Votes and Proceedings, read '{minutes}'."
+  'Parliament\'s minutes for this sitting, the Votes and Proceedings, read "{minutes}".'
 
 export const OFFICE_CHART_MINUTES_NOTE_COUNT_SLOT = '{n}'
 

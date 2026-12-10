@@ -870,7 +870,7 @@ describe('getOfficeChartMergedText', () => {
         lines: [
           '1 January 1960 to 10 January 1960, 4 sittings',
           '1 February 1960 to 10 February 1960, 6 sittings',
-          "Parliament's minutes for 3 of these 10 sittings, the Votes and Proceedings, read 'Leader'.",
+          'Parliament\'s minutes for 3 of these 10 sittings, the Votes and Proceedings, read "Leader".',
         ],
       },
     ])
@@ -1083,7 +1083,7 @@ describe('formatOfficeChartMisreadNote', () => {
         neighbour_side: OfficeMisreadNeighbourSide.BOTH,
       })
     ).toBe(
-      "Parliament's copy reads 'Prime Ministdr' here. The sittings before and after read 'Prime Minister'."
+      'Parliament\'s copy reads "Prime Ministdr" here. The sittings before and after read "Prime Minister".'
     )
   })
 
@@ -1094,7 +1094,7 @@ describe('formatOfficeChartMisreadNote', () => {
         neighbour_side: OfficeMisreadNeighbourSide.BEFORE,
       })
     ).toBe(
-      "Parliament's copy reads 'Minister for Nrational Development' here. The sittings before read 'Minister for National Development'."
+      'Parliament\'s copy reads "Minister for Nrational Development" here. The sittings before read "Minister for National Development".'
     )
   })
 
@@ -1105,7 +1105,7 @@ describe('formatOfficeChartMisreadNote', () => {
         neighbour_side: OfficeMisreadNeighbourSide.AFTER,
       })
     ).toBe(
-      "Parliament's copy reads 'Minister for Dgence' here. The sittings after read 'Minister for Defence'."
+      'Parliament\'s copy reads "Minister for Dgence" here. The sittings after read "Minister for Defence".'
     )
   })
 
@@ -1129,7 +1129,7 @@ describe('formatOfficeChartMisreadNote', () => {
         legislativeAssemblyElectionYear: null,
       }).note
     ).toBe(
-      "Parliament's copy reads 'Prime Ministdr' here. The sittings before and after read 'Prime Minister'."
+      'Parliament\'s copy reads "Prime Ministdr" here. The sittings before and after read "Prime Minister".'
     )
   })
 })
@@ -1141,7 +1141,7 @@ describe('formatOfficeChartNote', () => {
     neighbour_office_printed: 'Prime Minister',
     neighbour_side: OfficeMisreadNeighbourSide.BOTH,
   }
-  const MISREAD_NOTE = `Parliament's copy reads '${PRINTED}' here. The sittings before and after read 'Prime Minister'.`
+  const MISREAD_NOTE = `Parliament's copy reads "${PRINTED}" here. The sittings before and after read "Prime Minister".`
 
   it('gives no note to a range with neither a misread nor a minutes title', () => {
     expect(
@@ -1167,7 +1167,7 @@ describe('formatOfficeChartNote', () => {
         minutes_titles: [{ office_printed: MINUTES, sitting_count: 3 }],
       })
     ).toBe(
-      `Parliament's copy reads '${PRINTED}' here. Parliament's minutes for 3 of these 12 sittings, the Votes and Proceedings, read '${MINUTES}'.`
+      `Parliament's copy reads "${PRINTED}" here. Parliament's minutes for 3 of these 12 sittings, the Votes and Proceedings, read "${MINUTES}".`
     )
   })
 
@@ -1178,7 +1178,7 @@ describe('formatOfficeChartNote', () => {
         minutes_titles: [{ office_printed: MINUTES, sitting_count: 1 }],
       })
     ).toBe(
-      `Parliament's copy reads '${PRINTED}' here. Parliament's minutes for this sitting, the Votes and Proceedings, read '${MINUTES}'.`
+      `Parliament's copy reads "${PRINTED}" here. Parliament's minutes for this sitting, the Votes and Proceedings, read "${MINUTES}".`
     )
   })
 
@@ -1190,7 +1190,7 @@ describe('formatOfficeChartNote', () => {
         minutes_titles: [{ office_printed: MINUTES, sitting_count: 2 }],
       })
     ).toBe(
-      `${MISREAD_NOTE} Parliament's minutes for 2 of these 12 sittings, the Votes and Proceedings, read '${MINUTES}'.`
+      `${MISREAD_NOTE} Parliament's minutes for 2 of these 12 sittings, the Votes and Proceedings, read "${MINUTES}".`
     )
   })
 
@@ -1204,7 +1204,7 @@ describe('formatOfficeChartNote', () => {
         ],
       })
     ).toBe(
-      `Parliament's copy reads '${PRINTED}' here. Parliament's minutes for 2 of these 12 sittings, the Votes and Proceedings, read '${MINUTES}'. Parliament's minutes for 1 of these 12 sittings, the Votes and Proceedings, read 'Minister for Trade'.`
+      `Parliament's copy reads "${PRINTED}" here. Parliament's minutes for 2 of these 12 sittings, the Votes and Proceedings, read "${MINUTES}". Parliament's minutes for 1 of these 12 sittings, the Votes and Proceedings, read "Minister for Trade".`
     )
   })
 })

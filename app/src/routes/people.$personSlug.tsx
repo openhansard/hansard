@@ -64,6 +64,7 @@ import { formatOtherNames, getNameSpellings } from '@/lib/personName'
 import { formatLatestPrintedOffice } from '@/lib/personSummary'
 import {
   buildPersonSlug,
+  formatCount,
   getMembershipToPartyNote,
   isNotFoundError,
   isSittingMember,
@@ -218,13 +219,16 @@ export const Route = createFileRoute('/people/$personSlug')({
       const [firstPage] = reports.data.pages
       const personReports = reports.data.pages.flatMap((page) => page.reports)
       const reportCount = getReportCount(firstPage)
+      const reportCountText =
+        reportFilter === PersonReportFilter.ASKED
+          ? formatCount(reportCount, 'question', 'questions')
+          : formatCount(reportCount, 'report', 'reports')
       return (
         <div className="space-y-4">
           {reports.hasNextPage && !reports.isFetchNextPageError && (
             <p role="status" className="text-muted-foreground text-sm">
               Showing {personReports.length.toLocaleString(NUMBER_LOCALE)} of{' '}
-              {reportCount.toLocaleString(NUMBER_LOCALE)}. More load as you
-              scroll.
+              {reportCountText}. More load as you scroll.
             </p>
           )}
           <ListPersonReports
@@ -367,7 +371,7 @@ export const Route = createFileRoute('/people/$personSlug')({
                   </>
                 )}
                 {nameVariants !== '' && otherNames !== '' && <br />}
-                {nameVariants !== '' && `Also recorded as: ${nameVariants}`}
+                {nameVariants !== '' && `Also recorded as ${nameVariants}`}
               </p>
             )
           }

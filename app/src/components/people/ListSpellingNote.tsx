@@ -52,7 +52,7 @@ export function ListSpellingNote({ nameSpellings }: ListSpellingNoteProps) {
           </Fragment>
         ))}
         {hasTransliteration &&
-          ' The two are the same name, written in English letters in different ways.'}
+          ' These are the same name, written in English letters in different ways.'}
       </p>
     </li>
   )

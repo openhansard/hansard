@@ -545,7 +545,7 @@ _NOT_A_MEMBER_SUFFIX = " (not a member)"
 _CONSTITUENCY_SEPARATOR = ", "
 _PERSON_REPORTS_HEADING = "Reports"
 _PERSON_SPEECHES_LINK_TEXT = "Search this person's speeches"
-_NO_PERSON_REPORTS_NOTE = "No paragraphs by this person are in the archive yet."
+_NO_PERSON_REPORTS_NOTE = "The archive has no paragraphs credited to {person_name}."
 _FIRST_PAGE = 1
 _ALL_PERSON_REPORTS_PAGE_SIZE = 1_000_000
 _PERSON_PARAMETER = "person"
@@ -2186,9 +2186,13 @@ def _get_parliament_report_lines(
     ]
 
 
-def _get_person_report_lines(person_reports: GetPersonReportsResponse) -> list[str]:
+def _get_person_report_lines(
+    person_reports: GetPersonReportsResponse, person_name: str
+) -> list[str]:
     if person_reports.reports == []:
-        return [f"<p>{escape(_NO_PERSON_REPORTS_NOTE)}</p>"]
+        return [
+            f"<p>{escape(_NO_PERSON_REPORTS_NOTE.format(person_name=person_name))}</p>"
+        ]
     parliament_number_to_reports: dict[int, list[PersonReportData]] = {}
     for report in person_reports.reports:
         parliament_number_to_reports.setdefault(report.parliament_number, []).append(
@@ -2228,6 +2232,14 @@ def _get_person_html(
     election_year_to_legislative_assembly_label: dict[int, str],
 ) -> str:
     person_search_query = urlencode({_PERSON_PARAMETER: person.person_id})
+    person_search_lines = (
+        [
+            f'<p><a href="{_SEARCH_PATH}?{escape(person_search_query)}">'
+            f"{escape(_PERSON_SPEECHES_LINK_TEXT)}</a></p>"
+        ]
+        if person_reports.reports != []
+        else []
+    )
     return _LINE_SEPARATOR.join(
         [
             _PAGE_TEXT_START,
@@ -2244,9 +2256,8 @@ def _get_person_html(
             ],
             "</table>",
             f"<h2>{_PERSON_REPORTS_HEADING}</h2>",
-            f'<p><a href="{_SEARCH_PATH}?{escape(person_search_query)}">'
-            f"{escape(_PERSON_SPEECHES_LINK_TEXT)}</a></p>",
-            *_get_person_report_lines(person_reports),
+            *person_search_lines,
+            *_get_person_report_lines(person_reports, person.canonical_name),
             "</main>",
         ]
     )
@@ -3081,7 +3092,7 @@ _MINISTRY_NUMBER_SLOT = "{number}"
 _MINISTRY_EARLIER_NAME_SLOT = "{earlier_name}"
 _MINISTRY_LATER_NAME_SLOT = "{later_name}"
 _MINISTRY_NOTE_RENAME_TEMPLATE = "{earlier_name} was renamed {later_name} {date}."
-_MINISTRY_NOTE_MARKER_NAME_TEMPLATE = "Note {number}: earlier names of {name}"
+_MINISTRY_NOTE_MARKER_NAME_TEMPLATE = "{number}, earlier names of {name}"
 _MINISTRY_NOTE_DATE_IN_PREFIX = "in "
 _MINISTRY_NOTE_DATE_ON_PREFIX = "on "
 _MINISTRY_SOURCE_SITE_HOST = "openhansard.sg"
@@ -3120,16 +3131,16 @@ _OFFICE_NOTE_READING_SLOT = "{reading}"
 _OFFICE_NOTE_COUNT_SLOT = "{n}"
 _OFFICE_NOTE_TOTAL_SLOT = "{m}"
 _OFFICE_NOTE_MINUTES_SLOT = "{minutes}"
-_OFFICE_MISREAD_NOTE_BOTH_SIDES = "Parliament's copy reads '{printed}' here. The sittings before and after read '{reading}'."
+_OFFICE_MISREAD_NOTE_BOTH_SIDES = 'Parliament\'s copy reads "{printed}" here. The sittings before and after read "{reading}".'
 _OFFICE_MISREAD_NOTE_BEFORE = (
-    "Parliament's copy reads '{printed}' here. The sittings before read '{reading}'."
+    'Parliament\'s copy reads "{printed}" here. The sittings before read "{reading}".'
 )
 _OFFICE_MISREAD_NOTE_AFTER = (
-    "Parliament's copy reads '{printed}' here. The sittings after read '{reading}'."
+    'Parliament\'s copy reads "{printed}" here. The sittings after read "{reading}".'
 )
-_OFFICE_MINUTES_NOTE_OPENING = "Parliament's copy reads '{printed}' here."
-_OFFICE_MINUTES_NOTE_SOME = "Parliament's minutes for {n} of these {m} sittings, the Votes and Proceedings, read '{minutes}'."
-_OFFICE_MINUTES_NOTE_ONE = "Parliament's minutes for this sitting, the Votes and Proceedings, read '{minutes}'."
+_OFFICE_MINUTES_NOTE_OPENING = 'Parliament\'s copy reads "{printed}" here.'
+_OFFICE_MINUTES_NOTE_SOME = 'Parliament\'s minutes for {n} of these {m} sittings, the Votes and Proceedings, read "{minutes}".'
+_OFFICE_MINUTES_NOTE_ONE = 'Parliament\'s minutes for this sitting, the Votes and Proceedings, read "{minutes}".'
 _OFFICE_NOTE_SEPARATOR = " "
 _DATE_RANGE_SEPARATOR = " to "
 _MIN_PRINTED_NAME_COUNT = 2

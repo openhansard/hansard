@@ -14,7 +14,7 @@ export function TextHandAliasNoteMarker({
       <a
         id={getFootnoteRefId(HAND_ALIAS_NOTE_ID)}
         href={`#${HAND_ALIAS_NOTE_ID}`}
-        aria-label="Linked name note"
+        aria-label={`${number}, linked name note`}
         className={LINK_CLASS_NAME}
       >
         {number}
