@@ -101,3 +101,19 @@ def test_every_schema_reference_has_a_schema(monkeypatch: pytest.MonkeyPatch) ->
     referenced_names = set(_SCHEMA_REFERENCE_PATTERN.findall(json.dumps(schema)))
 
     assert referenced_names <= set(schema["components"]["schemas"])
+
+
+def test_only_a_422_answer_shows_an_error_body(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    schema = _get_public_schema(True, monkeypatch)
+
+    status_codes_with_body = {
+        status_code
+        for path_item in schema["paths"].values()
+        for operation in path_item.values()
+        for status_code, response in operation["responses"].items()
+        if status_code[0] in "45" and "content" in response
+    }
+
+    assert status_codes_with_body == {"422"}

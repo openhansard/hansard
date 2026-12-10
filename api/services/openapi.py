@@ -7,6 +7,7 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.routing import APIRoute, RouteContext, iter_route_contexts
 
 from exceptions.endpoint import EndpointNotFoundException
+from utils.error_responses import get_error_component_schemas
 from validators import unreleased_endpoint
 
 _HEALTH_PATH = "/health"
@@ -86,7 +87,7 @@ def _get_uncached_public_openapi_schema(app: FastAPI, root_path: str) -> dict[st
         for route_context in iter_route_contexts(app.routes)
         if _is_route_public(route_context)
     ]
-    return get_openapi(
+    public_schema = get_openapi(
         title=app.title,
         version=app.version,
         description=_GUIDE_PATH.read_text(),
@@ -94,6 +95,8 @@ def _get_uncached_public_openapi_schema(app: FastAPI, root_path: str) -> dict[st
         tags=_get_public_tags(public_route_contexts),
         servers=_get_servers(root_path),
     )
+    public_schema["components"]["schemas"].update(get_error_component_schemas())
+    return public_schema
 
 
 # NOTE: the gates read settings, which change only on a restart, so one build per process follows them

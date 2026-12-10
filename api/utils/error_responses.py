@@ -27,7 +27,7 @@ def _get_error_response(
 ) -> dict[str, Any]:
     description = _get_error_response_description(status_code, error_codes)
     if status_code != status.HTTP_422_UNPROCESSABLE_CONTENT:
-        return {"model": ErrorResponse, "description": description}
+        return {"description": description}
     return {
         "description": description,
         "content": {
@@ -43,6 +43,16 @@ def _get_error_response(
                 }
             }
         },
+    }
+
+
+def get_error_component_schemas() -> dict[str, Any]:
+    error_response_schema = ErrorResponse.model_json_schema(
+        ref_template=_SCHEMA_REFERENCE_PREFIX + "{model}"
+    )
+    return {
+        **error_response_schema.pop("$defs"),
+        ErrorResponse.__name__: error_response_schema,
     }
 
 
