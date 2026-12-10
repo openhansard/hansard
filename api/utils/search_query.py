@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import reduce
 from itertools import product
 from math import prod
@@ -12,7 +12,7 @@ _NOT_OPERATOR = "NOT"
 _AND_OPERATOR = "AND"
 _BUT_OPERATOR = "BUT"
 _NEAR_OPERATOR = "NEAR"
-# NOTE: AND and BUT change nothing, because every word must appear anyway; they are operators so that "AND NOT x" and "BUT NOT x" leave x out
+# NOTE: AND and BUT change nothing in paragraph search, because every word must appear anyway; they are operators so that "AND NOT x" and "BUT NOT x" leave x out, and a typed AND marks the words on both sides required, which only report search reads
 _OPERATOR_WORDS = frozenset(
     (_OR_OPERATOR, _AND_OPERATOR, _NOT_OPERATOR, _BUT_OPERATOR, _NEAR_OPERATOR)
 )
@@ -105,6 +105,7 @@ class SearchQueryTerm:
     is_excluded: bool
     split_words: tuple[str, ...] = ()
     is_wildcard: bool = False
+    is_required: bool = False
 
 
 @dataclass(frozen=True)
@@ -194,6 +195,15 @@ class _ClauseList[OperandT: SearchQueryTerm | _Bracket]:
     pending_connector: Optional[_Connector] = None
     is_connector_without_operand: bool = False
     is_negated_chain_open: bool = False
+    and_left_clause_index: Optional[int] = None
+    required_clause_indexes: list[int] = field(default_factory=list)
+
+    def _require_and_operands(self, operand: OperandT) -> None:
+        if self.and_left_clause_index is not None and not operand.is_excluded:
+            self.required_clause_indexes.extend(
+                (self.and_left_clause_index, len(self.clauses))
+            )
+        self.and_left_clause_index = None
 
     def add_operand(self, operand: OperandT) -> None:
         # NOTE: a negation inside a left-out unit has no reading in the brief, so it counts as no operand
@@ -206,11 +216,13 @@ class _ClauseList[OperandT: SearchQueryTerm | _Bracket]:
         if self.is_or_pending and self.clauses != []:
             self.clauses[-1].append(operand)
             self.is_or_pending = False
+            self.and_left_clause_index = None
             return
         if self.pending_connector is not None and operand.is_excluded:
             self.is_connector_without_operand = True
         if self.clauses != []:
             self.separators.append(self.pending_connector)
+        self._require_and_operands(operand)
         self.is_negated_chain_open = (
             self.is_negated_chain_open and self.pending_connector is not None
         )
@@ -242,7 +254,18 @@ class _ClauseList[OperandT: SearchQueryTerm | _Bracket]:
             return False
         return not self._is_negated_chain_start(connector)
 
+    # NOTE: an AND before an excluded word, a connector or an OR is part of "AND NOT x" or has no reading, so it marks nothing
+    def add_and_operator(self) -> None:
+        if (
+            self.clauses == []
+            or self.pending_connector is not None
+            or self.is_or_pending
+        ):
+            return
+        self.and_left_clause_index = len(self.clauses) - 1
+
     def add_connector(self, connector: _Connector) -> None:
+        self.and_left_clause_index = None
         if self._is_connector_without_operand(connector):
             self.is_connector_without_operand = True
         if self._is_negated_chain_start(connector):
@@ -285,6 +308,12 @@ def _get_term(
         ),
         is_wildcard=is_wildcard,
     )
+
+
+def _get_required_term(term: SearchQueryTerm) -> SearchQueryTerm:
+    if term.is_excluded:
+        return term
+    return replace(term, is_required=True)
 
 
 def _get_wildcard_word_match(bare_token: str) -> Optional[re.Match[str]]:
@@ -430,7 +459,13 @@ class _SearchQueryParser:
             self.clause_list.add_operand(
                 _Bracket(
                     clauses=tuple(
-                        tuple(clause) for clause in self.bracket_clause_list.clauses
+                        tuple(_get_required_term(term) for term in clause)
+                        if clause_index
+                        in self.bracket_clause_list.required_clause_indexes
+                        else tuple(clause)
+                        for clause_index, clause in enumerate(
+                            self.bracket_clause_list.clauses
+                        )
                     ),
                     is_excluded=self.is_bracket_excluded,
                     separators=tuple(self.bracket_clause_list.separators),
@@ -445,6 +480,8 @@ class _SearchQueryParser:
     def _read_operator_word(self, operator_word: str) -> None:
         if operator_word == _OR_OPERATOR:
             self._get_current_clause_list().is_or_pending = True
+        if operator_word == _AND_OPERATOR:
+            self._get_current_clause_list().add_and_operator()
         if operator_word == _NOT_OPERATOR:
             self.is_exclusion_pending = not self.is_exclusion_pending
         self.is_not_operator_last = operator_word == _NOT_OPERATOR
@@ -830,6 +867,20 @@ def _get_operand_terms(
     return tuple(term for clause in operand.clauses for term in clause)
 
 
+def _get_required_operand(
+    operand: SearchQueryTerm | _Bracket,
+) -> SearchQueryTerm | _Bracket:
+    if isinstance(operand, SearchQueryTerm):
+        return _get_required_term(operand)
+    return replace(
+        operand,
+        clauses=tuple(
+            tuple(_get_required_term(term) for term in clause)
+            for clause in operand.clauses
+        ),
+    )
+
+
 def _get_all_search_query_groups(query: str) -> tuple[SearchQueryGroup, ...]:
     clause_list = _get_parsed_search_query(query).clause_list
     return tuple(
@@ -843,9 +894,13 @@ def _get_all_search_query_groups(query: str) -> tuple[SearchQueryGroup, ...]:
                 tuple(
                     alternative
                     for operand in clause
-                    for alternative in _get_operand_alternatives(operand)
+                    for alternative in _get_operand_alternatives(
+                        _get_required_operand(operand)
+                        if clause_index in clause_list.required_clause_indexes
+                        else operand
+                    )
                 )
-                for clause in clause_list.clauses
+                for clause_index, clause in enumerate(clause_list.clauses)
             ),
             tuple(clause_list.separators),
             tuple(clause_list.negated_chain_start_indexes),

@@ -925,3 +925,52 @@ def test_a_wildcard_word_beside_another_term_needs_the_guard(
         is_wildcard_word_beside_another_term(get_search_query_groups(query))
         == expected_is_wildcard_beside_another_term
     )
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_required_words"),
+    [
+        ("hawker AND rent increase", [["hawker", "rent"]]),
+        ("hawker rent AND increase", [["rent", "increase"]]),
+        ("hawker AND rent AND increase", [["hawker", "rent", "increase"]]),
+        ("(hawker OR market) AND rent", [["hawker", "rent"], ["market", "rent"]]),
+        ("hawker AND (rent OR lease)", [["hawker", "rent"], ["hawker", "lease"]]),
+        ("(hawker AND rent) stall", [["hawker", "rent"]]),
+    ],
+)
+def test_a_typed_and_marks_the_words_on_both_sides_required(
+    query: str, expected_required_words: list[list[str]]
+) -> None:
+    groups = _get_all_search_query_groups(query)
+
+    assert [
+        [word for term in group.terms if term.is_required for word in term.words]
+        for group in groups
+    ] == expected_required_words
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "hawker rent",
+        "hawker and rent",
+        "hawker AND NOT rent",
+        "hawker BUT NOT rent",
+        "hawker AND -rent",
+        "AND hawker rent",
+        "hawker rent AND",
+        "hawker AND OR rent",
+        "hawker AND /3 rent",
+        "trust AND NOT w/5 charitable",
+    ],
+)
+def test_an_and_without_a_word_on_each_side_marks_nothing(query: str) -> None:
+    groups = _get_all_search_query_groups(query)
+
+    assert [term for group in groups for term in group.terms if term.is_required] == []
+
+
+def test_a_typed_and_leaves_the_paragraph_search_words_as_they_were() -> None:
+    assert get_websearch_query(
+        _get_all_search_query_groups("hawker AND rent increase")
+    ) == get_websearch_query(_get_all_search_query_groups("hawker rent increase"))
