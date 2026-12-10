@@ -888,10 +888,10 @@ _COVERAGE_NOTE = (
     "This is an unofficial, English-only archive of Singapore's "
     "parliamentary debates since 1955."
 )
-_SPEECH_MATCH_NOUN = "speech match"
-_SPEECH_MATCHES_NOUN = "speech matches"
-_SPEECH_NOUN = "speech"
-_SPEECHES_NOUN = "speeches"
+_SPEECH_MATCH_NOUN = "paragraph match"
+_SPEECH_MATCHES_NOUN = "paragraph matches"
+_SPEECH_NOUN = "paragraph"
+_SPEECHES_NOUN = "paragraphs"
 _REPORT_MATCH_NOUN = "report match"
 _REPORT_MATCHES_NOUN = "report matches"
 _REPORT_NOUN = "report"
@@ -902,7 +902,7 @@ _ACT_NOUN = "Act"
 _ACTS_NOUN = "Acts"
 _MORE_THAN_PREFIX = "more than"
 _NO_SPEECH_MATCHES_NOTE = (
-    "No speech matches. All search terms must appear in the same paragraph. "
+    "No speech matches. Every word must appear in the same paragraph. "
     'Try using fewer words. Common words like "the" are ignored.'
 )
 _NO_SPEECH_MATCHES_OPERATOR_WORDS_NOTE = (
@@ -921,34 +921,39 @@ _NEXT_PAGE_LINK_TEXT = "Next page"
 _SEARCH_BUSY_NOTE = (
     "Search is busy. Too many searches are running. Try again in a moment."
 )
-_SEARCH_RATE_LIMITED_NOTE = "Couldn't run the search. Try again in a moment."
+_SEARCH_RATE_LIMITED_NOTE = (
+    "Search limit reached. Devices on the same home or office network share "
+    "this limit. Try again in a minute."
+)
 _SEARCH_TIMED_OUT_NOTE = (
-    "The search took too long. Choose a report type or use From and To to search "
-    "a shorter period. Then try again."
+    "The search took too long. Choose a Type or use From and To to search "
+    "a shorter period."
 )
 _SEARCH_TOO_MANY_ALTERNATIVES_NOTE = (
-    "Remove some alternatives joined by OR to bring this search within the "
-    f"limit of {MAX_SEARCH_QUERY_GROUP_COUNT} combinations."
+    "Use fewer alternatives. Remove some alternatives joined by OR to bring "
+    f"this search within the limit of {MAX_SEARCH_QUERY_GROUP_COUNT} combinations."
 )
 _SEARCH_CONNECTOR_WITHOUT_OPERAND_NOTE = (
-    "Put a plain word or phrase on each side of every connector. To leave out "
-    "linked words, place the exclusion before their first word and remove any "
-    "exclusions inside the linked words or on a bracket."
+    "Rewrite the linked words. Put a word or phrase on each side of connectors "
+    "like /3 or /p. To leave out linked words, put NOT, %, or - before the "
+    "first word only."
 )
 _SEARCH_WILDCARD_ROOT_TOO_SHORT_NOTE = (
+    "Type more letters before the wildcard. "
     f"Type at least {MIN_WILDCARD_ROOT_LETTER_COUNT} letters before the wildcard mark."
 )
 _SEARCH_TOO_MANY_DISTANCE_CHECKS_NOTE = (
-    "Use smaller numbers in the connectors, fewer alternatives joined by OR beside "
-    "them, or /p to find words in the same paragraph."
+    "Reduce the distance or alternatives. Use smaller numbers in the connectors, "
+    "fewer alternatives joined by OR beside them, or /p to find words in the "
+    "same paragraph."
 )
 _SEARCH_WILDCARD_IN_NEGATED_PROXIMITY_NOTE = (
-    "Replace each wildcard word in the linked words affected by an exclusion "
-    "with a whole word."
+    "Write out the wildcard words. Use whole words instead of wildcards in "
+    "linked words with NOT, %, or -."
 )
 _SEARCH_EXCLUDED_WORDS_ONLY_NOTE = (
-    "A minus sign excludes a word. Add a word to search for, "
-    "or choose a person or constituency."
+    "Add a word to search for. A minus sign, NOT, or % leaves out a word. "
+    "On Speech matches, a person or constituency filter works instead."
 )
 _SEARCH_CONSTITUENCY_NOT_FOUND_NOTE_PREFIX = "No constituency called"
 _SEARCH_CONSTITUENCY_NOT_FOUND_NOTE = (
@@ -956,7 +961,11 @@ _SEARCH_CONSTITUENCY_NOT_FOUND_NOTE = (
     "after its boundaries change."
 )
 _SEARCH_ACT_NOT_FOUND_NOTE_PREFIX = "No Act has the code"
-_SEARCH_MINISTRY_NOT_FOUND_NOTE_PREFIX = "No ministry has the address"
+_SEARCH_ACT_NOT_FOUND_NOTE = "Check the address, or find the Act in the list of Acts."
+_SEARCH_MINISTRY_NOT_FOUND_NOTE_PREFIX = "No ministry matches"
+_SEARCH_MINISTRY_NOT_FOUND_NOTE = (
+    "Check the address, or find the ministry in the list of ministries."
+)
 _SEARCH_FAILED_NOTE = "Couldn't run the search."
 
 
@@ -3907,12 +3916,16 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
     except ActNotFoundException:
         act_sso_code = parameters.act_sso_code
         return _get_search_note_html(
-            title, f"{_SEARCH_ACT_NOT_FOUND_NOTE_PREFIX} {act_sso_code}."
+            title,
+            f"{_SEARCH_ACT_NOT_FOUND_NOTE_PREFIX} {act_sso_code}. "
+            f"{_SEARCH_ACT_NOT_FOUND_NOTE}",
         )
     except SearchMinistryNotFoundException:
         ministry_slug = parameters.ministry_slug
         return _get_search_note_html(
-            title, f"{_SEARCH_MINISTRY_NOT_FOUND_NOTE_PREFIX} {ministry_slug}."
+            title,
+            f"{_SEARCH_MINISTRY_NOT_FOUND_NOTE_PREFIX} {ministry_slug}. "
+            f"{_SEARCH_MINISTRY_NOT_FOUND_NOTE}",
         )
     except SearchBusyException:
         return _get_search_note_html(title, _SEARCH_BUSY_NOTE)

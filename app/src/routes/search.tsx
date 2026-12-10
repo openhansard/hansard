@@ -392,7 +392,7 @@ export const Route = createFileRoute('/search')({
         return (
           <TextSearchNote
             note={`Searching for "${name}" finds mentions of the name, not necessarily speeches by that person.`}
-            linkLabel={`Search ${name}'s speeches for the remaining words`}
+            linkLabel={`Search ${name}'s speeches for "${namedPerson.otherWords}"`}
             linkSearch={{
               q: namedPerson.otherWords,
               person: namedPerson.person.person_id,

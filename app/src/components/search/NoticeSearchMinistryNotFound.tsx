@@ -12,7 +12,7 @@ export function NoticeSearchMinistryNotFound({
     <div role="status">
       <NoticeEmpty
         icon={SearchX}
-        title={`No ministry has the address ${ministry}`}
+        title={`No ministry matches ${ministry}`}
         description="Check the address, or find the ministry in the list of ministries."
         level="h3"
       />

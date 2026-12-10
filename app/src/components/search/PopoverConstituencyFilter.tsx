@@ -183,7 +183,7 @@ export function PopoverConstituencyFilter({
                 className="text-destructive size-4"
               />
               <p className="text-destructive">
-                Couldn&apos;t load constituencies. Try again.
+                Couldn&apos;t load constituencies. Reload the page to try again.
               </p>
             </div>
           )}

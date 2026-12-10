@@ -1347,7 +1347,7 @@ def test_a_search_page_lists_the_first_page_of_speech_matches(
         "<main data-page-text>",
         "<h1>Search</h1>",
         _COVERAGE_LINE,
-        "<p>more than 1,000 speech matches</p>",
+        "<p>more than 1,000 paragraph matches</p>",
         '<p><a href="/search?q=+default+interest+&amp;type=bill&amp;tab=reports">'
         "Report matches</a></p>",
         "<ol>",
@@ -1464,8 +1464,8 @@ def test_a_browser_page_load_runs_no_search_and_gets_the_same_page_otherwise(
         ),
         (
             SearchTimedOutException,
-            "The search took too long. Choose a report type or use From and To "
-            "to search a shorter period. Then try again.",
+            "The search took too long. Choose a Type or use From and To "
+            "to search a shorter period.",
         ),
         (
             SearchConstituencyNotFoundException,
@@ -1505,8 +1505,8 @@ def test_a_search_that_fails_writes_the_line_the_app_shows(
     [
         (
             "?q=-covid",
-            "A minus sign excludes a word. Add a word to search for, or choose a "
-            "person or constituency.",
+            "Add a word to search for. A minus sign, NOT, or % leaves out a word. "
+            "On Speech matches, a person or constituency filter works instead.",
         ),
         ("?q=default&page=51", "Couldn&#x27;t run the search."),
         ("?q=default&type=no-such-type", "Couldn&#x27;t run the search."),
@@ -1538,7 +1538,7 @@ def test_a_search_the_api_would_refuse_writes_a_line_and_runs_no_search(
             "?q=zebrafinch",
             [
                 '<p><a href="/search?q=zebrafinch&amp;tab=reports">Report matches</a></p>',
-                "<p>No speech matches. All search terms must appear in the same "
+                "<p>No speech matches. Every word must appear in the same "
                 "paragraph. Try using fewer words. Common words like &quot;the&quot; "
                 "are ignored.</p>",
             ],
@@ -1897,8 +1897,8 @@ def test_a_report_list_with_no_reports_says_so(
         ),
         (
             SearchTimedOutException,
-            "The search took too long. Choose a report type or use From and To "
-            "to search a shorter period. Then try again.",
+            "The search took too long. Choose a Type or use From and To "
+            "to search a shorter period.",
         ),
     ],
 )
@@ -1932,8 +1932,9 @@ def test_a_report_matches_search_that_fails_writes_the_line_the_app_shows(
                     "<main data-page-text>",
                     "<h1>Search</h1>",
                     _COVERAGE_LINE,
-                    "<p>A minus sign excludes a word. Add a word to search for, or "
-                    "choose a person or constituency.</p>",
+                    "<p>Add a word to search for. A minus sign, NOT, or % leaves out "
+                    "a word. On Speech matches, a person or constituency filter works "
+                    "instead.</p>",
                     "</main>",
                 ]
             ),

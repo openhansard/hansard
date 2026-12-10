@@ -26,7 +26,7 @@ export function TextWordFormsNote({ exactWord }: TextWordFormsNoteProps) {
             onClick={focusSearchWords}
             className={UNDERLINED_LINK_CLASS_NAME}
           >
-            Search for the exact word {exactWord}
+            Search for the exact word &quot;{exactWord}&quot;
           </Link>
         </>
       )}

@@ -16,8 +16,8 @@ export function NoticeErrorSearchWildcardInNegatedProximity() {
           Write out the wildcard words
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          Replace each wildcard word in the linked words affected by an
-          exclusion with a whole word.
+          Use whole words instead of wildcards in linked words with NOT, %, or
+          -.
         </p>
       </div>
     </div>

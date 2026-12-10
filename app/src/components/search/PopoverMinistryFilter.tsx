@@ -153,7 +153,7 @@ export function PopoverMinistryFilter({
                 className="text-destructive size-4"
               />
               <p className="text-destructive">
-                Couldn&apos;t load ministries. Try again.
+                Couldn&apos;t load ministries. Reload the page to try again.
               </p>
             </div>
           )}

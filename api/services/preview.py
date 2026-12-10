@@ -164,7 +164,7 @@ _ABOUT_DESCRIPTION = (
 )
 _POLICIES_DESCRIPTION = "Policies on takedown requests, corrections, and privacy."
 _SEARCH_DESCRIPTION = (
-    "Search speeches and report titles, with filters for person, "
+    "Search speeches and reports, with filters for person, "
     "constituency, ministry, Parliament, type, and date."
 )
 _PEOPLE_DESCRIPTION = (

@@ -95,8 +95,9 @@ export function ListPersonMatches({
       </h2>
       {matches.length > PERSON_MATCHES_MAX_LISTED ? (
         <p>
+          {matches.length.toLocaleString(NUMBER_LOCALE)} people match &quot;
+          {words}&quot;.{' '}
           <Link to="/people" search={peopleSearch} className={LINK_CLASS_NAME}>
-            {matches.length.toLocaleString(NUMBER_LOCALE)} people match {words}.
             See them all
           </Link>
         </p>

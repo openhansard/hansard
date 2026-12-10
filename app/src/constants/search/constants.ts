@@ -26,15 +26,21 @@ export const SEARCH_WORDS_TOO_LONG_ERROR = `Use ${SEARCH_WORDS_MAX_LENGTH} chara
 export const SEARCH_WORDS_TOO_LONG_NOTICE = `Search words are limited to ${SEARCH_WORDS_MAX_LENGTH} characters. Shorten them and search again.`
 
 export const SEARCH_HELP_EXAMPLES = [
-  { query: 'hawker rent', meaning: 'Both words in the same paragraph' },
-  { query: 'hawker AND rent', meaning: 'Both words in the same paragraph' },
+  {
+    query: 'hawker rent',
+    meaning: 'All words in one paragraph, or more than half in one report',
+  },
+  {
+    query: 'hawker AND rent',
+    meaning: 'Requires both words, in one paragraph or in one report',
+  },
   { query: '"carbon tax"', meaning: 'This exact phrase' },
   {
     query: 'hawker rent OR lease',
     meaning: 'Hawker with either rent or lease',
   },
-  { query: 'hawker NOT Covid', meaning: 'Leaves out paragraphs with Covid' },
-  { query: 'hawker -Covid', meaning: 'Leaves out paragraphs with Covid' },
+  { query: 'hawker NOT Covid', meaning: 'Leaves out results with Covid' },
+  { query: 'hawker -Covid', meaning: 'Leaves out results with Covid' },
   {
     query: 'vaping (sale OR import)',
     meaning: 'Vaping with either sale or import',
@@ -42,7 +48,7 @@ export const SEARCH_HELP_EXAMPLES = [
   { query: 's 33B', meaning: 'Finds "section 33B"' },
   {
     query: 'hawker rent or lease',
-    meaning: 'Hawker with both rent and lease',
+    meaning: 'Lowercase "or" is ignored; use capitals for OR',
   },
 ]
 
@@ -51,7 +57,8 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_LABEL = 'Westlaw and Lexis shorthand'
 export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
   {
     queries: ['hawker rent'],
-    meaning: 'Both words in the same paragraph; a space means AND',
+    meaning:
+      'A space means AND on Speech matches; Report matches needs more than half the words',
   },
   {
     queries: [
@@ -86,25 +93,24 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
       'hawker +p rent',
       'hawker pre/p rent',
     ],
-    meaning:
-      'Both words in the same paragraph; +p and pre/p do not check order',
+    meaning: 'Same as a space; +p and pre/p do not check order',
   },
   {
     queries: ['law /50 order'],
-    meaning: `Both words in the same paragraph when the number exceeds ${SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT}`,
+    meaning: `Same as a space when the number exceeds ${SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT}`,
   },
   {
     queries: ['trust NOT w/5 charitable'],
     meaning:
-      'Paragraphs with trust and no charitable within 5 words of any trust',
+      'A paragraph with trust and no charitable within 5 words of any trust',
   },
   {
     queries: ['tax % income /3 tax', 'tax NOT income /3 tax'],
-    meaning: 'Leaves out paragraphs where income is within 3 words of tax',
+    meaning: 'Leaves out results where income is within 3 words of tax',
   },
   {
     queries: ['hawker AND NOT Covid', 'hawker BUT NOT Covid', 'hawker % Covid'],
-    meaning: 'Leaves out paragraphs with Covid',
+    meaning: 'Leaves out results with Covid',
   },
   {
     queries: ['crim!', 'crim*'],
@@ -133,7 +139,7 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
 ]
 
 export const SEARCH_HELP_FILTERS_TEXT =
-  'Search reads the text and titles of reports, not who spoke or when. To search by person or date, use the filters.'
+  'Search reads report text, not who spoke or when. To search by person or date, use the filters.'
 
 export const SEARCH_WORD_FORMS_NOTE =
   'Words without quotes also match other forms, so housing finds house.'
@@ -174,7 +180,7 @@ export const REPORTS_PLURAL_NOUN = 'reports'
 export const REPORTS_EMPTY_TITLE = 'No reports'
 
 export const REPORT_MATCHES_EMPTY_SENTENCE =
-  'Speech search needs every word in one paragraph.'
+  "Report matches checks each report's full text."
 
 export const REPORT_MATCHES_LINK_LABEL = 'Search whole reports'
 
@@ -188,7 +194,7 @@ export const REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION =
   'Try using fewer words. Common words like "the" are ignored.'
 
 export const EMPTY_SPEECH_WORDS_DESCRIPTION =
-  'All search terms must appear in the same paragraph. Try using fewer words. Common words like "the" are ignored.'
+  'Every word must appear in the same paragraph. Try using fewer words. Common words like "the" are ignored.'
 
 export const EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION =
   'Try using fewer words. Common words like "the" are ignored.'

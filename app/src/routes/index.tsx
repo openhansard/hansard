@@ -5,7 +5,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 const HOME_LINKS = [
   {
     title: 'Search Hansard',
-    description: 'Speech text and report titles',
+    description: 'Speech text and reports',
     to: '/search',
   },
   {

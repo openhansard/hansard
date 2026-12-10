@@ -36,8 +36,8 @@ export function TextMatchCount({
           </p>
         ) : (
           <p role="status" className="text-muted-foreground text-sm">
-            Showing {shownCount.toLocaleString(NUMBER_LOCALE)} of {totalPhrase}
-            <span className="sr-only"> {noun}</span>
+            Showing {shownCount.toLocaleString(NUMBER_LOCALE)} of {totalPhrase}{' '}
+            {noun}
           </p>
         )}
         {sortControl}

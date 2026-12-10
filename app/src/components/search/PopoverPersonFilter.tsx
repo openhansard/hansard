@@ -158,7 +158,7 @@ export function PopoverPersonFilter({
                 className="text-destructive size-4"
               />
               <p className="text-destructive">
-                Couldn&apos;t load people. Try again.
+                Couldn&apos;t load people. Reload the page to try again.
               </p>
             </div>
           )}

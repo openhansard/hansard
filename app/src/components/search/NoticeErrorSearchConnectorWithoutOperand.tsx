@@ -16,9 +16,8 @@ export function NoticeErrorSearchConnectorWithoutOperand() {
           Rewrite the linked words
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          Put a plain word or phrase on each side of every connector. To leave
-          out linked words, place the exclusion before their first word and
-          remove any exclusions inside the linked words or on a bracket.
+          Put a word or phrase on each side of connectors like /3 or /p. To
+          leave out linked words, put NOT, %, or - before the first word only.
         </p>
       </div>
     </div>

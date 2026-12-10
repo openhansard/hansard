@@ -16,8 +16,8 @@ export function NoticeErrorSearchExcludedWordsOnly() {
           Add a word to search for
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          A minus sign excludes a word. Add a word to search for, or choose a
-          person or constituency.
+          A minus sign, NOT, or % leaves out a word. On Speech matches, a person
+          or constituency filter works instead.
         </p>
       </div>
     </div>
