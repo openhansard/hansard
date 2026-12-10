@@ -703,6 +703,14 @@ export const Route = createFileRoute('/search')({
             />
           )
         }
+        if (isSearchRateLimitedError(reportMatches.error)) {
+          return (
+            <NoticeErrorSearchRateLimited
+              onRetry={retryReportMatches}
+              isRetrying={reportMatches.isRefetching}
+            />
+          )
+        }
         return (
           <NoticeErrorSearch
             onRetry={retryReportMatches}
