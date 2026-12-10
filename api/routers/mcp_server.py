@@ -41,7 +41,11 @@ from validators.request_limits import (
     MAX_SEARCH_QUERY_LENGTH,
     NO_NUL_BYTE_PATTERN,
 )
-from validators.search import validate_can_search_reports, validate_can_search_speeches
+from validators.search import (
+    validate_can_search_report_matches,
+    validate_can_search_reports,
+    validate_can_search_speeches,
+)
 
 MCP_PATH = "/mcp"
 _DEFAULT_PAGE_SIZE = 20
@@ -106,6 +110,8 @@ _SEARCH_REPORTS_DESCRIPTION = (
     "With no words and date_from equal to date_to, it lists the reports of the sitting on that date. "
     "Results come a page at a time." + _RECORD_NOTE
 )
+# NOTE: placeholder, the site copy is Astra's
+_SEARCH_REPORT_MATCHES_DESCRIPTION = "ASTRA: MCP tool description for report search"
 _GET_ALL_PERSONS_DESCRIPTION = (
     "Lists the people the record names, in name order, not ranked. Each row has the person's id, name, "
     "openhansard.sg address, the other spellings and printed names, and the first and last year of their terms. "
@@ -130,6 +136,8 @@ _GET_ACT_TITLE = "Get an Act"
 _GET_REPORT_TITLE = "Get a report"
 _SEARCH_SPEECHES_TITLE = "Search speeches"
 _SEARCH_REPORTS_TITLE = "Search reports"
+# NOTE: placeholder, the site copy is Astra's
+_SEARCH_REPORT_MATCHES_TITLE = "ASTRA: MCP tool title for report search"
 _GET_ALL_PERSONS_TITLE = "List people"
 _GET_PERSON_TITLE = "Get a person"
 _GET_PERSON_REPORTS_TITLE = "List a person's reports"
@@ -540,6 +548,60 @@ def search_reports(
             date_to,
             report_type,
             is_text_available,
+            ministry_slug,
+            sort,
+            page,
+            page_size,
+        ),
+        get_search_session,
+        ctx,
+    )
+
+
+@mcp_server.tool(
+    title=_SEARCH_REPORT_MATCHES_TITLE,
+    description=_SEARCH_REPORT_MATCHES_DESCRIPTION,
+    annotations=_get_read_only_annotations(_SEARCH_REPORT_MATCHES_TITLE),
+    structured_output=False,
+)
+def search_report_matches(
+    ctx: Context,
+    query: SearchQuery = "",
+    parliament_number: Optional[ParliamentNumber] = None,
+    date_from: Optional[SearchDate] = None,
+    date_to: Optional[SearchDate] = None,
+    report_type: Optional[ReportType] = None,
+    person_id: Optional[PersonId] = None,
+    act_sso_code: Annotated[
+        Optional[str],
+        Field(max_length=MAX_ACT_SSO_CODE_LENGTH, pattern=NO_NUL_BYTE_PATTERN),
+    ] = None,
+    ministry_slug: Optional[MinistrySlug] = None,
+    sort: SearchSortParameter = SearchSort.RELEVANCE,
+    page: SearchPage = 1,
+    page_size: PageSize = _DEFAULT_PAGE_SIZE,
+) -> str:
+    with _raise_app_error_as_tool_error():
+        validate_can_search_report_matches(
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            person_id,
+            act_sso_code,
+            ministry_slug,
+        )
+    return _get_tool_answer(
+        partial(
+            search_service.search_report_matches,
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            person_id,
+            act_sso_code,
             ministry_slug,
             sort,
             page,
