@@ -8,6 +8,7 @@ As this decision stands today, after the amendments below:
 - **Speeches** use `/reports/{slug}?s={ordinal}&q={anchor}` (checked against the paragraph's first 8 words); `#s{ordinal}` still works best-effort.
 - **Ministries, portfolios, and offices** use `/ministries/<slug>` (name-based, no id; folded names resolve to their chain head).
 - **Acts** use `/acts/{sso_code}`, staying permanent after repeal.
+- TODO(astra): one bullet for person feeds in this list's form. Facts: `/people/{person_id}/feed.xml`; the address never moves; merged ids 301; withdrawn feeds answer 410 Gone.
 - **Trailing slashes** on any path other than `/` 301-redirect to the path without one, keeping the query string.
 
 Researchers and lawyers cite links, and a citation that stops resolving is worse than an ugly one. The scraper rebuilds its tables often: numeric primary keys change during dedupes, and re-parses can renumber Speeches in a Report, so numeric IDs would break on rebuilds.
@@ -74,3 +75,7 @@ Two cases stay uncovered. First, a from-scratch rebuild renumbers every person, 
 An Act page at `/acts/{sso_code}` stays permanent after the Act is repealed (Royce, round 105). Previously, the scraper's Act write deleted Acts dropped from a new Singapore Statutes Online harvest, turning their URLs into 404s.
 
 Now the write keeps the Act row and its Legislative History entries, linking it to the SSO Repealed Acts listing (`act.repealed_act_entry_id`) when that listing holds the code under the Act's title, and refusing to run while any stored Act appears in neither source. The Act page displays the printed status word (Repealed, Spent, Expired, or Omitted) by the title and links Source to SSO's repealed copy. The 19 Act codes deleted on 13 November 2026 stay 404 because their rows are gone, including three renames whose history now sits under the new code: BMSMA2004 under BSMA2004, SDA1999 under SDCPA1999, and TCASA1993 under TVCA1993.
+
+## Amendment, 11 Dec 2026
+
+TODO(astra): write this amendment. Facts: each person has an Atom feed of their reports at `/people/{person_id}/feed.xml`, the number only with no name slug, so a name change never moves it. Royce ruled the address permanent on 11 Dec 2026. The address never moves. A person id removed by a merge answers 301 to the kept person's feed, read from `person_redirect` only when no person has the id (the JSON API still does not follow merges). Each item's id is its report's address, so a reader app that follows the 301 shows no old item as new. An id with no person and no redirect answers 404. If feeds are withdrawn, the address answers 410 Gone. A from-scratch rebuild renumbers people, so a subscriber would get another person's reports without warning; recovery is the dump restore the 3 Dec amendment names.

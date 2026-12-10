@@ -31,6 +31,8 @@ A taken-down report answers 410 on its page, on every paragraph embed (`/embed/r
 
 A deploy restarts the process and empties in-memory caches of preview tags and API responses. Browsers and proxies can still keep cached pages for as long as `Cache-Control` allows.
 
+A taken-down report also leaves each person's feed (`/people/{id}/feed.xml`). A reader app or service that fetched the feed before the deploy can keep the report's title, subtitle, and link, which then opens "Report removed". The feed holds no speech text.
+
 `/api/reports/{slug}/pictures/{sha256}` answers 410, but sends `Cache-Control: public, max-age=31536000, immutable`. The edge caches it too (a second request on 21 November 2026 answered `cf-cache-status: HIT`). The apex is DNS only in the Cloudflare zone, so there is nothing to purge there. DigitalOcean says a redeploy clears its edge cache, though nobody has seen that happen yet, so step 6 checks one picture address. A browser that fetched a picture before the takedown keeps its copy for up to a year.
 
 ### Policy
