@@ -154,8 +154,8 @@ export const Route = createFileRoute('/about/policies')({
             spellings found in the record.
           </p>
           <p className="max-w-prose">
-            A Member&apos;s party is the one they stood for at the election.
-            Changes in party during that Parliament are noted and sourced.
+            A Member&apos;s party is the one they stood for at the election. Any
+            party change during the term is noted and sourced.
           </p>
         </section>
 

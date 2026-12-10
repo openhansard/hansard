@@ -289,14 +289,14 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             voted which way.
           </p>
           <p className="max-w-prose">
-            Any MP may call for a division, which records how each MP voted:
-            Aye, No or abstained. An MP may also have their dissent recorded by
-            name without a division.
+            An MP may call for a division with support from at least four other
+            MPs. A division records how each MP voted: Aye, No, or abstained. An
+            MP may also have their dissent recorded by name without a division.
           </p>
           <p className="max-w-prose">
             Constitutional amendments require a two-thirds majority at both the
-            second and third readings. The Chair therefore calls a division even
-            if no MP objects.
+            second and third readings. The presiding officer (usually the
+            Speaker) therefore calls a division even if no MP objects.
           </p>
           <p className="max-w-prose">
             You can browse{' '}

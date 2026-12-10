@@ -216,7 +216,7 @@ _POLICIES_WHOSE_PARAGRAPHS = (
 )
 _POLICIES_NAMES_PARAGRAPHS = (
     "The site uses the Elections Department's spellings for elected Members and its names for constituencies. Member pages list other spellings found in the record.",
-    "A Member's party is the one they stood for at the election. Changes in party during that Parliament are noted and sourced.",
+    "A Member's party is the one they stood for at the election. Any party change during the term is noted and sourced.",
 )
 # NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN and ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
 _ERROR_SHARE_TO_PARLIAMENT_ELEVEN = "0.07%"
@@ -720,12 +720,12 @@ _HOW_PARLIAMENT_WORKS_VOTING_PARAGRAPHS = (
         None,
     ),
     (
-        "Any MP may call for a division, which records how each MP voted: Aye, No or abstained. An MP may also have their dissent recorded by name without a division.",
+        "An MP may call for a division with support from at least four other MPs. A division records how each MP voted: Aye, No, or abstained. An MP may also have their dissent recorded by name without a division.",
         (),
         None,
     ),
     (
-        "Constitutional amendments require a two-thirds majority at both the second and third readings. The Chair therefore calls a division even if no MP objects.",
+        "Constitutional amendments require a two-thirds majority at both the second and third readings. The presiding officer (usually the Speaker) therefore calls a division even if no MP objects.",
         (),
         None,
     ),
