@@ -35,6 +35,7 @@ from database.refresh_run import RefreshRun
 from database.repealed_act_entry import RepealedActEntry
 from database.report import Report
 from database.report_asker import ReportAsker
+from database.report_asker_repeat import ReportAskerRepeat
 from database.report_link import ReportLink
 from database.report_participant import ReportParticipant
 from database.report_picture import ReportPicture
@@ -87,6 +88,7 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         RepealedActEntry,
         Report,
         ReportAsker,
+        ReportAskerRepeat,
         ReportLink,
         ReportParticipant,
         ReportPicture,

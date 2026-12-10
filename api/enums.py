@@ -121,6 +121,14 @@ class ReportLinkRelation(StrEnum):
     CONTINUES = "continues"
 
 
+class RepeatKind(StrEnum):
+    DEFERRED = "DEFERRED"
+    WRITTEN_COPY = "WRITTEN_COPY"
+    CONTINUED = "CONTINUED"
+    FURTHER_INFORMATION = "FURTHER_INFORMATION"
+    TAKEN_IN_STATEMENT = "TAKEN_IN_STATEMENT"
+
+
 class LeaveEntryFormat(StrEnum):
     STRUCTURED_LIST = "STRUCTURED_LIST"
     PROSE_RANGE = "PROSE_RANGE"
