@@ -46,7 +46,6 @@ from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.search_query import (
     ReportSearchGroup,
-    ReportSearchUnit,
     get_report_search_groups,
     get_report_search_websearch_queries,
     is_query_only_excluded_words,
@@ -984,18 +983,6 @@ def _get_websearch_query_to_tsquery_text(
     ).get_websearch_query_to_tsquery_text_by_websearch_queries(list(websearch_queries))
 
 
-def _get_report_search_found_units(
-    report_search_groups: tuple[ReportSearchGroup, ...],
-) -> tuple[ReportSearchUnit, ...]:
-    return tuple(
-        dict.fromkeys(
-            unit
-            for group in report_search_groups
-            for unit in (*group.counted_units, *group.required_units)
-        )
-    )
-
-
 def _get_report_words_match_ids(
     report_search_groups: tuple[ReportSearchGroup, ...],
     parliament_number: Optional[int],
@@ -1048,6 +1035,85 @@ def _get_report_words_match_ids(
     )
 
 
+def _get_report_words_match_count(
+    report_search_groups: tuple[ReportSearchGroup, ...],
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[ReportType],
+    membership_ids: Optional[list[int]],
+    excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
+    session: Session,
+) -> int:
+    return CRUDReportSearch(session).get_count_by_report_search_groups_filtered(
+        report_search_groups,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        membership_ids,
+        excluded_report_ids,
+        report_ids,
+        _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
+        _MAX_COUNTED_MATCHES + 1,
+    )
+
+
+def _get_report_words_match_data(
+    query: str,
+    page_reports: list[Report],
+    report_search_groups: tuple[ReportSearchGroup, ...],
+    membership_ids: Optional[list[int]],
+    session: Session,
+) -> list[ReportWordsMatchData]:
+    report_ids = sorted(report.id for report in page_reports)
+    if query.strip() == "":
+        report_id_to_headline = {}
+    else:
+        report_id_to_headline = {
+            report_id: get_headline_without_nested_marks(headline)
+            for report_id, headline in CRUDReport(session)
+            .get_id_to_title_headline_by_ids(report_ids, query)
+            .items()
+        }
+    report_ids_with_text = set(
+        CRUDReport(session).get_all_ids_with_text_by_ids(report_ids)
+    )
+    sprs_report_id_to_division_count = CRUDDivision(
+        session
+    ).get_sprs_report_id_to_count_by_sprs_report_ids(
+        [report.report_id for report in page_reports]
+    )
+    found_units = tuple(
+        dict.fromkeys(
+            unit for group in report_search_groups for unit in group.positive_units
+        )
+    )
+    if found_units == ():
+        report_id_to_speech_ordinal = {}
+    else:
+        report_id_to_speech_ordinal = CRUDSpeech(
+            session
+        ).get_report_id_to_most_found_speech_ordinal_by_report_ids_and_report_search_units_filtered(
+            report_ids, found_units, membership_ids
+        )
+    return [
+        ReportWordsMatchData(
+            report_slug=get_report_slug(report.report_id),
+            title=report.title,
+            report_type=report.report_type,
+            sitting_date=report.sitting_date.date(),
+            parliament_number=report.parliament_number,
+            is_text_available=report.id in report_ids_with_text,
+            snippet=report_id_to_headline.get(report.id, ""),
+            division_count=sprs_report_id_to_division_count.get(report.report_id, 0),
+            speech_ordinal=report_id_to_speech_ordinal.get(report.id),
+        )
+        for report in page_reports
+    ]
+
+
 def search_report_matches(
     query: str,
     parliament_number: Optional[int],
@@ -1098,7 +1164,7 @@ def search_report_matches(
         match_count = (
             len(matched_report_ids)
             if page == 1 and len(matched_report_ids) <= page_size
-            else CRUDReportSearch(session).get_count_by_report_search_groups_filtered(
+            else _get_report_words_match_count(
                 report_search_groups,
                 parliament_number,
                 date_from,
@@ -1107,8 +1173,7 @@ def search_report_matches(
                 membership_ids,
                 excluded_report_ids,
                 report_ids,
-                _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
-                _MAX_COUNTED_MATCHES + 1,
+                session,
             )
         )
         page_report_ids = matched_report_ids[:page_size]
@@ -1122,48 +1187,9 @@ def search_report_matches(
             for report_id in page_report_ids
             if report_id in id_to_report
         ]
-        if query.strip() == "":
-            report_id_to_headline = {}
-        else:
-            report_id_to_headline = {
-                report_id: get_headline_without_nested_marks(headline)
-                for report_id, headline in CRUDReport(session)
-                .get_id_to_title_headline_by_ids(sorted(id_to_report), query)
-                .items()
-            }
-        report_ids_with_text = set(
-            CRUDReport(session).get_all_ids_with_text_by_ids(sorted(id_to_report))
+        results = _get_report_words_match_data(
+            query, page_reports, report_search_groups, membership_ids, session
         )
-        sprs_report_id_to_division_count = CRUDDivision(
-            session
-        ).get_sprs_report_id_to_count_by_sprs_report_ids(
-            [report.report_id for report in page_reports]
-        )
-        found_units = _get_report_search_found_units(report_search_groups)
-        if found_units == ():
-            report_id_to_speech_ordinal = {}
-        else:
-            report_id_to_speech_ordinal = CRUDSpeech(
-                session
-            ).get_report_id_to_most_found_speech_ordinal_by_report_ids_and_report_search_units_filtered(
-                sorted(id_to_report), found_units, membership_ids
-            )
-        results = [
-            ReportWordsMatchData(
-                report_slug=get_report_slug(report.report_id),
-                title=report.title,
-                report_type=report.report_type,
-                sitting_date=report.sitting_date.date(),
-                parliament_number=report.parliament_number,
-                is_text_available=report.id in report_ids_with_text,
-                snippet=report_id_to_headline.get(report.id, ""),
-                division_count=sprs_report_id_to_division_count.get(
-                    report.report_id, 0
-                ),
-                speech_ordinal=report_id_to_speech_ordinal.get(report.id),
-            )
-            for report in page_reports
-        ]
         return SearchReportMatchesResponse(
             results=results,
             page=page,

@@ -32,7 +32,6 @@ interface ListReportTextMatchesProps {
   sortControl: ReactNode
 }
 
-// Copies ListReportMatches, and opens each report at the paragraph that holds the most found words
 export function ListReportTextMatches({
   results,
   hasWords,

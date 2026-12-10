@@ -95,28 +95,28 @@ def _get_marked_word_flags(words: list[str]) -> list[bool]:
     return flags
 
 
+def _get_run_edge(flags: list[bool], match_word_index: int, indexes: range) -> int:
+    edge = match_word_index
+    gap = 0
+    for index in indexes:
+        gap = 0 if flags[index] else gap + 1
+        if gap > _WORDS_BETWEEN_MATCHES_OF_ONE_PHRASE:
+            break
+        if flags[index]:
+            edge = index
+    return edge
+
+
 # NOTE: a sentence longer than the cap is cut to the cap's worth of words, starting up to 15 words before the first match and never inside the matched run, a run being marked words with at most 3 unmarked words between them; a cut side takes an ellipsis, as the transcript snippet does
 def get_headline_cut_to_cap(marked_sentence: str, match_word_index: int) -> str:
     words = marked_sentence.split()
     if len(words) <= MAX_SNIPPET_WORDS:
         return marked_sentence
     flags = _get_marked_word_flags(words)
-    run_start = match_word_index
-    run_end = match_word_index
-    gap = 0
-    for index in range(match_word_index, len(words)):
-        gap = 0 if flags[index] else gap + 1
-        if gap > _WORDS_BETWEEN_MATCHES_OF_ONE_PHRASE:
-            break
-        if flags[index]:
-            run_end = index
-    gap = 0
-    for index in range(match_word_index, -1, -1):
-        gap = 0 if flags[index] else gap + 1
-        if gap > _WORDS_BETWEEN_MATCHES_OF_ONE_PHRASE:
-            break
-        if flags[index]:
-            run_start = index
+    run_end = _get_run_edge(
+        flags, match_word_index, range(match_word_index, len(words))
+    )
+    run_start = _get_run_edge(flags, match_word_index, range(match_word_index, -1, -1))
     start = max(
         0,
         run_start - _WORDS_BEFORE_FIRST_MATCH,

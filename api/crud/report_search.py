@@ -93,15 +93,9 @@ def _get_found_vector(
     )
 
 
-def _get_positive_units(group: ReportSearchGroup) -> tuple[ReportSearchUnit, ...]:
-    return (*group.counted_units, *group.required_units)
-
-
 def _get_group_lexemes(group: ReportSearchGroup) -> tuple[str, ...]:
     return tuple(
-        sorted(
-            {lexeme for unit in _get_positive_units(group) for lexeme in unit.lexemes}
-        )
+        sorted({lexeme for unit in group.positive_units for lexeme in unit.lexemes})
     )
 
 
@@ -173,14 +167,14 @@ def _get_member_paragraphs(
         col(Speech.speaker_id).in_(membership_ids),
         col(Speech.report_id).is_not(None),
     ]
-    if _get_positive_units(group) != ():
+    if group.positive_units != ():
         filters.append(
             col(Speech.report_id).in_(
                 select(member_speech.report_id)
                 .where(col(member_speech.speaker_id).in_(membership_ids))
                 .where(
                     member_speech.transcript_tsv.op("@@")(
-                        get_report_search_any_unit_tsquery(_get_positive_units(group))
+                        get_report_search_any_unit_tsquery(group.positive_units)
                     )
                 )
             )
@@ -419,7 +413,7 @@ def _get_group_score(
     title_mention_bonus: int,
     max_character_count: int,
 ) -> ColumnElement:
-    if _get_positive_units(group) == ():
+    if group.positive_units == ():
         return literal(0.0)
     return reduce(
         lambda left, right: left + right,
@@ -433,7 +427,7 @@ def _get_group_score(
                 title_mention_bonus,
                 max_character_count,
             )
-            for unit in _get_positive_units(group)
+            for unit in group.positive_units
         ],
     )
 

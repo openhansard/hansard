@@ -48,6 +48,9 @@ interface TitleRun {
   start: number
   length: number
 }
+interface ActTitleRun extends TitleRun {
+  isBill: boolean
+}
 interface ReducedWords {
   words: string[]
   originalIndexes: number[]
@@ -103,8 +106,8 @@ function findActTitleRun(
   words: string[],
   reduced: ReducedWords,
   act: ActSummaryData
-): (TitleRun & { isBill: boolean }) | undefined {
-  const runs: (TitleRun & { isBill: boolean })[] = []
+): ActTitleRun | undefined {
+  const runs: ActTitleRun[] = []
   const titles = [act.title, act.title.replace(TRAILING_YEAR_PATTERN, '')]
   for (const title of titles) {
     const run = getTitleMatchWords(title)

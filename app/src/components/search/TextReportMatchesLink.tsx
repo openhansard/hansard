@@ -12,7 +12,7 @@ function followReportMatchesLink() {
   countEvent(AnalyticsEvent.SEARCH_REPORT_MATCHES_LINK)
 }
 
-// Copies TextSearchNote's markup. It keeps every word and filter, and drops the sort so the panel opens at relevance
+// Drops the sort so the panel opens at relevance
 export function TextReportMatchesLink() {
   return (
     <p className="text-muted-foreground text-center text-sm">

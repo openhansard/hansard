@@ -1329,6 +1329,10 @@ class ReportSearchGroup:
     excluded_units: tuple[ReportSearchUnit, ...]
     min_counted_unit_count: int
 
+    @property
+    def positive_units(self) -> tuple[ReportSearchUnit, ...]:
+        return (*self.counted_units, *self.required_units)
+
 
 _ALL_REPORTS_GROUP = ReportSearchGroup(
     counted_units=(), required_units=(), excluded_units=(), min_counted_unit_count=0

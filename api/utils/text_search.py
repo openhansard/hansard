@@ -510,13 +510,8 @@ def get_report_search_unit_tsquery(unit: ReportSearchUnit) -> ColumnElement:
 def _get_plain_term_tsquery(term: SearchQueryTerm) -> ColumnElement:
     if term.is_wildcard:
         return _get_wildcard_prefilter_tsquery(term)
-    if term.split_words != ():
-        return func.plainto_tsquery(
-            TEXT_SEARCH_CONFIGURATION, _WORD_SEPARATOR.join(term.split_words)
-        )
-    return func.plainto_tsquery(
-        TEXT_SEARCH_CONFIGURATION, _WORD_SEPARATOR.join(term.words)
-    )
+    words = term.words if term.split_words == () else term.split_words
+    return func.plainto_tsquery(TEXT_SEARCH_CONFIGURATION, _WORD_SEPARATOR.join(words))
 
 
 # NOTE: the unit's words without their positions, which the report vector loses past 16,383; a hyphenated word asks only for its parts, because the record may print them apart
