@@ -21,6 +21,7 @@ from services import preview as preview_service
 from services import preview_fetch as preview_fetch_service
 from utils.preview_bot import get_preview_bot_name
 from utils.preview_tags import (
+    get_feed_link_html,
     get_index_html_with_preview_tags,
     get_preview_tags_html,
     get_report_data_preload_html,
@@ -48,6 +49,7 @@ _DOCUMENT_DESTINATION = "document"
 _SEARCH_PATH = "/search"
 _NO_STRUCTURED_DATA = ""
 _NO_PRELOAD = ""
+_NO_FEED_LINK = ""
 
 
 def _get_page_preview(
@@ -111,6 +113,11 @@ class FrontendFiles(StaticFiles):
             preview.person_name,
         )
 
+    def _get_feed_link_html(self, preview: PreviewData) -> str:
+        if self.site_url is None:
+            return _NO_FEED_LINK
+        return get_feed_link_html(self.site_url, preview.path, preview.person_name)
+
     async def _get_index_response(self, scope: Scope) -> Response:
         request = Request(scope)
         bot_name = get_preview_bot_name(request.headers.get(_USER_AGENT_HEADER, ""))
@@ -158,6 +165,7 @@ class FrontendFiles(StaticFiles):
                         _get_preview_url(self.site_url, preview.path),
                         self._get_structured_data_html(preview),
                         _get_page_preload_html(scope, preview),
+                        self._get_feed_link_html(preview),
                     ),
                 ),
                 page_text_html,

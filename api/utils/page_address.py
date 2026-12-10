@@ -33,6 +33,10 @@ def get_person_path(person_id: int, person_slug: str) -> str:
     return f"{PERSON_PATH_PREFIX}{person_id}-{person_slug}"
 
 
+def get_person_feed_path(person_id: int) -> str:
+    return f"{PERSON_PATH_PREFIX}{person_id}/feed.xml"
+
+
 def get_act_path(sso_code: str) -> str:
     return f"{ACT_PATH_PREFIX}{quote(sso_code, safe=NO_SAFE_CHARACTERS)}"
 
