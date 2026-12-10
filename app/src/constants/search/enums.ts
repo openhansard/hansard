@@ -7,4 +7,5 @@ export enum SearchSort {
 export enum SearchTab {
   SPEECHES = 'speeches',
   TITLES = 'titles',
+  REPORTS = 'reports',
 }

@@ -167,6 +167,16 @@ export const TITLE_MATCHES_HEADING = 'Title matches'
 
 export const REPORTS_HEADING = 'Reports'
 
+export const REPORT_MATCHES_EMPTY_SENTENCE = 'ASTRA: empty results sentence'
+
+export const REPORT_MATCHES_LINK_LABEL = 'ASTRA: empty results link label'
+
+export const REPORT_MATCHES_SINGULAR_NOUN = 'ASTRA: reports singular noun'
+
+export const REPORT_MATCHES_PLURAL_NOUN = 'ASTRA: reports plural noun'
+
+export const REPORT_MATCHES_EMPTY_TITLE = 'ASTRA: reports empty title'
+
 export const EMPTY_SPEECH_WORDS_DESCRIPTION =
   'All search terms must appear in the same paragraph. Try using fewer words. Common words like "the" are ignored.'
 

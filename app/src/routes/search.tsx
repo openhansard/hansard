@@ -3,6 +3,7 @@ import { useGetAllMinistries } from '@/api/offices/getAllMinistries'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { useGetPerson } from '@/api/people/getPerson'
+import { useGetSearchReportMatches } from '@/api/search/getSearchReportMatches'
 import { useGetSearchReports } from '@/api/search/getSearchReports'
 import type {
   GetSearchSpeechesRequest,
@@ -17,6 +18,7 @@ import { FormSearchSort } from '@/components/search/FormSearchSort'
 import { ListActiveFilters } from '@/components/search/ListActiveFilters'
 import { ListPersonMatches } from '@/components/search/ListPersonMatches'
 import { ListReportMatches } from '@/components/search/ListReportMatches'
+import { ListReportTextMatches } from '@/components/search/ListReportTextMatches'
 import { ListSpeechMatches } from '@/components/search/ListSpeechMatches'
 import { NoticeErrorParliaments } from '@/components/search/NoticeErrorParliaments'
 import { NoticeErrorSearch } from '@/components/search/NoticeErrorSearch'
@@ -33,6 +35,7 @@ import { NoticeSearchActNotFound } from '@/components/search/NoticeSearchActNotF
 import { NoticeSearchConstituencyNotFound } from '@/components/search/NoticeSearchConstituencyNotFound'
 import { NoticeSearchMinistryNotFound } from '@/components/search/NoticeSearchMinistryNotFound'
 import { SkeletonSearchResults } from '@/components/search/SkeletonSearchResults'
+import { TextReportMatchesLink } from '@/components/search/TextReportMatchesLink'
 import { TextSearchNote } from '@/components/search/TextSearchNote'
 import {
   Breadcrumb,
@@ -51,6 +54,7 @@ import {
 import { ReportType } from '@/constants/reports/enums'
 import {
   NO_PERSON_ID,
+  REPORT_MATCHES_PLURAL_NOUN,
   REPORTS_HEADING,
   SEARCH_WORDS_INPUT_ID,
   SEARCH_WORDS_MAX_LENGTH,
@@ -66,6 +70,7 @@ import { usePersonMatches } from '@/hooks/usePersonMatches'
 import { BILL_NOTE, getNamedAct } from '@/lib/actName'
 import { getToday } from '@/lib/format'
 import { getNamedPerson } from '@/lib/personName'
+import { canOfferReportMatchesLink } from '@/lib/reportMatchesLink'
 import {
   getSingleUnquotedWord,
   getTrailingYear,
@@ -190,9 +195,16 @@ export const Route = createFileRoute('/search')({
     // NOTE: a report title carries no seat, and the Act page already lists an Act's reports by title, so a seat or Act filter leaves only the speeches
     const canSearchReports =
       canSearch && !hasConstituency && !hasAct && (hasWords || !hasPerson)
-    const defaultSort = SearchSort.DATE
+    const isReportMatchesTab = tab === SearchTab.REPORTS
+    // NOTE: the Reports panel opens at relevance while paragraph results stay newest first
+    const defaultSort = isReportMatchesTab
+      ? SearchSort.RELEVANCE
+      : SearchSort.DATE
     const resultSort = hasWords
       ? (sort ?? defaultSort)
+      : getSortWithoutWords(sort)
+    const listedSort = hasWords
+      ? (sort ?? SearchSort.DATE)
       : getSortWithoutWords(sort)
     const personName = personDetail.data?.canonical_name
     const canNameAct = hasWords && !hasAct && !hasSearchOperatorWord(words)
@@ -233,7 +245,7 @@ export const Route = createFileRoute('/search')({
           : removeConstituencySuffix(constituency),
       act,
       ministry,
-      sort: resultSort,
+      sort: listedSort,
     }
     const speeches = useGetSearchSpeeches(
       canSearch ? speechesRequest : undefined
@@ -248,6 +260,21 @@ export const Route = createFileRoute('/search')({
             report_type: type,
             is_text_available: hasPerson ? false : undefined,
             ministry,
+            sort: listedSort,
+          }
+        : undefined
+    )
+    const reportMatches = useGetSearchReportMatches(
+      isReportMatchesTab && canSearch
+        ? {
+            q: words,
+            parliament_number: parliament,
+            date_from: from,
+            date_to: to,
+            report_type: type,
+            ministry,
+            person_id: person,
+            act,
             sort: resultSort,
           }
         : undefined
@@ -259,6 +286,10 @@ export const Route = createFileRoute('/search')({
 
     function retrySpeeches() {
       void speeches.refetch()
+    }
+
+    function retryReportMatches() {
+      void reportMatches.refetch()
     }
 
     function retryReports() {
@@ -300,6 +331,10 @@ export const Route = createFileRoute('/search')({
 
     function loadMoreSpeeches() {
       void speeches.fetchNextPage()
+    }
+
+    function loadMoreReportMatches() {
+      void reportMatches.fetchNextPage()
     }
 
     function loadMoreReports() {
@@ -398,6 +433,14 @@ export const Route = createFileRoute('/search')({
         )
       }
       return null
+    }
+
+    // NOTE: one suggestion a page, so the link shows only when no note shows
+    function renderReportMatchesLink() {
+      return canOfferReportMatchesLink(words, hasConstituency) &&
+        renderSearchNote() === null ? (
+        <TextReportMatchesLink />
+      ) : undefined
     }
 
     // The form stays mounted while the Parliaments load, so a reader who
@@ -508,6 +551,7 @@ export const Route = createFileRoute('/search')({
             totalCount={firstPage.total_count}
             isTotalCapped={firstPage.is_total_capped}
             sortControl={renderSortControl()}
+            emptyAction={renderReportMatchesLink()}
           />
           <PaginationInfiniteScroll
             hasNextPage={speeches.hasNextPage && !speeches.isPlaceholderData}
@@ -619,6 +663,90 @@ export const Route = createFileRoute('/search')({
       )
     }
 
+    function renderReportMatches() {
+      if (reportMatches.isLoading || isLoadingPersonMatches)
+        return (
+          <SkeletonSearchResults
+            rowCount={SEARCH_SKELETON_ROW_COUNT}
+            hasCountLine
+            hasWordFormsNote={hasWords}
+            exactWord={exactWord}
+            hasSnippets={false}
+            pluralNoun={REPORT_MATCHES_PLURAL_NOUN}
+            sortControl={renderSortControl()}
+          />
+        )
+      if (reportMatches.isLoadingError || !reportMatches.data) {
+        if (isSearchMinistryNotFoundError(reportMatches.error))
+          return <NoticeSearchMinistryNotFound ministry={ministry ?? ''} />
+        if (isActNotFoundError(reportMatches.error))
+          return <NoticeSearchActNotFound act={act ?? ''} />
+        if (isSearchTimedOutError(reportMatches.error))
+          return renderSearchTimedOut()
+        if (isSearchExcludedWordsOnlyError(reportMatches.error))
+          return <NoticeErrorSearchExcludedWordsOnly />
+        if (isSearchTooManyAlternativesError(reportMatches.error))
+          return <NoticeErrorSearchTooManyAlternatives />
+        if (isSearchConnectorWithoutOperandError(reportMatches.error))
+          return <NoticeErrorSearchConnectorWithoutOperand />
+        if (isSearchWildcardRootTooShortError(reportMatches.error))
+          return <NoticeErrorSearchWildcardRootTooShort />
+        if (isSearchTooManyDistanceChecksError(reportMatches.error))
+          return <NoticeErrorSearchTooManyDistanceChecks />
+        if (isSearchWildcardInNegatedProximityError(reportMatches.error))
+          return <NoticeErrorSearchWildcardInNegatedProximity />
+        if (isSearchBusyError(reportMatches.error)) {
+          return (
+            <NoticeErrorSearchBusy
+              onRetry={retryReportMatches}
+              isRetrying={reportMatches.isRefetching}
+            />
+          )
+        }
+        return (
+          <NoticeErrorSearch
+            onRetry={retryReportMatches}
+            isRetrying={reportMatches.isRefetching}
+          />
+        )
+      }
+      const [firstPage] = reportMatches.data.pages
+      const results = reportMatches.data.pages.flatMap((page) => page.results)
+      return (
+        <div className="space-y-4">
+          <ListReportTextMatches
+            results={results}
+            hasWords={hasWords}
+            exactWord={exactWord}
+            highlightWords={hasWords ? words : undefined}
+            totalCount={firstPage.total_count}
+            isTotalCapped={firstPage.is_total_capped}
+            sortControl={renderSortControl()}
+          />
+          <PaginationInfiniteScroll
+            hasNextPage={
+              reportMatches.hasNextPage && !reportMatches.isPlaceholderData
+            }
+            isFetchingNextPage={reportMatches.isFetchingNextPage}
+            isFetchNextPageError={reportMatches.isFetchNextPageError}
+            onLoadMore={loadMoreReportMatches}
+            loadingRows={
+              <SkeletonSearchResults
+                rowCount={NEXT_PAGE_SKELETON_ROW_COUNT}
+                hasCountLine={false}
+                hasWordFormsNote={false}
+                exactWord={undefined}
+                hasSnippets={false}
+              />
+            }
+            shownCount={results.length}
+            totalCount={firstPage.total_count}
+            isTotalCapped={firstPage.is_total_capped}
+          />
+        </div>
+      )
+    }
+
     function renderTabCount(
       firstPage:
         | Pick<GetSearchSpeechesResponse, 'total_count' | 'is_total_capped'>
@@ -634,6 +762,22 @@ export const Route = createFileRoute('/search')({
     }
 
     function renderResults() {
+      if (isReportMatchesTab && !canSearchReports) {
+        return (
+          <section
+            aria-labelledby="report-matches-heading"
+            className="space-y-4"
+          >
+            <h2
+              id="report-matches-heading"
+              className="font-serif text-xl lg:text-2xl"
+            >
+              {REPORTS_HEADING}
+            </h2>
+            {renderReportMatches()}
+          </section>
+        )
+      }
       return canSearchReports ? (
         <Tabs
           value={tab ?? SearchTab.SPEECHES}
@@ -653,6 +797,10 @@ export const Route = createFileRoute('/search')({
           <TabsContent value={SearchTab.SPEECHES}>
             <h2 className="sr-only">{speechesHeading}</h2>
             {renderSpeeches()}
+          </TabsContent>
+          <TabsContent value={SearchTab.REPORTS}>
+            <h2 className="sr-only">{REPORTS_HEADING}</h2>
+            {renderReportMatches()}
           </TabsContent>
           <TabsContent value={SearchTab.TITLES}>
             <h2 className="sr-only">{reportsHeading}</h2>

@@ -48,6 +48,7 @@ interface ListSpeechMatchesProps {
   totalCount: number
   isTotalCapped: boolean
   sortControl: ReactNode
+  emptyAction?: ReactNode
 }
 
 export function ListSpeechMatches({
@@ -59,6 +60,7 @@ export function ListSpeechMatches({
   totalCount,
   isTotalCapped,
   sortControl,
+  emptyAction,
 }: ListSpeechMatchesProps) {
   const reportGroups = useMemo(
     () => groupSpeechMatchesByReport(results),
@@ -81,6 +83,7 @@ export function ListSpeechMatches({
                   : EMPTY_SPEECH_WORDS_DESCRIPTION
                 : EMPTY_FILTERS_DESCRIPTION
             }
+            action={hasWords ? emptyAction : undefined}
             level="h3"
           />
         </div>
