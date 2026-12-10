@@ -1,17 +1,13 @@
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path
 from sqlmodel import Session
 
 from database.engine import get_session
 from exceptions.base import ErrorCode
-from schemas.act import GetActPeopleResponse, GetActResponse, GetAllActsResponse
+from schemas.act import GetActResponse, GetAllActsResponse
 from services import act as act_service
 from utils.api_example import EXAMPLE_SSO_CODE, get_example_extra
 from utils.error_responses import get_error_responses
-from validators.request_limits import MAX_INTEGER_COLUMN_VALUE, NO_NUL_BYTE_PATTERN
-from validators.unreleased_endpoint import validate_can_read_unreleased_endpoint
-
-_DEFAULT_PAGE_SIZE = 20
-_MAX_PAGE_SIZE = 100
+from validators.request_limits import NO_NUL_BYTE_PATTERN
 
 router = APIRouter(prefix="/acts", tags=["acts"])
 
@@ -38,17 +34,3 @@ def get_act(
     session: Session = Depends(get_session),
 ) -> GetActResponse:
     return act_service.get_act(sso_code, session)
-
-
-@router.get(
-    "/{sso_code}/people",
-    status_code=200,
-    dependencies=[Depends(validate_can_read_unreleased_endpoint)],
-)
-def get_act_people(
-    sso_code: str = Path(pattern=NO_NUL_BYTE_PATTERN),
-    page: int = Query(default=1, ge=1, le=MAX_INTEGER_COLUMN_VALUE),
-    page_size: int = Query(default=_DEFAULT_PAGE_SIZE, ge=1, le=_MAX_PAGE_SIZE),
-    session: Session = Depends(get_session),
-) -> GetActPeopleResponse:
-    return act_service.get_act_people(sso_code, page, page_size, session)

@@ -14,7 +14,6 @@ from middleware.response_cache import ResponseCacheMiddleware
 from routers import (
     act,
     attached_file,
-    bill,
     coverage,
     division,
     embed,
@@ -89,7 +88,6 @@ app.include_router(refresh.router)
 app.include_router(search_count.router)
 app.include_router(person_bill.router)
 app.include_router(person_office.router)
-app.include_router(bill.router)
 app.include_router(act.router)
 app.include_router(office_ministry.router)
 app.include_router(attached_file.router)

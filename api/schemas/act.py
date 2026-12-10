@@ -57,28 +57,3 @@ class GetActResponse(BaseModel):
     repeal_status: Optional[str]
     entries: list[ActEntryData]
     bill: Optional[ActEntryBillData]
-
-
-class ActPersonBillData(BaseModel):
-    bill_key: str
-    title: str
-    act_count: int
-    printed_speakers: list[str]
-    reading_speech_count: int
-    budget_debate_speech_count: int
-
-
-class ActPersonData(BaseModel):
-    person_id: int
-    person_slug: str
-    canonical_name: str
-    bill_count: int
-    bills: list[ActPersonBillData]
-
-
-class GetActPeopleResponse(BaseModel):
-    people: list[ActPersonData]
-    page: int
-    page_size: int
-    has_next_page: bool
-    total_count: int

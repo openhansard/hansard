@@ -32,7 +32,6 @@ _HEADING_ORDER = (
 _RELEASED_OPERATION_COUNT = 27
 _HELD_FEATURE_STRINGS = (
     "seat.",
-    "bill.not_found",
     "endpoint.not_found",
     "legislative_assembly.sitting_outside_terms",
     "sitemap.not_found",

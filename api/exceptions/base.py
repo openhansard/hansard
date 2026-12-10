@@ -13,7 +13,6 @@ class ErrorCode(StrEnum):
     SITTING_NOT_FOUND = "sitting.not_found"
     SITTING_FILTER_REQUIRED = "sitting.filter_required"
     PERSON_NOT_FOUND = "person.not_found"
-    BILL_NOT_FOUND = "bill.not_found"
     ACT_NOT_FOUND = "act.not_found"
     SITEMAP_NOT_FOUND = "sitemap.not_found"
     SEARCH_TIMED_OUT = "search.timed_out"
@@ -81,7 +80,6 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
         "Person not found.",
         "Person not found.",
     ),
-    ErrorCode.BILL_NOT_FOUND: ErrorSpec(status.HTTP_404_NOT_FOUND, "Bill not found."),
     ErrorCode.ACT_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND,
         "Act not found.",

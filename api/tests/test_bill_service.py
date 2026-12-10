@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 
 import pytest
 from sqlmodel import Session
@@ -23,11 +22,11 @@ from enums import (
     ReportType,
     SpeechKind,
 )
-from exceptions.report import ReportTakenDownException
 from middleware import bill as bill_middleware
 from middleware import select_committee_report as select_committee_report_middleware
 from middleware import takedown
-from schemas.bill import BillPersonData, GetBillResponse, GetPersonBillsResponse
+from schemas.act import ActEntryBillData
+from schemas.bill import GetPersonBillsResponse, PersonBillData
 from services import act as act_service
 from services import bill as bill_service
 
@@ -42,8 +41,6 @@ _PERSON_B_ID = 2
 _PAGE = 1
 _PAGE_SIZE = 20
 _BILL_REPORT_KEYS = ("r1", "r2", "r3", "r4")
-_FIRST_READING_TEXT = "first reading printed text"
-_SECOND_READING_TEXT = "second reading printed text"
 
 
 def _get_report(row_id: int, report_key: str, sitting_date: datetime) -> Report:
@@ -111,14 +108,14 @@ class _World:
             BillStageLine(
                 id=1,
                 stage=BillStage.FIRST_READING,
-                printed_text=_FIRST_READING_TEXT,
+                printed_text="first reading printed text",
                 ordinal=1,
                 sprs_report_id="r1#",
             ),
             BillStageLine(
                 id=2,
                 stage=BillStage.SECOND_READING_ORDER,
-                printed_text=_SECOND_READING_TEXT,
+                printed_text="second reading printed text",
                 ordinal=1,
                 sprs_report_id="r2#",
             ),
@@ -162,12 +159,6 @@ class _World:
             def __init__(self, session: Session):
                 pass
 
-            def get_by_report_id(self, report_id: str) -> Optional[Report]:
-                for report in world.report_key_to_report.values():
-                    if report.report_id == report_id:
-                        return report
-                return None
-
             def get_by_ids(self, report_ids: list[int]) -> list[Report]:
                 return [
                     report
@@ -209,12 +200,6 @@ class _World:
         class _FakeBillReport:
             def __init__(self, session: Session):
                 pass
-
-            def get_by_report_id(self, report_id: int) -> Optional[BillReport]:
-                for bill_report in world.bill_reports:
-                    if bill_report.report_id == report_id:
-                        return bill_report
-                return None
 
             def get_all_by_bill_ids_excluding_report_ids(
                 self, bill_ids: list[int], excluded_report_ids: list[int]
@@ -261,20 +246,6 @@ class _World:
                     not in excluded_report_ids
                 ]
 
-            def get_all_by_sprs_report_ids_excluding_report_ids(
-                self, sprs_report_ids: list[str], excluded_report_ids: list[int]
-            ) -> list[BillReportSpeaker]:
-                world.excluded_report_ids_passed["speaker_row_by_sprs_ids"] = (
-                    excluded_report_ids
-                )
-                return [
-                    speaker_row
-                    for speaker_row in world.speaker_rows
-                    if speaker_row.sprs_report_id in sprs_report_ids
-                    and _get_report_by_sprs_report_id(speaker_row.sprs_report_id).id
-                    not in excluded_report_ids
-                ]
-
         class _FakeBillStageLine:
             def __init__(self, session: Session):
                 pass
@@ -297,9 +268,6 @@ class _World:
             def __init__(self, session: Session):
                 pass
 
-            def get_all_by_bill_id(self, bill_id: int) -> list[ActHistoryEntry]:
-                return []
-
             def get_all_by_act_id(self, act_id: int) -> list[ActHistoryEntry]:
                 return [
                     ActHistoryEntry(
@@ -316,9 +284,6 @@ class _World:
         class _FakeAct:
             def __init__(self, session: Session):
                 pass
-
-            def get_by_ids(self, act_ids: list[int]) -> list[Act]:
-                return []
 
             def get_by_sso_code(self, sso_code: str) -> Act:
                 return Act(id=_ACT_ID, sso_code=_SSO_CODE, title="Income Tax Act")
@@ -350,21 +315,6 @@ class _World:
                 }[person_id]
                 return [Speaker(id=membership_id)]  # type: ignore[call-arg]
 
-        def _get_membership_id_to_person(
-            membership_ids: list[int], session: Session
-        ) -> dict[int, Person]:
-            membership_id_to_person_id = {
-                _MEMBER_A_ID: _PERSON_A_ID,
-                _MEMBER_B_ID: _PERSON_B_ID,
-            }
-            return {
-                membership_id: Person(
-                    id=membership_id_to_person_id[membership_id],
-                    canonical_name=f"Person {membership_id_to_person_id[membership_id]}",
-                )
-                for membership_id in membership_ids
-            }
-
         class _FakeSelectCommitteeReportBill:
             def __init__(self, session: Session):
                 pass
@@ -384,8 +334,7 @@ class _World:
                 return []
 
         monkeypatch = self._monkeypatch
-        for module in (bill_service, bill_middleware):
-            monkeypatch.setattr(module, "CRUDReport", _FakeReport)
+        monkeypatch.setattr(bill_middleware, "CRUDReport", _FakeReport)
         monkeypatch.setattr(bill_middleware, "CRUDBillKey", _FakeBillKey)
         monkeypatch.setattr(bill_middleware, "CRUDBill", _FakeBill)
         monkeypatch.setattr(bill_middleware, "CRUDSpeech", _FakeSpeech)
@@ -394,14 +343,8 @@ class _World:
         monkeypatch.setattr(
             bill_service, "CRUDBillReportSpeaker", _FakeBillReportSpeaker
         )
-        monkeypatch.setattr(
-            act_service, "CRUDBillReportSpeaker", _FakeBillReportSpeaker
-        )
-        monkeypatch.setattr(bill_service, "CRUDBillStageLine", _FakeBillStageLine)
         monkeypatch.setattr(act_service, "CRUDBillStageLine", _FakeBillStageLine)
-        monkeypatch.setattr(bill_service, "CRUDActHistoryEntry", _FakeActHistoryEntry)
         monkeypatch.setattr(act_service, "CRUDActHistoryEntry", _FakeActHistoryEntry)
-        monkeypatch.setattr(bill_service, "CRUDAct", _FakeAct)
         monkeypatch.setattr(act_service, "CRUDAct", _FakeAct)
         monkeypatch.setattr(
             select_committee_report_middleware,
@@ -415,12 +358,11 @@ class _World:
         )
         monkeypatch.setattr(bill_service, "CRUDPerson", _FakePerson)
         monkeypatch.setattr(bill_service, "CRUDMembership", _FakeMembership)
-        monkeypatch.setattr(
-            bill_service, "get_membership_id_to_person", _get_membership_id_to_person
-        )
 
-    def get_bill(self, report_key: str) -> GetBillResponse:
-        return bill_service.get_bill(report_key, Session())
+    def get_act_bill(self) -> ActEntryBillData:
+        bill = act_service.get_act(_SSO_CODE, Session()).entries[0].bill
+        assert bill is not None
+        return bill
 
     def get_person_bills(self, person_id: int) -> GetPersonBillsResponse:
         return bill_service.get_person_bills(person_id, _PAGE, _PAGE_SIZE, Session())
@@ -431,16 +373,20 @@ def world(monkeypatch: pytest.MonkeyPatch) -> _World:
     return _World(monkeypatch)
 
 
+def _get_stages(world: _World) -> list[BillStage]:
+    return [stage for report in world.get_act_bill().reports for stage in report.stages]
+
+
 def test_a_visible_key_report_is_served_as_the_bill_key(world: _World) -> None:
-    assert world.get_bill("r3").bill_key == "r1"
+    assert world.get_act_bill().bill_key == "r1"
 
 
 def test_a_taken_down_report_leaves_a_bills_reports(world: _World) -> None:
     world.take_down("r2")
 
-    response = world.get_bill("r3")
+    reports = world.get_act_bill().reports
 
-    assert [report.report_slug for report in response.reports] == ["r4", "r1", "r3"]
+    assert [report.report_slug for report in reports] == ["r4", "r1", "r3"]
 
 
 def test_the_reads_of_a_bill_receive_the_taken_down_report_ids(
@@ -448,11 +394,10 @@ def test_the_reads_of_a_bill_receive_the_taken_down_report_ids(
 ) -> None:
     world.take_down("r2", "r4")
 
-    world.get_bill("r3")
+    world.get_act_bill()
 
     assert world.excluded_report_ids_passed == {
         "bill_report_by_bill_ids": [2, 4],
-        "speaker_row_by_sprs_ids": [2, 4],
         "stage_line_by_sprs_ids": [2, 4],
     }
 
@@ -460,14 +405,7 @@ def test_the_reads_of_a_bill_receive_the_taken_down_report_ids(
 def test_a_taken_down_report_leaves_its_stage_lines_out(world: _World) -> None:
     world.take_down("r1")
 
-    response = world.get_bill("r2")
-
-    printed_texts = [
-        stage_line.printed_text
-        for report in response.reports
-        for stage_line in report.stage_lines
-    ]
-    assert printed_texts == [_SECOND_READING_TEXT]
+    assert _get_stages(world) == [BillStage.SECOND_READING_ORDER]
 
 
 def test_the_reads_of_a_persons_bills_receive_the_taken_down_report_ids(
@@ -483,47 +421,30 @@ def test_the_reads_of_a_persons_bills_receive_the_taken_down_report_ids(
 
 
 def test_a_stage_line_stays_while_its_report_is_visible(world: _World) -> None:
-    printed_texts = [
-        stage_line.printed_text
-        for report in world.get_bill("r2").reports
-        for stage_line in report.stage_lines
+    assert _get_stages(world) == [
+        BillStage.FIRST_READING,
+        BillStage.SECOND_READING_ORDER,
     ]
 
-    assert sorted(printed_texts) == sorted([_FIRST_READING_TEXT, _SECOND_READING_TEXT])
 
-
-def test_a_member_with_rows_only_in_a_taken_down_report_leaves_the_people(
-    world: _World,
-) -> None:
-    world.take_down("r1")
-
-    people = world.get_bill("r2").people
-
-    assert [person.person_id for person in people] == [_PERSON_B_ID]
-
-
-def _get_member_b(world: _World) -> BillPersonData:
-    return [
-        person
-        for person in world.get_bill("r3").people
-        if person.person_id == _PERSON_B_ID
-    ][0]
+def _get_member_b_bill(world: _World) -> PersonBillData:
+    return world.get_person_bills(_PERSON_B_ID).bills[0]
 
 
 def test_member_counts_leave_out_a_taken_down_report_and_keep_each_role_apart(
     world: _World,
 ) -> None:
-    both_visible = _get_member_b(world)
+    both_visible = _get_member_b_bill(world)
     assert both_visible.reading_speech_count == 3
     assert both_visible.budget_debate_speech_count == 5
 
     world.take_down("r4")
-    reading_only = _get_member_b(world)
+    reading_only = _get_member_b_bill(world)
     assert reading_only.reading_speech_count == 3
     assert reading_only.budget_debate_speech_count == 0
 
     world.take_down("r2")
-    budget_only = _get_member_b(world)
+    budget_only = _get_member_b_bill(world)
     assert budget_only.reading_speech_count == 0
     assert budget_only.budget_debate_speech_count == 5
 
@@ -541,13 +462,8 @@ def test_the_bill_key_moves_to_the_next_visible_reading_report(
     world: _World, taken_down_report_keys: tuple[str, ...], expected_bill_key: str
 ) -> None:
     world.take_down(*taken_down_report_keys)
-    visible_report_key = [
-        report_key
-        for report_key in _BILL_REPORT_KEYS
-        if report_key not in taken_down_report_keys
-    ][-1]
 
-    assert world.get_bill(visible_report_key).bill_key == expected_bill_key
+    assert world.get_act_bill().bill_key == expected_bill_key
 
 
 @pytest.mark.parametrize("taken_down_report_key", _BILL_REPORT_KEYS)
@@ -555,26 +471,15 @@ def test_no_served_bill_key_is_the_slug_of_a_taken_down_report(
     world: _World, taken_down_report_key: str
 ) -> None:
     world.take_down(taken_down_report_key)
-    visible_report_key = [
-        report_key
-        for report_key in _BILL_REPORT_KEYS
-        if report_key != taken_down_report_key
-    ][0]
 
-    bill_key_from_bill = world.get_bill(visible_report_key).bill_key
+    bill_key_from_act = world.get_act_bill().bill_key
     bill_keys_from_person_bills = [
         person_bill.bill_key
         for person_bill in world.get_person_bills(_PERSON_B_ID).bills
     ]
-    bill_keys_from_act = [
-        entry.bill.bill_key
-        for entry in act_service.get_act(_SSO_CODE, Session()).entries
-        if entry.bill is not None
-    ]
 
-    assert bill_key_from_bill != taken_down_report_key
-    assert bill_keys_from_person_bills == [bill_key_from_bill]
-    assert bill_keys_from_act == [bill_key_from_bill]
+    assert bill_key_from_act != taken_down_report_key
+    assert bill_keys_from_person_bills == [bill_key_from_act]
 
 
 def test_a_bill_with_every_report_taken_down_is_absent(world: _World) -> None:
@@ -588,13 +493,6 @@ def test_a_bill_with_every_report_taken_down_is_absent(world: _World) -> None:
     act_entries = act_service.get_act(_SSO_CODE, Session()).entries
     assert [entry.bill for entry in act_entries] == [None]
     assert [entry.bill_link_source for entry in act_entries] == [None]
-
-
-def test_a_taken_down_slug_raises_the_report_taken_down_error(world: _World) -> None:
-    world.take_down("r2")
-
-    with pytest.raises(ReportTakenDownException):
-        world.get_bill("r2")
 
 
 def test_person_bills_count_only_bills_with_a_visible_member_row(
