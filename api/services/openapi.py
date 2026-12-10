@@ -7,11 +7,13 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.routing import APIRoute, RouteContext, iter_route_contexts
 
 from exceptions.endpoint import EndpointNotFoundException
+from utils.api_docs_text import MINUTES_HEADING_DESCRIPTION
 from utils.error_responses import get_error_component_schemas
 from validators import unreleased_endpoint
 
 _HEALTH_PATH = "/health"
 _SEARCH_COUNTS_PATH = "/search-counts"
+_MINUTES_TAG = "minutes"
 _GUIDE_PATH = Path(__file__).parent.parent / "static" / "api-docs-guide.md"
 
 _root_path_to_cached_schema: dict[str, dict[str, Any]] = {}
@@ -46,6 +48,12 @@ def _is_route_public(route_context: RouteContext) -> bool:
     return _is_dependant_released(route_context.dependant)
 
 
+def _get_public_tag(tag: str) -> dict[str, str]:
+    if tag == _MINUTES_TAG:
+        return {"name": tag, "description": MINUTES_HEADING_DESCRIPTION}
+    return {"name": tag}
+
+
 def _get_public_tags(route_contexts: list[RouteContext]) -> list[dict[str, str]]:
     heading_order = (
         "search",
@@ -55,6 +63,7 @@ def _get_public_tags(route_contexts: list[RouteContext]) -> list[dict[str, str]]
         "parliaments",
         "acts",
         "divisions",
+        "minutes",
         "offices",
         "archive",
         "updates",
@@ -67,7 +76,7 @@ def _get_public_tags(route_contexts: list[RouteContext]) -> list[dict[str, str]]
         for tag in route_context.original_route.tags
     )
     return [
-        {"name": tag}
+        _get_public_tag(tag)
         for tag in (
             *(tag for tag in heading_order if tag in public_tags),
             *(tag for tag in public_tags if tag not in heading_order),

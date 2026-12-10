@@ -26,3 +26,8 @@ def validate_can_read_attached_file_endpoint() -> None:
 def validate_can_read_division_endpoint() -> None:
     if not settings.is_division_endpoint_enabled:
         raise EndpointNotFoundException
+
+
+def validate_can_read_minutes_endpoint() -> None:
+    if not settings.is_minutes_endpoint_enabled:
+        raise EndpointNotFoundException

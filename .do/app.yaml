@@ -79,6 +79,9 @@ services:
       - key: IS_DIVISION_ENDPOINT_ENABLED
         scope: RUN_TIME
         value: "true"
+      - key: IS_MINUTES_ENDPOINT_ENABLED
+        scope: RUN_TIME
+        value: "true"
       - key: TAKEDOWN_REPORT_SLUGS
         scope: RUN_TIME
         type: SECRET

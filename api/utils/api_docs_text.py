@@ -56,3 +56,6 @@ PARAMETER_MATCHES_PER_REPORT_DESCRIPTION = (
 )
 GET_DIVISION_DESCRIPTION = "TODO(astra): description. Facts: a division is a counted vote; the latest one stored is 4 February 2025; recorded dissents are not in it."
 PARAMETER_DIVISION_NUMBER_DESCRIPTION = "TODO(astra): parameter description. Facts: the division's number within its report, in speech order, from 1; it is `division_number` on `GET /divisions` rows."
+LIST_MINUTES_DESCRIPTION = "TODO(astra): description. Facts: the files are the ones Parliament lists online, from 12 January 2005; `printed_label` is as Parliament's index printed it at the time, and a file type or size it names may differ from the file now at `file_url`; no text from the files is returned."
+PARAMETER_MINUTES_STATUS_DESCRIPTION = "TODO(astra): parameter description. Facts: `NOT_YET_LISTED` a sitting with no file listed yet; `LISTED` a file is listed and its text is not stored yet; `TEXT_STORED` the text is stored; `FILE_NOT_FOUND` no file was found at the listed address; `NEEDS_REVIEW` the file could not be read, or is a Word file."
+MINUTES_HEADING_DESCRIPTION = "TODO(astra): heading description. Facts: a Votes and Proceedings file records what the House did at a sitting, divisions included; this section returns the file addresses, one row a sitting day."

@@ -17,6 +17,7 @@ _RELEASE_SETTING_NAMES = (
     "is_report_link_endpoints_enabled",
     "is_attached_file_endpoints_enabled",
     "is_division_endpoint_enabled",
+    "is_minutes_endpoint_enabled",
 )
 _HEADING_ORDER = (
     "search",
@@ -26,11 +27,12 @@ _HEADING_ORDER = (
     "parliaments",
     "acts",
     "divisions",
+    "minutes",
     "offices",
     "archive",
     "updates",
 )
-_RELEASED_OPERATION_COUNT = 28
+_RELEASED_OPERATION_COUNT = 29
 _HELD_FEATURE_STRINGS = (
     "seat.",
     "endpoint.not_found",

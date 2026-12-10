@@ -5,12 +5,12 @@ from exceptions.base import ERRORS, ErrorCode
 from main import app
 from settings import settings
 
-_GATE_SETTING_NAME = "is_unreleased_endpoints_enabled"
 _DIVISION_SETTING_NAME = "is_division_endpoint_enabled"
+_MINUTES_SETTING_NAME = "is_minutes_endpoint_enabled"
 _HELD_PATHS_AND_SETTING_NAMES = (
     ("/divisions/bill-750/1", _DIVISION_SETTING_NAME),
-    ("/minutes", _GATE_SETTING_NAME),
-    ("/minutes?status=TEXT_STORED", _GATE_SETTING_NAME),
+    ("/minutes", _MINUTES_SETTING_NAME),
+    ("/minutes?status=TEXT_STORED", _MINUTES_SETTING_NAME),
 )
 
 
