@@ -112,6 +112,7 @@ from settings import settings
 from utils.effective_date import get_effective_date
 from utils.law_name import get_law_name
 from utils.other_names import get_other_names_line
+from utils.report_type_label import get_report_type_label
 from utils.search_query import (
     MIN_WILDCARD_ROOT_LETTER_COUNT,
     is_operator_word_in_query,
@@ -1380,61 +1381,10 @@ def _get_asker_names_html(askers: list[SittingPersonData]) -> str:
     )
 
 
-# NOTE: the words of REPORT_TYPE_LABELS in app/src/constants/reports/constants.ts; a type missing here prints as the record stores it, as BadgeReportType.tsx does
-def _get_report_type_label(report_type: str) -> str:
-    if report_type == ReportType.ORAL_ANSWER:
-        return "Oral answer"
-    if report_type == ReportType.WRITTEN_ANSWER:
-        return "Written answer"
-    if report_type == ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION:
-        return "Written answer to oral question"
-    if report_type == ReportType.CLARIFICATION:
-        return "Clarification"
-    if report_type == ReportType.MOTION:
-        return "Motion"
-    if report_type == ReportType.ADJOURNMENT_MATTER:
-        return "Adjournment matter"
-    if report_type == ReportType.BILL:
-        return "Bill"
-    if report_type == ReportType.BILL_INTRODUCTION:
-        return "Bill introduction"
-    if report_type == ReportType.MINISTERIAL_STATEMENT:
-        return "Ministerial statement"
-    if report_type == ReportType.WRITTEN_STATEMENT:
-        return "Written statement"
-    if report_type == ReportType.BUDGET:
-        return "Budget"
-    if report_type == ReportType.SPEAKER:
-        return "Presiding officer's statement"
-    if report_type == ReportType.DEPUTY_SPEAKER:
-        return "Deputy Speaker's statement"
-    if report_type == ReportType.PERSONAL_EXPLANATION:
-        return "Personal explanation"
-    if report_type == ReportType.POINT_OF_ORDER:
-        return "Point of order"
-    if report_type == ReportType.TRIBUTE:
-        return "Tribute"
-    if report_type == ReportType.PRESIDENT_ADDRESS:
-        return "President's address"
-    if report_type == ReportType.PETITION:
-        return "Petition"
-    if report_type == ReportType.ADMIN_OATHS:
-        return "Administration of oaths"
-    if report_type == ReportType.OBITUARY_SPEECH:
-        return "Obituary speech"
-    if report_type == ReportType.YANG_DI_MESSAGE:
-        return "Message from the Yang di-Pertuan Negara"
-    if report_type == ReportType.MISCELLANEOUS:
-        return "Miscellaneous"
-    if report_type == ReportType.ASSENT_TO_BILLS_PASSED:
-        return "Assent to Bills passed"
-    return report_type
-
-
 def _get_sitting_report_type_line_html(
     report: SittingReportData, people: SittingReportPeopleData
 ) -> str:
-    type_label = escape(_get_report_type_label(report.report_type))
+    type_label = escape(get_report_type_label(report.report_type))
     if people.askers != []:
         return f"{type_label}. Asked by {_get_asker_names_html(people.askers)}."
     if people.first_speaker is not None:
@@ -1946,7 +1896,7 @@ def _get_coverage_gap_item_html(item: str) -> str:
         party_rule_link=_get_link_html(
             _COVERAGE_PARTY_RULE_PATH, _COVERAGE_PARTY_RULE_LABEL
         ),
-        speaker_type_label=escape(_get_report_type_label(ReportType.SPEAKER)),
+        speaker_type_label=escape(get_report_type_label(ReportType.SPEAKER)),
         act_source_name=escape(_ACT_SOURCE_NAME),
     )
     return f"<li>{item_html}</li>"
@@ -1997,7 +1947,7 @@ def _get_coverage_term_lines(terms: tuple[tuple[str, str, str], ...]) -> list[st
 
 def _get_coverage_report_type_link_html(report_type: ReportType) -> str:
     return _get_link_html(
-        f"{_COVERAGE_PATH}#{report_type}", _get_report_type_label(report_type)
+        f"{_COVERAGE_PATH}#{report_type}", get_report_type_label(report_type)
     )
 
 
@@ -2038,7 +1988,7 @@ def _get_coverage_report_type_group_lines(
             tuple(
                 (
                     report_type,
-                    _get_report_type_label(report_type),
+                    get_report_type_label(report_type),
                     escape(_get_report_type_description(report_type)),
                 )
                 for report_type in report_types
@@ -2182,7 +2132,7 @@ def _get_person_report_item_html(report: PersonReportData) -> str:
         f'<li><a href="{REPORT_PATH_PREFIX}{escape(quote(report.report_slug, safe=NO_SAFE_CHARACTERS))}{anchor}">'
         f"{escape(report.title)}</a>, "
         f"{escape(get_sitting_date_label(report.sitting_date))}, "
-        f"{escape(_get_report_type_label(report.report_type))}</li>"
+        f"{escape(get_report_type_label(report.report_type))}</li>"
     )
 
 
