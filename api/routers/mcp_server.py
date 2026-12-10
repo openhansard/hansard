@@ -118,7 +118,8 @@ _GET_PERSON_DESCRIPTION = (
 )
 _GET_PERSON_REPORTS_DESCRIPTION = (
     "Lists the reports one person spoke in, newest first, a page at a time, each with the number of their own paragraphs in it. "
-    "With report_filter set to asked, it lists only the questions they asked."
+    "With report_filter set to asked, it lists only the questions they asked. "
+    "total_count counts all of the person's reports whatever the filter, and questions_asked_count counts the questions they asked."
     + _RECORD_NOTE
 )
 
