@@ -2,7 +2,7 @@
 
 What the site exposes, the controls on each part, and what was left out, covering the website, its API, and the daily refresh job as the code stood on 31 October 2026 (also updated on 9 December 2026). To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 
-The site has no accounts, takes no uploads, and writes nothing to the database. Its public parts are pages, a GET-only API, and a read-only MCP endpoint at `/api/mcp` that takes `POST` requests, plus `GET` from clients on the older protocol, and writes nothing.
+The site has no accounts, takes no uploads, and writes nothing to the database. Its public parts are pages, a GET-only API, and a read-only MCP endpoint at `/api/mcp` that takes `POST` requests and writes nothing.
 
 ## The database
 
