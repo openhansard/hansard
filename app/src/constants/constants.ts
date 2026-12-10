@@ -67,7 +67,7 @@ export const REVISED_EDITION_DEFINITION =
   'A new copy of an Act with every change made to it up to then written into the text.'
 
 export const QUESTION_DEFINITION =
-  "The count of question reports naming this person as an asker in each Parliament. A report can hold several questions answered together. Each listed member gets one count for that report. An absent member keeps the count when another member reads their question. The question's page names the reader. Ministers answer questions. The Speaker and Deputy Speakers run sittings. So members in those roles ask few or none."
+  "The count of question reports naming this person as an asker in each Parliament. A report can hold several questions answered together. Each listed member gets one count for that report. A question printed in more than one report counts only in one of those reports. An absent member keeps the count when another member reads their question. The question's page names the reader. Ministers answer questions. The Speaker and Deputy Speakers run sittings. So members in those roles ask few or none."
 
 export const DEFAULT_QUERY_RETRY_COUNT = 3
 
