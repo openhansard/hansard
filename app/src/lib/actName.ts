@@ -41,9 +41,6 @@ const DIGITS_PATTERN = /^\d+$/
 const TRAILING_ACT_PATTERN = /\s+Act$/
 const TRAILING_YEAR_CAPTURE = /\s+(\d{4})$/
 
-// Placeholder until the wording comes in
-export const BILL_NOTE = 'ASTRA: note after a typed Bill name'
-
 interface TitleRun {
   start: number
   length: number

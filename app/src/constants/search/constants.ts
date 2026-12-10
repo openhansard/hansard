@@ -167,15 +167,19 @@ export const TITLE_MATCHES_HEADING = 'Title matches'
 
 export const REPORTS_HEADING = 'Reports'
 
-export const REPORT_MATCHES_EMPTY_SENTENCE = 'ASTRA: empty results sentence'
+export const REPORT_MATCHES_EMPTY_SENTENCE =
+  'Speech search needs every word in one paragraph.'
 
-export const REPORT_MATCHES_LINK_LABEL = 'ASTRA: empty results link label'
+export const REPORT_MATCHES_LINK_LABEL = 'Search whole reports'
 
-export const REPORT_MATCHES_SINGULAR_NOUN = 'ASTRA: reports singular noun'
+export const REPORT_MATCHES_SINGULAR_NOUN = 'report match'
 
-export const REPORT_MATCHES_PLURAL_NOUN = 'ASTRA: reports plural noun'
+export const REPORT_MATCHES_PLURAL_NOUN = 'report matches'
 
-export const REPORT_MATCHES_EMPTY_TITLE = 'ASTRA: reports empty title'
+export const REPORT_MATCHES_EMPTY_TITLE = 'No report matches'
+
+export const REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION =
+  'Try using fewer words. Common words like "the" are ignored.'
 
 export const EMPTY_SPEECH_WORDS_DESCRIPTION =
   'All search terms must appear in the same paragraph. Try using fewer words. Common words like "the" are ignored.'
@@ -201,9 +205,9 @@ export const CLEAR_FILTERS_LABEL = 'Clear filters'
 export const SEARCH_TIMED_OUT_ERROR_CODE = 'search.timed_out'
 export const SEARCH_BUSY_ERROR_CODE = 'search.busy'
 export const SEARCH_RATE_LIMITED_ERROR_CODE = 'search.rate_limited'
-// NOTE: placeholders until Astra's wording replaces them
-export const SEARCH_RATE_LIMITED_TITLE = 'ASTRA: rate limit title'
-export const SEARCH_RATE_LIMITED_DESCRIPTION = 'ASTRA: rate limit description'
+export const SEARCH_RATE_LIMITED_TITLE = 'Search limit reached'
+export const SEARCH_RATE_LIMITED_DESCRIPTION =
+  'Devices on the same home or office network share this limit. Try again in a minute.'
 export const SEARCH_EXCLUDED_WORDS_ONLY_ERROR_CODE =
   'search.excluded_words_only'
 export const SEARCH_TOO_MANY_ALTERNATIVES_ERROR_CODE =

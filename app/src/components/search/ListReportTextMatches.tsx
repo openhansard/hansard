@@ -10,13 +10,12 @@ import {
 } from '@/constants/constants'
 import {
   EMPTY_FILTERS_DESCRIPTION,
-  EMPTY_TITLE_OPERATOR_WORDS_DESCRIPTION,
   REPORT_MATCHES_EMPTY_TITLE,
+  REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION,
   REPORT_MATCHES_PLURAL_NOUN,
   REPORT_MATCHES_SINGULAR_NOUN,
 } from '@/constants/search/constants'
 import { formatParliament, formatSittingDate } from '@/lib/format'
-import { hasSearchOperatorWord } from '@/lib/searchQuery'
 import { buildSpeechAnchorId, isTextPublished } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { SearchX } from 'lucide-react'
@@ -41,9 +40,6 @@ export function ListReportTextMatches({
   isTotalCapped,
   sortControl,
 }: ListReportTextMatchesProps) {
-  const hasOperatorWord =
-    highlightWords !== undefined && hasSearchOperatorWord(highlightWords)
-
   return (
     <div className="space-y-4">
       {results.length === 0 ? (
@@ -53,9 +49,7 @@ export function ListReportTextMatches({
             title={REPORT_MATCHES_EMPTY_TITLE}
             description={
               hasWords
-                ? hasOperatorWord
-                  ? EMPTY_TITLE_OPERATOR_WORDS_DESCRIPTION
-                  : undefined
+                ? REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION
                 : EMPTY_FILTERS_DESCRIPTION
             }
             level="h3"

@@ -67,7 +67,7 @@ import { SearchSort, SearchTab } from '@/constants/search/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePersonMatches } from '@/hooks/usePersonMatches'
-import { BILL_NOTE, getNamedAct } from '@/lib/actName'
+import { getNamedAct } from '@/lib/actName'
 import { getToday } from '@/lib/format'
 import { getNamedPerson } from '@/lib/personName'
 import { canOfferReportMatchesLink } from '@/lib/reportMatchesLink'
@@ -385,7 +385,7 @@ export const Route = createFileRoute('/search')({
       if (namedAct !== undefined) {
         const { act: matchedAct, typedName, otherWords, isBill } = namedAct
         const note = isBill
-          ? BILL_NOTE
+          ? `Searching for "${typedName}" finds mentions, not necessarily debates on the Act the Bill would create or amend.`
           : `Searching for "${typedName}" finds mentions of the name, not necessarily the debates on its Bills.`
         if (otherWords === '') {
           return (
