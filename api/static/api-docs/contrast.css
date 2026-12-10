@@ -19,3 +19,6 @@
 .swagger-ui .download-contents {
   background: #6f7485;
 }
+.swagger-ui .info .title small {
+  display: none;
+}
