@@ -65,6 +65,19 @@ describe('getAskerNote', () => {
     expect(note?.links.map((link) => link.reportSlug)).toEqual(['a', 'b'])
   })
 
+  it('uses a general note when several reports mix repeat kinds', () => {
+    const note = getAskerNote(
+      buildAsker([
+        buildRepeat(RepeatKind.DEFERRED, 'a'),
+        buildRepeat(RepeatKind.CONTINUED, 'b'),
+      ]),
+      []
+    )
+    expect(note?.label).toBe('(counted in other reports)')
+    expect(note?.text).toBe('These questions count in other reports.')
+    expect(note?.links.map((link) => link.reportSlug)).toEqual(['a', 'b'])
+  })
+
   it('notes the rest of the exchange on the counted first half', () => {
     const note = getAskerNote(buildAsker([]), [
       { report_slug: 'b', title: 'Second half', sitting_date: '2020-01-06' },

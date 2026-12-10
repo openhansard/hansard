@@ -8,6 +8,7 @@ import {
   REPEAT_LABEL_ONE_REPORT,
   REPEAT_LABEL_SEVERAL_REPORTS,
   REPEAT_REST_OF_EXCHANGE_LINK_LABEL,
+  REPEAT_SEVERAL_DEFERRED_NOTE,
   REPEAT_SEVERAL_REPORTS_NOTE,
   REPEAT_START_OF_EXCHANGE_LINK_LABEL,
   REPEAT_TAKEN_IN_STATEMENT_NOTE,
@@ -51,9 +52,14 @@ export function getAskerNote(
   continuedReports: ContinuedReportData[]
 ): AskerNote | null {
   if (asker.repeat_of.length > 1) {
+    const isAllDeferred = asker.repeat_of.every(
+      (repeat) => repeat.kind === RepeatKind.DEFERRED
+    )
     return {
       label: REPEAT_LABEL_SEVERAL_REPORTS,
-      text: REPEAT_SEVERAL_REPORTS_NOTE,
+      text: isAllDeferred
+        ? REPEAT_SEVERAL_DEFERRED_NOTE
+        : REPEAT_SEVERAL_REPORTS_NOTE,
       links: asker.repeat_of.map((repeat) => ({
         reportSlug: repeat.report_slug,
         label: buildReportLinkLabel(repeat.title, repeat.sitting_date),

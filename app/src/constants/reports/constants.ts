@@ -380,8 +380,11 @@ export const REPEAT_FURTHER_INFORMATION_NOTE =
 export const REPEAT_TAKEN_IN_STATEMENT_NOTE =
   'Permission was requested to take this question in a ministerial statement. The question counts in the other report that prints it.'
 
-export const REPEAT_SEVERAL_REPORTS_NOTE =
+export const REPEAT_SEVERAL_DEFERRED_NOTE =
   'These questions were put off. They count in the reports where they were answered.'
+
+export const REPEAT_SEVERAL_REPORTS_NOTE =
+  'These questions count in other reports.'
 
 export const REPEAT_CONTINUED_REPORT_NOTE =
   'This exchange continues in another report. This question counts here.'
