@@ -5,7 +5,7 @@
 
 Open Hansard is a free, independent, and unofficial website for searching and exploring Singapore's parliamentary record since 1955.
 
-This repository contains the website and its read-only API. The records are collected and processed by a separate project, [hansard-scraper](https://github.com/openhansard/hansard-scraper).
+This repository holds the website and its read-only API. A separate project, [hansard-scraper](https://github.com/openhansard/hansard-scraper), collects and processes the records.
 
 [Visit Open Hansard](https://openhansard.sg) · [Coverage](https://openhansard.sg/about/coverage) · [Documentation](docs/README.md)
 
@@ -20,7 +20,7 @@ I wanted to read what Members of Parliament (MPs) had said over the years and se
 
 The [Singapore Parliament Reports System (SPRS)](https://sprs.parl.gov.sg/search/) publishes the Official Report, but does not link speeches to individual members. Following someone across decades of debates, changes in constituency, and variations in printed names takes work.
 
-I built an index that makes this possible. I hope it helps more people take an interest in Singapore's politics and examine the parliamentary record for themselves.
+I built an index to make that possible. I hope it helps more people take an interest in Singapore's politics and examine the parliamentary record for themselves.
 
 The older debates are also worth reading for their own sake. One of my favourite finds is [Tan Cheng Tong's exchange in 1963](https://openhansard.sg/reports/00069110-ZZ.00051736-ZZ_1%23id004_19631212_S0002_T00081-budget?s=21&q=mr+speaker+the+members+of+the+government+are), where the original insult seems to survive only through the outrage it provoked.
 
@@ -29,61 +29,57 @@ I opened the site to the public on 20 October 2026.
 ## What you can do
 
 - [Follow a member](https://openhansard.sg/people/255-gan-kim-yong) across their parliamentary career, including their speeches, questions, attendance, and contributions to Bills.
-- [Search debates](https://openhansard.sg/search?q=hawker%20w/5%20rent) using phrases, search operators, proximity searches, and filters. For example, `hawker w/5 rent` finds the two words within five words of each other.
-- [Browse a sitting](https://openhansard.sg/sittings/2024-03-06) to see the business conducted that day and who attended.
+- [Search debates](https://openhansard.sg/search?q=hawker%20w/5%20rent) using phrases, operators, proximity, and filters. For example, `hawker w/5 rent` finds the two words within five words of each other.
+- [Browse a sitting](https://openhansard.sg/sittings/2024-03-06) to see that day's business and who attended.
 - [Link to an individual passage](https://openhansard.sg/reports/written-answer-16079?s=1&q=asked+the+minister+for+manpower+a+apart+from) when citing or sharing the record.
 - [Trace the legislative history of an Act](https://openhansard.sg/acts/PDPA2012) through its Bills, readings, and debates.
-- [Examine recorded votes](https://openhansard.sg/reports/00075604-WA.00072155-ZZ_1#s172), including individual votes where Parliament published members' names.
+- [Examine recorded votes](https://openhansard.sg/reports/00075604-WA.00072155-ZZ_1#s172), including how each member voted where Parliament published names.
 
 ## Sources and principles
 
-The Official Report published by Parliament remains the authoritative record. Every report on Open Hansard links to its source.
+Parliament's Official Report is the authoritative record. Every report on Open Hansard links to its source.
 
-The transcript keeps its original spelling. The scraper separates reports into speeches and links them to their speakers. These steps can introduce errors. The [coverage and methods page](https://openhansard.sg/about/coverage) documents the extent of the archive, how the records are processed, and the known limitations.
+Transcripts keep their original spelling. The scraper splits reports into speeches and links them to speakers, and both steps can introduce errors. The [coverage and methods page](https://openhansard.sg/about/coverage) documents what the archive covers, how the scraper processes it, and the known limits.
 
-Open Hansard is non-partisan. It makes the record easier to examine but publishes no analysis of its own: no comparisons between parties, no rankings of members, and no verdict on how a member's views changed.
+Open Hansard is non-partisan and publishes no analysis of its own: no comparisons between parties, no rankings of members, and no verdict on how a member's views changed. See the scraper's [vision](https://github.com/openhansard/hansard-scraper/blob/master/docs/vision.md#scope) and the website's [decision on political analysis](docs/adr/0015-no-analysis-of-the-record.md) for these boundaries.
 
-The scraper's [vision](https://github.com/openhansard/hansard-scraper/blob/master/docs/vision.md#scope) and the website's [decision on political analysis](docs/adr/0015-no-analysis-of-the-record.md) explain these boundaries.
+## Who runs it and corrections
+
+I maintain Open Hansard independently.
+
+To report an error in the record on the site, use a paragraph's "Report an error" action, [open an issue](https://github.com/openhansard/hansard/issues/new?template=report-an-error.yml), or email contact@openhansard.sg. The action fills in the speech's address. I record fixes in the [corrections log](docs/corrections.md).
+
+If Parliament asks me to take down a report, I do so within 2 working days, without asking for a reason.
 
 ## Architecture
 
-The system consists of two repositories:
+The frontend uses React and TypeScript (`app/`), and the API uses FastAPI and Python (`api/`). PostgreSQL stores the records and handles search.
 
-| Repository | Responsibility |
-|---|---|
-| [hansard-scraper](https://github.com/openhansard/hansard-scraper) | Collects, parses, links, and updates parliamentary records. |
-| hansard (this repository) | Provides the website and API for reading and searching those records. |
+The API has read-only access to the database. [hansard-scraper](https://github.com/openhansard/hansard-scraper) owns the database, checks for new records daily, and handles every write.
 
-The frontend uses React and TypeScript (`app/`). The API uses FastAPI and Python (`api/`). PostgreSQL stores the records and handles search.
-
-The API has read-only access to the database. Changes to parliamentary records go through the scraper, which checks for new records daily.
-
-I used AI coding tools for most of the implementation. [How this was built](docs/how-this-was-built.md) describes the development process, decisions, reviews, and limitations.
+I used AI coding tools for most of the implementation. [How this was built](docs/how-this-was-built.md) describes the development process, decisions, reviews, and limits.
 
 ## Run it locally
 
 ### Requirements
 
 - Node.js 24 and pnpm (see [.tool-versions](.tool-versions)).
-- Python 3.15 and uv.
+- Python 3.15 and uv (see [api/.python-version](api/.python-version)).
 - PostgreSQL 17 with the rum extension (Debian package: `postgresql-17-rum`).
-- A PostgreSQL database prepared by [hansard-scraper](https://github.com/openhansard/hansard-scraper#setup).
-- A [read-only database account](docs/api-database-role.md) for the API.
+- A PostgreSQL database prepared by [hansard-scraper](https://github.com/openhansard/hansard-scraper#setup), with a [read-only database account](docs/api-database-role.md) for the API.
 
-The production database is not publicly available for download. A full crawl takes more than a day. The scraper's reconstruction procedure has been run on a sample of sittings, not on the whole record, and a rebuilt database may differ from production.
-
-See the scraper's [data access and setup instructions](https://github.com/openhansard/hansard-scraper#getting-the-data) before proceeding.
+The production database is not available for download, and a full crawl takes more than a day. The scraper's rebuild steps have run on a sample of sittings rather than the whole record, so a rebuilt database may differ from production. Read the scraper's [data access and setup instructions](https://github.com/openhansard/hansard-scraper#getting-the-data) before proceeding.
 
 ### Working without the records
 
-For interface work, build an empty database from the scraper's migrations on PostgreSQL 17 with rum by running these commands in a hansard-scraper checkout:
+For interface work, build an empty database from the scraper's migrations on PostgreSQL 17 with rum by running these commands in a `hansard-scraper` checkout:
 
 ```bash
 poetry install
 DATABASE_URL='postgresql://user:password@localhost:5438/postgres' poetry run alembic upgrade head
 ```
 
-Point the API at that database using `postgresql+psycopg://` instead of the scraper's `postgresql://`. The site then runs with empty lists, while person and report pages show "not found".
+Point the API at that database using `postgresql+psycopg://` instead of the scraper's `postgresql://`. The site runs with empty lists, while person and report pages show "not found".
 
 ### Setup
 
@@ -102,7 +98,7 @@ uv sync
 DATABASE_URL='postgresql+psycopg://hansard_ro:password@localhost:5438/postgres' uv run fastapi dev
 ```
 
-The API runs at http://localhost:8000. See [api/.env.example](api/.env.example) for configuration.
+The API runs at http://localhost:8000. See [api/.env.example](api/.env.example) for the connection string format.
 
 In a second terminal, start the frontend from the repository root:
 
@@ -112,50 +108,20 @@ pnpm install
 pnpm dev
 ```
 
-The website runs at http://localhost:5173.
+The website runs at http://localhost:5173. See [CONTRIBUTING.md](CONTRIBUTING.md) for testing, linting, and build checks.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for testing, linting, and build instructions.
+## Deployment
 
-### Deployment
+A single container packages the frontend at `/` and the API at `/api`, and runs on DigitalOcean App Platform. Pushes to `master` deploy after the required checks pass. See [Dockerfile](Dockerfile), [.do/app.yaml](.do/app.yaml), and [docs/takedown.md](docs/takedown.md) for container and environment settings.
 
-The frontend and API are packaged in a single container, serving `/` and `/api` respectively.
+## Contributing and documentation
 
-The live site runs on DigitalOcean App Platform. Changes to `master` deploy after the required checks pass.
+Open an issue before submitting a pull request so I can check whether the change fits the site. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and required checks.
 
-The container needs `DATABASE_URL` and either `PUBLIC_MODE=true` or both `BASIC_AUTH_USERNAME` and `BASIC_AUTH_PASSWORD`. Production sets `PUBLIC_MODE=true`.
-
-See the [Dockerfile](Dockerfile) and [deployment configuration](.do/app.yaml).
-
-## Documentation
-
-| Document | Contents |
-|---|---|
-| [Documentation index](docs/README.md) | All project documentation |
-| [Architecture decisions](docs/adr/) | Why the system works the way it does |
-| [How this was built](docs/how-this-was-built.md) | AI-assisted development and reviews |
-| [Security](docs/security.md) | Security design and limitations |
-| [Database role](docs/api-database-role.md) | Read-only database access |
-| [Data dictionary](https://github.com/openhansard/hansard-scraper/blob/master/docs/data-dictionary.md) | Database fields and data limitations |
-| [Corrections](docs/corrections.md) | Errors found and corrected |
-
-## Contributing
-
-Open an issue before submitting a pull request so we can discuss the proposed change.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution instructions.
-
-## Who runs it and corrections
-
-I maintain Open Hansard independently.
-
-For errors in the parliamentary record as presented on the site, use each paragraph's "Report an error" action, [open an issue](https://github.com/openhansard/hansard/issues/new?template=report-an-error.yml), or email contact@openhansard.sg. The action fills in the speech's address.
-
-I record fixes in the [corrections log](docs/corrections.md).
-
-If Parliament asks me to take down a report, I do so within 2 working days, without asking for a reason.
+All project documentation, including architecture decisions, security notes, and operational runbooks, is indexed in [docs/README.md](docs/README.md). Database fields and data limits are in the scraper's [data dictionary](https://github.com/openhansard/hansard-scraper/blob/master/docs/data-dictionary.md).
 
 ## Licence
 
-The software is released under the [MIT licence](LICENSE).
+The software uses the [MIT licence](LICENSE).
 
-The licence does not cover parliamentary records or other third-party material. Refer to [Parliament's terms of use](https://www.parliament.gov.sg/terms-of-use) and the scraper's [data source and terms](https://github.com/openhansard/hansard-scraper#data-source-and-terms) before reproducing the records.
+That licence does not cover parliamentary records or other third-party material. Check [Parliament's terms of use](https://www.parliament.gov.sg/terms-of-use) and the scraper's [data source and terms](https://github.com/openhansard/hansard-scraper#data-source-and-terms) before reproducing the records.
