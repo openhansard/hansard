@@ -35,7 +35,7 @@ import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
 import { buildLegislatureKey } from '@/lib/legislatureSeating'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
-import { cn, formatCount, isNotFoundError } from '@/lib/utils'
+import { formatCount, isNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/sittings/$sittingDate')({
@@ -49,9 +49,12 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           ? { sitting_date: sittingDate }
           : undefined
       )
-    const canListMinutes = sittingDate >= MINUTES_FIRST_SITTING
-    const { data: minutesResponse } = useGetAllMinutes(
-      canListMinutes
+    const {
+      data: minutesResponse,
+      isLoading: isLoadingMinutes,
+      isFetched: isFetchedMinutes,
+    } = useGetAllMinutes(
+      sittingDate >= MINUTES_FIRST_SITTING
         ? { date_from: sittingDate, date_to: sittingDate }
         : undefined
     )
@@ -65,7 +68,9 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
       void refetch()
     }
 
-    if (isLoading) return <SkeletonSitting canListMinutes={canListMinutes} />
+    // The header waits for the minutes link, so it doesn't move. A refetch after a failed lookup keeps the page up
+    if (isLoading || (isLoadingMinutes && !isFetchedMinutes))
+      return <SkeletonSitting />
     if (isLoadingError && isNotFoundError(error)) {
       return (
         <NoticeNotFoundSitting
@@ -112,8 +117,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           title={`Sitting of ${formattedDate}`}
           description={
             <span className="print-source flex flex-wrap gap-x-5">
-              {/* The links get their own line, so the second one arrives without moving the first */}
-              <span className={cn(canListMinutes && 'basis-full')}>
+              <span>
                 {formatCount(reportCount, 'report', 'reports')},{' '}
                 {isLegislatureKnown ? (
                   <Link
