@@ -124,6 +124,8 @@ export const POSTAL_CODE_ENQUIRY_URL =
 
 const FONG_SIP_CHEE_PERSON_ID = 18
 
+const MOHAMED_SIDIK_PERSON_ID = 549
+
 export const PERSON_ID_TO_HAND_ALIAS_NOTE: Partial<
   Record<number, HandAliasNote>
 > = {
@@ -140,6 +142,17 @@ export const PERSON_ID_TO_HAND_ALIAS_NOTE: Partial<
         title: '3rd Legislative Assembly of Singapore',
       },
     ],
+  },
+  [MOHAMED_SIDIK_PERSON_ID]: {
+    sittingDate: '1955-06-29',
+    printedName: 'Inche Mohamed Sidik Bin H. A. Hamid',
+    sources: [],
+    question: {
+      reportSlug:
+        '00068857-ZZ.00047100-ZZ_1#id014_19550629_S0007_T00181-oral-answer',
+      identification:
+        "The Minister's reply identifies the asker as the Member for the Southern Islands.",
+    },
   },
 }
 

@@ -23,23 +23,45 @@ export function ListHandAliasNote({
       <p>
         <LinkFootnoteBack noteId={HAND_ALIAS_NOTE_ID} />{' '}
         <span className="text-foreground">{`${handAliasNote.printedName}.`}</span>{' '}
-        The attendance list of{' '}
-        <Link
-          to="/sittings/$sittingDate"
-          params={{ sittingDate: handAliasNote.sittingDate }}
-          className={UNDERLINED_LINK_CLASS_NAME}
-        >
-          {formatSittingDate(handAliasNote.sittingDate)}
-        </Link>{' '}
-        prints this name. The record never says that this is {personName}. The
-        entry was linked to this page by hand. (
-        {handAliasNote.sources.map((source, index) => (
-          <Fragment key={source.url}>
-            {index > 0 && SOURCE_SEPARATOR}
-            <LinkExternal href={source.url}>{source.title}</LinkExternal>
-          </Fragment>
-        ))}
-        )
+        {handAliasNote.question === undefined ? (
+          <>
+            The attendance list of{' '}
+            <Link
+              to="/sittings/$sittingDate"
+              params={{ sittingDate: handAliasNote.sittingDate }}
+              className={UNDERLINED_LINK_CLASS_NAME}
+            >
+              {formatSittingDate(handAliasNote.sittingDate)}
+            </Link>{' '}
+            prints this name. The record never says that this is {personName}.
+          </>
+        ) : (
+          <>
+            The question of{' '}
+            <Link
+              to="/reports/$reportSlug"
+              params={{ reportSlug: handAliasNote.question.reportSlug }}
+              className={UNDERLINED_LINK_CLASS_NAME}
+            >
+              {formatSittingDate(handAliasNote.sittingDate)}
+            </Link>{' '}
+            prints this name. {handAliasNote.question.identification}
+          </>
+        )}{' '}
+        The entry was linked to this page by hand.
+        {handAliasNote.sources.length > 0 && (
+          <>
+            {' '}
+            (
+            {handAliasNote.sources.map((source, index) => (
+              <Fragment key={source.url}>
+                {index > 0 && SOURCE_SEPARATOR}
+                <LinkExternal href={source.url}>{source.title}</LinkExternal>
+              </Fragment>
+            ))}
+            )
+          </>
+        )}
       </p>
     </li>
   )

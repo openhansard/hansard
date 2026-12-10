@@ -43,6 +43,12 @@ export interface HandAliasNote {
   sittingDate: string
   printedName: string
   sources: HandAliasSource[]
+  question?: HandAliasQuestion
+}
+
+export interface HandAliasQuestion {
+  reportSlug: string
+  identification: string
 }
 
 export interface SeatNote {
