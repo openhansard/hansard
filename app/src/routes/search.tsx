@@ -653,6 +653,16 @@ export const Route = createFileRoute('/search')({
       )
     }
 
+    // Both capped counts with the long labels overflow a 375 px phone
+    function renderTabLabel(phoneLabel: string, label: string) {
+      return (
+        <>
+          <span className="sm:hidden">{phoneLabel}</span>
+          <span className="max-sm:hidden">{label}</span>
+        </>
+      )
+    }
+
     function renderTabCount(
       firstPage:
         | Pick<GetSearchSpeechesResponse, 'total_count' | 'is_total_capped'>
@@ -692,11 +702,15 @@ export const Route = createFileRoute('/search')({
         >
           <TabsList variant="line">
             <TabsTrigger value={SearchTab.SPEECHES}>
-              {hasWords ? SPEECH_MATCHES_HEADING : SPEECHES_HEADING}
+              {hasWords
+                ? renderTabLabel(SPEECHES_HEADING, SPEECH_MATCHES_HEADING)
+                : SPEECHES_HEADING}
               {renderTabCount(speeches.data?.pages[0])}
             </TabsTrigger>
             <TabsTrigger value={SearchTab.REPORTS}>
-              {reportsHeading}
+              {hasWords
+                ? renderTabLabel(REPORTS_HEADING, REPORT_MATCHES_HEADING)
+                : REPORTS_HEADING}
               {renderTabCount(reportMatches.data?.pages[0])}
             </TabsTrigger>
           </TabsList>
