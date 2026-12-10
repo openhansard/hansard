@@ -11,7 +11,6 @@ from schemas.search import SearchReportsResponse, SearchSpeechesResponse
 from services import search as search_service
 from utils.api_docs_text import (
     PARAMETER_ACT_DESCRIPTION,
-    PARAMETER_CONSTITUENCY_DESCRIPTION,
     PARAMETER_DATE_FROM_DESCRIPTION,
     PARAMETER_DATE_TO_DESCRIPTION,
     PARAMETER_IS_TEXT_AVAILABLE_DESCRIPTION,
@@ -24,6 +23,7 @@ from utils.api_docs_text import (
     PARAMETER_Q_SPEECHES_DESCRIPTION,
     PARAMETER_REPORT_QUERY_DESCRIPTION,
     PARAMETER_REPORT_TYPE_DESCRIPTION,
+    PARAMETER_SEARCH_CONSTITUENCY_DESCRIPTION,
     PARAMETER_SEARCH_PAGE_DESCRIPTION,
     PARAMETER_SORT_DESCRIPTION,
     SEARCH_REPORTS_DESCRIPTION,
@@ -112,7 +112,7 @@ def search_speeches(
         json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
     ),
     constituency: Optional[str] = Query(
-        description=PARAMETER_CONSTITUENCY_DESCRIPTION,
+        description=PARAMETER_SEARCH_CONSTITUENCY_DESCRIPTION,
         default=None,
         min_length=1,
         max_length=MAX_CONSTITUENCY_LENGTH,

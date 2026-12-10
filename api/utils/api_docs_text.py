@@ -1,10 +1,10 @@
-SEARCH_SPEECHES_DESCRIPTION = "Searches the paragraphs of the record. Words are matched after stemming. A quoted phrase matches as written, a capital `OR` joins alternatives, a minus sign before a word leaves it out, and `/3` matches words within 3 of each other. At least one word or one filter other than `report` is required. Each result is one paragraph with a snippet, its report, and its speaker label. When `is_total_capped` is true, `total_count` is a lower bound."
-SEARCH_REPORTS_DESCRIPTION = "Searches report titles. Words are matched after stemming. A quoted phrase matches as written, a capital `OR` joins alternatives, a minus sign before a word leaves it out, and `/3` matches words within 3 of each other. At least one word or one filter is required. Each result is one report. When `is_total_capped` is true, `total_count` is a lower bound."
+SEARCH_SPEECHES_DESCRIPTION = "Searches the paragraphs of the record. Words are matched after stemming. A quoted phrase matches as written, a capital `OR` joins alternatives, a minus sign before a word leaves it out, and `/3` matches words within 3 of each other. At least one word or one filter other than `report` is required. Each result is one paragraph with a snippet, its report, and its speaker label. When `is_total_capped` is true, `total_count` is a lower bound. On page 50, the last page, `has_next_page` is false even when more paragraphs match."
+SEARCH_REPORTS_DESCRIPTION = "Searches report titles. Words are matched after stemming. A quoted phrase matches as written, a capital `OR` joins alternatives, a minus sign before a word leaves it out, and `/3` matches words within 3 of each other. At least one word or one filter is required. Each result is one report. Only titles are searched, so a title with no match does not mean no report holds the words. When `is_total_capped` is true, `total_count` is a lower bound. On page 50, the last page, `has_next_page` is false even when more reports match."
 GET_REPORT_MATCHED_WORDS_DESCRIPTION = "Returns words to highlight using the speech search syntax. Quoted words are included even if they do not occur in the report."
 GET_REPORT_PICTURE_DESCRIPTION = (
     "Returns the picture as an image, with its media type in `Content-Type`."
 )
-LIST_PERSON_REPORTS_DESCRIPTION = "Lists the reports the person spoke in, newest first."
+LIST_PERSON_REPORTS_DESCRIPTION = "Lists the person's reports, newest first. They include reports where the person asked a written question or gave a written answer. Each row's `speech_count` counts the person's own paragraphs in that report. `total_count` counts all the person's reports whatever `filter` or `type` is set."
 LIST_PERSON_BILLS_DESCRIPTION = "Lists Bills whose readings or budget debates the person spoke in, with their reports and paragraph counts."
 LIST_PERSON_PRINTED_RANGES_DESCRIPTION = "Groups office titles by membership, with the first and last sitting where each title was printed."
 LIST_SITTINGS_DESCRIPTION = (
@@ -33,9 +33,8 @@ PARAMETER_ASSEMBLY_ELECTION_YEAR_DESCRIPTION = (
 PARAMETER_YEAR_DESCRIPTION = "The calendar year of the sitting."
 PARAMETER_SITTING_DATE_DESCRIPTION = "The sitting date in `YYYY-MM-DD` form."
 PARAMETER_PARTY_DESCRIPTION = "The party name as recorded in a person's membership."
-PARAMETER_CONSTITUENCY_DESCRIPTION = (
-    "The constituency name as recorded in a person's membership."
-)
+PARAMETER_SEARCH_CONSTITUENCY_DESCRIPTION = "The whole name of a seat, ignoring case and a trailing GRC or SMC. Hyphens and runs of spaces count as one space. A name that matches no seat returns 404 (`search.constituency_not_found`). The filter keeps the paragraphs of the seat's members dated within the sittings they sat for it. It leaves out paragraphs spoken from the chair (labels such as Mr Speaker, Deputy Speaker, or The Chairman), which `person_id` keeps."
+PARAMETER_CONSTITUENCY_DESCRIPTION = "Part of a constituency name, ignoring case. `tampines` returns the members for Tampines, Tampines Changkat, and Punggol-Tampines."
 PARAMETER_REPORT_FILTER_DESCRIPTION = (
     "Set to `asked` for only the reports where the person asked the question."
 )
@@ -74,4 +73,14 @@ PARAMETER_SSO_CODE_DESCRIPTION = (
 PARAMETER_MINISTRY_SLUG_DESCRIPTION = "The `slug` from `GET /offices/ministries`."
 PARAMETER_DIVISION_REPORT_SLUG_DESCRIPTION = (
     "A report's `report_slug`, to return only its recorded votes."
+)
+    "One report with its paragraphs, pictures, related reports, and files"
+)
+    "Each person, with memberships, reports, leave, Bills, and offices"
+)
+    "Each Parliament and Legislative Assembly term, with counts and dates"
+)
+    "Counts, sitting dates, and attribution figures for the whole record"
+)
+    "Latest sitting with text, and when Parliament's records were last checked"
 )
