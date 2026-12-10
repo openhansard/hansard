@@ -38,14 +38,14 @@ GRANT SELECT ON leave_period, leave_period_printing, seat_holding TO hansard_api
 Check as `hansard_api`: `SELECT count(*) FROM leave_period_printing;` returns a row; `UPDATE seat_holding SET sitting_count = sitting_count WHERE false;` fails with "cannot execute UPDATE in a read-only transaction".
 
 ### Bills and Acts
-Requires the scraper's law links migration. `GET /acts`, `GET /acts/{sso_code}`, and `GET /people/{person_id}/bills` are live; `GET /acts/{sso_code}/people` and `/bills/{report_slug}` stay behind `IS_UNRELEASED_ENDPOINTS_ENABLED`.
+Requires the scraper's law links migration. `GET /acts`, `GET /acts/{sso_code}`, and `GET /people/{person_id}/bills` are live.
 ```sql
 GRANT SELECT ON bill, billreport, act, acthistoryentry, billkey, billreportspeaker, billstageline TO hansard_api;
 ```
 Check as `hansard_api`: `SELECT count(*) FROM billkey;` returns a row.
 
 ### Offices and minutes attendance
-Requires migration `e7b4c2a9f1d3` and the three `apply_*` scripts. `GET /offices/ministries`, `GET /offices/ministries/{ministry_slug}`, and `GET /people/{person_id}/printed-ranges` are live; the other `/offices` routes stay behind `IS_UNRELEASED_ENDPOINTS_ENABLED`. `report_participant` is not read elsewhere in the API today.
+Requires migration `e7b4c2a9f1d3` and the three `apply_*` scripts. `GET /offices/ministries`, `GET /offices/ministries/{ministry_slug}`, and `GET /people/{person_id}/printed-ranges` are live. Only the page previews read `report_participant`.
 ```sql
 GRANT SELECT ON attendance_office, office_printed_range, report_put_to, ministry, office_title_ministry, ministry_see_also, report_participant TO hansard_api;
 ```
@@ -63,7 +63,7 @@ GRANT SELECT ON attached_file, attached_file_pointer, attached_file_address_chec
 Check as `hansard_api`: `SELECT count(*) FROM attached_file_pointer;`.
 
 ### Votes and minutes
-Requires migrations `7b1f3c9a2e40`, `3e8a6d15c2f7`, `c41b7e2f9a06`, and `5fa92d0e8b13` (re-parented when they land) and the five `apply_*` scripts. Every report page (`GET /reports/{report_slug}`) and `GET /divisions` (released 3 Dec 2026) read these tables; `GET /divisions/{division_id}` and `GET /minutes` stay behind `IS_UNRELEASED_ENDPOINTS_ENABLED`. In place on production as of 11 December 2026.
+Requires migrations `7b1f3c9a2e40`, `3e8a6d15c2f7`, `c41b7e2f9a06`, and `5fa92d0e8b13` (re-parented when they land) and the five `apply_*` scripts. Every report page (`GET /reports/{report_slug}`) and `GET /divisions` (released 3 Dec 2026) read these tables; `GET /divisions/{report_slug}/{division_number}` and `GET /minutes` read them too, while `IS_DIVISION_ENDPOINT_ENABLED` and `IS_MINUTES_ENDPOINT_ENABLED` are `"true"`, as in `.do/app.yaml`. In place on production as of 11 December 2026.
 ```sql
 GRANT SELECT ON division, division_vote, division_party_count, minutes_division TO hansard_api;
 GRANT SELECT (id, sitting_date, printed_label, printed_parliament, file_url, archive_timestamp, file_format, status) ON minutes TO hansard_api;
