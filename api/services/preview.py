@@ -154,6 +154,7 @@ _MINISTRIES_DESCRIPTION = (
     "Names and titles in Parliament's attendance lists for Singapore's "
     "ministries, portfolios, and offices."
 )
+_MINISTRY_DESCRIPTION_PREFIX = "Names and titles in Parliament's attendance lists for "
 _COVERAGE_DESCRIPTION = (
     "What the archive covers, how it was made, and the limits of its records."
 )
@@ -956,7 +957,7 @@ def _get_ministry_preview(ministry_slug: str, session: Session) -> PreviewData:
         return get_not_found_preview()
     return PreviewData(
         title=f"{ministry_page.name}, {_MINISTRY_TITLE_SUFFIX}",
-        description=_MINISTRIES_DESCRIPTION,
+        description=f"{_MINISTRY_DESCRIPTION_PREFIX}{ministry_page.name}.",
         preview_type=PreviewType.WEBSITE,
         path=f"{MINISTRY_PATH_PREFIX}{quote(ministry_page.slug, safe='')}",
         is_found=True,

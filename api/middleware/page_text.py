@@ -533,6 +533,8 @@ _THIRD_READING_CONTINUED_LABEL = "Third reading continued"
 _SELECT_COMMITTEE_REPORT_LABEL = "Select Committee report"
 _BILL_TEXT_LABEL = "Bill text as introduced"
 _DEBATE_LABEL = "Debate"
+_APPENDIX_LABEL = "Appendix"
+_APPENDIX_TITLE_PATTERN = re.compile(r"^appendix\b", re.IGNORECASE)
 _IN_FORCE_LABEL = "In force"
 _BACKDATED_LABEL = "backdated"
 _ORIGINAL_LABEL = "Original"
@@ -2337,6 +2339,8 @@ def _get_act_reading_label(
     ]
     labels = [label for is_present, label in labelled_conditions if is_present]
     if labels == []:
+        if _APPENDIX_TITLE_PATTERN.match(report.title) is not None:
+            return _APPENDIX_LABEL
         if is_third_reading_continued:
             return _THIRD_READING_CONTINUED_LABEL
         return unnamed_label
