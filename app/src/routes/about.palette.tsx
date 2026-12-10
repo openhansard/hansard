@@ -22,7 +22,7 @@ export const Route = createFileRoute('/about/palette')({
       <div className="space-y-12">
         <PageHeader
           title={PAGE_TITLE}
-          description="Every colour is taken from the debating chamber in Parliament House, the grounds outside it, the Speaker's gown or the national insignia. Derived colours are named for their parent plus OKLCH lightness times 100, so panelling-80 is panelling at a lightness of 0.80. A photo with no open licence is linked, not shown."
+          description="Every colour is taken from the debating chamber in Parliament House, the grounds outside it, the Speaker's gown, or the national insignia. Derived colours are named for their parent plus OKLCH lightness times 100, so panelling-80 is panelling at a lightness of 0.80. A photo with no open licence is linked, not shown."
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>

@@ -74,7 +74,7 @@ export const Route = createFileRoute('/researchers')({
           <p className="max-w-prose">
             If you&apos;re following a person&apos;s contributions across
             Parliaments, the archive brings their speeches together. It copies
-            text from the Official Report, splits it into speeches and links
+            text from the Official Report, splits it into speeches, and links
             each to a person when the speaker label is enough to tell who spoke.
           </p>
           <p className="max-w-prose">

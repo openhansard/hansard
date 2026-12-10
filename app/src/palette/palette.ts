@@ -38,14 +38,14 @@ export const SOURCES = {
     publisher: 'Parliament of Singapore',
     url: 'https://www.parliament.gov.sg/about-us/facilities',
     description:
-      "The empty debating chamber in Parliament House, with leather seats, timber benches, the Speaker's wall panelling and the floor carpet",
+      "The empty debating chamber in Parliament House, with leather seats, timber benches, the Speaker's wall panelling, and the floor carpet",
   },
   'speaker-gown': {
     kind: 'photo',
     file: 'speaker-ceremonial-gown-01.jpg',
     thumbnailBox: [0.3, 0, 1, 1],
     thumbnailDescription:
-      "The Speaker's ceremonial gown on a mannequin: black cloth, red satin facing and gold lace",
+      "The Speaker's ceremonial gown on a mannequin: black cloth, red satin facing, and gold lace",
     width: 210,
     height: 400,
     title:
@@ -56,7 +56,7 @@ export const SOURCES = {
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
     url: 'https://commons.wikimedia.org/wiki/File:Ceremonial_gown_of_the_Speaker_of_the_Parliament_of_Singapore,_ParlConnect,_Parliament_House,_Singapore_-_20150306-01.jpg',
     description:
-      "The Speaker's ceremonial gown on museum display, with black cloth, red satin facing and gold lace",
+      "The Speaker's ceremonial gown on museum display, with black cloth, red satin facing, and gold lace",
   },
   'house-2023-01': {
     kind: 'photo',
@@ -72,7 +72,7 @@ export const SOURCES = {
     licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
     url: 'https://commons.wikimedia.org/wiki/File:Parliament_House,_Singapore,_2023_(01).jpg',
     description:
-      'Parliament House with its granite sign plate, a sunlit lawn and hedges',
+      'Parliament House with its granite sign plate, a sunlit lawn, and hedges',
   },
   'house-2013': {
     kind: 'photo',
