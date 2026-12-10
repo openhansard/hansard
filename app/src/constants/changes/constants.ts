@@ -7,7 +7,7 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-07',
     heading: 'Browse the three Legislative Assembly terms',
-    body: "You can now browse the Legislative Assembly by its three elected terms: 1955 to 1959, 1959 to 1963, and 1963 to 1965. Lee Kuan Yew's page shows a separate membership row for each of the three terms.",
+    body: "You can now browse the Legislative Assembly by its three elected terms: 1955 to 1959, 1959 to 1963, and 1963 to 1965. Lee Kuan Yew's page shows a separate column for each of the three terms.",
     examples: [
       {
         label: 'View example',
@@ -91,7 +91,7 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-02',
     heading: 'Votes by party in reports',
-    body: 'Where the archive has a division\'s list of names, "Votes by party" below the count in the report shows how each party voted. Open a row to see the Members\' names, with Ayes and Noes listed separately when a party voted both ways.',
+    body: "Where the archive has a division's list of names, a chart below the count in the report shows how each party voted. Open a row to see the Members' names, with Ayes and Noes listed separately when a party voted both ways.",
     examples: [
       {
         label: 'View example',
@@ -186,7 +186,7 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-11-14',
     heading: 'Trace Acts, Bills, and their debates',
-    body: 'Browse an Act\'s history, including amendments and commencement dates, and open the debates at each Bill reading. On a Bill debate page, the Timeline button links its first, second, and third readings and identifies the Act it became or amended. You can also narrow a search to debates on one Act and find the Bills a Member spoke on under the "Bills spoken on" tab on their page.',
+    body: 'Browse an Act\'s history, including amendments and when it took effect, and open the debates at each Bill reading. On a Bill debate page, the Timeline button links its first, second, and third readings and names the Act it became or amended. You can also narrow a search to debates on one Act. A Member\'s page has a "Bills spoken on" tab listing the Bills they spoke on.',
     examples: [
       {
         label: 'See an Act',
@@ -263,7 +263,7 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-10-24',
     heading: 'Column numbers in reports and citations',
-    body: 'Older reports show printed column numbers where the archive has them, and Cite includes the column number for a paragraph. To see the numbers beside the text, turn on Column numbers under Appearance.',
+    body: 'Older reports show printed column numbers where the archive has them, and Copy citation includes the column number for a paragraph. On a report page, turn on Column numbers under Appearance to see the numbers beside the text.',
     examples: [
       {
         label: 'View example',
@@ -292,8 +292,8 @@ export const SITE_CHANGES: SiteChange[] = [
   },
   {
     date: '2026-10-23',
-    heading: 'Text size and page width settings',
-    body: 'Use Appearance in the header to choose small, standard, or large text and a standard or wide page. The menu also has Automatic, Light, and Dark colour settings.',
+    heading: 'Text size and text width settings',
+    body: 'On a report page, use Appearance in the header to choose Small, Standard, or Large text, and Standard or Wide text width on larger screens. The menu also has Automatic, Light, and Dark colour settings on every page.',
     examples: [
       {
         label: 'View example',
@@ -335,7 +335,7 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-10-21',
     heading: 'Find Members and speeches by constituency',
-    body: 'Find Members by constituency on the people page, or search for speeches by whoever represented a constituency on the date of the speech. Both pages have a constituency picker. On the search page, choosing a Parliament narrows the people and constituencies you can select.',
+    body: 'Find Members by constituency on the People page, or search for speeches by whoever represented a constituency on the date of the speech. Both pages have a constituency picker. On Search, choosing a Parliament narrows the people and constituencies you can select.',
     examples: [
       {
         label: 'View example',
