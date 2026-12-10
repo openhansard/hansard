@@ -66,35 +66,35 @@ The superseded October plans, timings, and per-table local plans live in the [la
 | `ix_leave_period_printing_leave_period_id` | `leave_period_printing` | `(leave_period_id)` | `GET /people/{person_id}/leave-periods` (printings of named periods). |
 | `ix_leave_period_printing_sitting_date` | `leave_period_printing` | `(sitting_date)` | `GET /leave-periods/latest-sitting` (latest date and its printings). |
 | `uq_seat_holding_division_key_speaker_id` | `seat_holding` | `UNIQUE (division_key, speaker_id)` | `GET /seats?constituency=` (matches folded seat key against leading `division_key`). |
-| `bill_pkey` | `bill` | `UNIQUE (id)` | `GET /bills/{report_slug}`, `GET /acts/{sso_code}`, `GET /acts/{sso_code}/people`, `GET /people/{person_id}/bills`, and `GET /search/speeches` (`act` filter). |
+| `bill_pkey` | `bill` | `UNIQUE (id)` | `GET /acts/{sso_code}`, `GET /people/{person_id}/bills`, and `GET /search/speeches` (`act` filter). |
 | `billkey_bill_id_key` | `billkey` | `UNIQUE (bill_id)` | Same endpoints as `bill`, via `middleware/bill.py`. |
-| `ix_billreport_report_id` | `billreport` | `(report_id)` | `GET /bills/{report_slug}`, `GET /reports/{report_slug}`, `GET /people/{person_id}/bills`, and `GET /acts/{sso_code}/people`. |
-| `ix_billreport_bill_id` | `billreport` | `(bill_id)` | `GET /bills/{report_slug}` and `GET /reports/{report_slug}` (all reports of a bill). |
+| `ix_billreport_report_id` | `billreport` | `(report_id)` | `GET /reports/{report_slug}` and `GET /people/{person_id}/bills`. |
+| `ix_billreport_bill_id` | `billreport` | `(bill_id)` | `GET /reports/{report_slug}` (all reports of a bill). |
 | `ix_billreportspeaker_speaker_id` | `billreportspeaker` | `(speaker_id)` | `GET /people/{person_id}/bills`. |
-| `ix_billreportspeaker_sprs_report_id` | `billreportspeaker` | `(sprs_report_id)` | `GET /bills/{report_slug}` and `GET /acts/{sso_code}/people`. |
-| `ix_billstageline_sprs_report_id` | `billstageline` | `(sprs_report_id)` | `GET /bills/{report_slug}`, `GET /reports/{report_slug}`, search report previews, and `GET /acts/{sso_code}`. |
+| `ix_billreportspeaker_sprs_report_id` | `billreportspeaker` | `(sprs_report_id)` | `GET /reports/{report_slug}` and report page previews (earlier speakers on a Bill, `middleware/bill_part.py`). |
+| `ix_billstageline_sprs_report_id` | `billstageline` | `(sprs_report_id)` | `GET /reports/{report_slug}`, search report previews, and `GET /acts/{sso_code}`. |
 | `act_sso_code_key`, `act_pkey` | `act` | `UNIQUE (sso_code)`, `UNIQUE (id)` | `GET /acts`, `GET /acts/{sso_code}`, and `GET /search/speeches` (`act` filter). Small table (523 rows); list and multi-id reads scan sequentially. |
 | `ix_acthistoryentry_act_id` | `acthistoryentry` | `(act_id)` | `GET /acts/{sso_code}` and `GET /search/speeches` (`act` filter). |
-| `ix_acthistoryentry_bill_id` | `acthistoryentry` | `(bill_id)` | `GET /bills/{report_slug}` and `GET /reports/{report_slug}`. |
-| `attendance_office_pkey`, `uq_attendance_office_attendance_id` | `attendance_office` | `UNIQUE (id)`, `UNIQUE (attendance_id)` | `GET /offices/memberships/{membership_id}/printed-ranges` (by PK) and `GET /people/{person_id}/printed-ranges` (pre-8 December 1965 split via `attendance_id`). |
-| `ix_office_printed_range_speaker_id` | `office_printed_range` | `(speaker_id)` | `GET /offices/memberships/{membership_id}/printed-ranges` and `GET /people/{person_id}/printed-ranges`. |
-| `ix_report_put_to_sprs_report_id` | `report_put_to` | `(sprs_report_id)` | `GET /offices/reports/{report_slug}` and `GET /offices/ministries/{ministry_id}/questions`. |
+| `ix_acthistoryentry_bill_id` | `acthistoryentry` | `(bill_id)` | `GET /reports/{report_slug}`. |
+| `attendance_office_pkey`, `uq_attendance_office_attendance_id` | `attendance_office` | `UNIQUE (id)`, `UNIQUE (attendance_id)` | `GET /people/{person_id}/printed-ranges` (by PK, and the pre-8 December 1965 split via `attendance_id`). |
+| `ix_office_printed_range_speaker_id` | `office_printed_range` | `(speaker_id)` | `GET /people/{person_id}/printed-ranges`. |
+| `ix_report_put_to_sprs_report_id` | `report_put_to` | `(sprs_report_id)` | No API statement looks rows up by this column since the three unreleased `/offices` routes were removed (`ac745f0c`). The search `ministry` filter and `GET /offices/ministries` join `report_put_to` to `report` on it. |
 | `ix_report_put_to_office_printed` | `report_put_to` | `(office_printed)` | Available on `report_put_to`; `GET /offices/ministries` aggregates every row sequentially instead. |
 | `ministry_pkey`, `uq_ministry_name` | `ministry` | `UNIQUE (id)`, `UNIQUE (name)` | Every `/offices` endpoint that names a ministry and `GET /people/{person_id}/printed-ranges`. 48 rows; list reads scan sequentially. |
 | `ix_office_title_ministry_ministry_id` | `office_title_ministry` | `(ministry_id)` | `GET /offices/ministries/{ministry_slug}` and `GET /offices/ministries` (index-only count). |
-| `ix_office_title_ministry_office_printed` | `office_title_ministry` | `(office_printed)` | `GET /offices/ministries/{ministry_id}/questions`, `GET /offices/reports/{report_slug}`, `GET /people/{person_id}/printed-ranges`, and `GET /offices/memberships/{membership_id}/printed-ranges`. |
+| `ix_office_title_ministry_office_printed` | `office_title_ministry` | `(office_printed)` | `GET /people/{person_id}/printed-ranges`. |
 | `uq_ministry_see_also_pair` | `ministry_see_also` | `UNIQUE (ministry_id, see_also_ministry_id)` | `GET /offices/ministries/{ministry_slug}` (5 rows; scanned sequentially). |
-| `ix_report_participant_report_id` | `report_participant` | `(report_id)` | `GET /offices/reports/{report_slug}` and `GET /offices/ministries/{ministry_id}/questions`. |
+| `ix_report_participant_report_id` | `report_participant` | `(report_id)` | Report page previews (the answering Minister in a question's description, `services/preview.py`). |
 | `ix_attached_file_sitting_id`, `attached_file_pkey` | `attached_file` | `(sitting_id)`, `UNIQUE (id)` | `GET /sittings/{sitting_date}/attached-files` and `GET /reports/{report_slug}/attached-files`. |
 | `ix_attached_file_pointer_sprs_report_id` | `attached_file_pointer` | `(sprs_report_id)` | Both attached-file endpoints. |
 | `ix_division_sitting_date` | `division` | `(sitting_date)` | `GET /divisions` (date range and newest-first sort). |
-| `ix_division_sprs_report_id` | `division` | `(sprs_report_id)` | `GET /divisions` (report filter) and `GET /reports/{report_slug}`. |
-| `ix_division_vote_division_id` | `division_vote` | `(division_id)` | `GET /divisions/{division_id}` and `GET /reports/{report_slug}`. |
-| `ix_division_party_count_division_id` | `division_party_count` | `(division_id)` | `GET /divisions/{division_id}`. |
-| `minutes_sitting_date_key`, `minutes_pkey` | `minutes` | `UNIQUE (sitting_date)`, `UNIQUE (id)` | `GET /minutes` (date range and newest-first sort) and `GET /divisions/{division_id}` (PK). |
-| `ix_minutes_division_division_id` | `minutes_division` | `(division_id)` | `GET /divisions/{division_id}`. |
+| `ix_division_sprs_report_id` | `division` | `(sprs_report_id)` | `GET /divisions` (report filter), `GET /divisions/{report_slug}/{division_number}`, and `GET /reports/{report_slug}`. |
+| `ix_division_vote_division_id` | `division_vote` | `(division_id)` | `GET /divisions/{report_slug}/{division_number}` and `GET /reports/{report_slug}`. |
+| `ix_division_party_count_division_id` | `division_party_count` | `(division_id)` | `GET /divisions/{report_slug}/{division_number}`. |
+| `minutes_sitting_date_key`, `minutes_pkey` | `minutes` | `UNIQUE (sitting_date)`, `UNIQUE (id)` | `GET /minutes` (date range and newest-first sort) and `GET /divisions/{report_slug}/{division_number}` (PK). |
+| `ix_minutes_division_division_id` | `minutes_division` | `(division_id)` | `GET /divisions/{report_slug}/{division_number}`. |
 
-Royce's 12 November 2026 ruling requires an explain plan per new table before `IS_UNRELEASED_ENDPOINTS_ENABLED` goes on. The original 12 November local plans for these 25 tables are in the [pinned full version (`f59057da`)](https://github.com/openhansard/hansard/blob/f59057da/docs/required-indexes.md). Because several tables have changed since then, the ruling is now met by re-running `scripts/bench.py --buffers` on the gated routes (`GET /seats`, `GET /minutes`, `GET /bills/{report_slug}`, `GET /divisions/{division_id}`, `GET /acts/{sso_code}/people`, and the three routes in `api/routers/office.py`) before turning `IS_UNRELEASED_ENDPOINTS_ENABLED` on.
+Royce's 12 November 2026 ruling requires an explain plan per new table before an unreleased route goes on. The original 12 November local plans for these tables are in the [pinned full version (`f59057da`)](https://github.com/openhansard/hansard/blob/f59057da/docs/required-indexes.md). Because several tables have changed since then, the ruling is now met by re-running `scripts/bench.py --buffers` on a route before its setting goes on. `GET /seats` still waits behind `IS_UNRELEASED_ENDPOINTS_ENABLED`. `GET /minutes` and `GET /divisions/{report_slug}/{division_number}` have their own settings, `IS_MINUTES_ENDPOINT_ENABLED` and `IS_DIVISION_ENDPOINT_ENABLED`.
 
 Findings from the 12 November 2026 check:
 
