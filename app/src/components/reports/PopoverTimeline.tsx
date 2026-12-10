@@ -25,13 +25,14 @@ interface RowTimelineLeadActProps {
   act: ReportBillActData
 }
 
-// NOTE: the Act's answer can run to 159 KB (the Income Tax Act), so the lead Act is fetched when the menu opens, only for the date this Bill's entry came into force. The row reads Changed while it loads, if it fails, and where the record gives no date.
+// NOTE: the Act's answer can run to 159 KB (the Income Tax Act), so the lead Act is fetched when the menu opens, only for the date this Bill's entry came into force. While it loads, if it fails, or where the record gives no date, the row reads Made if the Bill made the Act and Changed otherwise.
 function RowTimelineLeadAct({ bill, act }: RowTimelineLeadActProps) {
   const { data } = useGetAct({ sso_code: act.sso_code })
   return (
     <RowTimelineAct
       ssoCode={act.sso_code}
       title={act.title}
+      isMadeByBill={act.is_made_by_bill}
       inForceDate={
         data ? (findBillEntry(data, bill)?.commencement_date ?? null) : null
       }

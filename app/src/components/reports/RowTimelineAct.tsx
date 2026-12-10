@@ -10,17 +10,28 @@ import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
 const CHANGED_LABEL = 'Changed'
+const MADE_LABEL = 'Made'
 
-// NOTE: the rail ends on the Act the Bill is about, with a hollow marker: no debate sits behind it. If the Bill made the Act, the row is the Act page's In force row, with the date the record prints; otherwise it reads Changed.
+// NOTE: the rail ends on the Act the Bill is about, with a hollow marker: no debate sits behind it. If the Bill made the Act, the row reads In force with the date the record prints, or Made without a date; otherwise it reads Changed.
 interface RowTimelineActProps {
   ssoCode: string
   title: string
+  isMadeByBill: boolean
   inForceDate?: string | null
+}
+
+function getActLabel(
+  isMadeByBill: boolean,
+  inForceDate: string | null
+): string {
+  if (!isMadeByBill) return CHANGED_LABEL
+  return inForceDate !== null ? IN_FORCE_LABEL : MADE_LABEL
 }
 
 export function RowTimelineAct({
   ssoCode,
   title,
+  isMadeByBill,
   inForceDate = null,
 }: RowTimelineActProps) {
   return (
@@ -39,7 +50,7 @@ export function RowTimelineAct({
           </span>
         )}
         <span className={LABEL_CLASS_NAME}>
-          {inForceDate !== null ? IN_FORCE_LABEL : CHANGED_LABEL}
+          {getActLabel(isMadeByBill, inForceDate)}
         </span>
         <span
           className={cn(
