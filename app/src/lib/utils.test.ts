@@ -5,6 +5,7 @@ import {
   getMembershipListKey,
   getMembershipToPartyNote,
   groupFootnoteFactsBySource,
+  isActCodeMatch,
   isDateInRange,
   isSearchBusyError,
   isSearchRateLimitedError,
@@ -132,5 +133,24 @@ describe('isSearchRateLimitedError', () => {
       false
     )
     expect(isSearchRateLimitedError(null)).toBe(false)
+  })
+})
+
+describe('isActCodeMatch', () => {
+  it('matches the full code regardless of case or surrounding spaces', () => {
+    expect(isActCodeMatch('MDA1973', 'MDA1973')).toBe(true)
+    expect(isActCodeMatch(' mda1973 ', 'MDA1973')).toBe(true)
+  })
+
+  it('matches the leading code letters', () => {
+    expect(isActCodeMatch('MDA', 'MDA1973')).toBe(true)
+    expect(isActCodeMatch('mda', 'MDA1973')).toBe(true)
+  })
+
+  it('does not match empty text, a partial prefix, or a different year', () => {
+    expect(isActCodeMatch('', 'MDA1973')).toBe(false)
+    expect(isActCodeMatch('   ', 'MDA1973')).toBe(false)
+    expect(isActCodeMatch('MD', 'MDA1973')).toBe(false)
+    expect(isActCodeMatch('MDA1974', 'MDA1973')).toBe(false)
   })
 })

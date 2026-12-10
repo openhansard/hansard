@@ -237,6 +237,14 @@ export function getCodeLetters(ssoCode: string): string {
   return ssoCode.split(/\d/)[0].toLowerCase()
 }
 
+export function isActCodeMatch(typedText: string, ssoCode: string): boolean {
+  const typedCode = typedText.trim().toLowerCase()
+  if (typedCode === '') return false
+  return (
+    typedCode === ssoCode.toLowerCase() || typedCode === getCodeLetters(ssoCode)
+  )
+}
+
 export function removeConstituencySuffix(constituency: string): string {
   const words = constituency.trim().split(/\s+/)
   const lastWord = words[words.length - 1].toLowerCase()

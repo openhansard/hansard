@@ -18,7 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ACTS_INDEX_TAB_LABELS } from '@/constants/acts/constants'
 import { ActsIndexTab } from '@/constants/acts/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { getCodeLetters, isEveryWordMatched, splitIntoWords } from '@/lib/utils'
+import { isActCodeMatch, isEveryWordMatched, splitIntoWords } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
@@ -30,12 +30,11 @@ const actsSearchSchema = z.object({
 
 function filterActs(acts: ActSummaryData[], typedText: string): ActListItem[] {
   const typedWords = splitIntoWords(typedText)
-  const typedCode = typedText.trim().toLowerCase()
   const items: ActListItem[] = []
   for (const act of acts) {
     if (isEveryWordMatched(typedWords, splitIntoWords(act.title))) {
       items.push({ act, isCodeMatch: false })
-    } else if (typedCode === getCodeLetters(act.sso_code)) {
+    } else if (isActCodeMatch(typedText, act.sso_code)) {
       items.push({ act, isCodeMatch: true })
     }
   }
