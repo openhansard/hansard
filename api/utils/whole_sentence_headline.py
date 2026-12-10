@@ -1,8 +1,9 @@
 import re
 from dataclasses import dataclass
 
-from sqlalchemy import Integer, Text, column, select, values
-from sqlalchemy.sql import Select
+from sqlalchemy import Integer, Text, column, values
+from sqlmodel import select
+from sqlmodel.sql.expression import Select
 
 from utils.text_search import HIGHLIGHT_ALL_OPTIONS, get_headline
 
