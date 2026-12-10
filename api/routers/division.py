@@ -69,7 +69,7 @@ def get_all_divisions(
     "/{report_slug}/{division_number}",
     status_code=200,
     operation_id="getDivision",
-    summary="TODO(astra): summary of a few words. Gets one counted vote of a report with every name.",
+    summary="Get a counted vote with every name",
     description=GET_DIVISION_DESCRIPTION,
     responses=get_error_responses(
         ErrorCode.DIVISION_NOT_FOUND, ErrorCode.REPORT_TAKEN_DOWN

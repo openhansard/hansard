@@ -29,7 +29,7 @@ router = APIRouter(
     "",
     status_code=200,
     operation_id="listMinutes",
-    summary="TODO(astra): summary of a few words. Lists the Votes and Proceedings files, one row a sitting day, newest first.",
+    summary="List Votes and Proceedings files, one row per sitting day, newest first",
     description=LIST_MINUTES_DESCRIPTION,
 )
 def get_all_minutes(
