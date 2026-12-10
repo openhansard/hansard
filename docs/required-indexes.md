@@ -1,6 +1,6 @@
 # Required indexes
 
-The API is read-only (ADR 0001) and cannot create indexes. ADR 0003 gives the scraper ownership of every index the API relies on, as Alembic migrations. This file lists them: thirteen indexes and the `rum` extension, each with the exact definition, the endpoints that need it, the SQL the API sends, and the plan Postgres chooses for that SQL on the production database. Two more, `ix_speech_transcript_fts` and `ix_report_title_fts`, indexed `to_tsvector('english', ...)` over the raw text, which no API statement writes, and scraper migration `12a74b358dfc` dropped them in December 2026. The ninth, `ix_speech_transcript_tsv_sitting_date_rum`, reads the column `speech.sitting_date`. Scraper migration `c93f77e499cc` added both to production on 18 October 2026; see its section below. The SQL was captured by compiling each SQLModel statement from `api/crud/` with the Postgres dialect and literal parameters. The plans dated 14 October 2026 are plain `EXPLAIN`s taken read-only after the indexes were built, so no query was executed. The speech word search changed on 17 and 18 October 2026, and its date order changes again with the sitting-date index; "Ranking cost" holds its order clauses and timings. Five scraper migrations of 30 October 2026 change or add more indexes; they reached production on 31 October 2026 and are listed under "Indexes added on 31 October 2026". One more scraper migration, `52f4f7b77f1f` on the scraper's `feat/asked-by` branch, adds the table `report_asker`; production does not have it yet, and its indexes are listed under "Indexes of report_asker". The indexes of the tables behind the unreleased endpoints (report links, leave and seats, bills and Acts, offices, attached files, divisions and minutes) are in the sections from "Tables of the unreleased endpoints"; they were checked on the local copy `hansard_positions` only, not on production.
+The API is read-only (ADR 0001) and cannot create indexes. ADR 0003 gives the scraper ownership of every index the API relies on, as Alembic migrations. This file lists them: thirteen indexes and the `rum` extension, each with the exact definition, the endpoints that need it, the SQL the API sends, and the plan Postgres chooses for that SQL on the production database. Two more, `ix_speech_transcript_fts` and `ix_report_title_fts`, indexed `to_tsvector('english', ...)` over the raw text, which no API statement writes, and scraper migration `12a74b358dfc` dropped them in December 2026. The ninth, `ix_speech_transcript_tsv_sitting_date_rum`, reads the column `speech.sitting_date`. Scraper migration `c93f77e499cc` added both to production on 18 October 2026; see its section below. The SQL was captured by compiling each SQLModel statement from `api/crud/` with the Postgres dialect and literal parameters. The plans dated 14 October 2026 are plain `EXPLAIN`s taken read-only after the indexes were built, so no query was executed. The speech word search changed on 17 and 18 October 2026, and its date order changes again with the sitting-date index; "Ranking cost" holds its order clauses and timings. Five scraper migrations of 30 October 2026 change or add more indexes; they reached production on 31 October 2026 and are listed under "Indexes added on 31 October 2026". One more scraper migration, `52f4f7b77f1f` on the scraper's `feat/asked-by` branch, adds the table `report_asker`; production does not have it yet, and its indexes are listed under "Indexes of report_asker". The scraper's migration `c9e3a7d5f2b8` adds the table `report_asker_repeat`, listed under "Indexes of report_asker_repeat". The indexes of the tables behind the unreleased endpoints (report links, leave and seats, bills and Acts, offices, attached files, divisions and minutes) are in the sections from "Tables of the unreleased endpoints"; they were checked on the local copy `hansard_positions` only, not on production.
 
 Every index here except `ix_speech_transcript_tsv_sitting_date_rum` and the indexes of `report_asker` exists and is valid on production, and `alembic check` is clean against production. The scraper declares each one on its SQLModel classes. Five migrations built them:
 
@@ -598,6 +598,35 @@ HashAggregate  (cost=335.22..345.15 rows=993 width=4)
         ->  Bitmap Index Scan on ix_report_asker_speaker_id  (cost=0.00..16.05 rows=995 width=0)
               Index Cond: (speaker_id = ANY ('{1093,1199}'::integer[]))
 ```
+
+## Indexes of report_asker_repeat
+
+Scraper migration `c9e3a7d5f2b8` creates the table `report_asker_repeat` and its two indexes. It holds one row for each report where a repeated question counts, so a credit whose question is kept in three reports has three rows. Production does not have it yet. Until it does, a person's questions asked count and list and every parliamentary question's report page fail, because each reads the table. The API's `ReportAskerRepeat` model reads `id`, `kind`, `report_asker_id` and `kept_report_id`, and leaves out `rule`.
+
+```sql
+-- scraper migration c9e3a7d5f2b8
+CREATE UNIQUE INDEX uq_report_asker_repeat_report_asker_id_kept_report_id ON report_asker_repeat (report_asker_id, kept_report_id);
+CREATE INDEX ix_report_asker_repeat_kept_report_id ON report_asker_repeat (kept_report_id);
+```
+
+Three statements read the table:
+
+```sql
+-- report_ids_by_membership_ids (GET /people/{person_id}, GET /people/{person_id}/reports)
+SELECT DISTINCT report_asker.report_id  FROM report_asker  WHERE report_asker.speaker_id IN (1093, 1199) AND NOT (EXISTS (SELECT *  FROM report_asker_repeat  WHERE report_asker_repeat.report_asker_id = report_asker.id));
+
+-- report_asker_repeats_by_report_asker_ids (GET /reports/{report_slug})
+SELECT report_asker_repeat.id, report_asker_repeat.kind, report_asker_repeat.report_asker_id, report_asker_repeat.kept_report_id  FROM report_asker_repeat  WHERE report_asker_repeat.report_asker_id IN (101, 102, 103);
+
+-- continued_report_ids_by_kept_report_id (GET /reports/{report_slug})
+SELECT DISTINCT report_asker.report_id  FROM report_asker JOIN report_asker_repeat ON report_asker_repeat.report_asker_id = report_asker.id  WHERE report_asker_repeat.kept_report_id = 5 AND report_asker_repeat.kind = 'CONTINUED';
+```
+
+- The anti-join on the person page looks up `report_asker_repeat.report_asker_id` once for each credit of the person. The unique index starts with that column, so the lookup is an index probe and the table needs no third index.
+- The report page's first statement filters on `report_asker_id` for the few askers of one report, which the same unique index serves.
+- The reverse note filters on `kept_report_id`, which `ix_report_asker_repeat_kept_report_id` serves. The table is small (about 100 rows when filled), so the planner may read it with a sequential scan, which is cheap at that size.
+
+No plan is quoted here, because no local copy holds the filled table yet. The first `EXPLAIN` of each statement goes here after the scraper's supervised fill.
 
 ## Tables of the unreleased endpoints
 

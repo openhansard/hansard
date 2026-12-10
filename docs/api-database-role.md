@@ -157,6 +157,16 @@ GRANT SELECT ON report_search, report_search_word TO hansard_api;
 
 Done on production on 10 December 2026, with the scraper's `MAINTAIN` grant to `hansard_refresh`. Check it as `hansard_api` with `SELECT count(*) FROM report_search;`, which returns one row per report.
 
+## Repeated question marks
+
+The questions asked count and list, and every parliamentary question's report page, read the scraper's table `report_asker_repeat` from migration `c9e3a7d5f2b8`. The API model leaves out `rule`, and the grant covers the whole table. Run it as the owner role after the migration and before the site deploy, because those reads fail without it:
+
+```sql
+GRANT SELECT ON report_asker_repeat TO hansard_api;
+```
+
+Check it as `hansard_api` with `SELECT count(*) FROM report_asker_repeat;`, which returns one row. The scraper's `hansard_refresh` role needs its own `SELECT` and `INSERT` grants, which are in the scraper's `docs/refresh.md`.
+
 ## Check the role
 
 Connect as `hansard_api` and run:
