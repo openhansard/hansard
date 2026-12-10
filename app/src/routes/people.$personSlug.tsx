@@ -54,6 +54,7 @@ import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import { useAllPersonBills } from '@/hooks/useAllPersonBills'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { usePersonFeedLink } from '@/hooks/usePersonFeedLink'
 import { getAssemblyNotes } from '@/lib/assemblyNote'
 import { formatPersonTitleSuffix } from '@/lib/format'
 import {
@@ -131,6 +132,7 @@ export const Route = createFileRoute('/people/$personSlug')({
       person.data &&
         `${person.data.canonical_name}, ${formatPersonTitleSuffix(person.data.parliament_counts)}`
     )
+    usePersonFeedLink(person.data?.person_id, person.data?.canonical_name)
 
     useEffect(
       function redirectToCanonicalSlug() {
