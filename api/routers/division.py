@@ -5,11 +5,22 @@ from fastapi import APIRouter, Depends, Path, Query
 from sqlmodel import Session
 
 from database.engine import get_session
+from exceptions.base import ErrorCode
 from schemas.division import GetAllDivisionsResponse, GetDivisionResponse
 from services import division as division_service
-from utils.api_docs_text import PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION
+from utils.api_docs_text import (
+    GET_DIVISION_DESCRIPTION,
+    PARAMETER_DIVISION_NUMBER_DESCRIPTION,
+    PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
+)
+from utils.api_example import (
+    EXAMPLE_DIVISION_NUMBER,
+    EXAMPLE_DIVISION_REPORT_SLUG,
+    get_example_extra,
+)
+from utils.error_responses import get_error_responses
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE, NO_NUL_BYTE_PATTERN
-from validators.unreleased_endpoint import validate_can_read_unreleased_endpoint
+from validators.unreleased_endpoint import validate_can_read_division_endpoint
 
 _DEFAULT_PAGE_SIZE = 20
 _MAX_PAGE_SIZE = 100
@@ -55,12 +66,27 @@ def get_all_divisions(
 
 
 @router.get(
-    "/{division_id}",
+    "/{report_slug}/{division_number}",
     status_code=200,
-    dependencies=[Depends(validate_can_read_unreleased_endpoint)],
+    operation_id="getDivision",
+    summary="TODO(astra): summary of a few words. Gets one counted vote of a report with every name.",
+    description=GET_DIVISION_DESCRIPTION,
+    responses=get_error_responses(
+        ErrorCode.DIVISION_NOT_FOUND, ErrorCode.REPORT_TAKEN_DOWN
+    ),
+    dependencies=[Depends(validate_can_read_division_endpoint)],
 )
 def get_division(
-    division_id: int = Path(ge=1, le=MAX_INTEGER_COLUMN_VALUE),
+    report_slug: str = Path(
+        pattern=NO_NUL_BYTE_PATTERN,
+        json_schema_extra=get_example_extra(EXAMPLE_DIVISION_REPORT_SLUG),
+    ),
+    division_number: int = Path(
+        description=PARAMETER_DIVISION_NUMBER_DESCRIPTION,
+        ge=1,
+        le=MAX_INTEGER_COLUMN_VALUE,
+        json_schema_extra=get_example_extra(EXAMPLE_DIVISION_NUMBER),
+    ),
     session: Session = Depends(get_session),
 ) -> GetDivisionResponse:
-    return division_service.get_division(division_id, session)
+    return division_service.get_division(report_slug, division_number, session)

@@ -54,3 +54,5 @@ PARAMETER_MINISTRY_DESCRIPTION = "Ministry `slug` from `GET /offices/ministries`
 PARAMETER_MATCHES_PER_REPORT_DESCRIPTION = (
     "Max matching paragraphs returned per report."
 )
+GET_DIVISION_DESCRIPTION = "TODO(astra): description. Facts: a division is a counted vote; the latest one stored is 4 February 2025; recorded dissents are not in it."
+PARAMETER_DIVISION_NUMBER_DESCRIPTION = "TODO(astra): parameter description. Facts: the division's number within its report, in speech order, from 1; it is `division_number` on `GET /divisions` rows."

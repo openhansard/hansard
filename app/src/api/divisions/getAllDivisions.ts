@@ -22,6 +22,7 @@ export interface DivisionData {
   report_slug: string | null
   report_title: string | null
   report_type: ReportType | null
+  division_number: number | null
   speech_ordinal: number | null
   count_source: DivisionCountSource
   printed_counts: string

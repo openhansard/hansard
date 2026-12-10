@@ -16,6 +16,7 @@ _RELEASE_SETTING_NAMES = (
     "is_leave_endpoints_enabled",
     "is_report_link_endpoints_enabled",
     "is_attached_file_endpoints_enabled",
+    "is_division_endpoint_enabled",
 )
 _HEADING_ORDER = (
     "search",
@@ -29,7 +30,7 @@ _HEADING_ORDER = (
     "archive",
     "updates",
 )
-_RELEASED_OPERATION_COUNT = 27
+_RELEASED_OPERATION_COUNT = 28
 _HELD_FEATURE_STRINGS = (
     "seat.",
     "endpoint.not_found",

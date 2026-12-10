@@ -27,6 +27,7 @@ class AppSettings(BaseSettings):
     is_report_link_endpoints_enabled: bool = False
     is_attached_file_endpoints_enabled: bool = False
     is_division_question_enabled: bool = False
+    is_division_endpoint_enabled: bool = False
 
     @field_validator("is_public_mode", mode="before")
     @classmethod

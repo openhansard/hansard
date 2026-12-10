@@ -26,6 +26,7 @@ class Division(SQLModel, table=True):
     )
     printed_list: Optional[str] = None
     sprs_report_id: Optional[str] = None
+    report_division_number: Optional[int] = None
     question_text: Optional[str] = None
     question_source: DivisionQuestionSource = Field(
         sa_type=ENUM(

@@ -39,8 +39,16 @@ class CRUDDivision:
     def __init__(self, session: Session):
         self.session = session
 
-    def get(self, division_id: int) -> Optional[Division]:
-        return self.session.get(Division, division_id)
+    def get_by_sprs_report_ids_and_report_division_number(
+        self, sprs_report_ids: list[str], report_division_number: int
+    ) -> Optional[Division]:
+        statement = (
+            select(Division)
+            .where(col(Division.sprs_report_id).in_(sprs_report_ids))
+            .where(Division.report_division_number == report_division_number)
+            .order_by(col(Division.id))
+        )
+        return self.session.exec(statement).first()
 
     def get_all_by_sprs_report_id_and_list_status(
         self, sprs_report_id: str, list_status: DivisionListStatus

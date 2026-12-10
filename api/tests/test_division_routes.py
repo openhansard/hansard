@@ -6,15 +6,19 @@ from main import app
 from settings import settings
 
 _GATE_SETTING_NAME = "is_unreleased_endpoints_enabled"
-
-
-@pytest.mark.parametrize(
-    "path", ["/divisions/1", "/minutes", "/minutes?status=TEXT_STORED"]
+_DIVISION_SETTING_NAME = "is_division_endpoint_enabled"
+_HELD_PATHS_AND_SETTING_NAMES = (
+    ("/divisions/bill-750/1", _DIVISION_SETTING_NAME),
+    ("/minutes", _GATE_SETTING_NAME),
+    ("/minutes?status=TEXT_STORED", _GATE_SETTING_NAME),
 )
+
+
+@pytest.mark.parametrize("path, setting_name", _HELD_PATHS_AND_SETTING_NAMES)
 def test_a_division_or_minutes_endpoint_answers_404_while_the_setting_is_off(
-    path: str, monkeypatch: pytest.MonkeyPatch
+    path: str, setting_name: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(settings, _GATE_SETTING_NAME, False)
+    monkeypatch.setattr(settings, setting_name, False)
 
     response = TestClient(app).get(path)
 
@@ -22,12 +26,12 @@ def test_a_division_or_minutes_endpoint_answers_404_while_the_setting_is_off(
     assert response.json()["detail"]["error_code"] == ErrorCode.ENDPOINT_NOT_FOUND
 
 
-@pytest.mark.parametrize("path", ["/divisions/1", "/minutes"])
+@pytest.mark.parametrize("path, setting_name", _HELD_PATHS_AND_SETTING_NAMES)
 def test_a_query_parameter_cannot_turn_a_division_or_minutes_endpoint_on(
-    path: str, monkeypatch: pytest.MonkeyPatch
+    path: str, setting_name: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(settings, _GATE_SETTING_NAME, False)
+    monkeypatch.setattr(settings, setting_name, False)
 
-    response = TestClient(app).get(path, params={_GATE_SETTING_NAME: "true"})
+    response = TestClient(app).get(path, params={setting_name: "true"})
 
     assert response.status_code == ERRORS[ErrorCode.ENDPOINT_NOT_FOUND].status_code

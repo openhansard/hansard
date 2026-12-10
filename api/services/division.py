@@ -10,10 +10,13 @@ from crud.minutes import CRUDMinutes
 from crud.minutes_division import CRUDMinutesDivision
 from crud.report import CRUDReport
 from database.division import Division
+from database.division_vote import DivisionVote
+from database.person import Person
 from database.report import Report
 from exceptions.division import DivisionNotFoundException
 from exceptions.report import ReportTakenDownException
 from middleware.division_question import get_division_question_data
+from middleware.membership import get_membership_id_to_person
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.division import (
     DivisionData,
@@ -23,16 +26,19 @@ from schemas.division import (
     GetAllDivisionsResponse,
     GetDivisionResponse,
 )
+from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
 
 
-def _get_validated_division(division_id: int, session: Session) -> Division:
-    division = CRUDDivision(session).get(division_id)
+def _get_validated_division(
+    report_slug: str, division_number: int, session: Session
+) -> Division:
+    division = CRUDDivision(session).get_by_sprs_report_ids_and_report_division_number(
+        get_report_id_candidates(report_slug), division_number
+    )
     if division is None:
         raise DivisionNotFoundException
-    if division.sprs_report_id is not None and is_report_slug_taken_down(
-        division.sprs_report_id
-    ):
+    if is_report_slug_taken_down(report_slug):
         raise ReportTakenDownException
     return division
 
@@ -66,6 +72,7 @@ def _get_division_data(
         report_slug=None if report is None else get_report_slug(report.report_id),
         report_title=None if report is None else report.title,
         report_type=None if report is None else report.report_type,
+        division_number=division.report_division_number,
         speech_ordinal=division.speech_ordinal,
         count_source=division.count_source,
         printed_counts=division.printed_counts,
@@ -76,6 +83,27 @@ def _get_division_data(
         paired=division.paired,
         list_status=division.list_status,
         question=get_division_question_data(division),
+    )
+
+
+def _get_division_vote_data(
+    vote: DivisionVote, membership_id_to_person: dict[int, Person]
+) -> DivisionVoteData:
+    person = (
+        None
+        if vote.speaker_id is None
+        else membership_id_to_person.get(vote.speaker_id)
+    )
+    return DivisionVoteData(
+        printed_name=vote.printed_name,
+        vote_choice=vote.vote_choice,
+        list_source=vote.list_source,
+        membership_id=vote.speaker_id,
+        person_id=None if person is None else person.id,
+        person_slug=None if person is None else get_person_slug(person.canonical_name),
+        person_name=None if person is None else person.canonical_name,
+        party=vote.party,
+        is_party_uncertain=vote.is_party_uncertain,
     )
 
 
@@ -144,24 +172,23 @@ def get_all_divisions(
     )
 
 
-def get_division(division_id: int, session: Session) -> GetDivisionResponse:
-    division = _get_validated_division(division_id, session)
+def get_division(
+    report_slug: str, division_number: int, session: Session
+) -> GetDivisionResponse:
+    division = _get_validated_division(report_slug, division_number, session)
     division_data = _get_division_data(
         division, _get_report_id_to_report([division], session)
+    )
+    votes = CRUDDivisionVote(session).get_all_by_division_id(division.id)
+    membership_id_to_person = get_membership_id_to_person(
+        sorted({vote.speaker_id for vote in votes if vote.speaker_id is not None}),
+        session,
     )
     return GetDivisionResponse(
         **division_data.model_dump(),
         printed_list=division.printed_list,
         votes=[
-            DivisionVoteData(
-                printed_name=vote.printed_name,
-                vote_choice=vote.vote_choice,
-                list_source=vote.list_source,
-                membership_id=vote.speaker_id,
-                party=vote.party,
-                is_party_uncertain=vote.is_party_uncertain,
-            )
-            for vote in CRUDDivisionVote(session).get_all_by_division_id(division.id)
+            _get_division_vote_data(vote, membership_id_to_person) for vote in votes
         ],
         party_counts=[
             DivisionPartyCountData(

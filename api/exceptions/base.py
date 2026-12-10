@@ -160,7 +160,9 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
         "Ministry, portfolio, or office not found.",
     ),
     ErrorCode.DIVISION_NOT_FOUND: ErrorSpec(
-        status.HTTP_404_NOT_FOUND, "Division not found."
+        status.HTTP_404_NOT_FOUND,
+        "Division not found.",
+        "TODO(astra): error line. No division with this number is stored for this report, or no report has this slug.",
     ),
     ErrorCode.LEGISLATIVE_ASSEMBLY_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND,

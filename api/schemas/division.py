@@ -26,6 +26,7 @@ class DivisionData(BaseModel):
     report_slug: Optional[str]
     report_title: Optional[str]
     report_type: Optional[str]
+    division_number: Optional[int]
     speech_ordinal: Optional[int]
     count_source: DivisionCountSource
     printed_counts: str
@@ -51,6 +52,9 @@ class DivisionVoteData(BaseModel):
     vote_choice: DivisionVoteChoice
     list_source: DivisionVoteListSource
     membership_id: Optional[int]
+    person_id: Optional[int]
+    person_slug: Optional[str]
+    person_name: Optional[str]
     party: Optional[str]
     is_party_uncertain: bool
 
@@ -79,6 +83,8 @@ class GetDivisionResponse(BaseModel):
     parliament_number: int
     report_slug: Optional[str]
     report_title: Optional[str]
+    report_type: Optional[str]
+    division_number: Optional[int]
     speech_ordinal: Optional[int]
     count_source: DivisionCountSource
     printed_counts: str
@@ -88,6 +94,7 @@ class GetDivisionResponse(BaseModel):
     absent: Optional[int]
     paired: Optional[int]
     list_status: DivisionListStatus
+    question: Optional[DivisionQuestionData]
     printed_list: Optional[str]
     votes: list[DivisionVoteData]
     party_counts: list[DivisionPartyCountData]

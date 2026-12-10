@@ -1,3 +1,4 @@
+import type { DivisionQuestionData } from '@/api/divisions/getAllDivisions'
 import type {
   DivisionCountSource,
   DivisionListStatus,
@@ -5,12 +6,16 @@ import type {
   DivisionVoteListSource,
   MinutesDivisionPairing,
 } from '@/constants/divisions/enums'
+import type { ReportType } from '@/constants/reports/enums'
 
 export interface DivisionVoteData {
   printed_name: string
   vote_choice: DivisionVoteChoice
   list_source: DivisionVoteListSource
   membership_id: number | null
+  person_id: number | null
+  person_slug: string | null
+  person_name: string | null
   party: string | null
   is_party_uncertain: boolean
 }
@@ -39,6 +44,8 @@ export interface GetDivisionResponse {
   parliament_number: number
   report_slug: string | null
   report_title: string | null
+  report_type: ReportType | null
+  division_number: number | null
   speech_ordinal: number | null
   count_source: DivisionCountSource
   printed_counts: string
@@ -48,6 +55,7 @@ export interface GetDivisionResponse {
   absent: number | null
   paired: number | null
   list_status: DivisionListStatus
+  question: DivisionQuestionData | null
   printed_list: string | null
   votes: DivisionVoteData[]
   party_counts: DivisionPartyCountData[]

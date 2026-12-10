@@ -21,3 +21,8 @@ def validate_can_read_report_link_endpoint() -> None:
 def validate_can_read_attached_file_endpoint() -> None:
     if not settings.is_attached_file_endpoints_enabled:
         raise EndpointNotFoundException
+
+
+def validate_can_read_division_endpoint() -> None:
+    if not settings.is_division_endpoint_enabled:
+        raise EndpointNotFoundException

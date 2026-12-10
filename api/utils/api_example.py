@@ -11,6 +11,8 @@ EXAMPLE_PARLIAMENT_NUMBER = 15
 EXAMPLE_SSO_CODE = "AA2004"
 EXAMPLE_MINISTRY_SLUG = "health"
 EXAMPLE_SEARCH_QUERY = "healthcare"
+EXAMPLE_DIVISION_REPORT_SLUG = "bill-750"
+EXAMPLE_DIVISION_NUMBER = 1
 
 
 def get_example_extra(example: str | int) -> dict[str, str | int]:

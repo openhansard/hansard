@@ -9,6 +9,7 @@ from database.division_party_count import DivisionPartyCount
 from database.division_vote import DivisionVote
 from database.minutes import Minutes
 from database.minutes_division import MinutesDivision
+from database.person import Person
 from database.report import Report
 from enums import (
     DivisionCountSource,
@@ -34,7 +35,10 @@ _MINUTES_ONLY_DIVISION_ID = 3
 _TAKEN_DOWN_DIVISION_ID = 2
 _VISIBLE_DIVISION_ID = 1
 _TAKEN_DOWN_REPORT_ROW_ID = 22
-_UNKNOWN_DIVISION_ID = 99
+_UNKNOWN_DIVISION_NUMBER = 99
+_DIVISION_NUMBER = 1
+_LINKED_MEMBERSHIP_ID = 40
+_LINKED_PERSON_ID = 7
 
 
 def _get_report(row_id: int, report_key: str) -> Report:
@@ -58,6 +62,7 @@ def _get_division(
         id=division_id,
         sitting_date=sitting_date,
         parliament_number=1,
+        report_division_number=None if sprs_report_id is None else _DIVISION_NUMBER,
         speech_ordinal=None if sprs_report_id is None else 4,
         count_source=(
             DivisionCountSource.MINUTES
@@ -98,7 +103,7 @@ class _World:
                 party="PAP",
                 is_party_uncertain=False,
                 division_id=_VISIBLE_DIVISION_ID,
-                speaker_id=40,
+                speaker_id=_LINKED_MEMBERSHIP_ID,
             ),
             DivisionVote(
                 id=2,
@@ -167,9 +172,14 @@ class _World:
             def __init__(self, session: Session):
                 pass
 
-            def get(self, division_id: int) -> Optional[Division]:
+            def get_by_sprs_report_ids_and_report_division_number(
+                self, sprs_report_ids: list[str], report_division_number: int
+            ) -> Optional[Division]:
                 for division in world.divisions:
-                    if division.id == division_id:
+                    if (
+                        division.sprs_report_id in sprs_report_ids
+                        and division.report_division_number == report_division_number
+                    ):
                         return division
                 return None
 
@@ -249,6 +259,21 @@ class _World:
             def get_by_ids(self, minutes_ids: list[int]) -> list[Minutes]:
                 return [world.minutes] if world.minutes.id in minutes_ids else []
 
+        def _get_membership_id_to_person(
+            membership_ids: list[int], session: Session
+        ) -> dict[int, Person]:
+            return {
+                membership_id: Person(
+                    id=_LINKED_PERSON_ID, canonical_name="Linked Member"
+                )
+                for membership_id in membership_ids
+            }
+
+        self._monkeypatch.setattr(
+            division_service,
+            "get_membership_id_to_person",
+            _get_membership_id_to_person,
+        )
         for name, fake in (
             ("CRUDDivision", _FakeDivision),
             ("CRUDReport", _FakeReport),
@@ -282,54 +307,50 @@ def _get_all(
     )
 
 
-def _get_one(division_id: int) -> GetDivisionResponse:
-    return division_service.get_division(division_id, None)  # type: ignore[arg-type]
+def _get_one(
+    report_slug: str, division_number: int = _DIVISION_NUMBER
+) -> GetDivisionResponse:
+    return division_service.get_division(
+        report_slug,
+        division_number,
+        None,  # type: ignore[arg-type]
+    )
 
 
 def test_an_unknown_division_raises_not_found(world: _World) -> None:
     with pytest.raises(DivisionNotFoundException):
-        _get_one(_UNKNOWN_DIVISION_ID)
+        _get_one("visible", _UNKNOWN_DIVISION_NUMBER)
 
 
 def test_a_division_of_a_taken_down_report_raises_taken_down(world: _World) -> None:
     world.take_down("hidden")
 
     with pytest.raises(ReportTakenDownException):
-        _get_one(_TAKEN_DOWN_DIVISION_ID)
+        _get_one("hidden")
 
 
 def test_a_division_of_a_report_not_taken_down_is_served(world: _World) -> None:
     world.take_down("hidden")
 
-    assert _get_one(_VISIBLE_DIVISION_ID).id == _VISIBLE_DIVISION_ID
-
-
-def test_a_division_with_no_report_is_served_while_reports_are_taken_down(
-    world: _World,
-) -> None:
-    world.take_down("hidden", "visible")
-
-    division = _get_one(_MINUTES_ONLY_DIVISION_ID)
-
-    assert division.report_slug is None
-    assert division.report_title is None
-    assert division.speech_ordinal is None
-    assert division.count_source == DivisionCountSource.MINUTES
+    assert _get_one("visible").id == _VISIBLE_DIVISION_ID
 
 
 def test_a_division_answers_the_report_slug_without_the_stored_suffix(
     world: _World,
 ) -> None:
-    division = _get_one(_VISIBLE_DIVISION_ID)
+    division = _get_one("visible")
 
     assert division.report_slug == "visible"
     assert division.report_title == "title of visible"
+    assert division.report_type == ReportType.MOTION
+    assert division.division_number == _DIVISION_NUMBER
+    assert division.question is None
 
 
 def test_a_division_goes_out_with_the_counts_and_list_as_printed(
     world: _World,
 ) -> None:
-    division = _get_one(_VISIBLE_DIVISION_ID)
+    division = _get_one("visible")
 
     assert division.printed_counts == _PRINTED_COUNTS
     assert division.printed_list == _PRINTED_LIST
@@ -341,21 +362,24 @@ def test_a_division_goes_out_with_the_counts_and_list_as_printed(
 def test_an_unlinked_vote_goes_out_with_its_printed_name_and_no_membership(
     world: _World,
 ) -> None:
-    votes = _get_one(_VISIBLE_DIVISION_ID).votes
+    votes = _get_one("visible").votes
 
-    assert [vote.membership_id for vote in votes] == [40, None]
+    assert [vote.membership_id for vote in votes] == [_LINKED_MEMBERSHIP_ID, None]
+    assert [vote.person_id for vote in votes] == [_LINKED_PERSON_ID, None]
+    assert [vote.person_slug for vote in votes] == ["linked-member", None]
+    assert [vote.person_name for vote in votes] == ["Linked Member", None]
     assert votes[1].printed_name == _PRINTED_NAME
     assert votes[1].party is None
 
 
 def test_a_division_carries_its_party_counts(world: _World) -> None:
-    party_counts = _get_one(_VISIBLE_DIVISION_ID).party_counts
+    party_counts = _get_one("visible").party_counts
 
     assert [(count.party, count.member_count) for count in party_counts] == [("PAP", 1)]
 
 
 def test_a_division_carries_its_minutes_as_printed(world: _World) -> None:
-    minutes = _get_one(_VISIBLE_DIVISION_ID).minutes
+    minutes = _get_one("visible").minutes
 
     assert minutes is not None
     assert minutes.sitting_date == date(2020, 3, 1)
@@ -365,7 +389,7 @@ def test_a_division_carries_its_minutes_as_printed(world: _World) -> None:
 
 
 def test_a_division_with_no_minutes_has_a_null_minutes_field(world: _World) -> None:
-    assert _get_one(_MINUTES_ONLY_DIVISION_ID).minutes is None
+    assert _get_one("hidden").minutes is None
 
 
 def test_the_list_passes_the_taken_down_report_ids_to_both_reads(

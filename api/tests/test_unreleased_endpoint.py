@@ -16,6 +16,7 @@ _RELEASE_SETTING_NAMES = (
     _LEAVE_SETTING_NAME,
     "is_report_link_endpoints_enabled",
     "is_attached_file_endpoints_enabled",
+    "is_division_endpoint_enabled",
 )
 _HELD_PATHS_AND_SETTING_NAMES = (
     ("/people/1/leave-periods", _LEAVE_SETTING_NAME),
