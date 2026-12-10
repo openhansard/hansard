@@ -7,6 +7,7 @@ import {
   groupFootnoteFactsBySource,
   isActCodeMatch,
   isDateInRange,
+  isIsoDate,
   isSearchBusyError,
   isSearchRateLimitedError,
 } from '@/lib/utils'
@@ -152,5 +153,20 @@ describe('isActCodeMatch', () => {
     expect(isActCodeMatch('   ', 'MDA1973')).toBe(false)
     expect(isActCodeMatch('MD', 'MDA1973')).toBe(false)
     expect(isActCodeMatch('MDA1974', 'MDA1973')).toBe(false)
+  })
+})
+
+describe('isIsoDate', () => {
+  it('accepts valid YYYY-MM-DD calendar dates', () => {
+    expect(isIsoDate('2026-12-10')).toBe(true)
+    expect(isIsoDate('2024-02-29')).toBe(true)
+  })
+
+  it('rejects non-dates and impossible calendar dates', () => {
+    expect(isIsoDate('abc')).toBe(false)
+    expect(isIsoDate('2026-2-9')).toBe(false)
+    expect(isIsoDate('2023-02-29')).toBe(false)
+    expect(isIsoDate('2026-13-01')).toBe(false)
+    expect(isIsoDate('2026-04-31')).toBe(false)
   })
 })

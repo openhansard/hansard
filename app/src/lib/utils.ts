@@ -36,6 +36,7 @@ import type {
   SeatNote,
 } from '@/types/people/interfaces'
 import { clsx, type ClassValue } from 'clsx'
+import { isValid, parseISO } from 'date-fns'
 import { toast } from 'sonner'
 import { twMerge } from 'tailwind-merge'
 import { z } from 'zod'
@@ -430,6 +431,12 @@ export function getMinistryName(
 
 export function buildSpeechAnchorId(ordinal: number): string {
   return `s${ordinal}`
+}
+
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
+export function isIsoDate(value: string): boolean {
+  return ISO_DATE_PATTERN.test(value) && isValid(parseISO(value))
 }
 
 export function getIsoDateYear(isoDate: string): number {
