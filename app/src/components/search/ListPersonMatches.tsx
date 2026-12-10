@@ -148,7 +148,13 @@ export function ListPersonMatches({
                 <p>
                   <Link
                     to="/search"
-                    search={{ person: person.person_id }}
+                    search={(previous) => ({
+                      parliament: previous.parliament,
+                      from: previous.from,
+                      to: previous.to,
+                      type: previous.type,
+                      person: person.person_id,
+                    })}
                     className={LINK_CLASS_NAME}
                   >
                     Speeches by {person.canonical_name}
