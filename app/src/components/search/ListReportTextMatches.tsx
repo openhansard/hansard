@@ -14,6 +14,9 @@ import {
   REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION,
   REPORT_MATCHES_PLURAL_NOUN,
   REPORT_MATCHES_SINGULAR_NOUN,
+  REPORT_SINGULAR_NOUN,
+  REPORTS_EMPTY_TITLE,
+  REPORTS_PLURAL_NOUN,
 } from '@/constants/search/constants'
 import { formatParliament, formatSittingDate } from '@/lib/format'
 import { buildSpeechAnchorId, isTextPublished } from '@/lib/utils'
@@ -46,7 +49,7 @@ export function ListReportTextMatches({
         <div role="status">
           <NoticeEmpty
             icon={SearchX}
-            title={REPORT_MATCHES_EMPTY_TITLE}
+            title={hasWords ? REPORT_MATCHES_EMPTY_TITLE : REPORTS_EMPTY_TITLE}
             description={
               hasWords
                 ? REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION
@@ -58,10 +61,15 @@ export function ListReportTextMatches({
       ) : (
         <>
           <TextMatchCount
+            shownCount={hasWords ? undefined : results.length}
             totalCount={totalCount}
             isTotalCapped={isTotalCapped}
-            singularNoun={REPORT_MATCHES_SINGULAR_NOUN}
-            pluralNoun={REPORT_MATCHES_PLURAL_NOUN}
+            singularNoun={
+              hasWords ? REPORT_MATCHES_SINGULAR_NOUN : REPORT_SINGULAR_NOUN
+            }
+            pluralNoun={
+              hasWords ? REPORT_MATCHES_PLURAL_NOUN : REPORTS_PLURAL_NOUN
+            }
             hasWords={hasWords}
             exactWord={exactWord}
             sortControl={sortControl}

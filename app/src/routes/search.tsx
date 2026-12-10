@@ -4,7 +4,6 @@ import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { useGetPerson } from '@/api/people/getPerson'
 import { useGetSearchReportMatches } from '@/api/search/getSearchReportMatches'
-import { useGetSearchReports } from '@/api/search/getSearchReports'
 import type {
   GetSearchSpeechesRequest,
   GetSearchSpeechesResponse,
@@ -17,7 +16,6 @@ import { FormSearch } from '@/components/search/FormSearch'
 import { FormSearchSort } from '@/components/search/FormSearchSort'
 import { ListActiveFilters } from '@/components/search/ListActiveFilters'
 import { ListPersonMatches } from '@/components/search/ListPersonMatches'
-import { ListReportMatches } from '@/components/search/ListReportMatches'
 import { ListReportTextMatches } from '@/components/search/ListReportTextMatches'
 import { ListSpeechMatches } from '@/components/search/ListSpeechMatches'
 import { NoticeErrorParliaments } from '@/components/search/NoticeErrorParliaments'
@@ -54,14 +52,15 @@ import {
 import { ReportType } from '@/constants/reports/enums'
 import {
   NO_PERSON_ID,
+  REPORT_MATCHES_HEADING,
   REPORT_MATCHES_PLURAL_NOUN,
   REPORTS_HEADING,
+  REPORTS_PLURAL_NOUN,
   SEARCH_WORDS_INPUT_ID,
   SEARCH_WORDS_MAX_LENGTH,
   SEARCH_WORDS_TOO_LONG_NOTICE,
   SPEECH_MATCHES_HEADING,
   SPEECHES_HEADING,
-  TITLE_MATCHES_HEADING,
 } from '@/constants/search/constants'
 import { SearchSort, SearchTab } from '@/constants/search/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -195,7 +194,10 @@ export const Route = createFileRoute('/search')({
     // NOTE: a report title carries no seat, and the Act page already lists an Act's reports by title, so a seat or Act filter leaves only the speeches
     const canSearchReports =
       canSearch && !hasConstituency && !hasAct && (hasWords || !hasPerson)
-    const isReportMatchesTab = tab === SearchTab.REPORTS
+    // NOTE: tab=titles is the address the Titles tab had, so an old link opens Report matches where that tab is offered
+    const isReportMatchesTab =
+      tab === SearchTab.REPORTS ||
+      (tab === SearchTab.TITLES && canSearchReports)
     // NOTE: the Reports panel opens at relevance while paragraph results stay newest first
     const defaultSort = isReportMatchesTab
       ? SearchSort.RELEVANCE
@@ -205,6 +207,9 @@ export const Route = createFileRoute('/search')({
       : getSortWithoutWords(sort)
     const listedSort = hasWords
       ? (sort ?? SearchSort.DATE)
+      : getSortWithoutWords(sort)
+    const reportMatchesSort = hasWords
+      ? (sort ?? SearchSort.RELEVANCE)
       : getSortWithoutWords(sort)
     const personName = personDetail.data?.canonical_name
     const canNameAct = hasWords && !hasAct && !hasSearchOperatorWord(words)
@@ -224,7 +229,7 @@ export const Route = createFileRoute('/search')({
       actTitle,
       ministryName
     )
-    const reportsHeading = hasWords ? TITLE_MATCHES_HEADING : REPORTS_HEADING
+    const reportsHeading = hasWords ? REPORT_MATCHES_HEADING : REPORTS_HEADING
     useDocumentTitle(
       ...(hasWords
         ? [words, 'Search']
@@ -250,22 +255,8 @@ export const Route = createFileRoute('/search')({
     const speeches = useGetSearchSpeeches(
       canSearch ? speechesRequest : undefined
     )
-    const reports = useGetSearchReports(
-      canSearchReports
-        ? {
-            q: words,
-            parliament_number: parliament,
-            date_from: from,
-            date_to: to,
-            report_type: type,
-            is_text_available: hasPerson ? false : undefined,
-            ministry,
-            sort: listedSort,
-          }
-        : undefined
-    )
     const reportMatches = useGetSearchReportMatches(
-      isReportMatchesTab && canSearch
+      canSearchReports || (isReportMatchesTab && canSearch)
         ? {
             q: words,
             parliament_number: parliament,
@@ -275,7 +266,7 @@ export const Route = createFileRoute('/search')({
             ministry,
             person_id: person,
             act,
-            sort: resultSort,
+            sort: reportMatchesSort,
           }
         : undefined
     )
@@ -290,10 +281,6 @@ export const Route = createFileRoute('/search')({
 
     function retryReportMatches() {
       void reportMatches.refetch()
-    }
-
-    function retryReports() {
-      void reports.refetch()
     }
 
     function applySearch(values: FormSearchValues) {
@@ -335,10 +322,6 @@ export const Route = createFileRoute('/search')({
 
     function loadMoreReportMatches() {
       void reportMatches.fetchNextPage()
-    }
-
-    function loadMoreReports() {
-      void reports.fetchNextPage()
     }
 
     function changeTab(nextTab: string) {
@@ -576,93 +559,6 @@ export const Route = createFileRoute('/search')({
       )
     }
 
-    function renderReports() {
-      if (reports.isLoading || isLoadingPersonMatches)
-        return (
-          <SkeletonSearchResults
-            rowCount={SEARCH_SKELETON_ROW_COUNT}
-            hasCountLine
-            hasWordFormsNote={hasWords}
-            exactWord={exactWord}
-            hasSnippets={false}
-            pluralNoun={hasWords ? 'title matches' : 'reports'}
-            sortControl={renderSortControl()}
-          />
-        )
-      if (reports.isLoadingError || !reports.data) {
-        if (isSearchMinistryNotFoundError(reports.error))
-          return <NoticeSearchMinistryNotFound ministry={ministry ?? ''} />
-        if (isSearchTimedOutError(reports.error)) return renderSearchTimedOut()
-        if (isSearchExcludedWordsOnlyError(reports.error))
-          return <NoticeErrorSearchExcludedWordsOnly />
-        if (isSearchTooManyAlternativesError(reports.error))
-          return <NoticeErrorSearchTooManyAlternatives />
-        if (isSearchConnectorWithoutOperandError(reports.error))
-          return <NoticeErrorSearchConnectorWithoutOperand />
-        if (isSearchWildcardRootTooShortError(reports.error))
-          return <NoticeErrorSearchWildcardRootTooShort />
-        if (isSearchTooManyDistanceChecksError(reports.error))
-          return <NoticeErrorSearchTooManyDistanceChecks />
-        if (isSearchWildcardInNegatedProximityError(reports.error))
-          return <NoticeErrorSearchWildcardInNegatedProximity />
-        if (isSearchBusyError(reports.error)) {
-          return (
-            <NoticeErrorSearchBusy
-              onRetry={retryReports}
-              isRetrying={reports.isRefetching}
-            />
-          )
-        }
-        if (isSearchRateLimitedError(reports.error)) {
-          return (
-            <NoticeErrorSearchRateLimited
-              onRetry={retryReports}
-              isRetrying={reports.isRefetching}
-            />
-          )
-        }
-        return (
-          <NoticeErrorSearch
-            onRetry={retryReports}
-            isRetrying={reports.isRefetching}
-          />
-        )
-      }
-      const [firstPage] = reports.data.pages
-      const results = reports.data.pages.flatMap((page) => page.results)
-      return (
-        <div className="space-y-4">
-          <ListReportMatches
-            results={results}
-            hasWords={hasWords}
-            exactWord={exactWord}
-            highlightWords={hasWords ? words : undefined}
-            totalCount={firstPage.total_count}
-            isTotalCapped={firstPage.is_total_capped}
-            sortControl={renderSortControl()}
-          />
-          <PaginationInfiniteScroll
-            hasNextPage={reports.hasNextPage && !reports.isPlaceholderData}
-            isFetchingNextPage={reports.isFetchingNextPage}
-            isFetchNextPageError={reports.isFetchNextPageError}
-            onLoadMore={loadMoreReports}
-            loadingRows={
-              <SkeletonSearchResults
-                rowCount={NEXT_PAGE_SKELETON_ROW_COUNT}
-                hasCountLine={false}
-                hasWordFormsNote={false}
-                exactWord={undefined}
-                hasSnippets={false}
-              />
-            }
-            shownCount={results.length}
-            totalCount={firstPage.total_count}
-            isTotalCapped={firstPage.is_total_capped}
-          />
-        </div>
-      )
-    }
-
     function renderReportMatches() {
       if (reportMatches.isLoading || isLoadingPersonMatches)
         return (
@@ -672,7 +568,9 @@ export const Route = createFileRoute('/search')({
             hasWordFormsNote={hasWords}
             exactWord={exactWord}
             hasSnippets={false}
-            pluralNoun={REPORT_MATCHES_PLURAL_NOUN}
+            pluralNoun={
+              hasWords ? REPORT_MATCHES_PLURAL_NOUN : REPORTS_PLURAL_NOUN
+            }
             sortControl={renderSortControl()}
           />
         )
@@ -788,7 +686,7 @@ export const Route = createFileRoute('/search')({
       }
       return canSearchReports ? (
         <Tabs
-          value={tab ?? SearchTab.SPEECHES}
+          value={isReportMatchesTab ? SearchTab.REPORTS : SearchTab.SPEECHES}
           onValueChange={changeTab}
           className="gap-4"
         >
@@ -797,9 +695,9 @@ export const Route = createFileRoute('/search')({
               {hasWords ? SPEECH_MATCHES_HEADING : SPEECHES_HEADING}
               {renderTabCount(speeches.data?.pages[0])}
             </TabsTrigger>
-            <TabsTrigger value={SearchTab.TITLES}>
+            <TabsTrigger value={SearchTab.REPORTS}>
               {reportsHeading}
-              {renderTabCount(reports.data?.pages[0])}
+              {renderTabCount(reportMatches.data?.pages[0])}
             </TabsTrigger>
           </TabsList>
           <TabsContent value={SearchTab.SPEECHES}>
@@ -807,12 +705,8 @@ export const Route = createFileRoute('/search')({
             {renderSpeeches()}
           </TabsContent>
           <TabsContent value={SearchTab.REPORTS}>
-            <h2 className="sr-only">{REPORTS_HEADING}</h2>
-            {renderReportMatches()}
-          </TabsContent>
-          <TabsContent value={SearchTab.TITLES}>
             <h2 className="sr-only">{reportsHeading}</h2>
-            {renderReports()}
+            {renderReportMatches()}
           </TabsContent>
         </Tabs>
       ) : (

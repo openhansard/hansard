@@ -86,6 +86,8 @@ from schemas.report import (
 )
 from schemas.search import (
     ReportMatchData,
+    ReportWordsMatchData,
+    SearchReportMatchesResponse,
     SearchReportsResponse,
     SearchSpeechesResponse,
     SpeechMatchData,
@@ -136,6 +138,7 @@ from validators.request_limits import (
 )
 from validators.search import (
     MAX_SEARCH_QUERY_GROUP_COUNT,
+    validate_can_search_report_matches,
     validate_can_search_reports,
     validate_can_search_speeches,
 )
@@ -885,8 +888,8 @@ _SPEECH_MATCH_NOUN = "speech match"
 _SPEECH_MATCHES_NOUN = "speech matches"
 _SPEECH_NOUN = "speech"
 _SPEECHES_NOUN = "speeches"
-_TITLE_MATCH_NOUN = "title match"
-_TITLE_MATCHES_NOUN = "title matches"
+_REPORT_MATCH_NOUN = "report match"
+_REPORT_MATCHES_NOUN = "report matches"
 _REPORT_NOUN = "report"
 _REPORTS_NOUN = "reports"
 _PERSON_NOUN = "person"
@@ -902,15 +905,11 @@ _NO_SPEECH_MATCHES_OPERATOR_WORDS_NOTE = (
     'No speech matches. Try using fewer words. Common words like "the" are ignored.'
 )
 _NO_SPEECHES_NOTE = "No speeches. Try a wider date range or another Parliament."
-_NO_TITLE_MATCHES_NOTE = (
-    "No title matches. All search terms must appear in the title. "
-    'Try using fewer words. Common words like "the" are ignored.'
-)
-_NO_TITLE_MATCHES_OPERATOR_WORDS_NOTE = (
-    'No title matches. Try using fewer words. Common words like "the" are ignored.'
+_NO_REPORT_MATCHES_NOTE = (
+    'No report matches. Try using fewer words. Common words like "the" are ignored.'
 )
 _NO_REPORTS_NOTE = "No reports. Try a wider date range or another Parliament."
-_TITLE_MATCHES_LINK_TEXT = "Title matches"
+_REPORT_MATCHES_LINK_TEXT = "Report matches"
 _REPORTS_LINK_TEXT = "Reports"
 _SPEECH_MATCHES_LINK_TEXT = "Speech matches"
 _SPEECHES_LINK_TEXT = "Speeches"
@@ -959,6 +958,7 @@ _SEARCH_FAILED_NOTE = "Couldn't run the search."
 
 class _SearchTab(StrEnum):
     TITLES = "titles"
+    REPORTS = "reports"
 
 
 class _SearchPageParameters(BaseModel):
@@ -2624,6 +2624,24 @@ def _get_report_match_item_html(report_match: ReportMatchData, query: str) -> st
     )
 
 
+def _get_report_words_match_item_html(
+    report_match: ReportWordsMatchData, query: str
+) -> str:
+    anchor = (
+        ""
+        if report_match.speech_ordinal is None
+        else f"#s{report_match.speech_ordinal}"
+    )
+    report_url = (
+        f"{_get_highlighted_report_url(report_match.report_slug, query)}{anchor}"
+    )
+    return (
+        f'<li><a href="{escape(report_url)}">{escape(report_match.title)}</a>, '
+        f'<time datetime="{escape(report_match.sitting_date.isoformat())}">'
+        f"{escape(get_sitting_date_label(report_match.sitting_date))}</time></li>"
+    )
+
+
 def _get_match_count_html(
     total_count: int, is_total_capped: bool, singular_noun: str, plural_noun: str
 ) -> str:
@@ -2647,8 +2665,8 @@ def _get_search_url(
     return f"{_SEARCH_PATH}?{search_query}"
 
 
-# NOTE: a report title carries no seat and no Act, so the app offers title matches only without a seat or Act filter, and without words only when no person is chosen
-def _is_title_search_offered(parameters: _SearchPageParameters) -> bool:
+# NOTE: a report title carries no seat and no Act, so the app offers the Reports tab only without a seat or Act filter, and without words only when no person is chosen
+def _is_report_search_offered(parameters: _SearchPageParameters) -> bool:
     return (
         parameters.constituency is None
         and parameters.act_sso_code is None
@@ -2659,26 +2677,42 @@ def _is_title_search_offered(parameters: _SearchPageParameters) -> bool:
     )
 
 
-def _should_search_titles(
+# NOTE: with no words an old tab=titles address keeps listing reports by date, as the app's Reports tab does
+def _should_list_reports(tab: Optional[str], parameters: _SearchPageParameters) -> bool:
+    return (
+        tab == _SearchTab.TITLES
+        and _is_query_without_search_words(parameters.query)
+        and _is_report_search_offered(parameters)
+    )
+
+
+# NOTE: the app's Reports tab searches whole reports, and opens an old tab=titles address that has words
+def _should_search_report_matches(
     tab: Optional[str], parameters: _SearchPageParameters
 ) -> bool:
-    return tab == _SearchTab.TITLES and _is_title_search_offered(parameters)
+    if tab == _SearchTab.REPORTS:
+        return True
+    return (
+        tab == _SearchTab.TITLES
+        and not _is_query_without_search_words(parameters.query)
+        and _is_report_search_offered(parameters)
+    )
 
 
-def _get_title_search_lines(
+def _get_report_search_lines(
     query_parameters: Mapping[str, str],
     parameters: _SearchPageParameters,
     is_query_without_search_words: bool,
 ) -> list[str]:
-    if not _is_title_search_offered(parameters):
+    if not _is_report_search_offered(parameters):
         return []
-    link_text = (
-        _REPORTS_LINK_TEXT
-        if is_query_without_search_words
-        else _TITLE_MATCHES_LINK_TEXT
-    )
-    title_search_url = _get_search_url(query_parameters, _SearchTab.TITLES, None)
-    return [f'<p><a href="{escape(title_search_url)}">{link_text}</a></p>']
+    if is_query_without_search_words:
+        report_list_url = _get_search_url(query_parameters, _SearchTab.TITLES, None)
+        return [f'<p><a href="{escape(report_list_url)}">{_REPORTS_LINK_TEXT}</a></p>']
+    report_matches_url = _get_search_url(query_parameters, _SearchTab.REPORTS, None)
+    return [
+        f'<p><a href="{escape(report_matches_url)}">{_REPORT_MATCHES_LINK_TEXT}</a></p>'
+    ]
 
 
 def _get_speech_search_line(
@@ -2728,7 +2762,7 @@ def _get_search_results_html(
     search_speeches_response: SearchSpeechesResponse,
 ) -> str:
     is_query_without_search_words = _is_query_without_search_words(parameters.query)
-    title_search_lines = _get_title_search_lines(
+    report_search_lines = _get_report_search_lines(
         query_parameters, parameters, is_query_without_search_words
     )
     if search_speeches_response.results == []:
@@ -2742,7 +2776,7 @@ def _get_search_results_html(
             )
         )
         return _get_search_html(
-            title, [*title_search_lines, f"<p>{escape(no_results_note)}</p>"]
+            title, [*report_search_lines, f"<p>{escape(no_results_note)}</p>"]
         )
     return _get_search_html(
         title,
@@ -2757,7 +2791,7 @@ def _get_search_results_html(
                     else _SPEECH_MATCHES_NOUN
                 ),
             ),
-            *title_search_lines,
+            *report_search_lines,
             "<ol>",
             *[
                 _get_speech_match_item_html(speech_match, parameters.query)
@@ -2774,28 +2808,16 @@ def _get_search_results_html(
     )
 
 
-def _get_title_search_results_html(
+def _get_report_list_results_html(
     title: str,
     query_parameters: Mapping[str, str],
     parameters: _SearchPageParameters,
     search_reports_response: SearchReportsResponse,
 ) -> str:
-    is_query_without_search_words = _is_query_without_search_words(parameters.query)
-    speech_search_line = _get_speech_search_line(
-        query_parameters, is_query_without_search_words
-    )
+    speech_search_line = _get_speech_search_line(query_parameters, True)
     if search_reports_response.results == []:
-        no_results_note = (
-            _NO_REPORTS_NOTE
-            if is_query_without_search_words
-            else (
-                _NO_TITLE_MATCHES_OPERATOR_WORDS_NOTE
-                if is_operator_word_in_query(parameters.query)
-                else _NO_TITLE_MATCHES_NOTE
-            )
-        )
         return _get_search_html(
-            title, [speech_search_line, f"<p>{escape(no_results_note)}</p>"]
+            title, [speech_search_line, f"<p>{escape(_NO_REPORTS_NOTE)}</p>"]
         )
     return _get_search_html(
         title,
@@ -2803,12 +2825,8 @@ def _get_title_search_results_html(
             _get_match_count_html(
                 search_reports_response.total_count,
                 search_reports_response.is_total_capped,
-                _REPORT_NOUN if is_query_without_search_words else _TITLE_MATCH_NOUN,
-                (
-                    _REPORTS_NOUN
-                    if is_query_without_search_words
-                    else _TITLE_MATCHES_NOUN
-                ),
+                _REPORT_NOUN,
+                _REPORTS_NOUN,
             ),
             speech_search_line,
             "<ol>",
@@ -2822,6 +2840,55 @@ def _get_title_search_results_html(
                 _SearchTab.TITLES,
                 parameters.page,
                 search_reports_response.has_next_page,
+            ),
+        ],
+    )
+
+
+def _get_report_matches_results_html(
+    title: str,
+    query_parameters: Mapping[str, str],
+    parameters: _SearchPageParameters,
+    search_report_matches_response: SearchReportMatchesResponse,
+) -> str:
+    is_query_without_search_words = _is_query_without_search_words(parameters.query)
+    speech_search_line = _get_speech_search_line(
+        query_parameters, is_query_without_search_words
+    )
+    if search_report_matches_response.results == []:
+        no_results_note = (
+            _NO_REPORTS_NOTE
+            if is_query_without_search_words
+            else _NO_REPORT_MATCHES_NOTE
+        )
+        return _get_search_html(
+            title, [speech_search_line, f"<p>{escape(no_results_note)}</p>"]
+        )
+    return _get_search_html(
+        title,
+        [
+            _get_match_count_html(
+                search_report_matches_response.total_count,
+                search_report_matches_response.is_total_capped,
+                _REPORT_NOUN if is_query_without_search_words else _REPORT_MATCH_NOUN,
+                (
+                    _REPORTS_NOUN
+                    if is_query_without_search_words
+                    else _REPORT_MATCHES_NOUN
+                ),
+            ),
+            speech_search_line,
+            "<ol>",
+            *[
+                _get_report_words_match_item_html(report_match, parameters.query)
+                for report_match in search_report_matches_response.results
+            ],
+            "</ol>",
+            *_get_next_page_lines(
+                query_parameters,
+                _SearchTab.REPORTS,
+                parameters.page,
+                search_report_matches_response.has_next_page,
             ),
         ],
     )
@@ -3682,28 +3749,20 @@ def _get_people_page_text_html() -> str:
         return _NO_PAGE_TEXT
 
 
-# NOTE: the app asks only for title matches without text while a person is chosen, so the page text asks for the same
-def _get_is_text_available_filter(person_id: Optional[int]) -> Optional[bool]:
-    if person_id is None:
-        return None
-    return False
-
-
-def _get_title_search_html(
+def _get_report_list_html(
     title: str, query_parameters: Mapping[str, str], parameters: _SearchPageParameters
 ) -> str:
-    is_text_available = _get_is_text_available_filter(parameters.person_id)
     validate_can_search_reports(
         parameters.query,
         parameters.parliament_number,
         parameters.date_from,
         parameters.date_to,
         parameters.report_type,
-        is_text_available,
+        None,
         parameters.ministry_slug,
     )
     with Session(search_engine) as session:
-        return _get_title_search_results_html(
+        return _get_report_list_results_html(
             title,
             query_parameters,
             parameters,
@@ -3713,9 +3772,51 @@ def _get_title_search_html(
                 parameters.date_from,
                 parameters.date_to,
                 parameters.report_type,
-                is_text_available,
+                None,
                 parameters.ministry_slug,
                 _get_search_sort(parameters.query, parameters.sort),
+                parameters.page,
+                _SEARCH_PAGE_SIZE,
+                session,
+            ),
+        )
+
+
+# NOTE: the app opens Report matches at relevance, where speech matches open newest first
+def _get_report_matches_sort(query: str, sort: Optional[SearchSort]) -> SearchSort:
+    if _is_query_without_search_words(query) or sort is not None:
+        return _get_search_sort(query, sort)
+    return SearchSort.RELEVANCE
+
+
+def _get_report_matches_html(
+    title: str, query_parameters: Mapping[str, str], parameters: _SearchPageParameters
+) -> str:
+    validate_can_search_report_matches(
+        parameters.query,
+        parameters.parliament_number,
+        parameters.date_from,
+        parameters.date_to,
+        parameters.report_type,
+        parameters.person_id,
+        parameters.act_sso_code,
+        parameters.ministry_slug,
+    )
+    with Session(search_engine) as session:
+        return _get_report_matches_results_html(
+            title,
+            query_parameters,
+            parameters,
+            search_service.search_report_matches(
+                parameters.query,
+                parameters.parliament_number,
+                parameters.date_from,
+                parameters.date_to,
+                parameters.report_type,
+                parameters.person_id,
+                parameters.act_sso_code,
+                parameters.ministry_slug,
+                _get_report_matches_sort(parameters.query, parameters.sort),
                 parameters.page,
                 _SEARCH_PAGE_SIZE,
                 session,
@@ -3729,8 +3830,11 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
     except ValidationError:
         return _get_search_note_html(title, _SEARCH_FAILED_NOTE)
     try:
-        if _should_search_titles(query_parameters.get(_TAB_PARAMETER), parameters):
-            return _get_title_search_html(title, query_parameters, parameters)
+        tab = query_parameters.get(_TAB_PARAMETER)
+        if _should_search_report_matches(tab, parameters):
+            return _get_report_matches_html(title, query_parameters, parameters)
+        if _should_list_reports(tab, parameters):
+            return _get_report_list_html(title, query_parameters, parameters)
         validate_can_search_speeches(
             parameters.query,
             parameters.parliament_number,

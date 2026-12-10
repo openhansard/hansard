@@ -163,9 +163,15 @@ export const SPEECH_MATCHES_HEADING = 'Speech matches'
 
 export const SPEECHES_HEADING = 'Speeches'
 
-export const TITLE_MATCHES_HEADING = 'Title matches'
+export const REPORT_MATCHES_HEADING = 'Report matches'
 
 export const REPORTS_HEADING = 'Reports'
+
+export const REPORT_SINGULAR_NOUN = 'report'
+
+export const REPORTS_PLURAL_NOUN = 'reports'
+
+export const REPORTS_EMPTY_TITLE = 'No reports'
 
 export const REPORT_MATCHES_EMPTY_SENTENCE =
   'Speech search needs every word in one paragraph.'
@@ -184,13 +190,7 @@ export const REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION =
 export const EMPTY_SPEECH_WORDS_DESCRIPTION =
   'All search terms must appear in the same paragraph. Try using fewer words. Common words like "the" are ignored.'
 
-export const EMPTY_TITLE_WORDS_DESCRIPTION =
-  'All search terms must appear in the title. Try using fewer words. Common words like "the" are ignored.'
-
 export const EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION =
-  'Try using fewer words. Common words like "the" are ignored.'
-
-export const EMPTY_TITLE_OPERATOR_WORDS_DESCRIPTION =
   'Try using fewer words. Common words like "the" are ignored.'
 
 export const EMPTY_FILTERS_DESCRIPTION =

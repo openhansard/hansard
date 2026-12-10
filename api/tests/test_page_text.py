@@ -42,6 +42,8 @@ from schemas.preview import PreviewData
 from schemas.report import GetReportResponse, ReportColumnRangeData, SpeechData
 from schemas.search import (
     ReportMatchData,
+    ReportWordsMatchData,
+    SearchReportMatchesResponse,
     SearchReportsResponse,
     SearchSpeechesResponse,
     SpeechMatchData,
@@ -1346,8 +1348,8 @@ def test_a_search_page_lists_the_first_page_of_speech_matches(
         "<h1>Search</h1>",
         _COVERAGE_LINE,
         "<p>more than 1,000 speech matches</p>",
-        '<p><a href="/search?q=+default+interest+&amp;type=bill&amp;tab=titles">'
-        "Title matches</a></p>",
+        '<p><a href="/search?q=+default+interest+&amp;type=bill&amp;tab=reports">'
+        "Report matches</a></p>",
         "<ol>",
         '<li><a href="/reports/bill-818?hl=default+interest#s3">SUPPLY BILL</a>, '
         '<time datetime="2020-01-01">1 January 2020</time><br>'
@@ -1535,7 +1537,7 @@ def test_a_search_the_api_would_refuse_writes_a_line_and_runs_no_search(
         (
             "?q=zebrafinch",
             [
-                '<p><a href="/search?q=zebrafinch&amp;tab=titles">Title matches</a></p>',
+                '<p><a href="/search?q=zebrafinch&amp;tab=reports">Report matches</a></p>',
                 "<p>No speech matches. All search terms must appear in the same "
                 "paragraph. Try using fewer words. Common words like &quot;the&quot; "
                 "are ignored.</p>",
@@ -1609,32 +1611,69 @@ def _get_search_reports_response(
     )
 
 
-def _fail_if_title_search_runs(*arguments: object) -> SearchReportsResponse:
-    raise AssertionError("the title search should not run")
+def _get_report_words_match(
+    report_slug: str, title: str, speech_ordinal: Optional[int]
+) -> ReportWordsMatchData:
+    return ReportWordsMatchData(
+        report_slug=report_slug,
+        title=title,
+        report_type="bill",
+        sitting_date=date(2020, 1, 1),
+        parliament_number=14,
+        is_text_available=True,
+        snippet="",
+        division_count=0,
+        speech_ordinal=speech_ordinal,
+    )
 
 
-def test_a_title_search_lists_the_first_page_of_title_matches(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def _get_search_report_matches_response(
+    results: list[ReportWordsMatchData], has_next_page: bool
+) -> SearchReportMatchesResponse:
+    return SearchReportMatchesResponse(
+        results=results,
+        page=1,
+        page_size=20,
+        has_next_page=has_next_page,
+        total_count=1_000,
+        is_total_capped=True,
+    )
+
+
+def _fail_if_report_list_runs(*arguments: object) -> SearchReportsResponse:
+    raise AssertionError("the report list should not run")
+
+
+def _fail_if_report_matches_search_runs(
+    *arguments: object,
+) -> SearchReportMatchesResponse:
+    raise AssertionError("the report matches search should not run")
+
+
+@pytest.mark.parametrize("tab", ["reports", "titles"])
+def test_a_report_matches_search_lists_the_first_page_of_report_matches(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tab: str
 ) -> None:
     search_arguments: list[tuple[object, ...]] = []
 
-    def search_reports(*arguments: object) -> SearchReportsResponse:
+    def search_report_matches(*arguments: object) -> SearchReportMatchesResponse:
         search_arguments.append(arguments[:-1])
-        return _get_search_reports_response(
+        return _get_search_report_matches_response(
             [
-                _get_report_match("bill-818", "SUPPLY BILL"),
-                _get_report_match(
-                    "00069110-ZZ_1#id004-budget", "<script>alert(1)</script>"
+                _get_report_words_match("bill-818", "SUPPLY BILL", 3),
+                _get_report_words_match(
+                    "00069110-ZZ_1#id004-budget", "<script>alert(1)</script>", None
                 ),
             ],
             True,
         )
 
-    monkeypatch.setattr(search_service, "search_reports", search_reports)
+    monkeypatch.setattr(search_service, "search_report_matches", search_report_matches)
+    monkeypatch.setattr(search_service, "search_reports", _fail_if_report_list_runs)
     monkeypatch.setattr(search_service, "search_speeches", _fail_if_search_runs)
     client = _get_client(tmp_path, monkeypatch, _get_search_preview())
 
-    response = client.get("/search?q=+default+interest+&type=bill&page=2&tab=titles")
+    response = client.get(f"/search?q=+default+interest+&type=bill&page=2&tab={tab}")
 
     assert search_arguments == [
         (
@@ -1645,7 +1684,8 @@ def test_a_title_search_lists_the_first_page_of_title_matches(
             ReportType.BILL,
             None,
             None,
-            SearchSort.DATE,
+            None,
+            SearchSort.RELEVANCE,
             2,
             20,
         )
@@ -1656,56 +1696,102 @@ def test_a_title_search_lists_the_first_page_of_title_matches(
         "<main data-page-text>",
         "<h1>Search</h1>",
         _COVERAGE_LINE,
-        "<p>more than 1,000 title matches</p>",
+        "<p>more than 1,000 report matches</p>",
         '<p><a href="/search?q=+default+interest+&amp;type=bill">Speech matches</a></p>',
         "<ol>",
-        '<li><a href="/reports/bill-818?hl=default+interest">SUPPLY BILL</a>, '
+        '<li><a href="/reports/bill-818?hl=default+interest#s3">SUPPLY BILL</a>, '
         '<time datetime="2020-01-01">1 January 2020</time></li>',
         '<li><a href="/reports/00069110-ZZ_1%23id004-budget?hl=default+interest">'
         "&lt;script&gt;alert(1)&lt;/script&gt;</a>, "
         '<time datetime="2020-01-01">1 January 2020</time></li>',
         "</ol>",
-        '<p><a href="/search?q=+default+interest+&amp;type=bill&amp;tab=titles'
+        '<p><a href="/search?q=+default+interest+&amp;type=bill&amp;tab=reports'
         '&amp;page=3">Next page</a></p>',
         "</main>",
     ]
 
 
 @pytest.mark.parametrize(
-    ("query", "is_text_available"),
-    [("?q=tax&person=7&tab=titles", False), ("?q=tax&tab=titles", None)],
+    ("query", "person_id", "act_sso_code", "sort"),
+    [
+        ("?q=tax&person=7&tab=reports", 7, None, SearchSort.RELEVANCE),
+        ("?q=tax&act=MDA1973&tab=reports", None, "MDA1973", SearchSort.RELEVANCE),
+        ("?q=tax&sort=date&tab=reports", None, None, SearchSort.DATE),
+        ("?type=bill&tab=reports", None, None, SearchSort.DATE),
+    ],
 )
-def test_a_title_search_asks_for_reports_without_text_while_a_person_is_chosen(
+def test_a_report_matches_search_sends_the_person_the_act_and_the_sort_the_app_sends(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     query: str,
-    is_text_available: Optional[bool],
+    person_id: Optional[int],
+    act_sso_code: Optional[str],
+    sort: SearchSort,
+) -> None:
+    search_arguments: list[tuple[object, ...]] = []
+
+    def search_report_matches(*arguments: object) -> SearchReportMatchesResponse:
+        search_arguments.append(arguments[:-1])
+        return _get_search_report_matches_response([], False)
+
+    monkeypatch.setattr(search_service, "search_report_matches", search_report_matches)
+    client = _get_client(tmp_path, monkeypatch, _get_search_preview())
+
+    client.get(f"/search{query}")
+
+    assert len(search_arguments) == 1
+    assert search_arguments[0][5:] == (
+        person_id,
+        act_sso_code,
+        None,
+        sort,
+        1,
+        20,
+    )
+
+
+def test_an_old_titles_address_with_no_words_keeps_listing_reports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     search_arguments: list[tuple[object, ...]] = []
 
     def search_reports(*arguments: object) -> SearchReportsResponse:
         search_arguments.append(arguments[:-1])
-        return _get_search_reports_response([], False)
+        return _get_search_reports_response(
+            [_get_report_match("bill-818", "SUPPLY BILL")], True
+        )
 
     monkeypatch.setattr(search_service, "search_reports", search_reports)
+    monkeypatch.setattr(
+        search_service, "search_report_matches", _fail_if_report_matches_search_runs
+    )
     client = _get_client(tmp_path, monkeypatch, _get_search_preview())
 
-    client.get(f"/search{query}")
+    root_lines = _get_root_contents(
+        client.get("/search?type=bill&tab=titles").text
+    ).split("\n")
 
     assert search_arguments == [
         (
-            "tax",
+            "",
             None,
             None,
             None,
+            ReportType.BILL,
             None,
-            is_text_available,
             None,
             SearchSort.DATE,
             1,
             20,
         )
     ]
+    assert root_lines[3:5] == [
+        "<p>more than 1,000 reports</p>",
+        '<p><a href="/search?type=bill">Speeches</a></p>',
+    ]
+    assert root_lines[-2] == (
+        '<p><a href="/search?type=bill&amp;tab=titles&amp;page=2">Next page</a></p>'
+    )
 
 
 @pytest.mark.parametrize(
@@ -1716,10 +1802,13 @@ def test_a_title_search_asks_for_reports_without_text_while_a_person_is_chosen(
         "?q=-covid&person=7&tab=titles",
     ],
 )
-def test_a_title_tab_the_app_does_not_offer_lists_speech_matches(
+def test_a_titles_address_the_app_does_not_offer_lists_speech_matches(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str
 ) -> None:
-    monkeypatch.setattr(search_service, "search_reports", _fail_if_title_search_runs)
+    monkeypatch.setattr(search_service, "search_reports", _fail_if_report_list_runs)
+    monkeypatch.setattr(
+        search_service, "search_report_matches", _fail_if_report_matches_search_runs
+    )
     monkeypatch.setattr(
         search_service,
         "search_speeches",
@@ -1733,22 +1822,22 @@ def test_a_title_tab_the_app_does_not_offer_lists_speech_matches(
 
     assert '#s3">SUPPLY BILL</a>' in root_contents
     assert "tab=titles" not in root_contents
+    assert "tab=reports" not in root_contents
 
 
 @pytest.mark.parametrize(
     ("query", "lines"),
     [
         (
-            "?q=zebrafinch&tab=titles",
+            "?q=zebrafinch&tab=reports",
             [
                 '<p><a href="/search?q=zebrafinch">Speech matches</a></p>',
-                "<p>No title matches. All search terms must appear in the title. "
-                "Try using fewer words. Common words like &quot;the&quot; are "
-                "ignored.</p>",
+                "<p>No report matches. Try using fewer words. Common words like "
+                "&quot;the&quot; are ignored.</p>",
             ],
         ),
         (
-            "?type=bill&tab=titles",
+            "?type=bill&tab=reports",
             [
                 '<p><a href="/search?type=bill">Speeches</a></p>',
                 "<p>No reports. Try a wider date range or another Parliament.</p>",
@@ -1756,13 +1845,13 @@ def test_a_title_tab_the_app_does_not_offer_lists_speech_matches(
         ),
     ],
 )
-def test_a_title_search_with_no_matches_says_so(
+def test_a_report_matches_search_with_no_matches_says_so(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str, lines: list[str]
 ) -> None:
     monkeypatch.setattr(
         search_service,
-        "search_reports",
-        lambda *arguments: _get_search_reports_response([], False),
+        "search_report_matches",
+        lambda *arguments: _get_search_report_matches_response([], False),
     )
     client = _get_client(tmp_path, monkeypatch, _get_search_preview())
 
@@ -1773,6 +1862,28 @@ def test_a_title_search_with_no_matches_says_so(
         "<h1>Search</h1>",
         _COVERAGE_LINE,
         *lines,
+        "</main>",
+    ]
+
+
+def test_a_report_list_with_no_reports_says_so(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        search_service,
+        "search_reports",
+        lambda *arguments: _get_search_reports_response([], False),
+    )
+    client = _get_client(tmp_path, monkeypatch, _get_search_preview())
+
+    root_contents = _get_root_contents(client.get("/search?type=bill&tab=titles").text)
+
+    assert root_contents.split("\n") == [
+        "<main data-page-text>",
+        "<h1>Search</h1>",
+        _COVERAGE_LINE,
+        '<p><a href="/search?type=bill">Speeches</a></p>',
+        "<p>No reports. Try a wider date range or another Parliament.</p>",
         "</main>",
     ]
 
@@ -1791,16 +1902,16 @@ def test_a_title_search_with_no_matches_says_so(
         ),
     ],
 )
-def test_a_title_search_that_fails_writes_the_line_the_app_shows(
+def test_a_report_matches_search_that_fails_writes_the_line_the_app_shows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: Exception, note: str
 ) -> None:
-    def raise_error(*arguments: object) -> SearchReportsResponse:
+    def raise_error(*arguments: object) -> SearchReportMatchesResponse:
         raise error
 
-    monkeypatch.setattr(search_service, "search_reports", raise_error)
+    monkeypatch.setattr(search_service, "search_report_matches", raise_error)
     client = _get_client(tmp_path, monkeypatch, _get_search_preview())
 
-    root_contents = _get_root_contents(client.get("/search?q=tax&tab=titles").text)
+    root_contents = _get_root_contents(client.get("/search?q=tax&tab=reports").text)
 
     assert root_contents.split("\n") == [
         "<main data-page-text>",
@@ -1815,7 +1926,7 @@ def test_a_title_search_that_fails_writes_the_line_the_app_shows(
     ("query", "root_contents"),
     [
         (
-            "?q=-covid&tab=titles",
+            "?q=-covid&tab=reports",
             "\n".join(
                 [
                     "<main data-page-text>",
@@ -1827,28 +1938,32 @@ def test_a_title_search_that_fails_writes_the_line_the_app_shows(
                 ]
             ),
         ),
+        ("?tab=reports", ""),
         ("?tab=titles", ""),
     ],
 )
-def test_a_title_search_the_api_would_refuse_runs_no_search(
+def test_a_report_search_the_api_would_refuse_runs_no_search(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str, root_contents: str
 ) -> None:
-    monkeypatch.setattr(search_service, "search_reports", _fail_if_title_search_runs)
+    monkeypatch.setattr(search_service, "search_reports", _fail_if_report_list_runs)
+    monkeypatch.setattr(
+        search_service, "search_report_matches", _fail_if_report_matches_search_runs
+    )
     client = _get_client(tmp_path, monkeypatch, _get_search_preview())
 
     assert _get_root_contents(client.get(f"/search{query}").text) == root_contents
 
 
-def test_a_database_failure_leaves_the_title_search_root_empty(
+def test_a_database_failure_leaves_the_report_matches_root_empty(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def raise_error(*arguments: object) -> SearchReportsResponse:
+    def raise_error(*arguments: object) -> SearchReportMatchesResponse:
         raise OperationalError("SELECT 1", {}, Exception("connection refused"))
 
-    monkeypatch.setattr(search_service, "search_reports", raise_error)
+    monkeypatch.setattr(search_service, "search_report_matches", raise_error)
     client = _get_client(tmp_path, monkeypatch, _get_search_preview())
 
-    response = client.get("/search?q=tax&tab=titles")
+    response = client.get("/search?q=tax&tab=reports")
 
     assert response.status_code == status.HTTP_200_OK
     assert _EMPTY_ROOT in response.text
@@ -1857,13 +1972,13 @@ def test_a_database_failure_leaves_the_title_search_root_empty(
 @pytest.mark.parametrize(
     ("query", "total_count", "is_total_capped", "count_line"),
     [
-        ("?q=tax&tab=titles", 1, False, "<p>1 title match</p>"),
-        ("?q=tax&tab=titles", 2, False, "<p>2 title matches</p>"),
-        ("?type=bill&tab=titles", 1, False, "<p>1 report</p>"),
-        ("?type=bill&tab=titles", 1_000, True, "<p>more than 1,000 reports</p>"),
+        ("?q=tax&tab=reports", 1, False, "<p>1 report match</p>"),
+        ("?q=tax&tab=reports", 2, False, "<p>2 report matches</p>"),
+        ("?type=bill&tab=reports", 1, False, "<p>1 report</p>"),
+        ("?type=bill&tab=reports", 1_000, True, "<p>more than 1,000 reports</p>"),
     ],
 )
-def test_a_title_search_counts_title_matches_or_reports(
+def test_a_report_matches_search_counts_report_matches_or_reports(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     query: str,
@@ -1873,9 +1988,9 @@ def test_a_title_search_counts_title_matches_or_reports(
 ) -> None:
     monkeypatch.setattr(
         search_service,
-        "search_reports",
-        lambda *arguments: SearchReportsResponse(
-            results=[_get_report_match("bill-818", "SUPPLY BILL")],
+        "search_report_matches",
+        lambda *arguments: SearchReportMatchesResponse(
+            results=[_get_report_words_match("bill-818", "SUPPLY BILL", None)],
             page=1,
             page_size=20,
             has_next_page=False,
