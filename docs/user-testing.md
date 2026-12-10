@@ -1,6 +1,6 @@
 # User testing
 
-Usability sessions with people who read Hansard. Each person does the same five tasks on the live site, by screen share or phone, with me watching. This page records when each session ran, who took part, where each person got stuck and what changed because of it.
+This page records usability sessions with people who read Hansard. Each person completes the same five tasks on the live site by screen share or phone while I watch. For each session, I record when it ran, who took part, where the person got stuck, and what changed because of it.
 
 ## Tasks
 
@@ -12,7 +12,7 @@ Usability sessions with people who read Hansard. Each person does the same five 
 
 ## Sessions
 
-No session has run yet. Each one gets a row here, newest first, with a note below it of where the person got stuck, in their words, and what changed on the site.
+No session has run yet. Each session gets a row here, newest first, followed by a note of where the person got stuck, in their words, and what changed on the site.
 
 | Date | Person | Role | Length |
 | --- | --- | --- | --- |
