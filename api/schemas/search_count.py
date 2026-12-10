@@ -10,6 +10,7 @@ class SearchCountData(BaseModel):
     endpoint: SearchEndpoint
     search_count: int
     refusal_count: int
+    rate_limited_count: int
 
 
 class GetSearchCountsResponse(BaseModel):
