@@ -1075,9 +1075,10 @@ def _get_paragraph_html(
         if speech.language_note is None:
             return f"{paragraph_start}{escape(speech.transcript)}</p>"
         return f"{paragraph_start}{language_note}: {escape(speech.transcript)}</p>"
+    spaced_language_note = f" {language_note}" if language_note else ""
     return (
         f"{paragraph_start}<strong>{_get_speaker_label_html(speech)}</strong>"
-        f"{language_note}: {escape(speech.transcript)}</p>"
+        f"{spaced_language_note}: {escape(speech.transcript)}</p>"
     )
 
 

@@ -142,6 +142,8 @@ export function RowSpeech({
         (<em>{speech.language_note}</em>)
       </>
     )
+  const spacedLanguageNote =
+    languageNote === undefined ? undefined : <> {languageNote}</>
 
   function renderSpeakerLabel() {
     if (speakerLabelSource === SpeakerLabelSource.NOT_RECORDED) {
@@ -150,7 +152,7 @@ export function RowSpeech({
           <span className="text-muted-foreground font-semibold">
             {SPEAKER_NOT_RECORDED_LABEL}
           </span>
-          {languageNote}
+          {spacedLanguageNote}
           {': '}
         </>
       )
@@ -164,7 +166,7 @@ export function RowSpeech({
       )
     }
     if (isContinuation) {
-      if (languageNote !== undefined) {
+      if (spacedLanguageNote !== undefined) {
         return (
           <>
             <span
@@ -175,7 +177,7 @@ export function RowSpeech({
             >
               {shownSpeakerName}, continued
             </span>
-            {languageNote}
+            {spacedLanguageNote}
             {': '}
           </>
         )
@@ -195,7 +197,7 @@ export function RowSpeech({
       return (
         <>
           <span className="font-semibold">{speech.speaker_label}</span>
-          {languageNote}
+          {spacedLanguageNote}
           {': '}
         </>
       )
@@ -227,7 +229,7 @@ export function RowSpeech({
             sentences={buildInferredCreditSentences(speech.speaker_label)}
           />
         )}
-        {languageNote}
+        {spacedLanguageNote}
         {': '}
       </>
     )
