@@ -60,12 +60,14 @@ _NO_HTTP_REQUEST_MESSAGE = "The tool was not called over HTTP."
 _SERVER_INSTRUCTIONS = (
     "Singapore Parliament Hansard from Open Hansard (openhansard.sg). Not an official Parliament site. "
     "Each tool returns one kind of item: a report, a list of reports, paragraphs, a person or an Act, with the text as the record prints it. "
-    "Fields that end in _url hold openhansard.sg addresses of a report, a paragraph, a person or an Act. "
+    "report_url, paragraph_url, person_url and act_url hold openhansard.sg addresses of a report, a paragraph, a person or an Act. "
+    "Other fields that end in _url, such as official_record_url, point to the source on another site. "
     "The site counts only within one item. It holds no comparison of parties, no ranking of people by a count "
     "and no account of how a member's views changed."
 )
 _RECORD_NOTE = (
-    " The text is the record as printed. Fields that end in _url hold openhansard.sg addresses."
+    " The text is the record as printed. report_url, paragraph_url, person_url and act_url hold openhansard.sg addresses;"
+    " other _url fields point to the source on another site."
     " Counts are within one item; the data holds no comparison or ranking of people or parties"
     " and nothing on how a member's views changed."
 )
