@@ -147,6 +147,16 @@ GRANT SELECT ON legislative_assembly TO hansard_api;
 
 Check it as `hansard_api` with `SELECT count(*) FROM legislative_assembly;`, which returns a row, and `UPDATE legislative_assembly SET election_year = election_year WHERE false;`, which fails with "cannot execute UPDATE in a read-only transaction".
 
+## Report search views
+
+`GET /search/report-matches` reads the scraper's two materialized views, `report_search` (one search vector and one length per report) and `report_search_word` (how many reports hold each word), from the scraper's migration `d4a91c7e5b28`. They hold only search vectors and counts, so they take a whole-view grant. Run it as the owner role after the migration:
+
+```sql
+GRANT SELECT ON report_search, report_search_word TO hansard_api;
+```
+
+Done on production on 10 December 2026, with the scraper's `MAINTAIN` grant to `hansard_refresh`. Check it as `hansard_api` with `SELECT count(*) FROM report_search;`, which returns one row per report.
+
 ## Check the role
 
 Connect as `hansard_api` and run:

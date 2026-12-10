@@ -2088,3 +2088,17 @@ Scraper migration `79cd2ef32c09` creates both. Neither has been timed here, and 
 
 - `ix_report_picture_report_id` serves the report read of `GET /reports/{report_slug}`, which filters `report_picture` by `report_id` and sorts on `picture_index`.
 - `ix_report_picture_sha256` serves the bytes route `GET /reports/{report_slug}/pictures/{sha256}`, which filters by `report_id` and `sha256`. The planner can use either index for that filter and check the other column on the few rows that match.
+
+## Indexes of the report search views
+
+```sql
+CREATE UNIQUE INDEX ix_report_search_report_id ON report_search (report_id);
+CREATE INDEX ix_report_search_search_tsv ON report_search USING gin (search_tsv);
+CREATE UNIQUE INDEX ix_report_search_word_lexeme ON report_search_word (lexeme);
+```
+
+Scraper migration `d4a91c7e5b28` creates all three with the views.
+
+- `ix_report_search_search_tsv` serves the "most of the words" filter of `GET /search/report-matches`, written as an OR of word combinations so the index can answer it.
+- `ix_report_search_report_id` joins a report to its row and lets the nightly refresh run `REFRESH MATERIALIZED VIEW CONCURRENTLY`, which needs a unique index.
+- `ix_report_search_word_lexeme` serves the ranking's lookup of how many reports hold each typed word, and the concurrent refresh of that view.
