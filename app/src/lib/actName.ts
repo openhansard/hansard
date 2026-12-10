@@ -34,35 +34,126 @@ function getOtherWords(words: string[]): string {
     : otherWords.replace(QUOTE_PATTERN, '').trim()
 }
 
+const BILL_WORD = 'bill'
+const AMENDMENT_WORD = 'amendment'
+const NUMBER_WORD = 'no'
+const DIGITS_PATTERN = /^\d+$/
+const TRAILING_ACT_PATTERN = /\s+Act$/
+const TRAILING_YEAR_CAPTURE = /\s+(\d{4})$/
+
+// Placeholder until the wording comes in
+export const BILL_NOTE = 'ASTRA: note after a typed Bill name'
+
+interface TitleRun {
+  start: number
+  length: number
+}
+interface ReducedWords {
+  words: string[]
+  originalIndexes: number[]
+}
+
+// "(Amendment)" and "(Amendment No. 2)" before "Bill" name the Bill of a
+// change to an Act, so a Bill's name is matched with them left out
+function getAmendmentLength(words: string[], start: number): number {
+  if (words[start] !== AMENDMENT_WORD) return 0
+  let end = start + 1
+  if (words[end] === NUMBER_WORD && DIGITS_PATTERN.test(words[end + 1] ?? '')) {
+    end += 2
+  }
+  return words[end] === BILL_WORD ? end - start : 0
+}
+
+function dropAmendmentWords(words: string[]): ReducedWords {
+  const reduced: ReducedWords = { words: [], originalIndexes: [] }
+  for (let index = 0; index < words.length; index++) {
+    const amendmentLength = getAmendmentLength(words, index)
+    if (amendmentLength > 0) {
+      index += amendmentLength - 1
+      continue
+    }
+    reduced.words.push(words[index])
+    reduced.originalIndexes.push(index)
+  }
+  return reduced
+}
+
+function findBillTitleRun(
+  reduced: ReducedWords,
+  act: ActSummaryData
+): TitleRun | undefined {
+  const withoutYear = act.title.replace(TRAILING_YEAR_PATTERN, '')
+  const year = act.title.match(TRAILING_YEAR_CAPTURE)?.[1]
+  const billName = `${withoutYear.replace(TRAILING_ACT_PATTERN, '')} Bill`
+  const titles =
+    year === undefined ? [billName] : [`${billName} ${year}`, billName]
+  for (const title of titles) {
+    const run = getTitleMatchWords(title)
+    const start = findWordRun(reduced.words, run)
+    if (start !== -1) {
+      const originalStart = reduced.originalIndexes[start]
+      const originalEnd = reduced.originalIndexes[start + run.length - 1] + 1
+      return { start: originalStart, length: originalEnd - originalStart }
+    }
+  }
+  return undefined
+}
+
 function findActTitleRun(
   words: string[],
+  reduced: ReducedWords,
   act: ActSummaryData
-): { start: number; length: number } | undefined {
+): (TitleRun & { isBill: boolean }) | undefined {
+  const runs: (TitleRun & { isBill: boolean })[] = []
   const titles = [act.title, act.title.replace(TRAILING_YEAR_PATTERN, '')]
   for (const title of titles) {
     const run = getTitleMatchWords(title)
     const start = findWordRun(words, run)
-    if (start !== -1) return { start, length: run.length }
+    if (start !== -1) {
+      runs.push({ start, length: run.length, isBill: false })
+      break
+    }
   }
-  return undefined
+  const billRun = findBillTitleRun(reduced, act)
+  if (billRun !== undefined) runs.push({ ...billRun, isBill: true })
+  return runs.sort((first, second) => second.length - first.length)[0]
 }
 
 export function getNamedAct(
   query: string,
   acts: ActSummaryData[]
-): { act: ActSummaryData; typedName: string; otherWords: string } | undefined {
+):
+  | {
+      act: ActSummaryData
+      typedName: string
+      otherWords: string
+      isBill: boolean
+    }
+  | undefined {
   const typedWords = splitQueryIntoWords(query)
   const matchWords = typedWords.map(getMatchWord)
-  const [longestMatch] = acts
+  const reduced = dropAmendmentWords(matchWords)
+  const matches = acts
     .flatMap((act) => {
-      const run = findActTitleRun(matchWords, act)
+      const run = findActTitleRun(matchWords, reduced, act)
       return run === undefined ? [] : [{ act, ...run }]
     })
     .sort((first, second) => second.length - first.length)
+  const [longestMatch] = matches
   if (longestMatch === undefined) return undefined
-  const { act, start, length } = longestMatch
+  // Two Acts that share the matched name, such as Supply Act 2025 and 2026,
+  // are not told apart unless a typed year makes one title longer
+  const isTied = matches.some(
+    (match) =>
+      match.act !== longestMatch.act &&
+      match.start === longestMatch.start &&
+      match.length === longestMatch.length
+  )
+  if (isTied) return undefined
+  const { act, start, length, isBill } = longestMatch
   return {
     act,
+    isBill,
     typedName: typedWords
       .slice(start, start + length)
       .join(WORD_SEPARATOR)

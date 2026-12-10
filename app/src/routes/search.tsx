@@ -63,7 +63,7 @@ import { SearchSort, SearchTab } from '@/constants/search/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePersonMatches } from '@/hooks/usePersonMatches'
-import { getNamedAct } from '@/lib/actName'
+import { BILL_NOTE, getNamedAct } from '@/lib/actName'
 import { getToday } from '@/lib/format'
 import { getNamedPerson } from '@/lib/personName'
 import {
@@ -348,8 +348,10 @@ export const Route = createFileRoute('/search')({
 
     function renderSearchNote() {
       if (namedAct !== undefined) {
-        const { act: matchedAct, typedName, otherWords } = namedAct
-        const note = `Searching for "${typedName}" finds mentions of the name, not necessarily the debates on its Bills.`
+        const { act: matchedAct, typedName, otherWords, isBill } = namedAct
+        const note = isBill
+          ? BILL_NOTE
+          : `Searching for "${typedName}" finds mentions of the name, not necessarily the debates on its Bills.`
         if (otherWords === '') {
           return (
             <TextSearchNote
