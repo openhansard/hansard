@@ -110,8 +110,18 @@ _SEARCH_REPORTS_DESCRIPTION = (
     "With no words and date_from equal to date_to, it lists the reports of the sitting on that date. "
     "Results come a page at a time." + _RECORD_NOTE
 )
-# NOTE: placeholder, the site copy is Astra's
-_SEARCH_REPORT_MATCHES_DESCRIPTION = "ASTRA: MCP tool description for report search"
+_SEARCH_REPORT_MATCHES_DESCRIPTION = (
+    "Searches report text and titles for most of the search words, with the same word rules as search_speeches. "
+    "Words can occur in different paragraphs. "
+    "Quoted phrases, hyphenated words, wildcards, and conditions joined by connectors are checked within one paragraph or the title. "
+    "Words joined by a typed AND must all be found. A minus sign or NOT before a word leaves out every report that holds it. "
+    "At least one word or one filter is required. With no words, it lists every report the filters keep. "
+    "By default, reports come first by the number of words found, then by a score that gives titles more weight and accounts for length. "
+    "With person_id, only that person's own paragraphs count towards a match, taken together within each report. "
+    "Each result is one report with speech_ordinal identifying the paragraph holding the most of the found words. "
+    "It is null when no words were given or when only the title holds the found words. "
+    "Results come a page at a time." + _RECORD_NOTE
+)
 _GET_ALL_PERSONS_DESCRIPTION = (
     "Lists the people the record names, in name order, not ranked. Each row has the person's id, name, "
     "openhansard.sg address, the other spellings and printed names, and the first and last year of their terms. "
@@ -136,8 +146,7 @@ _GET_ACT_TITLE = "Get an Act"
 _GET_REPORT_TITLE = "Get a report"
 _SEARCH_SPEECHES_TITLE = "Search speeches"
 _SEARCH_REPORTS_TITLE = "Search reports"
-# NOTE: placeholder, the site copy is Astra's
-_SEARCH_REPORT_MATCHES_TITLE = "ASTRA: MCP tool title for report search"
+_SEARCH_REPORT_MATCHES_TITLE = "Search whole reports"
 _GET_ALL_PERSONS_TITLE = "List people"
 _GET_PERSON_TITLE = "Get a person"
 _GET_PERSON_REPORTS_TITLE = "List a person's reports"
