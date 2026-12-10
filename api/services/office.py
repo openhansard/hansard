@@ -17,34 +17,25 @@ from crud.office_printed_range import CRUDOfficePrintedRange
 from crud.office_title_ministry import CRUDOfficeTitleMinistry
 from crud.person import CRUDPerson
 from crud.report import CRUDReport
-from crud.report_participant import CRUDReportParticipant
-from crud.report_put_to import CRUDReportPutTo
 from database.attendance_office import AttendanceOffice
 from database.legislative_assembly import LegislativeAssembly
 from database.ministry import Ministry
 from database.ministry_see_also import MinistrySeeAlso
 from database.office_printed_range import OfficePrintedRange
 from database.person import Person
-from database.report import Report
-from database.report_participant import ReportParticipant
-from database.report_put_to import ReportPutTo
 from database.speaker import Speaker
 from enums import (
-    MinistryQuestionRelation,
     MinistrySeeAlsoDirection,
     MinistrySeeAlsoKind,
     OfficeMisreadNeighbourSide,
-    ParticipantRole,
 )
 from exceptions.legislative_assembly import (
     LegislativeAssemblySittingOutsideTermsException,
 )
 from exceptions.office import (
-    OfficeMembershipNotFoundException,
     OfficeMinistryNotFoundException,
 )
 from exceptions.person import PersonNotFoundException
-from exceptions.report import ReportNotFoundException, ReportTakenDownException
 from middleware.membership import get_membership_id_to_person
 from middleware.ministry_page import (
     MinistryPage,
@@ -61,22 +52,16 @@ from middleware.ministry_page import (
 from middleware.office_lane_range import OfficeLaneRange
 from middleware.takedown import (
     get_taken_down_report_ids,
-    is_report_slug_taken_down,
 )
 from schemas.office import (
-    AnsweredByData,
     GetAllMinistriesResponse,
-    GetMembershipPrintedRangesResponse,
-    GetMinistryQuestionsResponse,
     GetMinistryResponse,
     GetPersonPrintedRangesResponse,
-    GetReportOfficesResponse,
     MinistryIndexEntryData,
     MinistryIndexHolderData,
     MinistryIndexRenameData,
     MinistryPageHolderData,
     MinistryPrintedNameData,
-    MinistryQuestionData,
     MinistryReferenceData,
     MinistryRenameData,
     MinistrySeeAlsoData,
@@ -86,12 +71,10 @@ from schemas.office import (
     PersonPrintedRangesMembershipData,
     PrintedRangeData,
     PrintEvidenceData,
-    PutToData,
 )
 from utils.effective_date import get_effective_date
 from utils.office_lane import OfficeLane, get_office_lanes
 from utils.person_slug import get_person_slug
-from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.sitting_date import ONE_DAY
 
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
@@ -157,36 +140,11 @@ class _RankedMinistryIndexEntry:
     entry: MinistryIndexEntryData
 
 
-def _get_validated_report(report_slug: str, session: Session) -> Report:
-    for report_id in get_report_id_candidates(report_slug):
-        report = CRUDReport(session).get_by_report_id(report_id)
-        if report is None:
-            continue
-        if is_report_slug_taken_down(report.report_id):
-            raise ReportTakenDownException
-        return report
-    raise ReportNotFoundException
-
-
-def _get_validated_ministry(ministry_id: int, session: Session) -> Ministry:
-    ministry = CRUDMinistry(session).get(ministry_id)
-    if ministry is None:
-        raise OfficeMinistryNotFoundException
-    return ministry
-
-
 def _get_validated_person(person_id: int, session: Session) -> Person:
     person = CRUDPerson(session).get(person_id)
     if person is None:
         raise PersonNotFoundException
     return person
-
-
-def _get_validated_membership(membership_id: int, session: Session) -> Speaker:
-    membership = CRUDMembership(session).get(membership_id)
-    if membership is None:
-        raise OfficeMembershipNotFoundException
-    return membership
 
 
 def _get_office_printed_to_ministries(
@@ -215,94 +173,6 @@ def _get_office_printed_to_ministries(
             )
         )
     return office_printed_to_ministries
-
-
-def _get_put_to_data(
-    put_tos: list[ReportPutTo],
-    office_printed_to_ministries: dict[str, list[MinistryReferenceData]],
-) -> list[PutToData]:
-    return [
-        PutToData(
-            ordinal=put_to.ordinal,
-            office_printed=put_to.office_printed,
-            printed_text=put_to.printed_text,
-            ministries=office_printed_to_ministries.get(put_to.office_printed, []),
-        )
-        for put_to in put_tos
-    ]
-
-
-def _get_put_to_and_answered_by_office_printeds(
-    put_tos: list[ReportPutTo], participants: list[ReportParticipant]
-) -> list[str]:
-    return list(
-        {put_to.office_printed for put_to in put_tos}
-        | {
-            participant.office_printed
-            for participant in participants
-            if participant.office_printed is not None
-        }
-    )
-
-
-def _get_answered_by_data(
-    participants: list[ReportParticipant],
-    office_printed_to_ministries: dict[str, list[MinistryReferenceData]],
-) -> list[AnsweredByData]:
-    return [
-        AnsweredByData(
-            ordinal=participant.ordinal,
-            printed_name=participant.printed_name,
-            membership_id=participant.speaker_id,
-            office_printed=participant.office_printed or "",
-            office_class=participant.office_class,
-            answering_for_printed=participant.answering_for_printed or "",
-            ministries=office_printed_to_ministries.get(
-                participant.office_printed or "", []
-            ),
-        )
-        for participant in participants
-    ]
-
-
-def _get_ministry_report_ids(
-    ministry_id: int,
-    relation: MinistryQuestionRelation,
-    excluded_report_ids: list[int],
-    limit: int,
-    offset: int,
-    session: Session,
-) -> list[int]:
-    if relation == MinistryQuestionRelation.PUT_TO:
-        return CRUDReport(
-            session
-        ).get_all_ids_by_report_put_to_ministry_id_excluding_report_ids(
-            ministry_id, excluded_report_ids, limit, offset
-        )
-    return CRUDReport(
-        session
-    ).get_all_ids_by_report_participant_role_and_ministry_id_excluding_report_ids(
-        ParticipantRole.ANSWERER, ministry_id, excluded_report_ids, limit, offset
-    )
-
-
-def _get_ministry_report_count(
-    ministry_id: int,
-    relation: MinistryQuestionRelation,
-    excluded_report_ids: list[int],
-    session: Session,
-) -> int:
-    if relation == MinistryQuestionRelation.PUT_TO:
-        return CRUDReport(
-            session
-        ).get_count_by_report_put_to_ministry_id_excluding_report_ids(
-            ministry_id, excluded_report_ids
-        )
-    return CRUDReport(
-        session
-    ).get_count_by_report_participant_role_and_ministry_id_excluding_report_ids(
-        ParticipantRole.ANSWERER, ministry_id, excluded_report_ids
-    )
 
 
 def _get_print_evidence_data(
@@ -1261,100 +1131,6 @@ def get_ministry(ministry_slug: str, session: Session) -> GetMinistryResponse:
     return _get_uncached_ministry(ministry_page, ministry_page_reading, session)
 
 
-def get_ministry_questions(
-    ministry_id: int,
-    relation: MinistryQuestionRelation,
-    page: int,
-    page_size: int,
-    session: Session,
-) -> GetMinistryQuestionsResponse:
-    ministry = _get_validated_ministry(ministry_id, session)
-    excluded_report_ids = get_taken_down_report_ids(session)
-    report_ids = _get_ministry_report_ids(
-        ministry.id,
-        relation,
-        excluded_report_ids,
-        page_size,
-        (page - 1) * page_size,
-        session,
-    )
-    report_id_to_report = {
-        report.id: report for report in CRUDReport(session).get_by_ids(report_ids)
-    }
-    reports = [report_id_to_report[report_id] for report_id in report_ids]
-    put_tos = CRUDReportPutTo(session).get_all_by_sprs_report_ids(
-        [report.report_id for report in reports]
-    )
-    participants = CRUDReportParticipant(session).get_all_by_report_ids_and_role(
-        report_ids, ParticipantRole.ANSWERER
-    )
-    office_printed_to_ministries = _get_office_printed_to_ministries(
-        _get_put_to_and_answered_by_office_printeds(put_tos, participants), session
-    )
-    sprs_report_id_to_put_tos: dict[str, list[ReportPutTo]] = {}
-    for put_to in put_tos:
-        sprs_report_id_to_put_tos.setdefault(put_to.sprs_report_id, []).append(put_to)
-    report_id_to_participants: dict[int, list[ReportParticipant]] = {}
-    for participant in participants:
-        report_id_to_participants.setdefault(participant.report_id, []).append(
-            participant
-        )
-    return GetMinistryQuestionsResponse(
-        total_count=_get_ministry_report_count(
-            ministry.id, relation, excluded_report_ids, session
-        ),
-        questions=[
-            MinistryQuestionData(
-                report_slug=get_report_slug(report.report_id),
-                title=report.title,
-                sitting_date=report.sitting_date.date(),
-                report_type=report.report_type,
-                put_to=_get_put_to_data(
-                    sprs_report_id_to_put_tos.get(report.report_id, []),
-                    office_printed_to_ministries,
-                ),
-                answered_by=_get_answered_by_data(
-                    report_id_to_participants.get(report.id, []),
-                    office_printed_to_ministries,
-                ),
-            )
-            for report in reports
-        ],
-    )
-
-
-def get_membership_printed_ranges(
-    membership_id: int, session: Session
-) -> GetMembershipPrintedRangesResponse:
-    membership = _get_validated_membership(membership_id, session)
-    printed_ranges = CRUDOfficePrintedRange(session).get_all_by_membership_id(
-        membership.id
-    )
-    attendance_office_id_to_attendance_office = (
-        _get_attendance_office_id_to_attendance_office(printed_ranges, session)
-    )
-    minutes_title_prints = _get_membership_id_to_minutes_title_prints(
-        [membership.id], session
-    ).get(membership.id, [])
-    office_printed_to_ministries = _get_office_printed_to_ministries(
-        _get_office_printeds_with_minutes_titles(printed_ranges, minutes_title_prints),
-        session,
-    )
-    return GetMembershipPrintedRangesResponse(
-        membership_id=membership.id,
-        ranges=_get_printed_range_datas(
-            printed_ranges,
-            attendance_office_id_to_attendance_office,
-            office_printed_to_ministries,
-            _get_word_to_sitting_count(session),
-            minutes_title_prints,
-            get_ministry_page_reading(
-                session
-            ).printed_range_id_and_lane_name_to_page_slug,
-        ),
-    )
-
-
 @dataclass(frozen=True)
 class _PrintedRangePeriod:
     parliament_number: int
@@ -1602,19 +1378,4 @@ def get_person_printed_ranges(
                 session,
             )
         ],
-    )
-
-
-def get_report_offices(report_slug: str, session: Session) -> GetReportOfficesResponse:
-    report = _get_validated_report(report_slug, session)
-    put_tos = CRUDReportPutTo(session).get_all_by_sprs_report_id(report.report_id)
-    participants = CRUDReportParticipant(session).get_all_by_report_id_and_role(
-        report.id, ParticipantRole.ANSWERER
-    )
-    office_printed_to_ministries = _get_office_printed_to_ministries(
-        _get_put_to_and_answered_by_office_printeds(put_tos, participants), session
-    )
-    return GetReportOfficesResponse(
-        put_to=_get_put_to_data(put_tos, office_printed_to_ministries),
-        answered_by=_get_answered_by_data(participants, office_printed_to_ministries),
     )

@@ -9,37 +9,6 @@ export interface MinistryReferenceData {
   name: string
 }
 
-export interface PutToData {
-  ordinal: number
-  office_printed: string
-  printed_text: string
-  ministries: MinistryReferenceData[]
-}
-
-export interface AnsweredByData {
-  ordinal: number
-  printed_name: string
-  membership_id: number | null
-  office_printed: string
-  office_class: OfficeClass | null
-  answering_for_printed: string
-  ministries: MinistryReferenceData[]
-}
-
-export interface MinistryQuestionData {
-  report_slug: string
-  title: string
-  sitting_date: string
-  report_type: string
-  put_to: PutToData[]
-  answered_by: AnsweredByData[]
-}
-
-export interface GetMinistryQuestionsResponse {
-  total_count: number
-  questions: MinistryQuestionData[]
-}
-
 export interface PrintEvidenceData {
   sitting_date: string
   entry_line_printed: string
@@ -73,14 +42,4 @@ export interface PrintedRangeData {
   last_print: PrintEvidenceData
   misread: OfficeMisreadData | null
   minutes_titles: MinutesTitleData[]
-}
-
-export interface GetMembershipPrintedRangesResponse {
-  membership_id: number
-  ranges: PrintedRangeData[]
-}
-
-export interface GetReportOfficesResponse {
-  put_to: PutToData[]
-  answered_by: AnsweredByData[]
 }

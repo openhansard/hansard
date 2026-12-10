@@ -17,11 +17,10 @@ from sqlmodel import Session, col, select
 
 from database.office_title_ministry import OfficeTitleMinistry
 from database.report import Report
-from database.report_participant import ReportParticipant
 from database.report_put_to import ReportPutTo
 from database.speaker import Speaker
 from database.speech import Speech
-from enums import ParticipantRole, ReportType, SearchSort
+from enums import ReportType, SearchSort
 from utils.sitting_date import ONE_DAY
 from utils.text_search import (
     HEADLINE_OPTIONS,
@@ -116,17 +115,6 @@ def _get_report_filters(
     return filters
 
 
-def _get_is_put_to_ministry(ministry_id: int) -> ColumnElement:
-    return col(Report.report_id).in_(
-        select(ReportPutTo.sprs_report_id)
-        .join(
-            OfficeTitleMinistry,
-            col(OfficeTitleMinistry.office_printed) == col(ReportPutTo.office_printed),
-        )
-        .where(OfficeTitleMinistry.ministry_id == ministry_id)
-    )
-
-
 def _get_is_put_to_any_ministry(ministry_ids: list[int]) -> ColumnElement:
     return col(Report.report_id).in_(
         select(ReportPutTo.sprs_report_id)
@@ -135,21 +123,6 @@ def _get_is_put_to_any_ministry(ministry_ids: list[int]) -> ColumnElement:
             col(OfficeTitleMinistry.office_printed) == col(ReportPutTo.office_printed),
         )
         .where(col(OfficeTitleMinistry.ministry_id).in_(ministry_ids))
-    )
-
-
-def _get_is_participant_role_ministry(
-    role: ParticipantRole, ministry_id: int
-) -> ColumnElement:
-    return col(Report.id).in_(
-        select(ReportParticipant.report_id)
-        .join(
-            OfficeTitleMinistry,
-            col(OfficeTitleMinistry.office_printed)
-            == col(ReportParticipant.office_printed),
-        )
-        .where(ReportParticipant.role == role)
-        .where(OfficeTitleMinistry.ministry_id == ministry_id)
     )
 
 
@@ -234,30 +207,6 @@ class CRUDReport:
         )
         return list(self.session.exec(statement).all())
 
-    def get_all_ids_by_report_put_to_ministry_id_excluding_report_ids(
-        self, ministry_id: int, excluded_report_ids: list[int], limit: int, offset: int
-    ) -> list[int]:
-        statement = (
-            select(Report.id)
-            .where(_get_is_put_to_ministry(ministry_id))
-            .where(col(Report.id).not_in(excluded_report_ids))
-            .order_by(col(Report.sitting_date).desc(), col(Report.id))
-            .limit(limit)
-            .offset(offset)
-        )
-        return list(self.session.exec(statement).all())
-
-    def get_count_by_report_put_to_ministry_id_excluding_report_ids(
-        self, ministry_id: int, excluded_report_ids: list[int]
-    ) -> int:
-        statement = (
-            select(func.count())
-            .select_from(Report)
-            .where(_get_is_put_to_ministry(ministry_id))
-            .where(col(Report.id).not_in(excluded_report_ids))
-        )
-        return self.session.exec(statement).one()
-
     def get_all_ids_by_report_put_to_ministry_ids_excluding_report_ids(
         self, ministry_ids: list[int], excluded_report_ids: list[int]
     ) -> list[int]:
@@ -284,35 +233,6 @@ class CRUDReport:
             .where(col(Report.id).not_in(excluded_report_ids))
         )
         return list(self.session.exec(statement).all())
-
-    def get_all_ids_by_report_participant_role_and_ministry_id_excluding_report_ids(
-        self,
-        role: ParticipantRole,
-        ministry_id: int,
-        excluded_report_ids: list[int],
-        limit: int,
-        offset: int,
-    ) -> list[int]:
-        statement = (
-            select(Report.id)
-            .where(_get_is_participant_role_ministry(role, ministry_id))
-            .where(col(Report.id).not_in(excluded_report_ids))
-            .order_by(col(Report.sitting_date).desc(), col(Report.id))
-            .limit(limit)
-            .offset(offset)
-        )
-        return list(self.session.exec(statement).all())
-
-    def get_count_by_report_participant_role_and_ministry_id_excluding_report_ids(
-        self, role: ParticipantRole, ministry_id: int, excluded_report_ids: list[int]
-    ) -> int:
-        statement = (
-            select(func.count())
-            .select_from(Report)
-            .where(_get_is_participant_role_ministry(role, ministry_id))
-            .where(col(Report.id).not_in(excluded_report_ids))
-        )
-        return self.session.exec(statement).one()
 
     def get_all_sitting_dates(self) -> list[datetime]:
         statement = (

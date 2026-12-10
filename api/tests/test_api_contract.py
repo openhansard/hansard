@@ -295,28 +295,8 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_MINISTRY_INTERFACES_FILE}::MinistryPageHolderData",
     ),
     (
-        "GetMinistryQuestionsResponse",
-        f"{_OFFICES_INTERFACES_FILE}::GetMinistryQuestionsResponse",
-    ),
-    (
-        "MinistryQuestionData",
-        f"{_OFFICES_INTERFACES_FILE}::MinistryQuestionData",
-    ),
-    (
-        "PutToData",
-        f"{_OFFICES_INTERFACES_FILE}::PutToData",
-    ),
-    (
-        "AnsweredByData",
-        f"{_OFFICES_INTERFACES_FILE}::AnsweredByData",
-    ),
-    (
         "MinistryReferenceData",
         f"{_OFFICES_INTERFACES_FILE}::MinistryReferenceData",
-    ),
-    (
-        "GetMembershipPrintedRangesResponse",
-        f"{_OFFICES_INTERFACES_FILE}::GetMembershipPrintedRangesResponse",
     ),
     (
         "OfficeLaneData",
@@ -345,10 +325,6 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     (
         "PersonPrintedRangesMembershipData",
         f"{_PERSON_PRINTED_RANGES_INTERFACES_FILE}::PersonPrintedRangesMembershipData",
-    ),
-    (
-        "GetReportOfficesResponse",
-        f"{_OFFICES_INTERFACES_FILE}::GetReportOfficesResponse",
     ),
     (
         "GetAllDivisionsResponse",

@@ -234,11 +234,6 @@ class OfficeMisreadNeighbourSide(StrEnum):
     AFTER = "AFTER"
 
 
-class MinistryQuestionRelation(StrEnum):
-    PUT_TO = "put_to"
-    ANSWERED_BY = "answered_by"
-
-
 class DivisionCountSource(StrEnum):
     PRINTED_LINE = "PRINTED_LINE"
     SPOKEN_TOTAL = "SPOKEN_TOTAL"

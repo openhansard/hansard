@@ -18,14 +18,3 @@ class CRUDReportParticipant:
             .order_by(col(ReportParticipant.ordinal))
         )
         return list(self.session.exec(statement).all())
-
-    def get_all_by_report_ids_and_role(
-        self, report_ids: list[int], role: ParticipantRole
-    ) -> list[ReportParticipant]:
-        statement = (
-            select(ReportParticipant)
-            .where(col(ReportParticipant.report_id).in_(report_ids))
-            .where(ReportParticipant.role == role)
-            .order_by(col(ReportParticipant.report_id), col(ReportParticipant.ordinal))
-        )
-        return list(self.session.exec(statement).all())

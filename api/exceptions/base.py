@@ -31,7 +31,6 @@ class ErrorCode(StrEnum):
     SEAT_CONSTITUENCY_NOT_FOUND = "seat.constituency_not_found"
     ENDPOINT_NOT_FOUND = "endpoint.not_found"
     OFFICE_MINISTRY_NOT_FOUND = "office.ministry_not_found"
-    OFFICE_MEMBERSHIP_NOT_FOUND = "office.membership_not_found"
     DIVISION_NOT_FOUND = "division.not_found"
     LEGISLATIVE_ASSEMBLY_NOT_FOUND = "legislative_assembly.not_found"
     LEGISLATIVE_ASSEMBLY_SITTING_OUTSIDE_TERMS = (
@@ -161,9 +160,6 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
         status.HTTP_404_NOT_FOUND,
         "Ministry not found.",
         "Ministry, portfolio, or office not found.",
-    ),
-    ErrorCode.OFFICE_MEMBERSHIP_NOT_FOUND: ErrorSpec(
-        status.HTTP_404_NOT_FOUND, "Membership not found."
     ),
     ErrorCode.DIVISION_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Division not found."

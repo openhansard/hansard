@@ -47,37 +47,6 @@ class MinistryReferenceData(BaseModel):
     name: str
 
 
-class PutToData(BaseModel):
-    ordinal: int
-    office_printed: str
-    printed_text: str
-    ministries: list[MinistryReferenceData]
-
-
-class AnsweredByData(BaseModel):
-    ordinal: int
-    printed_name: str
-    membership_id: Optional[int]
-    office_printed: str
-    office_class: Optional[OfficeClass]
-    answering_for_printed: str
-    ministries: list[MinistryReferenceData]
-
-
-class MinistryQuestionData(BaseModel):
-    report_slug: str
-    title: str
-    sitting_date: date
-    report_type: str
-    put_to: list[PutToData]
-    answered_by: list[AnsweredByData]
-
-
-class GetMinistryQuestionsResponse(BaseModel):
-    total_count: int
-    questions: list[MinistryQuestionData]
-
-
 class PrintEvidenceData(BaseModel):
     sitting_date: date
     entry_line_printed: str
@@ -111,11 +80,6 @@ class PrintedRangeData(BaseModel):
     last_print: PrintEvidenceData
     misread: Optional[OfficeMisreadData]
     minutes_titles: list[MinutesTitleData]
-
-
-class GetMembershipPrintedRangesResponse(BaseModel):
-    membership_id: int
-    ranges: list[PrintedRangeData]
 
 
 class PersonPrintedRangesMembershipData(BaseModel):
@@ -167,8 +131,3 @@ class GetMinistryResponse(BaseModel):
 class GetPersonPrintedRangesResponse(BaseModel):
     person_id: int
     memberships: list[PersonPrintedRangesMembershipData]
-
-
-class GetReportOfficesResponse(BaseModel):
-    put_to: list[PutToData]
-    answered_by: list[AnsweredByData]
