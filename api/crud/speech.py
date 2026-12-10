@@ -39,6 +39,11 @@ from utils.text_search import (
     get_match_filter,
     get_rank_tsquery,
 )
+from utils.whole_sentence_headline import (
+    get_id_to_first_match_sentence,
+    get_id_to_whole_sentence_headline,
+    get_sentence_headline_statement,
+)
 
 _BEFORE_FIRST_SITTING = datetime(1900, 1, 1)
 _AFTER_LAST_SITTING = datetime(2100, 1, 1)
@@ -717,10 +722,25 @@ class CRUDSpeech:
     ) -> dict[int, str]:
         statement = select(
             Speech.id,
+            Speech.transcript,
             get_headline(query, Speech.transcript, HEADLINE_OPTIONS),
         ).where(Speech.id.in_(speech_ids))
         rows = self.session.exec(statement).all()
-        return {speech_id: headline for speech_id, headline in rows}
+        id_to_sentence = get_id_to_first_match_sentence(
+            {speech_id: (text, headline) for speech_id, text, headline in rows}
+        )
+        sentence_rows = (
+            self.session.exec(
+                get_sentence_headline_statement(query, id_to_sentence)
+            ).all()
+            if id_to_sentence != {}
+            else []
+        )
+        return get_id_to_whole_sentence_headline(
+            {speech_id: headline for speech_id, _, headline in rows},
+            id_to_sentence,
+            {speech_id: headline for speech_id, headline in sentence_rows},
+        )
 
     def get_all_marked_transcripts_by_report_id_and_query(
         self, report_id: int, query: str

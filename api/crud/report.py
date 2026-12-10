@@ -29,6 +29,11 @@ from utils.text_search import (
     get_match_filter,
     get_match_tsquery,
 )
+from utils.whole_sentence_headline import (
+    get_id_to_first_match_sentence,
+    get_id_to_whole_sentence_headline,
+    get_sentence_headline_statement,
+)
 
 _NO_DURATION = timedelta(0)
 _COLUMNS_WITHOUT_MARKDOWN_CONTENT = tuple(
@@ -802,10 +807,25 @@ class CRUDReport:
     ) -> dict[int, str]:
         statement = select(
             Report.id,
+            Report.title,
             get_headline(query, Report.title, HEADLINE_OPTIONS),
         ).where(Report.id.in_(report_ids))
         rows = self.session.exec(statement).all()
-        return {report_id: headline for report_id, headline in rows}
+        id_to_sentence = get_id_to_first_match_sentence(
+            {report_id: (title, headline) for report_id, title, headline in rows}
+        )
+        sentence_rows = (
+            self.session.exec(
+                get_sentence_headline_statement(query, id_to_sentence)
+            ).all()
+            if id_to_sentence != {}
+            else []
+        )
+        return get_id_to_whole_sentence_headline(
+            {report_id: headline for report_id, _, headline in rows},
+            id_to_sentence,
+            {report_id: headline for report_id, headline in sentence_rows},
+        )
 
     def get_all_by_report_id_prefix(
         self, report_id_prefix: str, limit: int
