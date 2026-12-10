@@ -101,6 +101,41 @@ def validate_can_search_reports(
         raise SearchExcludedWordsOnlyException
 
 
+def validate_can_search_report_matches(
+    query: str,
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[ReportType],
+    person_id: Optional[int],
+    act_sso_code: Optional[str],
+    ministry_slug: Optional[str],
+) -> None:
+    if (
+        query.strip() == ""
+        and parliament_number is None
+        and date_from is None
+        and date_to is None
+        and report_type is None
+        and person_id is None
+        and act_sso_code is None
+        and ministry_slug is None
+    ):
+        raise SearchFilterRequiredException
+    if is_connector_without_operand_in_query(query):
+        raise SearchConnectorWithoutOperandException
+    if is_short_wildcard_root_in_query(query):
+        raise SearchWildcardRootTooShortException
+    if get_search_query_group_count(query) > MAX_SEARCH_QUERY_GROUP_COUNT:
+        raise SearchTooManyAlternativesException
+    if is_wildcard_in_negated_proximity_in_query(query):
+        raise SearchWildcardInNegatedProximityException
+    if get_search_query_distance_check_count(query) > MAX_SEARCH_DISTANCE_CHECK_COUNT:
+        raise SearchTooManyDistanceChecksException
+    if is_query_only_excluded_words(query):
+        raise SearchExcludedWordsOnlyException
+
+
 def validate_can_get_report_matched_words(words: str) -> None:
     if is_connector_without_operand_in_query(words):
         raise SearchConnectorWithoutOperandException

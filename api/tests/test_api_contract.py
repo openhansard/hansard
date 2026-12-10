@@ -372,10 +372,13 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
 )
 
 # NOTE: the frontend never calls /search-counts, so these have no interface.
+# TODO: map ReportWordsMatchData and SearchReportMatchesResponse once the app's report search interface lands
 _SCHEMAS_WITHOUT_FRONTEND_INTERFACE = (
     "GetSearchCountsResponse",
     "HealthResponse",
+    "ReportWordsMatchData",
     "SearchCountData",
+    "SearchReportMatchesResponse",
 )
 
 

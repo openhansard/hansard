@@ -9,6 +9,7 @@ from crud.act_history_entry import CRUDActHistoryEntry
 from crud.division import CRUDDivision
 from crud.membership import CRUDMembership
 from crud.report import CRUDReport
+from crud.report_search import CRUDReportSearch
 from crud.speech import CRUDSpeech
 from database.person import Person
 from database.report import Report
@@ -33,6 +34,8 @@ from middleware.search_slot import hold_search_slot
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.search import (
     ReportMatchData,
+    ReportWordsMatchData,
+    SearchReportMatchesResponse,
     SearchReportsResponse,
     SearchSpeechesResponse,
     SpeechMatchData,
@@ -41,7 +44,13 @@ from utils.markdown_text import strip_markdown
 from utils.marked_words import get_headline_without_nested_marks
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
-from utils.search_query import is_query_only_excluded_words
+from utils.search_query import (
+    ReportSearchGroup,
+    ReportSearchUnit,
+    get_report_search_groups,
+    get_report_search_websearch_queries,
+    is_query_only_excluded_words,
+)
 from utils.sitting_date import ONE_DAY
 from utils.speaker_label import CHAIR_SPEAKER_LABEL_PATTERN
 from utils.speech_link import get_speech_anchor
@@ -50,6 +59,16 @@ from utils.transcript_snippet import get_transcript_snippet
 _MAX_COUNTED_MATCHES = 1_000
 MAX_SEARCH_PAGE = 50
 _CHAIR_WORD_PATTERN = r"(?i)speaker|chairman"
+# NOTE: BM25's usual saturation, so each further mention of a word adds less and a debate's hundred mentions do not bury a short report's ten
+_REPORT_MATCH_TERM_FREQUENCY_SATURATION = 1.2
+# NOTE: above BM25's usual 0.75; on the tuning runs 0.8 to 1.0 kept Budget and Address debates out of the top 3, 0.75 put fewer origin reports in the top 10, and 0.5 let those debates into the top 3
+_REPORT_MATCH_LENGTH_NORMALIZATION = 0.9
+# NOTE: a word in the title counts as 5 more mentions; on the tuning runs this put 4 of 5 origin reports in the top 10, a separate title score 2 or 3, and no title weight 3
+_REPORT_MATCH_TITLE_MENTION_BONUS = 5
+# NOTE: 16,383 words, where the report vector stops counting positions, at the record's mean of 5.94 characters a word
+_REPORT_MATCH_MAX_CHARACTER_COUNT = 97_300
+# NOTE: 8 counted words make 56 combinations of 5 and 9 words make 126, so from 9 words the index reads any one word and the row check counts the rest
+_REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT = 70
 
 
 @dataclass(frozen=True)
@@ -949,6 +968,208 @@ def search_reports(
             page=page,
             page_size=page_size,
             has_next_page=len(reports) > page_size and page < MAX_SEARCH_PAGE,
+            total_count=min(match_count, _MAX_COUNTED_MATCHES),
+            is_total_capped=match_count > _MAX_COUNTED_MATCHES,
+        )
+
+
+def _get_websearch_query_to_tsquery_text(
+    query: str, session: Session
+) -> dict[str, str]:
+    websearch_queries = get_report_search_websearch_queries(query)
+    if websearch_queries == ():
+        return {}
+    return CRUDReportSearch(
+        session
+    ).get_websearch_query_to_tsquery_text_by_websearch_queries(list(websearch_queries))
+
+
+def _get_report_search_found_units(
+    report_search_groups: tuple[ReportSearchGroup, ...],
+) -> tuple[ReportSearchUnit, ...]:
+    return tuple(
+        dict.fromkeys(
+            unit
+            for group in report_search_groups
+            for unit in (*group.counted_units, *group.required_units)
+        )
+    )
+
+
+def _get_report_words_match_ids(
+    report_search_groups: tuple[ReportSearchGroup, ...],
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[ReportType],
+    membership_ids: Optional[list[int]],
+    excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
+    sort: SearchSort,
+    limit: int,
+    offset: int,
+    session: Session,
+) -> list[int]:
+    if sort == SearchSort.RELEVANCE:
+        return CRUDReportSearch(
+            session
+        ).get_all_report_ids_by_report_search_groups_filtered_by_relevance(
+            report_search_groups,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            excluded_report_ids,
+            report_ids,
+            _REPORT_MATCH_TERM_FREQUENCY_SATURATION,
+            _REPORT_MATCH_LENGTH_NORMALIZATION,
+            _REPORT_MATCH_TITLE_MENTION_BONUS,
+            _REPORT_MATCH_MAX_CHARACTER_COUNT,
+            _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
+            limit,
+            offset,
+        )
+    return CRUDReportSearch(
+        session
+    ).get_all_report_ids_by_report_search_groups_filtered(
+        report_search_groups,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        membership_ids,
+        excluded_report_ids,
+        report_ids,
+        _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
+        sort,
+        limit,
+        offset,
+    )
+
+
+def search_report_matches(
+    query: str,
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[ReportType],
+    person_id: Optional[int],
+    act_sso_code: Optional[str],
+    ministry_slug: Optional[str],
+    sort: SearchSort,
+    page: int,
+    page_size: int,
+    session: Session,
+) -> SearchReportMatchesResponse:
+    with hold_search_slot(SearchEndpoint.REPORT_MATCHES):
+        membership_ids = _get_membership_ids(person_id, None, session)
+        excluded_report_ids = get_taken_down_report_ids(session)
+        report_ids = _get_report_ids(
+            None, act_sso_code, ministry_slug, excluded_report_ids, session
+        )
+        report_search_groups = get_report_search_groups(
+            query, _get_websearch_query_to_tsquery_text(query, session)
+        )
+        # NOTE: words that are all stop words leave no group, and find nothing as paragraph search finds nothing
+        if report_search_groups == ():
+            return SearchReportMatchesResponse(
+                results=[],
+                page=page,
+                page_size=page_size,
+                has_next_page=False,
+                total_count=0,
+                is_total_capped=False,
+            )
+        matched_report_ids = _get_report_words_match_ids(
+            report_search_groups,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            excluded_report_ids,
+            report_ids,
+            sort,
+            page_size + 1,
+            (page - 1) * page_size,
+            session,
+        )
+        match_count = (
+            len(matched_report_ids)
+            if page == 1 and len(matched_report_ids) <= page_size
+            else CRUDReportSearch(session).get_count_by_report_search_groups_filtered(
+                report_search_groups,
+                parliament_number,
+                date_from,
+                date_to,
+                report_type,
+                membership_ids,
+                excluded_report_ids,
+                report_ids,
+                _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
+                _MAX_COUNTED_MATCHES + 1,
+            )
+        )
+        page_report_ids = matched_report_ids[:page_size]
+        id_to_report = {
+            report.id: report
+            for report in CRUDReport(session).get_by_ids(page_report_ids)
+            if not is_report_slug_taken_down(report.report_id)
+        }
+        page_reports = [
+            id_to_report[report_id]
+            for report_id in page_report_ids
+            if report_id in id_to_report
+        ]
+        if query.strip() == "":
+            report_id_to_headline = {}
+        else:
+            report_id_to_headline = {
+                report_id: get_headline_without_nested_marks(headline)
+                for report_id, headline in CRUDReport(session)
+                .get_id_to_title_headline_by_ids(sorted(id_to_report), query)
+                .items()
+            }
+        report_ids_with_text = set(
+            CRUDReport(session).get_all_ids_with_text_by_ids(sorted(id_to_report))
+        )
+        sprs_report_id_to_division_count = CRUDDivision(
+            session
+        ).get_sprs_report_id_to_count_by_sprs_report_ids(
+            [report.report_id for report in page_reports]
+        )
+        found_units = _get_report_search_found_units(report_search_groups)
+        if found_units == ():
+            report_id_to_speech_ordinal = {}
+        else:
+            report_id_to_speech_ordinal = CRUDSpeech(
+                session
+            ).get_report_id_to_most_found_speech_ordinal_by_report_ids_and_report_search_units_filtered(
+                sorted(id_to_report), found_units, membership_ids
+            )
+        results = [
+            ReportWordsMatchData(
+                report_slug=get_report_slug(report.report_id),
+                title=report.title,
+                report_type=report.report_type,
+                sitting_date=report.sitting_date.date(),
+                parliament_number=report.parliament_number,
+                is_text_available=report.id in report_ids_with_text,
+                snippet=report_id_to_headline.get(report.id, ""),
+                division_count=sprs_report_id_to_division_count.get(
+                    report.report_id, 0
+                ),
+                speech_ordinal=report_id_to_speech_ordinal.get(report.id),
+            )
+            for report in page_reports
+        ]
+        return SearchReportMatchesResponse(
+            results=results,
+            page=page,
+            page_size=page_size,
+            has_next_page=len(matched_report_ids) > page_size
+            and page < MAX_SEARCH_PAGE,
             total_count=min(match_count, _MAX_COUNTED_MATCHES),
             is_total_capped=match_count > _MAX_COUNTED_MATCHES,
         )

@@ -1,4 +1,5 @@
 from datetime import date, datetime, time
+from functools import reduce
 from typing import Optional
 
 from sqlalchemy import (
@@ -6,8 +7,11 @@ from sqlalchemy import (
     ColumnElement,
     Date,
     Float,
+    Integer,
     Select,
     Text,
+    and_,
+    cast,
     func,
     literal,
     or_,
@@ -23,6 +27,7 @@ from enums import ReportType, SearchSort, SpeechKind
 from utils.location_name import get_folded_location_name
 from utils.postgres_regexp import ALL_MATCHES_FLAG, CASE_INSENSITIVE_FLAG
 from utils.search_query import (
+    ReportSearchUnit,
     is_distance_checked_in_query,
     is_hyphenated_word_in_query,
     is_quote_or_punctuated_word_in_query,
@@ -38,6 +43,8 @@ from utils.text_search import (
     get_headline,
     get_match_filter,
     get_rank_tsquery,
+    get_report_search_any_unit_tsquery,
+    get_report_search_unit_paragraph_filters,
 )
 from utils.whole_sentence_headline import (
     get_id_to_first_match_sentence,
@@ -334,6 +341,49 @@ class CRUDSpeech:
             select(Speech.report_id, func.min(Speech.ordinal))
             .where(col(Speech.speaker_id).in_(membership_ids))
             .group_by(col(Speech.report_id))
+        )
+        rows = self.session.exec(statement).all()
+        return {report_id: ordinal for report_id, ordinal in rows}
+
+    def get_report_id_to_most_found_speech_ordinal_by_report_ids_and_report_search_units_filtered(
+        self,
+        report_ids: list[int],
+        report_search_units: tuple[ReportSearchUnit, ...],
+        membership_ids: Optional[list[int]],
+    ) -> dict[Optional[int], int]:
+        filters = [
+            col(Speech.report_id).in_(report_ids),
+            # NOTE: the function, not the operator, so the planner reads the page's reports by id rather than a common word's whole entry in the full-text index
+            func.ts_match_vq(
+                Speech.transcript_tsv,
+                get_report_search_any_unit_tsquery(report_search_units),
+            ),
+        ]
+        if membership_ids is not None:
+            filters.append(col(Speech.speaker_id).in_(membership_ids))
+        found_unit_count = reduce(
+            lambda left, right: left + right,
+            [
+                cast(
+                    and_(
+                        *get_report_search_unit_paragraph_filters(
+                            unit,
+                            Speech.transcript_tsv,  # pyright: ignore[reportArgumentType]
+                            Speech.transcript,  # pyright: ignore[reportArgumentType]
+                        )
+                    ),
+                    Integer,
+                )
+                for unit in report_search_units
+            ],
+        )
+        statement = (
+            select(Speech.report_id, Speech.ordinal)
+            .where(*filters)
+            .distinct(col(Speech.report_id))
+            .order_by(
+                col(Speech.report_id), found_unit_count.desc(), col(Speech.ordinal)
+            )
         )
         rows = self.session.exec(statement).all()
         return {report_id: ordinal for report_id, ordinal in rows}

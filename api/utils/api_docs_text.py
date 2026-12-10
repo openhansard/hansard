@@ -1,5 +1,9 @@
 SEARCH_SPEECHES_DESCRIPTION = "Searches the paragraphs of the record. Words are matched after stemming. A quoted phrase matches as written, a capital `OR` joins alternatives, a minus sign before a word leaves it out, and `/3` matches words within 3 of each other. At least one word or one filter other than `report` is required. Each result is one paragraph with a snippet, its report, and its speaker label. When `is_total_capped` is true, `total_count` is a lower bound. On page 50, the last page, `has_next_page` is false even when more paragraphs match."
 SEARCH_REPORTS_DESCRIPTION = "Searches report titles. Words are matched after stemming. A quoted phrase matches as written, a capital `OR` joins alternatives, a minus sign before a word leaves it out, and `/3` matches words within 3 of each other. At least one word or one filter is required. Each result is one report. Only titles are searched, so a title with no match does not mean no report holds the words. When `is_total_capped` is true, `total_count` is a lower bound. On page 50, the last page, `has_next_page` is false even when more reports match."
+SEARCH_REPORT_MATCHES_SUMMARY = (
+    "ASTRA: the short name of the operation that searches whole reports for words"
+)
+SEARCH_REPORT_MATCHES_DESCRIPTION = "ASTRA: what the operation does: it finds reports whose title and paragraphs together hold most of the words, ranks them by how many words they hold and then by relevance, and how the search syntax, a typed AND, and the total cap apply"
 GET_REPORT_MATCHED_WORDS_DESCRIPTION = "Returns words to highlight using the speech search syntax. Quoted words are included even if they do not occur in the report."
 GET_REPORT_PICTURE_DESCRIPTION = (
     "Returns the picture as an image, with its media type in `Content-Type`."
@@ -16,6 +20,8 @@ GET_COVERAGE_DESCRIPTION = "Returns archive counts, sitting dates, and attributi
 GET_REFRESH_DESCRIPTION = "Returns the latest sitting date with text and the date of the last successful check of Parliament's records, in Singapore time. Dates are null when no successful check is available."
 PARAMETER_Q_SPEECHES_DESCRIPTION = "Search words, up to 256 characters, or leave empty when a filter other than `report` is set."
 PARAMETER_Q_REPORTS_DESCRIPTION = "Words to find in report titles, up to 256 characters, or leave empty when a filter is set."
+PARAMETER_Q_REPORT_MATCHES_DESCRIPTION = "ASTRA: the words to find anywhere in a report, their length limit, and that they may be left empty when a filter is set"
+PARAMETER_PERSON_ID_REPORT_MATCHES_DESCRIPTION = "ASTRA: the person_id from GET /people, and that with it the words count only in that person's own paragraphs of each report"
 PARAMETER_Q_MATCHED_DESCRIPTION = "Search words to highlight, up to 512 characters."
 PARAMETER_S_ORDINAL_DESCRIPTION = "The paragraph's `ordinal` from a speech search result, supplied with `q` to check its link."
 PARAMETER_Q_ANCHOR_DESCRIPTION = "The paragraph's `anchor` from a speech search result, its first eight words, supplied with `s` to check its link."

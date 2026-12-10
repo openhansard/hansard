@@ -40,6 +40,7 @@ class PersonReportFilter(StrEnum):
 class SearchEndpoint(StrEnum):
     SPEECHES = "/search/speeches"
     REPORTS = "/search/reports"
+    REPORT_MATCHES = "/search/report-matches"
     MATCHED_WORDS = "/reports/{report_slug}/matched-words"
 
 

@@ -117,3 +117,17 @@ def test_only_a_422_answer_shows_an_error_body(
     }
 
     assert status_codes_with_body == {"422"}
+
+
+def test_report_word_search_stays_out_of_the_document_until_its_release(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    schema = _get_public_schema(True, monkeypatch)
+
+    operation_ids = [
+        operation["operationId"]
+        for path_item in schema["paths"].values()
+        for operation in path_item.values()
+    ]
+
+    assert "searchReportMatches" not in operation_ids

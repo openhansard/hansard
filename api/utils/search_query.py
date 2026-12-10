@@ -96,6 +96,9 @@ _SECTION_WORD = "section"
 _PLURAL_SECTION_WORD = "sections"
 _ARTICLE_WORD = "article"
 _CLAUSE_WORD = "clause"
+_TSQUERY_LEXEME = re.compile(r"'((?:[^']|'')*)'")
+_TSQUERY_ESCAPE = re.compile(r"''|\\\\")
+_TSQUERY_PHRASE_OPERATOR = "<"
 
 
 @dataclass(frozen=True)
@@ -1309,3 +1312,253 @@ def get_quoted_words_to_mark(groups: tuple[SearchQueryGroup, ...]) -> list[str]:
         if term.is_quoted and not term.is_excluded
         for word in _get_words_to_mark(term)
     ]
+
+
+@dataclass(frozen=True)
+class ReportSearchUnit:
+    terms: tuple[SearchQueryTerm, ...]
+    proximities: tuple[SearchQueryProximity, ...]
+    lexemes: tuple[str, ...]
+    is_paragraph_scoped: bool
+
+
+@dataclass(frozen=True)
+class ReportSearchGroup:
+    counted_units: tuple[ReportSearchUnit, ...]
+    required_units: tuple[ReportSearchUnit, ...]
+    excluded_units: tuple[ReportSearchUnit, ...]
+    min_counted_unit_count: int
+
+
+_ALL_REPORTS_GROUP = ReportSearchGroup(
+    counted_units=(), required_units=(), excluded_units=(), min_counted_unit_count=0
+)
+
+
+def _get_positive_term(term: SearchQueryTerm) -> SearchQueryTerm:
+    if not term.is_excluded:
+        return term
+    return replace(term, is_excluded=False)
+
+
+def _get_term_reading_websearch_query(term: SearchQueryTerm) -> str:
+    if term.is_quoted:
+        return _QUOTE + _WORD_SEPARATOR.join(term.words) + _QUOTE
+    return _WORD_SEPARATOR.join(term.words)
+
+
+def _get_proximity_terms(
+    proximity: SearchQueryProximity,
+) -> tuple[SearchQueryTerm, ...]:
+    return (*proximity.left_terms, *proximity.right_terms)
+
+
+def _is_term_shared(
+    connected_proximities: tuple[SearchQueryProximity, ...],
+    terms: frozenset[SearchQueryTerm],
+) -> bool:
+    return any(
+        term in terms
+        for proximity in connected_proximities
+        for term in _get_proximity_terms(proximity)
+    )
+
+
+def _get_connected_proximities_with(
+    all_connected_proximities: tuple[tuple[SearchQueryProximity, ...], ...],
+    proximity: SearchQueryProximity,
+) -> tuple[tuple[SearchQueryProximity, ...], ...]:
+    terms = frozenset(_get_proximity_terms(proximity))
+    return (
+        *(
+            connected_proximities
+            for connected_proximities in all_connected_proximities
+            if not _is_term_shared(connected_proximities, terms)
+        ),
+        (
+            *(
+                connected_proximity
+                for connected_proximities in all_connected_proximities
+                if _is_term_shared(connected_proximities, terms)
+                for connected_proximity in connected_proximities
+            ),
+            proximity,
+        ),
+    )
+
+
+# NOTE: connectors that share a word are one unit, so "a /3 b /5 c" must hold in one paragraph as it does in paragraph search
+def _get_all_connected_proximities(
+    proximities: tuple[SearchQueryProximity, ...],
+) -> tuple[tuple[SearchQueryProximity, ...], ...]:
+    return reduce(_get_connected_proximities_with, proximities, ())
+
+
+def _get_tsquery_lexemes(tsquery_text: str) -> tuple[str, ...]:
+    return tuple(
+        sorted(
+            {
+                _TSQUERY_ESCAPE.sub(lambda escape: escape.group(0)[0], lexeme.group(1))
+                for lexeme in _TSQUERY_LEXEME.finditer(tsquery_text)
+            }
+        )
+    )
+
+
+def _get_term_unit(
+    term: SearchQueryTerm, websearch_query_to_tsquery_text: dict[str, str]
+) -> Optional[ReportSearchUnit]:
+    positive_term = _get_positive_term(term)
+    tsquery_text = websearch_query_to_tsquery_text[
+        _get_term_reading_websearch_query(positive_term)
+    ]
+    # NOTE: a word of stop words alone matches nothing in paragraph search either, so it neither counts nor excludes; a wildcard keeps its prefix whatever its letters read as
+    if tsquery_text == "" and not positive_term.is_wildcard:
+        return None
+    return ReportSearchUnit(
+        terms=(positive_term,),
+        proximities=(),
+        lexemes=_get_tsquery_lexemes(tsquery_text),
+        # NOTE: the report vector keeps no position past 16,383 and at most 256 a word, so anything checked by position is checked in one paragraph or the title, as paragraph search checks it
+        is_paragraph_scoped=positive_term.is_quoted
+        or positive_term.is_wildcard
+        or positive_term.split_words != ()
+        or _TSQUERY_PHRASE_OPERATOR in tsquery_text,
+    )
+
+
+def _get_connector_unit(
+    group_terms: tuple[SearchQueryTerm, ...],
+    connected_proximities: tuple[SearchQueryProximity, ...],
+    websearch_query_to_tsquery_text: dict[str, str],
+) -> ReportSearchUnit:
+    proximity_terms = frozenset(
+        term
+        for proximity in connected_proximities
+        for term in _get_proximity_terms(proximity)
+    )
+    terms = tuple(
+        dict.fromkeys(term for term in group_terms if term in proximity_terms)
+    )
+    return ReportSearchUnit(
+        terms=terms,
+        proximities=connected_proximities,
+        lexemes=tuple(
+            sorted(
+                {
+                    lexeme
+                    for term in terms
+                    for lexeme in _get_tsquery_lexemes(
+                        websearch_query_to_tsquery_text[
+                            _get_term_reading_websearch_query(term)
+                        ]
+                    )
+                }
+            )
+        ),
+        is_paragraph_scoped=True,
+    )
+
+
+def _get_left_out_unit(excluded_unit: SearchQueryExcludedUnit) -> ReportSearchUnit:
+    return ReportSearchUnit(
+        terms=excluded_unit.terms,
+        proximities=excluded_unit.proximities,
+        lexemes=(),
+        is_paragraph_scoped=True,
+    )
+
+
+def _is_required_term(term: SearchQueryTerm) -> bool:
+    return term.is_quoted or term.is_wildcard or term.is_required
+
+
+# NOTE: "most of the words" is more than half of the counted words: 1 of 1, 2 of 2, 2 of 3, 3 of 4
+def _get_min_counted_unit_count(counted_unit_count: int) -> int:
+    if counted_unit_count == 0:
+        return 0
+    return counted_unit_count // 2 + 1
+
+
+def _get_report_search_group(
+    group: SearchQueryGroup, websearch_query_to_tsquery_text: dict[str, str]
+) -> Optional[ReportSearchGroup]:
+    proximity_terms = frozenset(
+        term
+        for proximity in group.proximities
+        for term in _get_proximity_terms(proximity)
+    )
+    term_units = [
+        (term, unit)
+        for term in group.terms
+        if term not in proximity_terms
+        for unit in (_get_term_unit(term, websearch_query_to_tsquery_text),)
+        if unit is not None
+    ]
+    counted_units = tuple(
+        unit
+        for term, unit in term_units
+        if not term.is_excluded and not _is_required_term(term)
+    )
+    required_units = (
+        *(
+            unit
+            for term, unit in term_units
+            if not term.is_excluded and _is_required_term(term)
+        ),
+        *(
+            _get_connector_unit(
+                group.terms, connected_proximities, websearch_query_to_tsquery_text
+            )
+            for connected_proximities in _get_all_connected_proximities(
+                group.proximities
+            )
+        ),
+    )
+    if counted_units == () and required_units == ():
+        return None
+    return ReportSearchGroup(
+        counted_units=counted_units,
+        required_units=required_units,
+        excluded_units=(
+            *(unit for term, unit in term_units if term.is_excluded),
+            *(
+                _get_left_out_unit(excluded_unit)
+                for excluded_unit in group.excluded_units
+            ),
+        ),
+        min_counted_unit_count=_get_min_counted_unit_count(len(counted_units)),
+    )
+
+
+def get_report_search_websearch_queries(query: str) -> tuple[str, ...]:
+    return tuple(
+        dict.fromkeys(
+            _get_term_reading_websearch_query(_get_positive_term(term))
+            for group in get_search_query_groups(query)
+            for term in (
+                *group.terms,
+                *(
+                    proximity_term
+                    for proximity in group.proximities
+                    for proximity_term in _get_proximity_terms(proximity)
+                ),
+            )
+        )
+    )
+
+
+# NOTE: no words is no condition, so every report the filters keep is found, as the title search lists them; words that are all stop words find nothing, as paragraph search finds nothing
+def get_report_search_groups(
+    query: str, websearch_query_to_tsquery_text: dict[str, str]
+) -> tuple[ReportSearchGroup, ...]:
+    if query.strip() == "":
+        return (_ALL_REPORTS_GROUP,)
+    return tuple(
+        report_search_group
+        for group in get_search_query_groups(query)
+        for report_search_group in (
+            _get_report_search_group(group, websearch_query_to_tsquery_text),
+        )
+        if report_search_group is not None
+    )

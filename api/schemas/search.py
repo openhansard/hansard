@@ -50,3 +50,24 @@ class SearchReportsResponse(BaseModel):
     has_next_page: bool
     total_count: int
     is_total_capped: bool
+
+
+class ReportWordsMatchData(BaseModel):
+    report_slug: str
+    title: str
+    report_type: str
+    sitting_date: date
+    parliament_number: int
+    is_text_available: bool
+    snippet: str
+    division_count: int
+    speech_ordinal: Optional[int]
+
+
+class SearchReportMatchesResponse(BaseModel):
+    results: list[ReportWordsMatchData]
+    page: int
+    page_size: int
+    has_next_page: bool
+    total_count: int
+    is_total_capped: bool

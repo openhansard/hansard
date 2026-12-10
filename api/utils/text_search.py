@@ -4,6 +4,7 @@ from sqlalchemy import ColumnElement, and_, false, func, literal_column, not_, o
 
 from utils.postgres_regexp import CASE_INSENSITIVE_FLAG
 from utils.search_query import (
+    ReportSearchUnit,
     SearchQueryExcludedUnit,
     SearchQueryGroup,
     SearchQueryProximity,
@@ -493,4 +494,92 @@ def get_all_matches_marked_text(
             tsquery,
             HIGHLIGHT_ALL_OPTIONS,
         )
+    )
+
+
+def get_report_search_unit_tsquery(unit: ReportSearchUnit) -> ColumnElement:
+    return reduce(
+        lambda left, right: left.op("&&")(right),
+        [
+            *[_get_term_tsquery(term) for term in unit.terms],
+            *[_get_proximity_tsquery(proximity) for proximity in unit.proximities],
+        ],
+    )
+
+
+def _get_plain_term_tsquery(term: SearchQueryTerm) -> ColumnElement:
+    if term.is_wildcard:
+        return _get_wildcard_prefilter_tsquery(term)
+    if term.split_words != ():
+        return func.plainto_tsquery(
+            TEXT_SEARCH_CONFIGURATION, _WORD_SEPARATOR.join(term.split_words)
+        )
+    return func.plainto_tsquery(
+        TEXT_SEARCH_CONFIGURATION, _WORD_SEPARATOR.join(term.words)
+    )
+
+
+# NOTE: the unit's words without their positions, which the report vector loses past 16,383; a hyphenated word asks only for its parts, because the record may print them apart
+def get_report_search_unit_plain_tsquery(unit: ReportSearchUnit) -> ColumnElement:
+    return reduce(
+        lambda left, right: left.op("&&")(right),
+        [_get_plain_term_tsquery(term) for term in unit.terms],
+    )
+
+
+def get_report_search_unit_text_filters(
+    unit: ReportSearchUnit, text_column: ColumnElement
+) -> list[ColumnElement]:
+    return [
+        *[
+            text_column.regexp_match(
+                get_exact_form_pattern(term.words), flags=CASE_INSENSITIVE_FLAG
+            )
+            for term in unit.terms
+            if term.is_quoted
+        ],
+        *[
+            _get_wildcard_text_check(term, text_column)
+            for term in unit.terms
+            if term.is_wildcard
+        ],
+    ]
+
+
+def get_report_search_unit_paragraph_filters(
+    unit: ReportSearchUnit, tsv_column: ColumnElement, text_column: ColumnElement
+) -> list[ColumnElement]:
+    unit_tsquery = get_report_search_unit_tsquery(unit)
+    unit_group = SearchQueryGroup(terms=unit.terms, proximities=unit.proximities)
+    if not is_wildcard_word_beside_another_term((unit_group,)):
+        return [
+            tsv_column.op("@@")(unit_tsquery),
+            *get_report_search_unit_text_filters(unit, text_column),
+        ]
+    # NOTE: the rum guard of _get_index_match_tsquery: the index reads each wildcard root widened to its prefix, and each row is checked against the unit's own tsquery
+    return [
+        tsv_column.op("@@")(
+            reduce(
+                _get_tsquery_with_wildcard_root_as_prefix,
+                get_wildcard_terms((unit_group,)),
+                unit_tsquery,
+            )
+        ),
+        func.ts_match_vq(tsv_column, unit_tsquery),
+        *get_report_search_unit_text_filters(unit, text_column),
+    ]
+
+
+def get_report_search_any_unit_tsquery(
+    units: tuple[ReportSearchUnit, ...],
+) -> ColumnElement:
+    any_unit_tsquery = reduce(
+        lambda left, right: left.op("||")(right),
+        [get_report_search_unit_plain_tsquery(unit) for unit in units],
+    )
+    # NOTE: the rum guard of _get_index_match_tsquery, because the paragraph index reads this beside other words; widening a root to its prefix only widens the match
+    return reduce(
+        _get_tsquery_with_wildcard_root_as_prefix,
+        get_wildcard_terms(tuple(SearchQueryGroup(terms=unit.terms) for unit in units)),
+        any_unit_tsquery,
     )
