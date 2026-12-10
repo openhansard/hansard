@@ -122,12 +122,14 @@ _GET_PERSON_REPORTS_DESCRIPTION = (
     + _RECORD_NOTE
 )
 
-_READ_ONLY_ANNOTATIONS = ToolAnnotations(
-    read_only_hint=True,
-    destructive_hint=False,
-    idempotent_hint=True,
-    open_world_hint=False,
-)
+_GET_ALL_ACTS_TITLE = "List Acts"
+_GET_ACT_TITLE = "Get an Act"
+_GET_REPORT_TITLE = "Get a report"
+_SEARCH_SPEECHES_TITLE = "Search speeches"
+_SEARCH_REPORTS_TITLE = "Search reports"
+_GET_ALL_PERSONS_TITLE = "List people"
+_GET_PERSON_TITLE = "Get a person"
+_GET_PERSON_REPORTS_TITLE = "List a person's reports"
 
 Page = Annotated[int, Field(ge=1, le=MAX_INTEGER_COLUMN_VALUE)]
 SearchPage = Annotated[int, Field(ge=1, le=search_service.MAX_SEARCH_PAGE)]
@@ -152,6 +154,16 @@ SearchSortParameter = Annotated[
         {"type": "string", "enum": [search_sort.value for search_sort in SearchSort]}
     ),
 ]
+
+
+def _get_read_only_annotations(title: str) -> ToolAnnotations:
+    return ToolAnnotations(
+        title=title,
+        read_only_hint=True,
+        destructive_hint=False,
+        idempotent_hint=True,
+        open_world_hint=False,
+    )
 
 
 def _get_transport_security() -> TransportSecuritySettings:
@@ -360,9 +372,9 @@ mcp_server = _get_mcp_server()
 
 
 @mcp_server.tool(
-    title="List Acts",
+    title=_GET_ALL_ACTS_TITLE,
     description=_GET_ALL_ACTS_DESCRIPTION,
-    annotations=_READ_ONLY_ANNOTATIONS,
+    annotations=_get_read_only_annotations(_GET_ALL_ACTS_TITLE),
     structured_output=False,
 )
 def get_all_acts(ctx: Context) -> str:
@@ -370,9 +382,9 @@ def get_all_acts(ctx: Context) -> str:
 
 
 @mcp_server.tool(
-    title="Get an Act",
+    title=_GET_ACT_TITLE,
     description=_GET_ACT_DESCRIPTION,
-    annotations=_READ_ONLY_ANNOTATIONS,
+    annotations=_get_read_only_annotations(_GET_ACT_TITLE),
     structured_output=False,
 )
 def get_act(
@@ -385,9 +397,9 @@ def get_act(
 
 
 @mcp_server.tool(
-    title="Get a report",
+    title=_GET_REPORT_TITLE,
     description=_GET_REPORT_DESCRIPTION,
-    annotations=_READ_ONLY_ANNOTATIONS,
+    annotations=_get_read_only_annotations(_GET_REPORT_TITLE),
     structured_output=False,
 )
 def get_report(
@@ -417,9 +429,9 @@ def get_report(
 
 
 @mcp_server.tool(
-    title="Search speeches",
+    title=_SEARCH_SPEECHES_TITLE,
     description=_SEARCH_SPEECHES_DESCRIPTION,
-    annotations=_READ_ONLY_ANNOTATIONS,
+    annotations=_get_read_only_annotations(_SEARCH_SPEECHES_TITLE),
     structured_output=False,
 )
 def search_speeches(
@@ -488,9 +500,9 @@ def search_speeches(
 
 
 @mcp_server.tool(
-    title="Search reports",
+    title=_SEARCH_REPORTS_TITLE,
     description=_SEARCH_REPORTS_DESCRIPTION,
-    annotations=_READ_ONLY_ANNOTATIONS,
+    annotations=_get_read_only_annotations(_SEARCH_REPORTS_TITLE),
     structured_output=False,
 )
 def search_reports(
@@ -536,9 +548,9 @@ def search_reports(
 
 
 @mcp_server.tool(
-    title="List people",
+    title=_GET_ALL_PERSONS_TITLE,
     description=_GET_ALL_PERSONS_DESCRIPTION,
-    annotations=_READ_ONLY_ANNOTATIONS,
+    annotations=_get_read_only_annotations(_GET_ALL_PERSONS_TITLE),
     structured_output=False,
 )
 def get_all_persons(
@@ -567,9 +579,9 @@ def get_all_persons(
 
 
 @mcp_server.tool(
-    title="Get a person",
+    title=_GET_PERSON_TITLE,
     description=_GET_PERSON_DESCRIPTION,
-    annotations=_READ_ONLY_ANNOTATIONS,
+    annotations=_get_read_only_annotations(_GET_PERSON_TITLE),
     structured_output=False,
 )
 def get_person(person_id: PersonId, ctx: Context) -> str:
@@ -579,9 +591,9 @@ def get_person(person_id: PersonId, ctx: Context) -> str:
 
 
 @mcp_server.tool(
-    title="List a person's reports",
+    title=_GET_PERSON_REPORTS_TITLE,
     description=_GET_PERSON_REPORTS_DESCRIPTION,
-    annotations=_READ_ONLY_ANNOTATIONS,
+    annotations=_get_read_only_annotations(_GET_PERSON_REPORTS_TITLE),
     structured_output=False,
 )
 def get_person_reports(
