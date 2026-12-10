@@ -255,9 +255,8 @@ export const Route = createFileRoute('/about/coverage/')({
             <LinkExternal href={OFFICIAL_RECORD_SEARCH_URL}>
               Official Report
             </LinkExternal>
-            , the written record Parliament publishes on its website. The
-            archive splits the text at each name or role before a speech into
-            speeches you can search.
+            . The archive splits the text at each speaker heading so you can
+            search individual speeches.
           </p>
           <p className="max-w-prose">
             The archive identifies speakers in two ways. First, it credits named
@@ -352,8 +351,8 @@ export const Route = createFileRoute('/about/coverage/')({
               </li>
               <li>
                 Parliament&apos;s copy of some older reports misreads letters in
-                office titles. These titles appear in about 70 of 1,519 bars
-                showing offices held on Member pages, from 1957 to 2006. The
+                office titles. These appear in about 70 of 1,519 bars on Member
+                pages, from 1957 to 2006, and also on ministry pages. The
                 attendance list of 27 March 1985, for example, reads &quot;Prime
                 Ministdr&quot; for Lee Kuan Yew; the sittings before and after
                 read &quot;Prime Minister&quot;.
@@ -377,10 +376,9 @@ export const Route = createFileRoute('/about/coverage/')({
                 name, so the archive can&apos;t credit them to a person.
               </li>
               <li>
-                19 reports keep paragraph breaks and speaker credits from an
-                older program because fixes or decisions are needed, or to keep
-                corrections made by hand. These can differ from what the newer
-                version would give; Parliament&apos;s reports are unchanged.
+                19 reports still use earlier paragraph breaks and speaker
+                credits to keep corrections made by hand or because they need
+                fixes or decisions. Parliament&apos;s reports are unchanged.
               </li>
               <li>
                 A member&apos;s party change during a Parliament shows only with
@@ -418,17 +416,17 @@ export const Route = createFileRoute('/about/coverage/')({
                 that date aren&apos;t listed.
               </li>
               <li>
-                The Acts list covers {ACT_SOURCE_NAME}&apos;s current and
-                repealed Acts. Acts passed by Parliament but not yet in force
-                sit in its separate Uncommenced list. The site lists them only
-                once they take effect.
+                The Acts list covers {ACT_SOURCE_NAME}&apos;s current Acts and
+                repealed Acts (laws that are no longer in force). Acts passed by
+                Parliament but not yet in force sit in its separate Uncommenced
+                list. The site lists them only once they take effect.
               </li>
               <li>
                 As of 30 November 2026, Parliament&apos;s online list lacks at
-                least two Select Committee reports that the debates show were
-                presented. Bill timelines use that list, so a missing
-                &quot;Select Committee report&quot; row doesn&apos;t mean the
-                committee never reported.
+                least two Select Committee reports (reports from committees of
+                MPs examining a Bill) that the debates show were presented. Bill
+                timelines use that list, so a missing &quot;Select Committee
+                report&quot; row doesn&apos;t mean the committee never reported.
               </li>
               <li>
                 The site lists attached files only for sittings from 10
@@ -556,10 +554,11 @@ export const Route = createFileRoute('/about/coverage/')({
                   Membership
                 </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
-                  One person&apos;s entry for one Parliament, the term between
-                  general elections. It lists a member&apos;s seat; Governors
-                  and Presidents have entries without seats to credit their
-                  speeches, including those who previously held seats.
+                  A member&apos;s entry and seat for one Legislative Assembly or
+                  Parliament, the term between general elections. Governors, the
+                  Yang di-Pertuan Negara, and Presidents have entries without
+                  seats to credit their speeches, including those who previously
+                  held seats.
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>

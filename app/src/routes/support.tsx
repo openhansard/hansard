@@ -158,7 +158,7 @@ export const Route = createFileRoute('/support')({
           </ul>
           <p className="max-w-prose">
             GitHub lets you enter any amount and doesn&apos;t tell me whether
-            you&apos;re a citizen or who you work for, so I rely on you to keep
+            you&apos;re a citizen or who you work for. So I rely on you to keep
             to these rules.
           </p>
           <p className="max-w-prose">
@@ -194,9 +194,9 @@ export const Route = createFileRoute('/support')({
           </p>
           <p className="max-w-prose">
             It won&apos;t buy a say in what the site shows. Speeches are
-            credited by the rules on the{' '}
+            credited by the rules on{' '}
             <Link to="/about/coverage" className={UNDERLINED_LINK_CLASS_NAME}>
-              coverage page
+              Coverage
             </Link>
             , whoever pays for the server.
           </p>

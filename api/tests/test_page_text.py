@@ -489,7 +489,8 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "<h1>What the archive covers</h1>",
         "<p>The archive covers debates of the Legislative Assembly and "
         "Parliament from 22 April 1955 to 4 August 2026. It copies text from "
-        "Parliament&#x27;s Official Report.</p>",
+        "Parliament&#x27;s Official Report, the written record Parliament "
+        "publishes on its website.</p>",
         "<p>The record does not include debates of the Legislative Council "
         "(1948 to 1955).</p>",
         "<p>The record also excludes debates of Malaysia&#x27;s House of "
@@ -524,9 +525,8 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     ) in lines
     assert (
         '<p>The archive copies its text from the <a href="https://sprs.parl.gov.sg/'
-        'search/">Official Report</a>, the written record Parliament publishes on its '
-        "website. The archive splits the text at each name or role before a speech "
-        "into speeches you can search.</p>"
+        'search/">Official Report</a>. The archive splits the text at each speaker '
+        "heading so you can search individual speeches.</p>"
     ) in lines
     assert any(
         line.endswith(
@@ -547,7 +547,7 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "character.</li>"
     ) in lines
     assert lines[-4:] == [
-        "<p>Last revised 6 December 2026.</p>",
+        "<p>Last revised 10 December 2026.</p>",
         '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
         'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
         '<p><a href="/support">Support the site</a></p>',
@@ -631,10 +631,9 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         "within 2 working days without asking for a reason" in line for line in lines
     )
     assert (
-        "<p>If I remove a report here, that doesn&#x27;t remove Parliament&#x27;s "
-        "copy. If I remove the report here, the page will say &quot;Report "
-        "removed&quot;. The report will disappear from search and the pages of the "
-        "people who spoke in it.</p>"
+        "<p>Removing a report here doesn&#x27;t remove Parliament&#x27;s copy. Its "
+        "page will say &quot;Report removed&quot;. The report will disappear from "
+        "search and from the pages of the people who spoke in it.</p>"
     ) in lines
     assert (
         "<p>Older links ending in #s12 can open a different paragraph after an "

@@ -152,10 +152,10 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             Parliament in December 1965.
           </p>
           <p className="max-w-prose">
-            Parliament publishes each sitting&apos;s report within seven working
-            days of the sitting. Before the sitting, it publishes the{' '}
-            <LinkExternal href={ORDER_PAPER_URL}>Order Paper</LinkExternal>, the
-            day&apos;s agenda.
+            Parliament publishes a report for each sitting (a day Parliament
+            meets) within seven working days. Before the sitting, it publishes
+            the <LinkExternal href={ORDER_PAPER_URL}>Order Paper</LinkExternal>,
+            the day&apos;s agenda.
           </p>
         </section>
 
@@ -255,7 +255,8 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             >
               the Active Mobility Act 2017
             </Link>
-            . An Act is published in the Government Gazette and takes effect on
+            . An Act is published in the Government Gazette, the
+            Government&apos;s official public register, and takes effect on
             publication or on the date stated there.
           </p>
           <p className="max-w-prose">
@@ -270,9 +271,9 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             Subsidiary legislation doesn&apos;t go through the three readings,
             but it must be presented to Parliament. It generally takes effect on
             publication in the Government Gazette, unless another date is
-            provided. MPs can question Ministers about it in Parliament, through
-            oral or written questions, and the Minister or agency that made it
-            can amend or revoke it.
+            provided. MPs can ask Ministers oral or written questions about it
+            in Parliament. The Minister or agency that made it can also change
+            or cancel it.
           </p>
         </section>
 
@@ -378,8 +379,8 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           <p className="max-w-prose">
             MPs can also question a Minister after a ministerial statement. A
             Minister chooses when to make one, on a matter of public importance
-            such as a Government policy or decision, and MPs can ask for
-            clarification but cannot debate it.
+            such as a Government policy or decision. MPs can ask for
+            clarification, but cannot debate it.
           </p>
           <p className="max-w-prose">
             In August 2019, for example, a ministerial statement announced{' '}
@@ -490,14 +491,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             </li>
             <li id={getFootnoteId(3)}>
               <p>
-                <LinkFootnoteBack noteId={getFootnoteId(3)} /> Money Bills deal
-                only with financial matters such as taxation, public spending,
-                or Government loans, and are exempt. Bills are also exempt if
-                the Prime Minister certifies that they concern defence,
-                security, public safety, peace, or good order, or are too urgent
-                to delay in the public interest. An urgent Bill must still be
-                sent to the Presidential Council for Minority Rights after it
-                becomes an Act.
+                <LinkFootnoteBack noteId={getFootnoteId(3)} /> Money Bills
+                (covering only financial matters such as taxation, public
+                spending, or Government loans) are exempt, as are Bills the
+                Prime Minister certifies as urgent or concerning defence,
+                security, public safety, peace, or good order. An urgent Bill
+                must still go to the Presidential Council for Minority Rights
+                after it becomes an Act.
               </p>
             </li>
             <li id={getFootnoteId(4)}>

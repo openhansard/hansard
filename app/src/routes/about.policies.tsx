@@ -132,9 +132,9 @@ export const Route = createFileRoute('/about/policies')({
             The archive keeps speech text and office titles as Parliament&apos;s
             online copy reads them, faults included. Parliament&apos;s printed
             record numbers its columns of text. I add notes beside two kinds of
-            value I think are wrong: column numbers out of step with
-            neighbouring numbers and misread office titles on a Member&apos;s
-            Offices chart.
+            value I think are wrong: out-of-step or misprinted column numbers on
+            report pages, and misread office titles on a Member&apos;s Offices
+            chart and on ministry pages.
           </p>
         </section>
 
@@ -269,10 +269,10 @@ export const Route = createFileRoute('/about/policies')({
             I&apos;ll decide each case.
           </p>
           <p className="max-w-prose">
-            If I remove a report here, that doesn&apos;t remove
-            Parliament&apos;s copy. If I remove the report here, the page will
-            say &quot;Report removed&quot;. The report will disappear from
-            search and the pages of the people who spoke in it.
+            Removing a report here doesn&apos;t remove Parliament&apos;s copy.
+            Its page will say &quot;Report removed&quot;. The report will
+            disappear from search and from the pages of the people who spoke in
+            it.
           </p>
         </section>
 
@@ -351,7 +351,7 @@ export const Route = createFileRoute('/about/policies')({
           <p className="max-w-prose">
             Open Hansard sets no cookies of its own. Cloudflare sets a 30-minute
             cookie to distinguish bots from people. Cloudflare and DigitalOcean
-            receive visitors&apos; IP addresses. To count searches, the
+            receive visitors&apos; IP addresses. To limit search traffic, the
             site&apos;s server keeps your IP address only in memory, never on
             disk or in a log. It forgets the address when it next handles a
             search after a minute without searches from that address, or when

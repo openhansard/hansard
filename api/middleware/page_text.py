@@ -212,7 +212,7 @@ _POLICIES_WHY_PARAGRAPHS = (
 _POLICIES_CONCLUSIONS_PARAGRAPH = "I have political views of my own, and they would inevitably influence any analysis I published. For that reason, the site does not rank MPs, compare political parties, or offer interpretations of the parliamentary record."
 _POLICIES_WHOSE_PARAGRAPHS = (
     "The words belong to the Parliament of Singapore, which publishes them as the Official Report on its website. The archive copies that text. The site's code is open source under the MIT licence, which doesn't cover Parliament's text.",
-    "The archive keeps speech text and office titles as Parliament's online copy reads them, faults included. Parliament's printed record numbers its columns of text. I add notes beside two kinds of value I think are wrong: column numbers out of step with neighbouring numbers and misread office titles on a Member's Offices chart.",
+    "The archive keeps speech text and office titles as Parliament's online copy reads them, faults included. Parliament's printed record numbers its columns of text. I add notes beside two kinds of value I think are wrong: out-of-step or misprinted column numbers on report pages, and misread office titles on a Member's Offices chart and on ministry pages.",
 )
 _POLICIES_NAMES_PARAGRAPHS = (
     "The site uses the Elections Department's spellings for elected Members and its names for constituencies. Member pages list other spellings found in the record.",
@@ -251,7 +251,7 @@ _POLICIES_REMOVAL_EMAIL_PREFIX = "Email "
 _POLICIES_REMOVAL_EMAIL_SUFFIX = " with the report's address and tell me who you are."
 _POLICIES_REMOVAL_TAKEDOWN_PARAGRAPHS = (
     f"If Parliament asks, I'll remove it within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days without asking for a reason. I never remove a report because a Member of Parliament, a political party, an election candidate, or someone acting for them asks. For other requests, I'll weigh the harm the report causes someone named in it against its value as part of the public record. I'll decide each case.",
-    "If I remove a report here, that doesn't remove Parliament's copy. If I remove the report here, the page will say \"Report removed\". The report will disappear from search and the pages of the people who spoke in it.",
+    "Removing a report here doesn't remove Parliament's copy. Its page will say \"Report removed\". The report will disappear from search and from the pages of the people who spoke in it.",
 )
 _POLICIES_ACCESS_RATE_PREFIX = "Scripts and crawlers may read the site and its API at one request per second or slower. This limit applies to each person or organisation across all their scripts together. Send a User-Agent header identifying who runs the script or crawler and how to contact them, such as "
 _POLICIES_ACCESS_RATE_EXAMPLE = "research-bot (+name@example.org)"
@@ -261,7 +261,7 @@ _POLICIES_WHO_RUNS_PARAGRAPHS = (
 )
 _POLICIES_ACCESSIBILITY_PARAGRAPH = "I aim to meet WCAG 2.2 Level AA. The site undergoes automated accessibility checks with every update and has been tested using keyboard navigation and VoiceOver."
 _POLICIES_ACCESSIBILITY_EMAIL_PREFIX = "To report an accessibility issue, email "
-_POLICIES_PRIVACY_COOKIES_PARAGRAPH = "Open Hansard sets no cookies of its own. Cloudflare sets a 30-minute cookie to distinguish bots from people. Cloudflare and DigitalOcean receive visitors' IP addresses. To count searches, the site's server keeps your IP address only in memory, never on disk or in a log. It forgets the address when it next handles a search after a minute without searches from that address, or when the server restarts."
+_POLICIES_PRIVACY_COOKIES_PARAGRAPH = "Open Hansard sets no cookies of its own. Cloudflare sets a 30-minute cookie to distinguish bots from people. Cloudflare and DigitalOcean receive visitors' IP addresses. To limit search traffic, the site's server keeps your IP address only in memory, never on disk or in a log. It forgets the address when it next handles a search after a minute without searches from that address, or when the server restarts."
 _POLICIES_PRIVACY_COUNTING_PREFIX = "The site uses "
 _POLICIES_PRIVACY_COUNTING_LABEL = "GoatCounter"
 _POLICIES_PRIVACY_COUNTING_SUFFIX = " to collect anonymous statistics about visits and site usage. Search terms, copied text, and IP addresses are not stored by GoatCounter."
@@ -272,10 +272,10 @@ _COVERAGE_EXCLUDED_COUNCIL_PARAGRAPH = (
     "The record does not include debates of the Legislative Council (1948 to 1955)."
 )
 _COVERAGE_EXCLUDED_HOUSE_PARAGRAPH = "The record also excludes debates of Malaysia's House of Representatives (1963 to 1965). Fifteen Legislative Assembly members sat there during those years. Their debates there are in Malaysia's Official Report."
-_COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report."
+_COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report, the written record Parliament publishes on its website."
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
-_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 6)
+_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 10)
 # NOTE: the same as METHODS_ATTRIBUTION_HEADING_ID and METHODS_TERMS_SECTION_ID in app/src/constants/coverage/constants.ts
 _COVERAGE_ATTRIBUTION_SECTION_ID = "attribution"
 _COVERAGE_TERMS_SECTION_ID = "terms"
@@ -289,7 +289,7 @@ _WHOLE_NUMBER = Decimal(1)
 _COVERAGE_TEXT_GATHERED_SECTION_ID = "text-gathered"
 _COVERAGE_TEXT_GATHERED_HEADING = "How the archive was made"
 _COVERAGE_TEXT_GATHERED_SOURCE_PREFIX = "The archive copies its text from the "
-_COVERAGE_TEXT_GATHERED_SOURCE_SUFFIX = ", the written record Parliament publishes on its website. The archive splits the text at each name or role before a speech into speeches you can search."
+_COVERAGE_TEXT_GATHERED_SOURCE_SUFFIX = ". The archive splits the text at each speaker heading so you can search individual speeches."
 _COVERAGE_TEXT_GATHERED_SPEAKERS_PARAGRAPH = 'The archive identifies speakers in two ways. First, it credits named speakers directly. Second, for a role such as "Mr Speaker" or "The Chairman", the archive credits whoever held that role at the time. If the role changed hands without a note in the record, that credit can be wrong.'
 _COVERAGE_HOW_THIS_WAS_BUILT_LABEL = "How this was built"
 _COVERAGE_HOW_THIS_WAS_BUILT_SUFFIX = " explains the tools I used and how the work ran."
@@ -332,7 +332,7 @@ _COVERAGE_GAP_SUBSECTIONS = (
             "Report pages leave out text outside speeches, such as headings and lines before the first speaker. This is about 1.2% of the text from before 10 September 2012.",
             "In 149 reports from before that date, words run together, so a search for either word can miss the passage.",
             "Parliament's copy of some older reports lost characters, mostly fractions such as ½ and ¾. The archive shows {lost_character} for each unknown character.",
-            'Parliament\'s copy of some older reports misreads letters in office titles. These titles appear in about 70 of 1,519 bars showing offices held on Member pages, from 1957 to 2006. The attendance list of 27 March 1985, for example, reads "Prime Ministdr" for Lee Kuan Yew; the sittings before and after read "Prime Minister".',
+            'Parliament\'s copy of some older reports misreads letters in office titles. These appear in about 70 of 1,519 bars on Member pages, from 1957 to 2006, and also on ministry pages. The attendance list of 27 March 1985, for example, reads "Prime Ministdr" for Lee Kuan Yew; the sittings before and after read "Prime Minister".',
         ),
     ),
     (
@@ -341,7 +341,7 @@ _COVERAGE_GAP_SUBSECTIONS = (
         "Paragraph credits and members' parties have three limits:",
         (
             'About 9,000 paragraphs say "The Chairman" without a name, so the archive can\'t credit them to a person.',
-            "19 reports keep paragraph breaks and speaker credits from an older program because fixes or decisions are needed, or to keep corrections made by hand. These can differ from what the newer version would give; Parliament's reports are unchanged.",
+            "19 reports still use earlier paragraph breaks and speaker credits to keep corrections made by hand or because they need fixes or decisions. Parliament's reports are unchanged.",
             "A member's party change during a Parliament shows only with a note beside the party, under the {party_rule_link}.",
         ),
     ),
@@ -352,8 +352,8 @@ _COVERAGE_GAP_SUBSECTIONS = (
         (
             'Attachments such as planned spending lists sometimes have the type "{speaker_type_label}", for statements by the presiding officer, the person running the sitting.',
             "Links from 526 Acts to their Bills use copies of {act_source_name} taken on 13 November 2026. Changes made after that date aren't listed.",
-            "The Acts list covers {act_source_name}'s current and repealed Acts. Acts passed by Parliament but not yet in force sit in its separate Uncommenced list. The site lists them only once they take effect.",
-            "As of 30 November 2026, Parliament's online list lacks at least two Select Committee reports that the debates show were presented. Bill timelines use that list, so a missing \"Select Committee report\" row doesn't mean the committee never reported.",
+            "The Acts list covers {act_source_name}'s current Acts and repealed Acts (laws that are no longer in force). Acts passed by Parliament but not yet in force sit in its separate Uncommenced list. The site lists them only once they take effect.",
+            "As of 30 November 2026, Parliament's online list lacks at least two Select Committee reports (reports from committees of MPs examining a Bill) that the debates show were presented. Bill timelines use that list, so a missing \"Select Committee report\" row doesn't mean the committee never reported.",
             "The site lists attached files only for sittings from 10 September 2012 onwards. Some older reports had attached files that the site doesn't list.",
         ),
     ),
@@ -413,7 +413,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "membership",
                 "Membership",
-                "One person's entry for one Parliament, the term between general elections. It lists a member's seat; Governors and Presidents have entries without seats to credit their speeches, including those who previously held seats.",
+                "A member's entry and seat for one Legislative Assembly or Parliament, the term between general elections. Governors, the Yang di-Pertuan Negara, and Presidents have entries without seats to credit their speeches, including those who previously held seats.",
             ),
             (
                 "sitting-mp",
@@ -433,7 +433,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "office-dates",
                 "Office dates",
-                "The first and last sittings whose attendance list prints this office beside the name. They are not the dates of appointment or of leaving office.",
+                "The first and last sittings whose attendance list prints this office beside the person's name. They are not the dates of appointment or of leaving office.",
             ),
             (
                 "absent",
@@ -637,7 +637,7 @@ _HOW_PARLIAMENT_WORKS_HANSARD_PARAGRAPHS = (
         None,
     ),
     (
-        "Parliament publishes each sitting's report within seven working days of the sitting. Before the sitting, it publishes the {link}, the day's agenda.",
+        "Parliament publishes a report for each sitting (a day Parliament meets) within seven working days. Before the sitting, it publishes the {link}, the day's agenda.",
         ((_ORDER_PAPER_URL, "Order Paper"),),
         None,
     ),
@@ -698,7 +698,7 @@ _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
         None,
     ),
     (
-        "Most Bills are then referred to the Presidential Council for Minority Rights.{note} Once the President approves a Bill, it becomes an Act, as the Active Mobility Bill became {link}. An Act is published in the Government Gazette and takes effect on publication or on the date stated there.",
+        "Most Bills are then referred to the Presidential Council for Minority Rights.{note} Once the President approves a Bill, it becomes an Act, as the Active Mobility Bill became {link}. An Act is published in the Government Gazette, the Government's official public register, and takes effect on publication or on the date stated there.",
         ((f"{ACT_PATH_PREFIX}AMA2017", "the Active Mobility Act 2017"),),
         3,
     ),
@@ -708,7 +708,7 @@ _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
         None,
     ),
     (
-        "Subsidiary legislation doesn't go through the three readings, but it must be presented to Parliament. It generally takes effect on publication in the Government Gazette, unless another date is provided. MPs can question Ministers about it in Parliament, through oral or written questions, and the Minister or agency that made it can amend or revoke it.",
+        "Subsidiary legislation doesn't go through the three readings, but it must be presented to Parliament. It generally takes effect on publication in the Government Gazette, unless another date is provided. MPs can ask Ministers oral or written questions about it in Parliament. The Minister or agency that made it can also change or cancel it.",
         (),
         None,
     ),
@@ -788,7 +788,7 @@ _HOW_PARLIAMENT_WORKS_ACCOUNT_PARAGRAPHS = (
         None,
     ),
     (
-        "MPs can also question a Minister after a ministerial statement. A Minister chooses when to make one, on a matter of public importance such as a Government policy or decision, and MPs can ask for clarification but cannot debate it.",
+        "MPs can also question a Minister after a ministerial statement. A Minister chooses when to make one, on a matter of public importance such as a Government policy or decision. MPs can ask for clarification, but cannot debate it.",
         (),
         None,
     ),
@@ -862,7 +862,7 @@ _HOW_PARLIAMENT_WORKS_NOTES = (
         (),
     ),
     (
-        "Money Bills deal only with financial matters such as taxation, public spending, or Government loans, and are exempt. Bills are also exempt if the Prime Minister certifies that they concern defence, security, public safety, peace, or good order, or are too urgent to delay in the public interest. An urgent Bill must still be sent to the Presidential Council for Minority Rights after it becomes an Act.",
+        "Money Bills (covering only financial matters such as taxation, public spending, or Government loans) are exempt, as are Bills the Prime Minister certifies as urgent or concerning defence, security, public safety, peace, or good order. An urgent Bill must still go to the Presidential Council for Minority Rights after it becomes an Act.",
         (),
     ),
     (

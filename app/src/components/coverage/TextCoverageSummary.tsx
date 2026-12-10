@@ -15,7 +15,8 @@ export function TextCoverageSummary({
     <p id={id} className="max-w-prose">
       The archive covers debates of the Legislative Assembly and Parliament from{' '}
       {firstSittingDate} to {lastSittingDate}. It copies text from
-      Parliament&apos;s Official Report.
+      Parliament&apos;s Official Report, the written record Parliament publishes
+      on its website.
     </p>
   )
 }
