@@ -3,6 +3,7 @@ from sqlmodel import Session, col, select
 
 from database.report_asker import ReportAsker
 from database.report_asker_repeat import ReportAskerRepeat
+from enums import RepeatKind
 
 
 class CRUDReportAsker:
@@ -36,6 +37,21 @@ class CRUDReportAsker:
                     col(ReportAskerRepeat.report_asker_id) == col(ReportAsker.id)
                 )
             )
+            .distinct()
+        )
+        return list(self.session.exec(statement).all())
+
+    def get_all_continued_report_ids_by_kept_report_id(
+        self, kept_report_id: int
+    ) -> list[int]:
+        statement = (
+            select(col(ReportAsker.report_id))
+            .join(
+                ReportAskerRepeat,
+                col(ReportAskerRepeat.report_asker_id) == col(ReportAsker.id),
+            )
+            .where(ReportAskerRepeat.kept_report_id == kept_report_id)
+            .where(ReportAskerRepeat.kind == RepeatKind.CONTINUED)
             .distinct()
         )
         return list(self.session.exec(statement).all())

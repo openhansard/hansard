@@ -8,6 +8,7 @@ import type {
 import type {
   ColumnNote,
   PictureKind,
+  RepeatKind,
   ReportType,
   SpeechKind,
   SpeechLinkStatus,
@@ -47,12 +48,26 @@ export interface ReferencedReportData {
   title: string
 }
 
+export interface AskerRepeatData {
+  kind: RepeatKind
+  report_slug: string
+  title: string
+  sitting_date: string
+}
+
+export interface ContinuedReportData {
+  report_slug: string
+  title: string
+  sitting_date: string
+}
+
 export interface AskerData {
   person_id: number
   person_slug: string
   person_name: string
   printed_name: string
   reader_person_name: string
+  repeat_of: AskerRepeatData[]
 }
 
 export interface ReportBillReportData {
@@ -142,6 +157,7 @@ export interface GetReportResponse {
   is_text_available: boolean
   speeches: SpeechData[]
   askers: AskerData[]
+  continued_reports: ContinuedReportData[]
   speech_link: SpeechLinkData | null
   referenced_written_answer: ReferencedReportData | null
   referencing_oral_answer: ReferencedReportData | null

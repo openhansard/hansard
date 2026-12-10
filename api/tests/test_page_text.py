@@ -117,6 +117,7 @@ def _get_report(title: str, speeches: list[SpeechData]) -> GetReportResponse:
         is_text_available=True,
         speeches=speeches,
         askers=[],
+        continued_reports=[],
         speech_link=None,
         referenced_written_answer=None,
         referencing_oral_answer=None,

@@ -66,6 +66,14 @@ export enum ReportLinkRelation {
   CONTINUES = 'continues',
 }
 
+export enum RepeatKind {
+  DEFERRED = 'DEFERRED',
+  WRITTEN_COPY = 'WRITTEN_COPY',
+  CONTINUED = 'CONTINUED',
+  FURTHER_INFORMATION = 'FURTHER_INFORMATION',
+  TAKEN_IN_STATEMENT = 'TAKEN_IN_STATEMENT',
+}
+
 export enum SpeakerLabelSource {
   PRINTED = 'printed',
   CREDITED_WITHOUT_LABEL = 'credited-without-label',

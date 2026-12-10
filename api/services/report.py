@@ -13,6 +13,7 @@ from crud.minutes import CRUDMinutes
 from crud.minutes_division import CRUDMinutesDivision
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
+from crud.report_asker_repeat import CRUDReportAskerRepeat
 from crud.report_link import CRUDReportLink
 from crud.report_picture import CRUDReportPicture
 from crud.speech import CRUDSpeech
@@ -49,6 +50,8 @@ from middleware.takedown import is_report_slug_taken_down
 from schemas.division import DivisionQuestionData
 from schemas.report import (
     AskerData,
+    AskerRepeatData,
+    ContinuedReportData,
     GetReportMatchedWordsResponse,
     GetReportResponse,
     ReferencedReportData,
@@ -152,8 +155,79 @@ def _is_parliamentary_question(report_type: str) -> bool:
     )
 
 
+def _get_report_asker_id_to_repeat_of(
+    askers: list[ReportAsker], session: Session
+) -> dict[int, list[AskerRepeatData]]:
+    if not askers:
+        return {}
+    report_asker_repeats = CRUDReportAskerRepeat(session).get_all_by_report_asker_ids(
+        [asker.id for asker in askers]
+    )
+    kept_report_id_to_kept_report = {
+        kept_report.id: kept_report
+        for kept_report in CRUDReport(session).get_by_ids(
+            [repeat.kept_report_id for repeat in report_asker_repeats]
+        )
+        if not is_report_slug_taken_down(kept_report.report_id)
+    }
+    report_asker_id_to_repeat_of: dict[int, list[AskerRepeatData]] = {}
+    for report_asker_repeat in sorted(
+        (
+            repeat
+            for repeat in report_asker_repeats
+            if repeat.kept_report_id in kept_report_id_to_kept_report
+        ),
+        key=lambda repeat: (
+            kept_report_id_to_kept_report[repeat.kept_report_id].sitting_date,
+            repeat.kept_report_id,
+        ),
+    ):
+        kept_report = kept_report_id_to_kept_report[report_asker_repeat.kept_report_id]
+        report_asker_id_to_repeat_of.setdefault(
+            report_asker_repeat.report_asker_id, []
+        ).append(
+            AskerRepeatData(
+                kind=report_asker_repeat.kind,
+                report_slug=get_report_slug(kept_report.report_id),
+                title=kept_report.title,
+                sitting_date=kept_report.sitting_date.date(),
+            )
+        )
+    return report_asker_id_to_repeat_of
+
+
+def _get_continued_report_data(
+    report: Report, session: Session
+) -> list[ContinuedReportData]:
+    continued_reports = sorted(
+        (
+            continued_report
+            for continued_report in CRUDReport(session).get_by_ids(
+                CRUDReportAsker(session).get_all_continued_report_ids_by_kept_report_id(
+                    report.id
+                )
+            )
+            if not is_report_slug_taken_down(continued_report.report_id)
+        ),
+        key=lambda continued_report: (
+            continued_report.sitting_date,
+            continued_report.id,
+        ),
+    )
+    return [
+        ContinuedReportData(
+            report_slug=get_report_slug(continued_report.report_id),
+            title=continued_report.title,
+            sitting_date=continued_report.sitting_date.date(),
+        )
+        for continued_report in continued_reports
+    ]
+
+
 def _get_asker_data(
-    askers: list[ReportAsker], membership_id_to_person: dict[int, Person]
+    askers: list[ReportAsker],
+    membership_id_to_person: dict[int, Person],
+    report_asker_id_to_repeat_of: dict[int, list[AskerRepeatData]],
 ) -> list[AskerData]:
     asker_data: list[AskerData] = []
     for asker in askers:
@@ -178,6 +252,7 @@ def _get_asker_data(
                 reader_person_name=(
                     reader_person.canonical_name if reader_person is not None else ""
                 ),
+                repeat_of=report_asker_id_to_repeat_of.get(asker.id, []),
             )
         )
     return asker_data
@@ -674,7 +749,16 @@ def get_report(
             )
             for speech in speeches
         ],
-        askers=_get_asker_data(askers, membership_id_to_person),
+        askers=_get_asker_data(
+            askers,
+            membership_id_to_person,
+            _get_report_asker_id_to_repeat_of(askers, session),
+        ),
+        continued_reports=(
+            _get_continued_report_data(report, session)
+            if _is_parliamentary_question(report.report_type)
+            else []
+        ),
         speech_link=_get_speech_link_data(
             ordinal_to_anchor, speech_ordinal, speech_anchor
         ),

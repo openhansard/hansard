@@ -7,6 +7,10 @@ import pytest
 from main import app
 from services.openapi import _get_uncached_public_openapi_schema
 from settings import settings
+from utils.api_docs_text import (
+    ASKER_REPEAT_OF_DESCRIPTION,
+    CONTINUED_REPORTS_DESCRIPTION,
+)
 
 _RELEASE_SETTING_NAMES = (
     "is_leave_endpoints_enabled",
@@ -131,3 +135,30 @@ def test_report_word_search_is_in_the_document(
     ]
 
     assert "searchReportMatches" in operation_ids
+
+
+def test_the_report_answer_documents_where_a_repeated_question_counts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    schemas = _get_public_schema(True, monkeypatch)["components"]["schemas"]
+
+    asker_repeat_of = schemas["AskerData"]["properties"]["repeat_of"]
+    continued_reports = schemas["GetReportResponse"]["properties"]["continued_reports"]
+    assert asker_repeat_of["items"] == {"$ref": "#/components/schemas/AskerRepeatData"}
+    assert "repeat_of" in schemas["AskerData"]["required"]
+    assert asker_repeat_of["description"] == ASKER_REPEAT_OF_DESCRIPTION
+    assert continued_reports["items"] == {
+        "$ref": "#/components/schemas/ContinuedReportData"
+    }
+    assert "continued_reports" in schemas["GetReportResponse"]["required"]
+    assert continued_reports["description"] == CONTINUED_REPORTS_DESCRIPTION
+    assert schemas["AskerRepeatData"]["properties"]["kind"] == {
+        "$ref": "#/components/schemas/RepeatKind"
+    }
+    assert schemas["RepeatKind"]["enum"] == [
+        "DEFERRED",
+        "WRITTEN_COPY",
+        "CONTINUED",
+        "FURTHER_INFORMATION",
+        "TAKEN_IN_STATEMENT",
+    ]

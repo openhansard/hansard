@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from enums import (
     BillReportPart,
@@ -10,11 +10,16 @@ from enums import (
     DivisionVoteChoice,
     DivisionVoteListSource,
     PictureKind,
+    RepeatKind,
     SpeechKind,
     SpeechLinkStatus,
 )
 from schemas.division import DivisionQuestionData
 from schemas.select_committee_report import SelectCommitteeReportData
+from utils.api_docs_text import (
+    ASKER_REPEAT_OF_DESCRIPTION,
+    CONTINUED_REPORTS_DESCRIPTION,
+)
 
 
 class SpeechData(BaseModel):
@@ -43,12 +48,26 @@ class ReferencedReportData(BaseModel):
     title: str
 
 
+class AskerRepeatData(BaseModel):
+    kind: RepeatKind
+    report_slug: str
+    title: str
+    sitting_date: date
+
+
+class ContinuedReportData(BaseModel):
+    report_slug: str
+    title: str
+    sitting_date: date
+
+
 class AskerData(BaseModel):
     person_id: int
     person_slug: str
     person_name: str
     printed_name: str
     reader_person_name: str
+    repeat_of: list[AskerRepeatData] = Field(description=ASKER_REPEAT_OF_DESCRIPTION)
 
 
 class ReportBillReportData(BaseModel):
@@ -137,6 +156,9 @@ class GetReportResponse(BaseModel):
     is_text_available: bool
     speeches: list[SpeechData]
     askers: list[AskerData]
+    continued_reports: list[ContinuedReportData] = Field(
+        description=CONTINUED_REPORTS_DESCRIPTION
+    )
     speech_link: Optional[SpeechLinkData]
     referenced_written_answer: Optional[ReferencedReportData]
     referencing_oral_answer: Optional[ReferencedReportData]

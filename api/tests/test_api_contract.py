@@ -127,6 +127,8 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ("GetReportResponse", f"{_REPORT_INTERFACES_FILE}::GetReportResponse"),
     ("ReferencedReportData", f"{_REPORT_INTERFACES_FILE}::ReferencedReportData"),
     ("AskerData", f"{_REPORT_INTERFACES_FILE}::AskerData"),
+    ("AskerRepeatData", f"{_REPORT_INTERFACES_FILE}::AskerRepeatData"),
+    ("ContinuedReportData", f"{_REPORT_INTERFACES_FILE}::ContinuedReportData"),
     ("SpeechData", f"{_REPORT_INTERFACES_FILE}::SpeechData"),
     ("SpeechLinkData", f"{_REPORT_INTERFACES_FILE}::SpeechLinkData"),
     ("ReportBillData", f"{_REPORT_INTERFACES_FILE}::ReportBillData"),
