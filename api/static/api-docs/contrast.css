@@ -1,0 +1,21 @@
+/* Swagger UI's own colours, darkened in the same hues to pass WCAG AA (4.5:1) */
+.swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background: #0172e3;
+}
+.swagger-ui .info a {
+  color: #2274d4;
+}
+.swagger-ui .parameter__in {
+  color: #6f6f6f;
+}
+.swagger-ui .btn.execute {
+  background-color: #2274d4;
+  border-color: #2274d4;
+}
+.swagger-ui .btn.cancel {
+  border-color: #e70000;
+  color: #e70000;
+}
+.swagger-ui .download-contents {
+  background: #6f7485;
+}
