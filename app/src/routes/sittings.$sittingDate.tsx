@@ -1,3 +1,4 @@
+import { useGetAllMinutes } from '@/api/minutes/getAllMinutes'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetRefresh } from '@/api/refresh/getRefresh'
 import { useGetSitting } from '@/api/sittings/getSitting'
@@ -23,6 +24,7 @@ import {
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
+import { MINUTES_FIRST_SITTING } from '@/constants/sittings/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
   buildSittingAttachedFileNotes,
@@ -33,7 +35,7 @@ import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
 import { buildLegislatureKey } from '@/lib/legislatureSeating'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
 import { getSittingYear } from '@/lib/sittingYears'
-import { formatCount, isNotFoundError } from '@/lib/utils'
+import { cn, formatCount, isNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/sittings/$sittingDate')({
@@ -47,6 +49,12 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           ? { sitting_date: sittingDate }
           : undefined
       )
+    const canListMinutes = sittingDate >= MINUTES_FIRST_SITTING
+    const { data: minutesResponse } = useGetAllMinutes(
+      canListMinutes
+        ? { date_from: sittingDate, date_to: sittingDate }
+        : undefined
+    )
     const refresh = useGetRefresh()
     const parliaments = useGetAllParliaments()
     useDocumentTitle(
@@ -57,7 +65,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
       void refetch()
     }
 
-    if (isLoading) return <SkeletonSitting />
+    if (isLoading) return <SkeletonSitting canListMinutes={canListMinutes} />
     if (isLoadingError && isNotFoundError(error)) {
       return (
         <NoticeNotFoundSitting
@@ -92,6 +100,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
     ]
       .filter((part) => part !== '')
       .join(', ')
+    const minutesFileUrl = minutesResponse?.minutes[0]?.file_url
     const attachedFileNotes = buildSittingAttachedFileNotes(
       attachedFilesResponse?.files ?? [],
       data.reports.map((report) => report.report_slug)
@@ -103,7 +112,8 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           title={`Sitting of ${formattedDate}`}
           description={
             <span className="print-source flex flex-wrap gap-x-5">
-              <span>
+              {/* The links get their own line, so the second one arrives without moving the first */}
+              <span className={cn(canListMinutes && 'basis-full')}>
                 {formatCount(reportCount, 'report', 'reports')},{' '}
                 {isLegislatureKnown ? (
                   <Link
@@ -126,6 +136,11 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
               <LinkExternal href={buildSittingRecordUrl(data.sitting_date)}>
                 source
               </LinkExternal>
+              {minutesFileUrl && (
+                <LinkExternal href={minutesFileUrl}>
+                  Votes and Proceedings
+                </LinkExternal>
+              )}
             </span>
           }
           titleAction={

@@ -14,3 +14,6 @@ export const ATTENDANCE_SQUARE_CLASS_NAMES: Record<AttendanceRowKey, string> = {
 }
 
 export const LEAVE_SQUARE_CLASS_NAME = 'bg-attendance-leave'
+
+// The first day Parliament lists a Votes and Proceedings file online
+export const MINUTES_FIRST_SITTING = '2005-01-12'
