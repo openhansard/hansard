@@ -74,13 +74,23 @@ PARAMETER_MINISTRY_SLUG_DESCRIPTION = "The `slug` from `GET /offices/ministries`
 PARAMETER_DIVISION_REPORT_SLUG_DESCRIPTION = (
     "A report's `report_slug`, to return only its recorded votes."
 )
+TAG_SEARCH_DESCRIPTION = "Words in paragraphs, or in report titles"
+TAG_REPORTS_DESCRIPTION = (
     "One report with its paragraphs, pictures, related reports, and files"
 )
+TAG_PEOPLE_DESCRIPTION = (
     "Each person, with memberships, reports, leave, Bills, and offices"
 )
+TAG_SITTINGS_DESCRIPTION = "Days the House sat, their reports, members, and files"
+TAG_PARLIAMENTS_DESCRIPTION = (
     "Each Parliament and Legislative Assembly term, with counts and dates"
 )
+TAG_ACTS_DESCRIPTION = "Acts, each with its Bills and debates"
+TAG_DIVISIONS_DESCRIPTION = "Recorded votes, by Parliament, date, or report"
+TAG_OFFICES_DESCRIPTION = "Ministries, portfolios, and offices with their holders"
+TAG_ARCHIVE_DESCRIPTION = (
     "Counts, sitting dates, and attribution figures for the whole record"
 )
+TAG_UPDATES_DESCRIPTION = (
     "Latest sitting with text, and when Parliament's records were last checked"
 )
