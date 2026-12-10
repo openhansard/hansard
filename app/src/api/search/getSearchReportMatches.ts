@@ -43,7 +43,7 @@ async function getSearchReportMatchesResponse(
       date_to: request.date_to,
       report_type: request.report_type,
       ministry: request.ministry,
-      person: request.person_id,
+      person_id: request.person_id,
       act: request.act,
       sort: request.sort,
       page,
