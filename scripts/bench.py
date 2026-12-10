@@ -4,6 +4,8 @@ Calls the deployed app (website.py, with main.py under /api) in process. Before
 every request it empties the response cache and the module caches, so each
 answer is computed. Postgres's buffer cache is left warm.
 Needs DATABASE_URL set to the scratch database (localhost:5435/hansard_launch).
+BENCH_DATABASE=port/name allows one other database on localhost, such as a full
+copy for the routes whose tables the scratch database leaves empty.
 
   uv run --project api python scripts/bench.py [--rounds 6] [--only substr]
       [--buffers] [--out results.json]
@@ -28,9 +30,8 @@ from urllib.parse import quote
 
 from sqlalchemy.engine import make_url
 
-SCRATCH_HOST = "localhost"
-SCRATCH_PORT = 5435
-SCRATCH_DATABASE = "hansard_launch"
+LOCAL_HOST = "localhost"
+SCRATCH_PORT_AND_DATABASE = "5435/hansard_launch"
 # Local sessions also run heavy jobs through plans/overnight-recommendations/bin/heavy (not in the repo).
 LOCK_PATH = Path(tempfile.gettempdir()) / "hansard-bench.lock"
 REPO_API_DIR = Path(
@@ -38,15 +39,17 @@ REPO_API_DIR = Path(
 )
 
 
-def refuse_unless_scratch_database() -> None:
+def refuse_unless_allowed_database() -> None:
     database_url = make_url(os.environ.get("DATABASE_URL", "driver://"))
-    if (database_url.host, database_url.port, database_url.database) != (
-        SCRATCH_HOST,
-        SCRATCH_PORT,
-        SCRATCH_DATABASE,
+    allowed_port_and_database = os.environ.get(
+        "BENCH_DATABASE", SCRATCH_PORT_AND_DATABASE
+    )
+    if (
+        database_url.host != LOCAL_HOST
+        or f"{database_url.port}/{database_url.database}" != allowed_port_and_database
     ):
         sys.exit(
-            f"Refusing to run: DATABASE_URL must point at {SCRATCH_HOST}:{SCRATCH_PORT}/{SCRATCH_DATABASE}."
+            f"Refusing to run: DATABASE_URL must point at {LOCAL_HOST}:{allowed_port_and_database}."
         )
 
 
@@ -63,11 +66,13 @@ def rerun_under_lock_and_nice() -> None:
 
 
 if __name__ == "__main__":
-    refuse_unless_scratch_database()
+    refuse_unless_allowed_database()
     rerun_under_lock_and_nice()
 
 os.environ["SITE_URL"] = "https://bench.example"
 os.environ["PUBLIC_MODE"] = "true"
+os.environ["IS_MINUTES_ENDPOINT_ENABLED"] = "true"
+os.environ["IS_DIVISION_ENDPOINT_ENABLED"] = "true"
 os.environ.pop("GOATCOUNTER_SITE_URL", None)
 os.environ.pop("GOATCOUNTER_API_TOKEN", None)
 os.environ.pop("TAKEDOWN_REPORT_SLUGS", None)
@@ -235,6 +240,20 @@ CASES = [
     ("search-reports", "no text", "/api/search/reports?is_text_available=false"),
     ("search-reports", "browse P14", "/api/search/reports?parliament_number=14"),
     ("search-reports", "browse budget", "/api/search/reports?report_type=budget"),
+    ("minutes", "minutes p1", "/api/minutes"),
+    (
+        "minutes",
+        "minutes one day",
+        "/api/minutes?date_from=2026-11-04&date_to=2026-11-04",
+    ),
+    (
+        "division",
+        "150 vote rows",
+        "/api/divisions/00075636-WA.00073111-ZZ_1/1",
+    ),
+    ("divisions", "divisions p1", "/api/divisions"),
+    ("person-feed", "336 (2,057 reports)", "/people/336/feed.xml"),
+    ("person-feed", "170 (17k speeches)", "/people/170/feed.xml"),
     ("page-preview", "report page motion-3008", "/reports/motion-3008"),
     ("page-preview", "report page motion-3008 s=500", "/reports/motion-3008?s=500"),
     ("page-preview", "person page 170", "/people/170-x"),
