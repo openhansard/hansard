@@ -34,7 +34,7 @@ _FIRST_SITTING_DATE_OF_ARCHIVE = date(1955, 4, 22)
 _SUMMARY_SEPARATOR = ". "
 _NO_SPEECH_ANCHOR = ""
 _NO_SUBTITLE = ""
-_FEED_SUBTITLE = "TODO(astra): one line under the feed title. Facts: it lists the newest 100 reports in the Official Report that have a paragraph credited to this person, written answers included, so do not say spoke; it is not everything the member did (a Bill the person presents is absent until they have a paragraph in a report on it); Open Hansard is unofficial."
+_FEED_SUBTITLE = "The newest 100 reports in the Official Report with a paragraph credited to this person, including written answers. Open Hansard is unofficial."
 
 
 # NOTE: the same reports in the same order as All reports on the person page (get_person_reports in services/person.py), so a change to what that list holds belongs here too
