@@ -15,7 +15,7 @@ _EVENT_PATH_PREFIX = "feed-subscribers/people/"
 logger = logging.getLogger(__name__)
 _pending_count_tasks: set[asyncio.Task[None]] = set()
 # NOTE: only the latest Singapore day is kept, and only the event loop writes it; a deploy forgets it, which repeats a line at most
-_date_to_counted_event_paths: dict[date, frozenset[str]] = {}
+_date_to_counted_reader_keys: dict[date, set[str]] = {}
 
 
 def _get_event_path(
@@ -36,9 +36,9 @@ async def _send_count(
         logger.warning("goatcounter count failed error=%s", type(error).__name__)
 
 
-# NOTE: a reader service polls a feed as often as every few minutes, so each service, person and number is sent once a day
+# NOTE: a reader service polls a feed as often as every few minutes, so each service and person is sent once a day, with that fetch's number; keying on the number too would let a client that invents numbers send an event per request
 def count_feed_fetch(person_id: int, user_agent: str) -> None:
-    global _date_to_counted_event_paths
+    global _date_to_counted_reader_keys
     site_url = settings.goatcounter_site_url
     api_token = settings.goatcounter_api_token
     if site_url is None or api_token is None:
@@ -46,14 +46,17 @@ def count_feed_fetch(person_id: int, user_agent: str) -> None:
     reader_name = get_feed_reader_name(user_agent)
     if reader_name is None:
         return
+    today = get_singapore_date(datetime.now(timezone.utc))
+    if today not in _date_to_counted_reader_keys:
+        _date_to_counted_reader_keys = {today: set()}
+    counted_reader_keys = _date_to_counted_reader_keys[today]
+    reader_key = f"{person_id}/{reader_name}"
+    if reader_key in counted_reader_keys:
+        return
+    counted_reader_keys.add(reader_key)
     event_path = _get_event_path(
         person_id, reader_name, get_feed_subscriber_count(reader_name, user_agent)
     )
-    today = get_singapore_date(datetime.now(timezone.utc))
-    counted_event_paths = _date_to_counted_event_paths.get(today, frozenset())
-    if event_path in counted_event_paths:
-        return
-    _date_to_counted_event_paths = {today: counted_event_paths | {event_path}}
     count_task = asyncio.get_running_loop().create_task(
         _send_count(site_url, api_token, event_path, reader_name)
     )

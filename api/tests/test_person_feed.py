@@ -226,7 +226,7 @@ def test_a_person_with_no_reports_gets_an_empty_feed(
     assert feed.findtext(f"{_ATOM}updated") == "1955-04-22T12:00:00+08:00"
 
 
-@pytest.mark.parametrize("sent_form", ["{weak}", "{strong}", '"other", {strong}'])
+@pytest.mark.parametrize("sent_form", ["{weak}", "{strong}", '"other", {strong}', "*"])
 def test_a_reader_that_holds_the_feed_gets_304(
     feed_client: TestClient, sent_form: str
 ) -> None:
@@ -378,7 +378,7 @@ def _use_goatcounter(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
     monkeypatch.setattr(settings, "goatcounter_site_url", _GOATCOUNTER_URL)
     monkeypatch.setattr(settings, "goatcounter_api_token", "test-token")
     monkeypatch.setattr(analytics_gateway.httpx, "AsyncClient", build_client)
-    monkeypatch.setattr(feed_count_service, "_date_to_counted_event_paths", {})
+    monkeypatch.setattr(feed_count_service, "_date_to_counted_reader_keys", {})
     return requests
 
 
@@ -391,7 +391,7 @@ def _count_fetches(user_agents: list[str]) -> None:
     asyncio.run(count())
 
 
-def test_each_reader_and_number_is_counted_once_a_day(
+def test_each_reader_is_counted_once_a_day_per_feed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     requests = _use_goatcounter(monkeypatch)
@@ -404,6 +404,16 @@ def test_each_reader_and_number_is_counted_once_a_day(
         ("feed-subscribers/people/8/newsblur/1", "NewsBlur"),
         ("feed-subscribers/people/8/netnewswire", "NetNewsWire"),
     ]
+
+
+def test_a_new_number_from_the_same_reader_is_not_counted_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    requests = _use_goatcounter(monkeypatch)
+
+    _count_fetches([_INOREADER, _INOREADER.replace("3 subscribers", "4 subscribers")])
+
+    assert len(requests) == 1
 
 
 def test_the_next_day_counts_again(monkeypatch: pytest.MonkeyPatch) -> None:
