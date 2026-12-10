@@ -22,6 +22,7 @@ import {
   SEARCH_CONSTITUENCY_NOT_FOUND_ERROR_CODE,
   SEARCH_EXCLUDED_WORDS_ONLY_ERROR_CODE,
   SEARCH_MINISTRY_NOT_FOUND_ERROR_CODE,
+  SEARCH_RATE_LIMITED_ERROR_CODE,
   SEARCH_TIMED_OUT_ERROR_CODE,
   SEARCH_TOO_MANY_ALTERNATIVES_ERROR_CODE,
   SEARCH_TOO_MANY_DISTANCE_CHECKS_ERROR_CODE,
@@ -305,6 +306,11 @@ export function isSearchTimedOutError(error: Error | null): boolean {
 export function isSearchBusyError(error: Error | null): boolean {
   if (!(error instanceof ApiError)) return false
   return hasApiErrorCode(error.body, SEARCH_BUSY_ERROR_CODE)
+}
+
+export function isSearchRateLimitedError(error: Error | null): boolean {
+  if (!(error instanceof ApiError)) return false
+  return hasApiErrorCode(error.body, SEARCH_RATE_LIMITED_ERROR_CODE)
 }
 
 export function isSearchExcludedWordsOnlyError(error: Error | null): boolean {

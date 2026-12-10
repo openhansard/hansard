@@ -190,6 +190,10 @@ export const CLEAR_FILTERS_LABEL = 'Clear filters'
 
 export const SEARCH_TIMED_OUT_ERROR_CODE = 'search.timed_out'
 export const SEARCH_BUSY_ERROR_CODE = 'search.busy'
+export const SEARCH_RATE_LIMITED_ERROR_CODE = 'search.rate_limited'
+// NOTE: placeholders until Astra's wording replaces them
+export const SEARCH_RATE_LIMITED_TITLE = 'ASTRA: rate limit title'
+export const SEARCH_RATE_LIMITED_DESCRIPTION = 'ASTRA: rate limit description'
 export const SEARCH_EXCLUDED_WORDS_ONLY_ERROR_CODE =
   'search.excluded_words_only'
 export const SEARCH_TOO_MANY_ALTERNATIVES_ERROR_CODE =

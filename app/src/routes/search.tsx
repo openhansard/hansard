@@ -23,6 +23,7 @@ import { NoticeErrorSearch } from '@/components/search/NoticeErrorSearch'
 import { NoticeErrorSearchBusy } from '@/components/search/NoticeErrorSearchBusy'
 import { NoticeErrorSearchConnectorWithoutOperand } from '@/components/search/NoticeErrorSearchConnectorWithoutOperand'
 import { NoticeErrorSearchExcludedWordsOnly } from '@/components/search/NoticeErrorSearchExcludedWordsOnly'
+import { NoticeErrorSearchRateLimited } from '@/components/search/NoticeErrorSearchRateLimited'
 import { NoticeErrorSearchTimedOut } from '@/components/search/NoticeErrorSearchTimedOut'
 import { NoticeErrorSearchTooManyAlternatives } from '@/components/search/NoticeErrorSearchTooManyAlternatives'
 import { NoticeErrorSearchTooManyDistanceChecks } from '@/components/search/NoticeErrorSearchTooManyDistanceChecks'
@@ -83,6 +84,7 @@ import {
   isSearchConstituencyNotFoundError,
   isSearchExcludedWordsOnlyError,
   isSearchMinistryNotFoundError,
+  isSearchRateLimitedError,
   isSearchTimedOutError,
   isSearchTooManyAlternativesError,
   isSearchTooManyDistanceChecksError,
@@ -477,6 +479,14 @@ export const Route = createFileRoute('/search')({
             />
           )
         }
+        if (isSearchRateLimitedError(speeches.error)) {
+          return (
+            <NoticeErrorSearchRateLimited
+              onRetry={retrySpeeches}
+              isRetrying={speeches.isRefetching}
+            />
+          )
+        }
         return (
           <NoticeErrorSearch
             onRetry={retrySpeeches}
@@ -552,6 +562,14 @@ export const Route = createFileRoute('/search')({
         if (isSearchBusyError(reports.error)) {
           return (
             <NoticeErrorSearchBusy
+              onRetry={retryReports}
+              isRetrying={reports.isRefetching}
+            />
+          )
+        }
+        if (isSearchRateLimitedError(reports.error)) {
+          return (
+            <NoticeErrorSearchRateLimited
               onRetry={retryReports}
               isRetrying={reports.isRefetching}
             />

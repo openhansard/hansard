@@ -1,3 +1,4 @@
+import { ApiError } from '@/api/client'
 import { DatePrecision } from '@/constants/people/enums'
 import {
   getFootnoteRefId,
@@ -5,6 +6,8 @@ import {
   getMembershipToPartyNote,
   groupFootnoteFactsBySource,
   isDateInRange,
+  isSearchBusyError,
+  isSearchRateLimitedError,
 } from '@/lib/utils'
 import { describe, expect, it } from 'vitest'
 
@@ -106,5 +109,28 @@ describe('getMembershipToPartyNote with Assembly terms', () => {
     const notes = [...getMembershipToPartyNote(memberships).values()]
 
     expect(notes.map((note) => note.number)).toEqual([1, 2, 3])
+  })
+})
+
+describe('isSearchRateLimitedError', () => {
+  const makeError = (errorCode: string) =>
+    new ApiError(429, { detail: { error_code: errorCode } }, new Headers())
+
+  it('is true for the rate limited error code', () => {
+    expect(isSearchRateLimitedError(makeError('search.rate_limited'))).toBe(
+      true
+    )
+  })
+
+  it('is false for the busy error code, and the busy check is false for this one', () => {
+    expect(isSearchRateLimitedError(makeError('search.busy'))).toBe(false)
+    expect(isSearchBusyError(makeError('search.rate_limited'))).toBe(false)
+  })
+
+  it('is false for an error that is not an ApiError', () => {
+    expect(isSearchRateLimitedError(new Error('search.rate_limited'))).toBe(
+      false
+    )
+    expect(isSearchRateLimitedError(null)).toBe(false)
   })
 })
