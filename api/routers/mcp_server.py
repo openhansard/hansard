@@ -12,7 +12,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.streamable_http_manager import StreamableHTTPASGIApp
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp_types import ToolAnnotations
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, WithJsonSchema
 from sqlmodel import Session
 
 from database.engine import get_search_session, get_session
@@ -143,6 +143,13 @@ MinistrySlug = Annotated[
     str,
     Field(
         min_length=1, max_length=MAX_MINISTRY_SLUG_LENGTH, pattern=NO_NUL_BYTE_PATTERN
+    ),
+]
+# NOTE: the enum is written inline, because its $ref alone carries no type and a client that does not follow $ref would see an untyped parameter
+SearchSortParameter = Annotated[
+    SearchSort,
+    WithJsonSchema(
+        {"type": "string", "enum": [search_sort.value for search_sort in SearchSort]}
     ),
 ]
 
@@ -440,7 +447,7 @@ def search_speeches(
         Field(max_length=MAX_ACT_SSO_CODE_LENGTH, pattern=NO_NUL_BYTE_PATTERN),
     ] = None,
     ministry_slug: Optional[MinistrySlug] = None,
-    sort: SearchSort = SearchSort.RELEVANCE,
+    sort: SearchSortParameter = SearchSort.RELEVANCE,
     page: SearchPage = 1,
     page_size: PageSize = _DEFAULT_PAGE_SIZE,
     matches_per_report: Annotated[Optional[int], Field(ge=1, le=_MAX_PAGE_SIZE)] = None,
@@ -495,7 +502,7 @@ def search_reports(
     report_type: Optional[ReportType] = None,
     is_text_available: Optional[bool] = None,
     ministry_slug: Optional[MinistrySlug] = None,
-    sort: SearchSort = SearchSort.RELEVANCE,
+    sort: SearchSortParameter = SearchSort.RELEVANCE,
     page: SearchPage = 1,
     page_size: PageSize = _DEFAULT_PAGE_SIZE,
 ) -> str:
