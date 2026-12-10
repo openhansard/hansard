@@ -54,7 +54,6 @@ from validators.search import (
     validate_can_search_reports,
     validate_can_search_speeches,
 )
-from validators.unreleased_endpoint import validate_can_read_unreleased_endpoint
 
 _DEFAULT_PAGE_SIZE = 20
 _MAX_PAGE_SIZE = 100
@@ -312,7 +311,6 @@ def search_reports(
     operation_id="searchReportMatches",
     summary=SEARCH_REPORT_MATCHES_SUMMARY,
     description=SEARCH_REPORT_MATCHES_DESCRIPTION,
-    dependencies=[Depends(validate_can_read_unreleased_endpoint)],
     responses=get_error_responses(
         ErrorCode.ACT_NOT_FOUND,
         ErrorCode.SEARCH_MINISTRY_NOT_FOUND,

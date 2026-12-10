@@ -25,7 +25,7 @@ _HEADING_ORDER = (
     "archive",
     "updates",
 )
-_RELEASED_OPERATION_COUNT = 26
+_RELEASED_OPERATION_COUNT = 27
 _HELD_FEATURE_STRINGS = (
     "seat.",
     "bill.not_found",
@@ -119,7 +119,7 @@ def test_only_a_422_answer_shows_an_error_body(
     assert status_codes_with_body == {"422"}
 
 
-def test_report_word_search_stays_out_of_the_document_until_its_release(
+def test_report_word_search_is_in_the_document(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     schema = _get_public_schema(True, monkeypatch)
@@ -130,4 +130,4 @@ def test_report_word_search_stays_out_of_the_document_until_its_release(
         for operation in path_item.values()
     ]
 
-    assert "searchReportMatches" not in operation_ids
+    assert "searchReportMatches" in operation_ids

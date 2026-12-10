@@ -3,14 +3,12 @@ from fastapi import status
 from fastapi.testclient import TestClient
 
 from enums import SearchSort
-from exceptions.base import ERRORS, ErrorCode
+from exceptions.base import ErrorCode
 from middleware import search_slot
 from schemas.search import SearchReportMatchesResponse
 from services import search as search_service
-from settings import settings
 
 _SEARCH_PATH = "/search/report-matches"
-_GATE_SETTING_NAME = "is_unreleased_endpoints_enabled"
 _OVERFLOWING_INTEGER = 99_999_999_999
 _NUL_BYTE = "\x00"
 _LEE_KUAN_YEW_PERSON_ID = 29
@@ -33,11 +31,6 @@ _MINIMUM_SUM_BUDGET_DEBATE_SLUG = (
 _TOP_RANK_COUNT = 10
 
 
-@pytest.fixture
-def open_gate(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(settings, _GATE_SETTING_NAME, True)
-
-
 def _get_body(api_client: TestClient, params: dict[str, str | int]) -> dict:
     response = api_client.get(_SEARCH_PATH, params=params)
     assert response.status_code == status.HTTP_200_OK
@@ -48,18 +41,6 @@ def _get_slugs(body: dict) -> list[str]:
     return [result["report_slug"] for result in body["results"]]
 
 
-def test_report_word_search_answers_404_while_the_setting_is_off(
-    api_client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(settings, _GATE_SETTING_NAME, False)
-
-    response = api_client.get(_SEARCH_PATH, params={"q": "housing"})
-
-    assert response.status_code == ERRORS[ErrorCode.ENDPOINT_NOT_FOUND].status_code
-    assert response.json()["detail"]["error_code"] == ErrorCode.ENDPOINT_NOT_FOUND
-
-
-@pytest.mark.usefixtures("open_gate")
 @pytest.mark.parametrize(
     ("params", "expected_error_code"),
     [
@@ -85,7 +66,6 @@ def test_report_word_search_answers_422_with_its_error_code(
     assert "cache-control" not in response.headers
 
 
-@pytest.mark.usefixtures("open_gate")
 @pytest.mark.parametrize(
     "params",
     [
@@ -104,7 +84,6 @@ def test_report_word_search_answers_422_for_out_of_range_input(
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
-@pytest.mark.usefixtures("open_gate")
 def test_report_word_search_answers_429_while_every_slot_is_held(
     api_client: TestClient,
 ) -> None:
@@ -123,7 +102,6 @@ def test_report_word_search_answers_429_while_every_slot_is_held(
 
 @pytest.mark.database
 @pytest.mark.speech_rows
-@pytest.mark.usefixtures("open_gate")
 @pytest.mark.parametrize("sort", list(SearchSort))
 def test_report_word_search_answers_200_with_its_shape(
     api_client: TestClient, sort: SearchSort
@@ -143,7 +121,6 @@ def test_report_word_search_answers_200_with_its_shape(
 
 @pytest.mark.database
 @pytest.mark.speech_rows
-@pytest.mark.usefixtures("open_gate")
 @pytest.mark.parametrize(
     ("sort", "is_newest_first"),
     [(SearchSort.DATE, True), (SearchSort.OLDEST, False)],
@@ -162,7 +139,6 @@ def test_report_word_search_lists_by_date_when_asked(
 
 @pytest.mark.database
 @pytest.mark.speech_rows
-@pytest.mark.usefixtures("open_gate")
 @pytest.mark.parametrize(
     ("query", "expected_slugs"),
     [
@@ -180,7 +156,6 @@ def test_the_report_that_brought_in_a_scheme_ranks_in_the_top_ten(
 
 @pytest.mark.database
 @pytest.mark.speech_rows
-@pytest.mark.usefixtures("open_gate")
 def test_a_quoted_phrase_finds_only_the_report_that_holds_it(
     api_client: TestClient,
 ) -> None:
@@ -192,7 +167,6 @@ def test_a_quoted_phrase_finds_only_the_report_that_holds_it(
 
 @pytest.mark.database
 @pytest.mark.speech_rows
-@pytest.mark.usefixtures("open_gate")
 def test_a_typed_and_finds_no_report_the_plain_words_miss(
     api_client: TestClient,
 ) -> None:
@@ -206,7 +180,6 @@ def test_a_typed_and_finds_no_report_the_plain_words_miss(
 
 @pytest.mark.database
 @pytest.mark.speech_rows
-@pytest.mark.usefixtures("open_gate")
 def test_an_excluded_word_leaves_out_every_report_that_holds_it(
     api_client: TestClient,
 ) -> None:
@@ -220,7 +193,6 @@ def test_an_excluded_word_leaves_out_every_report_that_holds_it(
 
 @pytest.mark.database
 @pytest.mark.speech_rows
-@pytest.mark.usefixtures("open_gate")
 def test_with_a_person_the_words_count_only_in_their_own_paragraphs(
     api_client: TestClient,
 ) -> None:
@@ -234,7 +206,6 @@ def test_with_a_person_the_words_count_only_in_their_own_paragraphs(
 
 @pytest.mark.database
 @pytest.mark.speech_rows
-@pytest.mark.usefixtures("open_gate")
 def test_words_that_are_all_stop_words_find_nothing(api_client: TestClient) -> None:
     body = _get_body(api_client, {"q": "the of"})
 
