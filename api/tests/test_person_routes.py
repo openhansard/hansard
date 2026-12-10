@@ -8,6 +8,7 @@ from sqlmodel import Session, col, select
 from database.engine import engine
 from database.report import Report
 from database.report_asker import ReportAsker
+from database.report_asker_repeat import ReportAskerRepeat
 from database.speaker import Speaker
 from enums import PersonReportFilter
 from schemas.person import (
@@ -22,6 +23,7 @@ pytestmark = pytest.mark.database
 _FIRST_PAGE = 1
 _ASKER_PERSON_ID = 399
 _ASKER_QUESTIONS_ASKED_COUNT = 999
+_ASKED_PAGE_SIZE = 100
 
 
 @pytest.fixture
@@ -102,3 +104,67 @@ def test_a_person_reports_filtered_to_questions_asked_list_only_asked_reports(
     assert body["questions_asked_count"] == _ASKER_QUESTIONS_ASKED_COUNT
     assert body["reports"]
     assert {report["report_slug"] for report in body["reports"]} <= asked_report_slugs
+
+
+def test_a_person_does_not_count_or_list_a_question_the_record_repeats(
+    api_client: TestClient,
+) -> None:
+    with Session(engine) as session:
+        person_id = session.exec(
+            select(Speaker.person_id)
+            .join(ReportAsker, col(ReportAsker.speaker_id) == col(Speaker.id))
+            .join(
+                ReportAskerRepeat,
+                col(ReportAskerRepeat.report_asker_id) == col(ReportAsker.id),
+            )
+            .limit(1)
+        ).first()
+        if person_id is None:
+            pytest.skip("report_asker_repeat holds no rows on this database.")
+        credits = session.exec(
+            select(ReportAsker.id, ReportAsker.report_id)
+            .join(Speaker, col(Speaker.id) == col(ReportAsker.speaker_id))
+            .where(Speaker.person_id == person_id)
+        ).all()
+        repeated_credit_ids = set(
+            session.exec(
+                select(ReportAskerRepeat.report_asker_id).where(
+                    col(ReportAskerRepeat.report_asker_id).in_(
+                        [credit_id for credit_id, _ in credits]
+                    )
+                )
+            ).all()
+        )
+        counted_report_slugs = {
+            get_report_slug(report_id)
+            for report_id in session.exec(
+                select(Report.report_id).where(
+                    col(Report.id).in_(
+                        [
+                            report_id
+                            for credit_id, report_id in credits
+                            if credit_id not in repeated_credit_ids
+                        ]
+                    )
+                )
+            ).all()
+        }
+
+    asked_report_slugs: set[str] = set()
+    page = _FIRST_PAGE
+    while True:
+        body = api_client.get(
+            f"/people/{person_id}/reports",
+            params={
+                "filter": PersonReportFilter.ASKED,
+                "page": page,
+                "page_size": _ASKED_PAGE_SIZE,
+            },
+        ).json()
+        asked_report_slugs.update(report["report_slug"] for report in body["reports"])
+        if not body["has_next_page"]:
+            break
+        page += 1
+
+    assert body["questions_asked_count"] == len(counted_report_slugs)
+    assert asked_report_slugs == counted_report_slugs

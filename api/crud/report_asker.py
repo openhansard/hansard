@@ -1,6 +1,8 @@
+from sqlalchemy import exists
 from sqlmodel import Session, col, select
 
 from database.report_asker import ReportAsker
+from database.report_asker_repeat import ReportAskerRepeat
 
 
 class CRUDReportAsker:
@@ -29,6 +31,11 @@ class CRUDReportAsker:
         statement = (
             select(col(ReportAsker.report_id))
             .where(col(ReportAsker.speaker_id).in_(membership_ids))
+            .where(
+                ~exists().where(
+                    col(ReportAskerRepeat.report_asker_id) == col(ReportAsker.id)
+                )
+            )
             .distinct()
         )
         return list(self.session.exec(statement).all())
