@@ -32,6 +32,8 @@ _MAX_WORDS_LENGTH = 512
 _SHA256_PATTERN = r"^[0-9a-f]{64}$"
 _CACHE_CONTROL_HEADER = "Cache-Control"
 _IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable"
+_PNG_MEDIA_TYPE = "image/png"
+_JPEG_MEDIA_TYPE = "image/jpeg"
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -108,14 +110,18 @@ def get_report_matched_words(
 @router.get(
     "/{report_slug}/pictures/{sha256}",
     status_code=200,
+    response_class=Response,
     operation_id="getReportPicture",
     summary="Get a report picture",
     description=GET_REPORT_PICTURE_DESCRIPTION,
-    responses=get_error_responses(
-        ErrorCode.REPORT_NOT_FOUND,
-        ErrorCode.REPORT_PICTURE_NOT_FOUND,
-        ErrorCode.REPORT_TAKEN_DOWN,
-    ),
+    responses={
+        200: {"content": {_PNG_MEDIA_TYPE: {}, _JPEG_MEDIA_TYPE: {}}},
+        **get_error_responses(
+            ErrorCode.REPORT_NOT_FOUND,
+            ErrorCode.REPORT_PICTURE_NOT_FOUND,
+            ErrorCode.REPORT_TAKEN_DOWN,
+        ),
+    },
 )
 def get_report_picture(
     report_slug: str = Path(
