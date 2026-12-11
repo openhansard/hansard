@@ -216,7 +216,7 @@ _POLICIES_WHY_PARAGRAPHS = (
 _POLICIES_CONCLUSIONS_PARAGRAPH = "I have political views of my own, and they would inevitably influence any analysis I published. For that reason, the site does not rank MPs, compare political parties, or offer interpretations of the parliamentary record."
 _POLICIES_WHOSE_PARAGRAPHS = (
     "The words belong to the Parliament of Singapore, which publishes them as the Official Report on its website. The archive copies that text. The site's code is open source under the MIT licence, which doesn't cover Parliament's text.",
-    "The archive keeps speech text and office titles as Parliament's online copy reads them, faults included. Parliament's printed record numbers its columns of text. I add notes beside two kinds of value I think are wrong: out-of-step or misprinted column numbers on report pages, and misread office titles on a Member's Offices chart and on ministry pages.",
+    "The archive keeps speech text, report titles, and office titles as Parliament's online copy reads them, faults included. Parliament's printed record numbers its columns of text. I add notes beside two kinds of value I think are wrong: out-of-step or misprinted column numbers on report pages, and misread office titles on a Member's Offices chart and on ministry pages.",
 )
 _POLICIES_NAMES_PARAGRAPHS = (
     "The site uses the Elections Department's spellings for elected Members and its names for constituencies. Member pages list other spellings found in the record.",

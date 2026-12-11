@@ -129,12 +129,12 @@ export const Route = createFileRoute('/about/policies')({
             which doesn&apos;t cover Parliament&apos;s text.
           </p>
           <p className="max-w-prose">
-            The archive keeps speech text and office titles as Parliament&apos;s
-            online copy reads them, faults included. Parliament&apos;s printed
-            record numbers its columns of text. I add notes beside two kinds of
-            value I think are wrong: out-of-step or misprinted column numbers on
-            report pages, and misread office titles on a Member&apos;s Offices
-            chart and on ministry pages.
+            The archive keeps speech text, report titles, and office titles as
+            Parliament&apos;s online copy reads them, faults included.
+            Parliament&apos;s printed record numbers its columns of text. I add
+            notes beside two kinds of value I think are wrong: out-of-step or
+            misprinted column numbers on report pages, and misread office titles
+            on a Member&apos;s Offices chart and on ministry pages.
           </p>
         </section>
 
