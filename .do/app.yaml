@@ -112,6 +112,7 @@ jobs:
     dockerfile_path: Dockerfile
     run_command: sh refresh.sh
     instance_size_slug: apps-s-1vcpu-2gb
+    timeout: 60m
     schedule:
       cron: "0 20 * * *"
       time_zone: UTC
