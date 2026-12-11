@@ -126,6 +126,7 @@ class GetMinistryResponse(BaseModel):
     names: list[MinistryPrintedNameData]
     see_also: list[MinistrySeeAlsoData]
     holders: list[MinistryPageHolderData]
+    is_ministry_with_questions: bool
 
 
 class GetPersonPrintedRangesResponse(BaseModel):

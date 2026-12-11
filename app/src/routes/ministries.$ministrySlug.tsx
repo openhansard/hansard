@@ -10,13 +10,15 @@ import { NoticeNotFoundMinistry } from '@/components/ministries/NoticeNotFoundMi
 import { SkeletonMinistry } from '@/components/ministries/SkeletonMinistry'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   FORMER_LABEL,
+  MINISTRY_SEARCH_LINK_TEXT,
   MINISTRY_TITLE_SUFFIX,
 } from '@/constants/ministries/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { isMinistryNotFoundError } from '@/lib/utils'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { z } from 'zod'
 
@@ -86,12 +88,23 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
           }
           breadcrumb={<BreadcrumbMinistry name={data.name} />}
         />
-        <ChartMinistry
-          ministry={data}
-          parliaments={parliaments.data.parliaments}
-          legislativeAssemblies={parliaments.data.legislative_assemblies}
-          markedPersonId={person}
-        />
+        <div className="space-y-4">
+          {data.is_ministry_with_questions && (
+            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+              <Button asChild variant="link" size="sm">
+                <Link to="/search" search={{ ministry: data.slug }}>
+                  {MINISTRY_SEARCH_LINK_TEXT}
+                </Link>
+              </Button>
+            </div>
+          )}
+          <ChartMinistry
+            ministry={data}
+            parliaments={parliaments.data.parliaments}
+            legislativeAssemblies={parliaments.data.legislative_assemblies}
+            markedPersonId={person}
+          />
+        </div>
         {data.see_also.length > 0 && (
           <ListMinistrySeeAlso seeAlsos={data.see_also} />
         )}

@@ -39,6 +39,7 @@ export interface GetMinistryResponse {
   names: MinistryPrintedNameData[]
   see_also: MinistrySeeAlsoData[]
   holders: MinistryPageHolderData[]
+  is_ministry_with_questions: boolean
 }
 
 export interface GetMinistryRequest {

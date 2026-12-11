@@ -3062,6 +3062,8 @@ _FORMER_OFFICES_HEADING = "Offices no longer printed"
 _FORMER_LABEL = "Former"
 _PRINTED_AS_HEADING = "Printed as"
 _SEE_ALSO_HEADING = "See also"
+_MINISTRY_SEARCH_LINK_TEXT = "Search questions to this ministry"
+_MINISTRY_PARAMETER = "ministry"
 _MINISTRY_NAME_SLOT = "{name}"
 _MINISTRY_DATE_SLOT = "{date}"
 _MINISTRY_VACANT_TEMPLATE = "Vacant since {date}"
@@ -3689,12 +3691,22 @@ def _get_ministry_former_lines(response: GetMinistryResponse) -> list[str]:
     return [f"<p>{escape(_FORMER_LABEL)}</p>"]
 
 
+def _get_ministry_search_lines(response: GetMinistryResponse) -> list[str]:
+    if not response.is_ministry_with_questions:
+        return []
+    search_query = urlencode({_MINISTRY_PARAMETER: response.slug})
+    return [
+        f"<p>{_get_link_html(f'{_SEARCH_PATH}?{search_query}', _MINISTRY_SEARCH_LINK_TEXT)}</p>"
+    ]
+
+
 def _get_ministry_html(response: GetMinistryResponse) -> str:
     return _LINE_SEPARATOR.join(
         [
             _PAGE_TEXT_START,
             f"<h1>{escape(response.name)}</h1>",
             *_get_ministry_former_lines(response),
+            *_get_ministry_search_lines(response),
             *_get_ministry_printed_as_lines(response),
             *_get_ministry_lane_lines(response),
             *_get_ministry_see_also_lines(response),

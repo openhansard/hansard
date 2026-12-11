@@ -26,15 +26,20 @@ export function SkeletonMinistry() {
           <BreadcrumbMinistry name={<Skeleton className="h-4 w-40" />} />
         }
       />
-      <SkeletonChartFrame>
-        <SkeletonChartAxis />
-        {Array.from({ length: SKELETON_ROLE_LANE_COUNT }, (_, index) => (
-          <SkeletonChartLane key={index} hasTallRow />
-        ))}
-        <div className="border-separator border-t">
-          <SkeletonChartAxis title={NO_AXIS_TITLE} />
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+          <Skeleton className="h-8 w-56" />
         </div>
-      </SkeletonChartFrame>
+        <SkeletonChartFrame>
+          <SkeletonChartAxis />
+          {Array.from({ length: SKELETON_ROLE_LANE_COUNT }, (_, index) => (
+            <SkeletonChartLane key={index} hasTallRow />
+          ))}
+          <div className="border-separator border-t">
+            <SkeletonChartAxis title={NO_AXIS_TITLE} />
+          </div>
+        </SkeletonChartFrame>
+      </div>
       <div className="border-separator border-t pt-4">
         {CONTACT_EMAIL && (
           <p className="text-sm print:hidden">

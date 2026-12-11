@@ -684,6 +684,27 @@ def _get_former_entry_sort_key(entry: MinistryIndexEntryData) -> tuple[date, str
     return (entry.first_sitting_date, entry.name)
 
 
+def _get_ministry_ids_with_questions(session: Session) -> set[int]:
+    return set(
+        CRUDReport(session).get_all_ministry_ids_by_report_put_to_excluding_report_ids(
+            get_taken_down_report_ids(session)
+        )
+    )
+
+
+def _is_ministry_page_with_questions(
+    ministry_page: MinistryPage,
+    ministry_page_reading: MinistryPageReading,
+    ministry_ids_with_questions: set[int],
+) -> bool:
+    return ministry_page.kind == MinistryPageKind.MINISTRY and any(
+        ministry_id in ministry_ids_with_questions
+        for ministry_id in get_ministry_page_ministry_ids(
+            ministry_page_reading, ministry_page
+        )
+    )
+
+
 def _get_uncached_all_ministries(session: Session) -> GetAllMinistriesResponse:
     ministry_page_reading = get_ministry_page_reading(session)
     latest_sitting_date = ministry_page_reading.latest_sitting_date
@@ -720,11 +741,7 @@ def _get_uncached_all_ministries(session: Session) -> GetAllMinistriesResponse:
             for office_lane_range in latest_office_lane_ranges
         ]
     )
-    ministry_ids_with_questions = set(
-        CRUDReport(session).get_all_ministry_ids_by_report_put_to_excluding_report_ids(
-            get_taken_down_report_ids(session)
-        )
-    )
+    ministry_ids_with_questions = _get_ministry_ids_with_questions(session)
     ranked_ministries: list[_RankedMinistryIndexEntry] = []
     ranked_portfolios: list[_RankedMinistryIndexEntry] = []
     offices: list[MinistryIndexEntryData] = []
@@ -738,12 +755,8 @@ def _get_uncached_all_ministries(session: Session) -> GetAllMinistriesResponse:
             _get_index_holders(holder_lane_ranges, membership_id_to_person),
             is_printed,
             ministry_page_reading.ministry_id_to_ministry,
-            ministry_page.kind == MinistryPageKind.MINISTRY
-            and any(
-                ministry_id in ministry_ids_with_questions
-                for ministry_id in get_ministry_page_ministry_ids(
-                    ministry_page_reading, ministry_page
-                )
+            _is_ministry_page_with_questions(
+                ministry_page, ministry_page_reading, ministry_ids_with_questions
             ),
         )
         if ministry_page.kind == MinistryPageKind.OFFICE:
@@ -1076,6 +1089,7 @@ def _get_ministry_page_holder_datas(
 def _get_uncached_ministry(
     ministry_page: MinistryPage,
     ministry_page_reading: MinistryPageReading,
+    ministry_ids_with_questions: set[int],
     session: Session,
 ) -> GetMinistryResponse:
     return GetMinistryResponse(
@@ -1094,6 +1108,9 @@ def _get_uncached_ministry(
         ],
         see_also=_get_see_also_datas(ministry_page_reading, ministry_page),
         holders=_get_ministry_page_holder_datas(ministry_page, session),
+        is_ministry_with_questions=_is_ministry_page_with_questions(
+            ministry_page, ministry_page_reading, ministry_ids_with_questions
+        ),
     )
 
 
@@ -1101,9 +1118,10 @@ def fill_ministry_caches(session: Session) -> None:
     global _cached_ministry_slug_to_ministry_response, _cached_all_ministries
     fill_ministry_page_reading_cache(session)
     ministry_page_reading = get_ministry_page_reading(session)
+    ministry_ids_with_questions = _get_ministry_ids_with_questions(session)
     _cached_ministry_slug_to_ministry_response = {
         ministry_page.slug: _get_uncached_ministry(
-            ministry_page, ministry_page_reading, session
+            ministry_page, ministry_page_reading, ministry_ids_with_questions, session
         )
         for ministry_page in ministry_page_reading.ministry_pages
     }
@@ -1128,7 +1146,12 @@ def get_ministry(ministry_slug: str, session: Session) -> GetMinistryResponse:
     )
     if cached_ministry_response is not None:
         return cached_ministry_response
-    return _get_uncached_ministry(ministry_page, ministry_page_reading, session)
+    return _get_uncached_ministry(
+        ministry_page,
+        ministry_page_reading,
+        _get_ministry_ids_with_questions(session),
+        session,
+    )
 
 
 @dataclass(frozen=True)
