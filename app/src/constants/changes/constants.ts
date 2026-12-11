@@ -1,9 +1,64 @@
 import { ActsIndexTab } from '@/constants/acts/enums'
 import { ReportType } from '@/constants/reports/enums'
+import { SearchTab } from '@/constants/search/enums'
 import type { SiteChange } from '@/types/changes/interfaces'
 import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
+  {
+    date: '2026-12-11',
+    heading: 'Notes on reports Parliament revised',
+    body: "Where Parliament changed a report's text after the archive first stored it, the report page now shows Parliament's revised text. A dated note above the first paragraph gives the day this site first found the change, not the day Parliament made it.",
+    examples: [],
+  },
+  {
+    date: '2026-12-11',
+    heading: "Follow a Member's reports in a feed reader",
+    body: "Paste a Member's page address into a feed reader app to follow their reports without checking the site. The feed lists their newest 100 reports, including written answers. Each item opens at the Member's first paragraph.",
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/people/$personSlug',
+          params: { personSlug: '255-gan-kim-yong' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-10',
+    heading: 'Search whole reports',
+    body: 'The "Report matches" tab on Search replaces "Title matches" and searches each report\'s title and full text. It finds a report when the title and paragraphs together hold more than half of your search words, along with every word you join with `AND`. When a speech search finds no matching paragraph, a "Search whole reports" link appears.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/search',
+          search: { q: 'housing', person: 255, tab: SearchTab.REPORTS },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-10',
+    heading: 'Repeated questions count once on Member pages',
+    body: 'When a question is printed in more than one report, "Questions asked" on a Member\'s page now counts it once, in one of those reports. On the other report, a dotted-underlined note beside the asker\'s name opens an explanation and links to where the question counts. Nothing is deleted from any report.',
+    examples: [],
+  },
+  {
+    date: '2026-12-08',
+    heading: 'Seats pages for each Legislative Assembly and Parliament',
+    body: 'Follow the Parliament or Legislative Assembly link on a sitting or report page to open its Seats page. The page shows the Members of that Legislative Assembly or Parliament as they stood at its opening sitting, with a row for each party, a square for each Member, and the names under the squares. Use the row of numbers to pick another Legislative Assembly or Parliament.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/seats/{-$legislatureKey}',
+          params: { legislatureKey: 'parliament-15' },
+        }),
+      },
+    ],
+  },
   {
     date: '2026-12-07',
     heading: 'Browse the three Legislative Assembly terms',
@@ -15,6 +70,101 @@ export const SITE_CHANGES: SiteChange[] = [
           to: '/people/$personSlug',
           params: { personSlug: '29-lee-kuan-yew' },
         }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-06',
+    heading: 'Filter Search by ministry',
+    body: 'Use the Ministry filter on Search to narrow speech and report results to parliamentary questions put to one ministry. The list offers only ministries with questions put to them.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/search',
+          search: { person: 255, ministry: 'energy-trade-and-industry' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-06',
+    heading: 'Links to cited and related reports',
+    body: 'When a report cites another report by title, the quoted title now links to the cited report. Report pages also show lines under the text, such as "Related" and "Corrected by", for continuations and corrections.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'written-answer-na-25764' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-06',
+    heading: 'Attached files on report and sitting pages',
+    body: 'Report and sitting pages now include an "Attached files" list for sittings from 10 September 2012, showing each file\'s printed title. Superscript numbers in the report text and after report titles on a sitting page link to each file. A file whose address no longer works carries a "[dead link]" mark that opens the date it was checked.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'ministerial-statement-2952' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-06',
+    heading: 'Permission to be absent on sitting pages',
+    body: "On a sitting page's Attendance, an Absent Member whose record prints permission to be absent for that sitting now has a gold square. Hover or tap the square to see the Member's name and the sentence noting that permission.",
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/sittings/$sittingDate',
+          params: { sittingDate: '2026-11-04' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-06',
+    heading: 'The question decided in report divisions',
+    body: 'A division in a report now shows the question it decided, as the record printed it. Where the archive holds the motion the question referred to, that motion appears on a line below it. Divisions in Bill reports leave the question out because the report title already names the reading.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'motion-2464' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-05',
+    heading: 'Attendance and report lists on sitting pages',
+    body: "Sitting pages now show Attendance above the reports as Present and Absent rows of squares, with a name on hover and each row's Members and seats on tap. Tap or hover a name in Attendance or a vote list to open a card showing that Member's party, seat, and office as printed that day. Below Attendance, reports appear as title lines under a heading for each type, in the order the record prints them.",
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/sittings/$sittingDate',
+          params: { sittingDate: '2026-10-07' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-05',
+    heading: 'Browse every sitting by year',
+    body: 'The Sittings page now lists every sitting by year, newest first, back to 1955. Each day shows its date, separate counts for House and written reports, and its first three House report titles with how many more the sitting holds. Use the year list on larger screens or the year picker on a phone to jump to any year.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({ to: '/sittings', search: { year: 2026 } }),
       },
     ],
   },
@@ -269,9 +419,7 @@ export const SITE_CHANGES: SiteChange[] = [
         label: 'View example',
         options: linkOptions({
           to: '/reports/$reportSlug',
-          params: {
-            reportSlug: '00004819-WA.00004598-WA_1',
-          },
+          params: { reportSlug: '00004819-WA.00004598-WA_1' },
         }),
       },
     ],
