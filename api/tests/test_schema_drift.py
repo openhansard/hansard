@@ -40,6 +40,7 @@ from database.report_link import ReportLink
 from database.report_participant import ReportParticipant
 from database.report_picture import ReportPicture
 from database.report_put_to import ReportPutTo
+from database.report_recheck import ReportRecheck
 from database.report_search import ReportSearch
 from database.report_search_word import ReportSearchWord
 from database.seat_holding import SeatHolding
@@ -93,6 +94,7 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         ReportParticipant,
         ReportPicture,
         ReportPutTo,
+        ReportRecheck,
         ReportSearch,
         ReportSearchWord,
         SeatHolding,

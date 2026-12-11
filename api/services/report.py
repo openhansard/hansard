@@ -16,6 +16,7 @@ from crud.report_asker import CRUDReportAsker
 from crud.report_asker_repeat import CRUDReportAskerRepeat
 from crud.report_link import CRUDReportLink
 from crud.report_picture import CRUDReportPicture
+from crud.report_recheck import CRUDReportRecheck
 from crud.speech import CRUDSpeech
 from database.division_vote import DivisionVote
 from database.minutes import Minutes
@@ -31,6 +32,7 @@ from enums import (
     DivisionVoteListSource,
     ReportLinkRelation,
     ReportLinkType,
+    ReportRecheckOutcome,
     ReportType,
     SearchEndpoint,
     SpeechKind,
@@ -80,6 +82,7 @@ from utils.search_query import (
     get_stemmed_websearch_query,
     get_wildcard_words_pattern,
 )
+from utils.singapore_date import get_singapore_date
 from utils.sitting_date import get_sitting_date_text
 from utils.speaker_label import is_chair_speaker_label, is_shared_role_speaker_label
 from utils.speech_link import (
@@ -284,6 +287,20 @@ def _get_speech_link_data(
     if linked_ordinal == speech_ordinal:
         return SpeechLinkData(status=SpeechLinkStatus.FOUND, ordinal=linked_ordinal)
     return SpeechLinkData(status=SpeechLinkStatus.MOVED, ordinal=linked_ordinal)
+
+
+def _get_text_change_found_date(report: Report, session: Session) -> Optional[date]:
+    content_hash = CRUDReport(session).get_content_hash_by_id(report.id)
+    if content_hash is None:
+        return None
+    first_found_at = CRUDReportRecheck(
+        session
+    ).get_min_checked_at_by_report_id_and_outcome_and_fetched_content_hash(
+        report.report_id, ReportRecheckOutcome.CHANGED, content_hash
+    )
+    if first_found_at is None:
+        return None
+    return get_singapore_date(first_found_at)
 
 
 def _get_referenced_report_data(
@@ -775,6 +792,7 @@ def get_report(
             speech_ordinal,
             speech_anchor,
         ),
+        text_change_found_date=_get_text_change_found_date(report, session),
         referenced_written_answer=(
             _get_referenced_report_data(
                 report.title,

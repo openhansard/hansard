@@ -296,3 +296,9 @@ class MinistrySeeAlsoKind(StrEnum):
 class MinistrySeeAlsoDirection(StrEnum):
     TO_OTHER = "TO_OTHER"
     FROM_OTHER = "FROM_OTHER"
+
+
+class ReportRecheckOutcome(StrEnum):
+    SAME = "SAME"
+    CHANGED = "CHANGED"
+    NO_TEXT = "NO_TEXT"

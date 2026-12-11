@@ -123,6 +123,7 @@ def _get_report(title: str, speeches: list[SpeechData]) -> GetReportResponse:
         askers=[],
         continued_reports=[],
         speech_link=None,
+        text_change_found_date=None,
         referenced_written_answer=None,
         referencing_oral_answer=None,
         previous_report=None,

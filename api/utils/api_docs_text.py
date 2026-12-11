@@ -8,6 +8,7 @@ ASKER_REPEAT_OF_DESCRIPTION = (
 CONTINUED_REPORTS_DESCRIPTION = (
     "Later reports continuing this report's question exchange."
 )
+TEXT_CHANGE_FOUND_DATE_DESCRIPTION = "The Singapore date this site first found Parliament's copy changed to the text shown. Null when the text shown is the one first copied."
 GET_REPORT_MATCHED_WORDS_DESCRIPTION = "Uses speech search syntax. Quoted words are returned even if absent from the report."
 LIST_PERSON_REPORTS_DESCRIPTION = "Newest first. Includes reports where the person asked or answered a written question. `total_count` ignores `filter` and `type`."
 LIST_PERSON_BILLS_DESCRIPTION = (

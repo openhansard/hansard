@@ -1,7 +1,7 @@
 from typing import ClassVar, Optional
 
 from pydantic import NaiveDatetime
-from sqlalchemy import Column
+from sqlalchemy import Column, Text
 from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import deferred
 from sqlmodel import Field, SQLModel
@@ -24,6 +24,8 @@ class Report(SQLModel, table=True):
     report_type: str
     html_file_name: Optional[str] = None
     markdown_content: Optional[str] = None
+    # NOTE: deferred, so reading a Report never loads the stored page; only its hash is read
+    content: ClassVar = deferred(Column(Text))
     column_start: Optional[int] = None
     column_end: Optional[int] = None
     report_version: str

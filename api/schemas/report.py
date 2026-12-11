@@ -19,6 +19,7 @@ from schemas.select_committee_report import SelectCommitteeReportData
 from utils.api_docs_text import (
     ASKER_REPEAT_OF_DESCRIPTION,
     CONTINUED_REPORTS_DESCRIPTION,
+    TEXT_CHANGE_FOUND_DATE_DESCRIPTION,
 )
 
 
@@ -160,6 +161,9 @@ class GetReportResponse(BaseModel):
         description=CONTINUED_REPORTS_DESCRIPTION
     )
     speech_link: Optional[SpeechLinkData]
+    text_change_found_date: Optional[date] = Field(
+        description=TEXT_CHANGE_FOUND_DATE_DESCRIPTION
+    )
     referenced_written_answer: Optional[ReferencedReportData]
     referencing_oral_answer: Optional[ReferencedReportData]
     previous_report: Optional[ReferencedReportData]

@@ -35,10 +35,12 @@ from utils.whole_sentence_headline import (
 )
 
 _NO_DURATION = timedelta(0)
-_COLUMNS_WITHOUT_MARKDOWN_CONTENT = tuple(
+_TEXT_ENCODING = "UTF8"
+_HASH_ENCODING = "hex"
+_COLUMNS_WITHOUT_REPORT_TEXT = tuple(
     column
     for column in Report.__table__.columns
-    if column.key != Report.markdown_content.key
+    if column.key != Report.markdown_content.key and column.key != Report.content.key
 )
 
 
@@ -161,6 +163,16 @@ class CRUDReport:
             .where(Report.report_id == report_id)
         )
         return self.session.exec(statement).first()
+
+    # NOTE: the scraper's get_content_hash, the SHA-256 hex of the UTF-8 text, which report_recheck.fetched_content_hash holds
+    def get_content_hash_by_id(self, report_id: int) -> Optional[str]:
+        statement = select(
+            func.encode(
+                func.sha256(func.convert_to(Report.content, _TEXT_ENCODING)),
+                _HASH_ENCODING,
+            )
+        ).where(Report.id == report_id)
+        return self.session.exec(statement).one()
 
     def get_by_ids(self, report_ids: list[int]) -> list[Report]:
         statement = (
@@ -609,7 +621,7 @@ class CRUDReport:
         unindexed_sitting_date = Report.sitting_date + _NO_DURATION
         # NOTE: WITH TIES keeps every match on the cut-off date, so ranking sees all of them and the page equals ordering every match
         first_matching_reports = (
-            select(*_COLUMNS_WITHOUT_MARKDOWN_CONTENT)
+            select(*_COLUMNS_WITHOUT_REPORT_TEXT)
             .where(*title_query_filters)
             .order_by(_get_sitting_date_ordering(sort, unindexed_sitting_date))
             .fetch(limit + offset, with_ties=True)
