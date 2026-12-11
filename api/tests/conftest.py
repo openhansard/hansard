@@ -91,9 +91,7 @@ def reset_response_cache(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture(autouse=True)
 def reset_search_rate_limit(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        search_rate_limit, "_client_address_to_search_times", OrderedDict()
-    )
+    monkeypatch.setattr(search_rate_limit, "_client_key_to_search_times", OrderedDict())
 
 
 @pytest.fixture
