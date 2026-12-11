@@ -7,6 +7,7 @@ import type {
 import { ChartDivisionVotes } from '@/components/reports/ChartDivisionVotes'
 import { NoticeHighlighting } from '@/components/reports/NoticeHighlighting'
 import { NoticeSpeechLink } from '@/components/reports/NoticeSpeechLink'
+import { NoticeTextChange } from '@/components/reports/NoticeTextChange'
 import { RowPicture } from '@/components/reports/RowPicture'
 import { RowSpeech } from '@/components/reports/RowSpeech'
 import {
@@ -119,6 +120,9 @@ export function ListSpeeches({
       <h2 id="speeches-heading" className="sr-only">
         Speeches
       </h2>
+      {report.text_change_found_date !== null && (
+        <NoticeTextChange foundDate={report.text_change_found_date} />
+      )}
       {highlightTerms.length > 0 && (
         <NoticeHighlighting
           reportSlug={report.report_slug}

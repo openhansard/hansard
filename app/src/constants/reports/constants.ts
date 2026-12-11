@@ -304,6 +304,8 @@ export const PICKED_PARAGRAPH_ATTRIBUTE = 'data-picked'
 export const SPEECH_LINK_MOVED_NOTICE = 'This paragraph moved after an update.'
 export const SPEECH_LINK_MISSING_NOTICE =
   'The paragraph this link pointed to is no longer in this report.'
+export const TEXT_CHANGE_NOTICE_PREFIX =
+  "This site first found a change in Parliament's copy on"
 
 export const LOST_CHARACTER = '�'
 
