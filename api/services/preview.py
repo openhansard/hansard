@@ -66,7 +66,11 @@ from utils.site_address import (
 )
 from utils.sitting_date import get_sitting_date_label
 from utils.speaker_label import is_chair_speaker_label
-from utils.speech_link import get_linked_speech_ordinal, get_speech_anchor
+from utils.speech_link import (
+    get_linked_speech_ordinal,
+    get_ordinal_to_anchor_after_note,
+    get_speech_anchor,
+)
 from utils.transcript_snippet import get_paragraph_quote, get_transcript_quote
 
 _CACHE_TTL_SECONDS = 60 * 60
@@ -673,7 +677,12 @@ def _get_speech_preview(
         speech.ordinal: get_speech_anchor(speech.transcript) for speech in speeches
     }
     linked_ordinal = get_linked_speech_ordinal(
-        ordinal_to_anchor, speech_ordinal, speech_anchor
+        ordinal_to_anchor,
+        get_ordinal_to_anchor_after_note(
+            {speech.ordinal: speech.transcript for speech in speeches}
+        ),
+        speech_ordinal,
+        speech_anchor,
     )
     if linked_ordinal is None:
         return _get_report_preview(report, session)

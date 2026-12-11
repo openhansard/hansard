@@ -8,6 +8,7 @@ _ANCHOR_WORD_COUNT = 8
 _ANCHOR_SEPARATOR = " "
 _ANCHOR_PREFIX_LENGTH = 96
 _ANCHOR_PREFIX_MARKUP = re.compile(r"[\[*_]")
+_VERNACULAR_SPEECH_NOTE = re.compile(r"_?\[_?Please refer to Vernacular Speech_?\._?\]")
 
 
 def _get_anchor_by_stripping_markdown(text: str) -> str:
@@ -36,7 +37,17 @@ def _is_starting_with_anchor(anchor: Optional[str], speech_anchor: str) -> bool:
     )
 
 
-def get_linked_speech_ordinal(
+def get_ordinal_to_anchor_after_note(
+    ordinal_to_transcript: dict[int, str],
+) -> dict[int, str]:
+    return {
+        ordinal: get_speech_anchor(_VERNACULAR_SPEECH_NOTE.sub("", transcript, count=1))
+        for ordinal, transcript in ordinal_to_transcript.items()
+        if _VERNACULAR_SPEECH_NOTE.match(transcript) is not None
+    }
+
+
+def _get_nearest_linked_ordinal(
     ordinal_to_anchor: dict[int, str], speech_ordinal: int, speech_anchor: str
 ) -> Optional[int]:
     if _is_starting_with_anchor(ordinal_to_anchor.get(speech_ordinal), speech_anchor):
@@ -49,3 +60,20 @@ def get_linked_speech_ordinal(
     if not matching_ordinals:
         return None
     return min(matching_ordinals, key=lambda ordinal: abs(ordinal - speech_ordinal))
+
+
+def get_linked_speech_ordinal(
+    ordinal_to_anchor: dict[int, str],
+    ordinal_to_anchor_after_note: dict[int, str],
+    speech_ordinal: int,
+    speech_anchor: str,
+) -> Optional[int]:
+    linked_ordinal = _get_nearest_linked_ordinal(
+        ordinal_to_anchor, speech_ordinal, speech_anchor
+    )
+    if linked_ordinal is not None:
+        return linked_ordinal
+    # NOTE: Parliament sometimes adds "[Please refer to Vernacular Speech.]" to the start of a paragraph after a link to it was shared. The note is skipped only once the anchors with the note match nowhere, so a link made with the note keeps its paragraph
+    return _get_nearest_linked_ordinal(
+        ordinal_to_anchor_after_note, speech_ordinal, speech_anchor
+    )

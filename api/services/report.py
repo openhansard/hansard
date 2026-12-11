@@ -82,7 +82,11 @@ from utils.search_query import (
 )
 from utils.sitting_date import get_sitting_date_text
 from utils.speaker_label import is_chair_speaker_label, is_shared_role_speaker_label
-from utils.speech_link import get_linked_speech_ordinal, get_speech_anchor
+from utils.speech_link import (
+    get_linked_speech_ordinal,
+    get_ordinal_to_anchor_after_note,
+    get_speech_anchor,
+)
 
 _EMPTY_ANCHOR = ""
 _DIVISION_LIST_LINE_MAX_LENGTH = 70
@@ -260,6 +264,7 @@ def _get_asker_data(
 
 def _get_speech_link_data(
     ordinal_to_anchor: dict[int, str],
+    ordinal_to_anchor_after_note: dict[int, str],
     speech_ordinal: Optional[int],
     speech_anchor: Optional[str],
 ) -> Optional[SpeechLinkData]:
@@ -269,7 +274,10 @@ def _get_speech_link_data(
     if requested_anchor == _EMPTY_ANCHOR:
         return None
     linked_ordinal = get_linked_speech_ordinal(
-        ordinal_to_anchor, speech_ordinal, requested_anchor
+        ordinal_to_anchor,
+        ordinal_to_anchor_after_note,
+        speech_ordinal,
+        requested_anchor,
     )
     if linked_ordinal is None:
         return SpeechLinkData(status=SpeechLinkStatus.MISSING, ordinal=None)
@@ -760,7 +768,12 @@ def get_report(
             else []
         ),
         speech_link=_get_speech_link_data(
-            ordinal_to_anchor, speech_ordinal, speech_anchor
+            ordinal_to_anchor,
+            get_ordinal_to_anchor_after_note(
+                {speech.ordinal: speech.transcript for speech in speeches}
+            ),
+            speech_ordinal,
+            speech_anchor,
         ),
         referenced_written_answer=(
             _get_referenced_report_data(
