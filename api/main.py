@@ -41,6 +41,8 @@ _OPENAPI_URL = "/openapi.json"
 _API_DOCS_PATH = "/docs"
 _API_DOCS_DIRECTORY = Path(__file__).parent / "static" / "api-docs"
 _ANY_METHOD_OR_HEADER = ("*",)
+# NOTE: GET is left out so it answers 405, which the MCP spec allows; the SDK would hold a GET open as an event stream that a stateless server never writes to
+_MCP_METHODS = ("POST", "DELETE")
 GZIP_COMPRESSION_LEVEL = 4
 
 
@@ -93,7 +95,7 @@ app.include_router(office_ministry.router)
 app.include_router(attached_file.router)
 app.include_router(division.router)
 app.include_router(minutes.router)
-app.routes.append(Route(MCP_PATH, mcp_endpoint))
+app.routes.append(Route(MCP_PATH, mcp_endpoint, methods=_MCP_METHODS))
 
 if settings.is_public_mode:
     app.include_router(openapi.router)
