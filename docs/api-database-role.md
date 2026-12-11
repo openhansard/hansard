@@ -2,7 +2,7 @@
 
 [ADR 0001](adr/0001-read-only-api.md) requires the API to connect through a Postgres role that can only `SELECT`. Without it, the API's only guard is `default_transaction_read_only=on` in `api/database/engine.py`, which any statement can switch off. Run every SQL statement below by hand on the remote database with the owner role; the build never runs them.
 
-Every grant in this file is in place on production as of 11 December 2026, except the report recheck grant, which is not yet. On a fresh database, follow this setup order: create the role, run the additional table grants, check the role, then point the API at it.
+Every grant in this file is in place on production as of 11 December 2026. On a fresh database, follow this setup order: create the role, run the additional table grants, check the role, then point the API at it.
 
 ## Create the role
 
@@ -21,10 +21,10 @@ The `refresh_run` column grant matches "Write role SQL" in the scraper's `docs/r
 
 ## Additional table grants
 
-All grants below are in place on production as of 11 December 2026 (three also record the earlier date they ran), except Report rechecks. On another database, run each grant as the owner role after its scraper migration has been applied, confirming table names with `\d <table>` first.
+All grants below are in place on production as of 11 December 2026 (three also record the earlier date they ran). On another database, run each grant as the owner role after its scraper migration has been applied, confirming table names with `\d <table>` first.
 
 ### Report rechecks
-Requires the scraper's `report_recheck` table. Every report page (`GET /reports/{report_slug}`) reads it for `text_change_found_date`, so this grant runs before the API change that reads it deploys. Not yet in place on production: on 11 December 2026 `hansard_api` had no grant on any column. It leaves out `fetched_content`, a whole report page for each changed check, and `recheck_run_id`.
+Requires the scraper's `report_recheck` table. Every report page (`GET /reports/{report_slug}`) reads it for `text_change_found_date`, so this grant runs before the API change that reads it deploys. Ran on production on 11 December 2026. It leaves out `fetched_content`, a whole report page for each changed check, and `recheck_run_id`.
 ```sql
 GRANT SELECT (id, report_id, fetched_content_hash, checked_at, outcome) ON report_recheck TO hansard_api;
 ```
