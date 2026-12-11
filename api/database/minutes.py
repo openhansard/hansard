@@ -13,7 +13,6 @@ class Minutes(SQLModel, table=True):
     printed_label: Optional[str] = None
     printed_parliament: Optional[str] = None
     file_url: Optional[str] = None
-    archive_timestamp: Optional[str] = None
     file_format: Optional[MinutesFileFormat] = Field(
         default=None,
         sa_type=ENUM(MinutesFileFormat, name="minutesfileformat", create_type=False),

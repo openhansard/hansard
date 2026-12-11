@@ -17,7 +17,6 @@ export interface MinutesData {
   printed_label: string | null
   printed_parliament: string | null
   file_url: string | null
-  archive_timestamp: string | null
   file_format: MinutesFileFormat | null
 }
 

@@ -733,7 +733,6 @@ def _get_all_minutes_response(
                 printed_label=None,
                 printed_parliament=None,
                 file_url=file_url,
-                archive_timestamp=None,
                 file_format=None,
             )
             for file_url in file_urls

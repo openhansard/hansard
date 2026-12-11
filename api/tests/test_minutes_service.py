@@ -20,7 +20,6 @@ def _get_minutes(minutes_id: int) -> Minutes:
         printed_label=f"label {minutes_id}",
         printed_parliament="13th Parliament",
         file_url=f"https://example.test/{minutes_id}.pdf",
-        archive_timestamp="20200101000000",
         file_format=MinutesFileFormat.PDF,
         status=MinutesStatus.TEXT_STORED,
     )
@@ -117,6 +116,5 @@ def test_a_minutes_row_goes_out_as_stored(world: _World) -> None:
     assert minutes.printed_label == "label 3"
     assert minutes.printed_parliament == "13th Parliament"
     assert minutes.file_url == "https://example.test/3.pdf"
-    assert minutes.archive_timestamp == "20200101000000"
     assert minutes.file_format == MinutesFileFormat.PDF
     assert minutes.status == MinutesStatus.TEXT_STORED

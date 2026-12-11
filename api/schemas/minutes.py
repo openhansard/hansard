@@ -12,7 +12,6 @@ class MinutesData(BaseModel):
     printed_label: Optional[str]
     printed_parliament: Optional[str]
     file_url: Optional[str]
-    archive_timestamp: Optional[str]
     file_format: Optional[MinutesFileFormat]
 
 

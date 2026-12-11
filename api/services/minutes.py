@@ -31,7 +31,6 @@ def get_all_minutes(
                 printed_label=minutes.printed_label,
                 printed_parliament=minutes.printed_parliament,
                 file_url=minutes.file_url,
-                archive_timestamp=minutes.archive_timestamp,
                 file_format=minutes.file_format,
             )
             for minutes in minutes_rows[:page_size]
