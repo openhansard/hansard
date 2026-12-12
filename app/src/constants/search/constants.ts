@@ -1,20 +1,10 @@
-import { QuestionPart, SearchSort } from '@/constants/search/enums'
+import { SearchSort } from '@/constants/search/enums'
 
 export const SEARCH_SORT_DROPDOWN_OPTIONS = [
   { value: SearchSort.RELEVANCE, label: 'Relevance' },
   { value: SearchSort.DATE, label: 'Newest first' },
   { value: SearchSort.OLDEST, label: 'Oldest first' },
 ]
-
-export const QUESTION_PART_LABELS: Record<QuestionPart, string> = {
-  [QuestionPart.QUESTION]: 'Main question',
-  [QuestionPart.ANSWER]: 'Answer',
-  [QuestionPart.FOLLOW_UP]: 'Follow-up question',
-}
-
-export const QUESTION_PART_DROPDOWN_OPTIONS = Object.values(QuestionPart).map(
-  (value) => ({ value, label: QUESTION_PART_LABELS[value] })
-)
 
 export const SEARCH_FORM_ID = 'search-form'
 

@@ -62,7 +62,7 @@ import {
   SPEECH_MATCHES_HEADING,
   SPEECHES_HEADING,
 } from '@/constants/search/constants'
-import { QuestionPart, SearchSort, SearchTab } from '@/constants/search/enums'
+import { SearchSort, SearchTab } from '@/constants/search/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePersonMatches } from '@/hooks/usePersonMatches'
@@ -128,7 +128,6 @@ const searchSearchSchema = z.object({
   to: z.iso.date().optional().catch(undefined),
   type: z.enum(ReportType).optional(),
   person: z.coerce.number().int().min(1).optional(),
-  part: z.enum(QuestionPart).optional().catch(undefined),
   constituency: z.string().trim().min(1).optional().catch(undefined),
   act: z.string().trim().min(1).optional().catch(undefined),
   ministry: z.string().trim().min(1).optional().catch(undefined),
@@ -150,7 +149,6 @@ export const Route = createFileRoute('/search')({
       to,
       type,
       person,
-      part,
       constituency,
       act,
       ministry,
@@ -188,7 +186,6 @@ export const Route = createFileRoute('/search')({
       !!to ||
       type !== undefined ||
       hasPerson ||
-      part !== undefined ||
       hasConstituency ||
       hasAct ||
       hasMinistry
@@ -196,10 +193,7 @@ export const Route = createFileRoute('/search')({
     const canSearch = (hasWords || hasFilter) && !isWordsTooLong
     // NOTE: a report title carries no seat, and the Act page already lists an Act's reports by title, so a seat or Act filter leaves only the speeches
     const canSearchReports =
-      canSearch &&
-      !hasConstituency &&
-      !hasAct &&
-      (hasWords || (!hasPerson && part === undefined))
+      canSearch && !hasConstituency && !hasAct && (hasWords || !hasPerson)
     // NOTE: tab=titles is the address the Titles tab had, so an old link opens Report matches where that tab is offered
     const isReportMatchesTab =
       tab === SearchTab.REPORTS ||
@@ -250,7 +244,6 @@ export const Route = createFileRoute('/search')({
       date_to: to,
       report_type: type,
       person_id: person,
-      question_part: part,
       constituency:
         constituency === undefined
           ? undefined
@@ -272,7 +265,6 @@ export const Route = createFileRoute('/search')({
             report_type: type,
             ministry,
             person_id: person,
-            question_part: part,
             act,
             sort: reportMatchesSort,
           }
@@ -303,7 +295,6 @@ export const Route = createFileRoute('/search')({
           to: mapFilterToSearchValue(values.to),
           type: values.type === FILTER_ALL ? undefined : values.type,
           person: values.person ?? undefined,
-          part: values.part === FILTER_ALL ? undefined : values.part,
           constituency: mapFilterToSearchValue(values.constituency.trim()),
           act,
           ministry: mapFilterToSearchValue(values.ministry),
@@ -459,7 +450,6 @@ export const Route = createFileRoute('/search')({
             from: from ?? '',
             to: to ?? '',
             person: person ?? null,
-            part: part ?? FILTER_ALL,
             constituency: constituency ?? '',
             ministry: ministry ?? '',
             act: act ?? '',
