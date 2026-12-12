@@ -2,7 +2,7 @@ import { apiGet } from '@/api/client'
 import type { ReportMatchData } from '@/api/search/getSearchReports'
 import { FIRST_PAGE, SEARCH_STALE_TIME } from '@/constants/constants'
 import type { ReportType } from '@/constants/reports/enums'
-import type { SearchSort } from '@/constants/search/enums'
+import type { QuestionPart, SearchSort } from '@/constants/search/enums'
 import { buildQueryString } from '@/lib/utils'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 
@@ -14,6 +14,7 @@ export interface GetSearchReportMatchesRequest {
   report_type?: ReportType
   ministry?: string
   person_id?: number
+  question_part?: QuestionPart
   act?: string
   sort?: SearchSort
 }
@@ -44,6 +45,7 @@ async function getSearchReportMatchesResponse(
       report_type: request.report_type,
       ministry: request.ministry,
       person_id: request.person_id,
+      question_part: request.question_part,
       act: request.act,
       sort: request.sort,
       page,
@@ -65,6 +67,7 @@ export function useGetSearchReportMatches(
       request?.report_type,
       request?.ministry,
       request?.person_id,
+      request?.question_part,
       request?.act,
       request?.sort,
     ],

@@ -2,7 +2,7 @@ import { apiGet } from '@/api/client'
 import { FIRST_PAGE, SEARCH_STALE_TIME } from '@/constants/constants'
 import type { ReportType, SpeechKind } from '@/constants/reports/enums'
 import { VISIBLE_SPEECH_MATCHES_PER_REPORT } from '@/constants/search/constants'
-import type { SearchSort } from '@/constants/search/enums'
+import type { QuestionPart, SearchSort } from '@/constants/search/enums'
 import { buildQueryString } from '@/lib/utils'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 
@@ -13,6 +13,7 @@ export interface GetSearchSpeechesRequest {
   date_to?: string
   report_type?: ReportType
   person_id?: number
+  question_part?: QuestionPart
   constituency?: string
   act?: string
   ministry?: string
@@ -57,6 +58,7 @@ async function getSearchSpeechesResponse(
       date_to: request.date_to,
       report_type: request.report_type,
       person_id: request.person_id,
+      question_part: request.question_part,
       constituency: request.constituency,
       act: request.act,
       ministry: request.ministry,
@@ -80,6 +82,7 @@ export function useGetSearchSpeeches(
       request?.date_to,
       request?.report_type,
       request?.person_id,
+      request?.question_part,
       request?.constituency,
       request?.act,
       request?.ministry,

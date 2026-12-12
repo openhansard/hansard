@@ -41,13 +41,14 @@ import { REPORT_TYPE_DROPDOWN_OPTIONS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import {
   FIRST_SITTING_DATE,
+  QUESTION_PART_DROPDOWN_OPTIONS,
   SEARCH_DATE_OUT_OF_RANGE_ERROR,
   SEARCH_FORM_ID,
   SEARCH_WORDS_INPUT_ID,
   SEARCH_WORDS_MAX_LENGTH,
   SEARCH_WORDS_TOO_LONG_ERROR,
 } from '@/constants/search/constants'
-import { SearchSort } from '@/constants/search/enums'
+import { QuestionPart, SearchSort } from '@/constants/search/enums'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import {
   formatLegislativeAssembly,
@@ -98,6 +99,7 @@ const formSchema = z
         error: SEARCH_DATE_OUT_OF_RANGE_ERROR,
       }),
     person: z.number().int().min(LOWEST_PERSON_ID).nullable(),
+    part: z.union([z.literal(FILTER_ALL), z.enum(QuestionPart)]),
     constituency: z.string(),
     ministry: z.string(),
     act: z.string(),
@@ -111,6 +113,7 @@ const formSchema = z
       values.from !== '' ||
       values.to !== '' ||
       values.person !== null ||
+      values.part !== FILTER_ALL ||
       values.constituency.trim() !== '' ||
       values.ministry !== '' ||
       values.act !== '',
@@ -124,6 +127,7 @@ function countActiveFilters(values: FormSearchValues): number {
     values.from !== '',
     values.to !== '',
     values.person !== null,
+    values.part !== FILTER_ALL,
     values.constituency.trim() !== '',
     values.ministry !== '',
   ].filter(Boolean).length
@@ -281,6 +285,11 @@ export function FormSearch({
       }
       setValue('parliament', parliament)
     }
+    applyFiltersOnDesktop()
+  }
+
+  function changeQuestionPart(part: string) {
+    setValue('part', part as FormSearchValues['part'])
     applyFiltersOnDesktop()
   }
 
@@ -469,6 +478,38 @@ export function FormSearch({
     </div>
   )
 
+  const questionPartField = (
+    <div className="flex w-full flex-col gap-2 md:w-56">
+      <div className="flex h-6 items-center">
+        <Label htmlFor="search-question-part">Question part</Label>
+      </div>
+      <Controller
+        control={control}
+        name="part"
+        render={({ field }) => (
+          <Select value={field.value} onValueChange={changeQuestionPart}>
+            <SelectTrigger
+              ref={field.ref}
+              id="search-question-part"
+              className="w-full"
+              onBlur={field.onBlur}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={FILTER_ALL}>Any part</SelectItem>
+              {QUESTION_PART_DROPDOWN_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      />
+    </div>
+  )
+
   const typeField = (
     <div className="flex w-full flex-col gap-2 sm:w-56">
       <Label htmlFor="search-type">Type</Label>
@@ -602,6 +643,7 @@ export function FormSearch({
                 </SheetHeader>
                 <div className="flex flex-col gap-4 overflow-y-auto px-4">
                   {renderPersonField(choosePersonInSheet)}
+                  {questionPartField}
                   {renderConstituencyField(chooseConstituencyInSheet)}
                   {renderMinistryField(chooseMinistryInSheet)}
                   {parliamentField}
@@ -623,6 +665,7 @@ export function FormSearch({
           <div className="flex w-full flex-col gap-4 md:flex-row md:items-start">
             {wordsField}
             {renderPersonField(choosePerson)}
+            {questionPartField}
             {renderConstituencyField(chooseConstituency)}
             {renderMinistryField(chooseMinistry)}
           </div>
