@@ -10,6 +10,7 @@ from database.report_link import ReportLink
 from enums import ReportLinkRelation, ReportLinkType, ReportType
 from exceptions.base import ERRORS, ErrorCode
 from main import app
+from middleware import report_link as report_link_middleware
 from middleware import takedown
 from services import report as report_service
 from settings import settings
@@ -102,25 +103,38 @@ def _stub_reads(
         def __init__(self, session: Session):
             pass
 
-        def get_all_by_source_report_id(self, report_id: str) -> list[ReportLink]:
-            return [
-                report_link
-                for report_link in report_links
-                if report_link.source_report_id == report_id
-            ]
-
-        def get_all_by_target_report_id_and_link_type(
-            self, report_id: str, link_type: ReportLinkType
+        def get_all_by_source_report_ids(
+            self, report_ids: list[str]
         ) -> list[ReportLink]:
             return [
                 report_link
                 for report_link in report_links
-                if report_link.target_report_id == report_id
+                if report_link.source_report_id in report_ids
+            ]
+
+        def get_all_by_source_report_ids_and_link_type(
+            self, report_ids: list[str], link_type: ReportLinkType
+        ) -> list[ReportLink]:
+            return [
+                report_link
+                for report_link in report_links
+                if report_link.source_report_id in report_ids
+                and report_link.link_type == link_type
+            ]
+
+        def get_all_by_target_report_ids_and_link_type(
+            self, report_ids: list[str], link_type: ReportLinkType
+        ) -> list[ReportLink]:
+            return [
+                report_link
+                for report_link in report_links
+                if report_link.target_report_id in report_ids
                 and report_link.link_type == link_type
             ]
 
     monkeypatch.setattr(report_service, "CRUDReport", _FakeReport)
-    monkeypatch.setattr(report_service, "CRUDReportLink", _FakeReportLink)
+    monkeypatch.setattr(report_link_middleware, "CRUDReport", _FakeReport)
+    monkeypatch.setattr(report_link_middleware, "CRUDReportLink", _FakeReportLink)
     monkeypatch.setattr(takedown, "_TAKEN_DOWN_REPORT_SLUGS", [])
 
 
@@ -322,3 +336,308 @@ def test_a_report_with_no_links_gives_an_empty_list(
     _stub_reads(monkeypatch, [_get_report(_VIEWED_SLUG)], [])
 
     assert _get_links() == []
+
+
+_ANSWER_SLUG = "answer-1"
+_CORRECTION_SLUG = "correction-1"
+_SECOND_CORRECTION_SLUG = "correction-2"
+
+
+def _stub_question_chain(monkeypatch: pytest.MonkeyPatch) -> None:
+    _stub_reads(
+        monkeypatch,
+        [
+            _get_report(_VIEWED_SLUG, ReportType.WRITTEN_ANSWER),
+            _get_report(_ANSWER_SLUG, ReportType.ORAL_ANSWER),
+            _get_report(_CORRECTION_SLUG, ReportType.WRITTEN_STATEMENT),
+        ],
+        [
+            _get_report_link(
+                _VIEWED_SLUG, _ANSWER_SLUG, ReportLinkType.REPLY, _VIEWED_CITATION
+            ),
+            _get_report_link(
+                _CORRECTION_SLUG,
+                _ANSWER_SLUG,
+                ReportLinkType.CORRECTION,
+                _OTHER_CITATION,
+            ),
+        ],
+    )
+
+
+def test_a_question_sees_the_correction_of_the_answer_it_links_to(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_question_chain(monkeypatch)
+
+    links = _get_links()
+
+    assert [(link.relation, link.report_slug) for link in links] == [
+        (ReportLinkRelation.REFERS_TO, _ANSWER_SLUG),
+        (ReportLinkRelation.ANSWER_CORRECTED_BY, _CORRECTION_SLUG),
+    ]
+    assert links[1].printed_citation == _OTHER_CITATION
+
+
+def test_the_answer_sees_its_correction_as_corrected_by_and_the_chain_stops_there(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_question_chain(monkeypatch)
+
+    links = _get_links(_ANSWER_SLUG)
+
+    assert [(link.relation, link.report_slug) for link in links] == [
+        (ReportLinkRelation.CORRECTED_BY, _CORRECTION_SLUG)
+    ]
+
+
+def test_a_correction_of_the_correction_is_not_followed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_reads(
+        monkeypatch,
+        [
+            _get_report(_VIEWED_SLUG, ReportType.WRITTEN_ANSWER),
+            _get_report(_ANSWER_SLUG, ReportType.ORAL_ANSWER),
+            _get_report(_CORRECTION_SLUG, ReportType.WRITTEN_STATEMENT),
+            _get_report(_SECOND_CORRECTION_SLUG, ReportType.WRITTEN_STATEMENT),
+        ],
+        [
+            _get_report_link(
+                _VIEWED_SLUG, _ANSWER_SLUG, ReportLinkType.REPLY, _VIEWED_CITATION
+            ),
+            _get_report_link(
+                _CORRECTION_SLUG,
+                _ANSWER_SLUG,
+                ReportLinkType.CORRECTION,
+                _OTHER_CITATION,
+            ),
+            _get_report_link(
+                _SECOND_CORRECTION_SLUG,
+                _CORRECTION_SLUG,
+                ReportLinkType.CORRECTION,
+                _OTHER_CITATION,
+            ),
+        ],
+    )
+
+    assert [link.report_slug for link in _get_links()] == [
+        _ANSWER_SLUG,
+        _CORRECTION_SLUG,
+    ]
+
+
+def test_an_answer_that_corrects_another_report_adds_no_answer_correction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_reads(
+        monkeypatch,
+        [
+            _get_report(_VIEWED_SLUG, ReportType.WRITTEN_ANSWER),
+            _get_report(_ANSWER_SLUG, ReportType.WRITTEN_STATEMENT),
+            _get_report(_CORRECTION_SLUG),
+        ],
+        [
+            _get_report_link(
+                _VIEWED_SLUG, _ANSWER_SLUG, ReportLinkType.REPLY, _VIEWED_CITATION
+            ),
+            _get_report_link(
+                _ANSWER_SLUG,
+                _CORRECTION_SLUG,
+                ReportLinkType.CORRECTION,
+                _OTHER_CITATION,
+            ),
+        ],
+    )
+
+    assert [link.relation for link in _get_links()] == [ReportLinkRelation.REFERS_TO]
+
+
+def test_a_report_that_is_not_a_question_follows_no_reply(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_reads(
+        monkeypatch,
+        [
+            _get_report(_VIEWED_SLUG, ReportType.MOTION),
+            _get_report(_ANSWER_SLUG, ReportType.ORAL_ANSWER),
+            _get_report(_CORRECTION_SLUG, ReportType.WRITTEN_STATEMENT),
+        ],
+        [
+            _get_report_link(
+                _VIEWED_SLUG, _ANSWER_SLUG, ReportLinkType.REPLY, _VIEWED_CITATION
+            ),
+            _get_report_link(
+                _CORRECTION_SLUG,
+                _ANSWER_SLUG,
+                ReportLinkType.CORRECTION,
+                _OTHER_CITATION,
+            ),
+        ],
+    )
+
+    assert [link.relation for link in _get_links()] == [ReportLinkRelation.REFERS_TO]
+
+
+def test_a_taken_down_answer_correction_is_dropped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_question_chain(monkeypatch)
+    monkeypatch.setattr(takedown, "_TAKEN_DOWN_REPORT_SLUGS", [_CORRECTION_SLUG])
+
+    assert [link.report_slug for link in _get_links()] == [_ANSWER_SLUG]
+
+
+def test_a_question_whose_answer_is_taken_down_shows_no_answer_or_correction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _stub_question_chain(monkeypatch)
+    monkeypatch.setattr(takedown, "_TAKEN_DOWN_REPORT_SLUGS", [_ANSWER_SLUG])
+
+    assert _get_links() == []
+
+
+def _get_link_lines(
+    reports: list[Report], monkeypatch: pytest.MonkeyPatch
+) -> dict[str, list]:
+    monkeypatch.setattr(settings, _GATE_SETTING_NAME, True)
+    return report_link_middleware.get_report_id_to_link_lines(reports, Session())
+
+
+def test_a_search_result_lists_answered_in_then_answer_corrected_by_then_corrected_by(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    question = _get_report(_VIEWED_SLUG, ReportType.WRITTEN_ANSWER)
+    own_correction = _get_report(_SECOND_CORRECTION_SLUG, ReportType.CLARIFICATION)
+    _stub_reads(
+        monkeypatch,
+        [
+            question,
+            _get_report(_ANSWER_SLUG, ReportType.ORAL_ANSWER),
+            _get_report(_CORRECTION_SLUG, ReportType.WRITTEN_STATEMENT),
+            own_correction,
+        ],
+        [
+            _get_report_link(
+                _SECOND_CORRECTION_SLUG,
+                _VIEWED_SLUG,
+                ReportLinkType.CORRECTION,
+                _OTHER_CITATION,
+            ),
+            _get_report_link(
+                _CORRECTION_SLUG,
+                _ANSWER_SLUG,
+                ReportLinkType.CORRECTION,
+                _OTHER_CITATION,
+            ),
+            _get_report_link(
+                _VIEWED_SLUG, _ANSWER_SLUG, ReportLinkType.REPLY, _VIEWED_CITATION
+            ),
+        ],
+    )
+
+    lines = _get_link_lines([question], monkeypatch)[question.report_id]
+
+    assert [(line.relation, line.report_slug, line.title) for line in lines] == [
+        (ReportLinkRelation.REFERS_TO, _ANSWER_SLUG, f"title of {_ANSWER_SLUG}"),
+        (
+            ReportLinkRelation.ANSWER_CORRECTED_BY,
+            _CORRECTION_SLUG,
+            f"title of {_CORRECTION_SLUG}",
+        ),
+        (
+            ReportLinkRelation.CORRECTED_BY,
+            _SECOND_CORRECTION_SLUG,
+            f"title of {_SECOND_CORRECTION_SLUG}",
+        ),
+    ]
+
+
+def test_a_correction_report_in_search_shows_corrects_and_no_continuation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    correction = _get_report(_CORRECTION_SLUG, ReportType.WRITTEN_STATEMENT)
+    _stub_reads(
+        monkeypatch,
+        [correction, _get_report(_ANSWER_SLUG), _get_report(_OTHER_SLUG)],
+        [
+            _get_report_link(
+                _CORRECTION_SLUG,
+                _ANSWER_SLUG,
+                ReportLinkType.CORRECTION,
+                _OTHER_CITATION,
+            ),
+            _get_report_link(
+                _CORRECTION_SLUG,
+                _OTHER_SLUG,
+                ReportLinkType.CONTINUATION,
+                _OTHER_CITATION,
+            ),
+        ],
+    )
+
+    lines = _get_link_lines([correction], monkeypatch)[correction.report_id]
+
+    assert [(line.relation, line.report_slug) for line in lines] == [
+        (ReportLinkRelation.CORRECTS, _ANSWER_SLUG)
+    ]
+
+
+def test_a_search_result_that_is_not_a_question_shows_no_refers_to_line(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    motion = _get_report(_VIEWED_SLUG, ReportType.MOTION)
+    _stub_reads(
+        monkeypatch,
+        [motion, _get_report(_ANSWER_SLUG)],
+        [_get_report_link(_VIEWED_SLUG, _ANSWER_SLUG, ReportLinkType.REPLY, "x")],
+    )
+
+    assert _get_link_lines([motion], monkeypatch)[motion.report_id] == []
+
+
+def test_search_lines_are_empty_while_the_report_link_setting_is_off(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    question = _get_report(_VIEWED_SLUG, ReportType.WRITTEN_ANSWER)
+    _stub_reads(
+        monkeypatch,
+        [question, _get_report(_ANSWER_SLUG)],
+        [_get_report_link(_VIEWED_SLUG, _ANSWER_SLUG, ReportLinkType.REPLY, "x")],
+    )
+    monkeypatch.setattr(settings, _GATE_SETTING_NAME, False)
+
+    lines = report_link_middleware.get_report_id_to_link_lines([question], Session())
+
+    assert lines == {question.report_id: []}
+
+
+def test_a_page_of_search_results_reads_each_link_table_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    questions = [
+        _get_report(f"question-{number}", ReportType.WRITTEN_ANSWER)
+        for number in range(3)
+    ]
+    _stub_reads(monkeypatch, questions, [])
+    read_count = {"source": 0, "target": 0}
+
+    class _CountingReportLink:
+        def __init__(self, session: Session):
+            pass
+
+        def get_all_by_source_report_ids(self, report_ids: list[str]) -> list:
+            read_count["source"] += 1
+            return []
+
+        def get_all_by_target_report_ids_and_link_type(
+            self, report_ids: list[str], link_type: ReportLinkType
+        ) -> list:
+            read_count["target"] += 1
+            return []
+
+    monkeypatch.setattr(report_link_middleware, "CRUDReportLink", _CountingReportLink)
+
+    _get_link_lines(questions, monkeypatch)
+
+    assert read_count == {"source": 1, "target": 1}

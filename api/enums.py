@@ -125,6 +125,7 @@ class ReportLinkRelation(StrEnum):
     CORRECTED_BY = "corrected_by"
     REFERS_TO = "refers_to"
     CONTINUES = "continues"
+    ANSWER_CORRECTED_BY = "answer_corrected_by"
 
 
 class RepeatKind(StrEnum):

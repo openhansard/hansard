@@ -15,5 +15,11 @@ class ReportLinkData(BaseModel):
     printed_citation: str
 
 
+class ReportLinkLineData(BaseModel):
+    relation: ReportLinkRelation
+    report_slug: str
+    title: str
+
+
 class GetReportLinksResponse(BaseModel):
     links: list[ReportLinkData]

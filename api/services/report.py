@@ -14,7 +14,6 @@ from crud.minutes_division import CRUDMinutesDivision
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.report_asker_repeat import CRUDReportAskerRepeat
-from crud.report_link import CRUDReportLink
 from crud.report_picture import CRUDReportPicture
 from crud.report_recheck import CRUDReportRecheck
 from crud.speech import CRUDSpeech
@@ -23,15 +22,12 @@ from database.minutes import Minutes
 from database.person import Person
 from database.report import Report
 from database.report_asker import ReportAsker
-from database.report_link import ReportLink
 from database.report_picture import ReportPicture
 from database.speech import Speech
 from enums import (
     DivisionCountSource,
     DivisionListStatus,
     DivisionVoteListSource,
-    ReportLinkRelation,
-    ReportLinkType,
     ReportRecheckOutcome,
     ReportType,
     SearchEndpoint,
@@ -46,6 +42,7 @@ from exceptions.report import (
 from middleware.bill_part import get_report_bill, get_report_bill_part
 from middleware.division_question import get_division_question_data
 from middleware.membership import get_membership_id_to_person
+from middleware.report_link import LinkedReport, get_report_id_to_linked_reports
 from middleware.search_slot import hold_search_slot
 from middleware.select_committee_report import get_bill_id_to_select_committee_reports
 from middleware.takedown import is_report_slug_taken_down
@@ -74,6 +71,7 @@ from utils.law_name import get_law_name
 from utils.marked_words import get_marked_words
 from utils.official_record import get_official_record_url
 from utils.person_slug import get_person_slug
+from utils.report_link import is_parliamentary_question
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.report_title import get_whitespace_collapsed_title
 from utils.search_query import (
@@ -151,14 +149,6 @@ def _get_speech_data(
         column_start=speech.column_start,
         column_note=speech.column_note,
         column_suggested=speech.column_suggested,
-    )
-
-
-def _is_parliamentary_question(report_type: str) -> bool:
-    return (
-        report_type == ReportType.ORAL_ANSWER
-        or report_type == ReportType.WRITTEN_ANSWER
-        or report_type == ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION
     )
 
 
@@ -342,103 +332,28 @@ def _get_sitting_reports(report: Report, session: Session) -> list[Report]:
     ]
 
 
-def _is_correction_report(report_type: str) -> bool:
-    return (
-        report_type == ReportType.CLARIFICATION
-        or report_type == ReportType.WRITTEN_STATEMENT
-        or report_type == ReportType.PERSONAL_EXPLANATION
-    )
-
-
-def _get_other_report_id(report_link: ReportLink, viewed_report_id: str) -> str:
-    if report_link.source_report_id == viewed_report_id:
-        return report_link.target_report_id
-    return report_link.source_report_id
-
-
-def _get_viewed_report_links(report_id: str, session: Session) -> list[ReportLink]:
-    printed_report_links = CRUDReportLink(session).get_all_by_source_report_id(
-        report_id
-    )
-    corrected_report_ids = {
-        report_link.target_report_id
-        for report_link in printed_report_links
-        if report_link.link_type == ReportLinkType.CORRECTION
-    }
-    return printed_report_links + [
-        report_link
-        for report_link in CRUDReportLink(
-            session
-        ).get_all_by_target_report_id_and_link_type(
-            report_id, ReportLinkType.CORRECTION
-        )
-        if report_link.source_report_id not in corrected_report_ids
-    ]
-
-
-def _get_report_link_relation(
-    link_type: ReportLinkType,
-    is_viewed_report_the_source: bool,
-    source_report_type: str,
-) -> ReportLinkRelation:
-    if link_type == ReportLinkType.REPLY:
-        return ReportLinkRelation.REFERS_TO
-    if link_type == ReportLinkType.CONTINUATION:
-        return ReportLinkRelation.CONTINUES
-    if _is_correction_report(source_report_type) == is_viewed_report_the_source:
-        return ReportLinkRelation.CORRECTS
-    return ReportLinkRelation.CORRECTED_BY
-
-
-def _get_report_link_data(
-    report_link: ReportLink,
-    report: Report,
-    report_id_to_other_report: dict[str, Report],
-) -> ReportLinkData:
-    other_report = report_id_to_other_report[
-        _get_other_report_id(report_link, report.report_id)
-    ]
-    is_viewed_report_the_source = report_link.source_report_id == report.report_id
+def _get_report_link_data(linked_report: LinkedReport) -> ReportLinkData:
+    other_report = linked_report.report
     return ReportLinkData(
-        relation=_get_report_link_relation(
-            report_link.link_type,
-            is_viewed_report_the_source,
-            report.report_type
-            if is_viewed_report_the_source
-            else other_report.report_type,
-        ),
+        relation=linked_report.relation,
         report_slug=get_report_slug(other_report.report_id),
         title=other_report.title,
         subtitle=other_report.subtitle or "",
         report_type=other_report.report_type,
         sitting_date=other_report.sitting_date.date(),
-        printed_citation=report_link.printed_citation,
+        printed_citation=linked_report.report_link.printed_citation,
     )
 
 
 def get_report_links(report_slug: str, session: Session) -> GetReportLinksResponse:
     report = _get_validated_report(report_slug, session)
-    report_links = [
-        report_link
-        for report_link in _get_viewed_report_links(report.report_id, session)
-        if not is_report_slug_taken_down(
-            _get_other_report_id(report_link, report.report_id)
-        )
-    ]
-    report_id_to_other_report = {
-        other_report.report_id: other_report
-        for other_report in CRUDReport(session).get_all_by_report_ids(
-            [
-                _get_other_report_id(report_link, report.report_id)
-                for report_link in report_links
-            ]
-        )
-    }
     return GetReportLinksResponse(
         links=sorted(
             (
-                _get_report_link_data(report_link, report, report_id_to_other_report)
-                for report_link in report_links
+                _get_report_link_data(linked_report)
+                for linked_report in get_report_id_to_linked_reports([report], session)[
+                    report.report_id
+                ]
             ),
             key=lambda report_link_data: (
                 report_link_data.sitting_date,
@@ -735,7 +650,7 @@ def get_report(
     }
     askers = (
         CRUDReportAsker(session).get_all_by_report_id(report.id)
-        if _is_parliamentary_question(report.report_type)
+        if is_parliamentary_question(report.report_type)
         else []
     )
     membership_ids = sorted(
@@ -781,7 +696,7 @@ def get_report(
         ),
         continued_reports=(
             _get_continued_report_data(report, session)
-            if _is_parliamentary_question(report.report_type)
+            if is_parliamentary_question(report.report_type)
             else []
         ),
         speech_link=_get_speech_link_data(
