@@ -8,7 +8,7 @@ As this decision stands today, after the amendments below:
 - **Speeches** use `/reports/{slug}?s={ordinal}&q={anchor}` (checked against the paragraph's first 8 words); `#s{ordinal}` still works best-effort.
 - **Ministries, portfolios, and offices** use `/ministries/<slug>` (name-based, no id; folded names resolve to their chain head).
 - **Acts** use `/acts/{sso_code}`, staying permanent after repeal.
-- **Person feeds** use `/people/{person_id}/feed.xml`; addresses never move, merged ids 301-redirect, and withdrawn feeds answer 410 Gone.
+- **Feeds** use `/people/{person_id}/feed.xml` and `/sittings/feed.xml`; addresses never move, merged person ids 301-redirect, and withdrawn feeds answer 410 Gone.
 - **Trailing slashes** on any path other than `/` 301-redirect to the path without one, keeping the query string.
 
 Researchers and lawyers cite links, and a citation that stops resolving is worse than an ugly one. The scraper rebuilds its tables often: numeric primary keys change during dedupes, and re-parses can renumber Speeches in a Report, so numeric IDs would break on rebuilds.
@@ -83,3 +83,7 @@ Each person has an Atom feed of their reports at `/people/{person_id}/feed.xml`.
 A person id removed by a merge answers 301 to the kept person's feed. The site reads `person_redirect` only when no person has the id. The JSON API still does not follow merges. Each item's id is its report's address, so a reader app that follows the 301 shows no old item as new. An id with no person and no redirect answers 404. If feeds are withdrawn, the address answers 410 Gone.
 
 A from-scratch rebuild renumbers people, so a subscriber would get another person's reports without warning. Recovery is the dump restore named in the 3 December amendment, which keeps ids.
+
+## Amendment, 13 Dec 2026
+
+The Sittings page has an Atom feed of the newest 20 sittings at `/sittings/feed.xml`. Royce approved the address on 13 December 2026, and it never moves. If feeds are withdrawn, it answers 410 Gone. Each item's id is its sitting's address, `/sittings/{YYYY-MM-DD}`, which this record already keeps permanent, so a reader app shows no old sitting as new.

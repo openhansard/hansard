@@ -1,12 +1,12 @@
 # Security
 
-What the site exposes, the controls on each part, and what was left out, as the code stood on 11 December 2026. It covers the website, its API and MCP endpoint, person feeds, the scheduled `refresh` and `recheck` jobs, and weekly database backups. To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+What the site exposes, the controls on each part, and what was left out, as the code stood on 11 December 2026. It covers the website, its API and MCP endpoint, the person and sittings feeds, the scheduled `refresh` and `recheck` jobs, and weekly database backups. To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 
-The site has no accounts, takes no uploads, and writes nothing to the database from the web service. Its public surface is web pages (including paragraph embeds), person Atom feeds at `/people/{id}/feed.xml` outside `/api`, a GET-only API under `/api`, and a read-only MCP endpoint at `/api/mcp` that accepts `POST` only (`GET` answers 405).
+The site has no accounts, takes no uploads, and writes nothing to the database from the web service. Its public surface is web pages (including paragraph embeds), Atom feeds at `/people/{id}/feed.xml` and `/sittings/feed.xml` outside `/api`, a GET-only API under `/api`, and a read-only MCP endpoint at `/api/mcp` that accepts `POST` only (`GET` answers 405).
 
 ## The database
 
-The API, the MCP endpoint, and the person feeds read `openhansard/hansard-scraper`'s database and never write to it ([ADR 0001](adr/0001-read-only-api.md)). Every connection sets `default_transaction_read_only=on`, with a 30-second statement timeout for pages and a 10-second timeout for search (`api/database/engine.py`). Because any statement can switch that option off, the web service connects through a Postgres role with `SELECT` and nothing else. The role is created on the remote database by hand ([api-database-role.md](api-database-role.md)). It has no grant on the raw response tables or on the failure columns of `refresh_run`.
+The API, the MCP endpoint, and the feeds read `openhansard/hansard-scraper`'s database and never write to it ([ADR 0001](adr/0001-read-only-api.md)). Every connection sets `default_transaction_read_only=on`, with a 30-second statement timeout for pages and a 10-second timeout for search (`api/database/engine.py`). Because any statement can switch that option off, the web service connects through a Postgres role with `SELECT` and nothing else. The role is created on the remote database by hand ([api-database-role.md](api-database-role.md)). It has no grant on the raw response tables or on the failure columns of `refresh_run`.
 
 The API has no raw SQL. Queries use SQLModel expressions with bound parameters. Search and request parameters carry length and range limits (`api/validators/request_limits.py`, `api/routers/search.py`).
 
@@ -16,7 +16,7 @@ Search uses its own connection pool. At most three searches run at once. A fourt
 
 Each client also has a per-minute search limit (`api/middleware/search_rate_limit.py`). Clients are identified by the address App Platform's edge passes in `do-connecting-ip`. The edge replaces any value a client sends (tested live on 9 December 2026). Each IPv4 address or IPv6 `/64` prefix gets 30 searches in any rolling minute. The 31st is refused with 429. Addresses in Anthropic's two published outbound IPv4 ranges get 300 searches a minute per address, shared by everyone calling through them. MCP searches share both the three-at-once cap and the per-client limit.
 
-API `GET` 200 responses are cached in process memory for an hour (`api/middleware/response_cache.py`). MCP answers and person feeds are not cached there. The search slots, the per-client rate limiter, the response cache, and the search counters all live in process memory. They hold as written because production runs one process on one instance (`.do/app.yaml`, `Dockerfile`).
+API `GET` 200 responses are cached in process memory for an hour (`api/middleware/response_cache.py`). MCP answers and feeds are not cached there. The search slots, the per-client rate limiter, the response cache, and the search counters all live in process memory. They hold as written because production runs one process on one instance (`.do/app.yaml`, `Dockerfile`).
 
 ## Who can reach it
 
@@ -26,7 +26,7 @@ In public mode, `/api/openapi.json` (released routes only) and Swagger UI at `/a
 
 The MCP endpoint at `/api/mcp` is read-only, uses the same database role as the API, and requires no login in public mode (`api/routers/mcp_server.py`). It is stateless, accepts `POST` only (`GET` and `DELETE` answer 405), and checks `Host` and `Origin` against the site's own address. Unlike the REST routes, it has no release gate, so a new tool is public as soon as it deploys. The site publishes its MCP Registry public key at `/.well-known/mcp-registry-auth`. Its private key is kept outside the repo.
 
-Person feeds at `/people/{id}/feed.xml` are public Atom feeds served outside `/api` (`api/routers/person_feed.py`). They list titles, dates, subtitles, and links for a person's recent reports, with no speech text.
+Person feeds at `/people/{id}/feed.xml` and the sittings feed at `/sittings/feed.xml` are public Atom feeds served outside `/api` (`api/routers/feed.py`). A person feed lists titles, dates, subtitles, and links for a person's recent reports, and the sittings feed lists the newest 20 sittings with up to 3 report titles and a report count each. Neither holds speech text.
 
 ## The browser
 
@@ -34,7 +34,7 @@ Every response carries `Strict-Transport-Security` for a year, `X-Content-Type-O
 
 ## Takedowns
 
-A taken-down report answers 410 on its page, paragraph embeds, and API (including its pictures and divisions). It drops out of search, lists, MCP answers, and person feeds. Report pictures are served as immutable for a year, so a browser or edge cache that fetched a picture before a takedown can keep it for up to a year. The slug list lives in the `TAKEDOWN_REPORT_SLUGS` GitHub secret, so the repo never records a takedown. See [takedown.md](takedown.md) for steps and checks.
+A taken-down report answers 410 on its page, paragraph embeds, and API (including its pictures and divisions). It drops out of search, lists, MCP answers, and feeds. Report pictures are served as immutable for a year, so a browser or edge cache that fetched a picture before a takedown can keep it for up to a year. The slug list lives in the `TAKEDOWN_REPORT_SLUGS` GitHub secret, so the repo never records a takedown. See [takedown.md](takedown.md) for steps and checks.
 
 ## Secrets and deploys
 
@@ -57,7 +57,7 @@ Weekly full database dumps go to releases in a private repository (`openhansard/
 
 The site sets no cookies of its own. Cloudflare (through App Platform's edge) sets `__cf_bm` to tell bots from people. There are no accounts.
 
-GoatCounter records page addresses, not search words, and stores no IP addresses. When a recognised feed reader fetches `/people/{id}/feed.xml`, the server sends the person id, the reader app's name, and any subscriber count from its `User-Agent` header to GoatCounter (`api/routers/person_feed.py`, `api/services/feed_count.py`). It sends that event about once a day per person and reader, with no IP address.
+GoatCounter records page addresses, not search words, and stores no IP addresses. When a recognised feed reader fetches a feed, the server sends the feed's path (which holds the person id for a person feed), the reader app's name, and any subscriber count from its `User-Agent` header to GoatCounter (`api/routers/feed.py`, `api/services/feed_count.py`). It sends that event about once a day per feed and reader, with no IP address.
 
 The API counts searches, busy refusals, and rate-limited refusals in memory by day and endpoint, without search words or IP addresses (`api/services/search_count.py`). The search rate limiter holds client addresses and search times from the last minute in memory only, never on disk or in a log.
 
@@ -66,7 +66,7 @@ Uvicorn's access log is turned off at startup (`api/website.py`). The server log
 ## Left out
 
 - No penetration test has been run.
-- There is no per-client rate limit outside search (including non-search API routes, non-search MCP tools, and person feeds). One client can still hold all three search slots with slow searches.
+- There is no per-client rate limit outside search (including non-search API routes, non-search MCP tools, and feeds). One client can still hold all three search slots with slow searches.
 - On a report page address (`/reports/{slug}`), `s` and `q` have no length cap. The embed route caps both, and the API caps `q`.
 - The Content Security Policy allows inline styles (`style-src 'unsafe-inline'`), because Radix's scroll lock writes a `<style>` element whose contents change with the scrollbar width. Scripts are not loosened this way.
 - Dependabot cannot read the API's Python 3.15 requirement yet, so its alerts do not cover the API's Python packages. The CI audit job runs `pip-audit` on them instead.
