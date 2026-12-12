@@ -196,6 +196,8 @@ _POLICIES_PATH = "/about/policies"
 _POLICIES_LABEL = "Policies"
 _CHANGES_PATH = "/about/changes"
 _CHANGES_LABEL = "What's new"
+_AI_ASSISTANTS_PATH = "/about/ai-assistants"
+_AI_ASSISTANTS_LABEL = "AI assistants"
 _GITHUB_LABEL = "GitHub"
 _API_DOCS_PATH = "/api/docs"
 _API_DOCS_LABEL = "API"
@@ -1495,6 +1497,7 @@ def _get_about_html(contact_email: Optional[str]) -> str:
             _get_link_item_html(_COVERAGE_PATH, _COVERAGE_LABEL),
             _get_link_item_html(_POLICIES_PATH, _POLICIES_LABEL),
             _get_link_item_html(_CHANGES_PATH, _CHANGES_LABEL),
+            _get_link_item_html(_AI_ASSISTANTS_PATH, _AI_ASSISTANTS_LABEL),
             _get_link_item_html(_SUPPORT_PATH, _SUPPORT_LINK_TEXT),
             _get_link_item_html(_SOURCE_CODE_URL, _GITHUB_LABEL),
             _get_link_item_html(_API_DOCS_PATH, _API_DOCS_LABEL),

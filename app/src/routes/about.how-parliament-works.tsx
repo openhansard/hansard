@@ -11,6 +11,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { NUMBERED_LIST_CLASS_NAME } from '@/constants/about/constants'
 import {
   LINK_CLASS_NAME,
   NOTES_HEADING,
@@ -35,8 +36,6 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 const PAGE_TITLE = 'How Parliament works'
 
 const BULLET_LIST_CLASS_NAME = 'max-w-prose list-disc space-y-2 pl-5'
-
-const NUMBERED_LIST_CLASS_NAME = 'max-w-prose list-decimal space-y-2 pl-7'
 
 function renderReportLink(reportSlug: string, text: string) {
   return (

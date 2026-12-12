@@ -24,6 +24,8 @@ const buttonVariants = cva(
           'text-muted-foreground hover:bg-accent hover:text-accent-foreground active:bg-secondary-active',
         'quiet-toggle':
           'text-muted-foreground hover:bg-accent hover:text-accent-foreground active:bg-secondary-active data-[state=open]:bg-accent data-[state=open]:text-accent-foreground',
+        'quiet-outline':
+          'border border-separator bg-background text-muted-foreground hover:border-border hover:bg-accent hover:text-accent-foreground active:bg-secondary-active focus-visible:outline-hidden focus-visible:border-ring',
         link: 'text-link underline-offset-4 hover:underline focus-visible:outline-hidden focus-visible:underline focus-visible:decoration-ring',
         inverse:
           'border border-band-border bg-transparent text-band-foreground hover:bg-band-hover active:bg-band-active focus-visible:outline-hidden focus-visible:border-band-ring',

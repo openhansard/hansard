@@ -14,7 +14,7 @@ _PATH_ENCODING = "utf-8"
 _SITE_PATH = re.compile(
     r"/"
     r"|/about/coverage|/about|/about/policies|/search|/researchers|/design|/about/palette"
-    r"|/about/changes|/about/how-parliament-works|/support"
+    r"|/about/changes|/about/how-parliament-works|/about/ai-assistants|/support"
     r"|/acts|/acts/[^/]+"
     r"|/ministries|/ministries/[^/]+"
     r"|/people|/people/\d+(?:-[^/]*)?"

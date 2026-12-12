@@ -54,6 +54,7 @@ const ABOUT_LINK_COLUMNS = [
         { label: 'Coverage', to: '/about/coverage' },
         { label: 'Policies', to: '/about/policies' },
         { label: "What's new", to: '/about/changes' },
+        { label: 'AI assistants', to: '/about/ai-assistants' },
         { label: 'Support the site', to: '/support' },
         { label: 'GitHub', href: SOURCE_CODE_URL },
         { label: 'API', href: API_DOCS_URL },

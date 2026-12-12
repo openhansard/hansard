@@ -137,6 +137,7 @@ _ACTS_PATH = "/acts"
 _HOW_PARLIAMENT_WORKS_PATH = "/about/how-parliament-works"
 _SUPPORT_PATH = "/support"
 _CHANGES_PATH = "/about/changes"
+_AI_ASSISTANTS_PATH = "/about/ai-assistants"
 _MINISTRIES_PATH = "/ministries"
 _DIVISIONS_PATH = "/divisions"
 _SEATS_PATH = "/seats"
@@ -150,6 +151,7 @@ _ACTS_TITLE = "Acts"
 _HOW_PARLIAMENT_WORKS_TITLE = "How Parliament works"
 _SUPPORT_TITLE = "Support the site"
 _CHANGES_TITLE = "What's new"
+_AI_ASSISTANTS_TITLE = "AI assistants"
 _MINISTRIES_TITLE = "Ministries"
 _DIVISIONS_TITLE = "Divisions"
 _SEATS_TITLE = "Seats"
@@ -190,6 +192,9 @@ _SUPPORT_DESCRIPTION = (
     "money goes."
 )
 _CHANGES_DESCRIPTION = "Changes to Open Hansard."
+_AI_ASSISTANTS_DESCRIPTION = (
+    "Connect Open Hansard to an AI assistant such as Claude or ChatGPT."
+)
 _DIVISIONS_DESCRIPTION = (
     "Every division in the archive, a vote recorded by name, with its counts "
     "and report."
@@ -281,6 +286,8 @@ def _get_fixed_page_title(path: str) -> Optional[str]:
         return _SUPPORT_TITLE
     if path == _CHANGES_PATH:
         return _CHANGES_TITLE
+    if path == _AI_ASSISTANTS_PATH:
+        return _AI_ASSISTANTS_TITLE
     if path == _MINISTRIES_PATH:
         return _MINISTRIES_TITLE
     if path == _DIVISIONS_PATH:
@@ -309,6 +316,8 @@ def _get_fixed_page_description(path: str) -> str:
         return _SUPPORT_DESCRIPTION
     if path == _CHANGES_PATH:
         return _CHANGES_DESCRIPTION
+    if path == _AI_ASSISTANTS_PATH:
+        return _AI_ASSISTANTS_DESCRIPTION
     if path == _MINISTRIES_PATH:
         return _MINISTRIES_DESCRIPTION
     if path == _DIVISIONS_PATH:

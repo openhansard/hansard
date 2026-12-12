@@ -263,12 +263,14 @@ export async function copyTextWithToast(
   text: string,
   successMessage: string,
   failureMessage: string
-): Promise<void> {
+): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text)
     toast(successMessage)
+    return true
   } catch {
     toast.error(failureMessage)
+    return false
   }
 }
 

@@ -5,3 +5,6 @@ export const POLICIES_PRIVACY_SECTION_ID = 'privacy'
 export const POLICIES_NAMES_SECTION_ID = 'names'
 
 export const ABOUT_NOT_OFFICIAL_SECTION_ID = 'not-official'
+
+export const NUMBERED_LIST_CLASS_NAME =
+  'max-w-prose list-decimal space-y-2 pl-7'
