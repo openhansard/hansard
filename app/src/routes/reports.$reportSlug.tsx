@@ -125,8 +125,11 @@ export const Route = createFileRoute('/reports/$reportSlug')({
       report_slug: reportSlug,
       q: highlightTerms.join(' '),
     })
-    const { data: linksResponse, isLoading: isLoadingLinks } =
-      useGetReportLinks({ report_slug: reportSlug })
+    const {
+      data: linksResponse,
+      isLoading: isLoadingLinks,
+      failureCount: linksFailureCount,
+    } = useGetReportLinks({ report_slug: reportSlug })
     const { data: attachedFilesResponse, isLoading: isLoadingAttachedFiles } =
       useGetReportAttachedFiles({ report_slug: reportSlug })
     useDocumentTitle(
@@ -151,7 +154,8 @@ export const Route = createFileRoute('/reports/$reportSlug')({
         <NoticeErrorReport onRetry={retryReport} isRetrying={isRefetching} />
       )
     }
-    if (isLoadingLinks) return <SkeletonReport />
+    // A failed links read retries for several seconds, so the report waits only for the first attempt.
+    if (isLoadingLinks && linksFailureCount === 0) return <SkeletonReport />
 
     const headerLinks = getReportHeaderLinks(
       linksResponse?.links ?? [],
