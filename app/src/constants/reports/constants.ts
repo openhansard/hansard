@@ -319,7 +319,9 @@ export const REPORT_LINK_RELATION_LABELS: Record<ReportLinkRelation, string> = {
   [ReportLinkRelation.CORRECTS]: 'Corrects',
   [ReportLinkRelation.CONTINUES]: 'Debate resumed from',
   [ReportLinkRelation.REFERS_TO]: 'Refers to',
+  [ReportLinkRelation.ANSWER_CORRECTED_BY]: 'Answer corrected by',
 }
+export const ANSWERED_IN_LABEL = 'Answered in'
 
 export const PREVIOUS_REPORT_LABEL = 'Previous report'
 export const NEXT_REPORT_LABEL = 'Next report'

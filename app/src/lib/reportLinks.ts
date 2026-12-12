@@ -1,7 +1,10 @@
 import type { SpeechData } from '@/api/reports/getReport'
 import type { ReportLinkData } from '@/api/reports/getReportLinks'
-import { REPORT_LINK_RELATION_LABELS } from '@/constants/reports/constants'
-import { ReportLinkRelation } from '@/constants/reports/enums'
+import {
+  ANSWERED_IN_LABEL,
+  REPORT_LINK_RELATION_LABELS,
+} from '@/constants/reports/constants'
+import { ReportLinkRelation, ReportType } from '@/constants/reports/enums'
 import { formatSittingDate } from '@/lib/format'
 import type { TranscriptSegment } from '@/lib/transcript'
 import { parseTranscriptInline } from '@/lib/transcript'
@@ -32,6 +35,17 @@ interface CitationRange {
   ordinal: number
   range: TranscriptLinkRange
 }
+
+const QUESTION_REPORT_TYPES: ReportType[] = [
+  ReportType.ORAL_ANSWER,
+  ReportType.WRITTEN_ANSWER,
+  ReportType.WRITTEN_ANSWER_NA,
+]
+const HEADER_LINK_RELATIONS: ReportLinkRelation[] = [
+  ReportLinkRelation.REFERS_TO,
+  ReportLinkRelation.ANSWER_CORRECTED_BY,
+  ReportLinkRelation.CORRECTED_BY,
+]
 
 const MATCH_KEY_CHARACTER = /[\p{L}\p{N}]/u
 const QUOTE_MARK = /["“”]/
@@ -160,7 +174,10 @@ export function placeReportLinks(
     return speechKey
   }
 
-  for (const link of links) {
+  const placeableLinks = links.filter(
+    (link) => link.relation !== ReportLinkRelation.ANSWER_CORRECTED_BY
+  )
+  for (const link of placeableLinks) {
     if (linkedReportSlugs.has(link.report_slug)) continue
     if (link.relation === ReportLinkRelation.CONTINUES) continue
     const citationRange = findCitationRange(link, speeches, getSpeechKey)
@@ -175,7 +192,7 @@ export function placeReportLinks(
   }
 
   const linksBelowReport: ReportLinkData[] = []
-  for (const link of links) {
+  for (const link of placeableLinks) {
     if (linkedReportSlugs.has(link.report_slug)) continue
     linksBelowReport.push(link)
     linkedReportSlugs.add(link.report_slug)
@@ -254,4 +271,24 @@ export function formatReportLinkLabel(link: ReportLinkData): string {
   const label = REPORT_LINK_RELATION_LABELS[link.relation]
   if (link.relation !== ReportLinkRelation.CONTINUES) return label
   return `${label} ${formatSittingDate(link.sitting_date)}`
+}
+
+export function isQuestionReportType(reportType: ReportType): boolean {
+  return QUESTION_REPORT_TYPES.includes(reportType)
+}
+
+export function getReportHeaderLinks(
+  links: ReportLinkData[],
+  reportType: ReportType
+): ReportLinkData[] {
+  if (!isQuestionReportType(reportType)) return []
+  return HEADER_LINK_RELATIONS.flatMap((relation) =>
+    links.filter((link) => link.relation === relation)
+  )
+}
+
+export function formatQuestionLinkLabel(relation: ReportLinkRelation): string {
+  return relation === ReportLinkRelation.REFERS_TO
+    ? ANSWERED_IN_LABEL
+    : REPORT_LINK_RELATION_LABELS[relation]
 }

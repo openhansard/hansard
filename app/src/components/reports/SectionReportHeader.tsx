@@ -1,4 +1,5 @@
 import type { GetReportResponse } from '@/api/reports/getReport'
+import type { ReportLinkData } from '@/api/reports/getReportLinks'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { BreadcrumbReport } from '@/components/reports/BreadcrumbReport'
@@ -8,6 +9,7 @@ import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { PopoverTimeline } from '@/components/reports/PopoverTimeline'
 import { PopoverWhoSpoke } from '@/components/reports/PopoverWhoSpoke'
 import { TextAskedBy } from '@/components/reports/TextAskedBy'
+import { TextReportLinkLines } from '@/components/reports/TextReportLinkLines'
 import { PAGE_TITLE_CLASS_NAME } from '@/constants/constants'
 import {
   REPORT_HEADER_ACTION_CLASS_NAME,
@@ -22,11 +24,13 @@ import { getWhoSpokeEntries, isWhoSpokeShown } from '@/lib/whoSpoke'
 interface SectionReportHeaderProps {
   report: GetReportResponse
   officialRecordUrl: string | null
+  headerLinks: ReportLinkData[]
 }
 
 export function SectionReportHeader({
   report,
   officialRecordUrl,
+  headerLinks,
 }: SectionReportHeaderProps) {
   const timelineBill =
     report.bill !== null && isTimelineShown(report.bill) ? report.bill : null
@@ -58,6 +62,7 @@ export function SectionReportHeader({
           askers={report.askers}
           continuedReports={report.continued_reports}
         />
+        <TextReportLinkLines links={headerLinks} />
         <div className="print-source text-muted-foreground mt-2 flex flex-wrap gap-x-5 text-sm">
           <ListReportMetadata report={report} />
           {officialRecordUrl !== null && (

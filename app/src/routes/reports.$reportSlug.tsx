@@ -1,5 +1,8 @@
 import { ApiError } from '@/api/client'
-import type { GetReportResponse } from '@/api/reports/getReport'
+import type {
+  GetReportResponse,
+  ReferencedReportData,
+} from '@/api/reports/getReport'
 import { useGetReport } from '@/api/reports/getReport'
 import { useGetReportAttachedFiles } from '@/api/reports/getReportAttachedFiles'
 import { useGetReportLinks } from '@/api/reports/getReportLinks'
@@ -35,7 +38,12 @@ import {
 import { formatSittingDate } from '@/lib/format'
 import { parseHighlightTerms } from '@/lib/highlight'
 import type { TranscriptLinkRange } from '@/lib/reportLinks'
-import { formatReportLinkLabel, placeReportLinks } from '@/lib/reportLinks'
+import {
+  formatReportLinkLabel,
+  getReportHeaderLinks,
+  isQuestionReportType,
+  placeReportLinks,
+} from '@/lib/reportLinks'
 import { formatReportPageTitle } from '@/lib/reportTitle'
 import { isNotFoundError, isTextPublished } from '@/lib/utils'
 import { createFileRoute } from '@tanstack/react-router'
@@ -63,6 +71,16 @@ function getRelatedReportSlugs(report: GetReportResponse): string[] {
   return [report.referenced_written_answer, report.referencing_oral_answer]
     .filter((relatedReport) => relatedReport !== null)
     .map((relatedReport) => relatedReport.report_slug)
+}
+
+function getRelatedReportOutsideHeader(
+  relatedReport: ReferencedReportData | null,
+  headerReportSlugs: Set<string>
+): ReferencedReportData | null {
+  return relatedReport !== null &&
+    headerReportSlugs.has(relatedReport.report_slug)
+    ? null
+    : relatedReport
 }
 
 function renderBody(
@@ -134,16 +152,37 @@ export const Route = createFileRoute('/reports/$reportSlug')({
         <NoticeErrorReport onRetry={retryReport} isRetrying={isRefetching} />
       )
     }
+    if (isLoadingLinks && isQuestionReportType(data.report_type)) {
+      return <SkeletonReport />
+    }
 
+    const headerLinks = getReportHeaderLinks(
+      linksResponse?.links ?? [],
+      data.report_type
+    )
+    const headerReportSlugs = new Set(
+      headerLinks.map((headerLink) => headerLink.report_slug)
+    )
     const reportLinkPlacement = placeReportLinks(
       linksResponse?.links ?? [],
       data.speeches,
       getRelatedReportSlugs(data)
     )
+    const relatedWrittenAnswer = getRelatedReportOutsideHeader(
+      data.referenced_written_answer,
+      headerReportSlugs
+    )
+    const relatedOralAnswer = getRelatedReportOutsideHeader(
+      data.referencing_oral_answer,
+      headerReportSlugs
+    )
+    const linksBelowReport = reportLinkPlacement.linksBelowReport.filter(
+      (link) => !headerReportSlugs.has(link.report_slug)
+    )
     const hasRelatedReportLines =
-      data.referenced_written_answer !== null ||
-      data.referencing_oral_answer !== null ||
-      reportLinkPlacement.linksBelowReport.length > 0
+      relatedWrittenAnswer !== null ||
+      relatedOralAnswer !== null ||
+      linksBelowReport.length > 0
     const attachedFileNotes = buildReportAttachedFileNotes(
       attachedFilesResponse?.pointers ?? [],
       data.speeches,
@@ -160,6 +199,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
             officialRecordUrl={
               isReportTextUnavailable(data) ? null : data.official_record_url
             }
+            headerLinks={headerLinks}
           />
           {renderBody(
             data,
@@ -175,19 +215,19 @@ export const Route = createFileRoute('/reports/$reportSlug')({
           <>
             {hasRelatedReportLines && (
               <div className="space-y-1">
-                {data.referenced_written_answer !== null && (
+                {relatedWrittenAnswer !== null && (
                   <NoticeReferencedReport
                     label={REFERENCED_WRITTEN_ANSWER_LABEL}
-                    report={data.referenced_written_answer}
+                    report={relatedWrittenAnswer}
                   />
                 )}
-                {data.referencing_oral_answer !== null && (
+                {relatedOralAnswer !== null && (
                   <NoticeReferencedReport
                     label={REFERENCING_ORAL_ANSWER_LABEL}
-                    report={data.referencing_oral_answer}
+                    report={relatedOralAnswer}
                   />
                 )}
-                {reportLinkPlacement.linksBelowReport.map((link) => (
+                {linksBelowReport.map((link) => (
                   <NoticeReferencedReport
                     key={link.report_slug}
                     label={formatReportLinkLabel(link)}
