@@ -24,6 +24,7 @@ from enums import (
     PersonNameSpellingKind,
     PictureKind,
     QuestionPart,
+    ReportLinkRelation,
     ReportType,
     SearchSort,
 )
@@ -85,6 +86,7 @@ from schemas.report import (
     SpeechData,
     TypedTableData,
 )
+from schemas.report_link import ReportLinkData, ReportLinkLineData
 from schemas.search import (
     ReportMatchData,
     ReportWordsMatchData,
@@ -114,6 +116,8 @@ from settings import settings
 from utils.effective_date import get_effective_date
 from utils.law_name import get_law_name
 from utils.other_names import get_other_names_line
+from utils.page_address import get_report_path
+from utils.report_link import is_parliamentary_question
 from utils.report_type_label import get_report_type_label
 from utils.search_query import (
     MIN_WILDCARD_ROOT_LETTER_COUNT,
@@ -654,6 +658,13 @@ _LEGISLATIVE_ASSEMBLY_CITATION_TITLE = (
     "Singapore Legislative Assembly Debates, Official Report"
 )
 _NO_COLUMNS_NOTE = "The record gives no column numbers for this report."
+# NOTE: the same as HEADER_LINK_RELATIONS and QUESTION_HEADER_LINK_RELATIONS in app/src/lib/reportLinks.ts, in the same order
+_HEADER_LINK_RELATIONS = (ReportLinkRelation.CORRECTED_BY,)
+_QUESTION_HEADER_LINK_RELATIONS = (
+    ReportLinkRelation.REFERS_TO,
+    ReportLinkRelation.ANSWER_CORRECTED_BY,
+    ReportLinkRelation.CORRECTED_BY,
+)
 _LIKELY_MISPRINT_NOTE = (
     "The record prints column {column_start} here. It is likely a misprint, "
     "out of step with the columns around it."
@@ -1292,8 +1303,50 @@ def _get_paragraphs_with_pictures_html(
     return [*blocks, *ordinal_to_pictures.get(None, [])]
 
 
+# NOTE: the same words as ANSWERED_IN_LABEL and REPORT_LINK_RELATION_LABELS in app/src/constants/reports/constants.ts, which formatQuestionLinkLabel in app/src/lib/reportLinks.ts picks from; a continuation prints no line, so it has no label here
+def _get_report_link_label(relation: ReportLinkRelation) -> str:
+    if relation == ReportLinkRelation.REFERS_TO:
+        return "Answered in"
+    if relation == ReportLinkRelation.ANSWER_CORRECTED_BY:
+        return "Answer corrected by"
+    if relation == ReportLinkRelation.CORRECTED_BY:
+        return "Corrected by"
+    return "Corrects"
+
+
+def _get_report_title_link_html(report_slug: str, title: str) -> str:
+    return f'<a href="{escape(get_report_path(report_slug))}">{escape(title)}</a>'
+
+
+def _get_report_header_link_lines(
+    links: list[ReportLinkData], report_type: str
+) -> list[str]:
+    header_relations = (
+        _QUESTION_HEADER_LINK_RELATIONS
+        if is_parliamentary_question(report_type)
+        else _HEADER_LINK_RELATIONS
+    )
+    return [
+        f"<p>{_get_report_link_label(link.relation)} "
+        f"{_get_report_title_link_html(link.report_slug, link.title)}</p>"
+        for relation in header_relations
+        for link in links
+        if link.relation == relation
+    ]
+
+
+def _get_search_result_link_lines_html(report_links: list[ReportLinkLineData]) -> str:
+    return "".join(
+        f"<br>{_get_report_link_label(report_link.relation)}: "
+        f"{_get_report_title_link_html(report_link.report_slug, report_link.title)}"
+        for report_link in report_links
+    )
+
+
 def _get_report_html(
-    report: GetReportResponse, column_range: ReportColumnRangeData
+    report: GetReportResponse,
+    column_range: ReportColumnRangeData,
+    links: list[ReportLinkData],
 ) -> str:
     previous_speaker_labels = [
         _NO_SPEAKER_LABEL,
@@ -1317,6 +1370,7 @@ def _get_report_html(
             f'<p><time datetime="{escape(report.sitting_date.isoformat())}">'
             f"{escape(get_sitting_date_label(report.sitting_date))}</time></p>",
             _get_report_citation_html(report, column_range),
+            *_get_report_header_link_lines(links, report.report_type),
             f'<p>Source: <a href="{escape(report.official_record_url)}">'
             f"{_SOURCE_NAME}, {escape(get_sitting_date_label(report.sitting_date))}"
             f"</a>. {_NOT_OFFICIAL_NOTE}</p>",
@@ -2749,7 +2803,8 @@ def _get_speech_match_item_html(speech_match: SpeechMatchData, query: str) -> st
         f'<li><a href="{escape(_get_speech_match_url(speech_match, query))}">'
         f"{escape(speech_match.title)}</a>, "
         f'<time datetime="{escape(speech_match.sitting_date.isoformat())}">'
-        f"{escape(get_sitting_date_label(speech_match.sitting_date))}</time><br>"
+        f"{escape(get_sitting_date_label(speech_match.sitting_date))}</time>"
+        f"{_get_search_result_link_lines_html(speech_match.report_links)}<br>"
         f"{speaker_html}{snippet_html}</li>"
     )
 
@@ -2759,7 +2814,8 @@ def _get_report_match_item_html(report_match: ReportMatchData, query: str) -> st
     return (
         f'<li><a href="{escape(report_url)}">{escape(report_match.title)}</a>, '
         f'<time datetime="{escape(report_match.sitting_date.isoformat())}">'
-        f"{escape(get_sitting_date_label(report_match.sitting_date))}</time></li>"
+        f"{escape(get_sitting_date_label(report_match.sitting_date))}</time>"
+        f"{_get_search_result_link_lines_html(report_match.report_links)}</li>"
     )
 
 
@@ -2777,7 +2833,8 @@ def _get_report_words_match_item_html(
     return (
         f'<li><a href="{escape(report_url)}">{escape(report_match.title)}</a>, '
         f'<time datetime="{escape(report_match.sitting_date.isoformat())}">'
-        f"{escape(get_sitting_date_label(report_match.sitting_date))}</time></li>"
+        f"{escape(get_sitting_date_label(report_match.sitting_date))}</time>"
+        f"{_get_search_result_link_lines_html(report_match.report_links)}</li>"
     )
 
 
@@ -3033,12 +3090,19 @@ def _get_report_matches_results_html(
     )
 
 
+def _get_report_links(report_slug: str, session: Session) -> list[ReportLinkData]:
+    if not settings.is_report_link_endpoints_enabled:
+        return []
+    return report_service.get_report_links(report_slug, session).links
+
+
 def _get_report_page_text_html(report_slug: str) -> str:
     try:
         with Session(engine) as session:
             return _get_report_html(
                 report_service.get_report(report_slug, None, None, session),
                 report_service.get_report_column_range(report_slug, session),
+                _get_report_links(report_slug, session),
             )
     except ReportNotFoundException:
         return _NO_PAGE_TEXT

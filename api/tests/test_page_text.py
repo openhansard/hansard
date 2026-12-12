@@ -12,7 +12,14 @@ from sqlmodel import Session
 from starlette.applications import Starlette
 from starlette.routing import Mount
 
-from enums import MinutesStatus, PreviewType, QuestionPart, ReportType, SearchSort
+from enums import (
+    MinutesStatus,
+    PreviewType,
+    QuestionPart,
+    ReportLinkRelation,
+    ReportType,
+    SearchSort,
+)
 from exceptions.legislative_assembly import LegislativeAssemblyNotFoundException
 from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
@@ -41,6 +48,11 @@ from schemas.person import (
 )
 from schemas.preview import PreviewData
 from schemas.report import GetReportResponse, ReportColumnRangeData, SpeechData
+from schemas.report_link import (
+    GetReportLinksResponse,
+    ReportLinkData,
+    ReportLinkLineData,
+)
 from schemas.search import (
     ReportMatchData,
     ReportWordsMatchData,
@@ -258,6 +270,127 @@ def test_report_text_is_escaped(
         "<strong>Mr &quot;A&quot; &amp; B</strong>: "
         "1 &lt; 2 &amp; &lt;/div&gt;&lt;style&gt;p{}&lt;/style&gt;"
     ) in root_contents
+
+
+def _get_report_link(
+    relation: ReportLinkRelation, report_slug: str, title: str
+) -> ReportLinkData:
+    return ReportLinkData(
+        relation=relation,
+        report_slug=report_slug,
+        title=title,
+        subtitle="",
+        report_type="clarification",
+        sitting_date=date(2020, 2, 3),
+        printed_citation="",
+    )
+
+
+def _get_report_link_line(
+    relation: ReportLinkRelation, report_slug: str, title: str
+) -> ReportLinkLineData:
+    return ReportLinkLineData(relation=relation, report_slug=report_slug, title=title)
+
+
+def _get_report_header_root_lines(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    report_type: str,
+    links: list[ReportLinkData],
+) -> list[str]:
+    report = _get_report("A REPORT", []).model_copy(update={"report_type": report_type})
+    monkeypatch.setattr(settings, "is_report_link_endpoints_enabled", True)
+    monkeypatch.setattr(
+        report_service, "get_report", lambda slug, ordinal, anchor, session: report
+    )
+    monkeypatch.setattr(
+        report_service,
+        "get_report_column_range",
+        lambda slug, session: ReportColumnRangeData(column_start=None, column_end=None),
+    )
+    monkeypatch.setattr(
+        report_service,
+        "get_report_links",
+        lambda slug, session: GetReportLinksResponse(links=links),
+    )
+    client = _get_client(tmp_path, monkeypatch, _get_report_preview())
+
+    return _get_root_contents(client.get("/reports/bill-818").text).split("\n")
+
+
+def test_a_question_report_prints_its_answer_chain_and_correction_lines_under_the_citation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    links = [
+        _get_report_link(ReportLinkRelation.CORRECTED_BY, "clarification-9", "FIX <1>"),
+        _get_report_link(ReportLinkRelation.CONTINUES, "motion-93", "EARLIER DEBATE"),
+        _get_report_link(
+            ReportLinkRelation.ANSWER_CORRECTED_BY, "statement-3051", "Reply fix"
+        ),
+        _get_report_link(ReportLinkRelation.REFERS_TO, "oral-answer-4224", "Reply"),
+    ]
+
+    root_lines = _get_report_header_root_lines(
+        tmp_path, monkeypatch, ReportType.ORAL_ANSWER, links
+    )
+
+    assert root_lines[4:8] == [
+        "<p>Singapore Parliamentary Debates, Official Report (1 January 2020) "
+        "vol 95. The record gives no column numbers for this report.</p>",
+        '<p>Answered in <a href="/reports/oral-answer-4224">Reply</a></p>',
+        '<p>Answer corrected by <a href="/reports/statement-3051">Reply fix</a></p>',
+        '<p>Corrected by <a href="/reports/clarification-9">FIX &lt;1&gt;</a></p>',
+    ]
+    assert root_lines[8].startswith("<p>Source: ")
+    assert "EARLIER DEBATE" not in "".join(root_lines)
+
+
+def test_a_report_that_is_not_a_question_prints_only_its_correction_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    links = [
+        _get_report_link(ReportLinkRelation.REFERS_TO, "oral-answer-4224", "Reply"),
+        _get_report_link(ReportLinkRelation.CORRECTED_BY, "clarification-9", "Fix"),
+        _get_report_link(ReportLinkRelation.CORRECTS, "bill-1", "An older bill"),
+    ]
+
+    root_lines = _get_report_header_root_lines(
+        tmp_path, monkeypatch, ReportType.BILL, links
+    )
+
+    assert root_lines[5] == (
+        '<p>Corrected by <a href="/reports/clarification-9">Fix</a></p>'
+    )
+    assert root_lines[6].startswith("<p>Source: ")
+    assert "Answered in" not in "".join(root_lines)
+    assert "Corrects" not in "".join(root_lines)
+
+
+def test_a_report_page_reads_no_links_while_the_link_endpoints_are_off(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail_if_links_are_read(
+        report_slug: str, session: Session
+    ) -> GetReportLinksResponse:
+        raise AssertionError("the links should not be read")
+
+    monkeypatch.setattr(settings, "is_report_link_endpoints_enabled", False)
+    monkeypatch.setattr(
+        report_service,
+        "get_report",
+        lambda slug, ordinal, anchor, session: _get_report("A REPORT", []),
+    )
+    monkeypatch.setattr(
+        report_service,
+        "get_report_column_range",
+        lambda slug, session: ReportColumnRangeData(column_start=None, column_end=None),
+    )
+    monkeypatch.setattr(report_service, "get_report_links", fail_if_links_are_read)
+    client = _get_client(tmp_path, monkeypatch, _get_report_preview())
+
+    response = client.get("/reports/bill-818")
+
+    assert "<h1>A REPORT</h1>" in _get_root_contents(response.text)
 
 
 @pytest.mark.parametrize(
@@ -2080,3 +2213,103 @@ def test_a_report_matches_search_counts_report_matches_or_reports(
     root_lines = _get_root_contents(client.get(f"/search{query}").text).split("\n")
 
     assert root_lines[3] == count_line
+
+
+def test_a_speech_match_prints_the_correction_and_answer_lines_between_its_date_and_snippet(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    speech_match = _get_speech_match(
+        "bill-818", "SUPPLY BILL", 3, "Mr Tan", "text"
+    ).model_copy(
+        update={
+            "report_links": [
+                _get_report_link_line(
+                    ReportLinkRelation.REFERS_TO, "oral-answer-4224", "Reply"
+                ),
+                _get_report_link_line(
+                    ReportLinkRelation.ANSWER_CORRECTED_BY,
+                    "statement-3051",
+                    "Reply <fix>",
+                ),
+                _get_report_link_line(
+                    ReportLinkRelation.CORRECTED_BY, "clarification-9", "Fix"
+                ),
+                _get_report_link_line(
+                    ReportLinkRelation.CORRECTS, "bill-1", "An older bill"
+                ),
+            ]
+        }
+    )
+    monkeypatch.setattr(
+        search_service,
+        "search_speeches",
+        lambda *arguments: _get_search_speeches_response([speech_match], False),
+    )
+    client = _get_client(tmp_path, monkeypatch, _get_search_preview())
+
+    root_contents = _get_root_contents(client.get("/search?q=tax").text)
+
+    assert (
+        '<time datetime="2020-01-01">1 January 2020</time>'
+        '<br>Answered in: <a href="/reports/oral-answer-4224">Reply</a>'
+        '<br>Answer corrected by: <a href="/reports/statement-3051">Reply &lt;fix&gt;</a>'
+        '<br>Corrected by: <a href="/reports/clarification-9">Fix</a>'
+        '<br>Corrects: <a href="/reports/bill-1">An older bill</a>'
+        "<br><strong>Mr Tan</strong>: text</li>"
+    ) in root_contents
+
+
+def test_a_report_search_result_prints_its_correction_lines_under_its_date(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_line = _get_report_link_line(
+        ReportLinkRelation.CORRECTED_BY, "clarification-9", "Fix"
+    )
+    monkeypatch.setattr(
+        search_service,
+        "search_report_matches",
+        lambda *arguments: _get_search_report_matches_response(
+            [
+                _get_report_words_match("bill-818", "SUPPLY BILL", 3).model_copy(
+                    update={"report_links": [correction_line]}
+                )
+            ],
+            False,
+        ),
+    )
+    client = _get_client(tmp_path, monkeypatch, _get_search_preview())
+
+    root_contents = _get_root_contents(client.get("/search?q=tax&tab=reports").text)
+
+    assert (
+        '<time datetime="2020-01-01">1 January 2020</time>'
+        '<br>Corrected by: <a href="/reports/clarification-9">Fix</a></li>'
+    ) in root_contents
+
+
+def test_a_report_list_result_prints_its_correction_lines_under_its_date(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_line = _get_report_link_line(
+        ReportLinkRelation.CORRECTS, "bill-1", "An older bill"
+    )
+    monkeypatch.setattr(
+        search_service,
+        "search_reports",
+        lambda *arguments: _get_search_reports_response(
+            [
+                _get_report_match("bill-818", "SUPPLY BILL").model_copy(
+                    update={"report_links": [correction_line]}
+                )
+            ],
+            False,
+        ),
+    )
+    client = _get_client(tmp_path, monkeypatch, _get_search_preview())
+
+    root_contents = _get_root_contents(client.get("/search?type=bill&tab=titles").text)
+
+    assert (
+        '<time datetime="2020-01-01">1 January 2020</time>'
+        '<br>Corrects: <a href="/reports/bill-1">An older bill</a></li>'
+    ) in root_contents
