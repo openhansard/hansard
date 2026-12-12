@@ -1,3 +1,4 @@
+import type { ReportLinkLineData } from '@/api/reports/getReportLinks'
 import type { ReportType } from '@/constants/reports/enums'
 
 export interface ReportMatchData {
@@ -9,6 +10,7 @@ export interface ReportMatchData {
   is_text_available: boolean
   snippet: string
   division_count: number
+  report_links: ReportLinkLineData[]
 }
 
 export interface GetSearchReportsResponse {

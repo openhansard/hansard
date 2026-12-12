@@ -4,6 +4,7 @@ from typing import Optional
 from pydantic import BaseModel
 
 from enums import SpeechKind
+from schemas.report_link import ReportLinkLineData
 
 
 class SpeechMatchData(BaseModel):
@@ -21,6 +22,7 @@ class SpeechMatchData(BaseModel):
     snippet: str
     anchor: str
     report_match_count: int
+    report_links: list[ReportLinkLineData]
 
 
 class SearchSpeechesResponse(BaseModel):
@@ -41,6 +43,7 @@ class ReportMatchData(BaseModel):
     is_text_available: bool
     snippet: str
     division_count: int
+    report_links: list[ReportLinkLineData]
 
 
 class SearchReportsResponse(BaseModel):
@@ -62,6 +65,7 @@ class ReportWordsMatchData(BaseModel):
     snippet: str
     division_count: int
     speech_ordinal: Optional[int]
+    report_links: list[ReportLinkLineData]
 
 
 class SearchReportMatchesResponse(BaseModel):

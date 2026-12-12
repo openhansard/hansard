@@ -3,6 +3,7 @@ import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { PopoverDivision } from '@/components/reports/PopoverDivision'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
+import { TextSearchResultLinks } from '@/components/search/TextSearchResultLinks'
 import { Badge } from '@/components/ui/badge'
 import {
   TEXT_NOT_IN_ARCHIVE_LABEL,
@@ -116,6 +117,7 @@ export function ListReportTextMatches({
                     <PopoverDivision divisionCount={result.division_count} />
                   )}
                 </div>
+                <TextSearchResultLinks links={result.report_links} />
               </li>
             ))}
           </ol>

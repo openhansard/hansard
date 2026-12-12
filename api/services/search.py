@@ -36,8 +36,10 @@ from middleware.ministry_page import (
     get_ministry_page_ministry_ids,
     get_ministry_page_reading,
 )
+from middleware.report_link import get_report_id_to_link_lines
 from middleware.search_slot import hold_search_slot
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
+from schemas.report_link import ReportLinkLineData
 from schemas.search import (
     ReportMatchData,
     ReportWordsMatchData,
@@ -781,6 +783,7 @@ def _get_speech_match_data(
     person: Optional[Person],
     snippet: str,
     report_match_count: int,
+    report_links: list[ReportLinkLineData],
 ) -> SpeechMatchData:
     return SpeechMatchData(
         report_slug=get_report_slug(report.report_id),
@@ -799,6 +802,7 @@ def _get_speech_match_data(
         snippet=snippet,
         anchor=get_speech_anchor(speech.transcript),
         report_match_count=report_match_count,
+        report_links=report_links,
     )
 
 
@@ -912,6 +916,9 @@ def search_speeches(
             ),
             session,
         )
+        report_id_to_link_lines = get_report_id_to_link_lines(
+            list(report_id_to_report.values()), session
+        )
         results = [
             _get_speech_match_data(
                 speech,
@@ -919,6 +926,9 @@ def search_speeches(
                 membership_id_to_person.get(speech.speaker_id),
                 speech_id_to_snippet.get(speech.id, ""),
                 report_id_to_speech_match_count[speech.report_id],
+                report_id_to_link_lines[
+                    report_id_to_report[speech.report_id].report_id
+                ],
             )
             for speech in page_speeches
             if speech.report_id in report_id_to_report
@@ -1005,6 +1015,7 @@ def search_reports(
         ).get_sprs_report_id_to_count_by_sprs_report_ids(
             [report.report_id for report in page_reports]
         )
+        report_id_to_link_lines = get_report_id_to_link_lines(page_reports, session)
         results = [
             ReportMatchData(
                 report_slug=get_report_slug(report.report_id),
@@ -1017,6 +1028,7 @@ def search_reports(
                 division_count=sprs_report_id_to_division_count.get(
                     report.report_id, 0
                 ),
+                report_links=report_id_to_link_lines[report.report_id],
             )
             for report in page_reports
         ]
@@ -1162,6 +1174,7 @@ def _get_report_words_match_data(
         ).get_report_id_to_most_found_speech_ordinal_by_report_ids_and_report_search_units_filtered(
             report_ids, found_units, membership_ids, participant_roles
         )
+    report_id_to_link_lines = get_report_id_to_link_lines(page_reports, session)
     return [
         ReportWordsMatchData(
             report_slug=get_report_slug(report.report_id),
@@ -1173,6 +1186,7 @@ def _get_report_words_match_data(
             snippet=report_id_to_headline.get(report.id, ""),
             division_count=sprs_report_id_to_division_count.get(report.report_id, 0),
             speech_ordinal=report_id_to_speech_ordinal.get(report.id),
+            report_links=report_id_to_link_lines[report.report_id],
         )
         for report in page_reports
     ]

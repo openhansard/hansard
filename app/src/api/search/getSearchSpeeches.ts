@@ -1,4 +1,5 @@
 import { apiGet } from '@/api/client'
+import type { ReportLinkLineData } from '@/api/reports/getReportLinks'
 import { FIRST_PAGE, SEARCH_STALE_TIME } from '@/constants/constants'
 import type { ReportType, SpeechKind } from '@/constants/reports/enums'
 import { VISIBLE_SPEECH_MATCHES_PER_REPORT } from '@/constants/search/constants'
@@ -35,6 +36,7 @@ export interface SpeechMatchData {
   snippet: string
   anchor: string
   report_match_count: number
+  report_links: ReportLinkLineData[]
 }
 
 export interface GetSearchSpeechesResponse {

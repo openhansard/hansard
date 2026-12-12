@@ -6,6 +6,7 @@ import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { ListSpeechMatchesInReport } from '@/components/search/ListSpeechMatchesInReport'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
+import { TextSearchResultLinks } from '@/components/search/TextSearchResultLinks'
 import { VISITED_LINK_CLASS_NAME } from '@/constants/constants'
 import {
   EMPTY_FILTERS_DESCRIPTION,
@@ -128,6 +129,7 @@ export function ListSpeechMatches({
                     variant="tag-quiet"
                   />
                 </div>
+                <TextSearchResultLinks links={group.speeches[0].report_links} />
                 <ListSpeechMatchesInReport
                   reportSlug={group.reportSlug}
                   speeches={group.speeches}

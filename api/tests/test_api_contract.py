@@ -153,6 +153,7 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_REPORT_LINKS_INTERFACES_FILE}::GetReportLinksResponse",
     ),
     ("ReportLinkData", f"{_REPORT_LINKS_INTERFACES_FILE}::ReportLinkData"),
+    ("ReportLinkLineData", f"{_REPORT_LINKS_INTERFACES_FILE}::ReportLinkLineData"),
     (
         "GetReportMatchedWordsResponse",
         "src/api/reports/getReportMatchedWords.ts::GetReportMatchedWordsResponse",

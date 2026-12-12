@@ -1333,6 +1333,7 @@ def _get_speech_match(
         snippet=snippet,
         anchor="",
         report_match_count=1,
+        report_links=[],
     )
 
 
@@ -1652,6 +1653,7 @@ def _get_report_match(report_slug: str, title: str) -> ReportMatchData:
         is_text_available=True,
         snippet="",
         division_count=0,
+        report_links=[],
     )
 
 
@@ -1681,6 +1683,7 @@ def _get_report_words_match(
         snippet="",
         division_count=0,
         speech_ordinal=speech_ordinal,
+        report_links=[],
     )
 
 

@@ -70,6 +70,7 @@ function buildResult(
     snippet: '',
     division_count: 0,
     speech_ordinal: 41,
+    report_links: [],
     ...overrides,
   }
 }

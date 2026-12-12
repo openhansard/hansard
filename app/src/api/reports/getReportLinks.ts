@@ -16,6 +16,12 @@ export interface ReportLinkData {
   printed_citation: string
 }
 
+export interface ReportLinkLineData {
+  relation: ReportLinkRelation
+  report_slug: string
+  title: string
+}
+
 export interface GetReportLinksResponse {
   links: ReportLinkData[]
 }
