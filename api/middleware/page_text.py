@@ -658,12 +658,11 @@ _LEGISLATIVE_ASSEMBLY_CITATION_TITLE = (
     "Singapore Legislative Assembly Debates, Official Report"
 )
 _NO_COLUMNS_NOTE = "The record gives no column numbers for this report."
-# NOTE: the same as HEADER_LINK_RELATIONS and QUESTION_HEADER_LINK_RELATIONS in app/src/lib/reportLinks.ts, in the same order
-_HEADER_LINK_RELATIONS = (ReportLinkRelation.CORRECTED_BY,)
-_QUESTION_HEADER_LINK_RELATIONS = (
-    ReportLinkRelation.REFERS_TO,
-    ReportLinkRelation.ANSWER_CORRECTED_BY,
-    ReportLinkRelation.CORRECTED_BY,
+# NOTE: the same as HEADER_LINK_RELATION_GROUPS and QUESTION_HEADER_LINK_RELATION_GROUPS in app/src/lib/reportLinks.ts, in the same order; a group keeps the links endpoint's order, which puts each correction of a cited report right after that report
+_HEADER_LINK_RELATION_GROUPS = ((ReportLinkRelation.CORRECTED_BY,),)
+_QUESTION_HEADER_LINK_RELATION_GROUPS = (
+    (ReportLinkRelation.REFERS_TO, ReportLinkRelation.REFERS_TO_CORRECTED_BY),
+    (ReportLinkRelation.CORRECTED_BY,),
 )
 _LIKELY_MISPRINT_NOTE = (
     "The record prints column {column_start} here. It is likely a misprint, "
@@ -1303,12 +1302,12 @@ def _get_paragraphs_with_pictures_html(
     return [*blocks, *ordinal_to_pictures.get(None, [])]
 
 
-# NOTE: the same words as ANSWERED_IN_LABEL and REPORT_LINK_RELATION_LABELS in app/src/constants/reports/constants.ts, which formatQuestionLinkLabel in app/src/lib/reportLinks.ts picks from; a continuation prints no line, so it has no label here
+# NOTE: the same words as REPORT_LINK_RELATION_LABELS in app/src/constants/reports/constants.ts; a continuation prints no line, so it has no label here
 def _get_report_link_label(relation: ReportLinkRelation) -> str:
     if relation == ReportLinkRelation.REFERS_TO:
-        return "Answered in"
-    if relation == ReportLinkRelation.ANSWER_CORRECTED_BY:
-        return "Answer corrected by"
+        return "Refers to"
+    if relation == ReportLinkRelation.REFERS_TO_CORRECTED_BY:
+        return "That report corrected by"
     if relation == ReportLinkRelation.CORRECTED_BY:
         return "Corrected by"
     return "Corrects"
@@ -1321,17 +1320,17 @@ def _get_report_title_link_html(report_slug: str, title: str) -> str:
 def _get_report_header_link_lines(
     links: list[ReportLinkData], report_type: str
 ) -> list[str]:
-    header_relations = (
-        _QUESTION_HEADER_LINK_RELATIONS
+    header_relation_groups = (
+        _QUESTION_HEADER_LINK_RELATION_GROUPS
         if is_parliamentary_question(report_type)
-        else _HEADER_LINK_RELATIONS
+        else _HEADER_LINK_RELATION_GROUPS
     )
     return [
         f"<p>{_get_report_link_label(link.relation)} "
         f"{_get_report_title_link_html(link.report_slug, link.title)}</p>"
-        for relation in header_relations
+        for relation_group in header_relation_groups
         for link in links
-        if link.relation == relation
+        if link.relation in relation_group
     ]
 
 

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Optional
 
 from sqlmodel import Session
 
@@ -15,7 +16,6 @@ from utils.report_slug import get_report_slug
 
 _LINE_RELATION_ORDER = (
     ReportLinkRelation.REFERS_TO,
-    ReportLinkRelation.ANSWER_CORRECTED_BY,
     ReportLinkRelation.CORRECTED_BY,
     ReportLinkRelation.CORRECTS,
 )
@@ -26,6 +26,13 @@ class LinkedReport:
     relation: ReportLinkRelation
     report_link: ReportLink
     report: Report
+    cited_report: Optional[Report]
+
+
+def get_ordering_report(linked_report: LinkedReport) -> Report:
+    if linked_report.cited_report is None:
+        return linked_report.report
+    return linked_report.cited_report
 
 
 def _get_other_report_id(report_link: ReportLink, viewed_report_id: str) -> str:
@@ -62,22 +69,26 @@ def _get_viewed_report_links(
     ]
 
 
-def _get_answer_id_to_correction_links(
-    answer_ids: list[str], session: Session
+def _get_cited_report_id_to_correction_links(
+    cited_report_ids: list[str], session: Session
 ) -> dict[str, list[ReportLink]]:
-    if not answer_ids:
+    if not cited_report_ids:
         return {}
     printed_correction_links = CRUDReportLink(
         session
-    ).get_all_by_source_report_ids_and_link_type(answer_ids, ReportLinkType.CORRECTION)
+    ).get_all_by_source_report_ids_and_link_type(
+        cited_report_ids, ReportLinkType.CORRECTION
+    )
     incoming_correction_links = CRUDReportLink(
         session
-    ).get_all_by_target_report_ids_and_link_type(answer_ids, ReportLinkType.CORRECTION)
+    ).get_all_by_target_report_ids_and_link_type(
+        cited_report_ids, ReportLinkType.CORRECTION
+    )
     return {
-        answer_id: _get_viewed_report_links(
-            answer_id, printed_correction_links, incoming_correction_links
+        cited_report_id: _get_viewed_report_links(
+            cited_report_id, printed_correction_links, incoming_correction_links
         )
-        for answer_id in answer_ids
+        for cited_report_id in cited_report_ids
     }
 
 
@@ -96,8 +107,8 @@ def _get_link_relation(
 def _get_linked_reports(
     report_id: str,
     viewed_links: list[ReportLink],
-    answer_ids: list[str],
-    answer_id_to_correction_links: dict[str, list[ReportLink]],
+    cited_report_ids: list[str],
+    cited_report_id_to_correction_links: dict[str, list[ReportLink]],
     report_id_to_report: dict[str, Report],
 ) -> list[LinkedReport]:
     linked_reports = [
@@ -105,21 +116,23 @@ def _get_linked_reports(
             _get_link_relation(report_link, report_id, report_id_to_report),
             report_link,
             report_id_to_report[_get_other_report_id(report_link, report_id)],
+            cited_report=None,
         )
         for report_link in viewed_links
     ]
-    corrected_answer_links = {
-        _get_other_report_id(report_link, answer_id): LinkedReport(
-            ReportLinkRelation.ANSWER_CORRECTED_BY,
+    cited_report_correction_links = {
+        _get_other_report_id(report_link, cited_report_id): LinkedReport(
+            ReportLinkRelation.REFERS_TO_CORRECTED_BY,
             report_link,
-            report_id_to_report[_get_other_report_id(report_link, answer_id)],
+            report_id_to_report[_get_other_report_id(report_link, cited_report_id)],
+            cited_report=report_id_to_report[cited_report_id],
         )
-        for answer_id in answer_ids
-        for report_link in answer_id_to_correction_links[answer_id]
-        if _get_link_relation(report_link, answer_id, report_id_to_report)
+        for cited_report_id in cited_report_ids
+        for report_link in cited_report_id_to_correction_links[cited_report_id]
+        if _get_link_relation(report_link, cited_report_id, report_id_to_report)
         == ReportLinkRelation.CORRECTED_BY
     }
-    return linked_reports + list(corrected_answer_links.values())
+    return linked_reports + list(cited_report_correction_links.values())
 
 
 def get_report_id_to_linked_reports(
@@ -138,7 +151,7 @@ def get_report_id_to_linked_reports(
         )
         for report_id in report_ids
     }
-    report_id_to_answer_ids = {
+    report_id_to_cited_report_ids = {
         report.report_id: [
             report_link.target_report_id
             for report_link in report_id_to_viewed_links[report.report_id]
@@ -147,12 +160,12 @@ def get_report_id_to_linked_reports(
         for report in reports
         if is_parliamentary_question(report.report_type)
     }
-    answer_id_to_correction_links = _get_answer_id_to_correction_links(
+    cited_report_id_to_correction_links = _get_cited_report_id_to_correction_links(
         sorted(
             {
-                answer_id
-                for answer_ids in report_id_to_answer_ids.values()
-                for answer_id in answer_ids
+                cited_report_id
+                for cited_report_ids in report_id_to_cited_report_ids.values()
+                for cited_report_id in cited_report_ids
             }
         ),
         session,
@@ -164,11 +177,11 @@ def get_report_id_to_linked_reports(
             for report_link in viewed_links
         ),
         *(
-            _get_other_report_id(report_link, answer_id)
-            for answer_id, correction_links in answer_id_to_correction_links.items()
+            _get_other_report_id(report_link, cited_report_id)
+            for cited_report_id, correction_links in cited_report_id_to_correction_links.items()
             for report_link in correction_links
         ),
-        *answer_id_to_correction_links,
+        *cited_report_id_to_correction_links,
     } - set(report_ids)
     report_id_to_report = {
         report.report_id: report
@@ -181,8 +194,8 @@ def get_report_id_to_linked_reports(
         report_id: _get_linked_reports(
             report_id,
             report_id_to_viewed_links[report_id],
-            report_id_to_answer_ids.get(report_id, []),
-            answer_id_to_correction_links,
+            report_id_to_cited_report_ids.get(report_id, []),
+            cited_report_id_to_correction_links,
             report_id_to_report,
         )
         for report_id in report_ids
@@ -195,6 +208,12 @@ def _is_line_shown(linked_report: LinkedReport, viewed_report: Report) -> bool:
     if linked_report.relation == ReportLinkRelation.REFERS_TO:
         return is_parliamentary_question(viewed_report.report_type)
     return True
+
+
+def _get_ordering_relation(linked_report: LinkedReport) -> ReportLinkRelation:
+    if linked_report.cited_report is None:
+        return linked_report.relation
+    return ReportLinkRelation.REFERS_TO
 
 
 def get_report_id_to_link_lines(
@@ -217,7 +236,10 @@ def get_report_id_to_link_lines(
                     if _is_line_shown(linked_report, report)
                 ),
                 key=lambda linked_report: (
-                    _LINE_RELATION_ORDER.index(linked_report.relation),
+                    _LINE_RELATION_ORDER.index(_get_ordering_relation(linked_report)),
+                    get_ordering_report(linked_report).sitting_date,
+                    get_ordering_report(linked_report).report_id,
+                    linked_report.cited_report is not None,
                     linked_report.report.sitting_date,
                     linked_report.report.report_id,
                 ),

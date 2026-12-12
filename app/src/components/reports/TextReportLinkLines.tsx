@@ -1,6 +1,6 @@
 import type { ReportLinkData } from '@/api/reports/getReportLinks'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
-import { formatQuestionLinkLabel } from '@/lib/reportLinks'
+import { REPORT_LINK_RELATION_LABELS } from '@/constants/reports/constants'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
@@ -14,7 +14,7 @@ export function TextReportLinkLines({ links }: TextReportLinkLinesProps) {
       key={`${link.relation}-${link.report_slug}`}
       className="text-muted-foreground text-sm"
     >
-      {formatQuestionLinkLabel(link.relation)}{' '}
+      {REPORT_LINK_RELATION_LABELS[link.relation]}{' '}
       <Link
         to="/reports/$reportSlug"
         params={{ reportSlug: link.report_slug }}

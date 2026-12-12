@@ -42,7 +42,11 @@ from exceptions.report import (
 from middleware.bill_part import get_report_bill, get_report_bill_part
 from middleware.division_question import get_division_question_data
 from middleware.membership import get_membership_id_to_person
-from middleware.report_link import LinkedReport, get_report_id_to_linked_reports
+from middleware.report_link import (
+    LinkedReport,
+    get_ordering_report,
+    get_report_id_to_linked_reports,
+)
 from middleware.search_slot import hold_search_slot
 from middleware.select_committee_report import get_bill_id_to_select_committee_reports
 from middleware.takedown import is_report_slug_taken_down
@@ -348,18 +352,19 @@ def _get_report_link_data(linked_report: LinkedReport) -> ReportLinkData:
 def get_report_links(report_slug: str, session: Session) -> GetReportLinksResponse:
     report = _get_validated_report(report_slug, session)
     return GetReportLinksResponse(
-        links=sorted(
-            (
-                _get_report_link_data(linked_report)
-                for linked_report in get_report_id_to_linked_reports([report], session)[
-                    report.report_id
-                ]
-            ),
-            key=lambda report_link_data: (
-                report_link_data.sitting_date,
-                report_link_data.report_slug,
-            ),
-        )
+        links=[
+            _get_report_link_data(linked_report)
+            for linked_report in sorted(
+                get_report_id_to_linked_reports([report], session)[report.report_id],
+                key=lambda linked_report: (
+                    get_ordering_report(linked_report).sitting_date,
+                    get_report_slug(get_ordering_report(linked_report).report_id),
+                    linked_report.cited_report is not None,
+                    linked_report.report.sitting_date,
+                    get_report_slug(linked_report.report.report_id),
+                ),
+            )
+        ]
     )
 
 

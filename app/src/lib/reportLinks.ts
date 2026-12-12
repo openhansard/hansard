@@ -1,9 +1,6 @@
 import type { SpeechData } from '@/api/reports/getReport'
 import type { ReportLinkData } from '@/api/reports/getReportLinks'
-import {
-  ANSWERED_IN_LABEL,
-  REPORT_LINK_RELATION_LABELS,
-} from '@/constants/reports/constants'
+import { REPORT_LINK_RELATION_LABELS } from '@/constants/reports/constants'
 import { ReportLinkRelation, ReportType } from '@/constants/reports/enums'
 import { formatSittingDate } from '@/lib/format'
 import type { TranscriptSegment } from '@/lib/transcript'
@@ -41,13 +38,13 @@ const QUESTION_REPORT_TYPES: ReportType[] = [
   ReportType.WRITTEN_ANSWER,
   ReportType.WRITTEN_ANSWER_NA,
 ]
-const HEADER_LINK_RELATIONS: ReportLinkRelation[] = [
-  ReportLinkRelation.CORRECTED_BY,
+const HEADER_LINK_RELATION_GROUPS: ReportLinkRelation[][] = [
+  [ReportLinkRelation.CORRECTED_BY],
 ]
-const QUESTION_HEADER_LINK_RELATIONS: ReportLinkRelation[] = [
-  ReportLinkRelation.REFERS_TO,
-  ReportLinkRelation.ANSWER_CORRECTED_BY,
-  ReportLinkRelation.CORRECTED_BY,
+// NOTE: a group keeps the links endpoint's order, which puts each correction of a cited report right after that report, because the line "That report corrected by" names no report of its own
+const QUESTION_HEADER_LINK_RELATION_GROUPS: ReportLinkRelation[][] = [
+  [ReportLinkRelation.REFERS_TO, ReportLinkRelation.REFERS_TO_CORRECTED_BY],
+  [ReportLinkRelation.CORRECTED_BY],
 ]
 
 const MATCH_KEY_CHARACTER = /[\p{L}\p{N}]/u
@@ -178,7 +175,7 @@ export function placeReportLinks(
   }
 
   const placeableLinks = links.filter(
-    (link) => link.relation !== ReportLinkRelation.ANSWER_CORRECTED_BY
+    (link) => link.relation !== ReportLinkRelation.REFERS_TO_CORRECTED_BY
   )
   for (const link of placeableLinks) {
     if (linkedReportSlugs.has(link.report_slug)) continue
@@ -284,16 +281,10 @@ export function getReportHeaderLinks(
   links: ReportLinkData[],
   reportType: ReportType
 ): ReportLinkData[] {
-  const headerRelations = isQuestionReportType(reportType)
-    ? QUESTION_HEADER_LINK_RELATIONS
-    : HEADER_LINK_RELATIONS
-  return headerRelations.flatMap((relation) =>
-    links.filter((link) => link.relation === relation)
+  const headerRelationGroups = isQuestionReportType(reportType)
+    ? QUESTION_HEADER_LINK_RELATION_GROUPS
+    : HEADER_LINK_RELATION_GROUPS
+  return headerRelationGroups.flatMap((relationGroup) =>
+    links.filter((link) => relationGroup.includes(link.relation))
   )
-}
-
-export function formatQuestionLinkLabel(relation: ReportLinkRelation): string {
-  return relation === ReportLinkRelation.REFERS_TO
-    ? ANSWERED_IN_LABEL
-    : REPORT_LINK_RELATION_LABELS[relation]
 }

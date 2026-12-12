@@ -341,6 +341,7 @@ def test_a_report_with_no_links_gives_an_empty_list(
 _ANSWER_SLUG = "answer-1"
 _CORRECTION_SLUG = "correction-1"
 _SECOND_CORRECTION_SLUG = "correction-2"
+_SECOND_ANSWER_SLUG = "answer-2"
 
 
 def _stub_question_chain(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -365,16 +366,42 @@ def _stub_question_chain(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-def test_a_question_sees_the_correction_of_the_answer_it_links_to(
+def test_a_question_sees_the_correction_of_each_report_it_cites_right_after_that_report(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _stub_question_chain(monkeypatch)
+    _stub_reads(
+        monkeypatch,
+        [
+            _get_report(_VIEWED_SLUG, ReportType.WRITTEN_ANSWER),
+            _get_report(_ANSWER_SLUG, ReportType.ORAL_ANSWER),
+            _get_report(_SECOND_ANSWER_SLUG, ReportType.ORAL_ANSWER),
+            _get_report(_CORRECTION_SLUG, ReportType.WRITTEN_STATEMENT),
+        ],
+        [
+            _get_report_link(
+                _VIEWED_SLUG, _ANSWER_SLUG, ReportLinkType.REPLY, _VIEWED_CITATION
+            ),
+            _get_report_link(
+                _VIEWED_SLUG,
+                _SECOND_ANSWER_SLUG,
+                ReportLinkType.REPLY,
+                _VIEWED_CITATION,
+            ),
+            _get_report_link(
+                _CORRECTION_SLUG,
+                _ANSWER_SLUG,
+                ReportLinkType.CORRECTION,
+                _OTHER_CITATION,
+            ),
+        ],
+    )
 
     links = _get_links()
 
     assert [(link.relation, link.report_slug) for link in links] == [
         (ReportLinkRelation.REFERS_TO, _ANSWER_SLUG),
-        (ReportLinkRelation.ANSWER_CORRECTED_BY, _CORRECTION_SLUG),
+        (ReportLinkRelation.REFERS_TO_CORRECTED_BY, _CORRECTION_SLUG),
+        (ReportLinkRelation.REFERS_TO, _SECOND_ANSWER_SLUG),
     ]
     assert links[1].printed_citation == _OTHER_CITATION
 
@@ -504,7 +531,7 @@ def _get_link_lines(
     return report_link_middleware.get_report_id_to_link_lines(reports, Session())
 
 
-def test_a_search_result_lists_answered_in_then_answer_corrected_by_then_corrected_by(
+def test_a_search_result_lists_each_cited_report_with_its_correction_then_corrected_by(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     question = _get_report(_VIEWED_SLUG, ReportType.WRITTEN_ANSWER)
@@ -514,6 +541,7 @@ def test_a_search_result_lists_answered_in_then_answer_corrected_by_then_correct
         [
             question,
             _get_report(_ANSWER_SLUG, ReportType.ORAL_ANSWER),
+            _get_report(_OTHER_SLUG, ReportType.ORAL_ANSWER),
             _get_report(_CORRECTION_SLUG, ReportType.WRITTEN_STATEMENT),
             own_correction,
         ],
@@ -533,6 +561,9 @@ def test_a_search_result_lists_answered_in_then_answer_corrected_by_then_correct
             _get_report_link(
                 _VIEWED_SLUG, _ANSWER_SLUG, ReportLinkType.REPLY, _VIEWED_CITATION
             ),
+            _get_report_link(
+                _VIEWED_SLUG, _OTHER_SLUG, ReportLinkType.REPLY, _VIEWED_CITATION
+            ),
         ],
     )
 
@@ -541,10 +572,11 @@ def test_a_search_result_lists_answered_in_then_answer_corrected_by_then_correct
     assert [(line.relation, line.report_slug, line.title) for line in lines] == [
         (ReportLinkRelation.REFERS_TO, _ANSWER_SLUG, f"title of {_ANSWER_SLUG}"),
         (
-            ReportLinkRelation.ANSWER_CORRECTED_BY,
+            ReportLinkRelation.REFERS_TO_CORRECTED_BY,
             _CORRECTION_SLUG,
             f"title of {_CORRECTION_SLUG}",
         ),
+        (ReportLinkRelation.REFERS_TO, _OTHER_SLUG, f"title of {_OTHER_SLUG}"),
         (
             ReportLinkRelation.CORRECTED_BY,
             _SECOND_CORRECTION_SLUG,

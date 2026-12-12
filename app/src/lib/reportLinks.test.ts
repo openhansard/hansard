@@ -6,7 +6,6 @@ import {
   TranscriptSegmentKind,
 } from '@/constants/reports/enums'
 import {
-  formatQuestionLinkLabel,
   formatReportLinkLabel,
   getReportHeaderLinks,
   placeReportLinks,
@@ -295,11 +294,12 @@ describe('formatReportLinkLabel', () => {
 
 describe('getReportHeaderLinks', () => {
   const reply = buildLink('oral-4224', 'Oral reply', '')
-  const answerCorrection = buildLink(
+  const secondReply = buildLink('oral-4230', 'Second oral reply', '')
+  const citedReportCorrection = buildLink(
     'statement-3051',
     'Correction of the reply',
     '',
-    ReportLinkRelation.ANSWER_CORRECTED_BY
+    ReportLinkRelation.REFERS_TO_CORRECTED_BY
   )
   const ownCorrection = buildLink(
     'clarification-9',
@@ -313,14 +313,20 @@ describe('getReportHeaderLinks', () => {
     '',
     ReportLinkRelation.CONTINUES
   )
-  const links = [ownCorrection, answerCorrection, continuation, reply]
+  const links = [
+    ownCorrection,
+    reply,
+    citedReportCorrection,
+    secondReply,
+    continuation,
+  ]
 
-  it('puts the reply, the answer correction and the own correction in that order on a question', () => {
+  it('keeps each cited report with its correction in the links order, then the own correction, on a question', () => {
     expect(
       getReportHeaderLinks(links, ReportType.WRITTEN_ANSWER).map(
         (link) => link.report_slug
       )
-    ).toEqual(['oral-4224', 'statement-3051', 'clarification-9'])
+    ).toEqual(['oral-4224', 'statement-3051', 'oral-4230', 'clarification-9'])
   })
 
   it('leaves out a continuation, which keeps its place below the report', () => {
@@ -346,34 +352,17 @@ describe('getReportHeaderLinks', () => {
   })
 })
 
-describe('formatQuestionLinkLabel', () => {
-  it('words a reply link as Answered in and keeps the other labels', () => {
-    expect(formatQuestionLinkLabel(ReportLinkRelation.REFERS_TO)).toBe(
-      'Answered in'
-    )
-    expect(
-      formatQuestionLinkLabel(ReportLinkRelation.ANSWER_CORRECTED_BY)
-    ).toBe('Answer corrected by')
-    expect(formatQuestionLinkLabel(ReportLinkRelation.CORRECTED_BY)).toBe(
-      'Corrected by'
-    )
-    expect(formatQuestionLinkLabel(ReportLinkRelation.CORRECTS)).toBe(
-      'Corrects'
-    )
-  })
-})
-
-describe('placeReportLinks and an answer correction', () => {
-  it('neither places an answer correction in the text nor lists it below the report', () => {
-    const answerCorrection = buildLink(
+describe('placeReportLinks and a correction of a cited report', () => {
+  it('neither places a correction of a cited report in the text nor lists it below the report', () => {
+    const citedReportCorrection = buildLink(
       'statement-3051',
       'Correction of the reply',
       'Correction of the reply',
-      ReportLinkRelation.ANSWER_CORRECTED_BY
+      ReportLinkRelation.REFERS_TO_CORRECTED_BY
     )
 
     const placement = placeReportLinks(
-      [answerCorrection],
+      [citedReportCorrection],
       [buildSpeech(1, 'See Correction of the reply.')],
       []
     )

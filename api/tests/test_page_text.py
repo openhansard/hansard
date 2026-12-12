@@ -318,30 +318,33 @@ def _get_report_header_root_lines(
     return _get_root_contents(client.get("/reports/bill-818").text).split("\n")
 
 
-def test_a_question_report_prints_its_answer_chain_and_correction_lines_under_the_citation(
+def test_a_question_report_prints_its_cited_reports_and_correction_lines_under_the_citation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     links = [
         _get_report_link(ReportLinkRelation.CORRECTED_BY, "clarification-9", "FIX <1>"),
         _get_report_link(ReportLinkRelation.CONTINUES, "motion-93", "EARLIER DEBATE"),
-        _get_report_link(
-            ReportLinkRelation.ANSWER_CORRECTED_BY, "statement-3051", "Reply fix"
-        ),
         _get_report_link(ReportLinkRelation.REFERS_TO, "oral-answer-4224", "Reply"),
+        _get_report_link(
+            ReportLinkRelation.REFERS_TO_CORRECTED_BY, "statement-3051", "Reply fix"
+        ),
+        _get_report_link(ReportLinkRelation.REFERS_TO, "oral-answer-4230", "Reply 2"),
     ]
 
     root_lines = _get_report_header_root_lines(
         tmp_path, monkeypatch, ReportType.ORAL_ANSWER, links
     )
 
-    assert root_lines[4:8] == [
+    assert root_lines[4:9] == [
         "<p>Singapore Parliamentary Debates, Official Report (1 January 2020) "
         "vol 95. The record gives no column numbers for this report.</p>",
-        '<p>Answered in <a href="/reports/oral-answer-4224">Reply</a></p>',
-        '<p>Answer corrected by <a href="/reports/statement-3051">Reply fix</a></p>',
+        '<p>Refers to <a href="/reports/oral-answer-4224">Reply</a></p>',
+        "<p>That report corrected by "
+        '<a href="/reports/statement-3051">Reply fix</a></p>',
+        '<p>Refers to <a href="/reports/oral-answer-4230">Reply 2</a></p>',
         '<p>Corrected by <a href="/reports/clarification-9">FIX &lt;1&gt;</a></p>',
     ]
-    assert root_lines[8].startswith("<p>Source: ")
+    assert root_lines[9].startswith("<p>Source: ")
     assert "EARLIER DEBATE" not in "".join(root_lines)
 
 
@@ -362,7 +365,7 @@ def test_a_report_that_is_not_a_question_prints_only_its_correction_line(
         '<p>Corrected by <a href="/reports/clarification-9">Fix</a></p>'
     )
     assert root_lines[6].startswith("<p>Source: ")
-    assert "Answered in" not in "".join(root_lines)
+    assert "Refers to" not in "".join(root_lines)
     assert "Corrects" not in "".join(root_lines)
 
 
@@ -2215,7 +2218,7 @@ def test_a_report_matches_search_counts_report_matches_or_reports(
     assert root_lines[3] == count_line
 
 
-def test_a_speech_match_prints_the_correction_and_answer_lines_between_its_date_and_snippet(
+def test_a_speech_match_prints_the_cited_report_and_correction_lines_between_its_date_and_snippet(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     speech_match = _get_speech_match(
@@ -2227,7 +2230,7 @@ def test_a_speech_match_prints_the_correction_and_answer_lines_between_its_date_
                     ReportLinkRelation.REFERS_TO, "oral-answer-4224", "Reply"
                 ),
                 _get_report_link_line(
-                    ReportLinkRelation.ANSWER_CORRECTED_BY,
+                    ReportLinkRelation.REFERS_TO_CORRECTED_BY,
                     "statement-3051",
                     "Reply <fix>",
                 ),
@@ -2251,8 +2254,9 @@ def test_a_speech_match_prints_the_correction_and_answer_lines_between_its_date_
 
     assert (
         '<time datetime="2020-01-01">1 January 2020</time>'
-        '<br>Answered in: <a href="/reports/oral-answer-4224">Reply</a>'
-        '<br>Answer corrected by: <a href="/reports/statement-3051">Reply &lt;fix&gt;</a>'
+        '<br>Refers to: <a href="/reports/oral-answer-4224">Reply</a>'
+        "<br>That report corrected by: "
+        '<a href="/reports/statement-3051">Reply &lt;fix&gt;</a>'
         '<br>Corrected by: <a href="/reports/clarification-9">Fix</a>'
         '<br>Corrects: <a href="/reports/bill-1">An older bill</a>'
         "<br><strong>Mr Tan</strong>: text</li>"
