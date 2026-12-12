@@ -42,6 +42,9 @@ const QUESTION_REPORT_TYPES: ReportType[] = [
   ReportType.WRITTEN_ANSWER_NA,
 ]
 const HEADER_LINK_RELATIONS: ReportLinkRelation[] = [
+  ReportLinkRelation.CORRECTED_BY,
+]
+const QUESTION_HEADER_LINK_RELATIONS: ReportLinkRelation[] = [
   ReportLinkRelation.REFERS_TO,
   ReportLinkRelation.ANSWER_CORRECTED_BY,
   ReportLinkRelation.CORRECTED_BY,
@@ -273,7 +276,7 @@ export function formatReportLinkLabel(link: ReportLinkData): string {
   return `${label} ${formatSittingDate(link.sitting_date)}`
 }
 
-export function isQuestionReportType(reportType: ReportType): boolean {
+function isQuestionReportType(reportType: ReportType): boolean {
   return QUESTION_REPORT_TYPES.includes(reportType)
 }
 
@@ -281,8 +284,10 @@ export function getReportHeaderLinks(
   links: ReportLinkData[],
   reportType: ReportType
 ): ReportLinkData[] {
-  if (!isQuestionReportType(reportType)) return []
-  return HEADER_LINK_RELATIONS.flatMap((relation) =>
+  const headerRelations = isQuestionReportType(reportType)
+    ? QUESTION_HEADER_LINK_RELATIONS
+    : HEADER_LINK_RELATIONS
+  return headerRelations.flatMap((relation) =>
     links.filter((link) => link.relation === relation)
   )
 }

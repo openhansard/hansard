@@ -331,8 +331,18 @@ describe('getReportHeaderLinks', () => {
     ).not.toContain('motion-93')
   })
 
-  it('moves nothing into the header of a report that is not a question', () => {
-    expect(getReportHeaderLinks(links, ReportType.MOTION)).toEqual([])
+  it('moves only the own correction into the header of a report that is not a question', () => {
+    expect(
+      getReportHeaderLinks(links, ReportType.MOTION).map(
+        (link) => link.report_slug
+      )
+    ).toEqual(['clarification-9'])
+  })
+
+  it('leaves the header of an uncorrected report empty', () => {
+    expect(
+      getReportHeaderLinks([reply, continuation], ReportType.MOTION)
+    ).toEqual([])
   })
 })
 

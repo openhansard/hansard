@@ -41,7 +41,6 @@ import type { TranscriptLinkRange } from '@/lib/reportLinks'
 import {
   formatReportLinkLabel,
   getReportHeaderLinks,
-  isQuestionReportType,
   placeReportLinks,
 } from '@/lib/reportLinks'
 import { formatReportPageTitle } from '@/lib/reportTitle'
@@ -152,9 +151,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
         <NoticeErrorReport onRetry={retryReport} isRetrying={isRefetching} />
       )
     }
-    if (isLoadingLinks && isQuestionReportType(data.report_type)) {
-      return <SkeletonReport />
-    }
+    if (isLoadingLinks) return <SkeletonReport />
 
     const headerLinks = getReportHeaderLinks(
       linksResponse?.links ?? [],
