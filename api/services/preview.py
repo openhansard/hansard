@@ -669,7 +669,9 @@ def _get_speech_title(speech: Speech, report: Report) -> str:
     report_heading = get_report_heading(report.title, report.subtitle)
     if speech.speaker is None or speech.speaker == _EMPTY_LABEL:
         return f"{report_heading}, {sitting_date_label}"
-    return f"{speech.speaker}, {sitting_date_label}"
+    return (
+        f"{speech.speaker}, {sitting_date_label}{_TITLE_PART_SEPARATOR}{report_heading}"
+    )
 
 
 def _get_speech_preview(
