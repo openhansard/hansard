@@ -40,6 +40,7 @@ _PAGE_PATHS = (
     "/acts",
     "/ministries",
     "/divisions",
+    "/about/ai-assistants",
     "/about/coverage",
     "/about/how-parliament-works",
     "/about/policies",

@@ -198,6 +198,90 @@ _CHANGES_PATH = "/about/changes"
 _CHANGES_LABEL = "What's new"
 _AI_ASSISTANTS_PATH = "/about/ai-assistants"
 _AI_ASSISTANTS_LABEL = "AI assistants"
+_AI_ASSISTANTS_LAST_REVISED_DATE = date(2026, 12, 12)
+_AI_ASSISTANTS_MCP_PATH = "/api/mcp"
+_AI_ASSISTANTS_POLICIES_PRIVACY_PATH = f"{_POLICIES_PATH}#privacy"
+_AI_ASSISTANTS_INTRODUCTION = (
+    "You can connect Open Hansard to an AI assistant such as Claude or ChatGPT. "
+    "The assistant can then search debates in Singapore's Legislative Assembly and "
+    "Parliament since 22 April 1955 and read the full text for you. Every result "
+    "Open Hansard returns includes a link back to openhansard.sg."
+)
+_AI_ASSISTANTS_ADDRESS_NOTE = (
+    "This connection is free and only reads public records. You do not need an "
+    "account or password."
+)
+_AI_ASSISTANTS_CONNECT_INTRODUCTION = (
+    "Add the address above to your assistant. Choose one of the three assistants "
+    "below for the steps."
+)
+_AI_ASSISTANTS_CLAUDE_STEPS = (
+    "Open Connectors in Claude's settings.",
+    "Choose Add custom connector.",
+    "Enter Open Hansard as the name, paste the address, and leave the sign-in fields empty.",
+    "Choose Add.",
+)
+_AI_ASSISTANTS_CLAUDE_NOTE = (
+    "Claude's Free plan allows one custom connector. On a Team or Enterprise plan, "
+    "a workspace owner adds it in Organization settings."
+)
+_AI_ASSISTANTS_CHATGPT_STEPS = (
+    "Open ChatGPT in a web browser. In the sidebar, choose Plugins, then +, then Add custom MCP server.",
+    "Enter Open Hansard as the name. Under Connection, paste the address into Server URL. Under Authentication, choose No authentication.",
+    "Read the warning, tick I understand and want to continue, and choose Create as a plugin.",
+    "Open Open Hansard in your plugin directory and install it.",
+    "Start a new Work chat, type @, and choose Open Hansard before asking your question.",
+)
+_AI_ASSISTANTS_CHATGPT_NOTE = (
+    "OpenAI confirms this setup for ChatGPT Business, Enterprise, and Edu. If you "
+    "use ChatGPT through work or a university, ask a workspace admin or owner to "
+    "add Open Hansard. If an admin has already added it, start at step 4."
+)
+_AI_ASSISTANTS_HARVEY_INTRODUCTION = (
+    "Harvey, a legal AI platform, lets firms connect outside sources through its "
+    "Bring-Your-Own-MCP setting."
+)
+_AI_ASSISTANTS_HARVEY_STEPS = (
+    "Ask your workspace admin to add the address and turn Open Hansard on for the workspace.",
+    "Turn Open Hansard on in your own Harvey account.",
+)
+_AI_ASSISTANTS_HARVEY_NOTE = (
+    "Harvey advises firms to run a security review before turning on an outside "
+    "connection."
+)
+_AI_ASSISTANTS_PRIVACY_PREFIX = (
+    "Open Hansard sees only what your assistant asks it and does not log those "
+    "requests. The rest of your conversation stays between you and your assistant. "
+    "See "
+)
+_AI_ASSISTANTS_PRIVACY_SUFFIX = " for privacy details."
+_AI_ASSISTANTS_DEVELOPER_PREFIX = (
+    "Coding tools such as Claude Code and Cursor can connect to the same address "
+    "using the Model Context Protocol (MCP). For direct programmatic access, see "
+    "the "
+)
+_AI_ASSISTANTS_DEVELOPER_SUFFIX = "."
+_AI_ASSISTANTS_LOOK_UP_INTRODUCTION = (
+    "Once connected, the assistant can do four things with the archive."
+)
+_AI_ASSISTANTS_LOOK_UP_ITEMS = (
+    "Search debates: find matching paragraphs, full reports, or report titles by topic, exact wording, date, or speaker.",
+    "Read reports: open the printed text of a debate, question and answer, ministerial statement, or Bill reading, with who spoke and a link to Parliament's Official Report.",
+    "Trace an Act: follow the Bills that created or amended a Singapore Act through their debates in Parliament, with links to any Select Committee reports.",
+    "Check a member's record: find a member's terms in the Legislative Assembly and Parliament, the reports they spoke in, and the parliamentary questions they asked.",
+)
+_AI_ASSISTANTS_LIMIT_PARAGRAPHS = (
+    "Open Hansard is not an official Parliament site. Before you cite a debate, check Parliament's Official Report.",
+    "Open Hansard does not compare political parties, rank members, or judge how a member's views changed.",
+)
+_AI_ASSISTANTS_PROMPTS_INTRODUCTION = (
+    "Paste any of these three prompts into your assistant once it is connected."
+)
+_AI_ASSISTANTS_EXAMPLE_PROMPTS = (
+    "Using Open Hansard, trace the Personal Data Protection Act 2012. Summarise the Second Reading debate on the Bill that introduced it, with links to the relevant paragraphs and Parliament's Official Report.",
+    "Using Open Hansard, search for debates mentioning hawker rent. List the five newest paragraphs with their speakers, dates, and links.",
+    "Using Open Hansard, list the parliamentary questions Gan Kim Yong asked, newest first, with a link to each.",
+)
 _GITHUB_LABEL = "GitHub"
 _API_DOCS_PATH = "/api/docs"
 _API_DOCS_LABEL = "API"
@@ -1514,6 +1598,61 @@ def _get_paragraph_lines(paragraphs: tuple[str, ...]) -> list[str]:
 
 def _get_list_lines(items: tuple[str, ...]) -> list[str]:
     return ["<ul>", *[f"<li>{escape(item)}</li>" for item in items], "</ul>"]
+
+
+def _get_ordered_list_lines(items: tuple[str, ...]) -> list[str]:
+    return ["<ol>", *[f"<li>{escape(item)}</li>" for item in items], "</ol>"]
+
+
+def _get_mcp_address(site_url: Optional[str]) -> str:
+    if site_url is None:
+        return _AI_ASSISTANTS_MCP_PATH
+    return f"{site_url.rstrip(URL_SEPARATOR)}{_AI_ASSISTANTS_MCP_PATH}"
+
+
+def _get_ai_assistants_html(site_url: Optional[str]) -> str:
+    return _LINE_SEPARATOR.join(
+        [
+            _PAGE_TEXT_START,
+            f"<h1>{escape(_AI_ASSISTANTS_LABEL)}</h1>",
+            f"<p>{escape(_AI_ASSISTANTS_INTRODUCTION)}</p>",
+            "<h2>Connection address</h2>",
+            f"<p><code>{escape(_get_mcp_address(site_url))}</code></p>",
+            f"<p>{escape(_AI_ASSISTANTS_ADDRESS_NOTE)}</p>",
+            "<h2>Connect an assistant</h2>",
+            f"<p>{escape(_AI_ASSISTANTS_CONNECT_INTRODUCTION)}</p>",
+            "<h3>Claude</h3>",
+            *_get_ordered_list_lines(_AI_ASSISTANTS_CLAUDE_STEPS),
+            f"<p>{escape(_AI_ASSISTANTS_CLAUDE_NOTE)}</p>",
+            "<h3>ChatGPT</h3>",
+            *_get_ordered_list_lines(_AI_ASSISTANTS_CHATGPT_STEPS),
+            f"<p>{escape(_AI_ASSISTANTS_CHATGPT_NOTE)}</p>",
+            "<h3>Harvey</h3>",
+            f"<p>{escape(_AI_ASSISTANTS_HARVEY_INTRODUCTION)}</p>",
+            *_get_ordered_list_lines(_AI_ASSISTANTS_HARVEY_STEPS),
+            f"<p>{escape(_AI_ASSISTANTS_HARVEY_NOTE)}</p>",
+            _get_policies_link_paragraph_html(
+                _AI_ASSISTANTS_PRIVACY_PREFIX,
+                _get_link_html(_AI_ASSISTANTS_POLICIES_PRIVACY_PATH, _POLICIES_LABEL),
+                _AI_ASSISTANTS_PRIVACY_SUFFIX,
+            ),
+            _get_policies_link_paragraph_html(
+                _AI_ASSISTANTS_DEVELOPER_PREFIX,
+                _get_link_html(_API_DOCS_PATH, _API_DOCS_LABEL),
+                _AI_ASSISTANTS_DEVELOPER_SUFFIX,
+            ),
+            "<h2>What the assistant can look up</h2>",
+            f"<p>{escape(_AI_ASSISTANTS_LOOK_UP_INTRODUCTION)}</p>",
+            *_get_list_lines(_AI_ASSISTANTS_LOOK_UP_ITEMS),
+            *_get_paragraph_lines(_AI_ASSISTANTS_LIMIT_PARAGRAPHS),
+            "<h2>Example prompts</h2>",
+            f"<p>{escape(_AI_ASSISTANTS_PROMPTS_INTRODUCTION)}</p>",
+            *_get_list_lines(_AI_ASSISTANTS_EXAMPLE_PROMPTS),
+            f"<p>{escape(_LAST_REVISED_PREFIX)}"
+            f"{escape(get_sitting_date_label(_AI_ASSISTANTS_LAST_REVISED_DATE))}.</p>",
+            "</main>",
+        ]
+    )
 
 
 def _get_policies_link_paragraph_html(prefix: str, link_html: str, suffix: str) -> str:
@@ -3948,6 +4087,8 @@ def get_page_text_html(
         )
     if path == _HOW_PARLIAMENT_WORKS_PATH:
         return _get_how_parliament_works_html()
+    if path == _AI_ASSISTANTS_PATH:
+        return _get_ai_assistants_html(settings.site_url)
     if path == _PEOPLE_PATH:
         return _get_people_page_text_html()
     if path == _SITTINGS_PATH:
