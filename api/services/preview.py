@@ -213,6 +213,13 @@ _SECOND_READING_DEBATE_RESUMED_TITLE_LABEL = "Second reading debate resumed"
 _LEADING_THE = re.compile(r"^the\s+", re.IGNORECASE)
 _BILL_WORD = re.compile(r"\bbill\b", re.IGNORECASE)
 _ADJOURN_WORD = re.compile(r"\badjourn", re.IGNORECASE)
+_MIN_DESCRIBING_PARAGRAPH_LENGTH = 40
+_MAX_MOVING_WORDS_PARAGRAPH_LENGTH = 250
+_MOVING_WORDS_AT_END = re.compile(
+    r"(?:be now read a (?:second|third) time|be reduced by \$\s?10{1,2}|beg to move|move the motion standing in my name)"
+    r"(?:\s+(?:\S+\s+){0,5}Order Paper)?\W*$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -454,10 +461,49 @@ def _get_question_description(
     )
 
 
+def _is_member_paragraph(speech: Speech) -> bool:
+    return (
+        speech.speaker is not None
+        and speech.speaker != _EMPTY_LABEL
+        and not is_chair_speaker_label(speech.speaker)
+    )
+
+
+# NOTE: a heading line, "Resolved," or "I support." names no subject, and nor do the bare words that move a Bill to its next reading, a $100 or $10 cut to a Head of the Estimates or a motion on the Order Paper; a longer paragraph that ends on them is a speech that closes on its motion, so it still says something
+def _is_describing_paragraph(transcript: str) -> bool:
+    text = transcript.strip()
+    if len(text) < _MIN_DESCRIBING_PARAGRAPH_LENGTH:
+        return False
+    if len(text) > _MAX_MOVING_WORDS_PARAGRAPH_LENGTH:
+        return True
+    return _MOVING_WORDS_AT_END.search(text) is None
+
+
+# NOTE: the chair's calls, such as "Mr Speaker: Ms Hazel Poa.", name no subject either, so a paragraph outside the chair that says something comes before one of the chair's, and the opening paragraph stays when none says something
+def _get_describing_paragraph_quote(
+    speeches: list[Speech], opening_speech: Speech
+) -> str:
+    describing_speeches = [
+        speech
+        for speech in speeches
+        if speech.speaker is not None
+        and speech.speaker != _EMPTY_LABEL
+        and _is_describing_paragraph(speech.transcript)
+    ]
+    member_speeches = [
+        speech for speech in describing_speeches if _is_member_paragraph(speech)
+    ]
+    described_speech = [*member_speeches, *describing_speeches, opening_speech][0]
+    return get_paragraph_quote(
+        described_speech.speaker or _EMPTY_LABEL, described_speech.transcript
+    )
+
+
 def _get_report_description(
     report: Report, sitting_date_label: str, session: Session
 ) -> str:
-    first_speech = CRUDSpeech(session).get_first_by_report_id(report.id)
+    speeches = CRUDSpeech(session).get_all_by_report_id(report.id)
+    first_speech = next(iter(speeches), None)
     if (
         first_speech is None
         or first_speech.speaker is None
@@ -469,10 +515,18 @@ def _get_report_description(
         if question_description is not None:
             return question_description
         speaker_names = _get_speaker_names_in_speaking_order(report.id, session)
+        # NOTE: "From the sitting of {date}." repeats the date the title gives, so a report where no Member speaks, such as a first reading, quotes its first paragraph that says something, such as the Bill's long title
         if not speaker_names:
-            return f"From the sitting of {sitting_date_label}."
+            return next(
+                (
+                    get_transcript_quote(speech.transcript)
+                    for speech in speeches
+                    if _is_describing_paragraph(speech.transcript)
+                ),
+                f"From the sitting of {sitting_date_label}.",
+            )
         return _get_speakers_sentence(speaker_names)
-    return get_paragraph_quote(first_speech.speaker, first_speech.transcript)
+    return _get_describing_paragraph_quote(speeches, first_speech)
 
 
 def _get_stage_title_label(stage: BillStage) -> str:
@@ -504,23 +558,22 @@ def _get_report_title(
     return f"{stage_label} of the {bill_title}, {sitting_date_label}"
 
 
-# NOTE: a Bill debate opens on an order line with no speaker, so the description is that line, then the first speaker outside the chair, who moves the Bill
+# NOTE: a Bill debate opens on an order line with no speaker, which the title already names, so the description quotes from the Member who moves the Bill, the first speaker outside the chair, onwards
 def _get_bill_report_description(report_id: int, session: Session) -> Optional[str]:
     speeches = CRUDSpeech(session).get_all_by_report_id(report_id)
-    for index, speech in enumerate(speeches):
-        if speech.speaker is None or speech.speaker == _EMPTY_LABEL:
-            continue
-        if is_chair_speaker_label(speech.speaker):
-            continue
-        order_lines = [
-            get_transcript_quote(opening_speech.transcript)
-            for opening_speech in speeches[:index]
-            if opening_speech.speaker is None or opening_speech.speaker == _EMPTY_LABEL
-        ]
-        return _SENTENCE_SEPARATOR.join(
-            [*order_lines[:1], get_paragraph_quote(speech.speaker, speech.transcript)]
-        )
-    return None
+    mover_index = next(
+        (
+            index
+            for index, speech in enumerate(speeches)
+            if _is_member_paragraph(speech)
+        ),
+        None,
+    )
+    if mover_index is None:
+        return None
+    return _get_describing_paragraph_quote(
+        speeches[mover_index:], speeches[mover_index]
+    )
 
 
 # NOTE: an adjournment matter opens on the motion that Parliament adjourn, so the description is the first paragraph outside the chair by anyone but its mover, the Member who raised the matter
