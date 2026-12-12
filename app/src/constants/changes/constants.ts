@@ -6,6 +6,19 @@ import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-12',
+    heading: 'Connect Open Hansard to an AI assistant',
+    body: "A new AI assistants page gives the connection address and setup steps for Claude, ChatGPT, and Harvey, along with three example prompts. Once connected, an assistant can search debates, read reports, trace an Act through its Bills, and check a member's record. The connection is free, needs no account or password, and only reads public records.",
+    examples: [
+      {
+        label: 'Open AI assistants',
+        options: linkOptions({
+          to: '/about/ai-assistants',
+        }),
+      },
+    ],
+  },
+  {
     date: '2026-12-11',
     heading: 'Notes on reports Parliament revised',
     body: "Where Parliament changed a report's text after the archive first stored it, the report page now shows Parliament's revised text. A dated note above the first paragraph gives the day this site first found the change, not the day Parliament made it.",
