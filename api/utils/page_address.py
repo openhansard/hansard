@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Optional
 from urllib.parse import quote, urlencode
 
@@ -8,9 +9,11 @@ from utils.site_address import (
     NO_SAFE_CHARACTERS,
     PERSON_PATH_PREFIX,
     REPORT_PATH_PREFIX,
+    SITTING_PATH_PREFIX,
 )
 
 _NO_ANCHOR = ""
+_FEED_FILE_NAME = "feed.xml"
 _SPEECH_ORDINAL_PARAMETER = "s"
 _SPEECH_ANCHOR_PARAMETER = "q"
 
@@ -34,7 +37,15 @@ def get_person_path(person_id: int, person_slug: str) -> str:
 
 
 def get_person_feed_path(person_id: int) -> str:
-    return f"{PERSON_PATH_PREFIX}{person_id}/feed.xml"
+    return f"{PERSON_PATH_PREFIX}{person_id}/{_FEED_FILE_NAME}"
+
+
+def get_sitting_path(sitting_date: date) -> str:
+    return f"{SITTING_PATH_PREFIX}{sitting_date.isoformat()}"
+
+
+def get_sittings_feed_path() -> str:
+    return f"{SITTING_PATH_PREFIX}{_FEED_FILE_NAME}"
 
 
 def get_act_path(sso_code: str) -> str:

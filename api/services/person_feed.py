@@ -75,6 +75,7 @@ def _get_entry(
         link_url=f"{site_origin}{get_speech_path(report_slug, first_speech_ordinal, _NO_SPEECH_ANCHOR)}",
         published_at=get_singapore_noon(report.sitting_date.date()),
         summary=_get_entry_summary(report),
+        is_summary_html=False,
     )
 
 

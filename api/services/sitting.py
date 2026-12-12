@@ -2,6 +2,7 @@ import re
 from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import date, datetime, time
+from html import escape
 from typing import Optional
 
 from sqlmodel import Session
@@ -51,11 +52,17 @@ from schemas.sitting import (
     SittingReportPeopleData,
 )
 from settings import settings
+from utils.atom_feed import AtomEntry, get_atom_feed_xml
 from utils.legislative_assembly import get_legislative_assembly_election_year
 from utils.oath import get_oaths, is_oath_of_attendance
+from utils.page_address import get_sitting_path, get_sittings_feed_path
 from utils.person_slug import get_person_slug
+from utils.preview_tags import get_page_title
 from utils.report_slug import get_report_slug
-from utils.sitting_date import get_sitting_date_text
+from utils.report_title import get_whitespace_collapsed_title
+from utils.singapore_date import get_singapore_noon
+from utils.site_address import SITE_NAME, URL_SEPARATOR
+from utils.sitting_date import get_sitting_date_label, get_sitting_date_text
 from utils.speaker_label import CHAIR_SPEAKER_LABEL_PATTERN
 from validators.legislative_assembly import (
     get_validated_legislative_assembly_election_year,
@@ -72,6 +79,19 @@ _FIRST_PARLIAMENT_NUMBER = 1
 _FIRST_PARLIAMENT_FIRST_SITTING_DATE = date(1965, 12, 8)
 _NOMINATED_MEMBER_LOCATION_NAME = "Nominated Member"
 _CHAMBER_TITLE_COUNT = 8
+_MAX_FEED_SITTINGS = 20
+# NOTE: the first three titles and the count of the rest, as RowSitting in the app shows a sitting on the Sittings page
+_FEED_PREVIEW_TITLE_COUNT = 3
+_FIRST_SITTING_DATE_OF_ARCHIVE = date(1955, 4, 22)
+_SITTINGS_PAGE_PATH = "/sittings"
+_SITTINGS_FEED_TITLE = "Sittings"
+# TODO(astra): the subtitle reader apps show under the feed title, until Astra writes it
+_SITTINGS_FEED_SUBTITLE = "The newest 20 sittings of Parliament, each listed once its record is on this site. Open Hansard is unofficial."
+_SITTING_ENTRY_TITLE_PREFIX = "Sitting of "
+_REPORT_NOUN = "report"
+_REPORTS_NOUN = "reports"
+_NO_FEED_SUMMARY = ""
+_NO_MORE_COUNT_LINE = ""
 _ADMINISTRATION_OF_OATHS_TITLE = "Administration of Oaths"
 _WRITTEN_ANSWER_REPORT_TYPES = (
     ReportType.WRITTEN_ANSWER,
@@ -1098,4 +1118,73 @@ def get_all_opening_sittings(session: Session) -> GetAllOpeningSittingsResponse:
             )
             for opening in openings
         ]
+    )
+
+
+def _get_newest_sittings(session: Session) -> list[SittingData]:
+    newest_sitting_date = CRUDReport(session).get_max_sitting_date()
+    oldest_sitting_date = CRUDReport(session).get_min_sitting_date()
+    if newest_sitting_date is None or oldest_sitting_date is None:
+        return []
+    sittings: list[SittingData] = []
+    for year in range(newest_sitting_date.year, oldest_sitting_date.year - 1, -1):
+        sittings.extend(reversed(get_all_sittings(None, year, None, session).sittings))
+        if len(sittings) >= _MAX_FEED_SITTINGS:
+            break
+    return sittings[:_MAX_FEED_SITTINGS]
+
+
+def _get_report_count_summary_html(report_count: int) -> str:
+    if report_count == 0:
+        return _NO_FEED_SUMMARY
+    noun = _REPORT_NOUN if report_count == 1 else _REPORTS_NOUN
+    return f"<p>{report_count:,} {noun}</p>"
+
+
+def _get_more_count_html(more_count: int) -> str:
+    if more_count <= 0:
+        return _NO_MORE_COUNT_LINE
+    return f"<p>and {more_count:,} more</p>"
+
+
+def _get_sitting_entry_summary_html(sitting: SittingData) -> str:
+    preview_titles = sitting.chamber_titles[:_FEED_PREVIEW_TITLE_COUNT]
+    if not preview_titles:
+        return _get_report_count_summary_html(sitting.report_count)
+    title_items_html = "".join(
+        f"<li>{escape(get_whitespace_collapsed_title(chamber_title.title))}</li>"
+        for chamber_title in preview_titles
+    )
+    more_count_html = _get_more_count_html(sitting.report_count - len(preview_titles))
+    return f"<ul>{title_items_html}</ul>{more_count_html}"
+
+
+def _get_sitting_entry(sitting: SittingData, site_origin: str) -> AtomEntry:
+    sitting_url = f"{site_origin}{get_sitting_path(sitting.sitting_date)}"
+    return AtomEntry(
+        url=sitting_url,
+        title=f"{_SITTING_ENTRY_TITLE_PREFIX}{get_sitting_date_label(sitting.sitting_date)}",
+        link_url=sitting_url,
+        published_at=get_singapore_noon(sitting.sitting_date),
+        summary=_get_sitting_entry_summary_html(sitting),
+        is_summary_html=True,
+    )
+
+
+def get_sittings_feed(session: Session) -> str:
+    if settings.site_url is None:
+        raise SittingNotFoundException
+    site_origin = settings.site_url.rstrip(URL_SEPARATOR)
+    sittings = _get_newest_sittings(session)
+    newest_sitting_date = (
+        sittings[0].sitting_date if sittings else _FIRST_SITTING_DATE_OF_ARCHIVE
+    )
+    return get_atom_feed_xml(
+        feed_url=f"{site_origin}{get_sittings_feed_path()}",
+        page_url=f"{site_origin}{_SITTINGS_PAGE_PATH}",
+        title=get_page_title(_SITTINGS_FEED_TITLE),
+        subtitle=_SITTINGS_FEED_SUBTITLE,
+        author_name=SITE_NAME,
+        updated_at=get_singapore_noon(newest_sitting_date),
+        entries=[_get_sitting_entry(sitting, site_origin) for sitting in sittings],
     )

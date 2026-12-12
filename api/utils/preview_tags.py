@@ -6,7 +6,7 @@ from typing import Any, Optional
 from urllib.parse import quote
 
 from utils.atom_feed import ATOM_MEDIA_TYPE
-from utils.page_address import get_person_feed_path
+from utils.page_address import get_person_feed_path, get_sittings_feed_path
 from utils.site_address import (
     PERSON_PATH_PREFIX,
     QUERY_SEPARATOR,
@@ -41,6 +41,8 @@ _SCRIPT_TAG_OPENER = "<"
 _ESCAPED_SCRIPT_TAG_OPENER = "\\u003c"
 _NO_PRELOAD = ""
 _NO_FEED_LINK = ""
+_SITTINGS_PAGE_PATH = "/sittings"
+_SITTINGS_FEED_TITLE = "Sittings"
 _REPORT_PAGE_PATH = re.compile(r"^/reports/([^/]+)$")
 # NOTE: /api because website.py mounts the API there, and app/src/api/client.ts puts the same base in front of every path
 _API_PATH_PREFIX = "/api"
@@ -137,17 +139,25 @@ def get_structured_data_html(
     return _NO_STRUCTURED_DATA
 
 
-# NOTE: only a person page names a person, and its path is /people/{id}-{slug}; a reader app finds the feed from this tag alone, because the page shows no button
+def _get_feed_link_tag_html(site_url: str, feed_path: str, title: str) -> str:
+    href = f"{site_url.rstrip(URL_SEPARATOR)}{feed_path}"
+    return f'<link rel="alternate" type="{ATOM_MEDIA_TYPE}" title="{escape(get_page_title(title))}" href="{escape(href)}" />'
+
+
+# NOTE: only a person page names a person, and its path is /people/{id}-{slug}; a reader app given the page address finds the feed from this tag
 def get_feed_link_html(site_url: str, path: str, person_name: str) -> str:
+    if path == _SITTINGS_PAGE_PATH:
+        return _get_feed_link_tag_html(
+            site_url, get_sittings_feed_path(), _SITTINGS_FEED_TITLE
+        )
     if person_name == _NO_PERSON_NAME:
         return _NO_FEED_LINK
     person_id_text, _, _ = path.removeprefix(PERSON_PATH_PREFIX).partition(
         _PERSON_SLUG_SEPARATOR
     )
-    href = (
-        f"{site_url.rstrip(URL_SEPARATOR)}{get_person_feed_path(int(person_id_text))}"
+    return _get_feed_link_tag_html(
+        site_url, get_person_feed_path(int(person_id_text)), person_name
     )
-    return f'<link rel="alternate" type="{ATOM_MEDIA_TYPE}" title="{escape(get_page_title(person_name))}" href="{escape(href)}" />'
 
 
 # NOTE: the browser reuses a preload only if its URL, request mode and credentials match the app's own fetch. The app calls fetch() with the default mode (cors) and credentials (same-origin), which is what as="fetch" with crossorigin="anonymous" asks for, and it sends no headers on a GET

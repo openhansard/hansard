@@ -385,7 +385,7 @@ def _use_goatcounter(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
 def _count_fetches(user_agents: list[str]) -> None:
     async def count() -> None:
         for user_agent in user_agents:
-            feed_count_service.count_feed_fetch(8, user_agent)
+            feed_count_service.count_feed_fetch(_FEED_PATH, user_agent)
         await asyncio.gather(*feed_count_service._pending_count_tasks)
 
     asyncio.run(count())
@@ -431,11 +431,11 @@ def test_the_next_day_counts_again(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_a_feed_and_a_304_are_counted_and_a_redirect_is_not(
     feed_client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    counted: list[int] = []
+    counted: list[str] = []
     monkeypatch.setattr(
         feed_count_service,
         "count_feed_fetch",
-        lambda person_id, user_agent: counted.append(person_id),
+        lambda feed_path, user_agent: counted.append(feed_path),
     )
     entity_tag = feed_client.get(_FEED_PATH).headers["etag"]
 
@@ -443,4 +443,4 @@ def test_a_feed_and_a_304_are_counted_and_a_redirect_is_not(
     feed_client.get("/people/9/feed.xml", follow_redirects=False)
     feed_client.get("/people/10/feed.xml")
 
-    assert counted == [8, 8]
+    assert counted == [_FEED_PATH, _FEED_PATH]

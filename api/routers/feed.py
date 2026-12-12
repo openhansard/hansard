@@ -8,7 +8,9 @@ from starlette.concurrency import run_in_threadpool
 from database.engine import get_session
 from services import feed_count as feed_count_service
 from services import person_feed as person_feed_service
+from services import sitting as sitting_service
 from utils.atom_feed import ATOM_MEDIA_TYPE
+from utils.page_address import get_person_feed_path, get_sittings_feed_path
 from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
 
 _FEED_CONTENT_TYPE = f"{ATOM_MEDIA_TYPE}; charset=utf-8"
@@ -18,7 +20,7 @@ _ANY_ENTITY_TAG = "*"
 _IF_NONE_MATCH_HEADER = "If-None-Match"
 _USER_AGENT_HEADER = "User-Agent"
 
-router = APIRouter(tags=["person feed"])
+router = APIRouter(tags=["feed"])
 
 
 def _get_entity_tag(feed_xml: str) -> str:
@@ -68,6 +70,17 @@ async def get_person_feed(
             feed_path, status_code=status.HTTP_301_MOVED_PERMANENTLY
         )
     feed_count_service.count_feed_fetch(
-        person_id, request.headers.get(_USER_AGENT_HEADER, "")
+        get_person_feed_path(person_id), request.headers.get(_USER_AGENT_HEADER, "")
+    )
+    return _get_feed_response(feed_xml, request.headers.get(_IF_NONE_MATCH_HEADER, ""))
+
+
+@router.api_route("/sittings/feed.xml", methods=["GET", "HEAD"], status_code=200)
+async def get_sittings_feed(
+    request: Request, session: Session = Depends(get_session)
+) -> Response:
+    feed_xml = await run_in_threadpool(sitting_service.get_sittings_feed, session)
+    feed_count_service.count_feed_fetch(
+        get_sittings_feed_path(), request.headers.get(_USER_AGENT_HEADER, "")
     )
     return _get_feed_response(feed_xml, request.headers.get(_IF_NONE_MATCH_HEADER, ""))

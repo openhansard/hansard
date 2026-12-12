@@ -14,6 +14,13 @@ class AtomEntry:
     link_url: str
     published_at: datetime
     summary: str
+    is_summary_html: bool
+
+
+def _get_summary_xml(summary: str, is_summary_html: bool) -> str:
+    if is_summary_html:
+        return f'<summary type="html">{escape(summary)}</summary>'
+    return f"<summary>{escape(summary)}</summary>"
 
 
 def _get_entry_xml(entry: AtomEntry) -> str:
@@ -25,7 +32,7 @@ def _get_entry_xml(entry: AtomEntry) -> str:
         f'<link rel="alternate" href={quoteattr(entry.link_url)}/>'
         f"<published>{published_at_text}</published>"
         f"<updated>{published_at_text}</updated>"
-        f"<summary>{escape(entry.summary)}</summary>"
+        f"{_get_summary_xml(entry.summary, entry.is_summary_html)}"
         "</entry>"
     )
 

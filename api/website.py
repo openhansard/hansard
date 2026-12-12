@@ -18,7 +18,7 @@ from middleware.frontend import FrontendFiles
 from middleware.page_redirect import PageRedirectMiddleware
 from middleware.security_headers import SecurityHeadersMiddleware
 from middleware.takedown import TakedownMiddleware
-from routers import embed, person_feed, sitemap
+from routers import embed, feed, sitemap
 from settings import WebsiteSettings
 
 _ACCESS_LOGGER_NAME = "uvicorn.access"
@@ -76,7 +76,7 @@ app.add_middleware(ClientAddressMiddleware)
 
 app.include_router(sitemap.router)
 app.include_router(embed.router)
-app.include_router(person_feed.router)
+app.include_router(feed.router)
 app.mount("/api", api_app)
 app.mount(
     "/",
