@@ -144,6 +144,7 @@ def test_a_quoted_search_returns_the_newest_matches() -> None:
             excluded_speaker_patterns=(),
             excluded_report_ids=[],
             report_ids=None,
+            participant_roles=None,
             sort=SearchSort.DATE,
             limit=_SEARCH_PAGE_SIZE,
             offset=0,

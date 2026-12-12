@@ -173,6 +173,7 @@ def _get_count(session: Session, query: str) -> int:
         excluded_speaker_patterns=(),
         excluded_report_ids=[],
         report_ids=None,
+        participant_roles=None,
         limit=_COUNT_LIMIT,
     )
 
@@ -189,6 +190,7 @@ def _get_page_speech_ids(session: Session, query: str, sort: SearchSort) -> list
         excluded_speaker_patterns=(),
         excluded_report_ids=[],
         report_ids=None,
+        participant_roles=None,
         sort=sort,
         limit=_PAGE_SIZE,
         offset=0,

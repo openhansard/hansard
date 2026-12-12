@@ -14,7 +14,13 @@ from crud.speech import CRUDSpeech
 from database.person import Person
 from database.report import Report
 from database.speech import Speech
-from enums import ReportType, SearchEndpoint, SearchSort
+from enums import (
+    ParticipantRole,
+    QuestionPart,
+    ReportType,
+    SearchEndpoint,
+    SearchSort,
+)
 from exceptions.act import ActNotFoundException
 from exceptions.office import OfficeMinistryNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
@@ -68,6 +74,17 @@ _REPORT_MATCH_TITLE_MENTION_BONUS = 5
 _REPORT_MATCH_MAX_CHARACTER_COUNT = 97_300
 # NOTE: 8 counted words make 56 combinations of 5 and 9 words make 126, so from 9 words the index reads any one word and the row check counts the rest
 _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT = 70
+# NOTE: a member who filed the question but was absent still has the question printed on their name, and a member who read it out for them asks it
+_MAIN_QUESTION_ROLES = (
+    ParticipantRole.ASKER,
+    ParticipantRole.ABSENT_FILER,
+    ParticipantRole.READER,
+)
+_ANSWER_ROLES = (ParticipantRole.ANSWERER,)
+_FOLLOW_UP_QUESTION_ROLES = (
+    ParticipantRole.ASKER_FOLLOW_UP,
+    ParticipantRole.SUPPLEMENTARY,
+)
 
 
 @dataclass(frozen=True)
@@ -87,6 +104,18 @@ class _SpeechPage:
     speeches: list[Speech]
     match_count: int
     is_next_page_available: bool
+
+
+def _get_participant_roles(
+    question_part: Optional[QuestionPart],
+) -> Optional[tuple[ParticipantRole, ...]]:
+    if question_part is None:
+        return None
+    if question_part == QuestionPart.QUESTION:
+        return _MAIN_QUESTION_ROLES
+    if question_part == QuestionPart.ANSWER:
+        return _ANSWER_ROLES
+    return _FOLLOW_UP_QUESTION_ROLES
 
 
 def _get_membership_ids(
@@ -267,6 +296,7 @@ def _get_newest_first_speech_matches(
     constituency: Optional[str],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     limit: int,
     offset: int,
     session: Session,
@@ -289,6 +319,7 @@ def _get_newest_first_speech_matches(
             _get_excluded_speaker_patterns(constituency),
             excluded_report_ids,
             report_ids,
+            participant_roles,
             match_limit - match_count,
         )
         range_offset = max(offset - match_count, 0)
@@ -305,6 +336,7 @@ def _get_newest_first_speech_matches(
                     _get_excluded_speaker_patterns(constituency),
                     excluded_report_ids,
                     report_ids,
+                    participant_roles,
                     SearchSort.DATE,
                     limit - len(speeches),
                     range_offset,
@@ -326,6 +358,7 @@ def _get_speeches(
     constituency: Optional[str],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     sort: SearchSort,
     limit: int,
     offset: int,
@@ -340,6 +373,7 @@ def _get_speeches(
                 report_type,
                 excluded_report_ids,
                 report_ids,
+                participant_roles,
                 sort,
                 limit,
                 offset,
@@ -355,6 +389,7 @@ def _get_speeches(
             report_type,
             excluded_report_ids,
             report_ids,
+            participant_roles,
             sort,
             limit,
             offset,
@@ -370,6 +405,7 @@ def _get_speeches(
         _get_excluded_speaker_patterns(constituency),
         excluded_report_ids,
         report_ids,
+        participant_roles,
         sort,
         limit,
         offset,
@@ -428,6 +464,7 @@ def _get_speech_match_count(
     constituency: Optional[str],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     session: Session,
 ) -> int:
     if _is_query_without_search_words(query):
@@ -439,6 +476,7 @@ def _get_speech_match_count(
                 report_type,
                 excluded_report_ids,
                 report_ids,
+                participant_roles,
                 _MAX_COUNTED_MATCHES + 1,
             )
         return CRUDSpeech(session).get_count_by_membership_ids_filtered(
@@ -452,6 +490,7 @@ def _get_speech_match_count(
             report_type,
             excluded_report_ids,
             report_ids,
+            participant_roles,
             _MAX_COUNTED_MATCHES + 1,
         )
     return _get_newest_first_speech_matches(
@@ -464,6 +503,7 @@ def _get_speech_match_count(
         constituency,
         excluded_report_ids,
         report_ids,
+        participant_roles,
         0,
         0,
         session,
@@ -515,6 +555,7 @@ def _get_report_id_to_speech_match_count(
     constituency: Optional[str],
     excluded_report_ids: list[int],
     report_ids: list[int],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     session: Session,
 ) -> dict[int, int]:
     if _is_query_without_search_words(query):
@@ -526,6 +567,7 @@ def _get_report_id_to_speech_match_count(
                 report_type,
                 excluded_report_ids,
                 report_ids,
+                participant_roles,
             )
         return CRUDSpeech(
             session
@@ -540,6 +582,7 @@ def _get_report_id_to_speech_match_count(
             report_type,
             excluded_report_ids,
             report_ids,
+            participant_roles,
         )
     return CRUDSpeech(session).get_report_id_to_speech_count_by_query_filtered(
         query,
@@ -552,6 +595,7 @@ def _get_report_id_to_speech_match_count(
         _get_excluded_speaker_patterns(constituency),
         excluded_report_ids,
         report_ids,
+        participant_roles,
     )
 
 
@@ -565,6 +609,7 @@ def _get_speech_page(
     constituency: Optional[str],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     sort: SearchSort,
     page: int,
     page_size: int,
@@ -581,6 +626,7 @@ def _get_speech_page(
             constituency,
             excluded_report_ids,
             report_ids,
+            participant_roles,
             page_size + 1,
             (page - 1) * page_size,
             session,
@@ -598,6 +644,7 @@ def _get_speech_page(
             constituency,
             excluded_report_ids,
             report_ids,
+            participant_roles,
             sort,
             page_size + 1,
             (page - 1) * page_size,
@@ -616,6 +663,7 @@ def _get_speech_page(
                 constituency,
                 excluded_report_ids,
                 report_ids,
+                participant_roles,
                 session,
             )
         )
@@ -636,6 +684,7 @@ def _get_first_speech_matches(
     constituency: Optional[str],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     sort: SearchSort,
     session: Session,
 ) -> _SpeechMatches:
@@ -650,6 +699,7 @@ def _get_first_speech_matches(
             constituency,
             excluded_report_ids,
             report_ids,
+            participant_roles,
             _MAX_COUNTED_MATCHES + 1,
             0,
             session,
@@ -664,6 +714,7 @@ def _get_first_speech_matches(
         constituency,
         excluded_report_ids,
         report_ids,
+        participant_roles,
         sort,
         _MAX_COUNTED_MATCHES + 1,
         0,
@@ -682,6 +733,7 @@ def _get_speech_page_grouped_by_report(
     constituency: Optional[str],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     sort: SearchSort,
     page: int,
     page_size: int,
@@ -698,6 +750,7 @@ def _get_speech_page_grouped_by_report(
         constituency,
         excluded_report_ids,
         report_ids,
+        participant_roles,
         sort,
         session,
     )
@@ -756,6 +809,7 @@ def search_speeches(
     date_to: Optional[date],
     report_type: Optional[ReportType],
     person_id: Optional[int],
+    question_part: Optional[QuestionPart],
     constituency: Optional[str],
     report_slug: Optional[str],
     act_sso_code: Optional[str],
@@ -768,6 +822,7 @@ def search_speeches(
 ) -> SearchSpeechesResponse:
     with hold_search_slot(SearchEndpoint.SPEECHES):
         membership_ids = _get_membership_ids(person_id, constituency, session)
+        participant_roles = _get_participant_roles(question_part)
         excluded_report_ids = get_taken_down_report_ids(session)
         report_ids = _get_report_ids(
             report_slug, act_sso_code, ministry_slug, excluded_report_ids, session
@@ -783,6 +838,7 @@ def search_speeches(
                 constituency,
                 excluded_report_ids,
                 report_ids,
+                participant_roles,
                 sort,
                 page,
                 page_size,
@@ -799,6 +855,7 @@ def search_speeches(
                 constituency,
                 excluded_report_ids,
                 report_ids,
+                participant_roles,
                 sort,
                 page,
                 page_size,
@@ -842,6 +899,7 @@ def search_speeches(
             constituency,
             excluded_report_ids,
             sorted(report_id_to_report),
+            participant_roles,
             session,
         )
         membership_id_to_person = get_membership_id_to_person(
@@ -990,6 +1048,7 @@ def _get_report_words_match_ids(
     date_to: Optional[date],
     report_type: Optional[ReportType],
     membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
     sort: SearchSort,
@@ -1007,6 +1066,7 @@ def _get_report_words_match_ids(
             date_to,
             report_type,
             membership_ids,
+            participant_roles,
             excluded_report_ids,
             report_ids,
             _REPORT_MATCH_TERM_FREQUENCY_SATURATION,
@@ -1026,6 +1086,7 @@ def _get_report_words_match_ids(
         date_to,
         report_type,
         membership_ids,
+        participant_roles,
         excluded_report_ids,
         report_ids,
         _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
@@ -1042,6 +1103,7 @@ def _get_report_words_match_count(
     date_to: Optional[date],
     report_type: Optional[ReportType],
     membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
     session: Session,
@@ -1053,6 +1115,7 @@ def _get_report_words_match_count(
         date_to,
         report_type,
         membership_ids,
+        participant_roles,
         excluded_report_ids,
         report_ids,
         _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
@@ -1065,6 +1128,7 @@ def _get_report_words_match_data(
     page_reports: list[Report],
     report_search_groups: tuple[ReportSearchGroup, ...],
     membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     session: Session,
 ) -> list[ReportWordsMatchData]:
     report_ids = sorted(report.id for report in page_reports)
@@ -1096,7 +1160,7 @@ def _get_report_words_match_data(
         report_id_to_speech_ordinal = CRUDSpeech(
             session
         ).get_report_id_to_most_found_speech_ordinal_by_report_ids_and_report_search_units_filtered(
-            report_ids, found_units, membership_ids
+            report_ids, found_units, membership_ids, participant_roles
         )
     return [
         ReportWordsMatchData(
@@ -1121,6 +1185,7 @@ def search_report_matches(
     date_to: Optional[date],
     report_type: Optional[ReportType],
     person_id: Optional[int],
+    question_part: Optional[QuestionPart],
     act_sso_code: Optional[str],
     ministry_slug: Optional[str],
     sort: SearchSort,
@@ -1130,6 +1195,7 @@ def search_report_matches(
 ) -> SearchReportMatchesResponse:
     with hold_search_slot(SearchEndpoint.REPORT_MATCHES):
         membership_ids = _get_membership_ids(person_id, None, session)
+        participant_roles = _get_participant_roles(question_part)
         excluded_report_ids = get_taken_down_report_ids(session)
         report_ids = _get_report_ids(
             None, act_sso_code, ministry_slug, excluded_report_ids, session
@@ -1154,6 +1220,7 @@ def search_report_matches(
             date_to,
             report_type,
             membership_ids,
+            participant_roles,
             excluded_report_ids,
             report_ids,
             sort,
@@ -1171,6 +1238,7 @@ def search_report_matches(
                 date_to,
                 report_type,
                 membership_ids,
+                participant_roles,
                 excluded_report_ids,
                 report_ids,
                 session,
@@ -1188,7 +1256,12 @@ def search_report_matches(
             if report_id in id_to_report
         ]
         results = _get_report_words_match_data(
-            query, page_reports, report_search_groups, membership_ids, session
+            query,
+            page_reports,
+            report_search_groups,
+            membership_ids,
+            participant_roles,
+            session,
         )
         return SearchReportMatchesResponse(
             results=results,

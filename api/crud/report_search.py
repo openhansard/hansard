@@ -2,7 +2,7 @@ from datetime import date
 from functools import reduce
 from itertools import combinations
 from math import comb
-from typing import Optional
+from typing import Optional, Union
 
 from sqlalchemy import (
     ARRAY,
@@ -25,13 +25,15 @@ from sqlalchemy import (
     union_all,
 )
 from sqlalchemy.orm import aliased
+from sqlalchemy.orm.util import AliasedClass
 from sqlmodel import Session, col, select
 
 from database.report import Report
+from database.report_participant import ReportParticipant
 from database.report_search import ReportSearch
 from database.report_search_word import ReportSearchWord
 from database.speech import Speech
-from enums import ReportType, SearchSort
+from enums import ParticipantRole, ReportType, SearchSort
 from utils.search_query import ReportSearchGroup, ReportSearchUnit
 from utils.sitting_date import ONE_DAY
 from utils.text_search import (
@@ -158,22 +160,69 @@ def _get_report_vector_filters(
     ]
 
 
-# NOTE: with a person the words count only in that member's own paragraphs, pooled within each report, and the report's length is the length of those paragraphs
-def _get_member_paragraphs(
-    group: ReportSearchGroup, membership_ids: list[int]
+def _get_participant_role_filters(
+    speech: Union[type[Speech], AliasedClass[Speech]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
+) -> list[ColumnElement]:
+    if participant_roles is None:
+        return []
+    # NOTE: a member holds a role from the paragraph its first_ordinal names until their next role starts, so an asker's paragraphs after the answer are their follow-up, not their question
+    paragraph_role = (
+        select(ReportParticipant.role)
+        .where(ReportParticipant.report_id == speech.report_id)
+        .where(ReportParticipant.speaker_id == speech.speaker_id)
+        .where(ReportParticipant.first_ordinal <= speech.ordinal)
+        .order_by(
+            col(ReportParticipant.first_ordinal).desc(),
+            col(ReportParticipant.ordinal).desc(),
+        )
+        .limit(1)
+        .scalar_subquery()
+    )
+    return [paragraph_role.in_(participant_roles)]
+
+
+def _get_counted_paragraph_filters(
+    speech: Union[type[Speech], AliasedClass[Speech]],
+    membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
+) -> list[ColumnElement]:
+    filters = []
+    if membership_ids is not None:
+        filters.append(col(speech.speaker_id).in_(membership_ids))
+    filters.extend(_get_participant_role_filters(speech, participant_roles))
+    return filters
+
+
+def _is_counted_in_paragraphs(
+    membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
+) -> bool:
+    return membership_ids is not None or participant_roles is not None
+
+
+# NOTE: with a person or a question part the words count only in those paragraphs, pooled within each report, and the report's length is the length of those paragraphs
+def _get_counted_paragraphs(
+    group: ReportSearchGroup,
+    membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
 ) -> Subquery:
-    member_speech = aliased(Speech)
+    counted_speech = aliased(Speech)
     filters = [
-        col(Speech.speaker_id).in_(membership_ids),
+        *_get_counted_paragraph_filters(Speech, membership_ids, participant_roles),
         col(Speech.report_id).is_not(None),
     ]
     if group.positive_units != ():
         filters.append(
             col(Speech.report_id).in_(
-                select(member_speech.report_id)
-                .where(col(member_speech.speaker_id).in_(membership_ids))
+                select(counted_speech.report_id)
                 .where(
-                    member_speech.transcript_tsv.op("@@")(
+                    *_get_counted_paragraph_filters(
+                        counted_speech, membership_ids, participant_roles
+                    )
+                )
+                .where(
+                    counted_speech.transcript_tsv.op("@@")(
                         get_report_search_any_unit_tsquery(group.positive_units)
                     )
                 )
@@ -199,6 +248,7 @@ def _get_member_paragraphs(
 def _get_candidates(
     group: ReportSearchGroup,
     membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     report_filters: list[ColumnElement],
     max_prefilter_combination_count: int,
 ) -> Subquery:
@@ -206,7 +256,7 @@ def _get_candidates(
         group, max_prefilter_combination_count
     )
     # NOTE: OFFSET 0 keeps the subquery whole, so the found vector is built once per report rather than in every check that reads it
-    if membership_ids is None:
+    if not _is_counted_in_paragraphs(membership_ids, participant_roles):
         statement = (
             select(  # pyright: ignore[reportCallIssue]
                 ReportSearch.report_id,
@@ -225,19 +275,21 @@ def _get_candidates(
             .offset(0)
         )
         return statement.subquery()
-    member_paragraphs = _get_member_paragraphs(group, membership_ids)
+    counted_paragraphs = _get_counted_paragraphs(
+        group, membership_ids, participant_roles
+    )
     statement = (
         select(  # pyright: ignore[reportCallIssue]
-            member_paragraphs.c.report_id,
-            member_paragraphs.c.character_count,
+            counted_paragraphs.c.report_id,
+            counted_paragraphs.c.character_count,
             Report.title_tsv,
             Report.title,
             Report.sitting_date,
-            member_paragraphs.c.found,
+            counted_paragraphs.c.found,
         )
-        .select_from(member_paragraphs)
-        .join(ReportSearch, ReportSearch.report_id == member_paragraphs.c.report_id)
-        .join(Report, Report.id == member_paragraphs.c.report_id)
+        .select_from(counted_paragraphs)
+        .join(ReportSearch, ReportSearch.report_id == counted_paragraphs.c.report_id)
+        .join(Report, Report.id == counted_paragraphs.c.report_id)
         .where(*report_vector_filters)
         .where(*report_filters)
         .offset(0)
@@ -256,6 +308,7 @@ def _get_paragraph_match(
     unit: ReportSearchUnit,
     candidates: Subquery,
     membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
 ) -> ColumnElement:
     # NOTE: a report id that is NULL would turn NOT IN into NULL and drop every report, so the paragraphs outside a report are left out
     filters = [
@@ -266,8 +319,9 @@ def _get_paragraph_match(
             Speech.transcript,  # pyright: ignore[reportArgumentType]
         ),
     ]
-    if membership_ids is not None:
-        filters.append(col(Speech.speaker_id).in_(membership_ids))
+    filters.extend(
+        _get_counted_paragraph_filters(Speech, membership_ids, participant_roles)
+    )
     # NOTE: one pass over the paragraph index for every candidate, not one probe per report
     return candidates.c.report_id.in_(select(Speech.report_id).where(*filters))
 
@@ -276,14 +330,15 @@ def _get_unit_match(
     unit: ReportSearchUnit,
     candidates: Subquery,
     membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
 ) -> ColumnElement:
     if not unit.is_paragraph_scoped:
         return candidates.c.found.op("@@")(get_report_search_unit_tsquery(unit))
-    if membership_ids is not None:
-        return _get_paragraph_match(unit, candidates, membership_ids)
+    if _is_counted_in_paragraphs(membership_ids, participant_roles):
+        return _get_paragraph_match(unit, candidates, membership_ids, participant_roles)
     return or_(
         _get_title_match(unit, candidates),
-        _get_paragraph_match(unit, candidates, None),
+        _get_paragraph_match(unit, candidates, None, None),
     )
 
 
@@ -291,13 +346,17 @@ def _get_found_unit_count(
     group: ReportSearchGroup,
     candidates: Subquery,
     membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
 ) -> ColumnElement:
     if group.counted_units == ():
         return literal(_NO_FOUND_UNITS)
     return reduce(
         lambda left, right: left + right,
         [
-            cast(_get_unit_match(unit, candidates, membership_ids), Integer)
+            cast(
+                _get_unit_match(unit, candidates, membership_ids, participant_roles),
+                Integer,
+            )
             for unit in group.counted_units
         ],
     )
@@ -307,10 +366,11 @@ def _get_match_filters(
     group: ReportSearchGroup,
     candidates: Subquery,
     membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
 ) -> list[ColumnElement]:
     return [
         *[
-            _get_unit_match(unit, candidates, membership_ids)
+            _get_unit_match(unit, candidates, membership_ids, participant_roles)
             for unit in group.required_units
         ],
         # NOTE: an excluded phrase or connector leaves out a report that holds it in any paragraph or the title, whoever spoke it
@@ -318,7 +378,7 @@ def _get_match_filters(
             not_(
                 or_(
                     _get_title_match(unit, candidates),
-                    _get_paragraph_match(unit, candidates, None),
+                    _get_paragraph_match(unit, candidates, None, None),
                 )
             )
             for unit in group.excluded_units
@@ -326,7 +386,9 @@ def _get_match_filters(
         ],
         *(
             [
-                _get_found_unit_count(group, candidates, membership_ids)
+                _get_found_unit_count(
+                    group, candidates, membership_ids, participant_roles
+                )
                 >= group.min_counted_unit_count
             ]
             if group.counted_units != ()
@@ -443,20 +505,26 @@ def _get_sitting_date_ordering(
 def _get_group_report_ids(
     group: ReportSearchGroup,
     membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     report_filters: list[ColumnElement],
     max_prefilter_combination_count: int,
 ) -> Select:
     candidates = _get_candidates(
-        group, membership_ids, report_filters, max_prefilter_combination_count
+        group,
+        membership_ids,
+        participant_roles,
+        report_filters,
+        max_prefilter_combination_count,
     )
     return select(candidates.c.report_id, candidates.c.sitting_date).where(
-        *_get_match_filters(group, candidates, membership_ids)
+        *_get_match_filters(group, candidates, membership_ids, participant_roles)
     )
 
 
 def _get_scored_group_report_ids(
     group: ReportSearchGroup,
     membership_ids: Optional[list[int]],
+    participant_roles: Optional[tuple[ParticipantRole, ...]],
     report_filters: list[ColumnElement],
     report_search_figures: CTE,
     term_frequency_saturation: float,
@@ -466,14 +534,18 @@ def _get_scored_group_report_ids(
     max_prefilter_combination_count: int,
 ) -> Select:
     candidates = _get_candidates(
-        group, membership_ids, report_filters, max_prefilter_combination_count
+        group,
+        membership_ids,
+        participant_roles,
+        report_filters,
+        max_prefilter_combination_count,
     )
     return select(
         candidates.c.report_id,
         candidates.c.sitting_date,
-        _get_found_unit_count(group, candidates, membership_ids).label(
-            "found_unit_count"
-        ),
+        _get_found_unit_count(
+            group, candidates, membership_ids, participant_roles
+        ).label("found_unit_count"),
         _get_group_score(
             group,
             candidates,
@@ -483,7 +555,7 @@ def _get_scored_group_report_ids(
             title_mention_bonus,
             max_character_count,
         ).label("score"),
-    ).where(*_get_match_filters(group, candidates, membership_ids))
+    ).where(*_get_match_filters(group, candidates, membership_ids, participant_roles))
 
 
 class CRUDReportSearch:
@@ -514,6 +586,7 @@ class CRUDReportSearch:
         date_to: Optional[date],
         report_type: Optional[ReportType],
         membership_ids: Optional[list[int]],
+        participant_roles: Optional[tuple[ParticipantRole, ...]],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
         term_frequency_saturation: float,
@@ -538,6 +611,7 @@ class CRUDReportSearch:
                 _get_scored_group_report_ids(
                     group,
                     membership_ids,
+                    participant_roles,
                     report_filters,
                     report_search_figures,
                     term_frequency_saturation,
@@ -586,6 +660,7 @@ class CRUDReportSearch:
         date_to: Optional[date],
         report_type: Optional[ReportType],
         membership_ids: Optional[list[int]],
+        participant_roles: Optional[tuple[ParticipantRole, ...]],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
         max_prefilter_combination_count: int,
@@ -606,6 +681,7 @@ class CRUDReportSearch:
                 _get_group_report_ids(
                     group,
                     membership_ids,
+                    participant_roles,
                     report_filters,
                     max_prefilter_combination_count,
                 )
@@ -631,6 +707,7 @@ class CRUDReportSearch:
         date_to: Optional[date],
         report_type: Optional[ReportType],
         membership_ids: Optional[list[int]],
+        participant_roles: Optional[tuple[ParticipantRole, ...]],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
         max_prefilter_combination_count: int,
@@ -649,6 +726,7 @@ class CRUDReportSearch:
                 _get_group_report_ids(
                     group,
                     membership_ids,
+                    participant_roles,
                     report_filters,
                     max_prefilter_combination_count,
                 )

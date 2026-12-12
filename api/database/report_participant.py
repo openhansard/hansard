@@ -14,6 +14,7 @@ class ReportParticipant(SQLModel, table=True):
     role: ParticipantRole = Field(
         sa_type=ENUM(ParticipantRole, name="participantrole", create_type=False)
     )
+    first_ordinal: int
     printed_name: str
     answering_for_printed: Optional[str] = None
     office_printed: Optional[str] = None

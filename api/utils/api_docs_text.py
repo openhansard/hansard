@@ -52,6 +52,7 @@ PARAMETER_REPORT_QUERY_DESCRIPTION = (
 )
 PARAMETER_ACT_DESCRIPTION = "Act `sso_code` from `GET /acts`."
 PARAMETER_MINISTRY_DESCRIPTION = "Ministry `slug` from `GET /offices/ministries`."
+PARAMETER_QUESTION_PART_DESCRIPTION = "Match only the paragraphs of this part of a parliamentary question: the question as filed, the answer, or the follow-up questions asked after the answer begins. Other report types have no parts."
 PARAMETER_MATCHES_PER_REPORT_DESCRIPTION = (
     "Max matching paragraphs returned per report."
 )

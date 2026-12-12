@@ -23,6 +23,7 @@ from enums import (
     OfficeMisreadNeighbourSide,
     PersonNameSpellingKind,
     PictureKind,
+    QuestionPart,
     ReportType,
     SearchSort,
 )
@@ -1087,6 +1088,7 @@ class _SearchPageParameters(BaseModel):
     person_id: Optional[int] = Field(
         default=None, alias="person", ge=1, le=MAX_INTEGER_COLUMN_VALUE
     )
+    question_part: Optional[QuestionPart] = Field(default=None, alias="part")
     constituency: Optional[str] = Field(
         default=None,
         min_length=1,
@@ -2802,14 +2804,14 @@ def _get_search_url(
     return f"{_SEARCH_PATH}?{search_query}"
 
 
-# NOTE: a report title carries no seat and no Act, so the app offers the Reports tab only without a seat or Act filter, and without words only when no person is chosen
+# NOTE: a report title carries no seat and no Act, so the app offers the Reports tab only without a seat or Act filter, and without words only when no person or question part is chosen
 def _is_report_search_offered(parameters: _SearchPageParameters) -> bool:
     return (
         parameters.constituency is None
         and parameters.act_sso_code is None
         and (
             not _is_query_without_search_words(parameters.query)
-            or parameters.person_id is None
+            or (parameters.person_id is None and parameters.question_part is None)
         )
     )
 
@@ -3953,6 +3955,7 @@ def _get_report_matches_html(
         parameters.date_to,
         parameters.report_type,
         parameters.person_id,
+        parameters.question_part,
         parameters.act_sso_code,
         parameters.ministry_slug,
     )
@@ -3968,6 +3971,7 @@ def _get_report_matches_html(
                 parameters.date_to,
                 parameters.report_type,
                 parameters.person_id,
+                parameters.question_part,
                 parameters.act_sso_code,
                 parameters.ministry_slug,
                 _get_report_matches_sort(parameters.query, parameters.sort),
@@ -3996,6 +4000,7 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
             parameters.date_to,
             parameters.report_type,
             parameters.person_id,
+            parameters.question_part,
             parameters.constituency,
             parameters.act_sso_code,
             parameters.ministry_slug,
@@ -4012,6 +4017,7 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
                     parameters.date_to,
                     parameters.report_type,
                     parameters.person_id,
+                    parameters.question_part,
                     parameters.constituency,
                     None,
                     parameters.act_sso_code,

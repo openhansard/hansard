@@ -33,6 +33,12 @@ class SearchSort(StrEnum):
     OLDEST = "oldest"
 
 
+class QuestionPart(StrEnum):
+    QUESTION = "question"
+    ANSWER = "answer"
+    FOLLOW_UP = "follow-up"
+
+
 class PersonReportFilter(StrEnum):
     ASKED = "asked"
 
