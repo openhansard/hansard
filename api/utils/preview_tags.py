@@ -35,7 +35,6 @@ _WEBSITE_TYPE = "WebSite"
 _NO_PERSON_NAME = ""
 _PERSON_SLUG_SEPARATOR = "-"
 _HOME_BREADCRUMB_NAME = "Home"
-_REPORT_BREADCRUMB_NAME = "Report"
 _STRUCTURED_DATA_SCRIPT_START = '<script type="application/ld+json">'
 _STRUCTURED_DATA_SCRIPT_END = "</script>"
 _SCRIPT_TAG_OPENER = "<"
@@ -97,7 +96,7 @@ def _get_report_structured_data(
                     {
                         "@type": _LIST_ITEM_TYPE,
                         "position": 3,
-                        "name": _REPORT_BREADCRUMB_NAME,
+                        "name": report_title,
                     },
                 ],
             },
