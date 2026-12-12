@@ -55,6 +55,7 @@ from utils.other_names import get_other_names_line
 from utils.person_slug import get_person_slug
 from utils.repeal_status import get_repeal_status
 from utils.report_slug import get_report_id_candidates, get_report_slug
+from utils.report_title import get_report_heading
 from utils.site_address import (
     ACT_PATH_PREFIX,
     MINISTRY_PATH_PREFIX,
@@ -485,18 +486,18 @@ def _get_stage_title_label(stage: BillStage) -> str:
 
 
 def _get_report_title(
-    title: str,
+    report_heading: str,
     sitting_date_label: str,
     stage_lines: list[BillStageLine],
     report_part: Optional[BillReportPart],
 ) -> str:
     if report_part == BillReportPart.MINISTERS_REPLY:
-        return f"{_MINISTERS_REPLY_TITLE_LABEL}, {title}, {sitting_date_label}"
+        return f"{_MINISTERS_REPLY_TITLE_LABEL}, {report_heading}, {sitting_date_label}"
     if report_part == BillReportPart.SECOND_READING_DEBATE_RESUMED:
-        return f"{_SECOND_READING_DEBATE_RESUMED_TITLE_LABEL}, {title}, {sitting_date_label}"
+        return f"{_SECOND_READING_DEBATE_RESUMED_TITLE_LABEL}, {report_heading}, {sitting_date_label}"
     if not stage_lines:
-        return f"{title}, {sitting_date_label}"
-    bill_title = _LEADING_THE.sub(_EMPTY_LABEL, title)
+        return f"{report_heading}, {sitting_date_label}"
+    bill_title = _LEADING_THE.sub(_EMPTY_LABEL, report_heading)
     if report_part == BillReportPart.SECOND_AND_THIRD_READING:
         return f"{_SECOND_AND_THIRD_READING_TITLE_LABEL} of the {bill_title}, {sitting_date_label}"
     stage_label = _get_stage_title_label(stage_lines[0].stage)
@@ -641,9 +642,10 @@ def _get_report_preview(report: Report, session: Session) -> PreviewData:
         if report_bill is None
         else get_report_bill_part(report, report_bill, session)
     )
+    report_heading = get_report_heading(report.title, report.subtitle)
     return PreviewData(
         title=_get_report_title(
-            report.title, sitting_date_label, report_stage_lines, report_part
+            report_heading, sitting_date_label, report_stage_lines, report_part
         ),
         description=_get_report_part_description(
             report,
@@ -656,7 +658,7 @@ def _get_report_preview(report: Report, session: Session) -> PreviewData:
         preview_type=PreviewType.ARTICLE,
         path=_get_report_path(report.report_id),
         is_found=True,
-        report_title=report.title,
+        report_title=report_heading,
         person_name=_EMPTY_LABEL,
         sitting_date=report.sitting_date.date(),
     )
@@ -664,8 +666,9 @@ def _get_report_preview(report: Report, session: Session) -> PreviewData:
 
 def _get_speech_title(speech: Speech, report: Report) -> str:
     sitting_date_label = get_sitting_date_label(report.sitting_date.date())
+    report_heading = get_report_heading(report.title, report.subtitle)
     if speech.speaker is None or speech.speaker == _EMPTY_LABEL:
-        return f"{report.title}, {sitting_date_label}"
+        return f"{report_heading}, {sitting_date_label}"
     return f"{speech.speaker}, {sitting_date_label}"
 
 
@@ -700,7 +703,7 @@ def _get_speech_preview(
         preview_type=PreviewType.ARTICLE,
         path=f"{_get_report_path(report.report_id)}?{query}",
         is_found=True,
-        report_title=report.title,
+        report_title=get_report_heading(report.title, report.subtitle),
         person_name=_EMPTY_LABEL,
         sitting_date=report.sitting_date.date(),
     )
