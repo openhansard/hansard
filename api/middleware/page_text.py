@@ -177,7 +177,7 @@ _ABOUT_INTRODUCTION = (
     "Legislative Assembly and Parliament since 22 April 1955. The archive copies text "
     "from Parliament's Official Report, splits each report where a new speaker begins, "
     "and links speeches to a person when it can identify who spoke. Speeches given in "
-    "Malay, Mandarin or Tamil appear here in the Official Report's English translation, "
+    "Malay, Mandarin, or Tamil appear here in the Official Report's English translation, "
     "marked with the language used."
 )
 _SOURCE_CODE_URL = "https://github.com/openhansard/hansard"

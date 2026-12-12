@@ -97,7 +97,7 @@ export const Route = createFileRoute('/about/')({
             1955. The archive copies text from Parliament&apos;s Official
             Report, splits each report where a new speaker begins, and links
             speeches to a person when it can identify who spoke. Speeches given
-            in Malay, Mandarin or Tamil appear here in the Official
+            in Malay, Mandarin, or Tamil appear here in the Official
             Report&apos;s English translation, marked with the language used.
           </p>
           {ORIENTATION_PARAGRAPHS.map((paragraph) => (
