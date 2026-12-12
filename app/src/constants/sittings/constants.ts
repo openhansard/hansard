@@ -17,3 +17,5 @@ export const LEAVE_SQUARE_CLASS_NAME = 'bg-attendance-leave'
 
 // The first day Parliament lists a Votes and Proceedings file online
 export const MINUTES_FIRST_SITTING = '2005-01-12'
+
+export const SITTINGS_FEED_PATH = '/sittings/feed.xml'

@@ -1,5 +1,6 @@
 export enum AnalyticsEvent {
   COPY_LINK = 'copy-link',
+  COPY_FEED_LINK = 'copy-feed-link',
   CITE = 'cite',
   SEARCH_BUSY = 'search-busy',
   SEARCH_RATE_LIMITED = 'search-rate-limited',

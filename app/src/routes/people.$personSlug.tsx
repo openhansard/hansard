@@ -9,6 +9,7 @@ import {
 } from '@/api/people/getPersonPrintedRanges'
 import type { GetPersonReportsResponse } from '@/api/people/getPersonReports'
 import { useGetPersonReports } from '@/api/people/getPersonReports'
+import { ButtonCopyFeedLink } from '@/components/layout/ButtonCopyFeedLink'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { NoticeErrorLoadMore } from '@/components/layout/NoticeErrorLoadMore'
@@ -54,7 +55,7 @@ import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import { useAllPersonBills } from '@/hooks/useAllPersonBills'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { usePersonFeedLink } from '@/hooks/usePersonFeedLink'
+import { useFeedLink } from '@/hooks/useFeedLink'
 import { getAssemblyNotes } from '@/lib/assemblyNote'
 import { formatPersonTitleSuffix } from '@/lib/format'
 import {
@@ -64,6 +65,7 @@ import {
 import { formatOtherNames, getNameSpellings } from '@/lib/personName'
 import { formatLatestPrintedOffice } from '@/lib/personSummary'
 import {
+  buildPersonFeedPath,
   buildPersonSlug,
   formatCount,
   getMembershipToPartyNote,
@@ -132,7 +134,10 @@ export const Route = createFileRoute('/people/$personSlug')({
       person.data &&
         `${person.data.canonical_name}, ${formatPersonTitleSuffix(person.data.parliament_counts)}`
     )
-    usePersonFeedLink(person.data?.person_id, person.data?.canonical_name)
+    useFeedLink(
+      person.data && buildPersonFeedPath(person.data.person_id),
+      person.data?.canonical_name
+    )
 
     useEffect(
       function redirectToCanonicalSlug() {
@@ -378,9 +383,14 @@ export const Route = createFileRoute('/people/$personSlug')({
             )
           }
           titleAction={
-            <ButtonCopyLink
-              path={`/people/${buildPersonSlug(data.person_id, data.person_slug)}`}
-            />
+            <>
+              <ButtonCopyLink
+                path={`/people/${buildPersonSlug(data.person_id, data.person_slug)}`}
+              />
+              <ButtonCopyFeedLink
+                feedPath={buildPersonFeedPath(data.person_id)}
+              />
+            </>
           }
           breadcrumb={<BreadcrumbPerson name={data.canonical_name} />}
         />

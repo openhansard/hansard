@@ -1,5 +1,6 @@
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetAllSittingsByYear } from '@/api/sittings/getAllSittingsByYear'
+import { ButtonCopyFeedLink } from '@/components/layout/ButtonCopyFeedLink'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
@@ -18,8 +19,10 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { SITTINGS_FEED_PATH } from '@/constants/sittings/constants'
 import { useActiveYear } from '@/hooks/useActiveYear'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useFeedLink } from '@/hooks/useFeedLink'
 import { useHasScrolledUp } from '@/hooks/useHasScrolledUp'
 import { useKeepYearInPlace } from '@/hooks/useKeepYearInPlace'
 import type { YearLink } from '@/lib/sittingsByYear'
@@ -52,6 +55,7 @@ export const Route = createFileRoute('/sittings/')({
   validateSearch: sittingsSearchSchema,
   component: function PageSittings() {
     useDocumentTitle('Sittings')
+    useFeedLink(SITTINGS_FEED_PATH, 'Sittings')
     const { year, parliament, assembly } = Route.useSearch()
     const navigate = useNavigate()
     const hash = useLocation({ select: (location) => location.hash })
@@ -263,7 +267,12 @@ export const Route = createFileRoute('/sittings/')({
       <div className="space-y-8">
         <PageHeader
           title="Sittings"
-          titleAction={<ButtonCopyLink path="/sittings" />}
+          titleAction={
+            <>
+              <ButtonCopyLink path="/sittings" />
+              <ButtonCopyFeedLink feedPath={SITTINGS_FEED_PATH} />
+            </>
+          }
           hasRule={false}
           breadcrumb={
             <Breadcrumb>

@@ -60,6 +60,10 @@ export function buildPersonSlug(personId: number, personSlug: string): string {
   return `${personId}-${personSlug}`
 }
 
+export function buildPersonFeedPath(personId: number): string {
+  return `/people/${personId}/feed.xml`
+}
+
 const PERSON_SLUG = /^(\d+)(?:-(.*))?$/
 
 export function noop() {}
