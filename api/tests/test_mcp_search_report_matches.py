@@ -33,7 +33,6 @@ def test_the_tool_takes_the_endpoint_parameters_and_sorts_by_relevance() -> None
         "date_to",
         "report_type",
         "person_id",
-        "question_part",
         "act_sso_code",
         "ministry_slug",
         "sort",

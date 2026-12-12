@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field, WithJsonSchema
 from sqlmodel import Session
 
 from database.engine import get_search_session, get_session
-from enums import PersonReportFilter, QuestionPart, ReportType, SearchSort
+from enums import PersonReportFilter, ReportType, SearchSort
 from exceptions.base import AppHttpExceptionBase
 from middleware.mcp_request_context import (
     REQUEST_CONTEXT_SCOPE_KEY,
@@ -75,14 +75,6 @@ _RECORD_NOTE = (
     " Counts are within one item; the data holds no comparison or ranking of people or parties"
     " and nothing on how a member's views changed."
 )
-_QUESTION_PART_DESCRIPTION = (
-    "Match only the paragraphs of one part of a parliamentary question, that is an oral answer, a written answer "
-    "or a written answer to an oral question. question is the main question as the member filed it, "
-    "answer is the reply by the minister or office holder, replies to follow-up questions included, "
-    "and follow-up is a question asked after the reply has begun. "
-    "The Speaker's calls and paragraphs with no speaker label match no part. "
-    "Any value leaves out every report that is not a parliamentary question."
-)
 _GET_ALL_ACTS_DESCRIPTION = (
     "Lists every Act the site holds, each with its SSO code and title." + _RECORD_NOTE
 )
@@ -126,7 +118,6 @@ _SEARCH_REPORT_MATCHES_DESCRIPTION = (
     "At least one word or one filter is required. With no words, it lists every report the filters keep. "
     "By default, reports come first by the number of words found, then by a score that gives titles more weight and accounts for length. "
     "With person_id, only that person's own paragraphs count towards a match, taken together within each report. "
-    "With question_part, only the paragraphs of that part of a parliamentary question count, taken together within each report. "
     "Each result is one report with speech_ordinal identifying the paragraph holding the most of the found words. "
     "It is null when no words were given or when only the title holds the found words. "
     "Results come a page at a time." + _RECORD_NOTE
@@ -181,22 +172,6 @@ SearchSortParameter = Annotated[
     SearchSort,
     WithJsonSchema(
         {"type": "string", "enum": [search_sort.value for search_sort in SearchSort]}
-    ),
-]
-# NOTE: written inline for the reason SearchSortParameter gives
-QuestionPartParameter = Annotated[
-    Optional[QuestionPart],
-    WithJsonSchema(
-        {
-            "anyOf": [
-                {
-                    "type": "string",
-                    "enum": [question_part.value for question_part in QuestionPart],
-                },
-                {"type": "null"},
-            ],
-            "description": _QUESTION_PART_DESCRIPTION,
-        }
     ),
 ]
 
@@ -487,7 +462,6 @@ def search_speeches(
     date_to: Optional[SearchDate] = None,
     report_type: Optional[ReportType] = None,
     person_id: Optional[PersonId] = None,
-    question_part: QuestionPartParameter = None,
     constituency: Annotated[
         Optional[str],
         Field(
@@ -518,7 +492,7 @@ def search_speeches(
             date_to,
             report_type,
             person_id,
-            question_part,
+            None,
             constituency,
             act_sso_code,
             ministry_slug,
@@ -532,7 +506,7 @@ def search_speeches(
             date_to,
             report_type,
             person_id,
-            question_part,
+            None,
             constituency,
             report_slug,
             act_sso_code,
@@ -609,7 +583,6 @@ def search_report_matches(
     date_to: Optional[SearchDate] = None,
     report_type: Optional[ReportType] = None,
     person_id: Optional[PersonId] = None,
-    question_part: QuestionPartParameter = None,
     act_sso_code: Annotated[
         Optional[str],
         Field(max_length=MAX_ACT_SSO_CODE_LENGTH, pattern=NO_NUL_BYTE_PATTERN),
@@ -627,7 +600,7 @@ def search_report_matches(
             date_to,
             report_type,
             person_id,
-            question_part,
+            None,
             act_sso_code,
             ministry_slug,
         )
@@ -640,7 +613,7 @@ def search_report_matches(
             date_to,
             report_type,
             person_id,
-            question_part,
+            None,
             act_sso_code,
             ministry_slug,
             sort,
