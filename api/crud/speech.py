@@ -63,20 +63,34 @@ def _get_participant_role_filters(
 ) -> list[ColumnElement]:
     if participant_roles is None:
         return []
-    # NOTE: a member holds a role from the paragraph its first_ordinal names until their next role starts, so an asker's paragraphs after the answer are their follow-up, not their question
-    paragraph_role = (
-        select(ReportParticipant.role)
+    later_participant = aliased(ReportParticipant)
+    later_role = (
+        select(later_participant.id)
+        .where(later_participant.report_id == ReportParticipant.report_id)
+        .where(later_participant.speaker_id == ReportParticipant.speaker_id)
+        .where(later_participant.first_ordinal <= Speech.ordinal)
+        .where(
+            or_(
+                col(later_participant.first_ordinal) > ReportParticipant.first_ordinal,
+                and_(
+                    col(later_participant.first_ordinal)
+                    == ReportParticipant.first_ordinal,
+                    col(later_participant.ordinal) > ReportParticipant.ordinal,
+                ),
+            )
+        )
+        .correlate_except(later_participant)
+    )
+    # NOTE: a member holds a role from the paragraph its first_ordinal names until their next role starts, so an asker's paragraphs after the answer are their follow-up, not their question; EXISTS and not a scalar subquery, because Postgres guessed a scalar subquery keeps 1 paragraph in 200 and scanned every speech row for a search with no words
+    paragraph_role_in_part = (
+        select(ReportParticipant.id)
         .where(ReportParticipant.report_id == Speech.report_id)
         .where(ReportParticipant.speaker_id == Speech.speaker_id)
         .where(ReportParticipant.first_ordinal <= Speech.ordinal)
-        .order_by(
-            col(ReportParticipant.first_ordinal).desc(),
-            col(ReportParticipant.ordinal).desc(),
-        )
-        .limit(1)
-        .scalar_subquery()
+        .where(col(ReportParticipant.role).in_(participant_roles))
+        .where(~later_role.exists())
     )
-    return [paragraph_role.in_(participant_roles)]
+    return [paragraph_role_in_part.exists()]
 
 
 def _get_report_filters(

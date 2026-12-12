@@ -166,7 +166,7 @@ def _get_participant_role_filters(
 ) -> list[ColumnElement]:
     if participant_roles is None:
         return []
-    # NOTE: a member holds a role from the paragraph its first_ordinal names until their next role starts, so an asker's paragraphs after the answer are their follow-up, not their question
+    # NOTE: a member holds a role from the paragraph its first_ordinal names until their next role starts, so an asker's paragraphs after the answer are their follow-up, not their question; a scalar subquery and not the EXISTS of crud/speech.py, because with EXISTS Postgres planned report matches from every paragraph of the part and sorted all speech rows, 3.1 s against 1.0 s on the 3 December restore
     paragraph_role = (
         select(ReportParticipant.role)
         .where(ReportParticipant.report_id == speech.report_id)

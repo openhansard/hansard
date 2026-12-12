@@ -73,13 +73,19 @@ def test_a_question_part_keeps_the_paragraphs_whose_latest_role_is_in_the_part()
     statement = _get_word_search_statement(_FOLLOW_UP_ROLES)
 
     assert (
-        "(SELECT report_participant.role \nFROM report_participant \n"
+        "EXISTS (SELECT report_participant.id \nFROM report_participant \n"
         "WHERE report_participant.report_id = speech.report_id "
         "AND report_participant.speaker_id = speech.speaker_id "
         "AND report_participant.first_ordinal <= speech.ordinal "
-        "ORDER BY report_participant.first_ordinal DESC, "
-        "report_participant.ordinal DESC \n LIMIT 1) "
-        "IN ('ASKER_FOLLOW_UP', 'SUPPLEMENTARY')"
+        "AND report_participant.role IN ('ASKER_FOLLOW_UP', 'SUPPLEMENTARY') "
+        "AND NOT (EXISTS (SELECT report_participant_1.id \n"
+        "FROM report_participant AS report_participant_1 \n"
+        "WHERE report_participant_1.report_id = report_participant.report_id "
+        "AND report_participant_1.speaker_id = report_participant.speaker_id "
+        "AND report_participant_1.first_ordinal <= speech.ordinal "
+        "AND (report_participant_1.first_ordinal > report_participant.first_ordinal "
+        "OR report_participant_1.first_ordinal = report_participant.first_ordinal "
+        "AND report_participant_1.ordinal > report_participant.ordinal))))"
     ) in statement
     assert "FROM speech, report_participant" not in statement
 
