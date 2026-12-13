@@ -6,15 +6,28 @@ import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-13',
+    heading: 'A feed of sittings, and a feed icon on Member pages',
+    body: "The Sittings page now has a feed of the newest 20 sittings. A feed icon beside Copy link on the Sittings page and on every Member's page copies the feed's address. Paste it into a feed reader app.",
+    examples: [
+      { label: 'Sittings page', options: linkOptions({ to: '/sittings' }) },
+      {
+        label: 'Member page',
+        options: linkOptions({
+          to: '/people/$personSlug',
+          params: { personSlug: '255-gan-kim-yong' },
+        }),
+      },
+    ],
+  },
+  {
     date: '2026-12-12',
     heading: 'Connect Open Hansard to an AI assistant',
     body: "A new AI assistants page gives the connection address and setup steps for Claude, ChatGPT, and Harvey, along with three example prompts. Once connected, an assistant can search debates, read reports, trace an Act through its Bills, and check a member's record. The connection is free, needs no account or password, and only reads public records.",
     examples: [
       {
         label: 'Open AI assistants',
-        options: linkOptions({
-          to: '/about/ai-assistants',
-        }),
+        options: linkOptions({ to: '/about/ai-assistants' }),
       },
     ],
   },
