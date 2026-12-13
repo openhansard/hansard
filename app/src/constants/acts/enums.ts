@@ -1,6 +1,7 @@
 export enum ActEventKind {
   READING = 'reading',
-  LEGISLATION = 'legislation',
+  IN_FORCE = 'in-force',
+  REVISED_EDITION = 'revised-edition',
 }
 
 export enum ActsIndexTab {

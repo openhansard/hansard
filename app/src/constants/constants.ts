@@ -143,6 +143,19 @@ export const TIMELINE_FILLED_MARKER_CLASS_NAME =
 export const TIMELINE_HOLLOW_MARKER_CLASS_NAME =
   'after:border-border after:bg-background after:top-[calc(var(--marker-top)-3.5px)] after:left-[2px] after:size-[7px] after:border'
 
+// NOTE: the Act page puts the date and the kind of event in a column left of the rail, so the rail sits 176px in on a wide screen and at the edge on a phone. A grey marker is a revised edition, drawn in the separator colour so it reads quieter than a reading or an In force date.
+export const TIMELINE_DATED_ITEM_CLASS_NAME =
+  'before:bg-border relative grid grid-cols-[11px_minmax(0,1fr)] gap-x-2.5 py-2 [--marker-top:20px] [--rail-x:0px] before:absolute before:inset-y-0 before:left-[calc(var(--rail-x)+5px)] before:w-px first:before:top-(--marker-top) last:before:bottom-[calc(100%-var(--marker-top))] after:absolute after:rounded-full sm:grid-cols-[160px_11px_minmax(0,1fr)] sm:gap-x-4 sm:[--rail-x:176px]'
+
+export const TIMELINE_DATED_FILLED_MARKER_CLASS_NAME =
+  'after:bg-border after:top-[calc(var(--marker-top)-4.5px)] after:left-[calc(var(--rail-x)+1px)] after:size-[9px]'
+
+export const TIMELINE_DATED_HOLLOW_MARKER_CLASS_NAME =
+  'after:border-border after:bg-background after:top-[calc(var(--marker-top)-3.5px)] after:left-[calc(var(--rail-x)+2px)] after:size-[7px] after:border'
+
+export const TIMELINE_DATED_GREY_MARKER_CLASS_NAME =
+  'after:bg-separator after:top-[calc(var(--marker-top)-4.5px)] after:left-[calc(var(--rail-x)+1px)] after:size-[9px]'
+
 export const TIMELINE_LABEL_CLASS_NAME = 'text-muted-foreground text-sm'
 
 export const TIMELINE_TITLE_CLASS_NAME = 'min-w-0 break-words'

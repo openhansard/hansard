@@ -4,7 +4,10 @@ import type {
   ActEntryReportData,
 } from '@/api/acts/getAct'
 import type { SelectCommitteeReportData } from '@/api/reports/getReport'
-import { ACT_EVENT_KIND_SEPARATOR } from '@/constants/acts/constants'
+import {
+  ALL_EVENTS_TAB,
+  LEGACY_LEGISLATION_KIND,
+} from '@/constants/acts/constants'
 import { ActEventKind } from '@/constants/acts/enums'
 import {
   APPENDIX_LABEL,
@@ -53,9 +56,19 @@ export type ActEvent =
       selectCommitteeReport: SelectCommitteeReportData
       billTitle: string
     }
-  | { kind: ActEventKind.LEGISLATION; entry: ActEntryData }
+  | {
+      kind: ActEventKind.IN_FORCE | ActEventKind.REVISED_EDITION
+      entry: ActEntryData
+    }
 
-type ReadingActEvent = Extract<ActEvent, { kind: ActEventKind.READING }>
+export type ReadingActEvent = Extract<ActEvent, { kind: ActEventKind.READING }>
+
+export interface ActGroup {
+  entry: ActEntryData | null
+  readings: ReadingActEvent[]
+}
+
+export type ActEventTab = ActEventKind | typeof ALL_EVENTS_TAB
 
 function getReports(entry: ActEntryData): ActEntryReportData[] {
   return entry.bill?.reports ?? []
@@ -186,12 +199,24 @@ function getBillEventsOldestFirst(
   )
 }
 
+export function getEntryEvent(
+  entry: ActEntryData
+): Extract<ActEvent, { entry: ActEntryData }> {
+  return {
+    kind:
+      entry.kind === ActHistoryEntryKind.REVISED_EDITION
+        ? ActEventKind.REVISED_EDITION
+        : ActEventKind.IN_FORCE,
+    entry,
+  }
+}
+
 function getEntryEventsOldestFirst(entry: ActEntryData): ActEvent[] {
   const readingEvents =
     entry.bill === null
       ? []
       : getBillEventsOldestFirst(entry.bill, entry.ordinal)
-  return [...readingEvents, { kind: ActEventKind.LEGISLATION, entry }]
+  return [...readingEvents, getEntryEvent(entry)]
 }
 
 // NOTE: every reading and every entry is one event, newest first by its own date, so a backdated In force falls below its readings. An entry the record gives no date sits just above the entry before it in the record. On one date, a later entry comes first, and an entry's own event comes above its readings. The Bill linked to the Act itself, for an Act the record gives no history, comes after every entry.
@@ -228,12 +253,43 @@ export function getActEventsNewestFirst(
     .map(({ event }) => event)
 }
 
+// NOTE: the Act page groups by the entry that brought the law in force. Each group holds that entry and the readings of its Bill, newest first. Groups follow the entry order of the event list. The Bill linked to the Act itself, for an Act the record gives no history, is a last group with no entry.
+export function getActGroupsNewestFirst(
+  entries: ActEntryData[],
+  bill: ActEntryBillData | null
+): ActGroup[] {
+  let previousEntryDate = ''
+  const groups = [...entries]
+    .sort((a, b) => a.ordinal - b.ordinal)
+    .map((entry, recordIndex) => {
+      const date = entry.commencement_date ?? previousEntryDate
+      previousEntryDate = date
+      return { entry, date, recordIndex }
+    })
+    .sort(
+      (a, b) => b.date.localeCompare(a.date) || b.recordIndex - a.recordIndex
+    )
+    .map(({ entry }) => ({
+      entry,
+      readings:
+        entry.bill === null
+          ? []
+          : getBillEventsOldestFirst(entry.bill, entry.ordinal).reverse(),
+    }))
+  if (bill === null) return groups
+  return [
+    ...groups,
+    { entry: null, readings: getBillEventsOldestFirst(bill, null).reverse() },
+  ]
+}
+
 export function countActEventsByKind(
   events: ActEvent[]
 ): Record<ActEventKind, number> {
   const counts = {
     [ActEventKind.READING]: 0,
-    [ActEventKind.LEGISLATION]: 0,
+    [ActEventKind.IN_FORCE]: 0,
+    [ActEventKind.REVISED_EDITION]: 0,
   }
   for (const event of events) counts[event.kind] += 1
   return counts
@@ -245,24 +301,23 @@ export function getAvailableActEventKinds(
   return Object.values(ActEventKind).filter((kind) => counts[kind] > 0)
 }
 
-export function parseShownActEventKinds(
+// NOTE: one tab at a time, All events when the address names none. An address naming several kinds, as the old checkboxes wrote, opens All events, and the old "legislation" opens In force.
+export function parseActEventTab(
   kindParam: string | undefined,
   availableKinds: ActEventKind[]
-): ActEventKind[] {
-  if (kindParam === undefined) return availableKinds
+): ActEventTab {
   const namedKinds = new Set(
-    kindParam.split(ACT_EVENT_KIND_SEPARATOR).filter(isActEventKind)
+    (kindParam ?? '')
+      .split(',')
+      .map((name) =>
+        name === LEGACY_LEGISLATION_KIND ? ActEventKind.IN_FORCE : name
+      )
+      .filter(isActEventKind)
   )
-  return availableKinds.filter((kind) => namedKinds.has(kind))
-}
-
-export function formatShownActEventKinds(
-  shownKinds: ActEventKind[],
-  availableKinds: ActEventKind[]
-): string | undefined {
-  return shownKinds.length === availableKinds.length
-    ? undefined
-    : shownKinds.join(ACT_EVENT_KIND_SEPARATOR)
+  const [onlyKind] = namedKinds
+  return namedKinds.size === 1 && availableKinds.includes(onlyKind)
+    ? onlyKind
+    : ALL_EVENTS_TAB
 }
 
 // NOTE: the Original is the earliest law that carries the Act's own name, once the year, punctuation and "Ordinance" for "Act" are set aside. The record's first entry is often an older law folded in later, or an amending Act, so it is not used.
@@ -272,7 +327,7 @@ export function findOriginalEntryOrdinal(
 ): number | null {
   const actName = normaliseLawName(actTitle)
   const namedEntries = getActEventsNewestFirst(entries, null)
-    .filter((event) => event.kind === ActEventKind.LEGISLATION)
+    .filter((event) => event.kind !== ActEventKind.READING)
     .map((event) => event.entry)
     .filter(
       (entry) =>
@@ -286,4 +341,16 @@ export function formatOtherActCount(actCount: number): string | null {
   const otherActCount = actCount - 1
   if (otherActCount < 1) return null
   return `Also changed ${formatCount(otherActCount, 'other Act', 'other Acts')}`
+}
+
+// NOTE: the Act page keeps the count short and puts the full sentence in a tooltip, because few readers care how many other Acts a Bill changed.
+export function formatOtherActCountShort(
+  actCount: number
+): { label: string; note: string } | null {
+  const otherActCount = actCount - 1
+  if (otherActCount < 1) return null
+  return {
+    label: `+${formatCount(otherActCount, 'Act', 'Acts')}`,
+    note: `This Bill also changed ${formatCount(otherActCount, 'other Act', 'other Acts')}.`,
+  }
 }

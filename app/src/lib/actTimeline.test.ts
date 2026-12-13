@@ -8,12 +8,13 @@ import {
   countActEventsByKind,
   findOriginalEntryOrdinal,
   formatOtherActCount,
-  formatShownActEventKinds,
+  formatOtherActCountShort,
   getActEventsNewestFirst,
+  getActGroupsNewestFirst,
   getAvailableActEventKinds,
   getReportLabels,
   isEntryBackdated,
-  parseShownActEventKinds,
+  parseActEventTab,
 } from '@/lib/actTimeline'
 import { describe, expect, it } from 'vitest'
 
@@ -246,9 +247,9 @@ describe('getActEventsNewestFirst', () => {
       }),
     ]
     expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
-      'legislation 2',
+      'in-force 2',
       'first-2003',
-      'legislation 1',
+      'in-force 1',
       'third-2002',
       'first-2002',
     ])
@@ -267,7 +268,7 @@ describe('getActEventsNewestFirst', () => {
     expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
       'third',
       'first',
-      'legislation 1',
+      'in-force 1',
     ])
   })
 
@@ -281,9 +282,9 @@ describe('getActEventsNewestFirst', () => {
       buildEntry(3, 'Later', { commencementDate: '1990-01-01' }),
     ]
     expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
-      'legislation 3',
-      'legislation 2',
-      'legislation 1',
+      'in-force 3',
+      'in-force 2',
+      'in-force 1',
     ])
   })
 
@@ -298,7 +299,7 @@ describe('getActEventsNewestFirst', () => {
       }),
     ]
     expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
-      'legislation 1',
+      'in-force 1',
       'closes',
       'opens',
     ])
@@ -338,7 +339,7 @@ describe('getActEventsNewestFirst', () => {
     ]
     const events = getActEventsNewestFirst(entries, null)
     expect(events.map(describeEvent)).toEqual([
-      'legislation 1',
+      'in-force 1',
       'third-pass',
       'third-order',
       'select-committee 336',
@@ -371,7 +372,7 @@ describe('getActEventsNewestFirst', () => {
     ]
     const events = getActEventsNewestFirst(entries, null)
     expect(events.map(describeEvent).slice(0, 3)).toEqual([
-      'legislation 1',
+      'in-force 1',
       'third',
       'select-committee 12',
     ])
@@ -412,7 +413,8 @@ describe('getActEventsNewestFirst', () => {
     expect(events.map(describeEvent)).toEqual(['second-third', 'first'])
     expect(countActEventsByKind(events)).toEqual({
       [ActEventKind.READING]: 2,
-      [ActEventKind.LEGISLATION]: 0,
+      [ActEventKind.IN_FORCE]: 0,
+      [ActEventKind.REVISED_EDITION]: 0,
     })
   })
 })
@@ -433,11 +435,13 @@ describe('event kind filter', () => {
   it('counts each kind and offers only the kinds the Act has', () => {
     expect(counts).toEqual({
       [ActEventKind.READING]: 1,
-      [ActEventKind.LEGISLATION]: 2,
+      [ActEventKind.IN_FORCE]: 1,
+      [ActEventKind.REVISED_EDITION]: 1,
     })
     expect(availableKinds).toEqual([
       ActEventKind.READING,
-      ActEventKind.LEGISLATION,
+      ActEventKind.IN_FORCE,
+      ActEventKind.REVISED_EDITION,
     ])
   })
 
@@ -459,31 +463,110 @@ describe('event kind filter', () => {
     const selectCommitteeCounts = countActEventsByKind(selectCommitteeEvents)
     expect(selectCommitteeCounts).toEqual({
       [ActEventKind.READING]: 3,
-      [ActEventKind.LEGISLATION]: 1,
+      [ActEventKind.IN_FORCE]: 1,
+      [ActEventKind.REVISED_EDITION]: 0,
     })
     expect(getAvailableActEventKinds(selectCommitteeCounts)).toEqual([
       ActEventKind.READING,
-      ActEventKind.LEGISLATION,
+      ActEventKind.IN_FORCE,
     ])
   })
 
-  it('shows every kind when the address names none, and ignores unknown names', () => {
-    expect(parseShownActEventKinds(undefined, availableKinds)).toEqual(
-      availableKinds
-    )
-    expect(
-      parseShownActEventKinds('legislation,nonsense', availableKinds)
-    ).toEqual([ActEventKind.LEGISLATION])
-    expect(parseShownActEventKinds('', availableKinds)).toEqual([])
+  it('opens All events when the address names no kind, an unknown one or several', () => {
+    expect(parseActEventTab(undefined, availableKinds)).toBe('all')
+    expect(parseActEventTab('nonsense', availableKinds)).toBe('all')
+    expect(parseActEventTab('', availableKinds)).toBe('all')
+    expect(parseActEventTab('reading,in-force', availableKinds)).toBe('all')
   })
 
-  it('leaves the address empty when every kind is shown', () => {
-    expect(formatShownActEventKinds(availableKinds, availableKinds)).toBe(
-      undefined
+  it('opens the tab the address names, and In force for the old "legislation"', () => {
+    expect(parseActEventTab('reading', availableKinds)).toBe(
+      ActEventKind.READING
+    )
+    expect(parseActEventTab('revised-edition', availableKinds)).toBe(
+      ActEventKind.REVISED_EDITION
+    )
+    expect(parseActEventTab('legislation', availableKinds)).toBe(
+      ActEventKind.IN_FORCE
+    )
+  })
+
+  it('opens All events for a kind the Act has none of', () => {
+    expect(
+      parseActEventTab('revised-edition', [
+        ActEventKind.READING,
+        ActEventKind.IN_FORCE,
+      ])
+    ).toBe('all')
+  })
+})
+
+describe('getActGroupsNewestFirst', () => {
+  it('puts each entry first with its readings newest first', () => {
+    const groups = getActGroupsNewestFirst(
+      [
+        buildEntry(1, 'Strategic Goods (Control) Act 2002', {
+          commencementDate: '2003-01-01',
+          reports: [
+            buildReport('2002-10-31', [BillStage.FIRST_READING], 'first'),
+            buildReport('2002-11-25', [BillStage.THIRD_READING], 'third'),
+          ],
+        }),
+        buildEntry(2, 'Strategic Goods (Control) Act 2002', {
+          kind: ActHistoryEntryKind.REVISED_EDITION,
+          commencementDate: '2021-12-31',
+        }),
+      ],
+      null
     )
     expect(
-      formatShownActEventKinds([ActEventKind.READING], availableKinds)
-    ).toBe('reading')
+      groups.map(({ entry, readings }) => [
+        entry?.ordinal,
+        readings.map(describeEvent),
+      ])
+    ).toEqual([
+      [2, []],
+      [1, ['third', 'first']],
+    ])
+  })
+
+  it('keeps a backdated entry above its readings', () => {
+    const groups = getActGroupsNewestFirst(
+      [
+        buildEntry(1, 'Strategic Goods (Control) Act 2002', {
+          commencementDate: '2002-01-01',
+          reports: [buildReport('2002-10-31', [BillStage.FIRST_READING], 'a')],
+        }),
+      ],
+      null
+    )
+    expect(groups.map(({ entry }) => entry?.ordinal)).toEqual([1])
+    expect(groups[0].readings.map(describeEvent)).toEqual(['a'])
+  })
+
+  it('puts the later of two entries on one day first, and an undated entry after the entry before it', () => {
+    const groups = getActGroupsNewestFirst(
+      [
+        buildEntry(1, 'A Act 2001', { commencementDate: '2003-01-01' }),
+        buildEntry(2, 'B Act 2002', { commencementDate: '2003-01-01' }),
+        buildEntry(3, 'C Act 2003', { commencementDate: null }),
+      ],
+      null
+    )
+    expect(groups.map(({ entry }) => entry?.ordinal)).toEqual([3, 2, 1])
+  })
+
+  it('ends with the readings of the Bill linked to an Act with no history', () => {
+    const { bill } = buildEntry(1, 'Good Samaritan Food Donation Act 2024', {
+      reports: [
+        buildReport('2024-10-14', [BillStage.FIRST_READING], 'first'),
+        buildReport('2024-11-12', [BillStage.THIRD_READING], 'third'),
+      ],
+    })
+    const groups = getActGroupsNewestFirst([], bill)
+    expect(groups).toHaveLength(1)
+    expect(groups[0].entry).toBeNull()
+    expect(groups[0].readings.map(describeEvent)).toEqual(['third', 'first'])
   })
 })
 
@@ -549,5 +632,22 @@ describe('formatOtherActCount', () => {
 
   it('says nothing when the Bill changed this Act alone', () => {
     expect(formatOtherActCount(1)).toBeNull()
+  })
+})
+
+describe('formatOtherActCountShort', () => {
+  it('gives a short label and the full sentence for a tooltip', () => {
+    expect(formatOtherActCountShort(13)).toEqual({
+      label: '+12 Acts',
+      note: 'This Bill also changed 12 other Acts.',
+    })
+    expect(formatOtherActCountShort(2)).toEqual({
+      label: '+1 Act',
+      note: 'This Bill also changed 1 other Act.',
+    })
+  })
+
+  it('says nothing when the Bill changed this Act alone', () => {
+    expect(formatOtherActCountShort(1)).toBeNull()
   })
 })

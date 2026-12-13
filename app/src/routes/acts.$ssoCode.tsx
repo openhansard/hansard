@@ -13,16 +13,20 @@ import { TextSource } from '@/components/layout/TextSource'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { ACT_SOURCE_NAME, ACT_TITLE_SUFFIX } from '@/constants/acts/constants'
-import type { ActEventKind } from '@/constants/acts/enums'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
+import {
+  ACT_SOURCE_NAME,
+  ACT_TITLE_SUFFIX,
+  ALL_EVENTS_TAB,
+} from '@/constants/acts/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
   countActEventsByKind,
   findOriginalEntryOrdinal,
-  formatShownActEventKinds,
   getActEventsNewestFirst,
+  getActGroupsNewestFirst,
   getAvailableActEventKinds,
-  parseShownActEventKinds,
+  parseActEventTab,
 } from '@/lib/actTimeline'
 import { isActNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
@@ -63,17 +67,15 @@ export const Route = createFileRoute('/acts/$ssoCode')({
     const events = getActEventsNewestFirst(data.entries, data.bill)
     const eventCounts = countActEventsByKind(events)
     const availableKinds = getAvailableActEventKinds(eventCounts)
-    const shownKinds = parseShownActEventKinds(kind, availableKinds)
+    const tab = parseActEventTab(kind, availableKinds)
     const hasFilter = availableKinds.length > 1
     const hasSearchLink = hasActReports(data)
 
-    function changeShownKinds(nextShownKinds: ActEventKind[]) {
+    function changeTab(nextTab: string) {
       void navigate({
         to: '/acts/$ssoCode',
         params: { ssoCode },
-        search: {
-          kind: formatShownActEventKinds(nextShownKinds, availableKinds),
-        },
+        search: { kind: nextTab === ALL_EVENTS_TAB ? undefined : nextTab },
         replace: true,
         resetScroll: false,
       })
@@ -102,15 +104,13 @@ export const Route = createFileRoute('/acts/$ssoCode')({
           }
           breadcrumb={<BreadcrumbAct name={data.title} />}
         />
-        <div className="space-y-4">
+        <Tabs value={tab} onValueChange={changeTab} className="gap-4">
           {(hasFilter || hasSearchLink) && (
             <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
               {hasFilter && (
                 <FormFilterActEvents
                   availableKinds={availableKinds}
-                  shownKinds={shownKinds}
                   counts={eventCounts}
-                  onShownKindsChange={changeShownKinds}
                 />
               )}
               {hasSearchLink && (
@@ -125,16 +125,20 @@ export const Route = createFileRoute('/acts/$ssoCode')({
           {events.length === 0 ? (
             <NoticeEmptyActEvents />
           ) : (
-            <ListActEvents
-              events={events.filter((event) => shownKinds.includes(event.kind))}
-              actTitle={data.title}
-              originalOrdinal={findOriginalEntryOrdinal(
-                data.title,
-                data.entries
-              )}
-            />
+            <TabsContent value={tab}>
+              <ListActEvents
+                events={events}
+                groups={getActGroupsNewestFirst(data.entries, data.bill)}
+                tab={tab}
+                actTitle={data.title}
+                originalOrdinal={findOriginalEntryOrdinal(
+                  data.title,
+                  data.entries
+                )}
+              />
+            </TabsContent>
           )}
-        </div>
+        </Tabs>
         <div className="border-separator border-t pt-4">
           <TextReportProblem title={data.title} />
         </div>

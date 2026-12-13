@@ -1,6 +1,8 @@
 import { RowActEvent } from '@/components/acts/RowActEvent'
+import { RowActGroup } from '@/components/acts/RowActGroup'
+import { ALL_EVENTS_TAB } from '@/constants/acts/constants'
 import { ActEventKind } from '@/constants/acts/enums'
-import type { ActEvent } from '@/lib/actTimeline'
+import type { ActEvent, ActEventTab, ActGroup } from '@/lib/actTimeline'
 
 function getActEventKey(event: ActEvent): string {
   if ('selectCommitteeReport' in event) {
@@ -13,36 +15,53 @@ function getActEventKey(event: ActEvent): string {
 
 interface ListActEventsProps {
   events: ActEvent[]
+  groups: ActGroup[]
+  tab: ActEventTab
   actTitle: string
   originalOrdinal: number | null
 }
 
 export function ListActEvents({
   events,
+  groups,
+  tab,
   actTitle,
   originalOrdinal,
 }: ListActEventsProps) {
-  if (events.length === 0) {
+  function renderEvent(event: ActEvent) {
     return (
-      <p className="text-muted-foreground text-sm">
-        No history matches the filter.
-      </p>
+      <RowActEvent
+        key={getActEventKey(event)}
+        event={event}
+        actTitle={actTitle}
+        isOriginal={
+          event.kind !== ActEventKind.READING &&
+          event.entry.ordinal === originalOrdinal
+        }
+      />
+    )
+  }
+
+  if (tab !== ALL_EVENTS_TAB) {
+    return (
+      <ol>{events.filter((event) => event.kind === tab).map(renderEvent)}</ol>
     )
   }
 
   return (
     <ol>
-      {events.map((event) => (
-        <RowActEvent
-          key={getActEventKey(event)}
-          event={event}
-          actTitle={actTitle}
-          isOriginal={
-            event.kind !== ActEventKind.READING &&
-            event.entry.ordinal === originalOrdinal
-          }
-        />
-      ))}
+      {groups.flatMap(({ entry, readings }) =>
+        entry === null ? (
+          readings.map(renderEvent)
+        ) : (
+          <RowActGroup
+            key={entry.ordinal}
+            group={{ entry, readings }}
+            actTitle={actTitle}
+            isOriginal={entry.ordinal === originalOrdinal}
+          />
+        )
+      )}
     </ol>
   )
 }

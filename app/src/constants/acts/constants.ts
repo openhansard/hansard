@@ -12,12 +12,22 @@ export const IN_FORCE_LABEL = 'In force'
 
 export const BACKDATED_LABEL = 'backdated'
 
+export const REVISED_EDITION_LABEL = 'Revised edition'
+
+export const PROPOSED_BILL_LABEL = 'Proposed bill'
+
+export const ALL_EVENTS_TAB = 'all'
+
+export const ALL_EVENTS_LABEL = 'All events'
+
 export const ACT_EVENT_KIND_LABELS: Record<ActEventKind, string> = {
   [ActEventKind.READING]: 'Readings',
-  [ActEventKind.LEGISLATION]: 'Legislation',
+  [ActEventKind.IN_FORCE]: IN_FORCE_LABEL,
+  [ActEventKind.REVISED_EDITION]: 'Revised editions',
 }
 
-export const ACT_EVENT_KIND_SEPARATOR = ','
+// NOTE: addresses saved before the tabs name the old two-way filter, "legislation" covered In force and revised editions together. It opens In force, the tab nearest to it.
+export const LEGACY_LEGISLATION_KIND = 'legislation'
 
 export const CONSTITUTION_SSO_CODE = 'CONS1963'
 
