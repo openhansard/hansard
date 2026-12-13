@@ -15,7 +15,6 @@ from starlette.routing import Mount
 from enums import (
     MinutesStatus,
     PreviewType,
-    QuestionPart,
     ReportLinkRelation,
     ReportType,
     SearchSort,
@@ -1909,33 +1908,19 @@ def test_a_report_matches_search_lists_the_first_page_of_report_matches(
 
 
 @pytest.mark.parametrize(
-    ("query", "person_id", "question_part", "act_sso_code", "sort"),
+    ("query", "person_id", "act_sso_code", "sort"),
     [
-        ("?q=tax&person=7&tab=reports", 7, None, None, SearchSort.RELEVANCE),
-        (
-            "?q=tax&part=follow-up&tab=reports",
-            None,
-            QuestionPart.FOLLOW_UP,
-            None,
-            SearchSort.RELEVANCE,
-        ),
-        (
-            "?q=tax&act=MDA1973&tab=reports",
-            None,
-            None,
-            "MDA1973",
-            SearchSort.RELEVANCE,
-        ),
-        ("?q=tax&sort=date&tab=reports", None, None, None, SearchSort.DATE),
-        ("?type=bill&tab=reports", None, None, None, SearchSort.DATE),
+        ("?q=tax&person=7&tab=reports", 7, None, SearchSort.RELEVANCE),
+        ("?q=tax&act=MDA1973&tab=reports", None, "MDA1973", SearchSort.RELEVANCE),
+        ("?q=tax&sort=date&tab=reports", None, None, SearchSort.DATE),
+        ("?type=bill&tab=reports", None, None, SearchSort.DATE),
     ],
 )
-def test_a_report_matches_search_sends_the_person_the_part_the_act_and_the_sort_the_app_sends(
+def test_a_report_matches_search_sends_the_person_the_act_and_the_sort_the_app_sends(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     query: str,
     person_id: Optional[int],
-    question_part: Optional[QuestionPart],
     act_sso_code: Optional[str],
     sort: SearchSort,
 ) -> None:
@@ -1953,7 +1938,7 @@ def test_a_report_matches_search_sends_the_person_the_part_the_act_and_the_sort_
     assert len(search_arguments) == 1
     assert search_arguments[0][5:] == (
         person_id,
-        question_part,
+        None,
         act_sso_code,
         None,
         sort,

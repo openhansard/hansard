@@ -8,6 +8,7 @@ import {
   CLEAR_FILTERS_LABEL,
   MINISTRY_NAME_FALLBACK,
   NO_PERSON_ID,
+  QUESTION_PART_LABELS,
   SEARCH_WORDS_INPUT_ID,
 } from '@/constants/search/constants'
 import { formatParliament, formatSittingDate } from '@/lib/format'
@@ -25,6 +26,7 @@ type FilterKey =
   | 'from'
   | 'to'
   | 'person'
+  | 'part'
   | 'constituency'
   | 'act'
   | 'ministry'
@@ -40,10 +42,19 @@ interface ListActiveFiltersProps {
 
 export function ListActiveFilters({ onClearFilters }: ListActiveFiltersProps) {
   const navigate = useNavigate()
-  const { parliament, type, from, to, person, constituency, act, ministry } =
-    useSearch({
-      from: '/search',
-    })
+  const {
+    parliament,
+    type,
+    from,
+    to,
+    person,
+    part,
+    constituency,
+    act,
+    ministry,
+  } = useSearch({
+    from: '/search',
+  })
   const { data: personDetail } = useGetPerson({
     person_id: person ?? NO_PERSON_ID,
   })
@@ -70,6 +81,12 @@ export function ListActiveFilters({ onClearFilters }: ListActiveFiltersProps) {
     filters.push({
       key: 'person',
       label: `Person: ${personDetail?.canonical_name ?? PERSON_NAME_FALLBACK}`,
+    })
+  }
+  if (part !== undefined) {
+    filters.push({
+      key: 'part',
+      label: `Question part: ${QUESTION_PART_LABELS[part]}`,
     })
   }
   if (constituency !== undefined) {

@@ -2860,14 +2860,15 @@ def _get_search_url(
     return f"{_SEARCH_PATH}?{search_query}"
 
 
-# NOTE: a report title carries no seat and no Act, so the app offers the Reports tab only without a seat or Act filter, and without words only when no person or question part is chosen
+# NOTE: a report title carries no seat and no Act, and report matches with a question part passed the search timeout on production, so the app offers the Reports tab only without a seat, Act or part filter, and without words only when no person is chosen
 def _is_report_search_offered(parameters: _SearchPageParameters) -> bool:
     return (
         parameters.constituency is None
         and parameters.act_sso_code is None
+        and parameters.question_part is None
         and (
             not _is_query_without_search_words(parameters.query)
-            or (parameters.person_id is None and parameters.question_part is None)
+            or parameters.person_id is None
         )
     )
 
@@ -2886,7 +2887,7 @@ def _should_search_report_matches(
     tab: Optional[str], parameters: _SearchPageParameters
 ) -> bool:
     if tab == _SearchTab.REPORTS:
-        return True
+        return parameters.question_part is None
     return (
         tab == _SearchTab.TITLES
         and not _is_query_without_search_words(parameters.query)
