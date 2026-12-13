@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import {
-  ACT_SOURCE_NAME,
+  ACT_SOURCE_LINK_LABEL,
   ACT_TITLE_SUFFIX,
   ALL_EVENTS_TAB,
 } from '@/constants/acts/constants'
@@ -97,7 +97,7 @@ export const Route = createFileRoute('/acts/$ssoCode')({
           }
           belowDescription={
             <TextSource
-              sourceName={ACT_SOURCE_NAME}
+              sourceName={ACT_SOURCE_LINK_LABEL}
               sittingDate={null}
               officialRecordUrl={data.sso_url}
             />

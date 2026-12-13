@@ -3,7 +3,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { COLUMN_NOTE_TOOLTIP_DELAY_MS } from '@/constants/reports/constants'
+import { OTHER_ACTS_TOOLTIP_DELAY_MS } from '@/constants/acts/constants'
 import { formatOtherActCountShort } from '@/lib/actTimeline'
 import type { MouseEvent } from 'react'
 import { useState } from 'react'
@@ -29,7 +29,7 @@ export function TooltipOtherActs({ actCount }: TooltipOtherActsProps) {
     <Tooltip
       open={isOpen}
       onOpenChange={setIsOpen}
-      delayDuration={COLUMN_NOTE_TOOLTIP_DELAY_MS}
+      delayDuration={OTHER_ACTS_TOOLTIP_DELAY_MS}
     >
       <TooltipTrigger asChild>
         <button

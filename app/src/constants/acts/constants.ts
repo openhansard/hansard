@@ -6,6 +6,10 @@ export const ACT_TITLE_SUFFIX = 'Bills and debates in Parliament'
 
 export const ACT_SOURCE_NAME = 'Singapore Statutes Online'
 
+export const ACT_SOURCE_LINK_LABEL = 'Act'
+
+export const OTHER_ACTS_TOOLTIP_DELAY_MS = 0
+
 export const ORIGINAL_LABEL = 'Original'
 
 export const IN_FORCE_LABEL = 'In force'
@@ -14,7 +18,7 @@ export const BACKDATED_LABEL = 'backdated'
 
 export const REVISED_EDITION_LABEL = 'Revised edition'
 
-export const PROPOSED_BILL_LABEL = 'Proposed bill'
+export const PROPOSED_BILL_LABEL = 'Bill'
 
 export const ALL_EVENTS_TAB = 'all'
 
