@@ -85,8 +85,7 @@ _FEED_PREVIEW_TITLE_COUNT = 3
 _FIRST_SITTING_DATE_OF_ARCHIVE = date(1955, 4, 22)
 _SITTINGS_PAGE_PATH = "/sittings"
 _SITTINGS_FEED_TITLE = "Sittings"
-# TODO(astra): the subtitle reader apps show under the feed title, until Astra writes it
-_SITTINGS_FEED_SUBTITLE = "The newest 20 sittings of Parliament, each listed once its record is on this site. Open Hansard is unofficial."
+_SITTINGS_FEED_SUBTITLE = "The newest 20 sittings, each listed once its record is on this site. Open Hansard is unofficial."
 _SITTING_ENTRY_TITLE_PREFIX = "Sitting of "
 _REPORT_NOUN = "report"
 _REPORTS_NOUN = "reports"
