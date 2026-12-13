@@ -18,8 +18,6 @@ _NUL_BYTE = "\x00"
         ("/search/reports", {"q": f"housing{_NUL_BYTE}"}),
         ("/search/speeches", {"constituency": f"a{_NUL_BYTE}"}),
         ("/search/speeches", {"q": "housing", "report": f"a{_NUL_BYTE}"}),
-        ("/search/speeches", {"question_part": "supplementary"}),
-        ("/search/report-matches", {"q": "housing", "question_part": "asked"}),
         ("/people", {"parliament_number": _OVERFLOWING_INTEGER}),
         ("/sittings", {"parliament_number": _OVERFLOWING_INTEGER}),
         (f"/people/{_OVERFLOWING_INTEGER}", {}),
@@ -56,7 +54,6 @@ def test_excluded_words_only_answers_422_with_its_error_code(
         ("/search/speeches", {"parliament_number": 12}),
         ("/search/speeches", {"date_from": "2000-01-01"}),
         ("/search/speeches", {"report_type": "oral-answer"}),
-        ("/search/speeches", {"question_part": "answer"}),
         ("/search/reports", {"parliament_number": 12}),
     ],
 )

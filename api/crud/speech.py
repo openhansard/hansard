@@ -21,10 +21,9 @@ from sqlmodel import Session, col, select
 
 from database.attendance import Attendance
 from database.report import Report
-from database.report_participant import ReportParticipant
 from database.sitting import Sitting
 from database.speech import Speech
-from enums import ParticipantRole, ReportType, SearchSort, SpeechKind
+from enums import ReportType, SearchSort, SpeechKind
 from utils.location_name import get_folded_location_name
 from utils.postgres_regexp import ALL_MATCHES_FLAG, CASE_INSENSITIVE_FLAG
 from utils.search_query import (
@@ -56,46 +55,6 @@ from utils.whole_sentence_headline import (
 _BEFORE_FIRST_SITTING = datetime(1900, 1, 1)
 _AFTER_LAST_SITTING = datetime(2100, 1, 1)
 _NO_SPEAKER_LABEL = ""
-_QUESTION_REPORT_TYPES = (
-    ReportType.ORAL_ANSWER,
-    ReportType.WRITTEN_ANSWER,
-    ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
-)
-
-
-def _get_participant_role_filters(
-    participant_roles: Optional[tuple[ParticipantRole, ...]],
-) -> list[ColumnElement]:
-    if participant_roles is None:
-        return []
-    later_participant = aliased(ReportParticipant)
-    later_role = (
-        select(later_participant.id)
-        .where(later_participant.report_id == ReportParticipant.report_id)
-        .where(later_participant.speaker_id == ReportParticipant.speaker_id)
-        .where(later_participant.first_ordinal <= Speech.ordinal)
-        .where(
-            or_(
-                col(later_participant.first_ordinal) > ReportParticipant.first_ordinal,
-                and_(
-                    col(later_participant.first_ordinal)
-                    == ReportParticipant.first_ordinal,
-                    col(later_participant.ordinal) > ReportParticipant.ordinal,
-                ),
-            )
-        )
-        .correlate_except(later_participant)
-    )
-    # NOTE: a member holds a role from the paragraph its first_ordinal names until their next role starts, so an asker's paragraphs after the answer are their follow-up, not their question; EXISTS and not a scalar subquery, because Postgres guessed a scalar subquery keeps 1 paragraph in 200 and scanned every speech row for a search with no words
-    paragraph_role_in_part = (
-        select(ReportParticipant.id)
-        .where(ReportParticipant.report_id == Speech.report_id)
-        .where(ReportParticipant.speaker_id == Speech.speaker_id)
-        .where(ReportParticipant.first_ordinal <= Speech.ordinal)
-        .where(col(ReportParticipant.role).in_(participant_roles))
-        .where(~later_role.exists())
-    )
-    return [paragraph_role_in_part.exists()]
 
 
 def _get_report_filters(
@@ -105,7 +64,6 @@ def _get_report_filters(
     report_type: Optional[ReportType],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
-    participant_roles: Optional[tuple[ParticipantRole, ...]],
 ) -> list[ColumnElement]:
     filters = []
     if parliament_number is not None:
@@ -120,7 +78,6 @@ def _get_report_filters(
         filters.append(Speech.report_id.not_in(excluded_report_ids))
     if report_ids is not None:
         filters.append(Speech.report_id.in_(report_ids))
-    filters.extend(_get_participant_role_filters(participant_roles))
     return filters
 
 
@@ -224,7 +181,6 @@ def _get_query_filters(
     excluded_speaker_patterns: tuple[str, ...],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
-    participant_roles: Optional[tuple[ParticipantRole, ...]],
 ) -> list[ColumnElement]:
     # NOTE: dates filter on the speech's own sitting date as midnight timestamps, because a date parameter makes Postgres compare the timestamp column with a date, which the rum index on transcript_tsv and sitting_date cannot take as an index condition
     filters = [get_match_filter(query, Speech.transcript_tsv, Speech.transcript)]
@@ -244,10 +200,6 @@ def _get_query_filters(
         filters.append(Speech.report_id.not_in(excluded_report_ids))
     if report_ids is not None:
         filters.append(Speech.report_id.in_(report_ids))
-    if participant_roles is not None:
-        # NOTE: only the three question types carry participant rows, so this keeps the same paragraphs; it lets the rum index leave out every other report type in a bitmap scan, where the role lookup alone read tens of thousands of scattered speech pages and passed the search timeout on production
-        filters.append(col(Speech.report_type).in_(_QUESTION_REPORT_TYPES))
-    filters.extend(_get_participant_role_filters(participant_roles))
     return filters
 
 
@@ -398,7 +350,6 @@ class CRUDSpeech:
         report_ids: list[int],
         report_search_units: tuple[ReportSearchUnit, ...],
         membership_ids: Optional[list[int]],
-        participant_roles: Optional[tuple[ParticipantRole, ...]],
     ) -> dict[Optional[int], int]:
         filters = [
             col(Speech.report_id).in_(report_ids),
@@ -410,7 +361,6 @@ class CRUDSpeech:
         ]
         if membership_ids is not None:
             filters.append(col(Speech.speaker_id).in_(membership_ids))
-        filters.extend(_get_participant_role_filters(participant_roles))
         found_unit_count = reduce(
             lambda left, right: left + right,
             [
@@ -462,7 +412,6 @@ class CRUDSpeech:
         excluded_speaker_patterns: tuple[str, ...],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
-        participant_roles: Optional[tuple[ParticipantRole, ...]],
         sort: SearchSort,
         limit: int,
         offset: int,
@@ -484,7 +433,6 @@ class CRUDSpeech:
             excluded_speaker_patterns,
             excluded_report_ids,
             report_ids,
-            participant_roles,
         )
         # NOTE: only a date-index order gets the Parliament's date range, because the rum index reads a range but not a Parliament, and the range made a relevance search read 25 times the buffers
         if parliament_number is not None and is_date_index_ordered:
@@ -527,7 +475,6 @@ class CRUDSpeech:
         report_type: Optional[ReportType],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
-        participant_roles: Optional[tuple[ParticipantRole, ...]],
         sort: SearchSort,
         limit: int,
         offset: int,
@@ -543,7 +490,6 @@ class CRUDSpeech:
                     report_type,
                     excluded_report_ids,
                     report_ids,
-                    participant_roles,
                 )
             )
             .order_by(*_get_browse_ordering(sort, Report.sitting_date))
@@ -564,7 +510,6 @@ class CRUDSpeech:
         report_type: Optional[ReportType],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
-        participant_roles: Optional[tuple[ParticipantRole, ...]],
         sort: SearchSort,
         limit: int,
         offset: int,
@@ -591,7 +536,6 @@ class CRUDSpeech:
                     report_type,
                     excluded_report_ids,
                     report_ids,
-                    participant_roles,
                 )
             )
             .order_by(*_get_browse_ordering(sort, Speech.sitting_date))
@@ -618,7 +562,6 @@ class CRUDSpeech:
         excluded_speaker_patterns: tuple[str, ...],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
-        participant_roles: Optional[tuple[ParticipantRole, ...]],
         limit: int,
     ) -> int:
         query_filters = _get_query_filters(
@@ -632,7 +575,6 @@ class CRUDSpeech:
             excluded_speaker_patterns,
             excluded_report_ids,
             report_ids,
-            participant_roles,
         )
         # NOTE: the count reads the Parliament's date range too, so the rum index on transcript_tsv and sitting_date reads only that span instead of every match
         if parliament_number is not None:
@@ -658,7 +600,6 @@ class CRUDSpeech:
         report_type: Optional[ReportType],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
-        participant_roles: Optional[tuple[ParticipantRole, ...]],
         limit: int,
     ) -> int:
         matching_ids = (
@@ -672,7 +613,6 @@ class CRUDSpeech:
                     report_type,
                     excluded_report_ids,
                     report_ids,
-                    participant_roles,
                 )
             )
             .limit(limit)
@@ -692,7 +632,6 @@ class CRUDSpeech:
         report_type: Optional[ReportType],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
-        participant_roles: Optional[tuple[ParticipantRole, ...]],
         limit: int,
     ) -> int:
         matching_ids = (
@@ -716,7 +655,6 @@ class CRUDSpeech:
                     report_type,
                     excluded_report_ids,
                     report_ids,
-                    participant_roles,
                 )
             )
             .limit(limit)
@@ -736,7 +674,6 @@ class CRUDSpeech:
         excluded_speaker_patterns: tuple[str, ...],
         excluded_report_ids: list[int],
         report_ids: list[int],
-        participant_roles: Optional[tuple[ParticipantRole, ...]],
     ) -> dict[int, int]:
         statement = (
             _get_with_report_required(
@@ -755,7 +692,6 @@ class CRUDSpeech:
                     excluded_speaker_patterns,
                     excluded_report_ids,
                     report_ids,
-                    participant_roles,
                 )
             )
             .group_by(Speech.report_id)
@@ -771,7 +707,6 @@ class CRUDSpeech:
         report_type: Optional[ReportType],
         excluded_report_ids: list[int],
         report_ids: list[int],
-        participant_roles: Optional[tuple[ParticipantRole, ...]],
     ) -> dict[int, int]:
         statement = (
             select(Speech.report_id, func.count())
@@ -784,7 +719,6 @@ class CRUDSpeech:
                     report_type,
                     excluded_report_ids,
                     report_ids,
-                    participant_roles,
                 )
             )
             .group_by(Speech.report_id)
@@ -804,7 +738,6 @@ class CRUDSpeech:
         report_type: Optional[ReportType],
         excluded_report_ids: list[int],
         report_ids: list[int],
-        participant_roles: Optional[tuple[ParticipantRole, ...]],
     ) -> dict[int, int]:
         statement = (
             _get_with_report_required(
@@ -827,7 +760,6 @@ class CRUDSpeech:
                     report_type,
                     excluded_report_ids,
                     report_ids,
-                    participant_roles,
                 )
             )
             .group_by(Speech.report_id)

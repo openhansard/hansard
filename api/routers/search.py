@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlmodel import Session
 
 from database.engine import get_search_session
-from enums import QuestionPart, ReportType, SearchSort
+from enums import ReportType, SearchSort
 from exceptions.base import ErrorCode
 from schemas.search import (
     SearchReportMatchesResponse,
@@ -19,7 +19,6 @@ from utils.api_docs_text import (
     PARAMETER_MINISTRY_DESCRIPTION,
     PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
     PARAMETER_PERSON_ID_REPORT_MATCHES_DESCRIPTION,
-    PARAMETER_QUESTION_PART_DESCRIPTION,
     PARAMETER_REPORT_QUERY_DESCRIPTION,
     PARAMETER_SEARCH_CONSTITUENCY_DESCRIPTION,
     SEARCH_REPORT_MATCHES_DESCRIPTION,
@@ -107,10 +106,6 @@ def search_speeches(
         le=MAX_INTEGER_COLUMN_VALUE,
         json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
     ),
-    question_part: Optional[QuestionPart] = Query(
-        description=PARAMETER_QUESTION_PART_DESCRIPTION,
-        default=None,
-    ),
     constituency: Optional[str] = Query(
         description=PARAMETER_SEARCH_CONSTITUENCY_DESCRIPTION,
         default=None,
@@ -165,7 +160,6 @@ def search_speeches(
         date_to,
         report_type,
         person_id,
-        question_part,
         constituency,
         act_sso_code,
         ministry_slug,
@@ -177,7 +171,6 @@ def search_speeches(
         date_to,
         report_type,
         person_id,
-        question_part,
         constituency,
         report_slug,
         act_sso_code,
@@ -333,10 +326,6 @@ def search_report_matches(
         le=MAX_INTEGER_COLUMN_VALUE,
         json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
     ),
-    question_part: Optional[QuestionPart] = Query(
-        description=PARAMETER_QUESTION_PART_DESCRIPTION,
-        default=None,
-    ),
     act_sso_code: Optional[str] = Query(
         description=PARAMETER_ACT_DESCRIPTION,
         default=None,
@@ -371,7 +360,6 @@ def search_report_matches(
         date_to,
         report_type,
         person_id,
-        question_part,
         act_sso_code,
         ministry_slug,
     )
@@ -382,7 +370,6 @@ def search_report_matches(
         date_to,
         report_type,
         person_id,
-        question_part,
         act_sso_code,
         ministry_slug,
         sort,
