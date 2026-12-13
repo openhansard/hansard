@@ -56,6 +56,11 @@ from utils.whole_sentence_headline import (
 _BEFORE_FIRST_SITTING = datetime(1900, 1, 1)
 _AFTER_LAST_SITTING = datetime(2100, 1, 1)
 _NO_SPEAKER_LABEL = ""
+_QUESTION_REPORT_TYPES = (
+    ReportType.ORAL_ANSWER,
+    ReportType.WRITTEN_ANSWER,
+    ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
+)
 
 
 def _get_participant_role_filters(
@@ -239,6 +244,9 @@ def _get_query_filters(
         filters.append(Speech.report_id.not_in(excluded_report_ids))
     if report_ids is not None:
         filters.append(Speech.report_id.in_(report_ids))
+    if participant_roles is not None:
+        # NOTE: only the three question types carry participant rows, so this keeps the same paragraphs; it lets the rum index leave out every other report type in a bitmap scan, where the role lookup alone read tens of thousands of scattered speech pages and passed the search timeout on production
+        filters.append(col(Speech.report_type).in_(_QUESTION_REPORT_TYPES))
     filters.extend(_get_participant_role_filters(participant_roles))
     return filters
 
