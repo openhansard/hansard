@@ -16,10 +16,12 @@ _UNSYNCHRONIZED_SEQUENTIAL_SCANS_OPTION = "-c synchronize_seqscans=off"
 _NO_PARALLEL_WORKERS_OPTION = "-c max_parallel_workers_per_gather=0"
 # NOTE: 8MB of work_mem, because rum sorts every match of a common word before it returns the first, and at the server's 2MB that sort spills to disk; 8MB took most of the gain, and the worst case is 3 running searches at 8MB each
 _SEARCH_WORK_MEM_OPTION = "-c work_mem=8MB"
+# NOTE: no JIT, because on the 3 December restore JIT changed no search's plan and made none faster, and the statements it compiled, report matches with a question part, ran up to about 0.5 s slower for the compile
+_NO_JIT_OPTION = "-c jit=off"
 _SEARCH_CONNECTION_OPTIONS = (
     f"{_READ_ONLY_OPTION} -c statement_timeout={_SEARCH_STATEMENT_TIMEOUT_MILLISECONDS}"
     f" {_UNSYNCHRONIZED_SEQUENTIAL_SCANS_OPTION} {_NO_PARALLEL_WORKERS_OPTION}"
-    f" {_SEARCH_WORK_MEM_OPTION}"
+    f" {_SEARCH_WORK_MEM_OPTION} {_NO_JIT_OPTION}"
 )
 _POOL_SIZE = 5
 _MAX_OVERFLOW = 5
