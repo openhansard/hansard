@@ -57,6 +57,12 @@ class _FakeReport:
     def get_all_ids_with_text_by_ids(self, report_ids: list[int]) -> list[int]:
         return []
 
+    def get_previous_sitting_date(self, sitting_date: datetime) -> None:
+        return None
+
+    def get_next_sitting_date(self, sitting_date: datetime) -> None:
+        return None
+
 
 class _FakeDivision:
     def __init__(self, session: Session):
