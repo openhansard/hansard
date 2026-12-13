@@ -2,7 +2,6 @@ import { BreadcrumbAct } from '@/components/acts/BreadcrumbAct'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ACT_SOURCE_LINK_LABEL } from '@/constants/acts/constants'
 import {
   CONTACT_EMAIL,
   UNDERLINED_LINK_CLASS_NAME,
@@ -29,10 +28,7 @@ export function SkeletonAct({ ssoCode }: SkeletonActProps) {
         breadcrumb={<BreadcrumbAct name={<Skeleton className="h-4 w-40" />} />}
         belowDescription={
           <p className="print-source text-muted-foreground text-sm">
-            Source:{' '}
-            <span className={UNDERLINED_LINK_CLASS_NAME}>
-              {ACT_SOURCE_LINK_LABEL}
-            </span>
+            <span className={UNDERLINED_LINK_CLASS_NAME}>Source</span>
           </p>
         }
       />

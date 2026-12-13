@@ -8,17 +8,13 @@ import { NoticeErrorAct } from '@/components/acts/NoticeErrorAct'
 import { NoticeNotFoundAct } from '@/components/acts/NoticeNotFoundAct'
 import { SkeletonAct } from '@/components/acts/SkeletonAct'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
+import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { TextSource } from '@/components/layout/TextSource'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
-import {
-  ACT_SOURCE_LINK_LABEL,
-  ACT_TITLE_SUFFIX,
-  ALL_EVENTS_TAB,
-} from '@/constants/acts/constants'
+import { ACT_TITLE_SUFFIX, ALL_EVENTS_TAB } from '@/constants/acts/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
   countActEventsByKind,
@@ -96,11 +92,9 @@ export const Route = createFileRoute('/acts/$ssoCode')({
             )
           }
           belowDescription={
-            <TextSource
-              sourceName={ACT_SOURCE_LINK_LABEL}
-              sittingDate={null}
-              officialRecordUrl={data.sso_url}
-            />
+            <p className="print-source text-muted-foreground text-sm">
+              <LinkExternal href={data.sso_url}>Source</LinkExternal>
+            </p>
           }
           breadcrumb={<BreadcrumbAct name={data.title} />}
         />
