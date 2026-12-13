@@ -252,6 +252,18 @@ class CRUDReport:
         )
         return list(self.session.exec(statement).all())
 
+    def get_previous_sitting_date(self, sitting_date: datetime) -> Optional[datetime]:
+        statement = select(func.max(Report.sitting_date)).where(
+            Report.sitting_date < sitting_date
+        )
+        return self.session.exec(statement).one()
+
+    def get_next_sitting_date(self, sitting_date: datetime) -> Optional[datetime]:
+        statement = select(func.min(Report.sitting_date)).where(
+            Report.sitting_date > sitting_date
+        )
+        return self.session.exec(statement).one()
+
     def get_all_ids_by_ids(
         self, report_ids: list[int], limit: int, offset: int
     ) -> list[int]:

@@ -57,6 +57,8 @@ class GetSittingResponse(BaseModel):
     volume_number: int
     sitting_number: Optional[int]
     session_number: Optional[int]
+    previous_sitting_date: Optional[date]
+    next_sitting_date: Optional[date]
     reports: list[SittingReportData]
     is_attendance_available: bool
     attendance: list[AttendanceData]

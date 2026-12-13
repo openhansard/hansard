@@ -908,6 +908,8 @@ def test_a_sitting_page_links_each_report_of_the_sitting(
             volume_number=96,
             sitting_number=39,
             session_number=1,
+            previous_sitting_date=None,
+            next_sitting_date=None,
             reports=[
                 _get_sitting_report("bill-1", "SUPPLY <BILL>", "Second Reading"),
                 _get_sitting_report("00069110-ZZ_1#id004-budget", "BUDGET", ""),

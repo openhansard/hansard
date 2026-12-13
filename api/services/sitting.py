@@ -356,8 +356,17 @@ def _get_attendance_sort_key(attendance: AttendanceData) -> tuple[bool, str]:
     )
 
 
+def _get_neighbour_sitting_date(
+    neighbour_datetime: Optional[datetime],
+) -> Optional[date]:
+    if neighbour_datetime is None:
+        return None
+    return neighbour_datetime.date()
+
+
 def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
     sitting = _get_validated_sitting(sitting_date, session)
+    sitting_datetime = datetime.combine(sitting_date, time.min)
     reports = _get_validated_reports(sitting_date, session)
     report_ids_with_text = set(
         CRUDReport(session).get_all_ids_with_text_by_ids(
@@ -408,6 +417,12 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
         volume_number=reports[0].volume_number,
         sitting_number=max(sitting_numbers, default=None),
         session_number=sitting.session_no,
+        previous_sitting_date=_get_neighbour_sitting_date(
+            CRUDReport(session).get_previous_sitting_date(sitting_datetime)
+        ),
+        next_sitting_date=_get_neighbour_sitting_date(
+            CRUDReport(session).get_next_sitting_date(sitting_datetime)
+        ),
         reports=[
             SittingReportData(
                 report_slug=get_report_slug(report.report_id),
