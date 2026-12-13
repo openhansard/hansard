@@ -16,6 +16,8 @@ const ATTENDANCE_ROW_RUN_COUNTS = [9, 2]
 
 const ATTENDANCE_ROW_KEYS = [AttendanceRowKey.PRESENT, AttendanceRowKey.ABSENT]
 
+const NEIGHBOUR_COUNT = 2
+
 const REPORT_RUN_LINE_WIDTHS = [
   ['w-3/5'],
   ['w-4/5', 'w-2/3', 'w-3/4', 'w-1/2', 'w-3/5'],
@@ -98,6 +100,14 @@ export function SkeletonSitting({ canListMinutes }: SkeletonSittingProps) {
             </div>
           ))}
         </div>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2 sm:gap-8 print:hidden">
+        {Array.from({ length: NEIGHBOUR_COUNT }, (_, neighbourIndex) => (
+          <div key={neighbourIndex}>
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-5 w-32" />
+          </div>
+        ))}
       </div>
       <SkeletonSource sittingDate={undefined} />
     </div>

@@ -47,6 +47,8 @@ export interface GetSittingResponse {
   volume_number: number
   sitting_number: number | null
   session_number: number | null
+  previous_sitting_date: string | null
+  next_sitting_date: string | null
   reports: SittingReportData[]
   is_attendance_available: boolean
   attendance: AttendanceData[]

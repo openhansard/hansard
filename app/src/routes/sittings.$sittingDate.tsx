@@ -13,6 +13,7 @@ import { TextSource } from '@/components/layout/TextSource'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { BreadcrumbSitting } from '@/components/sittings/BreadcrumbSitting'
 import { ChartAttendance } from '@/components/sittings/ChartAttendance'
+import { ListSittingNeighbours } from '@/components/sittings/ListSittingNeighbours'
 import { ListSittingReports } from '@/components/sittings/ListSittingReports'
 import { NoticeAttendanceUnavailable } from '@/components/sittings/NoticeAttendanceUnavailable'
 import { NoticeErrorSitting } from '@/components/sittings/NoticeErrorSitting'
@@ -200,6 +201,10 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
             <ListAttachedFiles notes={attachedFileNotes.notes} />
           </section>
         )}
+        <ListSittingNeighbours
+          previousSittingDate={data.previous_sitting_date}
+          nextSittingDate={data.next_sitting_date}
+        />
         {isLoadingAttachedFiles ? (
           <SkeletonSource sittingDate={data.sitting_date} />
         ) : (
