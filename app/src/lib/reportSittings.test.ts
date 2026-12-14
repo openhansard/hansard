@@ -1,8 +1,4 @@
-import {
-  getSittingHeadingId,
-  getSittingsToShow,
-  groupReportsBySitting,
-} from '@/lib/reportSittings'
+import { getSittingsToShow, groupReportsBySitting } from '@/lib/reportSittings'
 import { describe, expect, it } from 'vitest'
 
 function buildReport(slug: string, sittingDate: string) {
@@ -60,11 +56,5 @@ describe('getSittingsToShow', () => {
 
   it('shows nothing when the only sitting is held back', () => {
     expect(getSittingsToShow(sittings.slice(0, 1), true)).toEqual([])
-  })
-})
-
-describe('getSittingHeadingId', () => {
-  it('names the heading by the sitting date', () => {
-    expect(getSittingHeadingId('2026-11-04')).toBe('sitting-2026-11-04')
   })
 })

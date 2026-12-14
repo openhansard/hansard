@@ -1,14 +1,9 @@
-import { HeadingSection } from '@/components/layout/HeadingSection'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
 import { ListReportRuns } from '@/components/reports/ListReportRuns'
 import { SkeletonReportsBySitting } from '@/components/reports/SkeletonReportsBySitting'
 import type { ReportType } from '@/constants/reports/enums'
 import { formatSittingDate } from '@/lib/format'
-import {
-  getSittingHeadingId,
-  getSittingsToShow,
-  groupReportsBySitting,
-} from '@/lib/reportSittings'
+import { getSittingsToShow, groupReportsBySitting } from '@/lib/reportSittings'
 import type { ReactNode } from 'react'
 import { useEffect, useEffectEvent } from 'react'
 
@@ -62,12 +57,9 @@ export function ListReportsBySitting<
     <div className="space-y-8">
       {sittings.map((sitting) => (
         <div key={sitting.sittingDate} className="space-y-2">
-          <HeadingSection
-            id={getSittingHeadingId(sitting.sittingDate)}
-            name={formatSittingDate(sitting.sittingDate)}
-            headingClassName="font-serif text-lg lg:text-xl"
-            level="h3"
-          />
+          <h3 className="font-serif text-lg lg:text-xl">
+            {formatSittingDate(sitting.sittingDate)}
+          </h3>
           <ListReportRuns
             reports={sitting.reports}
             headingLevel="h4"

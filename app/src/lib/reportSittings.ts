@@ -3,10 +3,6 @@ export interface ReportSitting<T extends { sitting_date: string }> {
   reports: T[]
 }
 
-export function getSittingHeadingId(sittingDate: string): string {
-  return `sitting-${sittingDate}`
-}
-
 // Both lists arrive newest sitting first, so the reports of one sitting are
 // side by side and a sitting never comes back later.
 export function groupReportsBySitting<T extends { sitting_date: string }>(
