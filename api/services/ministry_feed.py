@@ -13,6 +13,7 @@ from settings import settings
 from utils.atom_feed import AtomEntry, get_atom_feed_xml
 from utils.page_address import (
     get_ministry_feed_path,
+    get_ministry_feed_title,
     get_ministry_path,
     get_report_path,
 )
@@ -29,7 +30,6 @@ _FIRST_SITTING_DATE_OF_ARCHIVE = date(1955, 4, 22)
 _SUMMARY_SEPARATOR = ". "
 _NO_SUBTITLE = ""
 
-_FEED_TITLE_PREFIX = "Questions to "
 _FEED_SUBTITLE = "The newest 100 reports in the Official Report with questions put to this ministry. Includes written answers. Open Hansard is unofficial."
 
 
@@ -54,10 +54,6 @@ def _get_entry(report: Report, site_origin: str) -> AtomEntry:
         summary=_get_entry_summary(report),
         is_summary_html=False,
     )
-
-
-def get_ministry_feed_title(ministry_name: str) -> str:
-    return f"{_FEED_TITLE_PREFIX}{ministry_name}"
 
 
 def get_ministry_page_slug(ministry_slug: str, session: Session) -> str:

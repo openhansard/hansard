@@ -15,6 +15,7 @@ from utils.site_address import (
 
 _NO_ANCHOR = ""
 _FEED_FILE_NAME = "feed.xml"
+_MINISTRY_FEED_TITLE_PREFIX = "Questions to "
 _SPEECH_ORDINAL_PARAMETER = "s"
 _SPEECH_ANCHOR_PARAMETER = "q"
 
@@ -47,6 +48,10 @@ def get_ministry_path(ministry_slug: str) -> str:
 
 def get_ministry_feed_path(ministry_slug: str) -> str:
     return f"{get_ministry_path(ministry_slug)}/{_FEED_FILE_NAME}"
+
+
+def get_ministry_feed_title(ministry_name: str) -> str:
+    return f"{_MINISTRY_FEED_TITLE_PREFIX}{ministry_name}"
 
 
 def get_sitting_path(sitting_date: date) -> str:

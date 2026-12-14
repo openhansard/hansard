@@ -16,7 +16,6 @@ from crud.minutes_attendance_office import CRUDMinutesAttendanceOffice
 from crud.office_printed_range import CRUDOfficePrintedRange
 from crud.office_title_ministry import CRUDOfficeTitleMinistry
 from crud.person import CRUDPerson
-from crud.report import CRUDReport
 from database.attendance_office import AttendanceOffice
 from database.legislative_assembly import LegislativeAssembly
 from database.ministry import Ministry
@@ -43,16 +42,15 @@ from middleware.ministry_page import (
     MinistryPagePart,
     MinistryPageReading,
     fill_ministry_page_reading_cache,
+    get_ministry_ids_with_questions,
     get_ministry_page_by_name_and_date,
     get_ministry_page_by_slug,
-    get_ministry_page_ministry_ids,
     get_ministry_page_reading,
+    is_ministry_page_former,
     is_ministry_page_printed_at,
+    is_ministry_page_with_questions,
 )
 from middleware.office_lane_range import OfficeLaneRange
-from middleware.takedown import (
-    get_taken_down_report_ids,
-)
 from schemas.office import (
     GetAllMinistriesResponse,
     GetMinistryResponse,
@@ -684,27 +682,6 @@ def _get_former_entry_sort_key(entry: MinistryIndexEntryData) -> tuple[date, str
     return (entry.first_sitting_date, entry.name)
 
 
-def _get_ministry_ids_with_questions(session: Session) -> set[int]:
-    return set(
-        CRUDReport(session).get_all_ministry_ids_by_report_put_to_excluding_report_ids(
-            get_taken_down_report_ids(session)
-        )
-    )
-
-
-def _is_ministry_page_with_questions(
-    ministry_page: MinistryPage,
-    ministry_page_reading: MinistryPageReading,
-    ministry_ids_with_questions: set[int],
-) -> bool:
-    return ministry_page.kind == MinistryPageKind.MINISTRY and any(
-        ministry_id in ministry_ids_with_questions
-        for ministry_id in get_ministry_page_ministry_ids(
-            ministry_page_reading, ministry_page
-        )
-    )
-
-
 def _get_uncached_all_ministries(session: Session) -> GetAllMinistriesResponse:
     ministry_page_reading = get_ministry_page_reading(session)
     latest_sitting_date = ministry_page_reading.latest_sitting_date
@@ -741,7 +718,7 @@ def _get_uncached_all_ministries(session: Session) -> GetAllMinistriesResponse:
             for office_lane_range in latest_office_lane_ranges
         ]
     )
-    ministry_ids_with_questions = _get_ministry_ids_with_questions(session)
+    ministry_ids_with_questions = get_ministry_ids_with_questions(session)
     ranked_ministries: list[_RankedMinistryIndexEntry] = []
     ranked_portfolios: list[_RankedMinistryIndexEntry] = []
     offices: list[MinistryIndexEntryData] = []
@@ -755,7 +732,7 @@ def _get_uncached_all_ministries(session: Session) -> GetAllMinistriesResponse:
             _get_index_holders(holder_lane_ranges, membership_id_to_person),
             is_printed,
             ministry_page_reading.ministry_id_to_ministry,
-            _is_ministry_page_with_questions(
+            is_ministry_page_with_questions(
                 ministry_page, ministry_page_reading, ministry_ids_with_questions
             ),
         )
@@ -1095,12 +1072,7 @@ def _get_uncached_ministry(
     return GetMinistryResponse(
         slug=ministry_page.slug,
         name=ministry_page.name,
-        is_former=(
-            ministry_page.kind != MinistryPageKind.OFFICE
-            and not is_ministry_page_printed_at(
-                ministry_page, ministry_page_reading.latest_sitting_date
-            )
-        ),
+        is_former=is_ministry_page_former(ministry_page, ministry_page_reading),
         names=[
             _get_printed_name_data(part, ministry_page_reading.ministry_id_to_ministry)
             for part in ministry_page.parts
@@ -1108,7 +1080,7 @@ def _get_uncached_ministry(
         ],
         see_also=_get_see_also_datas(ministry_page_reading, ministry_page),
         holders=_get_ministry_page_holder_datas(ministry_page, session),
-        is_ministry_with_questions=_is_ministry_page_with_questions(
+        is_ministry_with_questions=is_ministry_page_with_questions(
             ministry_page, ministry_page_reading, ministry_ids_with_questions
         ),
     )
@@ -1118,7 +1090,7 @@ def fill_ministry_caches(session: Session) -> None:
     global _cached_ministry_slug_to_ministry_response, _cached_all_ministries
     fill_ministry_page_reading_cache(session)
     ministry_page_reading = get_ministry_page_reading(session)
-    ministry_ids_with_questions = _get_ministry_ids_with_questions(session)
+    ministry_ids_with_questions = get_ministry_ids_with_questions(session)
     _cached_ministry_slug_to_ministry_response = {
         ministry_page.slug: _get_uncached_ministry(
             ministry_page, ministry_page_reading, ministry_ids_with_questions, session
@@ -1149,7 +1121,7 @@ def get_ministry(ministry_slug: str, session: Session) -> GetMinistryResponse:
     return _get_uncached_ministry(
         ministry_page,
         ministry_page_reading,
-        _get_ministry_ids_with_questions(session),
+        get_ministry_ids_with_questions(session),
         session,
     )
 

@@ -14,7 +14,6 @@ from sqlmodel import Session
 from database.ministry import Ministry
 from database.report import Report
 from enums import ReportType
-from exceptions.office import OfficeMinistryNotFoundException
 from gateway import analytics as analytics_gateway
 from middleware import ministry_report as ministry_report_middleware
 from middleware.ministry_page import (
@@ -23,7 +22,6 @@ from middleware.ministry_page import (
     MinistryPagePart,
     MinistryPageReading,
 )
-from schemas.office import GetMinistryResponse
 from services import feed_count as feed_count_service
 from services import ministry_report as ministry_report_service
 from services import preview as preview_service
@@ -555,48 +553,45 @@ def test_an_office_a_portfolio_and_an_unknown_slug_have_no_list(
     assert response.json()["detail"]["error_code"] == "office.ministry_not_found"
 
 
-def _get_ministry_response(
-    slug: str, name: str, is_former: bool, is_ministry_with_questions: bool
-) -> GetMinistryResponse:
-    return GetMinistryResponse(
-        slug=slug,
-        name=name,
-        is_former=is_former,
-        names=[],
-        see_also=[],
-        holders=[],
-        is_ministry_with_questions=is_ministry_with_questions,
-    )
-
-
 @pytest.mark.parametrize(
-    ("is_former", "is_ministry_with_questions", "feed_title"),
+    ("ministry_slug", "is_former", "ministry_ids_with_questions", "feed_title"),
     [
-        (False, True, "Questions to Health"),
-        (True, True, ""),
-        (False, False, ""),
-        (True, False, ""),
+        ("health", False, {_HEALTH_MINISTRY_ID}, "Questions to Health"),
+        ("health", True, {_HEALTH_MINISTRY_ID}, ""),
+        ("health", False, set(), ""),
+        ("health", True, set(), ""),
+        ("coordinating-health", False, {_HEALTH_MINISTRY_ID}, ""),
+        ("speaker", False, {_HEALTH_MINISTRY_ID}, ""),
     ],
 )
 def test_only_a_ministry_held_today_with_questions_carries_a_feed_title(
     monkeypatch: pytest.MonkeyPatch,
+    ministry_slug: str,
     is_former: bool,
-    is_ministry_with_questions: bool,
+    ministry_ids_with_questions: set[int],
     feed_title: str,
 ) -> None:
     monkeypatch.setattr(preview_service, "_cache_key_to_cached_preview", {})
     monkeypatch.setattr(
+        preview_service, "get_ministry_page_reading", lambda session: _get_reading()
+    )
+    monkeypatch.setattr(
         preview_service,
-        "get_ministry",
-        lambda ministry_slug, session: _get_ministry_response(
-            "health", "Health", is_former, is_ministry_with_questions
-        ),
+        "is_ministry_page_former",
+        lambda ministry_page, ministry_page_reading: is_former,
+    )
+    monkeypatch.setattr(
+        preview_service,
+        "get_ministry_ids_with_questions",
+        lambda session: ministry_ids_with_questions,
     )
 
-    preview = preview_service.get_preview("/ministries/health", None, None, MagicMock())
+    preview = preview_service.get_preview(
+        f"/ministries/{ministry_slug}", None, None, MagicMock()
+    )
 
     assert preview.is_found
-    assert preview.path == "/ministries/health"
+    assert preview.path == f"/ministries/{ministry_slug}"
     assert preview.ministry_feed_title == feed_title
 
 
@@ -604,13 +599,9 @@ def test_an_unknown_ministry_slug_carries_no_feed_title(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(preview_service, "_cache_key_to_cached_preview", {})
-
-    def get_missing_ministry(
-        ministry_slug: str, session: Session
-    ) -> GetMinistryResponse:
-        raise OfficeMinistryNotFoundException
-
-    monkeypatch.setattr(preview_service, "get_ministry", get_missing_ministry)
+    monkeypatch.setattr(
+        preview_service, "get_ministry_page_reading", lambda session: _get_reading()
+    )
 
     preview = preview_service.get_preview(
         "/ministries/nowhere", None, None, MagicMock()

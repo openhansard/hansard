@@ -7,6 +7,7 @@ from sqlmodel import Session
 
 from crud.ministry import CRUDMinistry
 from crud.ministry_see_also import CRUDMinistrySeeAlso
+from crud.report import CRUDReport
 from database.ministry import Ministry
 from database.ministry_see_also import MinistrySeeAlso
 from enums import MinistrySeeAlsoKind
@@ -15,6 +16,7 @@ from middleware.office_lane_range import (
     OfficeLaneRange,
     get_lane_name_to_office_lane_ranges,
 )
+from middleware.takedown import get_taken_down_report_ids
 from utils.effective_date import get_effective_date
 from utils.ministry_slug import get_ministry_slug
 
@@ -451,4 +453,35 @@ def is_ministry_page_printed_at(
         office_lane_range.printed_range.last_sitting_date.date() == latest_sitting_date
         for part in ministry_page.parts
         for office_lane_range in part.lane_ranges
+    )
+
+
+def is_ministry_page_former(
+    ministry_page: MinistryPage, ministry_page_reading: MinistryPageReading
+) -> bool:
+    return ministry_page.kind != MinistryPageKind.OFFICE and not (
+        is_ministry_page_printed_at(
+            ministry_page, ministry_page_reading.latest_sitting_date
+        )
+    )
+
+
+def get_ministry_ids_with_questions(session: Session) -> set[int]:
+    return set(
+        CRUDReport(session).get_all_ministry_ids_by_report_put_to_excluding_report_ids(
+            get_taken_down_report_ids(session)
+        )
+    )
+
+
+def is_ministry_page_with_questions(
+    ministry_page: MinistryPage,
+    ministry_page_reading: MinistryPageReading,
+    ministry_ids_with_questions: set[int],
+) -> bool:
+    return ministry_page.kind == MinistryPageKind.MINISTRY and any(
+        ministry_id in ministry_ids_with_questions
+        for ministry_id in get_ministry_page_ministry_ids(
+            ministry_page_reading, ministry_page
+        )
     )

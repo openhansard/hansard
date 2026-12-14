@@ -5,6 +5,7 @@ import pytest
 from sqlmodel import Session
 
 from enums import ReportType
+from middleware import ministry_page as ministry_page_middleware
 from middleware import page_text
 from middleware.ministry_page import (
     MinistryPage,
@@ -70,7 +71,7 @@ def test_only_a_ministry_page_with_a_question_put_to_it_has_questions(
         return [_MINISTRY_ID]
 
     monkeypatch.setattr(
-        office_service, "get_ministry_page_ministry_ids", get_one_ministry_id
+        ministry_page_middleware, "get_ministry_page_ministry_ids", get_one_ministry_id
     )
     ministry_page = MinistryPage(slug="health", name="Health", kind=kind, parts=[])
     ministry_page_reading = MinistryPageReading(
@@ -82,7 +83,7 @@ def test_only_a_ministry_page_with_a_question_put_to_it_has_questions(
     )
 
     assert (
-        office_service._is_ministry_page_with_questions(
+        ministry_page_middleware.is_ministry_page_with_questions(
             ministry_page, ministry_page_reading, ministry_ids_with_questions
         )
         is is_expected_with_questions
