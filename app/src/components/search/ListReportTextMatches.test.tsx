@@ -4,6 +4,7 @@ import { ListReportTextMatches } from '@/components/search/ListReportTextMatches
 import { ListSpeechMatches } from '@/components/search/ListSpeechMatches'
 import { TextReportMatchesLink } from '@/components/search/TextReportMatchesLink'
 import { ReportType } from '@/constants/reports/enums'
+import { SearchSort } from '@/constants/search/enums'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -79,12 +80,17 @@ function renderList(results: ReportTextMatchData[]) {
   return renderInRouter(
     <ListReportTextMatches
       results={results}
+      sort={SearchSort.RELEVANCE}
       hasWords
       exactWord={undefined}
       highlightWords="elected presidency"
       totalCount={results.length}
       isTotalCapped={false}
       sortControl={undefined}
+      hasNextPage={false}
+      isFetchingNextPage={false}
+      isFetchNextPageError={false}
+      onLoadMore={() => {}}
     />,
     '/search'
   )

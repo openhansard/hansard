@@ -32,6 +32,7 @@ import { NoticeErrorSearchWildcardRootTooShort } from '@/components/search/Notic
 import { NoticeSearchActNotFound } from '@/components/search/NoticeSearchActNotFound'
 import { NoticeSearchConstituencyNotFound } from '@/components/search/NoticeSearchConstituencyNotFound'
 import { NoticeSearchMinistryNotFound } from '@/components/search/NoticeSearchMinistryNotFound'
+import { SkeletonReportTextMatches } from '@/components/search/SkeletonReportTextMatches'
 import { SkeletonSearchResults } from '@/components/search/SkeletonSearchResults'
 import { TextReportMatchesLink } from '@/components/search/TextReportMatchesLink'
 import { TextSearchNote } from '@/components/search/TextSearchNote'
@@ -470,7 +471,6 @@ export const Route = createFileRoute('/search')({
             hasCountLine
             hasWordFormsNote={hasWords}
             exactWord={exactWord}
-            hasSnippets
             pluralNoun={hasWords ? 'paragraph matches' : 'paragraphs'}
             sortControl={renderSortControl()}
           />
@@ -547,7 +547,6 @@ export const Route = createFileRoute('/search')({
                 hasCountLine={false}
                 hasWordFormsNote={false}
                 exactWord={undefined}
-                hasSnippets
               />
             }
             // NOTE: the pages hold every report among the counted matches, and a report's other matches open under it, so only a capped count leaves matches out
@@ -562,12 +561,11 @@ export const Route = createFileRoute('/search')({
     function renderReportMatches() {
       if (reportMatches.isLoading || isLoadingPersonMatches)
         return (
-          <SkeletonSearchResults
-            rowCount={SEARCH_SKELETON_ROW_COUNT}
+          <SkeletonReportTextMatches
+            sort={reportMatchesSort}
             hasCountLine
             hasWordFormsNote={hasWords}
             exactWord={exactWord}
-            hasSnippets={false}
             pluralNoun={
               hasWords ? REPORT_MATCHES_PLURAL_NOUN : REPORTS_PLURAL_NOUN
             }
@@ -619,37 +617,22 @@ export const Route = createFileRoute('/search')({
       const [firstPage] = reportMatches.data.pages
       const results = reportMatches.data.pages.flatMap((page) => page.results)
       return (
-        <div className="space-y-4">
-          <ListReportTextMatches
-            results={results}
-            hasWords={hasWords}
-            exactWord={exactWord}
-            highlightWords={hasWords ? words : undefined}
-            totalCount={firstPage.total_count}
-            isTotalCapped={firstPage.is_total_capped}
-            sortControl={renderSortControl()}
-          />
-          <PaginationInfiniteScroll
-            hasNextPage={
-              reportMatches.hasNextPage && !reportMatches.isPlaceholderData
-            }
-            isFetchingNextPage={reportMatches.isFetchingNextPage}
-            isFetchNextPageError={reportMatches.isFetchNextPageError}
-            onLoadMore={loadMoreReportMatches}
-            loadingRows={
-              <SkeletonSearchResults
-                rowCount={NEXT_PAGE_SKELETON_ROW_COUNT}
-                hasCountLine={false}
-                hasWordFormsNote={false}
-                exactWord={undefined}
-                hasSnippets={false}
-              />
-            }
-            shownCount={results.length}
-            totalCount={firstPage.total_count}
-            isTotalCapped={firstPage.is_total_capped}
-          />
-        </div>
+        <ListReportTextMatches
+          results={results}
+          sort={reportMatchesSort}
+          hasWords={hasWords}
+          exactWord={exactWord}
+          highlightWords={hasWords ? words : undefined}
+          totalCount={firstPage.total_count}
+          isTotalCapped={firstPage.is_total_capped}
+          sortControl={renderSortControl()}
+          hasNextPage={
+            reportMatches.hasNextPage && !reportMatches.isPlaceholderData
+          }
+          isFetchingNextPage={reportMatches.isFetchingNextPage}
+          isFetchNextPageError={reportMatches.isFetchNextPageError}
+          onLoadMore={loadMoreReportMatches}
+        />
       )
     }
 

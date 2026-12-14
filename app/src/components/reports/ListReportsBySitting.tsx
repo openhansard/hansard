@@ -20,6 +20,8 @@ interface ListReportsBySittingProps<
   isFetchNextPageError: boolean
   onLoadMore: () => void
   renderLine: (report: T) => ReactNode
+  totalCount?: number
+  isTotalCapped?: boolean
 }
 
 export function ListReportsBySitting<
@@ -35,6 +37,8 @@ export function ListReportsBySitting<
   isFetchNextPageError,
   onLoadMore,
   renderLine,
+  totalCount,
+  isTotalCapped,
 }: ListReportsBySittingProps<T>) {
   const isLastSittingHeldBack = hasNextPage && !isFetchNextPageError
   const sittings = getSittingsToShow(
@@ -74,6 +78,8 @@ export function ListReportsBySitting<
         onLoadMore={onLoadMore}
         loadingRows={<SkeletonReportsBySitting />}
         shownCount={reports.length}
+        totalCount={totalCount}
+        isTotalCapped={isTotalCapped}
       />
     </div>
   )
