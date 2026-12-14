@@ -63,6 +63,7 @@ from schemas.office import (
     MinistryPageHolderData,
     MinistryPrintedNameData,
     MinistryRenameData,
+    MinistryReportData,
     MinistrySeeAlsoData,
     MinutesTitleData,
     OfficeMisreadData,
@@ -104,6 +105,7 @@ from schemas.sitting import (
 )
 from services import act as act_service
 from services import coverage as coverage_service
+from services import ministry_report as ministry_report_service
 from services import minutes as minutes_service
 from services import office as office_service
 from services import parliament as parliament_service
@@ -643,6 +645,7 @@ _PERSON_REPORTS_HEADING = "Reports"
 _PERSON_SPEECHES_LINK_TEXT = "Search this person's speeches"
 _NO_PERSON_REPORTS_NOTE = "The archive has no paragraphs credited to {person_name}."
 _FIRST_PAGE = 1
+_NO_ANCHOR = ""
 _ALL_PERSON_REPORTS_PAGE_SIZE = 1_000_000
 _PERSON_PARAMETER = "person"
 _PARLIAMENTS_HEADING = "Parliaments"
@@ -2326,18 +2329,34 @@ def _get_membership_row_html(
     )
 
 
-# NOTE: no <time> here, unlike the report, sitting and search pages. Zotero, which Wikipedia's Cite button uses, takes the first <time datetime> as the page's date, and a person page has no date of its own, so a <time> would date it by its newest report
+# NOTE: no <time> here, unlike the report, sitting and search pages. Zotero, which Wikipedia's Cite button uses, takes the first <time datetime> as the page's date, and a person or ministry page has no date of its own, so a <time> would date it by its newest report
+def _get_report_item_html(
+    report_slug: str,
+    title: str,
+    sitting_date: date,
+    report_type: str,
+    anchor: str,
+) -> str:
+    return (
+        f'<li><a href="{REPORT_PATH_PREFIX}{escape(quote(report_slug, safe=NO_SAFE_CHARACTERS))}{anchor}">'
+        f"{escape(title)}</a>, "
+        f"{escape(get_sitting_date_label(sitting_date))}, "
+        f"{escape(get_report_type_label(report_type))}</li>"
+    )
+
+
 def _get_person_report_item_html(report: PersonReportData) -> str:
     anchor = (
         ""
         if report.first_speech_ordinal is None
         else f"#s{report.first_speech_ordinal}"
     )
-    return (
-        f'<li><a href="{REPORT_PATH_PREFIX}{escape(quote(report.report_slug, safe=NO_SAFE_CHARACTERS))}{anchor}">'
-        f"{escape(report.title)}</a>, "
-        f"{escape(get_sitting_date_label(report.sitting_date))}, "
-        f"{escape(get_report_type_label(report.report_type))}</li>"
+    return _get_report_item_html(
+        report.report_slug,
+        report.title,
+        report.sitting_date,
+        report.report_type,
+        anchor,
     )
 
 
@@ -3269,6 +3288,10 @@ _PRINTED_AS_HEADING = "Printed as"
 _SEE_ALSO_HEADING = "See also"
 _MINISTRY_SEARCH_LINK_TEXT = "Search questions to this ministry"
 _MINISTRY_PARAMETER = "ministry"
+_MINISTRY_REPORTS_HEADING = "Questions"
+_QUESTION_NOUN = "question"
+_QUESTIONS_NOUN = "questions"
+_ALL_MINISTRY_REPORTS_PAGE_SIZE = 1_000_000
 _MINISTRY_NAME_SLOT = "{name}"
 _MINISTRY_DATE_SLOT = "{date}"
 _MINISTRY_VACANT_TEMPLATE = "Vacant since {date}"
@@ -3905,7 +3928,51 @@ def _get_ministry_search_lines(response: GetMinistryResponse) -> list[str]:
     ]
 
 
-def _get_ministry_html(response: GetMinistryResponse) -> str:
+def _get_ministry_parliament_report_lines(
+    parliament_number: int, reports: list[MinistryReportData]
+) -> list[str]:
+    return [
+        f"<h3>{escape(_get_parliament_label(parliament_number))}</h3>",
+        "<ol>",
+        *[
+            _get_report_item_html(
+                report.report_slug,
+                report.title,
+                report.sitting_date,
+                report.report_type,
+                _NO_ANCHOR,
+            )
+            for report in reports
+        ],
+        "</ol>",
+    ]
+
+
+def _get_ministry_report_lines(reports: list[MinistryReportData]) -> list[str]:
+    if reports == []:
+        return []
+    parliament_number_to_reports: dict[int, list[MinistryReportData]] = {}
+    for report in reports:
+        parliament_number_to_reports.setdefault(report.parliament_number, []).append(
+            report
+        )
+    noun = _QUESTION_NOUN if len(reports) == 1 else _QUESTIONS_NOUN
+    return [
+        f"<h2>{_MINISTRY_REPORTS_HEADING}</h2>",
+        f"<p>{len(reports):,} {noun}</p>",
+        *[
+            line
+            for parliament_number in sorted(parliament_number_to_reports, reverse=True)
+            for line in _get_ministry_parliament_report_lines(
+                parliament_number, parliament_number_to_reports[parliament_number]
+            )
+        ],
+    ]
+
+
+def _get_ministry_html(
+    response: GetMinistryResponse, reports: list[MinistryReportData]
+) -> str:
     return _LINE_SEPARATOR.join(
         [
             _PAGE_TEXT_START,
@@ -3915,6 +3982,7 @@ def _get_ministry_html(response: GetMinistryResponse) -> str:
             *_get_ministry_printed_as_lines(response),
             *_get_ministry_lane_lines(response),
             *_get_ministry_see_also_lines(response),
+            *_get_ministry_report_lines(reports),
             "</main>",
         ]
     )
@@ -3931,8 +3999,19 @@ def _get_ministries_page_text_html() -> str:
 def _get_ministry_page_text_html(ministry_slug: str) -> str:
     try:
         with Session(engine) as session:
+            ministry = office_service.get_ministry(ministry_slug, session)
             return _get_ministry_html(
-                office_service.get_ministry(ministry_slug, session)
+                ministry,
+                (
+                    ministry_report_service.get_ministry_reports(
+                        ministry.slug,
+                        _FIRST_PAGE,
+                        _ALL_MINISTRY_REPORTS_PAGE_SIZE,
+                        session,
+                    ).reports
+                    if ministry.is_ministry_with_questions
+                    else []
+                ),
             )
     except OfficeMinistryNotFoundException:
         return _NO_PAGE_TEXT
