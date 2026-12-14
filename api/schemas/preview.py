@@ -14,4 +14,5 @@ class PreviewData(BaseModel):
     is_found: bool
     report_title: str
     person_name: str
+    ministry_feed_title: str
     sitting_date: Optional[date]

@@ -116,7 +116,12 @@ class FrontendFiles(StaticFiles):
     def _get_feed_link_html(self, preview: PreviewData) -> str:
         if self.site_url is None:
             return _NO_FEED_LINK
-        return get_feed_link_html(self.site_url, preview.path, preview.person_name)
+        return get_feed_link_html(
+            self.site_url,
+            preview.path,
+            preview.person_name,
+            preview.ministry_feed_title,
+        )
 
     async def _get_index_response(self, scope: Scope) -> Response:
         request = Request(scope)

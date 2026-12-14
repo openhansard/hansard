@@ -285,6 +285,7 @@ def _get_page(
     site_url: Optional[str],
     path: str,
     person_name: str,
+    ministry_feed_title: str,
 ) -> str:
     (tmp_path / "index.html").write_text(
         "<html><head><!--preview-tags--><!--/preview-tags--></head></html>"
@@ -297,6 +298,7 @@ def _get_page(
         is_found=True,
         report_title="",
         person_name=person_name,
+        ministry_feed_title=ministry_feed_title,
         sitting_date=None,
     )
     monkeypatch.setattr(
@@ -313,7 +315,7 @@ def test_a_person_page_links_to_its_feed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     page = _get_page(
-        tmp_path, monkeypatch, _SITE_URL, "/people/8-lee-kuan-yew", "Lee Kuan Yew"
+        tmp_path, monkeypatch, _SITE_URL, "/people/8-lee-kuan-yew", "Lee Kuan Yew", ""
     )
 
     assert (
@@ -322,9 +324,32 @@ def test_a_person_page_links_to_its_feed(
     ) in page
 
 
+def test_a_ministry_page_held_today_links_to_its_feed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = _get_page(
+        tmp_path,
+        monkeypatch,
+        _SITE_URL,
+        "/ministries/health",
+        "",
+        "Questions to Health",
+    )
+
+    assert (
+        '<link rel="alternate" type="application/atom+xml" '
+        f'title="Questions to Health · Open Hansard" href="{_SITE_URL}/ministries/health/feed.xml" />'
+    ) in page
+
+
 @pytest.mark.parametrize(
-    ("site_url", "path", "person_name"),
-    [(_SITE_URL, "/people", ""), (None, "/people/8-lee-kuan-yew", "Lee Kuan Yew")],
+    ("site_url", "path", "person_name", "ministry_feed_title"),
+    [
+        (_SITE_URL, "/people", "", ""),
+        (None, "/people/8-lee-kuan-yew", "Lee Kuan Yew", ""),
+        (_SITE_URL, "/ministries/communications-and-works", "", ""),
+        (None, "/ministries/health", "", "Questions to Health"),
+    ],
 )
 def test_other_pages_carry_no_feed_link(
     tmp_path: Path,
@@ -332,8 +357,11 @@ def test_other_pages_carry_no_feed_link(
     site_url: Optional[str],
     path: str,
     person_name: str,
+    ministry_feed_title: str,
 ) -> None:
-    page = _get_page(tmp_path, monkeypatch, site_url, path, person_name)
+    page = _get_page(
+        tmp_path, monkeypatch, site_url, path, person_name, ministry_feed_title
+    )
 
     assert "application/atom+xml" not in page
 

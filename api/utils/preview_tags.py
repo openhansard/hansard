@@ -3,11 +3,16 @@ import re
 from datetime import date
 from html import escape
 from typing import Any, Optional
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 from utils.atom_feed import ATOM_MEDIA_TYPE
-from utils.page_address import get_person_feed_path, get_sittings_feed_path
+from utils.page_address import (
+    get_ministry_feed_path,
+    get_person_feed_path,
+    get_sittings_feed_path,
+)
 from utils.site_address import (
+    MINISTRY_PATH_PREFIX,
     PERSON_PATH_PREFIX,
     QUERY_SEPARATOR,
     REPORT_PATH_PREFIX,
@@ -41,6 +46,7 @@ _SCRIPT_TAG_OPENER = "<"
 _ESCAPED_SCRIPT_TAG_OPENER = "\\u003c"
 _NO_PRELOAD = ""
 _NO_FEED_LINK = ""
+_NO_FEED_TITLE = ""
 _SITTINGS_PAGE_PATH = "/sittings"
 _SITTINGS_FEED_TITLE = "Sittings"
 _REPORT_PAGE_PATH = re.compile(r"^/reports/([^/]+)$")
@@ -144,11 +150,19 @@ def _get_feed_link_tag_html(site_url: str, feed_path: str, title: str) -> str:
     return f'<link rel="alternate" type="{ATOM_MEDIA_TYPE}" title="{escape(get_page_title(title))}" href="{escape(href)}" />'
 
 
-# NOTE: only a person page names a person, and its path is /people/{id}-{slug}; a reader app given the page address finds the feed from this tag
-def get_feed_link_html(site_url: str, path: str, person_name: str) -> str:
+# NOTE: only a person page names a person, and its path is /people/{id}-{slug}; only a ministry page held today with questions carries a feed title, and its path is /ministries/{slug}; a reader app given the page address finds the feed from this tag
+def get_feed_link_html(
+    site_url: str, path: str, person_name: str, ministry_feed_title: str
+) -> str:
     if path == _SITTINGS_PAGE_PATH:
         return _get_feed_link_tag_html(
             site_url, get_sittings_feed_path(), _SITTINGS_FEED_TITLE
+        )
+    if ministry_feed_title != _NO_FEED_TITLE:
+        return _get_feed_link_tag_html(
+            site_url,
+            get_ministry_feed_path(unquote(path.removeprefix(MINISTRY_PATH_PREFIX))),
+            ministry_feed_title,
         )
     if person_name == _NO_PERSON_NAME:
         return _NO_FEED_LINK

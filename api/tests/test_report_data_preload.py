@@ -26,6 +26,7 @@ def _get_report_preview() -> PreviewData:
         is_found=True,
         report_title="Bill",
         person_name="",
+        ministry_feed_title="",
         sitting_date=date(2020, 1, 1),
     )
 

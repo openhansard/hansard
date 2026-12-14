@@ -37,12 +37,10 @@ from exceptions.office import OfficeMinistryNotFoundException
 from middleware.bill import get_bill_id_to_visible_bill
 from middleware.bill_part import ReportBill, get_report_bill, get_report_bill_part
 from middleware.membership import get_membership_id_to_person
-from middleware.ministry_page import (
-    get_ministry_page_by_slug,
-    get_ministry_page_reading,
-)
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.preview import PreviewData
+from services.ministry_feed import get_ministry_feed_title
+from services.office import get_ministry
 from utils.bill_opening_line import get_resumed_from_label
 from utils.legislature_key import (
     LEGISLATIVE_ASSEMBLY_KEY_PREFIX,
@@ -246,6 +244,7 @@ def get_default_preview() -> PreviewData:
         is_found=True,
         report_title=_EMPTY_LABEL,
         person_name=_EMPTY_LABEL,
+        ministry_feed_title=_EMPTY_LABEL,
         sitting_date=None,
     )
 
@@ -259,6 +258,7 @@ def get_not_found_preview() -> PreviewData:
         is_found=False,
         report_title=_EMPTY_LABEL,
         person_name=_EMPTY_LABEL,
+        ministry_feed_title=_EMPTY_LABEL,
         sitting_date=None,
     )
 
@@ -336,6 +336,7 @@ def _get_fixed_preview(path: str) -> PreviewData:
             is_found=True,
             report_title=_EMPTY_LABEL,
             person_name=_EMPTY_LABEL,
+            ministry_feed_title=_EMPTY_LABEL,
             sitting_date=None,
         )
     if path in _UNTITLED_PAGE_PATHS:
@@ -722,6 +723,7 @@ def _get_report_preview(report: Report, session: Session) -> PreviewData:
         is_found=True,
         report_title=report_heading,
         person_name=_EMPTY_LABEL,
+        ministry_feed_title=_EMPTY_LABEL,
         sitting_date=report.sitting_date.date(),
     )
 
@@ -769,6 +771,7 @@ def _get_speech_preview(
         is_found=True,
         report_title=get_report_heading(report.title, report.subtitle),
         person_name=_EMPTY_LABEL,
+        ministry_feed_title=_EMPTY_LABEL,
         sitting_date=report.sitting_date.date(),
     )
 
@@ -900,6 +903,7 @@ def _get_person_preview(person_id: int, session: Session) -> PreviewData:
         is_found=True,
         report_title=_EMPTY_LABEL,
         person_name=person.canonical_name,
+        ministry_feed_title=_EMPTY_LABEL,
         sitting_date=None,
     )
 
@@ -949,6 +953,7 @@ def _get_sitting_preview(sitting_date: date, session: Session) -> PreviewData:
         is_found=True,
         report_title=_EMPTY_LABEL,
         person_name=_EMPTY_LABEL,
+        ministry_feed_title=_EMPTY_LABEL,
         sitting_date=None,
     )
 
@@ -1020,25 +1025,29 @@ def _get_act_preview(sso_code: str, session: Session) -> PreviewData:
         is_found=True,
         report_title=_EMPTY_LABEL,
         person_name=_EMPTY_LABEL,
+        ministry_feed_title=_EMPTY_LABEL,
         sitting_date=None,
     )
 
 
 def _get_ministry_preview(ministry_slug: str, session: Session) -> PreviewData:
     try:
-        ministry_page = get_ministry_page_by_slug(
-            get_ministry_page_reading(session), ministry_slug
-        )
+        ministry = get_ministry(ministry_slug, session)
     except OfficeMinistryNotFoundException:
         return get_not_found_preview()
     return PreviewData(
-        title=f"{ministry_page.name}, {_MINISTRY_TITLE_SUFFIX}",
-        description=f"{_MINISTRY_DESCRIPTION_PREFIX}{ministry_page.name}.",
+        title=f"{ministry.name}, {_MINISTRY_TITLE_SUFFIX}",
+        description=f"{_MINISTRY_DESCRIPTION_PREFIX}{ministry.name}.",
         preview_type=PreviewType.WEBSITE,
-        path=f"{MINISTRY_PATH_PREFIX}{quote(ministry_page.slug, safe='')}",
+        path=f"{MINISTRY_PATH_PREFIX}{quote(ministry.slug, safe='')}",
         is_found=True,
         report_title=_EMPTY_LABEL,
         person_name=_EMPTY_LABEL,
+        ministry_feed_title=(
+            get_ministry_feed_title(ministry.name)
+            if ministry.is_ministry_with_questions and not ministry.is_former
+            else _EMPTY_LABEL
+        ),
         sitting_date=None,
     )
 
@@ -1054,6 +1063,7 @@ def _get_seats_preview(
         is_found=True,
         report_title=_EMPTY_LABEL,
         person_name=_EMPTY_LABEL,
+        ministry_feed_title=_EMPTY_LABEL,
         sitting_date=None,
     )
 

@@ -56,6 +56,10 @@ def _get_entry(report: Report, site_origin: str) -> AtomEntry:
     )
 
 
+def get_ministry_feed_title(ministry_name: str) -> str:
+    return f"{_FEED_TITLE_PREFIX}{ministry_name}"
+
+
 def get_ministry_page_slug(ministry_slug: str, session: Session) -> str:
     return get_validated_ministry_page(ministry_slug, session).slug
 
@@ -74,7 +78,7 @@ def get_ministry_feed(ministry_slug: str, session: Session) -> str:
     return get_atom_feed_xml(
         feed_url=f"{site_origin}{get_ministry_feed_path(ministry_page.slug)}",
         page_url=f"{site_origin}{get_ministry_path(ministry_page.slug)}",
-        title=get_page_title(f"{_FEED_TITLE_PREFIX}{ministry_page.name}"),
+        title=get_page_title(get_ministry_feed_title(ministry_page.name)),
         subtitle=_FEED_SUBTITLE,
         author_name=SITE_NAME,
         updated_at=get_singapore_noon(newest_sitting_date),

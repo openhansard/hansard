@@ -96,6 +96,7 @@ def _get_report_preview() -> PreviewData:
         is_found=True,
         report_title="Bill",
         person_name="",
+        ministry_feed_title="",
         sitting_date=date(2020, 1, 1),
     )
 
@@ -549,6 +550,7 @@ def test_the_home_page_links_parliaments_people_and_recent_sittings(
         is_found=True,
         report_title="",
         person_name="",
+        ministry_feed_title="",
         sitting_date=None,
     )
     client = _get_client(tmp_path, monkeypatch, home_preview)
@@ -840,6 +842,7 @@ def _get_sitting_preview() -> PreviewData:
         is_found=True,
         report_title="",
         person_name="",
+        ministry_feed_title="",
         sitting_date=None,
     )
 
@@ -999,6 +1002,7 @@ def _get_sittings_preview() -> PreviewData:
         is_found=True,
         report_title="",
         person_name="",
+        ministry_feed_title="",
         sitting_date=None,
     )
 
@@ -1134,6 +1138,7 @@ def _get_person_preview() -> PreviewData:
         is_found=True,
         report_title="",
         person_name="Tan <b>& Lee",
+        ministry_feed_title="",
         sitting_date=None,
     )
 
@@ -1448,6 +1453,7 @@ def _get_search_preview() -> PreviewData:
         is_found=True,
         report_title="",
         person_name="",
+        ministry_feed_title="",
         sitting_date=None,
     )
 
