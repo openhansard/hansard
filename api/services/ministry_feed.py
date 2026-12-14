@@ -4,7 +4,7 @@ from sqlmodel import Session
 
 from database.report import Report
 from exceptions.office import OfficeMinistryNotFoundException
-from services.ministry_report import (
+from middleware.ministry_report import (
     get_ministry_report_ids,
     get_newest_reports,
     get_validated_ministry_page,

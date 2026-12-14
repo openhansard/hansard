@@ -14,6 +14,7 @@ from database.ministry import Ministry
 from database.report import Report
 from enums import ReportType
 from gateway import analytics as analytics_gateway
+from middleware import ministry_report as ministry_report_middleware
 from middleware.ministry_page import (
     MinistryPage,
     MinistryPageKind,
@@ -189,16 +190,16 @@ def _use_reports(
 def fake_ministry_reports(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "site_url", f"{_SITE_URL}/")
     monkeypatch.setattr(settings, "goatcounter_site_url", None)
-    monkeypatch.setattr(ministry_report_service, "CRUDReport", _FakeReport)
+    monkeypatch.setattr(ministry_report_middleware, "CRUDReport", _FakeReport)
     monkeypatch.setattr(ministry_report_service, "CRUDSpeech", _FakeSpeech)
     monkeypatch.setattr(ministry_report_service, "CRUDDivision", _FakeDivision)
     monkeypatch.setattr(
-        ministry_report_service,
+        ministry_report_middleware,
         "get_ministry_page_reading",
         lambda session: _get_reading(),
     )
     monkeypatch.setattr(
-        ministry_report_service,
+        ministry_report_middleware,
         "get_taken_down_report_ids",
         lambda session: [_TAKEN_DOWN_REPORT_ID],
     )
