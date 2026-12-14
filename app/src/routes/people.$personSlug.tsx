@@ -7,14 +7,12 @@ import {
   getPersonPrintedRangesQueryOptions,
   useGetPersonPrintedRanges,
 } from '@/api/people/getPersonPrintedRanges'
-import type { GetPersonReportsResponse } from '@/api/people/getPersonReports'
 import { useGetPersonReports } from '@/api/people/getPersonReports'
 import { ButtonCopyFeedLink } from '@/components/layout/ButtonCopyFeedLink'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { NoticeErrorLoadMore } from '@/components/layout/NoticeErrorLoadMore'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
 import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import { ListPersonBillsByParliament } from '@/components/people/ListPersonBillsByParliament'
@@ -30,6 +28,7 @@ import { TextHandAliasNoteMarker } from '@/components/people/TextHandAliasNoteMa
 import { TextPersonSummary } from '@/components/people/TextPersonSummary'
 import { TextSpellingNoteMarker } from '@/components/people/TextSpellingNoteMarker'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
+import { SkeletonReportsBySitting } from '@/components/reports/SkeletonReportsBySitting'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { Button } from '@/components/ui/button'
 import {
@@ -40,11 +39,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  FILTER_ALL,
-  LOWEST_PERSON_ID,
-  NUMBER_LOCALE,
-} from '@/constants/constants'
+import { FILTER_ALL, LOWEST_PERSON_ID } from '@/constants/constants'
 import {
   PERSON_ID_TO_HAND_ALIAS_NOTE,
   PERSON_ID_TO_SEAT_NOTE,
@@ -67,7 +62,6 @@ import { formatLatestPrintedOffice } from '@/lib/personSummary'
 import {
   buildPersonFeedPath,
   buildPersonSlug,
-  formatCount,
   getMembershipToPartyNote,
   isNotFoundError,
   isSittingMember,
@@ -200,20 +194,9 @@ export const Route = createFileRoute('/people/$personSlug')({
       return undefined
     }
 
-    function getReportCount(firstPage: GetPersonReportsResponse) {
-      if (reportFilter === PersonReportFilter.ASKED) {
-        return firstPage.questions_asked_count
-      }
-      if (reportType === undefined) return firstPage.total_count
-      const typeCount = firstPage.type_counts.find(
-        (entry) => entry.report_type === reportType
-      )
-      return typeCount?.count ?? 0
-    }
-
     function renderReports(personName: string) {
       if (reports.isLoading || reports.isPlaceholderData) {
-        return <SkeletonReportRows />
+        return <SkeletonReportsBySitting />
       }
       if (reports.isLoadingError || !reports.data) {
         return (
@@ -223,36 +206,17 @@ export const Route = createFileRoute('/people/$personSlug')({
           />
         )
       }
-      const [firstPage] = reports.data.pages
-      const personReports = reports.data.pages.flatMap((page) => page.reports)
-      const reportCount = getReportCount(firstPage)
-      const reportCountText =
-        reportFilter === PersonReportFilter.ASKED
-          ? formatCount(reportCount, 'question', 'questions')
-          : formatCount(reportCount, 'report', 'reports')
       return (
-        <div className="space-y-4">
-          {reports.hasNextPage && !reports.isFetchNextPageError && (
-            <p role="status" className="text-muted-foreground text-sm">
-              Showing {personReports.length.toLocaleString(NUMBER_LOCALE)} of{' '}
-              {reportCountText}. More load as you scroll.
-            </p>
-          )}
-          <ListPersonReports
-            reports={personReports}
-            filter={reportFilter}
-            reportType={reportType}
-            personName={personName}
-          />
-          <PaginationInfiniteScroll
-            hasNextPage={reports.hasNextPage}
-            isFetchingNextPage={reports.isFetchingNextPage}
-            isFetchNextPageError={reports.isFetchNextPageError}
-            onLoadMore={loadMoreReports}
-            loadingRows={<SkeletonReportRows />}
-            shownCount={personReports.length}
-          />
-        </div>
+        <ListPersonReports
+          reports={reports.data.pages.flatMap((page) => page.reports)}
+          filter={reportFilter}
+          reportType={reportType}
+          personName={personName}
+          hasNextPage={reports.hasNextPage}
+          isFetchingNextPage={reports.isFetchingNextPage}
+          isFetchNextPageError={reports.isFetchNextPageError}
+          onLoadMore={loadMoreReports}
+        />
       )
     }
 

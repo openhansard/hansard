@@ -3,6 +3,7 @@ import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import { ChartPersonRecord } from '@/components/people/ChartPersonRecord'
 import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
+import { SkeletonReportsBySitting } from '@/components/reports/SkeletonReportsBySitting'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -114,7 +115,11 @@ export function SkeletonPerson({
             )}
           </div>
           <TabsContent value={filter ?? FILTER_ALL}>
-            <SkeletonReportRows />
+            {filter === BillsFilter.BILLS ? (
+              <SkeletonReportRows />
+            ) : (
+              <SkeletonReportsBySitting />
+            )}
           </TabsContent>
         </Tabs>
       </section>
