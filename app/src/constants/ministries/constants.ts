@@ -18,6 +18,8 @@ export const FORMER_LABEL = 'Former'
 
 export const MINISTRY_SEARCH_LINK_TEXT = 'Search questions to this ministry'
 
+export const MINISTRY_QUESTIONS_HEADING = 'Questions'
+
 export const PRINTED_AS_LANE_LABEL = 'Printed as'
 
 export const SEE_ALSO_HEADING = 'See also'
