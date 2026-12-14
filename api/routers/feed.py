@@ -7,11 +7,20 @@ from starlette.concurrency import run_in_threadpool
 
 from database.engine import get_session
 from services import feed_count as feed_count_service
+from services import ministry_feed as ministry_feed_service
 from services import person_feed as person_feed_service
 from services import sitting as sitting_service
 from utils.atom_feed import ATOM_MEDIA_TYPE
-from utils.page_address import get_person_feed_path, get_sittings_feed_path
-from validators.request_limits import MAX_INTEGER_COLUMN_VALUE
+from utils.page_address import (
+    get_ministry_feed_path,
+    get_person_feed_path,
+    get_sittings_feed_path,
+)
+from validators.request_limits import (
+    MAX_INTEGER_COLUMN_VALUE,
+    MAX_MINISTRY_SLUG_LENGTH,
+    NO_NUL_BYTE_PATTERN,
+)
 
 _FEED_CONTENT_TYPE = f"{ATOM_MEDIA_TYPE}; charset=utf-8"
 _WEAK_ENTITY_TAG_PREFIX = "W/"
@@ -71,6 +80,33 @@ async def get_person_feed(
         )
     feed_count_service.count_feed_fetch(
         get_person_feed_path(person_id), request.headers.get(_USER_AGENT_HEADER, "")
+    )
+    return _get_feed_response(feed_xml, request.headers.get(_IF_NONE_MATCH_HEADER, ""))
+
+
+@router.api_route(
+    "/ministries/{ministry_slug}/feed.xml", methods=["GET", "HEAD"], status_code=200
+)
+async def get_ministry_feed(
+    request: Request,
+    ministry_slug: str = Path(
+        pattern=NO_NUL_BYTE_PATTERN, max_length=MAX_MINISTRY_SLUG_LENGTH
+    ),
+    session: Session = Depends(get_session),
+) -> Response:
+    page_slug = await run_in_threadpool(
+        ministry_feed_service.get_ministry_page_slug, ministry_slug, session
+    )
+    if page_slug != ministry_slug:
+        return RedirectResponse(
+            get_ministry_feed_path(page_slug),
+            status_code=status.HTTP_301_MOVED_PERMANENTLY,
+        )
+    feed_xml = await run_in_threadpool(
+        ministry_feed_service.get_ministry_feed, page_slug, session
+    )
+    feed_count_service.count_feed_fetch(
+        get_ministry_feed_path(page_slug), request.headers.get(_USER_AGENT_HEADER, "")
     )
     return _get_feed_response(feed_xml, request.headers.get(_IF_NONE_MATCH_HEADER, ""))
 

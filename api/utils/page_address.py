@@ -6,6 +6,7 @@ from pydantic import JsonValue
 
 from utils.site_address import (
     ACT_PATH_PREFIX,
+    MINISTRY_PATH_PREFIX,
     NO_SAFE_CHARACTERS,
     PERSON_PATH_PREFIX,
     REPORT_PATH_PREFIX,
@@ -38,6 +39,14 @@ def get_person_path(person_id: int, person_slug: str) -> str:
 
 def get_person_feed_path(person_id: int) -> str:
     return f"{PERSON_PATH_PREFIX}{person_id}/{_FEED_FILE_NAME}"
+
+
+def get_ministry_path(ministry_slug: str) -> str:
+    return f"{MINISTRY_PATH_PREFIX}{quote(ministry_slug, safe=NO_SAFE_CHARACTERS)}"
+
+
+def get_ministry_feed_path(ministry_slug: str) -> str:
+    return f"{get_ministry_path(ministry_slug)}/{_FEED_FILE_NAME}"
 
 
 def get_sitting_path(sitting_date: date) -> str:

@@ -1,14 +1,21 @@
+import xml.etree.ElementTree as ElementTree
+from typing import Optional
+
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
 from schemas.office import GetAllMinistriesResponse, GetMinistryReportsResponse
+from settings import settings
 from utils.ministry_slug import get_ministry_slug
 
 pytestmark = pytest.mark.database
 # NOTE: the scratch database holds no ministry rows (report_put_to, ministry and office_title_ministry are empty), so every test that needs a ministry page carries speech_rows, which selects the desktop copy
 _NEEDS_MINISTRY_ROWS = pytest.mark.speech_rows
 
+_SITE_URL = "https://hansard.example.sg"
+_ATOM = "{http://www.w3.org/2005/Atom}"
+_MAX_FEED_REPORTS = 100
 _SEARCH_TOTAL_CAP = 1_000
 
 
@@ -36,6 +43,14 @@ def _get_folded_and_head_slugs(api_client: TestClient) -> tuple[str, str]:
         for rename in entry.renames
         if get_ministry_slug(rename.earlier_name) not in entry_slugs
     )
+
+
+def _get_feed_report_slugs(feed_xml: bytes) -> list[Optional[str]]:
+    feed = ElementTree.fromstring(feed_xml)
+    return [
+        entry.findtext(f"{_ATOM}id", default="").removeprefix(f"{_SITE_URL}/reports/")
+        for entry in feed.findall(f"{_ATOM}entry")
+    ]
 
 
 @_NEEDS_MINISTRY_ROWS
@@ -160,8 +175,83 @@ def test_a_folded_name_lists_the_reports_of_its_chain_head(
     assert folded_body == head_body
 
 
-def test_an_unknown_slug_has_no_list(api_client: TestClient) -> None:
-    response = api_client.get("/offices/ministries/no-such-ministry/reports")
+@pytest.fixture
+def feed_client(
+    website_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> TestClient:
+    monkeypatch.setattr(settings, "site_url", _SITE_URL)
+    monkeypatch.setattr(settings, "goatcounter_site_url", None)
+    return website_client
 
-    assert response.status_code == status.HTTP_404_NOT_FOUND
-    assert response.json()["detail"]["error_code"] == "office.ministry_not_found"
+
+@_NEEDS_MINISTRY_ROWS
+def test_a_ministry_feed_holds_the_first_rows_of_the_list(
+    api_client: TestClient, feed_client: TestClient
+) -> None:
+    ministry_slug = _get_ministry_slug_with_questions(api_client)
+
+    feed_response = feed_client.get(f"/ministries/{ministry_slug}/feed.xml")
+    list_body = api_client.get(
+        f"/offices/ministries/{ministry_slug}/reports",
+        params={"page_size": _MAX_FEED_REPORTS},
+    ).json()
+
+    assert feed_response.status_code == status.HTTP_200_OK
+    assert _get_feed_report_slugs(feed_response.content) == [
+        report["report_slug"] for report in list_body["reports"]
+    ]
+
+
+@_NEEDS_MINISTRY_ROWS
+def test_a_folded_name_redirects_to_the_feed_of_its_chain_head(
+    api_client: TestClient, feed_client: TestClient
+) -> None:
+    folded_slug, head_slug = _get_folded_and_head_slugs(api_client)
+
+    response = feed_client.get(
+        f"/ministries/{folded_slug}/feed.xml", follow_redirects=False
+    )
+
+    assert response.status_code == status.HTTP_301_MOVED_PERMANENTLY
+    assert response.headers["location"] == f"/ministries/{head_slug}/feed.xml"
+
+
+@_NEEDS_MINISTRY_ROWS
+def test_a_former_ministry_has_a_feed(
+    api_client: TestClient, feed_client: TestClient
+) -> None:
+    former_slug = next(
+        entry.slug
+        for entry in _get_index(api_client).former_ministries
+        if entry.is_ministry_with_questions
+    )
+
+    response = feed_client.get(f"/ministries/{former_slug}/feed.xml")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert _get_feed_report_slugs(response.content)
+
+
+@_NEEDS_MINISTRY_ROWS
+def test_an_office_a_portfolio_and_an_unknown_slug_have_no_feed(
+    api_client: TestClient, feed_client: TestClient
+) -> None:
+    index = _get_index(api_client)
+
+    status_codes = [
+        feed_client.get(f"/ministries/{slug}/feed.xml").status_code
+        for slug in (index.portfolios[0].slug, index.offices[0].slug, "no-such-one")
+    ]
+
+    assert status_codes == [status.HTTP_404_NOT_FOUND] * 3
+
+
+def test_an_unknown_slug_has_no_list_and_no_feed(
+    api_client: TestClient, feed_client: TestClient
+) -> None:
+    list_response = api_client.get("/offices/ministries/no-such-ministry/reports")
+    feed_response = feed_client.get("/ministries/no-such-ministry/feed.xml")
+
+    assert list_response.status_code == status.HTTP_404_NOT_FOUND
+    assert list_response.json()["detail"]["error_code"] == "office.ministry_not_found"
+    assert feed_response.status_code == status.HTTP_404_NOT_FOUND
