@@ -1,16 +1,11 @@
 import type { PrintedRangeData } from '@/api/offices/getOffices'
-import type {
-  PersonBillData,
-  PersonBillReportData,
-} from '@/api/people/getPersonBills'
+import type { PersonBillReportData } from '@/api/people/getPersonBills'
 import { BillReportRole } from '@/constants/bills/enums'
 import { AttendanceOfficeSource, OfficeClass } from '@/constants/offices/enums'
 import {
   formatPersonBillDates,
-  formatPersonBillParagraphCount,
   formatPrintedRangeSittingCount,
   getPrintedRangeSittingDates,
-  isEveryPersonBillReportBudgetDebate,
 } from '@/lib/memberTimeline'
 import { describe, expect, it } from 'vitest'
 
@@ -46,36 +41,13 @@ function buildPrintedRange(
 function buildBillReport(
   reportSlug: string,
   sittingDate: string,
-  parliamentNumber: number,
-  role = BillReportRole.READING
+  parliamentNumber: number
 ): PersonBillReportData {
   return {
     report_slug: reportSlug,
     sitting_date: sittingDate,
     parliament_number: parliamentNumber,
-    role,
-  }
-}
-
-function buildBill(
-  billKey: string,
-  reports: PersonBillReportData[],
-  readingSpeechCount = 1,
-  budgetDebateSpeechCount = 0
-): PersonBillData {
-  return {
-    bill_key: billKey,
-    title: `${billKey} Bill`,
-    first_sitting_date: reports[0].sitting_date,
-    last_sitting_date: reports[reports.length - 1].sitting_date,
-    is_passed: true,
-    act_count: 0,
-    printed_speakers: [],
-    reading_speech_count: readingSpeechCount,
-    budget_debate_speech_count: budgetDebateSpeechCount,
-    reading_report_count: 0,
-    budget_debate_report_count: 0,
-    reports,
+    role: BillReportRole.READING,
   }
 }
 
@@ -135,49 +107,5 @@ describe('formatPersonBillDates', () => {
         buildBillReport('b', '1990-03-16', 7),
       ])
     ).toBe('14 March 1990 to 16 March 1990')
-  })
-})
-
-describe('formatPersonBillParagraphCount', () => {
-  it('uses the singular for one paragraph', () => {
-    const bill = buildBill('one', [buildBillReport('a', '1990-03-14', 7)], 1)
-
-    expect(formatPersonBillParagraphCount(bill)).toBe('1 paragraph')
-  })
-
-  it('adds the reading and budget debate paragraphs', () => {
-    const bill = buildBill(
-      'both',
-      [buildBillReport('a', '1990-03-14', 7)],
-      2,
-      3
-    )
-
-    expect(formatPersonBillParagraphCount(bill)).toBe('5 paragraphs')
-  })
-})
-
-describe('isEveryPersonBillReportBudgetDebate', () => {
-  it('is true when every report is a budget debate', () => {
-    const bill = buildBill(
-      'supply',
-      [
-        buildBillReport('a', '2010-03-01', 11, BillReportRole.BUDGET_DEBATE),
-        buildBillReport('b', '2010-03-02', 11, BillReportRole.BUDGET_DEBATE),
-      ],
-      0,
-      4
-    )
-
-    expect(isEveryPersonBillReportBudgetDebate(bill)).toBe(true)
-  })
-
-  it('is false when one report is a reading', () => {
-    const bill = buildBill('supply', [
-      buildBillReport('a', '2010-03-01', 11, BillReportRole.BUDGET_DEBATE),
-      buildBillReport('b', '2010-03-09', 11),
-    ])
-
-    expect(isEveryPersonBillReportBudgetDebate(bill)).toBe(false)
   })
 })

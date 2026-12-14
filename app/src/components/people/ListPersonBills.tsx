@@ -1,11 +1,6 @@
-import { BadgeBudgetDebate } from '@/components/people/BadgeBudgetDebate'
-import { VISITED_EMPHASISED_LINK_CLASS_NAME } from '@/constants/constants'
+import { VISITED_LINK_CLASS_NAME } from '@/constants/constants'
 import type { MemberTimelineBill } from '@/lib/memberTimeline'
-import {
-  formatPersonBillDates,
-  formatPersonBillParagraphCount,
-  isEveryPersonBillReportBudgetDebate,
-} from '@/lib/memberTimeline'
+import { formatPersonBillDates } from '@/lib/memberTimeline'
 import { Link } from '@tanstack/react-router'
 
 interface ListPersonBillsProps {
@@ -14,26 +9,21 @@ interface ListPersonBillsProps {
 
 export function ListPersonBills({ bills }: ListPersonBillsProps) {
   return (
-    <ul>
+    <ol className="list-disc space-y-2 pl-5 text-sm">
       {bills.map(({ bill, firstReport }) => (
-        <li
-          key={bill.bill_key}
-          className="border-separator flex flex-col gap-1 border-b py-3 last:border-b-0"
-        >
+        <li key={bill.bill_key}>
           <Link
             to="/reports/$reportSlug"
             params={{ reportSlug: firstReport.report_slug }}
-            className={VISITED_EMPHASISED_LINK_CLASS_NAME}
+            className={VISITED_LINK_CLASS_NAME}
           >
             {bill.title}
           </Link>
-          <span className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span>{formatPersonBillDates(bill.reports)}</span>
-            <span>{formatPersonBillParagraphCount(bill)}</span>
-            {isEveryPersonBillReportBudgetDebate(bill) && <BadgeBudgetDebate />}
+          <span className="text-muted-foreground ml-3">
+            {formatPersonBillDates(bill.reports)}
           </span>
         </li>
       ))}
-    </ul>
+    </ol>
   )
 }

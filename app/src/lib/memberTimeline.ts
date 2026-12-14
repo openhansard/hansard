@@ -3,7 +3,6 @@ import type {
   PersonBillData,
   PersonBillReportData,
 } from '@/api/people/getPersonBills'
-import { BillReportRole } from '@/constants/bills/enums'
 import { RANGE_SEPARATOR } from '@/constants/constants'
 import { formatSittingDate } from '@/lib/format'
 import { formatCount } from '@/lib/utils'
@@ -31,18 +30,4 @@ export function formatPersonBillDates(reports: PersonBillReportData[]): string {
   return firstSittingDate === lastSittingDate
     ? formatSittingDate(firstSittingDate)
     : `${formatSittingDate(firstSittingDate)}${RANGE_SEPARATOR}${formatSittingDate(lastSittingDate)}`
-}
-
-export function formatPersonBillParagraphCount(bill: PersonBillData): string {
-  const paragraphCount =
-    bill.reading_speech_count + bill.budget_debate_speech_count
-  return formatCount(paragraphCount, 'paragraph', 'paragraphs')
-}
-
-export function isEveryPersonBillReportBudgetDebate(
-  bill: PersonBillData
-): boolean {
-  return bill.reports.every(
-    (report) => report.role === BillReportRole.BUDGET_DEBATE
-  )
 }

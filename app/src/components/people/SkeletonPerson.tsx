@@ -2,7 +2,7 @@ import { SkeletonPageHeader } from '@/components/layout/SkeletonPageHeader'
 import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import { ChartPersonRecord } from '@/components/people/ChartPersonRecord'
-import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
+import { SkeletonPersonBills } from '@/components/people/SkeletonPersonBills'
 import { SkeletonReportsBySitting } from '@/components/reports/SkeletonReportsBySitting'
 import { Button } from '@/components/ui/button'
 import {
@@ -116,7 +116,7 @@ export function SkeletonPerson({
           </div>
           <TabsContent value={filter ?? FILTER_ALL}>
             {filter === BillsFilter.BILLS ? (
-              <SkeletonReportRows />
+              <SkeletonPersonBills />
             ) : (
               <SkeletonReportsBySitting />
             )}

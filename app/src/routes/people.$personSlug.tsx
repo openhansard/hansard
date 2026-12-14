@@ -24,10 +24,10 @@ import { NoticeNotFoundPerson } from '@/components/people/NoticeNotFoundPerson'
 import { PopoverSittingMember } from '@/components/people/PopoverSittingMember'
 import { SectionPersonRecord } from '@/components/people/SectionPersonRecord'
 import { SkeletonPerson } from '@/components/people/SkeletonPerson'
+import { SkeletonPersonBills } from '@/components/people/SkeletonPersonBills'
 import { TextHandAliasNoteMarker } from '@/components/people/TextHandAliasNoteMarker'
 import { TextPersonSummary } from '@/components/people/TextPersonSummary'
 import { TextSpellingNoteMarker } from '@/components/people/TextSpellingNoteMarker'
-import { SkeletonReportRows } from '@/components/reports/SkeletonReportRows'
 import { SkeletonReportsBySitting } from '@/components/reports/SkeletonReportsBySitting'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { Button } from '@/components/ui/button'
@@ -247,7 +247,7 @@ export const Route = createFileRoute('/people/$personSlug')({
           </div>
         )
       }
-      if (billGroups === undefined) return <SkeletonReportRows />
+      if (billGroups === undefined) return <SkeletonPersonBills />
       return (
         <ListPersonBillsByParliament
           groups={billGroups}
