@@ -35,6 +35,7 @@ def get_ministry_reports(
             MinistryReportData(
                 report_slug=get_report_slug(report.report_id),
                 title=report.title,
+                subtitle=report.subtitle or "",
                 report_type=report.report_type,
                 sitting_date=report.sitting_date.date(),
                 parliament_number=report.parliament_number,

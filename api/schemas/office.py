@@ -137,6 +137,7 @@ class GetPersonPrintedRangesResponse(BaseModel):
 class MinistryReportData(BaseModel):
     report_slug: str
     title: str
+    subtitle: str
     report_type: str
     sitting_date: date
     parliament_number: int

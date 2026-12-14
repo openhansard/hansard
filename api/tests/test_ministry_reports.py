@@ -450,6 +450,7 @@ def test_the_list_holds_the_newest_reports_put_to_the_ministry_with_their_fields
             {
                 "report_slug": "report-1",
                 "title": "Ports & <Harbours>\n of  Singapore",
+                "subtitle": "(Ministry of Law)",
                 "report_type": ReportType.ORAL_ANSWER,
                 "sitting_date": "2026-11-03",
                 "parliament_number": 15,
@@ -460,6 +461,7 @@ def test_the_list_holds_the_newest_reports_put_to_the_ministry_with_their_fields
             {
                 "report_slug": "report-2",
                 "title": "Water",
+                "subtitle": "",
                 "report_type": ReportType.ORAL_ANSWER,
                 "sitting_date": "2026-11-02",
                 "parliament_number": 15,
