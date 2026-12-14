@@ -39,9 +39,13 @@ def _get_ministry_response(is_ministry_with_questions: bool) -> GetMinistryRespo
 
 
 def test_a_ministry_page_text_links_to_the_questions_put_to_it() -> None:
-    ministry_html = page_text._get_ministry_html(_get_ministry_response(True), [])
+    reports = [_get_report_data("water-1", "Water", date(2026, 11, 3), 15)]
 
-    assert _SEARCH_LINK_HTML in ministry_html
+    ministry_html = page_text._get_ministry_html(_get_ministry_response(True), reports)
+
+    assert f"<h2>Questions</h2>\n<p>{_SEARCH_LINK_HTML}</p>\n<p>1 question</p>" in (
+        ministry_html
+    )
 
 
 def test_a_ministry_page_text_with_no_questions_has_no_search_link() -> None:
@@ -119,6 +123,7 @@ def test_a_ministry_page_text_prints_its_questions_by_parliament() -> None:
         "\n".join(
             [
                 "<h2>Questions</h2>",
+                f"<p>{_SEARCH_LINK_HTML}</p>",
                 "<p>3 questions</p>",
                 "<h3>Parliament 15</h3>",
                 "<ol>",

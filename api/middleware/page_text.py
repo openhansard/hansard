@@ -3948,7 +3948,9 @@ def _get_ministry_parliament_report_lines(
     ]
 
 
-def _get_ministry_report_lines(reports: list[MinistryReportData]) -> list[str]:
+def _get_ministry_report_lines(
+    response: GetMinistryResponse, reports: list[MinistryReportData]
+) -> list[str]:
     if reports == []:
         return []
     parliament_number_to_reports: dict[int, list[MinistryReportData]] = {}
@@ -3959,6 +3961,7 @@ def _get_ministry_report_lines(reports: list[MinistryReportData]) -> list[str]:
     noun = _QUESTION_NOUN if len(reports) == 1 else _QUESTIONS_NOUN
     return [
         f"<h2>{_MINISTRY_REPORTS_HEADING}</h2>",
+        *_get_ministry_search_lines(response),
         f"<p>{len(reports):,} {noun}</p>",
         *[
             line
@@ -3978,11 +3981,10 @@ def _get_ministry_html(
             _PAGE_TEXT_START,
             f"<h1>{escape(response.name)}</h1>",
             *_get_ministry_former_lines(response),
-            *_get_ministry_search_lines(response),
             *_get_ministry_printed_as_lines(response),
             *_get_ministry_lane_lines(response),
             *_get_ministry_see_also_lines(response),
-            *_get_ministry_report_lines(reports),
+            *_get_ministry_report_lines(response, reports),
             "</main>",
         ]
     )
