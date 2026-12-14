@@ -236,7 +236,7 @@ def test_the_feed_holds_the_reports_put_to_the_ministry_with_their_fields(
     assert response.headers["x-robots-tag"] == "noindex"
     feed = ElementTree.fromstring(response.content)
     assert feed.findtext(f"{_ATOM}id") == f"{_SITE_URL}{_FEED_PATH}"
-    assert feed.findtext(f"{_ATOM}title") == "Health · Open Hansard"
+    assert feed.findtext(f"{_ATOM}title") == "Questions to Health · Open Hansard"
     assert feed.findtext(f"{_ATOM}updated") == "2026-11-03T12:00:00+08:00"
     assert feed.findtext(f"{_ATOM}author/{_ATOM}name") == "Open Hansard"
     assert [link.get("href") for link in feed.findall(f"{_ATOM}link")] == [
