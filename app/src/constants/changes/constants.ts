@@ -6,6 +6,27 @@ import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-14',
+    heading: 'Browse and follow questions to ministries',
+    body: 'Ministry pages now list questions put to them, including written answers and questions to their former names. Titles appear under sitting dates and report types, newest sitting first. A Member\'s "All reports" and "Questions asked" tabs use the same layout. Earlier sittings load as you scroll. Current ministries also have a feed icon beside Copy link for their newest 100 questions.',
+    examples: [
+      {
+        label: 'Health',
+        options: linkOptions({
+          to: '/ministries/$ministrySlug',
+          params: { ministrySlug: 'health' },
+        }),
+      },
+      {
+        label: 'Member page',
+        options: linkOptions({
+          to: '/people/$personSlug',
+          params: { personSlug: '255-gan-kim-yong' },
+        }),
+      },
+    ],
+  },
+  {
     date: '2026-12-13',
     heading: 'A feed of sittings, and a feed icon on Member pages',
     body: "The Sittings page now has a feed of the newest 20 sittings. A feed icon beside Copy link on the Sittings page and on every Member's page copies the feed's address. Paste it into a feed reader app.",
