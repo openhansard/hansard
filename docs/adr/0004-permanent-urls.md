@@ -8,7 +8,7 @@ As this decision stands today, after the amendments below:
 - **Speeches** use `/reports/{slug}?s={ordinal}&q={anchor}` (checked against the paragraph's first 8 words); `#s{ordinal}` still works best-effort.
 - **Ministries, portfolios, and offices** use `/ministries/<slug>` (name-based, no id; folded names resolve to their chain head).
 - **Acts** use `/acts/{sso_code}`, staying permanent after repeal.
-- **Feeds** use `/people/{person_id}/feed.xml`, `/sittings/feed.xml` and `/ministries/{slug}/feed.xml`; addresses never move, merged person ids 301-redirect, and withdrawn feeds answer 410 Gone.
+- **Feeds** use `/people/{person_id}/feed.xml`, `/sittings/feed.xml` and `/ministries/{slug}/feed.xml`; addresses never move, merged person ids and folded ministry names 301-redirect, and withdrawn feeds answer 410 Gone.
 - **Trailing slashes** on any path other than `/` 301-redirect to the path without one, keeping the query string.
 
 Researchers and lawyers cite links, and a citation that stops resolving is worse than an ugly one. The scraper rebuilds its tables often: numeric primary keys change during dedupes, and re-parses can renumber Speeches in a Report, so numeric IDs would break on rebuilds.
