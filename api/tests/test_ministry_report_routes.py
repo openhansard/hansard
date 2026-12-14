@@ -4,7 +4,14 @@ from typing import Optional
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 
+from database.engine import engine
+from middleware.ministry_page import (
+    MinistryPageKind,
+    get_ministry_page_by_slug,
+    get_ministry_page_reading,
+)
 from schemas.office import GetAllMinistriesResponse, GetMinistryReportsResponse
 from settings import settings
 from utils.ministry_slug import get_ministry_slug
@@ -127,21 +134,31 @@ def test_a_ministry_page_with_no_questions_lists_nothing(
     api_client: TestClient,
 ) -> None:
     index = _get_index(api_client)
-    answers = [
-        api_client.get(f"/offices/ministries/{entry.slug}/reports")
+    with Session(engine) as session:
+        ministry_page_reading = get_ministry_page_reading(session)
+    slug_to_kind = {
+        entry.slug: get_ministry_page_by_slug(ministry_page_reading, entry.slug).kind
         for entry in [*index.ministries, *index.former_ministries]
         if not entry.is_ministry_with_questions
+    }
+
+    ministry_answers = [
+        api_client.get(f"/offices/ministries/{slug}/reports")
+        for slug, kind in slug_to_kind.items()
+        if kind == MinistryPageKind.MINISTRY
     ]
-    empty_bodies = [
-        answer.json() for answer in answers if answer.status_code == status.HTTP_200_OK
+    portfolio_answers = [
+        api_client.get(f"/offices/ministries/{slug}/reports")
+        for slug, kind in slug_to_kind.items()
+        if kind != MinistryPageKind.MINISTRY
     ]
 
-    assert empty_bodies
-    assert all(body["reports"] == [] for body in empty_bodies)
-    assert all(body["total_count"] == 0 for body in empty_bodies)
+    assert ministry_answers
+    assert all(answer.status_code == status.HTTP_200_OK for answer in ministry_answers)
+    assert all(answer.json()["reports"] == [] for answer in ministry_answers)
+    assert all(answer.json()["total_count"] == 0 for answer in ministry_answers)
     assert all(
-        answer.status_code in (status.HTTP_200_OK, status.HTTP_404_NOT_FOUND)
-        for answer in answers
+        answer.status_code == status.HTTP_404_NOT_FOUND for answer in portfolio_answers
     )
 
 
