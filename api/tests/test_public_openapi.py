@@ -32,7 +32,7 @@ _HEADING_ORDER = (
     "archive",
     "updates",
 )
-_RELEASED_OPERATION_COUNT = 29
+_RELEASED_OPERATION_COUNT = 30
 _HELD_FEATURE_STRINGS = (
     "seat.",
     "endpoint.not_found",

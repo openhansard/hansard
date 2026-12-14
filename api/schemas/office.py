@@ -132,3 +132,22 @@ class GetMinistryResponse(BaseModel):
 class GetPersonPrintedRangesResponse(BaseModel):
     person_id: int
     memberships: list[PersonPrintedRangesMembershipData]
+
+
+class MinistryReportData(BaseModel):
+    report_slug: str
+    title: str
+    report_type: str
+    sitting_date: date
+    parliament_number: int
+    paragraph_count: int
+    division_count: int
+    is_text_available: bool
+
+
+class GetMinistryReportsResponse(BaseModel):
+    reports: list[MinistryReportData]
+    page: int
+    page_size: int
+    has_next_page: bool
+    total_count: int

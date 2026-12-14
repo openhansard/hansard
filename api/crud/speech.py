@@ -313,6 +313,21 @@ class CRUDSpeech:
         rows = self.session.exec(statement).all()
         return {report_id: speech_count for report_id, speech_count in rows}
 
+    def get_report_id_to_speech_count_by_report_ids(
+        self, report_ids: list[int]
+    ) -> dict[int, int]:
+        statement = (
+            select(col(Speech.report_id), func.count())
+            .where(col(Speech.report_id).in_(report_ids))
+            .group_by(col(Speech.report_id))
+        )
+        rows = self.session.exec(statement).all()
+        return {
+            report_id: speech_count
+            for report_id, speech_count in rows
+            if report_id is not None
+        }
+
     def get_membership_id_to_sitting_dates_by_membership_ids_and_sitting_date_before(
         self, membership_ids: list[int], sitting_date: date
     ) -> dict[int, list[date]]:
