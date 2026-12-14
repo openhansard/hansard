@@ -614,8 +614,11 @@ class CRUDReportSearch:
         ).subquery()
         statement = (
             select(matches.c.report_id)
+            .join(Report, col(Report.id) == matches.c.report_id)
             .order_by(
                 _get_sitting_date_ordering(sort, matches.c.sitting_date),
+                col(Report.printed_place).nulls_last(),
+                col(Report.speech_number),
                 matches.c.report_id,
             )
             .limit(limit)
