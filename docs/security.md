@@ -1,8 +1,8 @@
 # Security
 
-What the site exposes, the controls on each part, and what was left out, as the code stood on 11 December 2026. It covers the website, its API and MCP endpoint, the person and sittings feeds, the scheduled `refresh` and `recheck` jobs, and weekly database backups. To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+What the site exposes, the controls on each part, and what was left out, as the code stood on 11 December 2026. It covers the website, its API and MCP endpoint, the person, sittings and ministry feeds, the scheduled `refresh` and `recheck` jobs, and weekly database backups. To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 
-The site has no accounts, takes no uploads, and writes nothing to the database from the web service. Its public surface is web pages (including paragraph embeds), Atom feeds at `/people/{id}/feed.xml` and `/sittings/feed.xml` outside `/api`, a GET-only API under `/api`, and a read-only MCP endpoint at `/api/mcp` that accepts `POST` only (`GET` answers 405).
+The site has no accounts, takes no uploads, and writes nothing to the database from the web service. Its public surface is web pages (including paragraph embeds), Atom feeds at `/people/{id}/feed.xml`, `/sittings/feed.xml` and `/ministries/{slug}/feed.xml` outside `/api`, a GET-only API under `/api`, and a read-only MCP endpoint at `/api/mcp` that accepts `POST` only (`GET` answers 405).
 
 ## The database
 
@@ -26,7 +26,7 @@ In public mode, `/api/openapi.json` (released routes only) and Swagger UI at `/a
 
 The MCP endpoint at `/api/mcp` is read-only, uses the same database role as the API, and requires no login in public mode (`api/routers/mcp_server.py`). It is stateless, accepts `POST` only (`GET` and `DELETE` answer 405), and checks `Host` and `Origin` against the site's own address. Unlike the REST routes, it has no release gate, so a new tool is public as soon as it deploys. The site publishes its MCP Registry public key at `/.well-known/mcp-registry-auth`. Its private key is kept outside the repo.
 
-Person feeds at `/people/{id}/feed.xml` and the sittings feed at `/sittings/feed.xml` are public Atom feeds served outside `/api` (`api/routers/feed.py`). A person feed lists titles, dates, subtitles, and links for a person's recent reports, and the sittings feed lists the newest 20 sittings with up to 3 report titles and a report count each. Neither holds speech text.
+Person feeds at `/people/{id}/feed.xml`, the sittings feed at `/sittings/feed.xml` and ministry feeds at `/ministries/{slug}/feed.xml` are public Atom feeds served outside `/api` (`api/routers/feed.py`). A person feed lists titles, dates, subtitles, and links for a person's recent reports, a ministry feed does the same for the newest 100 questions put to a ministry, and the sittings feed lists the newest 20 sittings with up to 3 report titles and a report count each. None holds speech text.
 
 ## The browser
 
@@ -57,7 +57,7 @@ Weekly full database dumps go to releases in a private repository (`openhansard/
 
 The site sets no cookies of its own. Cloudflare (through App Platform's edge) sets `__cf_bm` to tell bots from people. There are no accounts.
 
-GoatCounter records page addresses, not search words, and stores no IP addresses. When a recognised feed reader fetches a feed, the server sends the feed's path (which holds the person id for a person feed), the reader app's name, and any subscriber count from its `User-Agent` header to GoatCounter (`api/routers/feed.py`, `api/services/feed_count.py`). It sends that event about once a day per feed and reader, with no IP address.
+GoatCounter records page addresses, not search words, and stores no IP addresses. When a recognised feed reader fetches a feed, the server sends the feed's path (which holds the person id for a person feed and the ministry slug for a ministry feed), the reader app's name, and any subscriber count from its `User-Agent` header to GoatCounter (`api/routers/feed.py`, `api/services/feed_count.py`). It sends that event about once a day per feed and reader, with no IP address.
 
 The API counts searches, busy refusals, and rate-limited refusals in memory by day and endpoint, without search words or IP addresses (`api/services/search_count.py`). The search rate limiter holds client addresses and search times from the last minute in memory only, never on disk or in a log.
 

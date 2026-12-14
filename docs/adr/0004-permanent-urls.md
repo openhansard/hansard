@@ -8,7 +8,7 @@ As this decision stands today, after the amendments below:
 - **Speeches** use `/reports/{slug}?s={ordinal}&q={anchor}` (checked against the paragraph's first 8 words); `#s{ordinal}` still works best-effort.
 - **Ministries, portfolios, and offices** use `/ministries/<slug>` (name-based, no id; folded names resolve to their chain head).
 - **Acts** use `/acts/{sso_code}`, staying permanent after repeal.
-- **Feeds** use `/people/{person_id}/feed.xml` and `/sittings/feed.xml`; addresses never move, merged person ids 301-redirect, and withdrawn feeds answer 410 Gone.
+- **Feeds** use `/people/{person_id}/feed.xml`, `/sittings/feed.xml` and `/ministries/{slug}/feed.xml`; addresses never move, merged person ids 301-redirect, and withdrawn feeds answer 410 Gone.
 - **Trailing slashes** on any path other than `/` 301-redirect to the path without one, keeping the query string.
 
 Researchers and lawyers cite links, and a citation that stops resolving is worse than an ugly one. The scraper rebuilds its tables often: numeric primary keys change during dedupes, and re-parses can renumber Speeches in a Report, so numeric IDs would break on rebuilds.
@@ -87,3 +87,11 @@ A from-scratch rebuild renumbers people, so a subscriber would get another perso
 ## Amendment, 13 Dec 2026
 
 The Sittings page has an Atom feed of the newest 20 sittings at `/sittings/feed.xml`. Royce approved the address on 13 December 2026, and it never moves. If feeds are withdrawn, it answers 410 Gone. Each item's id is its sitting's address, `/sittings/{YYYY-MM-DD}`, which this record already keeps permanent, so a reader app shows no old sitting as new.
+
+## Amendment, 14 Dec 2026
+
+Each ministry page with questions put to it has an Atom feed of the newest 100 of them at `/ministries/<slug>/feed.xml`. Royce approved the address on 14 December 2026 as a permanent address under this ADR, and it never moves. If feeds are withdrawn, it answers 410 Gone. Each item's id is its report's address, which this record already keeps permanent, so a reader app shows no old report as new.
+
+The slug is name-based, like the ministry page's own. A folded former name's slug answers 301 to its chain head's feed, as it answers the head's page. The address answers for all 23 ministry pages with questions, 16 held today and 7 former, while only the 16 held today show the feed icon, because a former ministry's list no longer grows. The address still answers for a former ministry, so a ministry dissolved later keeps its feed address.
+
+One gap stays open. After a future rename, the old slug's feed gets no new items until the scraper's hand-written lineage row for that rename lands.
