@@ -1,6 +1,7 @@
 import { useGetMinistry } from '@/api/offices/getMinistry'
 import { useGetMinistryReports } from '@/api/offices/getMinistryReports'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
+import { ButtonCopyFeedLink } from '@/components/layout/ButtonCopyFeedLink'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -24,7 +25,12 @@ import {
   MINISTRY_TITLE_SUFFIX,
 } from '@/constants/ministries/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { formatCount, isMinistryNotFoundError } from '@/lib/utils'
+import { useFeedLink } from '@/hooks/useFeedLink'
+import {
+  buildMinistryFeedPath,
+  formatCount,
+  isMinistryNotFoundError,
+} from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { z } from 'zod'
@@ -47,9 +53,14 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
         : undefined
     )
     const canonicalSlug = ministry.data?.slug
+    const feedPath =
+      ministry.data?.is_ministry_with_questions && !ministry.data.is_former
+        ? buildMinistryFeedPath(ministry.data.slug)
+        : undefined
     useDocumentTitle(
       ministry.data && `${ministry.data.name}, ${MINISTRY_TITLE_SUFFIX}`
     )
+    useFeedLink(feedPath, ministry.data && `Questions to ${ministry.data.name}`)
 
     useEffect(
       function redirectToCanonicalSlug() {
@@ -139,7 +150,14 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
       <div className="space-y-8">
         <PageHeader
           title={data.name}
-          titleAction={<ButtonCopyLink path={`/ministries/${data.slug}`} />}
+          titleAction={
+            <>
+              <ButtonCopyLink path={`/ministries/${data.slug}`} />
+              {feedPath !== undefined && (
+                <ButtonCopyFeedLink feedPath={feedPath} />
+              )}
+            </>
+          }
           badge={
             data.is_former && <Badge variant="tag-quiet">{FORMER_LABEL}</Badge>
           }

@@ -64,6 +64,10 @@ export function buildPersonFeedPath(personId: number): string {
   return `/people/${personId}/feed.xml`
 }
 
+export function buildMinistryFeedPath(ministrySlug: string): string {
+  return `/ministries/${ministrySlug}/feed.xml`
+}
+
 const PERSON_SLUG = /^(\d+)(?:-(.*))?$/
 
 export function noop() {}
