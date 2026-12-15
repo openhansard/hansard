@@ -36,15 +36,14 @@ export function FieldsetAppearanceChoice({
         aria-labelledby={legendId}
         className={cn(
           'gap-0',
-          isSegmented &&
-            'border-input grid-cols-3 overflow-hidden rounded-md border'
+          isSegmented && 'border-input grid-cols-3 rounded-md border'
         )}
       >
         {options.map((option) =>
           isSegmented ? (
             <Label
               key={option.value}
-              className="has-[[data-state=checked]]:bg-accent has-[[data-state=checked]]:text-accent-foreground has-focus-visible:outline-ring has-[[data-state=checked]]:inset-ring-primary-border h-11 cursor-pointer justify-center has-focus-visible:outline-1 has-focus-visible:-outline-offset-1 has-focus-visible:outline-solid has-[[data-state=checked]]:font-semibold has-[[data-state=checked]]:inset-ring-1"
+              className="has-[[data-state=checked]]:bg-accent has-[[data-state=checked]]:text-accent-foreground has-focus-visible:outline-ring has-[[data-state=checked]]:inset-ring-primary-border -m-px h-11 cursor-pointer justify-center first:rounded-l-md last:rounded-r-md has-focus-visible:outline-1 has-focus-visible:-outline-offset-1 has-focus-visible:outline-solid has-[[data-state=checked]]:font-semibold has-[[data-state=checked]]:inset-ring-1"
             >
               <RadioGroupItem
                 value={option.value}
