@@ -26,7 +26,7 @@ export function FieldsetAppearanceChoice({
   const legendId = useId()
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className={cn('flex flex-col', isSegmented ? 'gap-2' : 'gap-1')}>
       <span id={legendId} className="text-sm font-semibold">
         {legend}
       </span>
