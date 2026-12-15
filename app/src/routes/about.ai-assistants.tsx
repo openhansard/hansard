@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   NUMBERED_LIST_CLASS_NAME,
   POLICIES_PRIVACY_SECTION_ID,
@@ -22,9 +21,10 @@ import {
   AI_ASSISTANTS_LAST_REVISED,
   MCP_PATH,
 } from '@/constants/aiAssistants/constants'
-import { AiAssistant } from '@/constants/aiAssistants/enums'
 import {
   API_DOCS_URL,
+  FOLD_CHEVRON_CLASS_NAME,
+  FOLD_SUMMARY_CLASS_NAME,
   SECTION_HEADING_CLASS_NAME,
   SECTION_HEADING_ROW_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
@@ -32,9 +32,10 @@ import {
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { buildPagePermalink } from '@/lib/citation'
 import { formatSittingDate } from '@/lib/format'
-import { copyTextWithToast } from '@/lib/utils'
+import { cn, copyTextWithToast } from '@/lib/utils'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Copy } from 'lucide-react'
+import { ChevronDown, Copy } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 const PAGE_TITLE = 'AI assistants'
 
@@ -56,6 +57,21 @@ export const Route = createFileRoute('/about/ai-assistants')({
         mcpAddress,
         'Address copied',
         "Couldn't copy the address"
+      )
+    }
+
+    function renderAssistantSteps(assistantName: string, steps: ReactNode) {
+      return (
+        <details className="group border-separator border-t pt-3">
+          <summary className={cn(FOLD_SUMMARY_CLASS_NAME, 'w-fit text-sm')}>
+            {assistantName}
+            <ChevronDown
+              aria-hidden="true"
+              className={FOLD_CHEVRON_CLASS_NAME}
+            />
+          </summary>
+          <div className="mt-4 space-y-3">{steps}</div>
+        </details>
       )
     }
 
@@ -132,125 +148,131 @@ export const Route = createFileRoute('/about/ai-assistants')({
             assistants below for the steps.
           </p>
 
-          <Tabs defaultValue={AiAssistant.CLAUDE} className="gap-4">
-            <TabsList variant="line" aria-label="Assistant">
-              <TabsTrigger value={AiAssistant.CLAUDE}>Claude</TabsTrigger>
-              <TabsTrigger value={AiAssistant.CHATGPT}>ChatGPT</TabsTrigger>
-              <TabsTrigger value={AiAssistant.HARVEY}>Harvey</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value={AiAssistant.CLAUDE} className="space-y-3">
-              <ol className={NUMBERED_LIST_CLASS_NAME}>
-                <li>
-                  Open{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>Connectors</strong> in
-                  Claude&apos;s settings.
-                </li>
-                <li>
-                  Choose{' '}
+          <div className="max-w-prose space-y-3">
+            {renderAssistantSteps(
+              'Claude',
+              <>
+                <ol className={NUMBERED_LIST_CLASS_NAME}>
+                  <li>
+                    Open{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>Connectors</strong>{' '}
+                    in Claude&apos;s settings.
+                  </li>
+                  <li>
+                    Choose{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>
+                      Add custom connector
+                    </strong>
+                    .
+                  </li>
+                  <li>
+                    Enter Open Hansard as the name, paste the address, and leave
+                    the sign-in fields empty.
+                  </li>
+                  <li>
+                    Choose <strong className={UI_LABEL_CLASS_NAME}>Add</strong>.
+                  </li>
+                </ol>
+                <p className="text-muted-foreground max-w-prose">
+                  Claude&apos;s Free plan allows one custom connector. On a Team
+                  or Enterprise plan, a workspace owner adds it in{' '}
                   <strong className={UI_LABEL_CLASS_NAME}>
-                    Add custom connector
+                    Organization settings
                   </strong>
                   .
-                </li>
-                <li>
-                  Enter Open Hansard as the name, paste the address, and leave
-                  the sign-in fields empty.
-                </li>
-                <li>
-                  Choose <strong className={UI_LABEL_CLASS_NAME}>Add</strong>.
-                </li>
-              </ol>
-              <p className="text-muted-foreground max-w-prose">
-                Claude&apos;s Free plan allows one custom connector. On a Team
-                or Enterprise plan, a workspace owner adds it in{' '}
-                <strong className={UI_LABEL_CLASS_NAME}>
-                  Organization settings
-                </strong>
-                .
-              </p>
-            </TabsContent>
-
-            <TabsContent value={AiAssistant.CHATGPT} className="space-y-3">
-              <ol className={NUMBERED_LIST_CLASS_NAME}>
-                <li>
-                  Open ChatGPT in a web browser. In the sidebar, choose{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>Plugins</strong>, then{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>+</strong>, then{' '}
+                </p>
+              </>
+            )}
+            {renderAssistantSteps(
+              'ChatGPT',
+              <>
+                <ol className={NUMBERED_LIST_CLASS_NAME}>
+                  <li>
+                    Open ChatGPT in a web browser. In the sidebar, choose{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>Plugins</strong>,
+                    then <strong className={UI_LABEL_CLASS_NAME}>+</strong>,
+                    then{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>
+                      Add custom MCP server
+                    </strong>
+                    .
+                  </li>
+                  <li>
+                    Enter Open Hansard as the name. Under{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>Connection</strong>,
+                    paste the address into{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>Server URL</strong>.
+                    Under{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>
+                      Authentication
+                    </strong>
+                    , choose{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>
+                      No authentication
+                    </strong>
+                    .
+                  </li>
+                  <li>
+                    Read the warning, tick{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>
+                      I understand and want to continue
+                    </strong>
+                    , and choose{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>
+                      Create as a plugin
+                    </strong>
+                    .
+                  </li>
+                  <li>
+                    Open{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>
+                      Open Hansard
+                    </strong>{' '}
+                    in your plugin directory and install it.
+                  </li>
+                  <li>
+                    Start a new{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>Work</strong> chat,
+                    type <code>@</code>, and choose{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>
+                      Open Hansard
+                    </strong>{' '}
+                    before asking your question.
+                  </li>
+                </ol>
+                <p className="text-muted-foreground max-w-prose">
+                  OpenAI confirms this setup for ChatGPT Business, Enterprise,
+                  and Edu. If you use ChatGPT through work or a university, ask
+                  a workspace admin or owner to add Open Hansard. If an admin
+                  has already added it, start at step 4.
+                </p>
+              </>
+            )}
+            {renderAssistantSteps(
+              'Harvey',
+              <>
+                <p className="max-w-prose">
+                  Harvey, a legal AI platform, lets firms connect outside
+                  sources through its{' '}
                   <strong className={UI_LABEL_CLASS_NAME}>
-                    Add custom MCP server
-                  </strong>
-                  .
-                </li>
-                <li>
-                  Enter Open Hansard as the name. Under{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>Connection</strong>,
-                  paste the address into{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>Server URL</strong>.
-                  Under{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>
-                    Authentication
-                  </strong>
-                  , choose{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>
-                    No authentication
-                  </strong>
-                  .
-                </li>
-                <li>
-                  Read the warning, tick{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>
-                    I understand and want to continue
-                  </strong>
-                  , and choose{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>
-                    Create as a plugin
-                  </strong>
-                  .
-                </li>
-                <li>
-                  Open{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>Open Hansard</strong>{' '}
-                  in your plugin directory and install it.
-                </li>
-                <li>
-                  Start a new{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>Work</strong> chat,
-                  type <code>@</code>, and choose{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>Open Hansard</strong>{' '}
-                  before asking your question.
-                </li>
-              </ol>
-              <p className="text-muted-foreground max-w-prose">
-                OpenAI confirms this setup for ChatGPT Business, Enterprise, and
-                Edu. If you use ChatGPT through work or a university, ask a
-                workspace admin or owner to add Open Hansard. If an admin has
-                already added it, start at step 4.
-              </p>
-            </TabsContent>
-
-            <TabsContent value={AiAssistant.HARVEY} className="space-y-3">
-              <p className="max-w-prose">
-                Harvey, a legal AI platform, lets firms connect outside sources
-                through its{' '}
-                <strong className={UI_LABEL_CLASS_NAME}>
-                  Bring-Your-Own-MCP
-                </strong>{' '}
-                setting.
-              </p>
-              <ol className={NUMBERED_LIST_CLASS_NAME}>
-                <li>
-                  Ask your workspace admin to add the address and turn Open
-                  Hansard on for the workspace.
-                </li>
-                <li>Turn Open Hansard on in your own Harvey account.</li>
-              </ol>
-              <p className="text-muted-foreground max-w-prose">
-                Harvey advises firms to run a security review before turning on
-                an outside connection.
-              </p>
-            </TabsContent>
-          </Tabs>
+                    Bring-Your-Own-MCP
+                  </strong>{' '}
+                  setting.
+                </p>
+                <ol className={NUMBERED_LIST_CLASS_NAME}>
+                  <li>
+                    Ask your workspace admin to add the address and turn Open
+                    Hansard on for the workspace.
+                  </li>
+                  <li>Turn Open Hansard on in your own Harvey account.</li>
+                </ol>
+                <p className="text-muted-foreground max-w-prose">
+                  Harvey advises firms to run a security review before turning
+                  on an outside connection.
+                </p>
+              </>
+            )}
+          </div>
 
           <p className="max-w-prose">
             Open Hansard sees only what your assistant asks it and does not log
