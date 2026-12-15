@@ -25,7 +25,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         <main
           id="main"
           tabIndex={-1}
-          className="max-w-page-xl mx-auto w-full flex-1 px-5 py-8 outline-hidden sm:px-6 md:px-7"
+          className="max-w-page-xl mx-auto flex w-full flex-1 flex-col px-5 py-8 outline-hidden sm:px-6 md:px-7"
         >
           <Outlet />
           <TextPrintedAddress />
