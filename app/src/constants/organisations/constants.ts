@@ -18,5 +18,3 @@ export const NOTICE_ERROR_ORGANISATIONS_DESCRIPTION = 'Try again in a moment.'
 
 // Goes before the last year of an organisation whose first year is not known
 export const ORGANISATIONS_LAST_YEAR_PREFIX = 'Until'
-
-export const ORGANISATIONS_UNSPLIT_GROUP_SIZE = 3

@@ -4,13 +4,12 @@ import {
   LINK_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import { ORGANISATIONS_UNSPLIT_GROUP_SIZE } from '@/constants/organisations/constants'
 import { SearchTab } from '@/constants/search/enums'
 import {
   formatOrganisationShortForm,
   formatOrganisationYears,
 } from '@/lib/organisations'
-import { cn, splitIntoWords } from '@/lib/utils'
+import { splitIntoWords } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
 interface ListOrganisationGroupsProps {
@@ -21,7 +20,7 @@ export function ListOrganisationGroups({
   groups,
 }: ListOrganisationGroupsProps) {
   return (
-    <div className="gap-x-8 text-sm leading-6 sm:columns-2 lg:columns-3">
+    <div className="text-sm leading-6">
       {groups.map((group) => {
         const headingId =
           group.ministry_slug ?? splitIntoWords(group.heading).join('-')
@@ -29,33 +28,26 @@ export function ListOrganisationGroups({
           <section
             key={headingId}
             aria-labelledby={headingId}
-            className={cn(
-              'pb-6',
-              group.organisations.length <= ORGANISATIONS_UNSPLIT_GROUP_SIZE &&
-                'break-inside-avoid'
-            )}
+            className="border-separator border-t py-5 first:border-t-0 first:pt-0"
           >
-            {/* NOTE: the empty room after the heading moves it to the next column when its first name would not fit under it. Safari and Firefox ignore break-after. */}
-            <div className="break-inside-avoid after:-mb-12 after:block after:h-12 after:content-['']">
-              <HeadingSection
-                id={headingId}
-                name={group.heading}
-                headingClassName="font-serif text-lg font-semibold lg:text-xl"
-              >
-                {group.ministry_slug === null ? (
-                  group.heading
-                ) : (
-                  <Link
-                    to="/ministries/$ministrySlug"
-                    params={{ ministrySlug: group.ministry_slug }}
-                    className={LINK_CLASS_NAME}
-                  >
-                    {group.heading}
-                  </Link>
-                )}
-              </HeadingSection>
-            </div>
-            <ul className="pt-1">
+            <HeadingSection
+              id={headingId}
+              name={group.heading}
+              headingClassName="font-serif text-lg font-semibold lg:text-xl"
+            >
+              {group.ministry_slug === null ? (
+                group.heading
+              ) : (
+                <Link
+                  to="/ministries/$ministrySlug"
+                  params={{ ministrySlug: group.ministry_slug }}
+                  className={LINK_CLASS_NAME}
+                >
+                  {group.heading}
+                </Link>
+              )}
+            </HeadingSection>
+            <ul className="gap-x-8 pt-2 sm:columns-2 lg:columns-3">
               {group.organisations.map((organisation) => {
                 const shortForm = formatOrganisationShortForm(organisation)
                 const years = formatOrganisationYears(organisation)
