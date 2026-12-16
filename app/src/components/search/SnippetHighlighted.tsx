@@ -1,17 +1,13 @@
-import { MARK_CLASS_NAME } from '@/constants/constants'
+import { TextHighlightSegments } from '@/components/reports/TextHighlighted'
 import {
   SNIPPET_MARK_END,
   SNIPPET_MARK_START,
 } from '@/constants/search/constants'
+import type { HighlightSegment } from '@/lib/highlight'
 
-interface SnippetSegment {
-  text: string
-  isMarked: boolean
-}
-
-function parseSnippetSegments(snippet: string): SnippetSegment[] {
+function parseSnippetSegments(snippet: string): HighlightSegment[] {
   const [leading, ...markedParts] = snippet.split(SNIPPET_MARK_START)
-  const segments: SnippetSegment[] = [{ text: leading, isMarked: false }]
+  const segments: HighlightSegment[] = [{ text: leading, isMarked: false }]
   for (const part of markedParts) {
     const [marked, ...rest] = part.split(SNIPPET_MARK_END)
     segments.push({ text: marked, isMarked: true })
@@ -21,21 +17,15 @@ function parseSnippetSegments(snippet: string): SnippetSegment[] {
 }
 
 interface SnippetHighlightedProps {
+  id: string
   snippet: string
 }
 
-export function SnippetHighlighted({ snippet }: SnippetHighlightedProps) {
+export function SnippetHighlighted({ id, snippet }: SnippetHighlightedProps) {
   return (
-    <p className="text-sm">
-      {parseSnippetSegments(snippet).map((segment, index) =>
-        segment.isMarked ? (
-          <mark key={index} className={MARK_CLASS_NAME}>
-            {segment.text}
-          </mark>
-        ) : (
-          <span key={index}>{segment.text}</span>
-        )
-      )}
+    // NOTE: the lost-character buttons sit above the link that covers the whole card, so a tap on one opens its note.
+    <p id={id} className="text-sm [&_button]:relative [&_button]:z-10">
+      <TextHighlightSegments segments={parseSnippetSegments(snippet)} />
     </p>
   )
 }

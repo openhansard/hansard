@@ -111,35 +111,51 @@ export function ListSpeechMatchesInReport({
     )
   }
 
+  // NOTE: the snippet sits outside the link, because its lost-character buttons can't nest inside one. The link stretches over the card instead.
+  function renderSpeechMatch(speech: SpeechMatchData) {
+    const linkId = `${listId}-link-${speech.ordinal}`
+    const snippetId = `${listId}-snippet-${speech.ordinal}`
+    const hasSpeakerLabel = speech.speaker_label !== ''
+    const link = (
+      <Link
+        id={linkId}
+        to="/reports/$reportSlug"
+        params={{ reportSlug: speech.report_slug }}
+        search={{ hl: highlightWords }}
+        hash={buildSpeechAnchorId(speech.ordinal)}
+        hashScrollIntoView={false}
+        aria-labelledby={`${linkId} ${snippetId}`}
+        className={cn(
+          'outline-hidden',
+          hasSpeakerLabel
+            ? 'after:absolute after:inset-0'
+            : 'focus-visible:outline-ring absolute inset-0 rounded-sm focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid'
+        )}
+      >
+        {speech.speaker_label}
+      </Link>
+    )
+    return (
+      <li key={speech.ordinal} className="group relative flex flex-col gap-1">
+        {hasSpeakerLabel ? (
+          <p className="text-link has-focus-visible:decoration-ring font-semibold group-hover:underline has-focus-visible:underline">
+            {link}
+          </p>
+        ) : (
+          link
+        )}
+        <SnippetHighlighted id={snippetId} snippet={speech.snippet} />
+      </li>
+    )
+  }
+
   return (
     <>
       <ul
         id={listId}
         className="border-separator ml-1 space-y-4 border-l-2 pl-4"
       >
-        {shownSpeeches.map((speech) => (
-          <li key={speech.ordinal}>
-            <Link
-              to="/reports/$reportSlug"
-              params={{ reportSlug: speech.report_slug }}
-              search={{ hl: highlightWords }}
-              hash={buildSpeechAnchorId(speech.ordinal)}
-              hashScrollIntoView={false}
-              className={cn(
-                'group block space-y-1 rounded-sm outline-hidden',
-                speech.speaker_label === '' &&
-                  'focus-visible:outline-ring focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid'
-              )}
-            >
-              {speech.speaker_label !== '' && (
-                <p className="text-link group-focus-visible:decoration-ring font-semibold group-hover:underline group-focus-visible:underline">
-                  {speech.speaker_label}
-                </p>
-              )}
-              <SnippetHighlighted snippet={speech.snippet} />
-            </Link>
-          </li>
-        ))}
+        {shownSpeeches.map(renderSpeechMatch)}
         {renderExpandedState()}
       </ul>
       {hiddenCount > 0 && (
