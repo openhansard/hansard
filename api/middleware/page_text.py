@@ -4016,7 +4016,6 @@ _SHORT_FORM_WORD_SEPARATOR = re.compile(r"[ -]")
 def _get_organisation_search_path(organisation: OrganisationData) -> str:
     parameters = [
         (_WORDS_PARAMETER, _get_app_search_value(organisation.search)),
-        (_TAB_PARAMETER, _SearchTab.REPORTS),
     ]
     if organisation.date_from is not None:
         parameters.append((_DATE_FROM_PARAMETER, organisation.date_from.isoformat()))

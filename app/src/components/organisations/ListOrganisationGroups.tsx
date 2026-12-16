@@ -4,7 +4,6 @@ import {
   LINK_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import { SearchTab } from '@/constants/search/enums'
 import {
   formatOrganisationShortForm,
   formatOrganisationYears,
@@ -57,7 +56,6 @@ export function ListOrganisationGroups({
                       to="/search"
                       search={{
                         q: organisation.search,
-                        tab: SearchTab.REPORTS,
                         from: organisation.date_from ?? undefined,
                         to: organisation.date_to ?? undefined,
                       }}
