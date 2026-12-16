@@ -45,6 +45,7 @@ import {
   OFFICE_CHART_PRINTING_LINE_SITTINGS_SLOT,
   OFFICE_CHART_SEAT_SEPARATOR,
 } from '@/constants/people/constants'
+import { SeatEventKind } from '@/constants/people/enums'
 import {
   formatMembershipParliament,
   formatParliament,
@@ -55,7 +56,7 @@ import {
   formatPrintedRangeSittingCount,
   getPrintedRangeSittingDates,
 } from '@/lib/memberTimeline'
-import type { PartyNote } from '@/types/people/interfaces'
+import type { PartyNote, SeatEvent, SeatNote } from '@/types/people/interfaces'
 
 const DAY_MILLISECONDS = 86_400_000
 const LABEL_GAP_PIXELS = 6
@@ -91,13 +92,16 @@ export interface OfficeChartColumn {
   lastDay: number
 }
 
-export interface OfficeChartColumnSpan {
+export interface OfficeChartSeatSpan {
   firstIndex: number
   lastIndex: number
+  memberships: PersonMembershipData[]
+  seatEvents: SeatEvent[]
 }
 
-export interface OfficeChartSeatSpan extends OfficeChartColumnSpan {
-  memberships: PersonMembershipData[]
+interface OfficeChartSeatStretch {
+  enteredOn: string | null
+  vacatedOn: string | null
 }
 
 export interface OfficeChartSeatRow {
@@ -144,10 +148,10 @@ export interface OfficeChartMergedText {
 }
 
 export interface OfficeChartSeatText {
-  label: string
+  barLabels: string[]
   title: string
   seat: string
-  period: string
+  periods: string[]
   parliaments: string
   sittings: string
 }
@@ -329,10 +333,22 @@ export function isOfficeChartSeatPrinted(
   return seatKey !== '' && !party.startsWith(seatKey)
 }
 
+function isSeatVacantBetween(
+  earlierSeatEvents: SeatEvent[],
+  laterSeatEvents: SeatEvent[]
+): boolean {
+  return (
+    earlierSeatEvents[earlierSeatEvents.length - 1]?.kind ===
+      SeatEventKind.VACATED ||
+    laterSeatEvents[0]?.kind === SeatEventKind.ENTERED
+  )
+}
+
 export function buildOfficeChartPartyLanes(
   memberships: PersonMembershipData[],
   columns: OfficeChartColumn[],
-  membershipToPartyNote: Map<PersonMembershipData, PartyNote>
+  membershipToPartyNote: Map<PersonMembershipData, PartyNote>,
+  membershipToSeatNote = new Map<PersonMembershipData, SeatNote>()
 ): OfficeChartPartyLane[] {
   const columnKeyToIndex = new Map(
     columns.map((column, index) => [
@@ -373,6 +389,7 @@ export function buildOfficeChartPartyLanes(
     ) {
       lane.notes.push(note)
     }
+    const seatEvents = membershipToSeatNote.get(membership)?.events ?? []
     const seatKey = membership.constituencies.join(KEY_SEPARATOR)
     const seatRow = lane.seatRows.find(
       (row) => row.constituencies.join(KEY_SEPARATOR) === seatKey
@@ -385,20 +402,30 @@ export function buildOfficeChartPartyLanes(
           membership.constituencies
         ),
         spans: [
-          { firstIndex: index, lastIndex: index, memberships: [membership] },
+          {
+            firstIndex: index,
+            lastIndex: index,
+            memberships: [membership],
+            seatEvents: [...seatEvents],
+          },
         ],
       })
       continue
     }
     const lastSpan = seatRow.spans[seatRow.spans.length - 1]
-    if (lastSpan.lastIndex + 1 === index) {
+    if (
+      lastSpan.lastIndex + 1 === index &&
+      !isSeatVacantBetween(lastSpan.seatEvents, seatEvents)
+    ) {
       lastSpan.lastIndex = index
       lastSpan.memberships.push(membership)
+      lastSpan.seatEvents.push(...seatEvents)
     } else {
       seatRow.spans.push({
         firstIndex: index,
         lastIndex: index,
         memberships: [membership],
+        seatEvents: [...seatEvents],
       })
     }
   }
@@ -432,6 +459,60 @@ export function getOfficeChartBarSpan(
   const left = getOfficeChartPercent(columns, range.first_print.sitting_date)
   const right = getOfficeChartPercent(columns, range.last_print.sitting_date)
   return { left, width: Math.max(right - left, 0) }
+}
+
+// One membership can hold a seat twice, so a span has two stretches when its
+// member resigned and won the seat back in the same Parliament.
+function getOfficeChartSeatStretches(
+  seatEvents: SeatEvent[]
+): OfficeChartSeatStretch[] {
+  const stretches: OfficeChartSeatStretch[] = [
+    { enteredOn: null, vacatedOn: null },
+  ]
+  for (const { kind, date } of seatEvents) {
+    const lastStretch = stretches[stretches.length - 1]
+    if (kind === SeatEventKind.VACATED) {
+      lastStretch.vacatedOn = date
+    } else if (lastStretch.vacatedOn === null) {
+      lastStretch.enteredOn = date
+    } else {
+      stretches.push({ enteredOn: date, vacatedOn: null })
+    }
+  }
+  return stretches
+}
+
+// An end with no seat event fills its column. A by-election can follow the
+// vacancy within days, so the later bar starts 2 px clear of the earlier one.
+export function getOfficeChartSeatBarSpans(
+  columns: OfficeChartColumn[],
+  span: OfficeChartSeatSpan,
+  trackWidth: number
+): OfficeChartBarSpan[] {
+  const percentPerPixel = trackWidth === 0 ? 0 : 100 / trackWidth
+  const barSpans: OfficeChartBarSpan[] = []
+  let leftLimit = 0
+  for (const { enteredOn, vacatedOn } of getOfficeChartSeatStretches(
+    span.seatEvents
+  )) {
+    const left = Math.max(
+      enteredOn === null
+        ? (span.firstIndex / columns.length) * 100
+        : getOfficeChartPercent(columns, enteredOn),
+      leftLimit
+    )
+    const right =
+      vacatedOn === null
+        ? ((span.lastIndex + 1) / columns.length) * 100
+        : getOfficeChartPercent(columns, vacatedOn)
+    const width = Math.max(right - left, 0)
+    barSpans.push({ left, width })
+    leftLimit =
+      left +
+      Math.max(width, BAR_MIN_WIDTH_PIXELS * percentPerPixel) +
+      BAR_GAP_PIXELS * percentPerPixel
+  }
+  return barSpans
 }
 
 // A merge may cross sittings that print the holder under no title in the row,
@@ -669,26 +750,24 @@ export function getOfficeChartMergedText(
   }
 }
 
-function formatOfficeChartSeatPeriod(
-  memberships: PersonMembershipData[]
-): string {
-  const sittingDates = memberships
+function formatOfficeChartSeatPeriods(span: OfficeChartSeatSpan): string[] {
+  const sittingDates = span.memberships
     .flatMap((membership) => [
       membership.first_sitting_date,
       membership.last_sitting_date,
     ])
     .filter((sittingDate) => sittingDate !== null)
     .sort()
-  if (sittingDates.length === 0) return ''
-  const firstSittingDate = sittingDates[0]
-  const lastSittingDate = sittingDates[sittingDates.length - 1]
-  return (
-    firstSittingDate === lastSittingDate
-      ? [firstSittingDate]
-      : [firstSittingDate, lastSittingDate]
+  if (sittingDates.length === 0) return []
+  return getOfficeChartSeatStretches(span.seatEvents).map(
+    ({ enteredOn, vacatedOn }) => {
+      const firstDate = enteredOn ?? sittingDates[0]
+      const lastDate = vacatedOn ?? sittingDates[sittingDates.length - 1]
+      return (firstDate === lastDate ? [firstDate] : [firstDate, lastDate])
+        .map(formatSittingDate)
+        .join(RANGE_SEPARATOR)
+    }
   )
-    .map(formatSittingDate)
-    .join(RANGE_SEPARATOR)
 }
 
 function formatOfficeChartSeatAttendance(
@@ -763,12 +842,19 @@ export function getOfficeChartSeatText(
   const seat = row.isPrinted
     ? row.constituencies.join(OFFICE_CHART_SEAT_SEPARATOR)
     : ''
+  const label =
+    seat === '' ? title : `${title}${OFFICE_CHART_SEAT_SEPARATOR}${seat}`
+  const periods = formatOfficeChartSeatPeriods(span)
   return {
-    label:
-      seat === '' ? title : `${title}${OFFICE_CHART_SEAT_SEPARATOR}${seat}`,
+    barLabels:
+      periods.length > 1
+        ? periods.map(
+            (period) => `${label}${OFFICE_CHART_SEAT_SEPARATOR}${period}`
+          )
+        : [label],
     title,
     seat,
-    period: formatOfficeChartSeatPeriod(span.memberships),
+    periods,
     parliaments: formatOfficeChartSeatParliaments(
       span.memberships,
       legislativeAssemblies

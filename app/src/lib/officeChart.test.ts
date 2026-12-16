@@ -10,6 +10,7 @@ import {
   OfficeClass,
   OfficeMisreadNeighbourSide,
 } from '@/constants/offices/enums'
+import { SeatEventKind } from '@/constants/people/enums'
 import { LEGISLATIVE_ASSEMBLIES } from '@/lib/__fixtures__/legislativeAssemblies'
 import {
   buildOfficeChartBars,
@@ -25,10 +26,12 @@ import {
   getOfficeChartMergedText,
   getOfficeChartPercent,
   getOfficeChartRangeText,
+  getOfficeChartSeatBarSpans,
   getOfficeChartSeatText,
   mergeOfficeChartBarSpans,
   OfficeChartLabelAlign,
 } from '@/lib/officeChart'
+import type { SeatNote } from '@/types/people/interfaces'
 import { describe, expect, it } from 'vitest'
 
 const LAW = 'Law'
@@ -101,6 +104,20 @@ function buildPersonMembership(
     present_count: 0,
     absent_count: 0,
     address_count: 0,
+  }
+}
+
+function buildSeatNote(...events: [SeatEventKind, string][]): SeatNote {
+  return {
+    parliamentNumber: 0,
+    legislativeAssemblyElectionYear: null,
+    events: events.map(([kind, date]) => ({
+      kind,
+      date,
+      status: 'seat vacant',
+      event: 'Left the seat.',
+      source: { reportSlug: 'speaker-1' },
+    })),
   }
 }
 
@@ -409,7 +426,14 @@ describe('buildOfficeChartPartyLanes', () => {
           {
             constituencies: ['Teck Ghee'],
             isPrinted: true,
-            spans: [{ firstIndex: 0, lastIndex: 0, memberships: [teckGhee] }],
+            spans: [
+              {
+                firstIndex: 0,
+                lastIndex: 0,
+                memberships: [teckGhee],
+                seatEvents: [],
+              },
+            ],
           },
           {
             constituencies: ['Ang Mo Kio'],
@@ -419,6 +443,7 @@ describe('buildOfficeChartPartyLanes', () => {
                 firstIndex: 1,
                 lastIndex: 2,
                 memberships: [angMoKioSeventh, angMoKioEighth],
+                seatEvents: [],
               },
             ],
           },
@@ -485,7 +510,12 @@ describe('buildOfficeChartPartyLanes', () => {
     )
 
     expect(lanes[0].seatRows[0].spans).toEqual([
-      { firstIndex: 2, lastIndex: 3, memberships: [term1963, parliament1] },
+      {
+        firstIndex: 2,
+        lastIndex: 3,
+        memberships: [term1963, parliament1],
+        seatEvents: [],
+      },
     ])
   })
 
@@ -530,6 +560,185 @@ describe('buildOfficeChartPartyLanes', () => {
 
     expect(lanes[0].seatRows[0].isPrinted).toBe(false)
     expect(lanes[0].notes).toEqual([note])
+  })
+})
+
+describe('getOfficeChartSeatBarSpans', () => {
+  // 100 days a column, so a date's share of its column is its day number
+  const columns = [
+    {
+      parliamentNumber: 0,
+      legislativeAssemblyElectionYear: 1963,
+      firstDay: Date.parse('1970-01-01'),
+      lastDay: Date.parse('1970-04-11'),
+    },
+    {
+      parliamentNumber: 1,
+      legislativeAssemblyElectionYear: null,
+      firstDay: Date.parse('1971-01-01'),
+      lastDay: Date.parse('1971-04-11'),
+    },
+    {
+      parliamentNumber: 2,
+      legislativeAssemblyElectionYear: null,
+      firstDay: Date.parse('1972-01-01'),
+      lastDay: Date.parse('1972-04-10'),
+    },
+    {
+      parliamentNumber: 3,
+      legislativeAssemblyElectionYear: null,
+      firstDay: Date.parse('1973-01-01'),
+      lastDay: Date.parse('1973-04-11'),
+    },
+  ]
+  const first = buildPersonMembership(1, 'PAP', ['Anson'])
+  const second = buildPersonMembership(2, 'PAP', ['Anson'])
+  const third = buildPersonMembership(3, 'PAP', ['Anson'])
+
+  function getSeatBarSpans(
+    memberships: PersonMembershipData[],
+    seatNotes: [PersonMembershipData, SeatNote][],
+    trackWidth = 0
+  ) {
+    return buildOfficeChartPartyLanes(
+      memberships,
+      columns,
+      new Map(),
+      new Map(seatNotes)
+    ).map((lane) =>
+      lane.seatRows.map((row) =>
+        row.spans.map((span) =>
+          getOfficeChartSeatBarSpans(columns, span, trackWidth)
+        )
+      )
+    )
+  }
+
+  it('fills whole columns for a run with no seat note', () => {
+    expect(getSeatBarSpans([first, second], [])).toEqual([
+      [[[{ left: 25, width: 50 }]]],
+    ])
+  })
+
+  it('ends the bar of a run on the day the seat fell vacant', () => {
+    expect(
+      getSeatBarSpans(
+        [first, second],
+        [[second, buildSeatNote([SeatEventKind.VACATED, '1972-02-20'])]]
+      )
+    ).toEqual([[[[{ left: 25, width: 37.5 }]]]])
+  })
+
+  it('starts the bar on the day the member was elected', () => {
+    expect(
+      getSeatBarSpans(
+        [first, second],
+        [[first, buildSeatNote([SeatEventKind.ENTERED, '1971-02-20'])]]
+      )
+    ).toEqual([[[[{ left: 37.5, width: 37.5 }]]]])
+  })
+
+  it('takes both dates of a run from the notes of its first and last Parliaments', () => {
+    expect(
+      getSeatBarSpans(
+        [first, second],
+        [
+          [first, buildSeatNote([SeatEventKind.ENTERED, '1971-02-20'])],
+          [second, buildSeatNote([SeatEventKind.VACATED, '1972-02-20'])],
+        ]
+      )
+    ).toEqual([[[[{ left: 37.5, width: 25 }]]]])
+  })
+
+  it('leaves a gap in a run where the member resigned and won the seat back', () => {
+    expect(
+      getSeatBarSpans(
+        [first, second, third],
+        [
+          [
+            second,
+            buildSeatNote(
+              [SeatEventKind.VACATED, '1972-01-26'],
+              [SeatEventKind.ENTERED, '1972-02-20']
+            ),
+          ],
+        ]
+      )
+    ).toEqual([
+      [
+        [
+          [
+            { left: 25, width: 31.25 },
+            { left: 62.5, width: 37.5 },
+          ],
+        ],
+      ],
+    ])
+  })
+
+  it('draws a gap of a few days 2 px wide', () => {
+    const [[[[earlier, later]]]] = getSeatBarSpans(
+      [second],
+      [
+        [
+          second,
+          buildSeatNote(
+            [SeatEventKind.VACATED, '1972-02-20'],
+            [SeatEventKind.ENTERED, '1972-02-21']
+          ),
+        ],
+      ],
+      400
+    )
+
+    expect(later.left - (earlier.left + earlier.width)).toBeCloseTo(0.5)
+    expect(later.left + later.width).toBeCloseTo(75)
+  })
+
+  it('starts a new bar in the next Parliament when the seat was vacant between them', () => {
+    expect(
+      getSeatBarSpans(
+        [first, second],
+        [[first, buildSeatNote([SeatEventKind.VACATED, '1971-02-20'])]]
+      )
+    ).toEqual([[[[{ left: 25, width: 12.5 }], [{ left: 50, width: 25 }]]]])
+    expect(
+      getSeatBarSpans(
+        [first, second],
+        [[second, buildSeatNote([SeatEventKind.ENTERED, '1972-02-20'])]]
+      )
+    ).toEqual([[[[{ left: 25, width: 25 }], [{ left: 62.5, width: 12.5 }]]]])
+  })
+
+  it('places a note in its Assembly term', () => {
+    const term1963 = buildPersonMembership(0, 'PAP', ['Anson'], true, 1963)
+
+    expect(
+      getSeatBarSpans(
+        [term1963, first],
+        [[term1963, buildSeatNote([SeatEventKind.ENTERED, '1970-02-20'])]]
+      )
+    ).toEqual([[[[{ left: 12.5, width: 37.5 }]]]])
+  })
+
+  it('fills the column for a member elected before its first sitting', () => {
+    expect(
+      getSeatBarSpans(
+        [first],
+        [[first, buildSeatNote([SeatEventKind.ENTERED, '1970-07-10'])]]
+      )
+    ).toEqual([[[[{ left: 25, width: 25 }]]]])
+  })
+
+  it('keeps the whole column of the office a member left the seat for', () => {
+    const president = buildPersonMembership(2, 'Non-partisan', [], false)
+
+    expect(
+      getSeatBarSpans(
+        [second, president],
+        [[second, buildSeatNote([SeatEventKind.VACATED, '1972-02-20'])]]
+      )
+    ).toEqual([[[[{ left: 50, width: 12.5 }]]], [[[{ left: 50, width: 25 }]]]])
   })
 })
 
@@ -880,7 +1089,8 @@ describe('getOfficeChartMergedText', () => {
 describe('getOfficeChartSeatText', () => {
   function getFirstSeatText(
     memberships: PersonMembershipData[],
-    legislativeAssemblies: LegislativeAssemblyData[] = []
+    legislativeAssemblies: LegislativeAssemblyData[] = [],
+    membershipToSeatNote = new Map<PersonMembershipData, SeatNote>()
   ) {
     const [lane] = buildOfficeChartPartyLanes(
       memberships,
@@ -891,7 +1101,8 @@ describe('getOfficeChartSeatText', () => {
         firstDay: 0,
         lastDay: 0,
       })),
-      new Map()
+      new Map(),
+      membershipToSeatNote
     )
     const [row] = lane.seatRows
     return getOfficeChartSeatText(
@@ -919,10 +1130,10 @@ describe('getOfficeChartSeatText', () => {
     }
 
     expect(getFirstSeatText([tenth, eleventh])).toEqual({
-      label: 'SDA, Potong Pasir',
+      barLabels: ['SDA, Potong Pasir'],
       title: 'SDA',
       seat: 'Potong Pasir',
-      period: '25 March 2002 to 11 April 2011',
+      periods: ['25 March 2002 to 11 April 2011'],
       parliaments: 'Parliaments 10 to 11',
       sittings: 'Present at 239 of 262 sittings',
     })
@@ -938,10 +1149,10 @@ describe('getOfficeChartSeatText', () => {
     }
 
     expect(getFirstSeatText([membership])).toEqual({
-      label: 'PAP, Aljunied, Kaki Bukit',
+      barLabels: ['PAP, Aljunied, Kaki Bukit'],
       title: 'PAP',
       seat: 'Aljunied, Kaki Bukit',
-      period: '5 June 1997',
+      periods: ['5 June 1997'],
       parliaments: 'Parliament 9',
       sittings: 'Present at 1 of 1 sitting',
     })
@@ -957,7 +1168,7 @@ describe('getOfficeChartSeatText', () => {
     const seatText = getFirstSeatText([membership])
 
     expect(seatText.seat).toBe('')
-    expect(seatText.label).toBe('Nominated Member of Parliament')
+    expect(seatText.barLabels).toEqual(['Nominated Member of Parliament'])
   })
 
   it('names the term of an Assembly member and gives the attendance line', () => {
@@ -970,10 +1181,10 @@ describe('getOfficeChartSeatText', () => {
     }
 
     expect(getFirstSeatText([membership], LEGISLATIVE_ASSEMBLIES)).toEqual({
-      label: 'PAP, Tanjong Pagar',
+      barLabels: ['PAP, Tanjong Pagar'],
       title: 'PAP',
       seat: 'Tanjong Pagar',
-      period: '1 July 1959 to 1 August 1963',
+      periods: ['1 July 1959 to 1 August 1963'],
       parliaments: 'Legislative Assembly (1959 to 1963)',
       sittings: 'Present at 90 of 100 sittings',
     })
@@ -1012,12 +1223,70 @@ describe('getOfficeChartSeatText', () => {
     const membership = buildPersonMembership(6, 'SPP', ['Potong Pasir'], false)
 
     expect(getFirstSeatText([membership])).toEqual({
-      label: 'SPP (not a member), Potong Pasir',
+      barLabels: ['SPP (not a member), Potong Pasir'],
       title: 'SPP (not a member)',
       seat: 'Potong Pasir',
-      period: '',
+      periods: [],
       parliaments: 'Parliament 6',
       sittings: '',
+    })
+  })
+
+  it('ends the period on the day the seat fell vacant', () => {
+    const membership = {
+      ...buildPersonMembership(15, 'PAP', ['Nee Soon']),
+      first_sitting_date: '2025-09-05',
+      last_sitting_date: '2026-07-07',
+    }
+
+    const seatText = getFirstSeatText(
+      [membership],
+      [],
+      new Map([
+        [membership, buildSeatNote([SeatEventKind.VACATED, '2026-07-20'])],
+      ])
+    )
+
+    expect(seatText.periods).toEqual(['5 September 2025 to 20 July 2026'])
+    expect(seatText.barLabels).toEqual(['PAP, Nee Soon'])
+  })
+
+  it('gives both stretches of a seat resigned and won back, and names each bar by its own', () => {
+    const membership = {
+      ...buildPersonMembership(8, 'PAP', ['Marine Parade']),
+      first_sitting_date: '1992-01-06',
+      last_sitting_date: '1996-12-11',
+      present_count: 114,
+      absent_count: 3,
+    }
+
+    expect(
+      getFirstSeatText(
+        [membership],
+        [],
+        new Map([
+          [
+            membership,
+            buildSeatNote(
+              [SeatEventKind.VACATED, '1992-12-01'],
+              [SeatEventKind.ENTERED, '1992-12-19']
+            ),
+          ],
+        ])
+      )
+    ).toEqual({
+      barLabels: [
+        'PAP, Marine Parade, 6 January 1992 to 1 December 1992',
+        'PAP, Marine Parade, 19 December 1992 to 11 December 1996',
+      ],
+      title: 'PAP',
+      seat: 'Marine Parade',
+      periods: [
+        '6 January 1992 to 1 December 1992',
+        '19 December 1992 to 11 December 1996',
+      ],
+      parliaments: 'Parliament 8',
+      sittings: 'Present at 114 of 117 sittings',
     })
   })
 })

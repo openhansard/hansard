@@ -43,11 +43,7 @@ import { getAssemblyNoteRefLetters, getSeatRowKey } from '@/lib/assemblyNote'
 import { isConstituency } from '@/lib/constituency'
 import { formatLegislativeAssembly } from '@/lib/format'
 import { findLegislativeAssembly } from '@/lib/legislativeAssemblies'
-import type {
-  OfficeChartColumn,
-  OfficeChartColumnSpan,
-  OfficeChartSeatRow,
-} from '@/lib/officeChart'
+import type { OfficeChartColumn, OfficeChartSeatRow } from '@/lib/officeChart'
 import {
   buildOfficeChartBars,
   buildOfficeChartColumns,
@@ -57,6 +53,7 @@ import {
   getOfficeChartColumnKey,
   getOfficeChartMergedText,
   getOfficeChartRangeText,
+  getOfficeChartSeatBarSpans,
   getOfficeChartSeatText,
 } from '@/lib/officeChart'
 import { cn, getNewestMembershipNote } from '@/lib/utils'
@@ -130,16 +127,6 @@ interface ChartPersonRecordProps {
   columnKeyToBillCount?: Map<string, number>
   parliaments?: ParliamentData[]
   legislativeAssemblies?: LegislativeAssemblyData[]
-}
-
-function getColumnSpanStyle(
-  span: OfficeChartColumnSpan,
-  columnCount: number
-): CSSProperties {
-  return {
-    left: `${(span.firstIndex / columnCount) * 100}%`,
-    width: `${((span.lastIndex - span.firstIndex + 1) / columnCount) * 100}%`,
-  }
 }
 
 function renderHeading(
@@ -282,6 +269,9 @@ export function ChartPersonRecord({
     membershipToSeatNote === undefined
   const areOfficesLoading =
     officeMemberships === undefined || parliaments === undefined
+  // the loading columns have no days to place a seat note's date on
+  const areColumnsDated =
+    parliaments !== undefined && legislativeAssemblies !== undefined
   const summaryPartyNote =
     memberships && membershipToPartyNote
       ? getNewestMembershipNote(memberships, membershipToPartyNote)
@@ -341,10 +331,17 @@ export function ChartPersonRecord({
         ? buildOfficeChartPartyLanes(
             memberships,
             columns,
-            membershipToPartyNote
+            membershipToPartyNote,
+            areColumnsDated ? membershipToSeatNote : undefined
           )
         : [],
-    [memberships, columns, membershipToPartyNote]
+    [
+      memberships,
+      columns,
+      membershipToPartyNote,
+      membershipToSeatNote,
+      areColumnsDated,
+    ]
   )
   const parliamentLabels = useMemo(
     () =>
@@ -482,23 +479,33 @@ export function ChartPersonRecord({
             )}
             <div className={cn(CHART_TRACK_CLASS_NAME, 'h-5 self-start')}>
               {row.spans.map((span) => {
-                const { label, title, seat, period, parliaments, sittings } =
-                  getOfficeChartSeatText(
-                    lane,
-                    row,
-                    span,
-                    legislativeAssemblies ?? []
-                  )
-                return (
+                const {
+                  barLabels,
+                  title,
+                  seat,
+                  periods,
+                  parliaments,
+                  sittings,
+                } = getOfficeChartSeatText(
+                  lane,
+                  row,
+                  span,
+                  legislativeAssemblies ?? []
+                )
+                return getOfficeChartSeatBarSpans(
+                  columns,
+                  span,
+                  trackWidth
+                ).map(({ left, width }, barIndex) => (
                   <ChartRecordBar
-                    key={span.firstIndex}
-                    style={getColumnSpanStyle(span, columns.length)}
-                    label={label}
+                    key={`${span.firstIndex}-${barIndex}`}
+                    style={{ left: `${left}%`, width: `${width}%` }}
+                    label={barLabels[barIndex]}
                     title={title}
-                    lines={[seat, period, parliaments, sittings]}
+                    lines={[seat, ...periods, parliaments, sittings]}
                     note=""
                   />
-                )
+                ))
               })}
             </div>
           </Fragment>
