@@ -85,6 +85,10 @@ _PATTERN_ALTERNATIVE = "|"
 _NON_CAPTURING_GROUP_START = "(?:"
 _GROUP_END = ")"
 _EXACT_WORD_MARK = re.compile(r'(?<![^\s(-])#([^\s"()]+)')
+# NOTE: a name that opens with A*, such as A*STAR, which without quotes would search for "star"; other short roots keep their reading, because co*op finds co-op, and a slash-joined name is left out, because the scraper's search vectors split it
+_A_STAR_NAME = re.compile(
+    r'(?<![^\s(-])((?:[^\w\s"()#/-]|_)*[aA]\*[^\W\d_][^\s"()/]*?)(?:[\'\u2019]s)?(?=[\s"()]|$)'
+)
 _SLASH = "/"
 # NOTE: a slash-joined word runs from a space, bracket or quote to the next, marks included, because the scraper's search vectors also split the slash in "$94/MWh" and "_Malay/Muslim"; it never starts after a letter, digit, slash or wildcard mark, never holds a wildcard mark and leaves a leading dash outside, so a wildcard word and an exclusion keep their reading
 _SLASH_JOINED_WORD = re.compile(
@@ -368,6 +372,12 @@ def _get_exact_word(exact_word_mark: re.Match[str]) -> str:
     return _QUOTE + exact_word_mark.group(1) + _QUOTE
 
 
+def _get_exact_a_star_name(a_star_name: re.Match[str]) -> str:
+    if _is_inside_quotes(a_star_name.string, a_star_name.start()):
+        return a_star_name.group(0)
+    return _QUOTE + a_star_name.group(1) + _QUOTE
+
+
 # NOTE: the scraper's search vectors keep a run of letters and digits joined by slashes whole when it holds no letter, so a typed 1/2 or 24/7 still asks for the joined word and never finds "1, 2 and 3-room flats"
 def _get_split_slash_joined_run(slash_joined_run: re.Match[str]) -> str:
     if _LETTER.search(slash_joined_run.group(0)) is None:
@@ -394,7 +404,10 @@ def _get_query_to_parse(query: str) -> str:
         _get_split_slash_joined_word,
         _PROVISION_CITATION.sub(
             _get_spelled_out_provision_citation,
-            _EXACT_WORD_MARK.sub(_get_exact_word, _CURLY_QUOTES.sub(_QUOTE, query)),
+            _A_STAR_NAME.sub(
+                _get_exact_a_star_name,
+                _EXACT_WORD_MARK.sub(_get_exact_word, _CURLY_QUOTES.sub(_QUOTE, query)),
+            ),
         ),
     )
 

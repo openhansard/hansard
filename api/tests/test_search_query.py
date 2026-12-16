@@ -196,6 +196,7 @@ def test_one_quoted_word_of_two_to_five_capitals_asks_for_capitals(query: str) -
         '"CPF LIFE"',
         '"HDB/URA"',
         "HDB/URA",
+        "A*STAR",
     ],
 )
 def test_every_other_quoted_term_ignores_capitals(query: str) -> None:
@@ -214,6 +215,7 @@ def test_every_other_quoted_term_ignores_capitals(query: str) -> None:
         ('"POFMA"', "POFMA\u00b2 and POFMA\u2074 apply", ["POFMA", "POFMA"]),
         ('"to be"', "To be or not to\nbe", ["To be", "to\nbe"]),
         ('"employment"', "Re-employment", []),
+        ("A*STAR", "A*STAR, STAR", ["A*STAR"]),
         (
             "Malay/Muslim",
             "Malay/Muslim, malay muslim",
@@ -841,6 +843,31 @@ def test_a_mark_inside_a_word_or_after_a_hyphen_reads_as_today(
     )
     assert not is_short_wildcard_root_in_query(query)
     assert not any(term.is_wildcard for term in _get_only_group(query).terms)
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "A*STAR",
+        "A*STAR,",
+        "'A*STAR'",
+        "(A*STAR)",
+        '"A*STAR"',
+        "#A*STAR",
+        "A*STAR's",
+        "A*STAR\u2019s",
+    ],
+)
+def test_a_name_that_opens_with_a_and_an_asterisk_reads_as_quoted(query: str) -> None:
+    assert get_websearch_query(get_search_query_groups(query)) == '"A*STAR"'
+
+
+def test_an_excluded_name_with_an_asterisk_is_an_excluded_quoted_term() -> None:
+    term = _get_only_group("science -A*STAR").terms[1]
+
+    assert term.words == ("A*STAR",)
+    assert term.is_quoted
+    assert term.is_excluded
 
 
 def test_a_trailing_question_mark_is_punctuation() -> None:

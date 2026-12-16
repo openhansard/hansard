@@ -303,7 +303,7 @@ describe('getSearchQueryTerms with wildcard words and #word', () => {
 
   it.each([
     ['co!', ['co']],
-    ['A*STAR', ['A*STAR']],
+    ['co*op', ['co*op']],
     ['cr!m!', ['cr!m']],
   ])('reads %s as the plain word it was before', (query, expectedWords) => {
     expect(getSearchQueryTerms(query)).toEqual([
@@ -311,6 +311,30 @@ describe('getSearchQueryTerms with wildcard words and #word', () => {
         words: expectedWords,
         isQuoted: false,
         isExcluded: false,
+        isWildcard: false,
+      },
+    ])
+  })
+
+  it.each([
+    'A*STAR',
+    'A*STAR,',
+    "'A*STAR'",
+    '(A*STAR)',
+    '"A*STAR"',
+    '#A*STAR',
+    "A*STAR's",
+    'A*STAR’s',
+  ])('reads %s as the quoted name', (query) => {
+    expect(describeTerms(query)).toEqual(['"A*STAR"'])
+  })
+
+  it('leaves out an excluded name with an asterisk', () => {
+    expect(getSearchQueryTerms('-A*STAR')).toEqual([
+      {
+        words: ['A*STAR'],
+        isQuoted: true,
+        isExcluded: true,
         isWildcard: false,
       },
     ])

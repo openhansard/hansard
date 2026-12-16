@@ -140,6 +140,10 @@ describe('parseHighlightTerms', () => {
     ])
   })
 
+  it('quotes a name that opens with A*', () => {
+    expect(parseHighlightTerms('A*STAR')).toEqual(['"A*STAR"'])
+  })
+
   it('treats a plain word and the same quoted word as different terms', () => {
     expect(parseHighlightTerms('housing "housing"')).toEqual([
       'housing',

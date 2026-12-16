@@ -36,6 +36,9 @@ const WILDCARD_WORD = /^([\p{L}\p{N}]+)([!*?](?:[\p{L}\p{N}]|[-'’!*?])*)$/u
 const LEADING_WORD_EDGE = /^[^\p{L}\p{N}]+/u
 const PUNCTUATION_AFTER_WORD = /[^\p{L}\p{N}!*]+$/u
 const EXACT_WORD_MARK = /(?<![^\s(-])#([^\s"()]+)/g
+// Port of _A_STAR_NAME in api/utils/search_query.py. Keep the two in step.
+const A_STAR_NAME =
+  /(?<![^\s(-])([^\p{L}\p{N}\s"()#/-]*[aA]\*\p{L}[^\s"()/]*?)(?:['’]s)?(?=[\s"()]|$)/gu
 const EXACT_WORD_MARK_AT_START = /^#[^\s"()]+/
 const OR_WORD = 'or'
 const EXACT_WORD_MARK_PREFIX = '#'
@@ -107,11 +110,18 @@ function getQueryToParse(query: string): string {
         ? exactWordMark
         : `${QUOTE}${word}${QUOTE}`
   )
-  return exactWordQuery.replace(
+  const exactNameQuery = exactWordQuery.replace(
+    A_STAR_NAME,
+    (typedName: string, name: string, position: number) =>
+      isInsideQuotes(exactWordQuery, position)
+        ? typedName
+        : `${QUOTE}${name}${QUOTE}`
+  )
+  return exactNameQuery.replace(
     PROVISION_CITATION,
     (_citation, abbreviation: string, number: string, position: number) => {
       const spelledOutCitation = `${getProvisionWord(abbreviation)} ${number}`
-      return isInsideQuotes(exactWordQuery, position)
+      return isInsideQuotes(exactNameQuery, position)
         ? spelledOutCitation
         : `${QUOTE}${spelledOutCitation}${QUOTE}`
     }
