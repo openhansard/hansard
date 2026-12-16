@@ -346,8 +346,10 @@ export const Route = createFileRoute('/about/coverage/')({
               </li>
               <li>
                 Parliament&apos;s copy of some older reports lost characters,
-                mostly fractions such as ½ and ¾. The archive shows{' '}
-                {LOST_CHARACTER} for each unknown character.
+                mostly fractions such as ½ and ¾. A lost character can appear as
+                &quot;{LOST_CHARACTER}&quot; or another mark, such as
+                &quot;(r)&quot; after a number. The site keeps these marks as
+                they appear in Parliament&apos;s copy.
               </li>
               <li>
                 Parliament&apos;s copy of some older reports misreads letters in

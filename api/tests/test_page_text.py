@@ -683,11 +683,13 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     assert '<dt id="speaker">Presiding officer&#x27;s statement</dt>' in lines
     assert (
         "<li>Parliament&#x27;s copy of some older reports lost characters, mostly "
-        "fractions such as ½ and ¾. The archive shows \ufffd for each unknown "
-        "character.</li>"
+        "fractions such as ½ and ¾. A lost character can appear as "
+        "&quot;\ufffd&quot; or another mark, such as &quot;(r)&quot; after a "
+        "number. The site keeps these marks as they appear in "
+        "Parliament&#x27;s copy.</li>"
     ) in lines
     assert lines[-4:] == [
-        "<p>Last revised 10 December 2026.</p>",
+        "<p>Last revised 17 December 2026.</p>",
         '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
         'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
         '<p><a href="/support">Support the site</a></p>',

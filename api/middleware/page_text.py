@@ -377,7 +377,7 @@ _COVERAGE_EXCLUDED_HOUSE_PARAGRAPH = "The record also excludes debates of Malays
 _COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report, the written record Parliament publishes on its website."
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
-_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 10)
+_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 17)
 # NOTE: the same as METHODS_ATTRIBUTION_HEADING_ID and METHODS_TERMS_SECTION_ID in app/src/constants/coverage/constants.ts
 _COVERAGE_ATTRIBUTION_SECTION_ID = "attribution"
 _COVERAGE_TERMS_SECTION_ID = "terms"
@@ -433,7 +433,7 @@ _COVERAGE_GAP_SUBSECTIONS = (
         (
             "Report pages leave out text outside speeches, such as headings and lines before the first speaker. This is about 1.2% of the text from before 10 September 2012.",
             "In 149 reports from before that date, words run together, so a search for either word can miss the passage.",
-            "Parliament's copy of some older reports lost characters, mostly fractions such as ½ and ¾. The archive shows {lost_character} for each unknown character.",
+            'Parliament\'s copy of some older reports lost characters, mostly fractions such as ½ and ¾. A lost character can appear as "{lost_character}" or another mark, such as "(r)" after a number. The site keeps these marks as they appear in Parliament\'s copy.',
             'Parliament\'s copy of some older reports misreads letters in office titles. These appear in about 70 of 1,519 bars on Member pages, from 1957 to 2006, and also on ministry pages. The attendance list of 27 March 1985, for example, reads "Prime Ministdr" for Lee Kuan Yew; the sittings before and after read "Prime Minister".',
         ),
     ),
