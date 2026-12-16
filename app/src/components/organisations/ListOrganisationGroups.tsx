@@ -19,7 +19,7 @@ export function ListOrganisationGroups({
   groups,
 }: ListOrganisationGroupsProps) {
   return (
-    <div className="text-sm leading-6">
+    <div className="gap-x-8 text-sm leading-6 sm:columns-2 lg:columns-3">
       {groups.map((group) => {
         const headingId =
           group.ministry_slug ?? splitIntoWords(group.heading).join('-')
@@ -27,7 +27,7 @@ export function ListOrganisationGroups({
           <section
             key={headingId}
             aria-labelledby={headingId}
-            className="border-separator border-t py-5 first:border-t-0 first:pt-0"
+            className="break-inside-avoid pb-6"
           >
             <HeadingSection
               id={headingId}
@@ -46,7 +46,7 @@ export function ListOrganisationGroups({
                 </Link>
               )}
             </HeadingSection>
-            <ul className="gap-x-8 pt-2 sm:columns-2 lg:columns-3">
+            <ul className="pt-1">
               {group.organisations.map((organisation) => {
                 const shortForm = formatOrganisationShortForm(organisation)
                 const years = formatOrganisationYears(organisation)
