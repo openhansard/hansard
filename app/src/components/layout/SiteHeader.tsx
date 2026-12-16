@@ -36,7 +36,7 @@ export function SiteHeader() {
         {wordmark}
         <nav
           aria-label="Main"
-          className="order-3 w-full md:order-none md:w-auto"
+          className="order-3 w-full lg:order-none lg:w-auto"
         >
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-1">
             {NAV_ITEMS.map((item) => (

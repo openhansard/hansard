@@ -7,6 +7,17 @@ import { linkOptions } from '@tanstack/react-router'
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-16',
+    heading: 'Browse organisations by ministry',
+    body: "The new Organisations page lists organisations tied to the Government that Parliament has named, past and present. Each sits under the ministry that answers for it. Select a name to search Parliament's records for the names the organisation has used. Select a ministry heading to open its page. Filter the list by name or short form.",
+    examples: [
+      {
+        label: 'Organisations',
+        options: linkOptions({ to: '/organisations' }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-16',
     heading: 'Search for initials in quotes',
     body: 'A word of two to five capital letters alone in quotes now matches capitals only. `"IPOS"` finds the Intellectual Property Office of Singapore without finding IPOs, shares sold to the public. Quoted phrases ignore capitals, including `"GST voucher"`. Without quotes, capitals never matter. `A*STAR` now finds the name without quotes. Quoted phrases highlight only where the whole phrase appears.',
     examples: [

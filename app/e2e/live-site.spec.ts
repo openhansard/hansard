@@ -15,6 +15,7 @@ const LIVE_PAGES = [
   { name: 'acts index', path: '/acts' },
   { name: 'ministry', path: '/ministries/health' },
   { name: 'ministries index', path: '/ministries' },
+  { name: 'organisations', path: '/organisations' },
   { name: 'divisions', path: '/divisions' },
   { name: 'seats', path: '/seats' },
   { name: 'about', path: '/about' },
