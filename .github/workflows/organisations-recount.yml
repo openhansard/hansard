@@ -1,0 +1,26 @@
+name: Organisations recount
+
+on:
+  schedule:
+    # 00:30 on 2 January and 2 July in Singapore
+    - cron: "30 16 1 1,7 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  organisations-recount:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      ISSUE_TITLE: Organisations page recount
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Count the names left off the Organisations page
+        run: scripts/organisations-recount.py > issue.md
+      - name: Open an issue
+        run: gh issue create --title "$ISSUE_TITLE, $(TZ=Asia/Singapore date '+%-d %B %Y')" --body-file issue.md
