@@ -3,29 +3,14 @@ import {
   PopoverDefinition,
 } from '@/components/layout/PopoverDefinition'
 import { MARK_CLASS_NAME } from '@/constants/constants'
-import {
-  LOST_CHARACTER,
-  LOST_CHARACTER_DEFINITION,
-} from '@/constants/reports/constants'
+import { LOST_CHARACTER_DEFINITION } from '@/constants/reports/constants'
 import type { HighlightSegment } from '@/lib/highlight'
 import { splitByHighlight } from '@/lib/highlight'
+import { splitByLostCharacters } from '@/lib/lostCharacters'
 
 interface TextHighlightedProps {
   text: string
   pattern: RegExp | undefined
-}
-
-function renderLostCharacters(text: string) {
-  return text.split(LOST_CHARACTER).map((part, index) => (
-    <span key={index}>
-      {index > 0 && (
-        <PopoverDefinition definition={LOST_CHARACTER_DEFINITION}>
-          <span className={DEFINED_TERM_CLASS_NAME}>{LOST_CHARACTER}</span>
-        </PopoverDefinition>
-      )}
-      {part}
-    </span>
-  ))
 }
 
 interface TextHighlightSegmentsProps {
@@ -35,23 +20,28 @@ interface TextHighlightSegmentsProps {
 export function TextHighlightSegments({
   segments,
 }: TextHighlightSegmentsProps) {
-  // NOTE: plain text when there is nothing to mark. The People list renders about 2,000 of these, and wrapping each in two spans made up half the page's elements.
-  if (
-    segments.every(
-      (segment) => !segment.isMarked && !segment.text.includes(LOST_CHARACTER)
-    )
-  ) {
+  const parts = splitByLostCharacters(segments)
+  // NOTE: plain text when there is nothing to mark. The People list renders about 2,000 of these, and wrapping each in spans made up half the page's elements.
+  if (parts.every((part) => !part.isMarked && !part.isLost)) {
     return segments.map((segment) => segment.text).join('')
   }
-  return segments.map((segment, index) =>
-    segment.isMarked ? (
-      <mark key={index} className={MARK_CLASS_NAME}>
-        {segment.text}
-      </mark>
-    ) : (
-      <span key={index}>{renderLostCharacters(segment.text)}</span>
-    )
-  )
+  return parts.map((part, index) => {
+    if (part.isMarked) {
+      return (
+        <mark key={index} className={MARK_CLASS_NAME}>
+          {part.text}
+        </mark>
+      )
+    }
+    if (part.isLost) {
+      return (
+        <PopoverDefinition key={index} definition={LOST_CHARACTER_DEFINITION}>
+          <span className={DEFINED_TERM_CLASS_NAME}>{part.text}</span>
+        </PopoverDefinition>
+      )
+    }
+    return <span key={index}>{part.text}</span>
+  })
 }
 
 export function TextHighlighted({ text, pattern }: TextHighlightedProps) {
