@@ -4,6 +4,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { LINK_CLASS_NAME } from '@/constants/constants'
+import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
@@ -17,6 +18,7 @@ interface PopoverDefinitionProps {
   definition: string
   termsLink?: TermsLink
   footer?: ReactNode
+  className?: string
 }
 
 export const DEFINED_TERM_CLASS_NAME =
@@ -27,16 +29,21 @@ export function PopoverDefinition({
   definition,
   termsLink,
   footer,
+  className,
 }: PopoverDefinitionProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="focus-visible:outline-ring inline-flex cursor-pointer rounded-sm text-left outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid"
+          className={cn(
+            'focus-visible:outline-ring inline-flex cursor-pointer rounded-sm text-left outline-hidden focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+            className
+          )}
         >
           {children}
-          <span className="sr-only">, what this means</span>
+          {/* NOTE: unselectable, so a reader who copies the passage doesn't copy this label. */}
+          <span className="sr-only select-none">, what this means</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 space-y-2 text-sm">

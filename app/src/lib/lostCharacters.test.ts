@@ -1,4 +1,4 @@
-import { splitByLostCharacters } from '@/lib/lostCharacters'
+import { groupByUnbrokenRun, splitByLostCharacters } from '@/lib/lostCharacters'
 import { describe, expect, it } from 'vitest'
 
 function getLostTexts(text: string): string[] {
@@ -50,5 +50,33 @@ describe('splitByLostCharacters', () => {
     expect(
       splitByLostCharacters([{ text: '16« and �', isMarked: true }])
     ).toEqual([{ text: '16« and �', isMarked: true, isLost: false }])
+  })
+})
+
+describe('groupByUnbrokenRun', () => {
+  it.each([
+    ['rise to 17(r)%. The', ['rise to 1', '7(r)%', '. The']],
+    ['its entrep�t. But', ['its entre', 'p�t', '. But']],
+    ['from �281.7 million', ['from ', '�2', '81.7 million']],
+    ['4� hours', ['4�', ' hours']],
+    ['多�?�多讲', ['多�?�多', '讲']],
+    ['of � hour', ['of ', '�', ' hour']],
+  ])('keeps each mark in %s with what touches it', (text, expectedRuns) => {
+    const runs = groupByUnbrokenRun(
+      splitByLostCharacters([{ text, isMarked: false }])
+    )
+    expect(
+      runs.map((run) => run.map((segment) => segment.text).join(''))
+    ).toEqual(expectedRuns)
+  })
+
+  it('keeps a highlight whole beside a mark', () => {
+    expect(
+      groupByUnbrokenRun([
+        { text: '22', isMarked: true, isLost: false },
+        { text: '(r)', isMarked: false, isLost: true },
+        { text: '% now', isMarked: false, isLost: false },
+      ]).map((run) => run.map((segment) => segment.text))
+    ).toEqual([['22', '(r)', '%'], [' now']])
   })
 })

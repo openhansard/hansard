@@ -38,3 +38,52 @@ export function splitByLostCharacters(
     return parts.filter((part) => part.text !== '')
   })
 }
+
+function splitEdgesBesideMarks(
+  segment: LostCharacterSegment,
+  isAfterMark: boolean,
+  isBeforeMark: boolean
+): LostCharacterSegment[] {
+  if (segment.isMarked || segment.isLost) return [segment]
+  const first = (isAfterMark && segment.text.match(/^\S/u)?.[0]) || ''
+  const rest = segment.text.slice(first.length)
+  const last = (isBeforeMark && rest.match(/\S$/u)?.[0]) || ''
+  return [first, rest.slice(0, rest.length - last.length), last]
+    .filter((text) => text !== '')
+    .map((text) => ({ ...segment, text }))
+}
+
+function isUnbrokenBetween(
+  before: LostCharacterSegment,
+  after: LostCharacterSegment
+): boolean {
+  return (
+    (before.isLost || after.isLost) &&
+    !/\s$/.test(before.text) &&
+    !/^\s/.test(after.text)
+  )
+}
+
+// A line can break on either side of a mark's button, which would split "17(r)%" or "entrep�t". Each run of more than one segment holds a mark with the character or highlight that touches it, and has to stay on one line. A run takes no more than that, because Chinese text has no spaces to end it.
+export function groupByUnbrokenRun(
+  segments: LostCharacterSegment[]
+): LostCharacterSegment[][] {
+  const runs: LostCharacterSegment[][] = []
+  const pieces = segments.flatMap((segment, index) =>
+    splitEdgesBesideMarks(
+      segment,
+      segments[index - 1]?.isLost ?? false,
+      segments[index + 1]?.isLost ?? false
+    )
+  )
+  let previousPiece: LostCharacterSegment | undefined
+  for (const piece of pieces) {
+    if (previousPiece && isUnbrokenBetween(previousPiece, piece)) {
+      runs[runs.length - 1].push(piece)
+    } else {
+      runs.push([piece])
+    }
+    previousPiece = piece
+  }
+  return runs
+}

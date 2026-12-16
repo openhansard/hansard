@@ -6,7 +6,8 @@ import { MARK_CLASS_NAME } from '@/constants/constants'
 import { LOST_CHARACTER_DEFINITION } from '@/constants/reports/constants'
 import type { HighlightSegment } from '@/lib/highlight'
 import { splitByHighlight } from '@/lib/highlight'
-import { splitByLostCharacters } from '@/lib/lostCharacters'
+import type { LostCharacterSegment } from '@/lib/lostCharacters'
+import { groupByUnbrokenRun, splitByLostCharacters } from '@/lib/lostCharacters'
 
 interface TextHighlightedProps {
   text: string
@@ -17,6 +18,29 @@ interface TextHighlightSegmentsProps {
   segments: HighlightSegment[]
 }
 
+function renderSegment(segment: LostCharacterSegment, index: number) {
+  if (segment.isMarked) {
+    return (
+      <mark key={index} className={MARK_CLASS_NAME}>
+        {segment.text}
+      </mark>
+    )
+  }
+  if (segment.isLost) {
+    return (
+      // NOTE: inline-block, because copied text gets a line break on either side of an inline-flex button.
+      <PopoverDefinition
+        key={index}
+        definition={LOST_CHARACTER_DEFINITION}
+        className="inline-block"
+      >
+        <span className={DEFINED_TERM_CLASS_NAME}>{segment.text}</span>
+      </PopoverDefinition>
+    )
+  }
+  return <span key={index}>{segment.text}</span>
+}
+
 export function TextHighlightSegments({
   segments,
 }: TextHighlightSegmentsProps) {
@@ -25,23 +49,15 @@ export function TextHighlightSegments({
   if (parts.every((part) => !part.isMarked && !part.isLost)) {
     return segments.map((segment) => segment.text).join('')
   }
-  return parts.map((part, index) => {
-    if (part.isMarked) {
-      return (
-        <mark key={index} className={MARK_CLASS_NAME}>
-          {part.text}
-        </mark>
-      )
-    }
-    if (part.isLost) {
-      return (
-        <PopoverDefinition key={index} definition={LOST_CHARACTER_DEFINITION}>
-          <span className={DEFINED_TERM_CLASS_NAME}>{part.text}</span>
-        </PopoverDefinition>
-      )
-    }
-    return <span key={index}>{part.text}</span>
-  })
+  return groupByUnbrokenRun(parts).map((run, index) =>
+    run.length === 1 ? (
+      renderSegment(run[0], index)
+    ) : (
+      <span key={index} className="whitespace-nowrap">
+        {run.map(renderSegment)}
+      </span>
+    )
+  )
 }
 
 export function TextHighlighted({ text, pattern }: TextHighlightedProps) {
