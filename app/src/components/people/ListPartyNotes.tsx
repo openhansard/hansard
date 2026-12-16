@@ -18,10 +18,10 @@ import { getPartyNoteId, groupFootnoteFactsBySource } from '@/lib/utils'
 import type {
   AssemblyNote,
   HandAliasNote,
+  NumberedSeatNote,
   PartyAffiliationData,
   PartyNote,
   PersonNameSpellingData,
-  SeatNote,
 } from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
@@ -42,8 +42,8 @@ interface ListPartyNotesProps {
   summaryPartyNoteNumber?: number
   personName?: string
   handAliasNote?: HandAliasNote
-  seatNote?: SeatNote
-  isSeatNoteTwiceMarked?: boolean
+  seatNotes?: NumberedSeatNote[]
+  summarySeatNoteNumber?: number
   assemblyNotes?: AssemblyNote[]
 }
 
@@ -53,8 +53,8 @@ export function ListPartyNotes({
   summaryPartyNoteNumber,
   personName = '',
   handAliasNote,
-  seatNote,
-  isSeatNoteTwiceMarked = false,
+  seatNotes = [],
+  summarySeatNoteNumber,
   assemblyNotes = [],
 }: ListPartyNotesProps) {
   const hasSpellingNote = nameSpellings.length > 0
@@ -63,7 +63,7 @@ export function ListPartyNotes({
     notes.length === 0 &&
     !hasSpellingNote &&
     handAliasNote === undefined &&
-    seatNote === undefined &&
+    seatNotes.length === 0 &&
     assemblyNotes.length === 0
   ) {
     return null
@@ -149,12 +149,13 @@ export function ListPartyNotes({
             handAliasNote={handAliasNote}
           />
         )}
-        {seatNote !== undefined && (
+        {seatNotes.map((seatNote) => (
           <ListSeatNote
+            key={seatNote.number}
             seatNote={seatNote}
-            isTwiceMarked={isSeatNoteTwiceMarked}
+            isTwiceMarked={seatNote.number === summarySeatNoteNumber}
           />
-        )}
+        ))}
         {assemblyNotes.map((assemblyNote) => (
           <ListAssemblyNote key={assemblyNote.id} assemblyNote={assemblyNote} />
         ))}

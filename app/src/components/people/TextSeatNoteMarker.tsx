@@ -1,25 +1,29 @@
 import { LINK_CLASS_NAME } from '@/constants/constants'
-import { SEAT_NOTE_ID } from '@/constants/people/constants'
-import { getFootnoteRefId } from '@/lib/utils'
+import { getFootnoteRefId, getSeatNoteId } from '@/lib/utils'
+import type { NumberedSeatNote } from '@/types/people/interfaces'
 
 interface TextSeatNoteMarkerProps {
-  number: number
+  seatNote: NumberedSeatNote | undefined
   refLetter?: string
 }
 
 export function TextSeatNoteMarker({
-  number,
+  seatNote,
   refLetter,
 }: TextSeatNoteMarkerProps) {
+  if (seatNote === undefined) return null
+
+  const noteId = getSeatNoteId(seatNote.number)
+
   return (
     <sup className="ml-1 text-xs">
       <a
-        id={getFootnoteRefId(SEAT_NOTE_ID, refLetter)}
-        href={`#${SEAT_NOTE_ID}`}
-        aria-label={`${number}, seat note`}
+        id={getFootnoteRefId(noteId, refLetter)}
+        href={`#${noteId}`}
+        aria-label={`${seatNote.number}, seat note`}
         className={LINK_CLASS_NAME}
       >
-        {number}
+        {seatNote.number}
       </a>
     </sup>
   )

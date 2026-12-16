@@ -1,6 +1,7 @@
 import type {
   DatePrecision,
   PersonNameSpellingKind,
+  SeatEventKind,
 } from '@/constants/people/enums'
 
 export interface PartyAffiliationSourceReportData {
@@ -51,12 +52,22 @@ export interface HandAliasQuestion {
   identification: string
 }
 
-export interface SeatNote {
-  parliamentNumber: number
-  vacatedOn: string
+export interface SeatEvent {
+  kind: SeatEventKind
+  date: string
   status: string
   event: string
-  sourceReportSlug: string
+  source: { reportSlug: string } | { url: string }
+}
+
+export interface SeatNote {
+  parliamentNumber: number
+  legislativeAssemblyElectionYear: number | null
+  events: SeatEvent[]
+}
+
+export interface NumberedSeatNote extends SeatNote {
+  number: number
 }
 
 export interface AssemblyNote {

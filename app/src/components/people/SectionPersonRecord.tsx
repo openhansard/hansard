@@ -12,16 +12,13 @@ import {
   countPersonBillsByParliament,
   groupPersonBillsByParliament,
 } from '@/lib/personBills'
-import {
-  getNewestMembershipPartyNote,
-  isSeatNoteOnNewestMembership,
-} from '@/lib/utils'
+import { getNewestMembershipNote } from '@/lib/utils'
 import type {
   AssemblyNote,
   HandAliasNote,
+  NumberedSeatNote,
   PartyNote,
   PersonNameSpellingData,
-  SeatNote,
 } from '@/types/people/interfaces'
 
 interface SectionPersonRecordProps {
@@ -32,8 +29,7 @@ interface SectionPersonRecordProps {
   nameSpellings: PersonNameSpellingData[]
   membershipToPartyNote: Map<PersonMembershipData, PartyNote>
   handAliasNote: HandAliasNote | undefined
-  seatNote: SeatNote | undefined
-  seatNoteNumber: number
+  membershipToSeatNote: Map<PersonMembershipData, NumberedSeatNote>
   assemblyNotes: AssemblyNote[]
 }
 
@@ -45,8 +41,7 @@ export function SectionPersonRecord({
   nameSpellings,
   membershipToPartyNote,
   handAliasNote,
-  seatNote,
-  seatNoteNumber,
+  membershipToSeatNote,
   assemblyNotes,
 }: SectionPersonRecordProps) {
   const printedRanges = useGetPersonPrintedRanges({ person_id: personId })
@@ -85,8 +80,7 @@ export function SectionPersonRecord({
         memberships={memberships}
         parliamentCounts={parliamentCounts}
         membershipToPartyNote={membershipToPartyNote}
-        seatNote={seatNote}
-        seatNoteNumber={seatNoteNumber}
+        membershipToSeatNote={membershipToSeatNote}
         assemblyNotes={assemblyNotes}
         officeMemberships={printedRanges.data?.memberships}
         columnKeyToBillCount={
@@ -112,16 +106,14 @@ export function SectionPersonRecord({
         notes={[...membershipToPartyNote.values()]}
         nameSpellings={nameSpellings}
         summaryPartyNoteNumber={
-          getNewestMembershipPartyNote(memberships, membershipToPartyNote)
-            ?.number
+          getNewestMembershipNote(memberships, membershipToPartyNote)?.number
         }
         personName={personName}
         handAliasNote={handAliasNote}
-        seatNote={seatNote}
-        isSeatNoteTwiceMarked={isSeatNoteOnNewestMembership(
-          memberships,
-          seatNote
-        )}
+        seatNotes={[...membershipToSeatNote.values()]}
+        summarySeatNoteNumber={
+          getNewestMembershipNote(memberships, membershipToSeatNote)?.number
+        }
         assemblyNotes={assemblyNotes}
       />
     </div>

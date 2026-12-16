@@ -17,3 +17,8 @@ export enum PersonReportFilter {
 export enum PersonBillsFilter {
   BILLS = 'bills',
 }
+
+export enum SeatEventKind {
+  VACATED = 'vacated',
+  ENTERED = 'entered',
+}

@@ -42,12 +42,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { FILTER_ALL, LOWEST_PERSON_ID } from '@/constants/constants'
 import {
   PERSON_ID_TO_HAND_ALIAS_NOTE,
-  PERSON_ID_TO_SEAT_NOTE,
   SPELLING_NOTE_NUMBER,
 } from '@/constants/people/constants'
 import { PersonBillsFilter, PersonReportFilter } from '@/constants/people/enums'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
+import { PERSON_ID_TO_SEAT_NOTES } from '@/constants/seatNotes/constants'
 import { useAllPersonBills } from '@/hooks/useAllPersonBills'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useFeedLink } from '@/hooks/useFeedLink'
@@ -59,6 +59,7 @@ import {
 } from '@/lib/personBills'
 import { formatOtherNames, getNameSpellings } from '@/lib/personName'
 import { formatLatestPrintedOffice } from '@/lib/personSummary'
+import { getMembershipToSeatNote } from '@/lib/seatNote'
 import {
   buildPersonFeedPath,
   buildPersonSlug,
@@ -292,14 +293,18 @@ export const Route = createFileRoute('/people/$personSlug')({
       firstPartyNoteNumber
     )
     const handAliasNote = PERSON_ID_TO_HAND_ALIAS_NOTE[data.person_id]
-    const seatNote = PERSON_ID_TO_SEAT_NOTE[data.person_id]
-    const seatNoteNumber =
+    const firstSeatNoteNumber =
       firstPartyNoteNumber +
       membershipToPartyNote.size +
       (handAliasNote === undefined ? 0 : 1)
+    const membershipToSeatNote = getMembershipToSeatNote(
+      data.memberships,
+      PERSON_ID_TO_SEAT_NOTES[data.person_id] ?? [],
+      firstSeatNoteNumber
+    )
     const assemblyNotes = getAssemblyNotes(
       data.memberships,
-      seatNoteNumber + (seatNote === undefined ? 0 : 1)
+      firstSeatNoteNumber + membershipToSeatNote.size
     )
     const firstReportsPage = reports.data?.pages[0]
     const hasSearchLink = firstReportsPage?.total_count !== 0
@@ -327,8 +332,7 @@ export const Route = createFileRoute('/people/$personSlug')({
             <TextPersonSummary
               memberships={data.memberships}
               membershipToPartyNote={membershipToPartyNote}
-              seatNote={seatNote}
-              seatNoteNumber={seatNoteNumber}
+              membershipToSeatNote={membershipToSeatNote}
               latestOffice={latestOffice}
             />
           }
@@ -366,8 +370,7 @@ export const Route = createFileRoute('/people/$personSlug')({
           nameSpellings={nameSpellings}
           membershipToPartyNote={membershipToPartyNote}
           handAliasNote={handAliasNote}
-          seatNote={seatNote}
-          seatNoteNumber={seatNoteNumber}
+          membershipToSeatNote={membershipToSeatNote}
           assemblyNotes={assemblyNotes}
         />
         <TextReportProblem title={data.canonical_name} />

@@ -46,6 +46,7 @@ import { findLegislativeAssembly } from '@/lib/legislativeAssemblies'
 import type {
   OfficeChartColumn,
   OfficeChartColumnSpan,
+  OfficeChartSeatRow,
 } from '@/lib/officeChart'
 import {
   buildOfficeChartBars,
@@ -58,11 +59,11 @@ import {
   getOfficeChartRangeText,
   getOfficeChartSeatText,
 } from '@/lib/officeChart'
-import { cn, getNewestMembershipPartyNote } from '@/lib/utils'
+import { cn, getNewestMembershipNote } from '@/lib/utils'
 import type {
   AssemblyNote,
+  NumberedSeatNote,
   PartyNote,
-  SeatNote,
 } from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
@@ -123,8 +124,7 @@ interface ChartPersonRecordProps {
   memberships?: PersonMembershipData[]
   parliamentCounts?: ParliamentCountData[]
   membershipToPartyNote?: Map<PersonMembershipData, PartyNote>
-  seatNote?: SeatNote
-  seatNoteNumber?: number
+  membershipToSeatNote?: Map<PersonMembershipData, NumberedSeatNote>
   assemblyNotes?: AssemblyNote[]
   officeMemberships?: PersonPrintedRangesMembershipData[]
   columnKeyToBillCount?: Map<string, number>
@@ -268,8 +268,7 @@ export function ChartPersonRecord({
   memberships,
   parliamentCounts,
   membershipToPartyNote,
-  seatNote,
-  seatNoteNumber,
+  membershipToSeatNote,
   assemblyNotes = [],
   officeMemberships,
   columnKeyToBillCount,
@@ -279,12 +278,17 @@ export function ChartPersonRecord({
   const isPersonLoading =
     memberships === undefined ||
     parliamentCounts === undefined ||
-    membershipToPartyNote === undefined
+    membershipToPartyNote === undefined ||
+    membershipToSeatNote === undefined
   const areOfficesLoading =
     officeMemberships === undefined || parliaments === undefined
   const summaryPartyNote =
     memberships && membershipToPartyNote
-      ? getNewestMembershipPartyNote(memberships, membershipToPartyNote)
+      ? getNewestMembershipNote(memberships, membershipToPartyNote)
+      : undefined
+  const summarySeatNote =
+    memberships && membershipToSeatNote
+      ? getNewestMembershipNote(memberships, membershipToSeatNote)
       : undefined
   const officeLanes = useMemo(
     () => buildOfficeChartLanes(officeMemberships ?? []),
@@ -416,6 +420,23 @@ export function ChartPersonRecord({
     })
   }
 
+  function renderSeatNoteMarkers(row: OfficeChartSeatRow) {
+    return row.spans
+      .flatMap((span) => span.memberships)
+      .flatMap((membership) => membershipToSeatNote?.get(membership) ?? [])
+      .map((seatNote) => (
+        <TextSeatNoteMarker
+          key={seatNote.number}
+          seatNote={seatNote}
+          refLetter={
+            seatNote.number === summarySeatNote?.number
+              ? RECORD_NOTE_REF_LETTER
+              : undefined
+          }
+        />
+      ))
+  }
+
   function renderPartyLanes() {
     if (isPersonLoading) return <SkeletonChartLane />
     if (partyLanes.length === 0) return renderNoneRow()
@@ -444,26 +465,16 @@ export function ChartPersonRecord({
               }
             />
           ))}
+          {lane.seatRows
+            .filter((row) => !row.isPrinted)
+            .flatMap(renderSeatNoteMarkers)}
         </div>
         {lane.seatRows.map((row) => (
           <Fragment key={row.constituencies.join()}>
             {row.isPrinted && (
               <div className={CHART_LANE_ROW_LABEL_CLASS_NAME}>
                 {renderConstituencies(row.constituencies)}
-                {seatNote !== undefined &&
-                  seatNoteNumber !== undefined &&
-                  row.spans.some((span) =>
-                    span.memberships.some(
-                      (membership) =>
-                        membership.parliament_number ===
-                        seatNote.parliamentNumber
-                    )
-                  ) && (
-                    <TextSeatNoteMarker
-                      number={seatNoteNumber}
-                      refLetter={RECORD_NOTE_REF_LETTER}
-                    />
-                  )}
+                {renderSeatNoteMarkers(row)}
                 {renderAssemblyNoteMarkers(
                   getSeatRowKey(lane.party, lane.isMember, row.constituencies)
                 )}

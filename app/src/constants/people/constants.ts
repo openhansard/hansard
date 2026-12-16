@@ -1,4 +1,4 @@
-import type { HandAliasNote, SeatNote } from '@/types/people/interfaces'
+import type { HandAliasNote } from '@/types/people/interfaces'
 
 // NOTE: SITTING_MP_DEFINITION in constants/constants.ts and its copy in api/middleware/page_text.py name this Parliament and its first sitting, so they change with it.
 export const LATEST_MEMBERSHIP_PARLIAMENT_NUMBER = 15
@@ -16,8 +16,6 @@ export const LEGISLATIVE_ASSEMBLY_PERSON_TITLE_SUFFIX =
 export const SPELLING_NOTE_ID = 'spelling-note'
 
 export const HAND_ALIAS_NOTE_ID = 'hand-alias-note'
-
-export const SEAT_NOTE_ID = 'seat-note'
 
 export const LEGISLATIVE_ASSEMBLY_FIRST_NOTE_ID = 'assembly-first-note'
 
@@ -153,17 +151,5 @@ export const PERSON_ID_TO_HAND_ALIAS_NOTE: Partial<
       identification:
         "The Minister's reply identifies the asker as the Member for the Southern Islands.",
     },
-  },
-}
-
-const MUHAMMAD_FAISHAL_IBRAHIM_PERSON_ID = 309
-
-export const PERSON_ID_TO_SEAT_NOTE: Partial<Record<number, SeatNote>> = {
-  [MUHAMMAD_FAISHAL_IBRAHIM_PERSON_ID]: {
-    parliamentNumber: 15,
-    vacatedOn: '2026-07-20',
-    status: 'seat vacant',
-    event: 'Resigned the seat, as the Speaker told the House on 4 August 2026.',
-    sourceReportSlug: 'speaker-3003',
   },
 }

@@ -30,11 +30,7 @@ import {
   SEARCH_WILDCARD_ROOT_TOO_SHORT_ERROR_CODE,
 } from '@/constants/search/constants'
 import { SearchSort } from '@/constants/search/enums'
-import type {
-  PartyAffiliationData,
-  PartyNote,
-  SeatNote,
-} from '@/types/people/interfaces'
+import type { PartyAffiliationData, PartyNote } from '@/types/people/interfaces'
 import { clsx, type ClassValue } from 'clsx'
 import { isValid, parseISO } from 'date-fns'
 import { toast } from 'sonner'
@@ -85,6 +81,10 @@ export function getPartyNoteId(noteNumber: number): string {
   return `party-note-${noteNumber}`
 }
 
+export function getSeatNoteId(noteNumber: number): string {
+  return `seat-note-${noteNumber}`
+}
+
 export function getSeatsNoteId(noteNumber: number): string {
   return `seats-note-${noteNumber}`
 }
@@ -112,11 +112,11 @@ export function groupFootnoteFactsBySource<Fact>(
   return runs
 }
 
-export function getNewestMembershipPartyNote<Membership>(
+export function getNewestMembershipNote<Membership, Note>(
   memberships: Membership[],
-  membershipToPartyNote: Map<Membership, PartyNote>
-): PartyNote | undefined {
-  return membershipToPartyNote.get(memberships[memberships.length - 1])
+  membershipToNote: Map<Membership, Note>
+): Note | undefined {
+  return membershipToNote.get(memberships[memberships.length - 1])
 }
 
 export function getMembershipToPartyNote<
@@ -152,16 +152,6 @@ export function getPersonsMembershipToPartyNote(
 ): Map<MembershipData, PartyNote> {
   return getMembershipToPartyNote(
     persons.flatMap((person) => person.memberships)
-  )
-}
-
-export function isSeatNoteOnNewestMembership(
-  memberships: { parliament_number: number }[],
-  seatNote: SeatNote | undefined
-): boolean {
-  return (
-    seatNote?.parliamentNumber ===
-    memberships[memberships.length - 1].parliament_number
   )
 }
 
