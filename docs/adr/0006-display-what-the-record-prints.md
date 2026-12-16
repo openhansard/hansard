@@ -41,3 +41,13 @@ How a title is drawn (face, size, weight, spacing) is the site's choice and need
 ## Amendment for Parliament's revisions, 11 Dec 2026
 
 Parliament sometimes changes a report after first publishing it. From December 2026 the scraper's supervised monthly write replaces the stored text with Parliament's revised text, found by its nightly recheck job. The page shows the revised text and never the earlier one. On 11 December 2026 Royce picked a one-line note above the first paragraph, in the style of the shared-link notice: "This site first found a change in Parliament's copy on 10 December 2026." The date is the Singapore date of the first recheck that found the text the page shows (`text_change_found_date` in `GET /reports/{report_slug}`). A report Parliament returns to its first text carries no note.
+
+## Amendment for lost characters, 14 Dec 2026
+
+Parliament's copy of some older reports has "�" where a character was lost, mostly a fraction such as ½ or ¾. On 22 October 2026 the scraper replaced the ones it could read one way: "�?" after a word became a closing quote, five words such as "entrep�t" got their letter back, and "�" before an amount became "£". Those replacements were our reading in place of the value, with no note, which the rule above forbids. On 14 December 2026 Royce ruled:
+
+> We be faithful to the original text. If the original text says "�", it remains as so.
+
+The scraper's parser now keeps every "�", even where one answer fits. Stored rows change when the supervised write `scripts/apply_lost_characters.py` runs; its dry run on 17 December 2026 found 78 paragraphs in 28 reports. The parser still decodes text Parliament's site sends in the wrong encoding, such as "faÃ§ade" for "façade", because no character is lost there.
+
+The note beside each mark says Parliament's copy lost a character here. Parliament's copy also has "(r)", "«", "ª", and "¬" directly after a number where a character was lost, as in "22(r)%". They keep their text and get the same note, on report pages and in search snippets. "(c)", "(R)", and "º" after a number get no note, because they are clause letters and degrees. A clause letter "(r)" after a number, such as "section 12(r)", would get the note by mistake; on 17 December 2026 no paragraph had one.
