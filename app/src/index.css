@@ -181,6 +181,11 @@ body[data-scroll-locked]:has([data-slot='select-content']) {
 }
 
 @layer base {
+  /* A footnote jumped to, and the number returned to, fade like a linked
+     paragraph. Every footnote id on the site has "note" in it. */
+  [id*='note']:target {
+    @apply bg-accent animate-linked-speech-fade rounded-xs;
+  }
   * {
     @apply border-border outline-ring;
   }
@@ -202,7 +207,8 @@ body[data-scroll-locked]:has([data-slot='select-content']) {
        keep the speech link's fade. A colour fade moves nothing on screen,
        and at 0.01 ms it is a cut. The duration matches
        --animate-linked-speech-fade. */
-    [class*='animate-linked-speech-fade'] {
+    [class*='animate-linked-speech-fade'],
+    [id*='note']:target {
       animation-duration: 2s !important;
     }
   }
