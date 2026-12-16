@@ -39,6 +39,7 @@ _PAGE_PATHS = (
     "/sittings",
     "/acts",
     "/ministries",
+    "/organisations",
     "/divisions",
     "/about/ai-assistants",
     "/about/coverage",

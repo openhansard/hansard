@@ -303,3 +303,15 @@ class ReportRecheckOutcome(StrEnum):
     SAME = "SAME"
     CHANGED = "CHANGED"
     NO_TEXT = "NO_TEXT"
+
+
+class OrganisationStatus(StrEnum):
+    CURRENT = "current"
+    FORMER = "former"
+    UNKNOWN = ""
+
+
+class OrganisationListing(StrEnum):
+    LISTED = "yes"
+    FOLDED = "folded"
+    LEFT_OFF = "no"

@@ -40,6 +40,7 @@ def test_the_sitemap_index_lists_the_first_file_of_each_kind(
         "/sittings",
         "/acts",
         "/ministries",
+        "/organisations",
         "/about/ai-assistants",
         "/about/coverage",
         "/about/policies",

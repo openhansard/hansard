@@ -46,6 +46,7 @@ _PERSON_PRINTED_RANGES_INTERFACES_FILE = "src/api/people/getPersonPrintedRanges.
 _OFFICES_INTERFACES_FILE = "src/api/offices/getOffices.ts"
 _ALL_MINISTRIES_INTERFACES_FILE = "src/api/offices/getAllMinistries.ts"
 _MINISTRY_INTERFACES_FILE = "src/api/offices/getMinistry.ts"
+_ORGANISATIONS_INTERFACES_FILE = "src/api/organisations/getAllOrganisations.ts"
 _MINISTRY_REPORTS_INTERFACES_FILE = "src/api/offices/getMinistryReports.ts"
 _ALL_DIVISIONS_INTERFACES_FILE = "src/api/divisions/getAllDivisions.ts"
 _DIVISION_INTERFACES_FILE = "src/api/divisions/getDivision.ts"
@@ -262,6 +263,18 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     (
         "MinistryIndexRenameData",
         f"{_ALL_MINISTRIES_INTERFACES_FILE}::MinistryIndexRenameData",
+    ),
+    (
+        "GetAllOrganisationsResponse",
+        f"{_ORGANISATIONS_INTERFACES_FILE}::GetAllOrganisationsResponse",
+    ),
+    (
+        "OrganisationData",
+        f"{_ORGANISATIONS_INTERFACES_FILE}::OrganisationData",
+    ),
+    (
+        "OrganisationGroupData",
+        f"{_ORGANISATIONS_INTERFACES_FILE}::OrganisationGroupData",
     ),
     (
         "GetMinistryResponse",

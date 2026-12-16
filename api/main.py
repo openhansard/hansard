@@ -22,6 +22,7 @@ from routers import (
     minutes,
     office_ministry,
     openapi,
+    organisation,
     parliament,
     person,
     person_bill,
@@ -92,6 +93,7 @@ app.include_router(person_bill.router)
 app.include_router(person_office.router)
 app.include_router(act.router)
 app.include_router(office_ministry.router)
+app.include_router(organisation.router)
 app.include_router(attached_file.router)
 app.include_router(division.router)
 app.include_router(minutes.router)

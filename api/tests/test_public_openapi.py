@@ -29,10 +29,11 @@ _HEADING_ORDER = (
     "divisions",
     "minutes",
     "offices",
+    "organisations",
     "archive",
     "updates",
 )
-_RELEASED_OPERATION_COUNT = 30
+_RELEASED_OPERATION_COUNT = 31
 _HELD_FEATURE_STRINGS = (
     "seat.",
     "endpoint.not_found",

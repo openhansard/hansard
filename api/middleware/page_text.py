@@ -69,6 +69,11 @@ from schemas.office import (
     OfficeMisreadData,
     PrintedRangeData,
 )
+from schemas.organisation import (
+    GetAllOrganisationsResponse,
+    OrganisationData,
+    OrganisationGroupData,
+)
 from schemas.parliament import LegislativeAssemblyData, ParliamentData
 from schemas.person import (
     GetPersonReportsResponse,
@@ -108,6 +113,7 @@ from services import coverage as coverage_service
 from services import ministry_report as ministry_report_service
 from services import minutes as minutes_service
 from services import office as office_service
+from services import organisation as organisation_service
 from services import parliament as parliament_service
 from services import person as person_service
 from services import report as report_service
@@ -3998,6 +4004,101 @@ def _get_ministries_page_text_html() -> str:
         return _NO_PAGE_TEXT
 
 
+_ORGANISATIONS_PATH = "/organisations"
+_ORGANISATIONS_TITLE = "Organisations"
+_ORGANISATION_LAST_YEAR_PREFIX = "Until "
+_WORDS_PARAMETER = "q"
+_DATE_FROM_PARAMETER = "from"
+_DATE_TO_PARAMETER = "to"
+_SHORT_FORM_WORD_SEPARATOR = re.compile(r"[ -]")
+
+
+def _get_organisation_search_path(organisation: OrganisationData) -> str:
+    parameters = [
+        (_WORDS_PARAMETER, _get_app_search_value(organisation.search)),
+        (_TAB_PARAMETER, _SearchTab.REPORTS),
+    ]
+    if organisation.date_from is not None:
+        parameters.append((_DATE_FROM_PARAMETER, organisation.date_from.isoformat()))
+    if organisation.date_to is not None:
+        parameters.append((_DATE_TO_PARAMETER, organisation.date_to.isoformat()))
+    return f"{_SEARCH_PATH}?{urlencode(parameters)}"
+
+
+# NOTE: the same rule as formatOrganisationShortForm in app/src/lib/organisations.ts, which leaves out a short form the name already opens with, such as JTC Corporation
+def _get_organisation_short_form_text(organisation: OrganisationData) -> str:
+    first_word = _SHORT_FORM_WORD_SEPARATOR.split(organisation.name)[0]
+    if organisation.short_form == "" or organisation.short_form == first_word:
+        return ""
+    return f" ({organisation.short_form})"
+
+
+def _get_organisation_years_html(organisation: OrganisationData) -> str:
+    if not organisation.is_former:
+        return ""
+    if organisation.last_year is None:
+        return ""
+    if organisation.first_year is None:
+        return f"<p>{_ORGANISATION_LAST_YEAR_PREFIX}{organisation.last_year}</p>"
+    if organisation.first_year == organisation.last_year:
+        return f"<p>{organisation.first_year}</p>"
+    return f"<p>{organisation.first_year}{_DATE_RANGE_SEPARATOR}{organisation.last_year}</p>"
+
+
+def _get_organisation_item_html(organisation: OrganisationData) -> str:
+    link_html = _get_link_html(
+        _get_organisation_search_path(organisation), organisation.name
+    )
+    return (
+        f"<li>{link_html}{escape(_get_organisation_short_form_text(organisation))}"
+        f"{_get_organisation_years_html(organisation)}</li>"
+    )
+
+
+def _get_organisation_group_lines(group: OrganisationGroupData) -> list[str]:
+    heading_html = (
+        escape(group.heading)
+        if group.ministry_slug is None
+        else _get_link_html(
+            f"{_MINISTRIES_PATH}/{quote(group.ministry_slug, safe=NO_SAFE_CHARACTERS)}",
+            group.heading,
+        )
+    )
+    return [
+        f"<h2>{heading_html}</h2><ul>",
+        *[
+            _get_organisation_item_html(organisation)
+            for organisation in group.organisations
+        ],
+        "</ul>",
+    ]
+
+
+def _get_organisations_html(response: GetAllOrganisationsResponse) -> str:
+    return _LINE_SEPARATOR.join(
+        [
+            _PAGE_TEXT_START,
+            f"<h1>{escape(_ORGANISATIONS_TITLE)}</h1>",
+            *[
+                line
+                for group in response.groups
+                for line in _get_organisation_group_lines(group)
+            ],
+            "</main>",
+        ]
+    )
+
+
+def _get_organisations_page_text_html() -> str:
+    try:
+        with Session(engine) as session:
+            return _get_organisations_html(
+                organisation_service.get_all_organisations(session)
+            )
+    except SQLAlchemyError:
+        return _NO_PAGE_TEXT
+
+
 def _get_ministry_page_text_html(ministry_slug: str) -> str:
     try:
         with Session(engine) as session:
@@ -4259,6 +4360,8 @@ def get_page_text_html(
         return _get_act_page_text_html(act_match.group(1))
     if path == _MINISTRIES_PATH:
         return _get_ministries_page_text_html()
+    if path == _ORGANISATIONS_PATH:
+        return _get_organisations_page_text_html()
     ministry_match = _MINISTRY_PATH.match(path)
     if ministry_match is not None and preview.is_found:
         return _get_ministry_page_text_html(ministry_match.group(1))

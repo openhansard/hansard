@@ -143,6 +143,7 @@ _SUPPORT_PATH = "/support"
 _CHANGES_PATH = "/about/changes"
 _AI_ASSISTANTS_PATH = "/about/ai-assistants"
 _MINISTRIES_PATH = "/ministries"
+_ORGANISATIONS_PATH = "/organisations"
 _DIVISIONS_PATH = "/divisions"
 _SEATS_PATH = "/seats"
 _COVERAGE_TITLE = "Coverage"
@@ -157,6 +158,7 @@ _SUPPORT_TITLE = "Support the site"
 _CHANGES_TITLE = "What's new"
 _AI_ASSISTANTS_TITLE = "AI assistants"
 _MINISTRIES_TITLE = "Ministries"
+_ORGANISATIONS_TITLE = "Organisations"
 _DIVISIONS_TITLE = "Divisions"
 _SEATS_TITLE = "Seats"
 # NOTE: useDocumentTitle in the app joins a Seats page's title parts with the same separator, so the two titles agree
@@ -164,6 +166,10 @@ _TITLE_PART_SEPARATOR = " · "
 _MINISTRIES_DESCRIPTION = (
     "Names and titles in Parliament's attendance lists for Singapore's "
     "ministries, portfolios, and offices."
+)
+_ORGANISATIONS_DESCRIPTION = (
+    "Organisations tied to Singapore's Government that Parliament has named, past "
+    "and present, grouped by ministry."
 )
 _MINISTRY_DESCRIPTION_PREFIX = "Names and titles in Parliament's attendance lists for "
 _COVERAGE_DESCRIPTION = (
@@ -296,6 +302,8 @@ def _get_fixed_page_title(path: str) -> Optional[str]:
         return _AI_ASSISTANTS_TITLE
     if path == _MINISTRIES_PATH:
         return _MINISTRIES_TITLE
+    if path == _ORGANISATIONS_PATH:
+        return _ORGANISATIONS_TITLE
     if path == _DIVISIONS_PATH:
         return _DIVISIONS_TITLE
     return None
@@ -326,6 +334,8 @@ def _get_fixed_page_description(path: str) -> str:
         return _AI_ASSISTANTS_DESCRIPTION
     if path == _MINISTRIES_PATH:
         return _MINISTRIES_DESCRIPTION
+    if path == _ORGANISATIONS_PATH:
+        return _ORGANISATIONS_DESCRIPTION
     if path == _DIVISIONS_PATH:
         return _DIVISIONS_DESCRIPTION
     return _DEFAULT_DESCRIPTION
