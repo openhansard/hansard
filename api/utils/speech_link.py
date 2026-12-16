@@ -6,13 +6,18 @@ from utils.markdown_text import strip_markdown
 _ANCHOR_WORD = re.compile(r"[^\W_]+")
 _ANCHOR_WORD_COUNT = 8
 _ANCHOR_SEPARATOR = " "
+_ASTERISK = "*"
+_NO_TEXT = ""
 _ANCHOR_PREFIX_LENGTH = 96
 _ANCHOR_PREFIX_MARKUP = re.compile(r"[\[*_]")
 _VERNACULAR_SPEECH_NOTE = re.compile(r"_?\[_?Please refer to Vernacular Speech_?\._?\]")
 
 
+# NOTE: an anchor leaves out the asterisk of A*STAR, because links shared before strip_markdown kept it hold "astar"
 def _get_anchor_by_stripping_markdown(text: str) -> str:
-    words = _ANCHOR_WORD.findall(strip_markdown(text).lower())
+    words = _ANCHOR_WORD.findall(
+        strip_markdown(text).replace(_ASTERISK, _NO_TEXT).lower()
+    )
     return _ANCHOR_SEPARATOR.join(words[:_ANCHOR_WORD_COUNT])
 
 

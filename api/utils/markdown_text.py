@@ -9,7 +9,8 @@ _UNDERSCORE_EMPHASIS = re.compile(
     rf"(?<!\w)(_{{1,3}})(?=\S)(.{{1,{_MAX_EMPHASIS_LENGTH}}}?)(?<=\S)\1(?!\w)",
     re.DOTALL,
 )
-_STRAY_ASTERISKS = re.compile(r"\*+")
+# NOTE: one asterisk between two letters or digits is printed, as in A*STAR
+_STRAY_ASTERISKS = re.compile(r"\*{2,}|(?<!\w)(?<!\w</mark>)\*|\*(?!(?:</?mark>)?\w)")
 
 
 def strip_markdown(text: str) -> str:

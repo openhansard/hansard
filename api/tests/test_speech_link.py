@@ -151,3 +151,7 @@ def test_the_report_page_and_the_embed_find_the_paragraph_after_the_note() -> No
         41,
         get_speech_anchor(shared_text),
     ) == SpeechLinkData(status=SpeechLinkStatus.FOUND, ordinal=41)
+
+
+def test_an_anchor_leaves_out_an_asterisk_inside_a_word() -> None:
+    assert get_speech_anchor("**A*STAR** funds research") == "astar funds research"
