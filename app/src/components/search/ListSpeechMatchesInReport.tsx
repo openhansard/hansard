@@ -8,13 +8,25 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { NUMBER_LOCALE, SMALL_LINK_CLASS_NAME } from '@/constants/constants'
-import { VISIBLE_SPEECH_MATCHES_PER_REPORT } from '@/constants/search/constants'
+import {
+  SNIPPET_MARK_END,
+  SNIPPET_MARK_START,
+  VISIBLE_SPEECH_MATCHES_PER_REPORT,
+} from '@/constants/search/constants'
 import { buildSpeechAnchorId, cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { RotateCw, TriangleAlert } from 'lucide-react'
 import { useId, useState } from 'react'
 
 const LOADING_ROW_COUNT = 2
+
+function getSnippetText(snippet: string): string {
+  return snippet
+    .split(SNIPPET_MARK_START)
+    .join('')
+    .split(SNIPPET_MARK_END)
+    .join('')
+}
 
 interface ListSpeechMatchesInReportProps {
   reportSlug: string
@@ -113,18 +125,15 @@ export function ListSpeechMatchesInReport({
 
   // NOTE: the snippet sits outside the link, because its lost-character buttons can't nest inside one. The link stretches over the card instead.
   function renderSpeechMatch(speech: SpeechMatchData) {
-    const linkId = `${listId}-link-${speech.ordinal}`
-    const snippetId = `${listId}-snippet-${speech.ordinal}`
     const hasSpeakerLabel = speech.speaker_label !== ''
     const link = (
       <Link
-        id={linkId}
         to="/reports/$reportSlug"
         params={{ reportSlug: speech.report_slug }}
         search={{ hl: highlightWords }}
         hash={buildSpeechAnchorId(speech.ordinal)}
         hashScrollIntoView={false}
-        aria-labelledby={`${linkId} ${snippetId}`}
+        aria-label={`${speech.speaker_label} ${getSnippetText(speech.snippet)}`.trim()}
         className={cn(
           'outline-hidden',
           hasSpeakerLabel
@@ -144,7 +153,7 @@ export function ListSpeechMatchesInReport({
         ) : (
           link
         )}
-        <SnippetHighlighted id={snippetId} snippet={speech.snippet} />
+        <SnippetHighlighted snippet={speech.snippet} />
       </li>
     )
   }

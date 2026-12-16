@@ -17,14 +17,16 @@ function parseSnippetSegments(snippet: string): HighlightSegment[] {
 }
 
 interface SnippetHighlightedProps {
-  id: string
   snippet: string
 }
 
-export function SnippetHighlighted({ id, snippet }: SnippetHighlightedProps) {
+// NOTE: the lost-character buttons sit above the link that covers the whole card, with room around them, so a tap on or near one opens its note.
+const SNIPPET_CLASS_NAME =
+  'text-sm [&_button]:relative [&_button]:z-10 [&_button]:after:absolute [&_button]:after:-inset-x-2 [&_button]:after:-inset-y-1'
+
+export function SnippetHighlighted({ snippet }: SnippetHighlightedProps) {
   return (
-    // NOTE: the lost-character buttons sit above the link that covers the whole card, so a tap on one opens its note.
-    <p id={id} className="text-sm [&_button]:relative [&_button]:z-10">
+    <p className={SNIPPET_CLASS_NAME}>
       <TextHighlightSegments segments={parseSnippetSegments(snippet)} />
     </p>
   )
