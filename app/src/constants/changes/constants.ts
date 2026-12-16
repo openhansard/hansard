@@ -6,6 +6,21 @@ import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-16',
+    heading: 'Search for initials in quotes',
+    body: 'A word of two to five capital letters alone in quotes now matches capitals only. `"IPOS"` finds the Intellectual Property Office of Singapore without finding IPOs, shares sold to the public. Quoted phrases ignore capitals, including `"GST voucher"`. Without quotes, capitals never matter. `A*STAR` now finds the name without quotes. Quoted phrases highlight only where the whole phrase appears.',
+    examples: [
+      {
+        label: '"IPOS"',
+        options: linkOptions({ to: '/search', search: { q: '"IPOS"' } }),
+      },
+      {
+        label: 'A*STAR',
+        options: linkOptions({ to: '/search', search: { q: 'A*STAR' } }),
+      },
+    ],
+  },
+  {
     date: '2026-12-14',
     heading: 'Browse and follow questions to ministries',
     body: 'Ministry pages now list questions put to them, including written answers and questions to their former names. Titles appear under sitting dates and report types, newest sitting first. A Member\'s "All reports" and "Questions asked" tabs use the same layout. Earlier sittings load as you scroll. Current ministries also have a feed icon beside Copy link for their newest 100 questions.',

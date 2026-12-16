@@ -34,7 +34,14 @@ export const SEARCH_HELP_EXAMPLES = [
     query: 'hawker AND rent',
     meaning: 'Requires both words, in one paragraph or in one report',
   },
-  { query: '"carbon tax"', meaning: 'This exact phrase' },
+  {
+    query: '"carbon tax"',
+    meaning: 'This exact phrase, including Carbon Tax',
+  },
+  {
+    query: '"IPOS"',
+    meaning: 'Initials of 2 to 5 letters alone in quotes match capitals only',
+  },
   {
     query: 'hawker rent OR lease',
     meaning: 'Hawker with either rent or lease',
