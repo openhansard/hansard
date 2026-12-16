@@ -113,7 +113,9 @@ def _get_kind_to_sitemap_urls(
     )
     acts = CRUDAct(session).get_all()
     ministry_pages = get_ministry_page_reading(session).ministry_pages
-    reports = CRUDReport(session).get_all_with_text_not_in_report_ids(
+    report_id_to_sitting_date = CRUDReport(
+        session
+    ).get_report_id_to_sitting_date_with_text_not_in_report_ids(
         taken_down_report_id_candidates
     )
     seats_paths = _get_seats_paths(
@@ -159,10 +161,10 @@ def _get_kind_to_sitemap_urls(
         ],
         _SitemapKind.REPORTS: [
             SitemapUrl(
-                f"{site_origin}{REPORT_PATH_PREFIX}{quote(get_report_slug(report.report_id), safe='')}",
-                max(report.sitting_date.date(), _REPORT_PAGES_LAST_REWRITTEN_DATE),
+                f"{site_origin}{REPORT_PATH_PREFIX}{quote(get_report_slug(report_id), safe='')}",
+                max(sitting_date.date(), _REPORT_PAGES_LAST_REWRITTEN_DATE),
             )
-            for report in reports
+            for report_id, sitting_date in report_id_to_sitting_date.items()
         ],
     }
 

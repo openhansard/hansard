@@ -6,7 +6,6 @@ from sqlmodel import Session
 
 from database.act import Act
 from database.legislative_assembly import LegislativeAssembly
-from database.report import Report
 from middleware.ministry_page import (
     MinistryPage,
     MinistryPageKind,
@@ -24,10 +23,10 @@ class _StubCRUDReport:
     def get_all_sitting_dates(self) -> list:
         return []
 
-    def get_all_with_text_not_in_report_ids(
+    def get_report_id_to_sitting_date_with_text_not_in_report_ids(
         self, excluded_report_ids: list[str]
-    ) -> list[Report]:
-        return [Report(report_id="with-text-report", sitting_date=datetime(2024, 1, 9))]
+    ) -> dict[str, datetime]:
+        return {"with-text-report": datetime(2024, 1, 9)}
 
     def get_person_id_to_last_sitting_date_not_in_report_ids(
         self, excluded_report_ids: list[str]

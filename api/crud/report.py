@@ -207,17 +207,18 @@ class CRUDReport:
         statement = select(Report.id).where(Report.report_id.in_(report_ids))
         return list(self.session.exec(statement).all())
 
-    def get_all_with_text_not_in_report_ids(
+    # NOTE: two columns, not Report rows, because the sitemap reads every report at once, and building a row object for each took about 130 MB of the container's 512 MB
+    def get_report_id_to_sitting_date_with_text_not_in_report_ids(
         self, excluded_report_ids: list[str]
-    ) -> list[Report]:
+    ) -> dict[str, datetime]:
         statement = (
-            select(Report)
-            .options(defer(Report.markdown_content))
+            select(Report.report_id, Report.sitting_date)
             .where(_get_is_text_available())
             .where(Report.report_id.not_in(excluded_report_ids))
             .order_by(Report.sitting_date.desc(), Report.id)
         )
-        return list(self.session.exec(statement).all())
+        rows = self.session.exec(statement).all()
+        return {report_id: sitting_date for report_id, sitting_date in rows}
 
     def get_all_ids_by_report_put_to_ministry_ids_excluding_report_ids(
         self, ministry_ids: list[int], excluded_report_ids: list[int]

@@ -468,14 +468,6 @@
                 }
             },
             {
-                "code": "reportArgumentType",
-                "range": {
-                    "startColumn": 27,
-                    "endColumn": 50,
-                    "lineCount": 1
-                }
-            },
-            {
                 "code": "reportAttributeAccessIssue",
                 "range": {
                     "startColumn": 36,
@@ -1846,16 +1838,6 @@
                 "range": {
                     "startColumn": 51,
                     "endColumn": 57,
-                    "lineCount": 1
-                }
-            }
-        ],
-        "./tests/test_sitemap_text_only.py": [
-            {
-                "code": "reportCallIssue",
-                "range": {
-                    "startColumn": 16,
-                    "endColumn": 87,
                     "lineCount": 1
                 }
             }
