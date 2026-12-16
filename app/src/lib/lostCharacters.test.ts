@@ -79,4 +79,14 @@ describe('groupByUnbrokenRun', () => {
       ]).map((run) => run.map((segment) => segment.text))
     ).toEqual([['22', '(r)', '%'], [' now']])
   })
+
+  it('leaves a highlighted phrase free to wrap beside a mark', () => {
+    expect(
+      groupByUnbrokenRun([
+        { text: 'speaking for 7', isMarked: true, isLost: false },
+        { text: '�', isMarked: false, isLost: true },
+        { text: ' hours', isMarked: false, isLost: false },
+      ]).map((run) => run.map((segment) => segment.text))
+    ).toEqual([['speaking for 7'], ['�'], [' hours']])
+  })
 })

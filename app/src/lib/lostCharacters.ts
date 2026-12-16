@@ -53,12 +53,16 @@ function splitEdgesBesideMarks(
     .map((text) => ({ ...segment, text }))
 }
 
+// A highlighted phrase that holds a space is left out, because it can be wider than the screen.
 function isUnbrokenBetween(
   before: LostCharacterSegment,
   after: LostCharacterSegment
 ): boolean {
   return (
     (before.isLost || after.isLost) &&
+    ![before, after].some(
+      (segment) => segment.isMarked && /\s/.test(segment.text)
+    ) &&
     !/\s$/.test(before.text) &&
     !/^\s/.test(after.text)
   )
