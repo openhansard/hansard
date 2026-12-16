@@ -13,17 +13,16 @@ from utils.search_query import (
     get_excluded_term_groups,
     get_group_websearch_query,
     get_positive_search_query_group,
-    get_quoted_websearch_query,
     get_search_query_groups,
     get_split_phrase_websearch_query,
-    get_stemmed_websearch_query,
+    get_unquoted_terms,
     get_unquoted_websearch_query,
     get_websearch_query,
     get_wildcard_leading_parts,
     get_wildcard_pattern,
     get_wildcard_root,
     get_wildcard_terms,
-    get_words_to_mark_websearch_query,
+    is_capitals_term,
     is_distance_checked_in_query,
     is_quote_in_query,
     is_wildcard_word_beside_another_term,
@@ -62,6 +61,19 @@ def _get_wildcard_prefilter_tsquery(term: SearchQueryTerm) -> ColumnElement:
             func.to_tsquery(TEXT_SEARCH_CONFIGURATION, root),
             func.to_tsquery(TEXT_SEARCH_CONFIGURATION, root + _PREFIX_MATCH),
         )
+    )
+
+
+# NOTE: the index holds stems in small letters, so "CASE" brings back every paragraph with case, cases or cased; a plain LIKE for the capitals turns most of those away before the slower pattern runs (5.9 s to 0.8 s over 141,522 made-up paragraphs). It is LIKE and not strpos() > 0, because Postgres costs that as two operations and runs it after the pattern
+def _get_exact_form_match(
+    term: SearchQueryTerm, text_column: ColumnElement
+) -> ColumnElement:
+    pattern = get_exact_form_pattern(term.words)
+    if not is_capitals_term(term.words):
+        return text_column.regexp_match(pattern, flags=CASE_INSENSITIVE_FLAG)
+    return and_(
+        text_column.contains(term.words[0]),
+        text_column.regexp_match(pattern),
     )
 
 
@@ -105,7 +117,7 @@ def _get_proximity_side_tsquery(terms: tuple[SearchQueryTerm, ...]) -> ColumnEle
     )
 
 
-# NOTE: a quoted word beside a connector is placed by its stem, and its exact form is checked anywhere in the paragraph, so "housing" /3 policy also matches "houses policy" with a distant "housing"; this is rare and accepted
+# NOTE: a quoted word beside a connector is placed by its stem, and its exact form is checked anywhere in the paragraph, so "housing" /3 policy also matches "houses policy" with a distant "housing", and shares NOT /3 "IPOS" also leaves out "shares in IPOs"; this is rare and accepted
 # NOTE: a wildcard word beside a connector is placed by its prefilter, and its text pattern is checked anywhere in the paragraph, so employe! /3 contract also matches "employment contract" with a distant "employees"; accepted as for quoted words, and refused under a negation (is_wildcard_in_negated_proximity_in_query), where the prefilter's width would leave out paragraphs
 def _get_proximity_tsquery(proximity: SearchQueryProximity) -> ColumnElement:
     left = _get_proximity_side_tsquery(proximity.left_terms)
@@ -230,18 +242,12 @@ def _get_exact_form_filters(
 ) -> list[ColumnElement]:
     return [
         *[
-            text_column.regexp_match(
-                get_exact_form_pattern(term.words), flags=CASE_INSENSITIVE_FLAG
-            )
+            _get_exact_form_match(term, text_column)
             for term in group.terms
             if term.is_quoted and not term.is_excluded
         ],
         *[
-            not_(
-                text_column.regexp_match(
-                    get_exact_form_pattern(term.words), flags=CASE_INSENSITIVE_FLAG
-                )
-            )
+            not_(_get_exact_form_match(term, text_column))
             for term in group.terms
             if term.is_quoted and term.is_excluded
         ],
@@ -346,9 +352,7 @@ def _get_excluded_term_match(
     if term.is_wildcard:
         return _get_wildcard_match(term, tsv_column, text_column)
     if term.is_quoted:
-        return text_column.regexp_match(
-            get_exact_form_pattern(term.words), flags=CASE_INSENSITIVE_FLAG
-        )
+        return _get_exact_form_match(term, text_column)
     return tsv_column.op("@@")(
         func.websearch_to_tsquery(
             TEXT_SEARCH_CONFIGURATION, _WORD_SEPARATOR.join(term.words)
@@ -427,60 +431,14 @@ def _get_text_without_split_marks(headline: ColumnElement) -> ColumnElement:
     return func.replace(headline, _SPLIT_MARK, _NO_TEXT)
 
 
-def _get_split_text_headline(
-    query: str, text_column: ColumnElement, options: str
-) -> ColumnElement:
-    search_query_groups = get_search_query_groups(query)
-    split_text = _get_split_text(text_column)
-    if (
-        not is_quote_in_query(query)
-        or get_quoted_websearch_query(search_query_groups) == ""
-    ):
-        return func.ts_headline(
-            TEXT_SEARCH_CONFIGURATION,
-            split_text,
-            _get_headline_tsquery(query, search_query_groups),
-            options,
-        )
-    exact_headline = func.ts_headline(
-        EXACT_TEXT_SEARCH_CONFIGURATION,
-        split_text,
-        func.websearch_to_tsquery(
-            EXACT_TEXT_SEARCH_CONFIGURATION,
-            get_words_to_mark_websearch_query(search_query_groups),
-        ),
-        options,
-    )
-    stemmed_websearch_query = get_stemmed_websearch_query(search_query_groups)
-    stemmed_tsqueries = [
-        *(
-            [
-                func.websearch_to_tsquery(
-                    TEXT_SEARCH_CONFIGURATION, stemmed_websearch_query
-                )
-            ]
-            if stemmed_websearch_query != ""
-            else []
-        ),
-        *[
-            _get_wildcard_prefilter_tsquery(term)
-            for term in get_wildcard_terms(search_query_groups)
-        ],
-    ]
-    if stemmed_tsqueries == []:
-        return exact_headline
-    # NOTE: a wildcard word marks what its prefilter matches, so a stem prefix wider than the root over-marks (employe! marks employer); the report page is exact, because its words come from the text check
-    return func.ts_headline(
-        TEXT_SEARCH_CONFIGURATION,
-        exact_headline,
-        reduce(lambda left, right: left.op("||")(right), stemmed_tsqueries),
-        HIGHLIGHT_ALL_OPTIONS,
-    )
-
-
 def get_headline(query: str, text_column: ColumnElement, options: str) -> ColumnElement:
     return _get_text_without_split_marks(
-        _get_split_text_headline(query, text_column, options)
+        func.ts_headline(
+            TEXT_SEARCH_CONFIGURATION,
+            _get_split_text(text_column),
+            _get_headline_tsquery(query, get_search_query_groups(query)),
+            options,
+        )
     )
 
 
@@ -495,6 +453,28 @@ def get_all_matches_marked_text(
             HIGHLIGHT_ALL_OPTIONS,
         )
     )
+
+
+# NOTE: a wildcard word marks what its prefilter matches, so a stem prefix wider than the root over-marks (employe! marks employer); the report page is exact, because its words come from the text check
+def get_unquoted_words_marked_text(
+    query: str, text_column: ColumnElement
+) -> ColumnElement:
+    unquoted_terms = get_unquoted_terms(get_search_query_groups(query))
+    if unquoted_terms == ():
+        return text_column
+    return get_all_matches_marked_text(
+        text_column,
+        reduce(
+            lambda left, right: left.op("||")(right),
+            [_get_term_tsquery(term) for term in unquoted_terms],
+        ),
+    )
+
+
+def get_any_exact_form_filter(
+    terms: tuple[SearchQueryTerm, ...], text_column: ColumnElement
+) -> ColumnElement:
+    return or_(false(), *[_get_exact_form_match(term, text_column) for term in terms])
 
 
 def get_report_search_unit_tsquery(unit: ReportSearchUnit) -> ColumnElement:
@@ -527,9 +507,7 @@ def get_report_search_unit_text_filters(
 ) -> list[ColumnElement]:
     return [
         *[
-            text_column.regexp_match(
-                get_exact_form_pattern(term.words), flags=CASE_INSENSITIVE_FLAG
-            )
+            _get_exact_form_match(term, text_column)
             for term in unit.terms
             if term.is_quoted
         ],

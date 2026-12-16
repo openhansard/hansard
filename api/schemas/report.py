@@ -176,3 +176,4 @@ class GetReportResponse(BaseModel):
 
 class GetReportMatchedWordsResponse(BaseModel):
     words: list[str]
+    quoted_texts: list[str]

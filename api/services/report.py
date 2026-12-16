@@ -72,14 +72,14 @@ from schemas.report import (
 )
 from schemas.report_link import GetReportLinksResponse, ReportLinkData
 from utils.law_name import get_law_name
-from utils.marked_words import get_marked_words
+from utils.marked_words import get_marked_words, get_quoted_texts
 from utils.official_record import get_official_record_url
 from utils.person_slug import get_person_slug
 from utils.report_link import is_parliamentary_question
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.report_title import get_whitespace_collapsed_title
 from utils.search_query import (
-    get_quoted_words_to_mark,
+    get_quoted_terms,
     get_search_query_groups,
     get_stemmed_websearch_query,
     get_wildcard_words_pattern,
@@ -770,7 +770,7 @@ def get_report_matched_words(
     with hold_search_slot(SearchEndpoint.MATCHED_WORDS):
         report = _get_validated_report(report_slug, session)
         search_query_groups = get_search_query_groups(words)
-        quoted_words = set(get_quoted_words_to_mark(search_query_groups))
+        quoted_terms = get_quoted_terms(search_query_groups)
         stemmed_websearch_query = get_stemmed_websearch_query(search_query_groups)
         wildcard_words_pattern = get_wildcard_words_pattern(search_query_groups)
         marked_words = (
@@ -795,6 +795,16 @@ def get_report_matched_words(
                 )
             )
         )
+        quoted_texts = (
+            []
+            if quoted_terms == ()
+            else get_quoted_texts(
+                CRUDSpeech(session).get_all_transcripts_by_report_id_and_quoted_terms(
+                    report.id, quoted_terms
+                ),
+                quoted_terms,
+            )
+        )
         return GetReportMatchedWordsResponse(
-            words=sorted(quoted_words | marked_words | wildcard_words)
+            words=sorted(marked_words | wildcard_words), quoted_texts=quoted_texts
         )

@@ -86,6 +86,7 @@ function renderBody(
   report: GetReportResponse,
   highlightTerms: string[],
   highlightWords: string[],
+  highlightQuotedTexts: string[],
   linkRangesByOrdinal: Map<number, TranscriptLinkRange[]>,
   noteMarkersByOrdinal: Map<number, TranscriptNoteMarker[]>
 ) {
@@ -100,6 +101,7 @@ function renderBody(
       report={report}
       highlightTerms={highlightTerms}
       highlightWords={highlightWords}
+      highlightQuotedTexts={highlightQuotedTexts}
       linkRangesByOrdinal={linkRangesByOrdinal}
       noteMarkersByOrdinal={noteMarkersByOrdinal}
     />
@@ -206,6 +208,8 @@ export const Route = createFileRoute('/reports/$reportSlug')({
             data,
             highlightTerms,
             matchedWordsResponse?.words ?? [],
+            // NOTE: this response is cached for an hour, so just after a release one can arrive without this field; the page then marks no quoted text
+            matchedWordsResponse?.quoted_texts ?? [],
             reportLinkPlacement.rangesByOrdinal,
             attachedFileNotes.markersByOrdinal
           )}

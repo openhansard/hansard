@@ -28,6 +28,9 @@ from utils.location_name import get_folded_location_name
 from utils.postgres_regexp import ALL_MATCHES_FLAG, CASE_INSENSITIVE_FLAG
 from utils.search_query import (
     ReportSearchUnit,
+    SearchQueryTerm,
+    get_quoted_terms,
+    get_search_query_groups,
     is_distance_checked_in_query,
     is_hyphenated_word_in_query,
     is_quote_or_punctuated_word_in_query,
@@ -39,15 +42,18 @@ from utils.text_search import (
     HEADLINE_OPTIONS,
     TEXT_SEARCH_CONFIGURATION,
     get_all_matches_marked_text,
+    get_any_exact_form_filter,
     get_excluded_words_filters,
     get_headline,
     get_match_filter,
     get_rank_tsquery,
     get_report_search_any_unit_tsquery,
     get_report_search_unit_paragraph_filters,
+    get_unquoted_words_marked_text,
 )
 from utils.whole_sentence_headline import (
     get_id_to_first_match_sentence,
+    get_id_to_quoted_term_headline,
     get_id_to_whole_sentence_headline,
     get_sentence_headline_statement,
 )
@@ -785,6 +791,26 @@ class CRUDSpeech:
     def get_id_to_headline_by_ids(
         self, speech_ids: list[int], query: str
     ) -> dict[int, str]:
+        quoted_terms = get_quoted_terms(get_search_query_groups(query))
+        if quoted_terms != ():
+            return get_id_to_quoted_term_headline(
+                self.session.exec(
+                    select(
+                        Speech.id,
+                        Speech.transcript,
+                        get_headline(
+                            query,
+                            Speech.transcript,  # pyright: ignore[reportArgumentType]
+                            HEADLINE_OPTIONS,
+                        ),
+                        get_unquoted_words_marked_text(
+                            query,
+                            Speech.transcript,  # pyright: ignore[reportArgumentType]
+                        ),
+                    ).where(col(Speech.id).in_(speech_ids))
+                ).all(),
+                quoted_terms,
+            )
         statement = select(
             Speech.id,
             Speech.transcript,
@@ -821,6 +847,16 @@ class CRUDSpeech:
         statement = select(
             get_all_matches_marked_text(report_speeches.c.transcript, tsquery)
         ).where(report_speeches.c.transcript_tsv.op("@@")(tsquery))
+        return list(self.session.exec(statement).all())
+
+    def get_all_transcripts_by_report_id_and_quoted_terms(
+        self, report_id: int, quoted_terms: tuple[SearchQueryTerm, ...]
+    ) -> list[str]:
+        statement = (
+            select(Speech.transcript)
+            .where(Speech.report_id == report_id)
+            .where(get_any_exact_form_filter(quoted_terms, Speech.transcript))  # pyright: ignore[reportArgumentType]
+        )
         return list(self.session.exec(statement).all())
 
     def get_all_matched_words_by_report_id_and_pattern(

@@ -3,6 +3,7 @@ import {
   buildWordStartPattern,
   parseHighlightTerms,
   splitByHighlight,
+  splitPiecesByHighlight,
 } from '@/lib/highlight'
 import { describe, expect, it } from 'vitest'
 
@@ -77,36 +78,30 @@ describe('parseHighlightTerms', () => {
     expect(parseHighlightTerms('-housing budget')).toEqual(['budget'])
   })
 
-  it('splits a quoted phrase into separately quoted words', () => {
+  it('keeps a quoted phrase whole', () => {
     expect(parseHighlightTerms('"public housing"')).toEqual([
-      '"public"',
-      '"housing"',
+      '"public housing"',
     ])
   })
 
   it('reads curly quotes like straight ones', () => {
     expect(parseHighlightTerms('“public housing”')).toEqual([
-      '"public"',
-      '"housing"',
+      '"public housing"',
     ])
   })
 
   it('reads a quote that is never closed', () => {
-    expect(parseHighlightTerms('"public housing')).toEqual([
-      '"public"',
-      '"housing"',
-    ])
+    expect(parseHighlightTerms('"public housing')).toEqual(['"public housing"'])
   })
 
-  it('drops stop words and OR inside a quoted phrase', () => {
+  it('keeps stop words and OR inside a quoted phrase', () => {
     expect(parseHighlightTerms('"the budget OR deficit"')).toEqual([
-      '"budget"',
-      '"deficit"',
+      '"the budget OR deficit"',
     ])
+    expect(parseHighlightTerms('"this OR that"')).toEqual(['"this OR that"'])
   })
 
-  it('returns nothing for a quoted phrase made only of dropped words', () => {
-    expect(parseHighlightTerms('"this OR that"')).toEqual([])
+  it('returns nothing for empty quotes', () => {
     expect(parseHighlightTerms('""')).toEqual([])
   })
 
@@ -114,8 +109,7 @@ describe('parseHighlightTerms', () => {
     expect(parseHighlightTerms('grants - budget')).toEqual(['grants', 'budget'])
     expect(parseHighlightTerms('tax - "public housing"')).toEqual([
       'tax',
-      '"public"',
-      '"housing"',
+      '"public housing"',
     ])
   })
 
@@ -124,24 +118,26 @@ describe('parseHighlightTerms', () => {
   })
 
   it('reads a quote glued to a word as a new term', () => {
-    expect(parseHighlightTerms('foo"bar baz"')).toEqual([
-      'foo',
-      '"bar"',
-      '"baz"',
-    ])
+    expect(parseHighlightTerms('foo"bar baz"')).toEqual(['foo', '"bar baz"'])
   })
 
   it('mixes plain and quoted terms in order', () => {
     expect(parseHighlightTerms('tax "public housing" OR levy')).toEqual([
       'tax',
-      '"public"',
-      '"housing"',
+      '"public housing"',
       'levy',
     ])
   })
 
   it('removes repeats regardless of case and keeps the first spelling', () => {
     expect(parseHighlightTerms('Budget budget BUDGET')).toEqual(['Budget'])
+  })
+
+  it('keeps quoted terms that differ only in capitals', () => {
+    expect(parseHighlightTerms('"IPOS" OR "ipos" OR "IPOS"')).toEqual([
+      '"IPOS"',
+      '"ipos"',
+    ])
   })
 
   it('treats a plain word and the same quoted word as different terms', () => {
@@ -220,6 +216,78 @@ describe('buildHighlightPattern', () => {
       { text: 'a.b', isMarked: true },
       { text: ' ', isMarked: false },
       { text: 'c++', isMarked: true },
+    ])
+  })
+})
+
+describe('buildHighlightPattern with quoted texts', () => {
+  function getMarkedTexts(
+    text: string,
+    words: string[],
+    quotedTexts: string[]
+  ): string[] {
+    return splitByHighlight(text, buildHighlightPattern(words, quotedTexts))
+      .filter((segment) => segment.isMarked)
+      .map((segment) => segment.text)
+  }
+
+  it.each([
+    ['IPOS and IPOs and ipos', [], ['IPOS'], ['IPOS']],
+    ['IPOS and Patents', ['patents'], ['IPOS'], ['IPOS', 'Patents']],
+    [
+      'Property at the Intellectual Property Office',
+      [],
+      ['Intellectual Property Office'],
+      ['Intellectual Property Office'],
+    ],
+    ['Public Housing', ['housing'], ['Public Housing'], ['Public Housing']],
+    ['Re-employment and employment', [], ['employment'], ['employment']],
+    ['HDB’s flats', [], ['HDB'], ['HDB']],
+    ['A*STAR and STAR', [], ['A*STAR'], ['A*STAR']],
+    [
+      'fair price shop',
+      [],
+      ['fair price', 'fair price shop'],
+      ['fair price shop'],
+    ],
+    ['POFMA² applies', [], ['POFMA'], ['POFMA']],
+    ['CAFÉ and café', ['café'], [], ['CAFÉ', 'café']],
+  ])('marks in %s', (text, words, quotedTexts, expectedMarkedTexts) => {
+    expect(getMarkedTexts(text, words, quotedTexts)).toEqual(
+      expectedMarkedTexts
+    )
+  })
+
+  it('reads past the bold and italic markers of the stored text', () => {
+    expect(
+      getMarkedTexts(
+        'Intellectual Property Office',
+        [],
+        ['Intellectual Property_ Office', '**Other']
+      )
+    ).toEqual(['Intellectual Property Office'])
+  })
+})
+
+describe('splitPiecesByHighlight', () => {
+  it('marks a phrase on both sides of a break between pieces', () => {
+    const pattern = buildHighlightPattern([], ['Property Office'])
+    expect(
+      splitPiecesByHighlight(['The Property', ' Office', ' met'], pattern)
+    ).toEqual([
+      [
+        { text: 'The ', isMarked: false },
+        { text: 'Property', isMarked: true },
+      ],
+      [{ text: ' Office', isMarked: true }],
+      [{ text: ' met', isMarked: false }],
+    ])
+  })
+
+  it('returns each piece unmarked without a pattern', () => {
+    expect(splitPiecesByHighlight(['a ', 'b'], undefined)).toEqual([
+      [{ text: 'a ', isMarked: false }],
+      [{ text: 'b', isMarked: false }],
     ])
   })
 })

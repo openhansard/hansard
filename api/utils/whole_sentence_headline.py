@@ -1,10 +1,18 @@
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from sqlalchemy import Integer, Text, column, values
 from sqlmodel import select
 from sqlmodel.sql.expression import Select
 
+from utils.marked_words import (
+    MarkSpan,
+    get_mark_spans,
+    get_text_with_marks,
+    get_text_without_marks,
+)
+from utils.search_query import SearchQueryTerm
 from utils.text_search import HIGHLIGHT_ALL_OPTIONS, get_headline
 
 _MARK_START = "<mark>"
@@ -24,17 +32,12 @@ _ABBREVIATION_BEFORE_FULL_STOP = re.compile(rf"(?:^|[\s(\[\"'“‘])(?:{_ABBREV
 _INITIAL_BEFORE_FULL_STOP = re.compile(r"(?:^|[\s(\[\"'“‘])[A-Z]$")
 _SENTENCE_END = re.compile(r"[.!?][\"')\]”’*_]*(\s+)(?=\S)")
 _LINE_BREAK = re.compile(r"[ \t]*\n\s*")
-_MARK_TAG = re.compile(r"</?mark>")
 
 
 @dataclass(frozen=True)
 class FirstMatchSentence:
     text: str
     match_word_index: int
-
-
-def _get_plain(headline: str) -> str:
-    return _MARK_TAG.sub("", headline)
 
 
 def _is_sentence_end(text: str, end_match: re.Match[str]) -> bool:
@@ -59,24 +62,28 @@ def _get_sentence_starts(text: str) -> list[int]:
     return sorted({0, *starts, *line_starts})
 
 
+def _get_match_word_index(text_before_match: str) -> int:
+    is_match_inside_word = (
+        text_before_match != "" and not text_before_match[-1].isspace()
+    )
+    return len(text_before_match.split()) - is_match_inside_word
+
+
 def get_first_match_sentence(text: str, headline: str) -> FirstMatchSentence | None:
     first_mark_index = headline.find(_MARK_START)
-    fragment_index = text.find(_get_plain(headline))
+    fragment_index = text.find(get_text_without_marks(headline))
     if first_mark_index == -1 or fragment_index == -1:
         return None
-    first_match_index = fragment_index + len(_get_plain(headline[:first_mark_index]))
+    first_match_index = fragment_index + len(
+        get_text_without_marks(headline[:first_mark_index])
+    )
     sentence_starts = _get_sentence_starts(text)
     start = max(start for start in sentence_starts if start <= first_match_index)
     next_starts = [start for start in sentence_starts if start > first_match_index]
     end = next_starts[0] if next_starts else len(text)
-    sentence = text[start:end].strip()
-    text_before_match = text[start:first_match_index].lstrip()
-    is_match_inside_word = (
-        text_before_match != "" and not text_before_match[-1].isspace()
-    )
     return FirstMatchSentence(
-        text=sentence,
-        match_word_index=len(text_before_match.split()) - is_match_inside_word,
+        text=text[start:end].strip(),
+        match_word_index=_get_match_word_index(text[start:first_match_index].lstrip()),
     )
 
 
@@ -165,4 +172,52 @@ def get_id_to_whole_sentence_headline(
         if row_id in id_to_sentence_headline
         else fragment_headline
         for row_id, fragment_headline in id_to_fragment_headline.items()
+    }
+
+
+# NOTE: ts_headline marks each word of a phrase wherever it stands, so a quoted term is marked here, by the search's own pattern; the sentence is the one with the first match of any kind
+def get_quoted_term_headline(
+    text: str,
+    fragment_headline: str,
+    unquoted_words_marked_text: str,
+    quoted_terms: tuple[SearchQueryTerm, ...],
+) -> str:
+    spans = get_mark_spans(text, unquoted_words_marked_text, quoted_terms)
+    # NOTE: a title can be listed for words its paragraphs hold, so it can match nothing itself
+    if spans == ():
+        return get_text_without_marks(fragment_headline)
+    sentence_starts = _get_sentence_starts(text)
+    start = max(start for start in sentence_starts if start <= spans[0].start)
+    # NOTE: a phrase can run over a full stop or a line break, because the search lets any punctuation stand between its words; such a break does not end the sentence
+    end = next(
+        (
+            next_start
+            for next_start in sentence_starts
+            if next_start > spans[0].start
+            and not any(span.start < next_start < span.end for span in spans)
+        ),
+        len(text),
+    )
+    marked_sentence = get_text_with_marks(
+        text[start:end],
+        tuple(
+            MarkSpan(span.start - start, span.end - start)
+            for span in spans
+            if span.end <= end
+        ),
+    ).strip()
+    return get_headline_cut_to_cap(
+        marked_sentence, _get_match_word_index(text[start : spans[0].start].lstrip())
+    )
+
+
+def get_id_to_quoted_term_headline(
+    rows: Iterable[tuple[int, str, str, str]],
+    quoted_terms: tuple[SearchQueryTerm, ...],
+) -> dict[int, str]:
+    return {
+        row_id: get_quoted_term_headline(
+            text, fragment_headline, unquoted_words_marked_text, quoted_terms
+        )
+        for row_id, text, fragment_headline, unquoted_words_marked_text in rows
     }

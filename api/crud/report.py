@@ -21,15 +21,18 @@ from database.report_put_to import ReportPutTo
 from database.speaker import Speaker
 from database.speech import Speech
 from enums import ReportType, SearchSort
+from utils.search_query import get_quoted_terms, get_search_query_groups
 from utils.sitting_date import ONE_DAY
 from utils.text_search import (
     HEADLINE_OPTIONS,
     get_headline,
     get_match_filter,
     get_match_tsquery,
+    get_unquoted_words_marked_text,
 )
 from utils.whole_sentence_headline import (
     get_id_to_first_match_sentence,
+    get_id_to_quoted_term_headline,
     get_id_to_whole_sentence_headline,
     get_sentence_headline_statement,
 )
@@ -750,6 +753,26 @@ class CRUDReport:
     def get_id_to_title_headline_by_ids(
         self, report_ids: list[int], query: str
     ) -> dict[int, str]:
+        quoted_terms = get_quoted_terms(get_search_query_groups(query))
+        if quoted_terms != ():
+            return get_id_to_quoted_term_headline(
+                self.session.exec(
+                    select(
+                        Report.id,
+                        Report.title,
+                        get_headline(
+                            query,
+                            Report.title,  # pyright: ignore[reportArgumentType]
+                            HEADLINE_OPTIONS,
+                        ),
+                        get_unquoted_words_marked_text(
+                            query,
+                            Report.title,  # pyright: ignore[reportArgumentType]
+                        ),
+                    ).where(col(Report.id).in_(report_ids))
+                ).all(),
+                quoted_terms,
+            )
         statement = select(
             Report.id,
             Report.title,

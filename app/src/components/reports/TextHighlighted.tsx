@@ -7,6 +7,7 @@ import {
   LOST_CHARACTER,
   LOST_CHARACTER_DEFINITION,
 } from '@/constants/reports/constants'
+import type { HighlightSegment } from '@/lib/highlight'
 import { splitByHighlight } from '@/lib/highlight'
 
 interface TextHighlightedProps {
@@ -27,10 +28,22 @@ function renderLostCharacters(text: string) {
   ))
 }
 
-export function TextHighlighted({ text, pattern }: TextHighlightedProps) {
+interface TextHighlightSegmentsProps {
+  segments: HighlightSegment[]
+}
+
+export function TextHighlightSegments({
+  segments,
+}: TextHighlightSegmentsProps) {
   // NOTE: plain text when there is nothing to mark. The People list renders about 2,000 of these, and wrapping each in two spans made up half the page's elements.
-  if (pattern === undefined && !text.includes(LOST_CHARACTER)) return text
-  return splitByHighlight(text, pattern).map((segment, index) =>
+  if (
+    segments.every(
+      (segment) => !segment.isMarked && !segment.text.includes(LOST_CHARACTER)
+    )
+  ) {
+    return segments.map((segment) => segment.text).join('')
+  }
+  return segments.map((segment, index) =>
     segment.isMarked ? (
       <mark key={index} className={MARK_CLASS_NAME}>
         {segment.text}
@@ -39,4 +52,8 @@ export function TextHighlighted({ text, pattern }: TextHighlightedProps) {
       <span key={index}>{renderLostCharacters(segment.text)}</span>
     )
   )
+}
+
+export function TextHighlighted({ text, pattern }: TextHighlightedProps) {
+  return <TextHighlightSegments segments={splitByHighlight(text, pattern)} />
 }

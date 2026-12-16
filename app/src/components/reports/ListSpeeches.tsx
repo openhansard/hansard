@@ -31,6 +31,7 @@ interface ListSpeechesProps {
   report: GetReportResponse
   highlightTerms: string[]
   highlightWords: string[]
+  highlightQuotedTexts: string[]
   linkRangesByOrdinal: Map<number, TranscriptLinkRange[]>
   noteMarkersByOrdinal: Map<number, TranscriptNoteMarker[]>
 }
@@ -80,6 +81,7 @@ export function ListSpeeches({
   report,
   highlightTerms,
   highlightWords,
+  highlightQuotedTexts,
   linkRangesByOrdinal,
   noteMarkersByOrdinal,
 }: ListSpeechesProps) {
@@ -95,7 +97,10 @@ export function ListSpeeches({
     report.speech_link?.status === SpeechLinkStatus.MOVED
       ? report.speech_link.ordinal
       : null
-  const highlightPattern = buildHighlightPattern(highlightWords)
+  const highlightPattern = buildHighlightPattern(
+    highlightWords,
+    highlightQuotedTexts
+  )
   const hasColumnMarkers = report.speeches.some(
     (speech) => typeof speech.column_start === 'number'
   )

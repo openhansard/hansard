@@ -16,17 +16,18 @@ from utils.search_query import (
     get_exact_form_pattern,
     get_excluded_term_groups,
     get_group_websearch_query,
-    get_quoted_websearch_query,
-    get_quoted_words_to_mark,
+    get_python_exact_form_pattern,
+    get_quoted_terms,
     get_search_query_distance_check_count,
     get_search_query_group_count,
     get_search_query_groups,
     get_split_phrase_websearch_query,
     get_stemmed_websearch_query,
+    get_unquoted_terms,
     get_websearch_query,
     get_wildcard_leading_parts,
     get_wildcard_pattern,
-    get_words_to_mark_websearch_query,
+    is_capitals_term,
     is_connector_without_operand_in_query,
     is_operator_word_in_query,
     is_query_only_excluded_words,
@@ -155,6 +156,10 @@ def test_a_query_is_split_into_or_groups_of_terms() -> None:
             '"a.b*c"',
             r"(?<![[:alnum:]])(?<![[:alnum:]]-)a\.b\*c(?![[:alnum:]])(?!-[[:alnum:]])",
         ),
+        (
+            '"IPOS"',
+            "(?<![[:alnum:]])(?<![[:alnum:]]-)IPOS(?![[:alnum:]])(?!-[[:alnum:]])",
+        ),
     ],
 )
 def test_a_quoted_term_becomes_an_exact_form_pattern(
@@ -165,25 +170,79 @@ def test_a_quoted_term_becomes_an_exact_form_pattern(
     assert get_exact_form_pattern(first_term.words) == expected_pattern
 
 
-def test_the_quoted_websearch_query_keeps_only_positive_quoted_terms() -> None:
-    groups = get_search_query_groups('"public housing" OR "flats" grants -"House"')
+@pytest.mark.parametrize(
+    "query", ['"IPOS"', "#IPOS", "\u201cIPOS\u201d", '"IPOS', '"IPOS,"', '"COVID"']
+)
+def test_one_quoted_word_of_two_to_five_capitals_asks_for_capitals(query: str) -> None:
+    first_term = get_search_query_groups(query)[0].terms[0]
 
-    assert get_quoted_websearch_query(groups) == '"public housing" OR "flats"'
+    assert first_term.is_quoted
+    assert is_capitals_term(first_term.words)
 
 
-def test_the_stemmed_and_words_to_mark_websearch_queries_split_on_quoting() -> None:
-    groups = get_search_query_groups('"housing" grants OR flats -rent')
+@pytest.mark.parametrize(
+    "query",
+    [
+        '"ipos"',
+        '"IPOs"',
+        '"S"',
+        '"MINDEF"',
+        '"COVID-19"',
+        '"HDB\'s"',
+        '"GST voucher"',
+        '"LEE Kuan Yew"',
+        '"LEE KUAN YEW"',
+        '"8 PM"',
+        '"CPF LIFE"',
+        '"HDB/URA"',
+        "HDB/URA",
+    ],
+)
+def test_every_other_quoted_term_ignores_capitals(query: str) -> None:
+    first_term = get_search_query_groups(query)[0].terms[0]
 
-    assert get_stemmed_websearch_query(groups) == "grants OR flats"
+    assert first_term.is_quoted
+    assert not is_capitals_term(first_term.words)
+
+
+@pytest.mark.parametrize(
+    ("query", "text", "expected_marked_texts"),
+    [
+        ('"IPOS"', "IPOS, IPOs, IPOS-led and IPOS\u2019s", ["IPOS", "IPOS"]),
+        ('"ipos"', "IPOS and IPOs", ["IPOS", "IPOs"]),
+        ('"LEE Kuan Yew"', "Mr Lee Kuan Yew", ["Lee Kuan Yew"]),
+        ('"POFMA"', "POFMA\u00b2 and POFMA\u2074 apply", ["POFMA", "POFMA"]),
+        ('"to be"', "To be or not to\nbe", ["To be", "to\nbe"]),
+        ('"employment"', "Re-employment", []),
+        (
+            "Malay/Muslim",
+            "Malay/Muslim, malay muslim",
+            ["Malay/Muslim", "malay muslim"],
+        ),
+    ],
+)
+def test_a_quoted_term_is_marked_by_the_search_rule(
+    query: str, text: str, expected_marked_texts: list[str]
+) -> None:
+    first_term = get_search_query_groups(query)[0].terms[0]
+
     assert (
-        get_words_to_mark_websearch_query(groups) == '"housing" OR "grants" OR "flats"'
+        get_python_exact_form_pattern(first_term.words).findall(text)
+        == expected_marked_texts
     )
 
 
-def test_quoted_words_are_lowercased_and_exclude_negated_terms() -> None:
-    groups = get_search_query_groups('"Public Housing" grants -"House"')
+def test_the_quoted_terms_keep_only_positive_quoted_terms() -> None:
+    groups = get_search_query_groups('"public housing" OR "flats" grants -"House"')
 
-    assert get_quoted_words_to_mark(groups) == ["public", "housing"]
+    assert _get_term_words(get_quoted_terms(groups)) == ["public housing", "flats"]
+
+
+def test_the_stemmed_query_and_the_unquoted_terms_leave_out_quoted_terms() -> None:
+    groups = get_search_query_groups('"housing" grants OR flats -rent')
+
+    assert get_stemmed_websearch_query(groups) == "grants OR flats"
+    assert _get_term_words(get_unquoted_terms(groups)) == ["grants", "flats"]
 
 
 @pytest.mark.parametrize("query", ['"housing"', "“housing”", '"'])
@@ -514,7 +573,7 @@ def test_a_negated_connector_gives_one_negated_proximity(query: str) -> None:
     assert _describe_proximities(group.proximities) == [
         (("trust",), ("charitable",), 6, False, True)
     ]
-    assert get_words_to_mark_websearch_query((group,)) == '"trust"'
+    assert _get_term_words(get_unquoted_terms((group,))) == ["trust"]
 
 
 @pytest.mark.parametrize(
@@ -598,7 +657,7 @@ def test_a_unit_is_left_out_beside_the_terms_that_follow_a_space() -> None:
 
     assert _get_term_words(group.terms) == ["tax", "taxation", "taxation"]
     assert _get_term_words(group.excluded_units[0].terms) == ["income", "tax"]
-    assert get_words_to_mark_websearch_query((group,)) == '"tax" OR "taxation"'
+    assert _get_term_words(get_unquoted_terms((group,))) == ["tax", "taxation"]
 
 
 def test_a_bracket_of_alternatives_in_a_left_out_unit_gives_a_unit_for_each() -> None:
@@ -743,9 +802,11 @@ def test_a_negated_connectors_word_joined_to_a_unit_is_required_in_the_api() -> 
     group = _get_only_group("trust NOT w/5 charitable /3 purpose")
 
     assert _get_term_words(group.terms) == ["trust", "charitable", "purpose"]
-    assert get_words_to_mark_websearch_query((group,)) == (
-        '"trust" OR "charitable" OR "purpose"'
-    )
+    assert _get_term_words(get_unquoted_terms((group,))) == [
+        "trust",
+        "charitable",
+        "purpose",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -764,7 +825,13 @@ def test_a_word_with_a_mark_after_a_root_of_three_letters_is_one_wildcard_term(
 
 @pytest.mark.parametrize(
     ("query", "expected_websearch_query"),
-    [("A*STAR", "A*STAR"), ("cr!m!", "cr!m"), ("re-employ!", "re-employ")],
+    [
+        ("cr!m!", "cr!m"),
+        ("co*op", "co*op"),
+        ("re-employ!", "re-employ"),
+        ("3*star", "3*star"),
+        ("A*STAR/NUS", "A*STAR/NUS"),
+    ],
 )
 def test_a_mark_inside_a_word_or_after_a_hyphen_reads_as_today(
     query: str, expected_websearch_query: str

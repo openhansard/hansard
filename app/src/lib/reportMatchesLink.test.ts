@@ -10,6 +10,7 @@ describe('canOfferReportMatchesLink', () => {
       )
     ).toBe(true)
     expect(canOfferReportMatchesLink('hawker rent', false)).toBe(true)
+    expect(canOfferReportMatchesLink('"hawker rent"', false)).toBe(true)
   })
 
   it('does not offer the link for one word', () => {

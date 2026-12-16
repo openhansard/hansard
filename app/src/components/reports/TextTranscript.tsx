@@ -3,7 +3,7 @@ import {
   PopoverDefinition,
 } from '@/components/layout/PopoverDefinition'
 import { TextAttachedFileNoteMarkers } from '@/components/layout/TextAttachedFileNoteMarkers'
-import { TextHighlighted } from '@/components/reports/TextHighlighted'
+import { TextHighlightSegments } from '@/components/reports/TextHighlighted'
 import { TRANSCRIPT_APPEARANCE_CLASS_NAME } from '@/constants/appearance/constants'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
 import { TRANSCRIPT_FOOTNOTE_CLASS_NAME } from '@/constants/reports/constants'
@@ -13,6 +13,7 @@ import {
 } from '@/constants/reports/enums'
 import type { TranscriptNoteMarker } from '@/lib/attachedFiles'
 import { splitTranscriptByLinksAndNoteMarkers } from '@/lib/attachedFiles'
+import { splitPiecesByHighlight } from '@/lib/highlight'
 import type { TranscriptLinkRange } from '@/lib/reportLinks'
 import type { TranscriptSegment } from '@/lib/transcript'
 import { parseTranscriptInline } from '@/lib/transcript'
@@ -49,9 +50,25 @@ export function TextTranscript({
     transcriptStyle === TranscriptStyle.QUOTED ||
     transcriptStyle === TranscriptStyle.STAGE_DIRECTION
 
+  const parts = splitTranscriptByLinksAndNoteMarkers(
+    segments,
+    linkRanges,
+    noteMarkers
+  )
+  const partSegments = parts.flatMap((part) => part.segments)
+  const highlightSegments = splitPiecesByHighlight(
+    partSegments.map((segment) => segment.text),
+    highlightPattern
+  )
+  const segmentToHighlightSegments = new Map(
+    partSegments.map((segment, index) => [segment, highlightSegments[index]])
+  )
+
   function renderSegment(segment: TranscriptSegment, index: number) {
     const text = (
-      <TextHighlighted text={segment.text} pattern={highlightPattern} />
+      <TextHighlightSegments
+        segments={segmentToHighlightSegments.get(segment) ?? []}
+      />
     )
     if (segment.kind === TranscriptSegmentKind.BOLD) {
       return <strong key={index}>{text}</strong>
@@ -62,11 +79,7 @@ export function TextTranscript({
     return <span key={index}>{text}</span>
   }
 
-  const transcriptText = splitTranscriptByLinksAndNoteMarkers(
-    segments,
-    linkRanges,
-    noteMarkers
-  ).map((part, partIndex) => {
+  const transcriptText = parts.map((part, partIndex) => {
     const partText = part.segments.map(renderSegment)
     const partMarkers = (
       <TextAttachedFileNoteMarkers markers={part.noteMarkers} />

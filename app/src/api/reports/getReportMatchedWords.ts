@@ -9,6 +9,7 @@ export interface GetReportMatchedWordsRequest {
 
 export interface GetReportMatchedWordsResponse {
   words: string[]
+  quoted_texts: string[]
 }
 
 async function getReportMatchedWordsResponse(

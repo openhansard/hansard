@@ -1,4 +1,4 @@
-import { parseHighlightTerms } from '@/lib/highlight'
+import { countHighlightableWords } from '@/lib/highlight'
 
 const MIN_REPORT_MATCH_WORD_COUNT = 2
 
@@ -9,6 +9,6 @@ export function canOfferReportMatchesLink(
 ): boolean {
   return (
     !hasConstituency &&
-    parseHighlightTerms(words).length >= MIN_REPORT_MATCH_WORD_COUNT
+    countHighlightableWords(words) >= MIN_REPORT_MATCH_WORD_COUNT
   )
 }

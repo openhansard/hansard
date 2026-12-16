@@ -45,6 +45,13 @@ _PUNCTUATION_INSIDE_WORD = re.compile(r"[^\W_][\W_]+[^\W_]")
 _EXACT_FORM_START = "(?<![[:alnum:]])(?<![[:alnum:]]-)"
 _EXACT_FORM_END = "(?![[:alnum:]])(?!-[[:alnum:]])"
 _EXACT_FORM_WORD_SEPARATOR = "[^[:alnum:]]+"
+_POSTGRES_WORD_CHARACTER = "[[:alnum:]]"
+_POSTGRES_NON_WORD_CHARACTER = "[^[:alnum:]]"
+# NOTE: Python counts a superscript, a subscript or a fraction as a digit and Postgres does not, so without this "POFMA" beside a footnote's ² would be found and left unmarked
+_PYTHON_WORD_CHARACTER = r"[^\W_²³¹⁰⁴-⁹₀-₉¼-¾⅐-⅟]"
+_PYTHON_NON_WORD_CHARACTER = r"[\W_²³¹⁰⁴-⁹₀-₉¼-¾⅐-⅟]"
+_MIN_CAPITALS_TERM_LETTER_COUNT = 2
+_MAX_CAPITALS_TERM_LETTER_COUNT = 5
 # NOTE: Postgres's english stop words (tsearch_data/english.stop); a hyphenated word with one of these as a part is not split, because the part would vanish from the query ("well-being" would become "well") or the query would match nothing ("to-do")
 _STOP_WORDS = frozenset(
     "i me my myself we our ours ourselves you your yours yourself yourselves "
@@ -1158,6 +1165,18 @@ def get_websearch_query(groups: tuple[SearchQueryGroup, ...]) -> str:
     )
 
 
+# NOTE: a quoted term that is one word of two to five capitals asks for capitals, so "IPOS" leaves out IPOs (ADR 0017); a longer term ignores case, because "LEE Kuan Yew" and "8 PM" are typed in capitals the record does not print
+def is_capitals_term(words: tuple[str, ...]) -> bool:
+    return (
+        len(words) == 1
+        and _MIN_CAPITALS_TERM_LETTER_COUNT
+        <= len(words[0])
+        <= _MAX_CAPITALS_TERM_LETTER_COUNT
+        and words[0].isalpha()
+        and words[0].isupper()
+    )
+
+
 def get_exact_form_pattern(words: tuple[str, ...]) -> str:
     return (
         _EXACT_FORM_START
@@ -1165,6 +1184,16 @@ def get_exact_form_pattern(words: tuple[str, ...]) -> str:
             _APOSTROPHES.sub(_EXACT_FORM_APOSTROPHE, re.escape(word)) for word in words
         )
         + _EXACT_FORM_END
+    )
+
+
+# NOTE: the Postgres pattern with its character classes in Python's spelling, so marking follows the search's rule
+def get_python_exact_form_pattern(words: tuple[str, ...]) -> re.Pattern[str]:
+    return re.compile(
+        get_exact_form_pattern(words)
+        .replace(_POSTGRES_NON_WORD_CHARACTER, _PYTHON_NON_WORD_CHARACTER)
+        .replace(_POSTGRES_WORD_CHARACTER, _PYTHON_WORD_CHARACTER),
+        re.NOFLAG if is_capitals_term(words) else re.IGNORECASE,
     )
 
 
@@ -1199,11 +1228,13 @@ def get_wildcard_pattern(term: SearchQueryTerm) -> str:
     return pattern + _WILDCARD_WORD_END
 
 
-def get_quoted_websearch_query(groups: tuple[SearchQueryGroup, ...]) -> str:
+def get_quoted_terms(
+    groups: tuple[SearchQueryGroup, ...],
+) -> tuple[SearchQueryTerm, ...]:
     # NOTE: a bracket repeats each term outside it in every group, so each term is listed once
-    return _WEBSEARCH_OR.join(
+    return tuple(
         dict.fromkeys(
-            _get_websearch_term(term)
+            term
             for group in groups
             for term in group.terms
             if term.is_quoted and not term.is_excluded
@@ -1211,24 +1242,15 @@ def get_quoted_websearch_query(groups: tuple[SearchQueryGroup, ...]) -> str:
     )
 
 
-def _get_words_to_mark(term: SearchQueryTerm) -> tuple[str, ...]:
-    content_words = tuple(
-        word for word in term.words if word.lower() not in _STOP_WORDS
-    )
-    # NOTE: Postgres marks every word of a quoted phrase wherever it appears, so a stop word in the phrase would mark each "of" in the text; a phrase of stop words alone keeps them, or nothing would be marked
-    if content_words == () and term.is_quoted:
-        return term.words
-    return content_words
-
-
-def get_words_to_mark_websearch_query(groups: tuple[SearchQueryGroup, ...]) -> str:
-    return _WEBSEARCH_OR.join(
+def get_unquoted_terms(
+    groups: tuple[SearchQueryGroup, ...],
+) -> tuple[SearchQueryTerm, ...]:
+    return tuple(
         dict.fromkeys(
-            _QUOTE + word + _QUOTE
+            term
             for group in groups
             for term in group.terms
-            if not term.is_excluded and not term.is_wildcard
-            for word in _get_words_to_mark(term)
+            if not term.is_quoted and not term.is_excluded
         )
     )
 
@@ -1302,16 +1324,6 @@ def is_wildcard_word_beside_another_term(groups: tuple[SearchQueryGroup, ...]) -
         or groups[0].proximities != ()
         or groups[0].excluded_units != ()
     )
-
-
-def get_quoted_words_to_mark(groups: tuple[SearchQueryGroup, ...]) -> list[str]:
-    return [
-        word.lower()
-        for group in groups
-        for term in group.terms
-        if term.is_quoted and not term.is_excluded
-        for word in _get_words_to_mark(term)
-    ]
 
 
 @dataclass(frozen=True)

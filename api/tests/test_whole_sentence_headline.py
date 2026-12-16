@@ -1,6 +1,7 @@
 import pytest
 from sqlalchemy.dialects import postgresql
 
+from utils.search_query import get_quoted_terms, get_search_query_groups
 from utils.whole_sentence_headline import (
     MAX_SNIPPET_WORDS,
     FirstMatchSentence,
@@ -8,6 +9,7 @@ from utils.whole_sentence_headline import (
     get_headline_cut_to_cap,
     get_id_to_first_match_sentence,
     get_id_to_whole_sentence_headline,
+    get_quoted_term_headline,
     get_sentence_headline_statement,
 )
 
@@ -205,3 +207,64 @@ def test_the_sentence_statement_highlights_every_match_in_the_sentence() -> None
     assert "HighlightAll=true" in compiled
     assert "MaxWords" not in compiled
     assert "While Nehru''s India" in compiled
+
+
+@pytest.mark.parametrize(
+    ("query", "text", "unquoted_words_marked_text", "expected_headline"),
+    [
+        (
+            '"Property Office"',
+            "Property rose. The Property Office met a property owner.",
+            "Property rose. The Property Office met a property owner.",
+            "The <mark>Property Office</mark> met a property owner.",
+        ),
+        (
+            '"CASE" court',
+            "In this case it lost. CASE went to court.",
+            "In this case it lost. CASE went to <mark>court</mark>.",
+            "<mark>CASE</mark> went to <mark>court</mark>.",
+        ),
+        (
+            '"CASE" OR court',
+            "The court sat on a case.",
+            "The <mark>court</mark> sat on a case.",
+            "The <mark>court</mark> sat on a case.",
+        ),
+        (
+            '"public housing" housing',
+            "Public housing is housing.",
+            "Public <mark>housing</mark> is <mark>housing</mark>.",
+            "<mark>Public housing</mark> is <mark>housing</mark>.",
+        ),
+        (
+            '"fair price" "price shop"',
+            "A fair price shop opened.",
+            "A fair price shop opened.",
+            "A <mark>fair price shop</mark> opened.",
+        ),
+        (
+            '"public housing"',
+            "We are public.\nHousing is next. Then rent.",
+            "We are public.\nHousing is next. Then rent.",
+            "We are <mark>public.\nHousing</mark> is next.",
+        ),
+        (
+            '"CASE" OR "IPOS"',
+            "This case is old.",
+            "This case is old.",
+            "This case",
+        ),
+    ],
+)
+def test_a_quoted_term_is_marked_whole_in_its_sentence(
+    query: str, text: str, unquoted_words_marked_text: str, expected_headline: str
+) -> None:
+    assert (
+        get_quoted_term_headline(
+            text,
+            "This <mark>case</mark>",
+            unquoted_words_marked_text,
+            get_quoted_terms(get_search_query_groups(query)),
+        )
+        == expected_headline
+    )
