@@ -10,7 +10,10 @@ export function SkeletonOrganisations() {
         <div key={groupIndex} className="break-inside-avoid pb-6">
           <Skeleton className="mt-0.5 mb-1.5 h-6 w-2/3" />
           {Array.from({ length: entryCount }, (_, entryIndex) => (
-            <Skeleton key={entryIndex} className="my-0.5 h-5 w-full max-w-xs" />
+            <Skeleton
+              key={entryIndex}
+              className="my-0.5 ml-5 h-5 w-full max-w-xs"
+            />
           ))}
         </div>
       ))}

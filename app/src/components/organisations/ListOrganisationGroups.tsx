@@ -46,7 +46,7 @@ export function ListOrganisationGroups({
                 </Link>
               )}
             </HeadingSection>
-            <ul className="pt-1">
+            <ul className="list-disc pt-1 pl-5">
               {group.organisations.map((organisation) => {
                 const shortForm = formatOrganisationShortForm(organisation)
                 const years = formatOrganisationYears(organisation)
