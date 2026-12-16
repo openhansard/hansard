@@ -215,6 +215,8 @@ def get_rank_tsquery(query: str) -> ColumnElement:
     ):
         return get_match_tsquery(query)
     search_query_groups = get_search_query_groups(query)
+    if search_query_groups == ():
+        return get_match_tsquery(query)
     unquoted_websearch_query = get_unquoted_websearch_query(search_query_groups)
     # NOTE: quoted words are ranked without their word order, because the rum index returns a phrase's matches in an order that disagrees with their <=> distance, so a phrase's order would depend on the plan; a hyphenated word such as "covid-19" or "well-being" still ranks with its word order, because Postgres turns it into a phrase, while one split into parts such as "Kian-Min" ranks by its hyphenated form alone; distance connectors and wildcard words rank by their words without position, for the same reason
     return reduce(
