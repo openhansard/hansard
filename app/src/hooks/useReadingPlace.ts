@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 
 const LINE_BELOW_LIST_PX = 44
 
-// The turn being read, and whether the reader has scrolled past the top of the text
+// The turn being read, and whether the reader has scrolled past the header's buttons and the top of the text
 export function useReadingPlace(
   entries: WhoSpokeEntry[],
   openList: WhoSpokeList | null
@@ -14,13 +14,14 @@ export function useReadingPlace(
   const textRef = useRef<HTMLDivElement>(null)
   const [currentOrdinal, setCurrentOrdinal] = useState<number | null>(null)
   const [isPastTop, setIsPastTop] = useState<boolean>(false)
+  const [isPastActions, setIsPastActions] = useState<boolean>(false)
 
   useEffect(
     function trackReadingPlace() {
       function readPlace() {
         // An open list hangs over the top of the text, so reading starts below it
         const list = document.querySelector(
-          '[data-who-spoke-list][data-state=open]'
+          '[data-who-spoke-cover][data-state=open]'
         )
         const readingLine = Math.max(
           WHO_SPOKE_READING_LINE_PX,
@@ -37,6 +38,10 @@ export function useReadingPlace(
         setCurrentOrdinal(current?.ordinal ?? null)
         const text = textRef.current
         setIsPastTop(text !== null && text.getBoundingClientRect().top < 0)
+        const actions = document.querySelector('[data-report-actions]')
+        setIsPastActions(
+          actions !== null && actions.getBoundingClientRect().bottom < 0
+        )
       }
       readPlace()
       // A list that has just opened is placed a frame later
@@ -54,5 +59,5 @@ export function useReadingPlace(
     [entries, openList]
   )
 
-  return { textRef, currentOrdinal, isPastTop }
+  return { textRef, currentOrdinal, isPastTop, isPastActions }
 }

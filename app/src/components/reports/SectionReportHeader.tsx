@@ -90,6 +90,7 @@ export function SectionReportHeader({
         )}
       </div>
       <div
+        data-report-actions
         className={cn(
           REPORT_HEADER_ACTION_CLASS_NAME,
           'flex gap-2 print:hidden'
@@ -106,7 +107,7 @@ export function SectionReportHeader({
           </div>
         )}
         {hasWhoSpoke && (
-          <div className="max-sm:hidden">
+          <div className="empty:hidden max-sm:hidden">
             <ButtonWhoSpoke
               entries={whoSpokeEntries}
               reportSlug={report.report_slug}

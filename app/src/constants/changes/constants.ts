@@ -6,6 +6,20 @@ import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-17',
+    heading: 'Follow every turn in a report',
+    body: '"Who spoke" now lists every turn in order, including when a Member speaks again. On wide screens, the list sits beside the text and marks the turn you\'re reading. On smaller screens, open it from the bar that appears as you scroll into the report. Pick a turn to jump there; your browser\'s Back button returns you to your previous place.',
+    examples: [
+      {
+        label: 'Digital Infrastructure Bill',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'bill-817' },
+        }),
+      },
+    ],
+  },
+  {
     date: '2026-12-16',
     heading: 'Browse organisations by ministry',
     body: "The new Organisations page lists organisations tied to the Government that Parliament has named, past and present. Each sits under the ministry that answers for it. Select a name to search Parliament's records for the names the organisation has used. Select a ministry heading to open its page. Filter the list by name or short form.",

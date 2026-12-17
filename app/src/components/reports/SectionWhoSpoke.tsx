@@ -1,8 +1,8 @@
 import { BarWhoSpoke } from '@/components/reports/BarWhoSpoke'
 import { ColumnWhoSpoke } from '@/components/reports/ColumnWhoSpoke'
+import { IconWhoSpoke } from '@/components/reports/IconWhoSpoke'
 import {
   WHO_SPOKE_COLUMN_QUERY,
-  WHO_SPOKE_NOTICE_ID,
   WHO_SPOKE_RETURN_STATE_KEY,
 } from '@/constants/reports/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -13,7 +13,6 @@ import { cn } from '@/lib/utils'
 import type { WhoSpokeEntry } from '@/lib/whoSpoke'
 import { useRouter } from '@tanstack/react-router'
 import { useEffect, type ReactNode } from 'react'
-import { toast } from 'sonner'
 
 // The router reads nothing new on Back, so the place is restored here, after its own scroll
 function returnToPlace(event: PopStateEvent) {
@@ -28,7 +27,7 @@ interface SectionWhoSpokeProps {
   children: ReactNode
 }
 
-// The report's text, with its turns beside it on a wide screen and in a bar at the top on a narrower one
+// The report's text, with its turns beside it or behind an icon on a wide screen and in a bar at the top on a narrower one
 export function SectionWhoSpoke({
   entries,
   reportSlug,
@@ -37,17 +36,17 @@ export function SectionWhoSpoke({
   const router = useRouter()
   const { isMatching: hasColumn } = useMediaQuery(WHO_SPOKE_COLUMN_QUERY)
   const { isHidden, openList } = useWhoSpoke()
-  const { textRef, currentOrdinal, isPastTop } = useReadingPlace(
+  const { textRef, currentOrdinal, isPastTop, isPastActions } = useReadingPlace(
     entries,
     openList
   )
   const isColumnShown = hasColumn && !isHidden
+  const isIconShown = hasColumn && isHidden && isPastActions
   useEffect(function listenForBack() {
     window.addEventListener('popstate', returnToPlace)
     return function leaveReport() {
       window.removeEventListener('popstate', returnToPlace)
       setOpenWhoSpokeList(null)
-      toast.dismiss(WHO_SPOKE_NOTICE_ID)
     }
   }, [])
 
@@ -58,6 +57,15 @@ export function SectionWhoSpoke({
       return () => setOpenWhoSpokeList(null)
     },
     [isPastTop]
+  )
+
+  // The icon does the same
+  useEffect(
+    function closeListWithIcon() {
+      if (!isPastActions) return
+      return () => setOpenWhoSpokeList(null)
+    },
+    [isPastActions]
   )
 
   function pickTurn(entry: WhoSpokeEntry) {
@@ -75,6 +83,13 @@ export function SectionWhoSpoke({
           entries={entries}
           currentOrdinal={currentOrdinal}
           onPick={pickTurn}
+        />
+      )}
+      {isIconShown && (
+        <IconWhoSpoke
+          entries={entries}
+          reportSlug={reportSlug}
+          currentOrdinal={currentOrdinal}
         />
       )}
       {!hasColumn && isPastTop && (

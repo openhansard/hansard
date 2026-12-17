@@ -1,13 +1,9 @@
-import {
-  WHO_SPOKE_HIDDEN_STORAGE_KEY,
-  WHO_SPOKE_NOTICE_ID,
-} from '@/constants/reports/constants'
+import { WHO_SPOKE_HIDDEN_STORAGE_KEY } from '@/constants/reports/constants'
 import { createListenerStore } from '@/lib/utils'
 import { useSyncExternalStore } from 'react'
-import { toast } from 'sonner'
 
-// The place whose list is open below the column widths
-export type WhoSpokeList = 'header-start' | 'header-end' | 'bar'
+// The button whose list is open
+export type WhoSpokeList = 'header-start' | 'header-end' | 'bar' | 'icon'
 
 const whoSpokeStore = createListenerStore()
 
@@ -29,7 +25,7 @@ export function setIsWhoSpokeHidden(nextIsHidden: boolean) {
   } catch {
     /* storage unavailable: the choice lasts for this visit */
   }
-  toast.dismiss(WHO_SPOKE_NOTICE_ID)
+  openList = null
   whoSpokeStore.notify()
 }
 

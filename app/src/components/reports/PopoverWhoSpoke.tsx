@@ -1,3 +1,4 @@
+import { HeadingWhoSpoke } from '@/components/reports/HeadingWhoSpoke'
 import { ListWhoSpoke } from '@/components/reports/ListWhoSpoke'
 import {
   Popover,
@@ -7,17 +8,20 @@ import {
 import {
   POPOVER_COLLISION_PADDING,
   WHO_SPOKE_BAR_LIST_SHARE,
+  WHO_SPOKE_COLUMN_QUERY,
 } from '@/constants/reports/constants'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import {
   setOpenWhoSpokeList,
   useWhoSpoke,
   type WhoSpokeList,
 } from '@/hooks/useWhoSpoke'
+import { showWhoSpoke } from '@/lib/moveWhoSpoke'
 import { pickSpeech } from '@/lib/pickSpeech'
 import { cn } from '@/lib/utils'
 import type { WhoSpokeEntry } from '@/lib/whoSpoke'
 import { useRouter } from '@tanstack/react-router'
-import { useRef, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 
 interface PopoverWhoSpokeProps {
   list: WhoSpokeList
@@ -41,8 +45,22 @@ export function PopoverWhoSpoke({
   const { openList } = useWhoSpoke()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const { isMatching: hasColumn } = useMediaQuery(WHO_SPOKE_COLUMN_QUERY)
+  const [alignOffset, setAlignOffset] = useState<number>(0)
+
+  // Beside the text, the header's popup ends where the sidebar would
+  function measureAlignOffset() {
+    const button = triggerRef.current
+    const actions = button?.closest('[data-report-actions]')
+    if (!hasColumn || !button || !actions) return 0
+    return (
+      button.getBoundingClientRect().right -
+      actions.getBoundingClientRect().right
+    )
+  }
 
   function changeOpen(isOpen: boolean) {
+    if (isOpen) setAlignOffset(measureAlignOffset())
     setOpenWhoSpokeList(isOpen ? list : null)
   }
 
@@ -67,10 +85,12 @@ export function PopoverWhoSpoke({
       entry,
       reportSlug,
       router.state.location.href,
-      listHeight + barHeight
+      hasColumn ? 0 : listHeight + barHeight
     )
-    // A list opened in the header leaves the screen with its button, so the bar takes it over
-    if (list !== 'bar' && hasTriggerLeft()) setOpenWhoSpokeList('bar')
+    // A list opened in the header leaves the screen with its button, so the icon or the bar takes it over
+    if (list.startsWith('header') && hasTriggerLeft()) {
+      setOpenWhoSpokeList(hasColumn ? 'icon' : 'bar')
+    }
   }
 
   function keepOpen(event: Event) {
@@ -89,19 +109,32 @@ export function PopoverWhoSpoke({
         aria-label="Who spoke"
         onFocusOutside={keepOpen}
         onCloseAutoFocus={stayOnSpeech}
-        data-who-spoke-list
+        alignOffset={alignOffset}
+        // A list below the column widths hangs over the text, so reading starts under it
+        data-who-spoke-cover={hasColumn ? undefined : true}
         className={cn(
-          'relative w-[min(28rem,calc(100vw-2.5rem))] [scrollbar-width:none] overflow-y-auto p-0',
+          'flex flex-col overflow-hidden p-0',
+          hasColumn ? 'w-71' : 'w-[min(28rem,calc(100vw-2.5rem))]',
           list === 'bar'
             ? 'max-h-[min(40vh,var(--radix-popover-content-available-height))]'
             : 'max-h-[min(36rem,var(--radix-popover-content-available-height))]'
         )}
       >
-        <ListWhoSpoke
-          entries={entries}
-          currentOrdinal={currentOrdinal}
-          onPick={pickTurn}
-        />
+        {hasColumn && (
+          <div className="pt-2 pr-3">
+            <HeadingWhoSpoke action="move to sidebar" onAction={showWhoSpoke} />
+          </div>
+        )}
+        <div
+          data-who-spoke-list
+          className="relative min-h-0 [scrollbar-width:none] overflow-y-auto"
+        >
+          <ListWhoSpoke
+            entries={entries}
+            currentOrdinal={currentOrdinal}
+            onPick={pickTurn}
+          />
+        </div>
       </PopoverContent>
     </Popover>
   )

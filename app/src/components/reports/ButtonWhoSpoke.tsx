@@ -2,7 +2,7 @@ import { PopoverWhoSpoke } from '@/components/reports/PopoverWhoSpoke'
 import { Button } from '@/components/ui/button'
 import { WHO_SPOKE_COLUMN_QUERY } from '@/constants/reports/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { setIsWhoSpokeHidden, useWhoSpoke } from '@/hooks/useWhoSpoke'
+import { useWhoSpoke } from '@/hooks/useWhoSpoke'
 import type { WhoSpokeEntry } from '@/lib/whoSpoke'
 import { ChevronDown } from 'lucide-react'
 
@@ -12,7 +12,7 @@ interface ButtonWhoSpokeProps {
   align: 'start' | 'end'
 }
 
-// Where the list has a column beside the text, the header button shows and hides it. Elsewhere it opens the list.
+// With the list beside the text, the header needs no button for it
 export function ButtonWhoSpoke({
   entries,
   reportSlug,
@@ -21,30 +21,7 @@ export function ButtonWhoSpoke({
   const { isMatching: hasColumn } = useMediaQuery(WHO_SPOKE_COLUMN_QUERY)
   const { isHidden } = useWhoSpoke()
 
-  function toggleColumn() {
-    setIsWhoSpokeHidden(!isHidden)
-  }
-
-  const label = (
-    <>
-      Who spoke
-      <ChevronDown aria-hidden="true" />
-    </>
-  )
-
-  if (hasColumn) {
-    return (
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        aria-expanded={!isHidden}
-        onClick={toggleColumn}
-      >
-        {label}
-      </Button>
-    )
-  }
+  if (hasColumn && !isHidden) return null
 
   return (
     <PopoverWhoSpoke
@@ -53,8 +30,14 @@ export function ButtonWhoSpoke({
       reportSlug={reportSlug}
       align={align}
       trigger={
-        <Button type="button" variant="outline" size="sm">
-          {label}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          data-who-spoke-trigger
+        >
+          Who spoke
+          <ChevronDown aria-hidden="true" />
         </Button>
       }
     />

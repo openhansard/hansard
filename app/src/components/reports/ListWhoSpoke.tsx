@@ -7,6 +7,9 @@ import { buildSpeechAnchorId, cn } from '@/lib/utils'
 import type { WhoSpokeEntry } from '@/lib/whoSpoke'
 import { useEffect, useRef, type MouseEvent } from 'react'
 
+// Rows as close as those of Wikipedia's Contents, except under a finger
+const ROW_CLASS_NAME = cn(READING_CLASS_NAME, 'any-pointer-coarse:py-2 py-1')
+
 interface RowWhoSpokeProps {
   entry: WhoSpokeEntry
   isCurrent: boolean
@@ -41,29 +44,33 @@ function RowWhoSpoke({ entry, isCurrent, onPick }: RowWhoSpokeProps) {
   }
 
   return (
-    <li ref={rowRef} className={cn(RAIL_ITEM_CLASS_NAME, 'after:bg-border')}>
+    <li
+      ref={rowRef}
+      className={cn(
+        RAIL_ITEM_CLASS_NAME,
+        'after:bg-border [--marker-top:14px] any-pointer-coarse:[--marker-top:18px]'
+      )}
+    >
       {entry.isLinked ? (
         <a
           href={`#${buildSpeechAnchorId(entry.ordinal)}`}
           onClick={pickMember}
           aria-current={isCurrent ? 'location' : undefined}
           className={cn(
-            READING_CLASS_NAME,
+            ROW_CLASS_NAME,
             'text-link visited:text-visited hover:bg-muted active:bg-muted focus-visible:outline-ring outline-hidden focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid',
             isCurrent && 'text-foreground visited:text-foreground'
           )}
         >
-          <span className={cn('font-medium', isCurrent && 'font-semibold')}>
-            {entry.name}
-          </span>
+          <span className={cn(isCurrent && 'font-semibold')}>{entry.name}</span>
           {entry.printedBesideName !== '' && (
-            <span className={LABEL_CLASS_NAME}>{entry.printedBesideName}</span>
+            <span className={cn(LABEL_CLASS_NAME, 'text-xs')}>
+              {entry.printedBesideName}
+            </span>
           )}
         </a>
       ) : (
-        <div className={cn(READING_CLASS_NAME, LABEL_CLASS_NAME)}>
-          {entry.name}
-        </div>
+        <div className={cn(ROW_CLASS_NAME, LABEL_CLASS_NAME)}>{entry.name}</div>
       )}
     </li>
   )
