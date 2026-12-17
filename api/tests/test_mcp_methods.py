@@ -7,7 +7,7 @@ from fastapi import status
 from starlette.types import Message
 
 from main import app
-from routers.mcp_server import MCP_PATH
+from routers.mcp_server import MCP_PATH, mcp_server
 
 _RESPONSE_START_TIMEOUT_SECONDS = 10
 _HOST_HEADER = (b"host", b"127.0.0.1:8000")
@@ -122,3 +122,16 @@ def test_a_delete_still_reaches_the_server_and_answers_405(
 
     assert response_start["status"] == status.HTTP_405_METHOD_NOT_ALLOWED
     assert all(name != b"allow" for name, _ in response_start["headers"])
+
+
+def test_every_tool_argument_has_a_description() -> None:
+    tools = asyncio.run(mcp_server.list_tools())
+
+    undescribed_arguments = [
+        f"{tool.name}.{argument_name}"
+        for tool in tools
+        for argument_name, schema in tool.input_schema["properties"].items()
+        if not schema.get("description")
+    ]
+
+    assert undescribed_arguments == []

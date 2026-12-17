@@ -177,6 +177,77 @@ SearchSortParameter = Annotated[
         {"type": "string", "enum": [search_sort.value for search_sort in SearchSort]}
     ),
 ]
+QueryParameter = Annotated[
+    SearchQuery,
+    Field(
+        description="Words to search for, with the rules in this tool's description. Leave empty to list by filters alone."
+    ),
+]
+ParliamentNumberParameter = Annotated[
+    Optional[ParliamentNumber],
+    Field(
+        description="The number of one Parliament, such as 14. 0 is the Legislative Assembly, 1955 to 1965."
+    ),
+]
+DateFromParameter = Annotated[
+    Optional[SearchDate],
+    Field(
+        description="The earliest sitting date to keep, as YYYY-MM-DD. The day itself is kept."
+    ),
+]
+DateToParameter = Annotated[
+    Optional[SearchDate],
+    Field(
+        description="The latest sitting date to keep, as YYYY-MM-DD. The day itself is kept."
+    ),
+]
+ReportTypeParameter = Annotated[
+    Optional[ReportType],
+    Field(
+        description="Keeps one kind of report. written-answer-na is a written answer to a question put down for oral answer, matter-adj is an adjournment motion and atbp is assent to Bills passed."
+    ),
+]
+PersonFilterParameter = Annotated[
+    Optional[PersonId],
+    Field(
+        description="Keeps what one person said. The id is person_id in get_all_persons."
+    ),
+]
+PersonIdParameter = Annotated[
+    PersonId,
+    Field(description="The person's id from get_all_persons."),
+]
+ActFilterParameter = Annotated[
+    Optional[
+        Annotated[
+            str,
+            Field(max_length=MAX_ACT_SSO_CODE_LENGTH, pattern=NO_NUL_BYTE_PATTERN),
+        ]
+    ],
+    Field(
+        description="Keeps the reports that debated the Bills behind one Act. The value is an SSO code from get_all_acts, such as AMA2017."
+    ),
+]
+MinistryFilterParameter = Annotated[
+    Optional[MinistrySlug],
+    Field(
+        description="Keeps the reports put to one ministry. The slug is the ministry's name in lower case with apostrophes dropped and hyphens between words, such as finance or prime-ministers-office."
+    ),
+]
+SortParameter = Annotated[
+    SearchSortParameter,
+    Field(
+        description="The order of results. relevance is best match first, date is newest first and oldest is oldest first."
+    ),
+]
+SearchPageParameter = Annotated[
+    SearchPage,
+    Field(description="The page of results, counting from 1."),
+]
+PageSizeParameter = Annotated[
+    PageSize,
+    Field(description="The number of results on one page."),
+]
 
 
 def _get_read_only_annotations(title: str) -> ToolAnnotations:
@@ -453,7 +524,12 @@ def get_all_acts(ctx: Context) -> str:
 )
 def get_act(
     sso_code: Annotated[
-        str, Field(max_length=MAX_ACT_SSO_CODE_LENGTH, pattern=NO_NUL_BYTE_PATTERN)
+        str,
+        Field(
+            max_length=MAX_ACT_SSO_CODE_LENGTH,
+            pattern=NO_NUL_BYTE_PATTERN,
+            description="The Act's SSO code from get_all_acts, such as AMA2017.",
+        ),
     ],
     ctx: Context,
 ) -> str:
@@ -467,15 +543,42 @@ def get_act(
     structured_output=False,
 )
 def get_report(
-    report_slug: ReportSlug,
+    report_slug: Annotated[
+        ReportSlug,
+        Field(
+            description="The report's report_slug from a search result or a list of reports."
+        ),
+    ],
     ctx: Context,
-    speech_ordinal: Annotated[Optional[int], Field(ge=0)] = None,
-    speech_anchor: Annotated[
-        Optional[str], Field(max_length=_MAX_SPEECH_ANCHOR_LENGTH)
+    speech_ordinal: Annotated[
+        Optional[int],
+        Field(
+            ge=0,
+            description="The ordinal of a paragraph from search_speeches. Give it with speech_anchor to check a link to that paragraph.",
+        ),
     ] = None,
-    first_ordinal: Annotated[int, Field(ge=0, le=MAX_INTEGER_COLUMN_VALUE)] = 0,
+    speech_anchor: Annotated[
+        Optional[str],
+        Field(
+            max_length=_MAX_SPEECH_ANCHOR_LENGTH,
+            description="The anchor of a paragraph from search_speeches. Give it with speech_ordinal.",
+        ),
+    ] = None,
+    first_ordinal: Annotated[
+        int,
+        Field(
+            ge=0,
+            le=MAX_INTEGER_COLUMN_VALUE,
+            description="The paragraph ordinal to start at. Pass next_first_ordinal to get the next page.",
+        ),
+    ] = 0,
     paragraph_count: Annotated[
-        int, Field(ge=1, le=_MAX_PARAGRAPH_COUNT)
+        int,
+        Field(
+            ge=1,
+            le=_MAX_PARAGRAPH_COUNT,
+            description="The number of paragraphs to return.",
+        ),
     ] = _DEFAULT_PARAGRAPH_COUNT,
 ) -> str:
     return _get_tool_answer(
@@ -500,33 +603,42 @@ def get_report(
 )
 def search_speeches(
     ctx: Context,
-    query: SearchQuery = "",
-    parliament_number: Optional[ParliamentNumber] = None,
-    date_from: Optional[SearchDate] = None,
-    date_to: Optional[SearchDate] = None,
-    report_type: Optional[ReportType] = None,
-    person_id: Optional[PersonId] = None,
+    query: QueryParameter = "",
+    parliament_number: ParliamentNumberParameter = None,
+    date_from: DateFromParameter = None,
+    date_to: DateToParameter = None,
+    report_type: ReportTypeParameter = None,
+    person_id: PersonFilterParameter = None,
     constituency: Annotated[
         Optional[str],
         Field(
             min_length=1,
             max_length=MAX_CONSTITUENCY_LENGTH,
             pattern=NO_NUL_BYTE_PATTERN,
+            description="Keeps what the members for one constituency said, without lines from the chair. Give the whole name, such as Ang Mo Kio.",
         ),
     ] = None,
     report_slug: Annotated[
         Optional[str],
-        Field(max_length=_MAX_REPORT_SLUG_LENGTH, pattern=NO_NUL_BYTE_PATTERN),
+        Field(
+            max_length=_MAX_REPORT_SLUG_LENGTH,
+            pattern=NO_NUL_BYTE_PATTERN,
+            description="Searches within one report. The value is a report_slug from a search result.",
+        ),
     ] = None,
-    act_sso_code: Annotated[
-        Optional[str],
-        Field(max_length=MAX_ACT_SSO_CODE_LENGTH, pattern=NO_NUL_BYTE_PATTERN),
+    act_sso_code: ActFilterParameter = None,
+    ministry_slug: MinistryFilterParameter = None,
+    sort: SortParameter = SearchSort.RELEVANCE,
+    page: SearchPageParameter = 1,
+    page_size: PageSizeParameter = _DEFAULT_PAGE_SIZE,
+    matches_per_report: Annotated[
+        Optional[int],
+        Field(
+            ge=1,
+            le=_MAX_PAGE_SIZE,
+            description="Groups the results by report, with up to this many paragraphs from each. page_size then counts reports.",
+        ),
     ] = None,
-    ministry_slug: Optional[MinistrySlug] = None,
-    sort: SearchSortParameter = SearchSort.RELEVANCE,
-    page: SearchPage = 1,
-    page_size: PageSize = _DEFAULT_PAGE_SIZE,
-    matches_per_report: Annotated[Optional[int], Field(ge=1, le=_MAX_PAGE_SIZE)] = None,
 ) -> str:
     with _raise_app_error_as_tool_error():
         validate_can_search_date_range(date_from, date_to)
@@ -577,16 +689,21 @@ def search_speeches(
 )
 def search_reports(
     ctx: Context,
-    query: SearchQuery = "",
-    parliament_number: Optional[ParliamentNumber] = None,
-    date_from: Optional[SearchDate] = None,
-    date_to: Optional[SearchDate] = None,
-    report_type: Optional[ReportType] = None,
-    is_text_available: Optional[bool] = None,
-    ministry_slug: Optional[MinistrySlug] = None,
-    sort: SearchSortParameter = SearchSort.RELEVANCE,
-    page: SearchPage = 1,
-    page_size: PageSize = _DEFAULT_PAGE_SIZE,
+    query: QueryParameter = "",
+    parliament_number: ParliamentNumberParameter = None,
+    date_from: DateFromParameter = None,
+    date_to: DateToParameter = None,
+    report_type: ReportTypeParameter = None,
+    is_text_available: Annotated[
+        Optional[bool],
+        Field(
+            description="true keeps the reports whose text the site holds, and false keeps those without it."
+        ),
+    ] = None,
+    ministry_slug: MinistryFilterParameter = None,
+    sort: SortParameter = SearchSort.RELEVANCE,
+    page: SearchPageParameter = 1,
+    page_size: PageSizeParameter = _DEFAULT_PAGE_SIZE,
 ) -> str:
     with _raise_app_error_as_tool_error():
         validate_can_search_date_range(date_from, date_to)
@@ -631,20 +748,17 @@ def search_reports(
 )
 def search_report_matches(
     ctx: Context,
-    query: SearchQuery = "",
-    parliament_number: Optional[ParliamentNumber] = None,
-    date_from: Optional[SearchDate] = None,
-    date_to: Optional[SearchDate] = None,
-    report_type: Optional[ReportType] = None,
-    person_id: Optional[PersonId] = None,
-    act_sso_code: Annotated[
-        Optional[str],
-        Field(max_length=MAX_ACT_SSO_CODE_LENGTH, pattern=NO_NUL_BYTE_PATTERN),
-    ] = None,
-    ministry_slug: Optional[MinistrySlug] = None,
-    sort: SearchSortParameter = SearchSort.RELEVANCE,
-    page: SearchPage = 1,
-    page_size: PageSize = _DEFAULT_PAGE_SIZE,
+    query: QueryParameter = "",
+    parliament_number: ParliamentNumberParameter = None,
+    date_from: DateFromParameter = None,
+    date_to: DateToParameter = None,
+    report_type: ReportTypeParameter = None,
+    person_id: PersonFilterParameter = None,
+    act_sso_code: ActFilterParameter = None,
+    ministry_slug: MinistryFilterParameter = None,
+    sort: SortParameter = SearchSort.RELEVANCE,
+    page: SearchPageParameter = 1,
+    page_size: PageSizeParameter = _DEFAULT_PAGE_SIZE,
 ) -> str:
     with _raise_app_error_as_tool_error():
         validate_can_search_date_range(date_from, date_to)
@@ -691,12 +805,22 @@ def search_report_matches(
 )
 def get_all_persons(
     ctx: Context,
-    parliament_number: Optional[ParliamentNumber] = None,
+    parliament_number: ParliamentNumberParameter = None,
     party: Annotated[
-        Optional[str], Field(min_length=1, pattern=NO_NUL_BYTE_PATTERN)
+        Optional[str],
+        Field(
+            min_length=1,
+            pattern=NO_NUL_BYTE_PATTERN,
+            description="Keeps the members of one party. Give the full name exactly, such as People's Action Party or Workers' Party.",
+        ),
     ] = None,
     constituency: Annotated[
-        Optional[str], Field(min_length=1, pattern=NO_NUL_BYTE_PATTERN)
+        Optional[str],
+        Field(
+            min_length=1,
+            pattern=NO_NUL_BYTE_PATTERN,
+            description="Keeps the members whose constituency name holds these letters, ignoring case, such as Ang Mo Kio.",
+        ),
     ] = None,
     name: Annotated[
         Optional[str],
@@ -704,6 +828,7 @@ def get_all_persons(
             min_length=1,
             max_length=_MAX_PERSON_NAME_LENGTH,
             pattern=NO_NUL_BYTE_PATTERN,
+            description="All or part of a person's name.",
         ),
     ] = None,
 ) -> str:
@@ -720,7 +845,10 @@ def get_all_persons(
     annotations=_get_read_only_annotations(_GET_PERSON_TITLE),
     structured_output=False,
 )
-def get_person(person_id: PersonId, ctx: Context) -> str:
+def get_person(
+    person_id: PersonIdParameter,
+    ctx: Context,
+) -> str:
     return _get_tool_answer(
         partial(person_service.get_person, person_id), get_session, ctx
     )
@@ -733,12 +861,18 @@ def get_person(person_id: PersonId, ctx: Context) -> str:
     structured_output=False,
 )
 def get_person_reports(
-    person_id: PersonId,
+    person_id: PersonIdParameter,
     ctx: Context,
-    page: Page = 1,
-    page_size: PageSize = _DEFAULT_PAGE_SIZE,
-    report_filter: Optional[PersonReportFilter] = None,
-    report_type: Optional[ReportType] = None,
+    page: Annotated[
+        Page,
+        Field(description="The page of reports, counting from 1."),
+    ] = 1,
+    page_size: PageSizeParameter = _DEFAULT_PAGE_SIZE,
+    report_filter: Annotated[
+        Optional[PersonReportFilter],
+        Field(description="asked lists only the questions the person asked."),
+    ] = None,
+    report_type: ReportTypeParameter = None,
 ) -> str:
     return _get_tool_answer(
         partial(
