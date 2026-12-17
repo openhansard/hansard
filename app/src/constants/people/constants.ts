@@ -44,6 +44,8 @@ export const TWICE_MARKED_REF_LETTERS = [
 
 export const OFFICE_CHART_ASSEMBLY_LABEL = 'Assembly'
 
+export const NOMINATED_MEMBER_PARTY = 'Nominated Member of Parliament'
+
 export const OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT = '{printed}'
 
 export const OFFICE_CHART_MISREAD_NOTE_READING_SLOT = '{reading}'

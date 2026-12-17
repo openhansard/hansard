@@ -16,6 +16,7 @@ import {
 } from '@/constants/constants'
 import { OfficeMisreadNeighbourSide } from '@/constants/offices/enums'
 import {
+  NOMINATED_MEMBER_PARTY,
   OFFICE_CHART_ADDRESSES,
   OFFICE_CHART_ADDRESSES_SLOT,
   OFFICE_CHART_ASSEMBLY_LABEL,
@@ -68,6 +69,8 @@ const KEY_SEPARATOR = '|'
 const BAR_MIN_WIDTH_PIXELS = 8
 const BAR_GAP_PIXELS = 2
 const BAR_TOUCH_TOLERANCE_PIXELS = 0.01
+// NOTE: must match the days of the loading columns in ChartPersonRecord
+const UNDATED_COLUMN_DAY = 0
 
 export interface OfficeChartRange {
   range: PrintedRangeData
@@ -98,6 +101,11 @@ export interface OfficeChartSeatSpan {
   lastIndex: number
   memberships: PersonMembershipData[]
   seatEvents: SeatEvent[]
+}
+
+interface OfficeChartSeatEnds {
+  left: number
+  right: number
 }
 
 interface OfficeChartSeatStretch {
@@ -414,7 +422,10 @@ export function buildOfficeChartPartyLanes(
       continue
     }
     const lastSpan = seatRow.spans[seatRow.spans.length - 1]
+    // a Nominated Member's appointment ends with the Parliament, so the next
+    // one is a new bar
     if (
+      lane.party !== NOMINATED_MEMBER_PARTY &&
       lastSpan.lastIndex + 1 === index &&
       !isSeatVacantBetween(lastSpan.seatEvents, seatEvents)
     ) {
@@ -481,8 +492,35 @@ function getOfficeChartSeatStretches(
   return stretches
 }
 
-// An end with no seat event fills its column. A by-election can follow the
-// vacancy within days, so the later bar starts 2 px clear of the earlier one.
+// A Nominated Member is appointed after a Parliament opens, so their bar ends
+// at their sitting dates instead of the edges of its column.
+function getOfficeChartSeatEnds(
+  columns: OfficeChartColumn[],
+  span: OfficeChartSeatSpan
+): OfficeChartSeatEnds {
+  const left = (span.firstIndex / columns.length) * 100
+  const right = ((span.lastIndex + 1) / columns.length) * 100
+  const [membership] = span.memberships
+  if (
+    membership.party !== NOMINATED_MEMBER_PARTY ||
+    columns[span.firstIndex].lastDay === UNDATED_COLUMN_DAY
+  ) {
+    return { left, right }
+  }
+  return {
+    left:
+      membership.first_sitting_date === null
+        ? left
+        : getOfficeChartPercent(columns, membership.first_sitting_date),
+    right:
+      membership.last_sitting_date === null
+        ? right
+        : getOfficeChartPercent(columns, membership.last_sitting_date),
+  }
+}
+
+// A by-election can follow the vacancy within days, so the later bar starts
+// 2 px clear of the earlier one.
 export function getOfficeChartSeatBarSpans(
   columns: OfficeChartColumn[],
   span: OfficeChartSeatSpan,
@@ -490,19 +528,20 @@ export function getOfficeChartSeatBarSpans(
 ): OfficeChartBarSpan[] {
   const percentPerPixel = trackWidth === 0 ? 0 : 100 / trackWidth
   const barSpans: OfficeChartBarSpan[] = []
+  const ends = getOfficeChartSeatEnds(columns, span)
   let leftLimit = 0
   for (const { entered, vacated } of getOfficeChartSeatStretches(
     span.seatEvents
   )) {
     const left = Math.max(
       entered === null
-        ? (span.firstIndex / columns.length) * 100
+        ? ends.left
         : getOfficeChartPercent(columns, entered.date),
       leftLimit
     )
     const right =
       vacated === null
-        ? ((span.lastIndex + 1) / columns.length) * 100
+        ? ends.right
         : getOfficeChartPercent(columns, vacated.date)
     const width = Math.max(right - left, 0)
     barSpans.push({ left, width })

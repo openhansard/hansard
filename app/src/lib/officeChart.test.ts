@@ -10,6 +10,7 @@ import {
   OfficeClass,
   OfficeMisreadNeighbourSide,
 } from '@/constants/offices/enums'
+import { NOMINATED_MEMBER_PARTY } from '@/constants/people/constants'
 import { DatePrecision, SeatEventKind } from '@/constants/people/enums'
 import { LEGISLATIVE_ASSEMBLIES } from '@/lib/__fixtures__/legislativeAssemblies'
 import {
@@ -739,6 +740,66 @@ describe('getOfficeChartSeatBarSpans', () => {
         [[second, buildSeatNote([SeatEventKind.VACATED, '1972-02-20'])]]
       )
     ).toEqual([[[[{ left: 50, width: 12.5 }]]], [[[{ left: 50, width: 25 }]]]])
+  })
+
+  function buildNominatedMembership(
+    parliamentNumber: number,
+    firstSittingDate: string,
+    lastSittingDate: string
+  ): PersonMembershipData {
+    return {
+      ...buildPersonMembership(parliamentNumber, NOMINATED_MEMBER_PARTY, [
+        'Nominated Member',
+      ]),
+      first_sitting_date: firstSittingDate,
+      last_sitting_date: lastSittingDate,
+    }
+  }
+
+  const nominatedFirst = buildNominatedMembership(1, '1971-01-26', '1971-03-17')
+
+  it('runs a Nominated Member from their first sitting to their last', () => {
+    expect(getSeatBarSpans([nominatedFirst], [])).toEqual([
+      [[[{ left: 31.25, width: 12.5 }]]],
+    ])
+  })
+
+  it('draws a Nominated Member a new bar for the next Parliament', () => {
+    const nominatedSecond = buildNominatedMembership(
+      2,
+      '1972-02-20',
+      '1972-04-10'
+    )
+
+    expect(getSeatBarSpans([nominatedFirst, nominatedSecond], [])).toEqual([
+      [[[{ left: 31.25, width: 12.5 }], [{ left: 62.5, width: 12.5 }]]],
+    ])
+  })
+
+  it('takes a date of a Nominated Member from a seat note over a sitting', () => {
+    expect(
+      getSeatBarSpans(
+        [nominatedFirst],
+        [[nominatedFirst, buildSeatNote([SeatEventKind.VACATED, '1971-02-20'])]]
+      )
+    ).toEqual([[[[{ left: 31.25, width: 6.25 }]]]])
+  })
+
+  it('fills the column of a Nominated Member while the columns have no days', () => {
+    const [lane] = buildOfficeChartPartyLanes(
+      [nominatedFirst],
+      columns,
+      new Map()
+    )
+    const loadingColumns = columns.map((column) => ({
+      ...column,
+      firstDay: 0,
+      lastDay: 0,
+    }))
+
+    expect(
+      getOfficeChartSeatBarSpans(loadingColumns, lane.seatRows[0].spans[0], 0)
+    ).toEqual([{ left: 25, width: 25 }])
   })
 })
 
