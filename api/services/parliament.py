@@ -4,6 +4,7 @@ from sqlmodel import Session
 
 from crud.legislative_assembly import CRUDLegislativeAssembly
 from crud.report import CRUDReport
+from exceptions.parliament import ParliamentNotFoundException
 from middleware.takedown import get_taken_down_report_ids
 from schemas.parliament import (
     GetAllParliamentsResponse,
@@ -103,3 +104,12 @@ def get_all_parliaments(session: Session) -> GetAllParliamentsResponse:
     uncached_all_parliaments = _get_uncached_all_parliaments(session)
     _cached_all_parliaments = uncached_all_parliaments
     return uncached_all_parliaments
+
+
+def validate_parliament_exists(parliament_number: int, session: Session) -> None:
+    parliament_numbers = {
+        parliament.parliament_number
+        for parliament in get_all_parliaments(session).parliaments
+    }
+    if parliament_number not in parliament_numbers:
+        raise ParliamentNotFoundException

@@ -4,14 +4,15 @@ from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from datetime import date
 from functools import partial
-from typing import Annotated, Optional
+from typing import Annotated, Any, Optional
 from urllib.parse import urlsplit
 
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.streamable_http_manager import StreamableHTTPASGIApp
 from mcp.server.transport_security import TransportSecuritySettings
-from mcp_types import ToolAnnotations
+from mcp_types import CallToolResult, InputRequiredResult, ToolAnnotations
+from mcp_types import Tool as ListedTool
 from pydantic import BaseModel, Field, WithJsonSchema
 from sqlmodel import Session
 
@@ -25,6 +26,7 @@ from middleware.mcp_request_context import (
 from schemas.mcp import GetPersonListResponse, GetReportPageResponse, PersonListData
 from schemas.person import GetAllPersonsResponse, PersonData
 from services import act as act_service
+from services import parliament as parliament_service
 from services import person as person_service
 from services import report as report_service
 from services import search as search_service
@@ -42,6 +44,7 @@ from validators.request_limits import (
     NO_NUL_BYTE_PATTERN,
 )
 from validators.search import (
+    validate_can_search_date_range,
     validate_can_search_report_matches,
     validate_can_search_reports,
     validate_can_search_speeches,
@@ -215,6 +218,44 @@ def _raise_app_error_as_tool_error() -> Generator[None, None, None]:
         raise ToolError(error.error_message) from error
 
 
+def _validate_parameters_are_known(tool: ListedTool, arguments: dict[str, Any]) -> None:
+    parameter_names = list(tool.input_schema["properties"])
+    unknown_names = [name for name in arguments if name not in parameter_names]
+    if not unknown_names:
+        return
+    raise ToolError(
+        f"Unknown parameter: {', '.join(unknown_names)}. "
+        f"{tool.name} takes {', '.join(parameter_names) or 'no parameters'}."
+    )
+
+
+# NOTE: the SDK's argument model drops a name it does not know, so a misspelt filter would answer as if no filter were set
+class _KnownParameterMcpServer(MCPServer):
+    async def call_tool(
+        self,
+        name: str,
+        arguments: dict[str, Any],
+        context: Optional[Context] = None,
+    ) -> CallToolResult | InputRequiredResult:
+        for tool in await self.list_tools():
+            if tool.name == name:
+                _validate_parameters_are_known(tool, arguments)
+        return await super().call_tool(name, arguments, context)
+
+
+def _get_response_for_stored_filters(
+    get_response: Callable[[Session], BaseModel],
+    parliament_number: Optional[int],
+    person_id: Optional[int],
+    session: Session,
+) -> BaseModel:
+    if parliament_number is not None:
+        parliament_service.validate_parliament_exists(parliament_number, session)
+    if person_id is not None:
+        person_service.validate_person_exists(person_id, session)
+    return get_response(session)
+
+
 def _is_placed_on_page(
     follows_ordinal: Optional[int],
     page_ordinals: set[int],
@@ -337,6 +378,9 @@ def _get_person_list(
     constituency: Optional[str],
     session: Session,
 ) -> GetPersonListResponse:
+    if parliament_number is not None:
+        parliament_service.validate_parliament_exists(parliament_number, session)
+    person_service.validate_person_filters_exist(party, constituency, session)
     all_persons: GetAllPersonsResponse = person_service.get_all_persons(
         parliament_number, party, constituency, session
     )
@@ -377,7 +421,7 @@ def _get_mcp_server() -> MCPServer:
     handlers_to_restore = list(root_logger.handlers)
     level_to_restore = root_logger.level
     # NOTE: the constructor calls logging.basicConfig, which would put a Rich handler on the root logger and so reformat every line the platform logs; the root logger is put back as it was
-    server = MCPServer(
+    server = _KnownParameterMcpServer(
         name="Open Hansard",
         instructions=_SERVER_INSTRUCTIONS,
         website_url=settings.site_url,
@@ -485,6 +529,7 @@ def search_speeches(
     matches_per_report: Annotated[Optional[int], Field(ge=1, le=_MAX_PAGE_SIZE)] = None,
 ) -> str:
     with _raise_app_error_as_tool_error():
+        validate_can_search_date_range(date_from, date_to)
         validate_can_search_speeches(
             query,
             parliament_number,
@@ -498,21 +543,26 @@ def search_speeches(
         )
     return _get_tool_answer(
         partial(
-            search_service.search_speeches,
-            query,
+            _get_response_for_stored_filters,
+            partial(
+                search_service.search_speeches,
+                query,
+                parliament_number,
+                date_from,
+                date_to,
+                report_type,
+                person_id,
+                constituency,
+                report_slug,
+                act_sso_code,
+                ministry_slug,
+                sort,
+                page,
+                page_size,
+                matches_per_report,
+            ),
             parliament_number,
-            date_from,
-            date_to,
-            report_type,
             person_id,
-            constituency,
-            report_slug,
-            act_sso_code,
-            ministry_slug,
-            sort,
-            page,
-            page_size,
-            matches_per_report,
         ),
         get_search_session,
         ctx,
@@ -539,6 +589,7 @@ def search_reports(
     page_size: PageSize = _DEFAULT_PAGE_SIZE,
 ) -> str:
     with _raise_app_error_as_tool_error():
+        validate_can_search_date_range(date_from, date_to)
         validate_can_search_reports(
             query,
             parliament_number,
@@ -550,17 +601,22 @@ def search_reports(
         )
     return _get_tool_answer(
         partial(
-            search_service.search_reports,
-            query,
+            _get_response_for_stored_filters,
+            partial(
+                search_service.search_reports,
+                query,
+                parliament_number,
+                date_from,
+                date_to,
+                report_type,
+                is_text_available,
+                ministry_slug,
+                sort,
+                page,
+                page_size,
+            ),
             parliament_number,
-            date_from,
-            date_to,
-            report_type,
-            is_text_available,
-            ministry_slug,
-            sort,
-            page,
-            page_size,
+            None,
         ),
         get_search_session,
         ctx,
@@ -591,6 +647,7 @@ def search_report_matches(
     page_size: PageSize = _DEFAULT_PAGE_SIZE,
 ) -> str:
     with _raise_app_error_as_tool_error():
+        validate_can_search_date_range(date_from, date_to)
         validate_can_search_report_matches(
             query,
             parliament_number,
@@ -603,18 +660,23 @@ def search_report_matches(
         )
     return _get_tool_answer(
         partial(
-            search_service.search_report_matches,
-            query,
+            _get_response_for_stored_filters,
+            partial(
+                search_service.search_report_matches,
+                query,
+                parliament_number,
+                date_from,
+                date_to,
+                report_type,
+                person_id,
+                act_sso_code,
+                ministry_slug,
+                sort,
+                page,
+                page_size,
+            ),
             parliament_number,
-            date_from,
-            date_to,
-            report_type,
             person_id,
-            act_sso_code,
-            ministry_slug,
-            sort,
-            page,
-            page_size,
         ),
         get_search_session,
         ctx,

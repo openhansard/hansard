@@ -4,6 +4,7 @@ from typing import Optional
 from enums import ReportType
 from exceptions.search import (
     SearchConnectorWithoutOperandException,
+    SearchDateRangeReversedException,
     SearchExcludedWordsOnlyException,
     SearchFilterRequiredException,
     SearchTooManyAlternativesException,
@@ -134,6 +135,15 @@ def validate_can_search_report_matches(
         raise SearchTooManyDistanceChecksException
     if is_query_only_excluded_words(query):
         raise SearchExcludedWordsOnlyException
+
+
+def validate_can_search_date_range(
+    date_from: Optional[date], date_to: Optional[date]
+) -> None:
+    if date_from is None or date_to is None:
+        return
+    if date_from > date_to:
+        raise SearchDateRangeReversedException
 
 
 def validate_can_get_report_matched_words(words: str) -> None:

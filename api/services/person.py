@@ -22,7 +22,8 @@ from database.person import Person
 from database.report import Report
 from database.speaker import Speaker
 from enums import PersonReportFilter, ReportType
-from exceptions.person import PersonNotFoundException
+from exceptions.person import PersonNotFoundException, PersonPartyNotFoundException
+from exceptions.search import SearchConstituencyNotFoundException
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.person import (
     GetAllPersonsResponse,
@@ -676,6 +677,21 @@ def _get_parliament_count_sort_key(
     if election_year is None:
         return (parliament_number, 0)
     return (parliament_number, election_year)
+
+
+def validate_person_exists(person_id: int, session: Session) -> None:
+    _get_validated_person(person_id, session)
+
+
+def validate_person_filters_exist(
+    party: Optional[str], constituency: Optional[str], session: Session
+) -> None:
+    if party is not None and not _get_matching_memberships(None, party, None, session):
+        raise PersonPartyNotFoundException
+    if constituency is not None and not _get_matching_memberships(
+        None, None, constituency, session
+    ):
+        raise SearchConstituencyNotFoundException
 
 
 def get_all_persons(

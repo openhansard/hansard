@@ -27,6 +27,9 @@ class ErrorCode(StrEnum):
     SEARCH_WILDCARD_IN_NEGATED_PROXIMITY = "search.wildcard_in_negated_proximity"
     SEARCH_CONSTITUENCY_NOT_FOUND = "search.constituency_not_found"
     SEARCH_MINISTRY_NOT_FOUND = "search.ministry_not_found"
+    SEARCH_DATE_RANGE_REVERSED = "search.date_range_reversed"
+    PARLIAMENT_NOT_FOUND = "parliament.not_found"
+    PERSON_PARTY_NOT_FOUND = "person.party_not_found"
     SEAT_CONSTITUENCY_NOT_FOUND = "seat.constituency_not_found"
     ENDPOINT_NOT_FOUND = "endpoint.not_found"
     OFFICE_MINISTRY_NOT_FOUND = "office.ministry_not_found"
@@ -147,6 +150,15 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
         status.HTTP_404_NOT_FOUND,
         "Ministry not found.",
         "Ministry not found.",
+    ),
+    ErrorCode.SEARCH_DATE_RANGE_REVERSED: ErrorSpec(
+        status.HTTP_422_UNPROCESSABLE_CONTENT, "date_from is after date_to."
+    ),
+    ErrorCode.PARLIAMENT_NOT_FOUND: ErrorSpec(
+        status.HTTP_404_NOT_FOUND, "Parliament not found."
+    ),
+    ErrorCode.PERSON_PARTY_NOT_FOUND: ErrorSpec(
+        status.HTTP_404_NOT_FOUND, "Party not found."
     ),
     ErrorCode.SEAT_CONSTITUENCY_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND, "Seat constituency not found."

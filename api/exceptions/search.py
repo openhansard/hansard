@@ -59,3 +59,8 @@ class SearchConstituencyNotFoundException(AppHttpExceptionBase):
 class SearchMinistryNotFoundException(AppHttpExceptionBase):
     def __init__(self):
         super().__init__(ErrorCode.SEARCH_MINISTRY_NOT_FOUND)
+
+
+class SearchDateRangeReversedException(AppHttpExceptionBase):
+    def __init__(self):
+        super().__init__(ErrorCode.SEARCH_DATE_RANGE_REVERSED)
