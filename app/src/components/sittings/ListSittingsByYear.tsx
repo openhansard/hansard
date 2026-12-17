@@ -47,7 +47,7 @@ export function ListSittingsByYear({
               id={String(year)}
               name={String(year)}
               className="mb-1"
-              headingClassName="scroll-mt-14 font-serif text-xl md:scroll-mt-8 lg:text-2xl"
+              headingClassName="scroll-mt-18 font-serif text-xl md:scroll-mt-8 lg:text-2xl"
             />
             {runs.map((run, index) => (
               <Fragment key={run.sittings[0].sitting_date}>
@@ -58,7 +58,7 @@ export function ListSittingsByYear({
                       runAnchorIds[index] === undefined ? undefined : -1
                     }
                     className={cn(
-                      'text-muted-foreground scroll-mt-14 pb-1 text-sm font-medium outline-hidden md:scroll-mt-8',
+                      'text-muted-foreground scroll-mt-18 pb-1 text-sm font-medium outline-hidden md:scroll-mt-8',
                       index > 0 && 'mt-4'
                     )}
                   >

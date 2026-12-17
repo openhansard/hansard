@@ -1,3 +1,4 @@
+import { NavPhoneBar } from '@/components/layout/NavPhoneBar'
 import {
   Select,
   SelectContent,
@@ -28,10 +29,7 @@ export function FormLegislatureBar({
   )
 
   return (
-    <nav
-      aria-label={LEGISLATURES_NAV_LABEL}
-      className="bg-background border-separator sticky top-0 z-10 -mx-5 -mt-6 border-b px-5 py-1 sm:mx-0 sm:px-0 md:hidden"
-    >
+    <NavPhoneBar label={LEGISLATURES_NAV_LABEL}>
       <Select value={legislatureKey} onValueChange={onSelectLegislature}>
         <SelectTrigger aria-label={LEGISLATURE_SELECT_LABEL} className="w-full">
           <SelectValue>{selectedLegislature?.label ?? ''}</SelectValue>
@@ -44,6 +42,6 @@ export function FormLegislatureBar({
           ))}
         </SelectContent>
       </Select>
-    </nav>
+    </NavPhoneBar>
   )
 }

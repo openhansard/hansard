@@ -1,7 +1,7 @@
 import { pickActiveYear } from '@/lib/sittingYears'
 import { useEffect, useState } from 'react'
 
-const BELOW_YEAR_BAR_MARGIN = '-45px 0px 0px 0px'
+const BELOW_YEAR_BAR_MARGIN = '-61px 0px 0px 0px'
 
 export function useActiveYear(years: number[], hash: string) {
   const [visibleYears, setVisibleYears] = useState<number[]>([])

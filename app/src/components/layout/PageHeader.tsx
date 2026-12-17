@@ -10,7 +10,7 @@ interface PageHeaderProps {
   actions?: ReactNode
   titleAction?: ReactNode
   badge?: ReactNode
-  hasRule?: boolean
+  hasRule?: boolean | 'phone'
 }
 
 export function PageHeader({
@@ -25,7 +25,11 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <div
-      className={cn('space-y-4', hasRule && 'border-separator border-b pb-6')}
+      className={cn(
+        'space-y-4',
+        hasRule && 'border-separator border-b pb-6',
+        hasRule === 'phone' && 'md:border-b-0 md:pb-0'
+      )}
     >
       {breadcrumb && <div className="print:hidden">{breadcrumb}</div>}
       <div className="flex flex-wrap items-start justify-between gap-4">

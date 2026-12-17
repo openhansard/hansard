@@ -1,3 +1,4 @@
+import { NavPhoneBar } from '@/components/layout/NavPhoneBar'
 import {
   Select,
   SelectContent,
@@ -22,10 +23,7 @@ export function FormYearBar({
   }
 
   return (
-    <nav
-      aria-label="Years"
-      className="bg-background border-separator sticky top-0 z-10 -mx-5 -mt-6 border-b px-5 py-1 sm:mx-0 sm:px-0 md:hidden"
-    >
+    <NavPhoneBar label="Years">
       <Select
         value={activeYear === undefined ? '' : String(activeYear)}
         onValueChange={changeYear}
@@ -41,6 +39,6 @@ export function FormYearBar({
           ))}
         </SelectContent>
       </Select>
-    </nav>
+    </NavPhoneBar>
   )
 }

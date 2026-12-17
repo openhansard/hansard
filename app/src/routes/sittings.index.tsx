@@ -273,7 +273,7 @@ export const Route = createFileRoute('/sittings/')({
               <ButtonCopyFeedLink feedPath={SITTINGS_FEED_PATH} />
             </>
           }
-          hasRule={false}
+          hasRule="phone"
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>

@@ -90,7 +90,7 @@ export const Route = createFileRoute('/seats/{-$legislatureKey}')({
               <TextSeatsOpening seating={seating} />
             )
           }
-          hasRule={false}
+          hasRule="phone"
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>
