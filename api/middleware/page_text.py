@@ -298,7 +298,7 @@ _GITHUB_LABEL = "GitHub"
 _API_DOCS_PATH = "/api/docs"
 _API_DOCS_LABEL = "API"
 _POLICIES_TITLE = "Policies"
-_POLICIES_LAST_REVISED_DATE = date(2026, 12, 9)
+_POLICIES_LAST_REVISED_DATE = date(2026, 12, 17)
 _LAST_REVISED_PREFIX = "Last revised "
 # NOTE: the same as CORRECTIONS_LOG_URL in app/src/constants/coverage/constants.ts
 _CORRECTIONS_LOG_URL = f"{_SOURCE_CODE_URL}/blob/master/docs/corrections.md"
@@ -318,7 +318,7 @@ _POLICIES_WHOSE_PARAGRAPHS = (
 )
 _POLICIES_NAMES_PARAGRAPHS = (
     "The site uses the Elections Department's spellings for elected Members and its names for constituencies. Member pages list other spellings found in the record.",
-    "A Member's party is the one they stood for at the election. Any party change during the term is noted and sourced.",
+    "A Member's party is the one they stood for at the election. Any party change during the term is noted and sourced. Footnotes on Member pages explain when someone left or won a seat partway through a Parliament and link to the source.",
 )
 # NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN and ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
 _ERROR_SHARE_TO_PARLIAMENT_ELEVEN = "0.07%"

@@ -155,7 +155,9 @@ export const Route = createFileRoute('/about/policies')({
           </p>
           <p className="max-w-prose">
             A Member&apos;s party is the one they stood for at the election. Any
-            party change during the term is noted and sourced.
+            party change during the term is noted and sourced. Footnotes on
+            Member pages explain when someone left or won a seat partway through
+            a Parliament and link to the source.
           </p>
         </section>
 
