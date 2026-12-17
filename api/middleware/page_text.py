@@ -420,11 +420,9 @@ _COVERAGE_DATA_LOSS_REGISTER_SUFFIX = (
 _COVERAGE_GAPS_SECTION_ID = "gaps"
 _COVERAGE_GAPS_HEADING = "What's missing or could be wrong"
 _COVERAGE_GAPS_PARAGRAPH = "Most gaps and errors affect reports before 10 September 2012, when Parliament's website moved to a newer system."
-# NOTE: the same as LOST_CHARACTER in app/src/constants/reports/constants.ts
-_COVERAGE_LOST_CHARACTER = "�"
 _COVERAGE_PARTY_RULE_PATH = f"{_POLICIES_PATH}#names"
 _COVERAGE_PARTY_RULE_LABEL = "party-recording rule"
-# NOTE: each subsection is the gap list of the same id in app/src/routes/about.coverage.index.tsx; {lost_character}, {party_rule_link}, {speaker_type_label} and {act_source_name} are filled in when it prints
+# NOTE: each subsection is the gap list of the same id in app/src/routes/about.coverage.index.tsx; {party_rule_link}, {speaker_type_label} and {act_source_name} are filled in when it prints
 _COVERAGE_GAP_SUBSECTIONS = (
     (
         "missing-text",
@@ -433,7 +431,7 @@ _COVERAGE_GAP_SUBSECTIONS = (
         (
             "Report pages leave out text outside speeches, such as headings and lines before the first speaker. This is about 1.2% of the text from before 10 September 2012.",
             "In 149 reports from before that date, words run together, so a search for either word can miss the passage.",
-            'Parliament\'s copy of some older reports lost characters, mostly fractions such as ½ and ¾. A lost character can appear as "{lost_character}" or another mark, such as "(r)" after a number. The site keeps these marks as they appear in Parliament\'s copy.',
+            "Parliament's copy of some older reports has missing or damaged text.",
             'Parliament\'s copy of some older reports misreads letters in office titles. These appear in about 70 of 1,519 bars on Member pages, from 1957 to 2006, and also on ministry pages. The attendance list of 27 March 1985, for example, reads "Prime Ministdr" for Lee Kuan Yew; the sittings before and after read "Prime Minister".',
         ),
     ),
@@ -2106,7 +2104,6 @@ def _get_coverage_attribution_lines() -> list[str]:
 
 def _get_coverage_gap_item_html(item: str) -> str:
     item_html = escape(item).format(
-        lost_character=escape(_COVERAGE_LOST_CHARACTER),
         party_rule_link=_get_link_html(
             _COVERAGE_PARTY_RULE_PATH, _COVERAGE_PARTY_RULE_LABEL
         ),

@@ -50,7 +50,6 @@ import {
   SCRAPER_REPORTS_URL,
 } from '@/constants/coverage/constants'
 import {
-  LOST_CHARACTER,
   REPORT_TYPE_DESCRIPTIONS,
   REPORT_TYPE_GROUPS,
   REPORT_TYPE_LABELS,
@@ -345,11 +344,8 @@ export const Route = createFileRoute('/about/coverage/')({
                 search for either word can miss the passage.
               </li>
               <li>
-                Parliament&apos;s copy of some older reports lost characters,
-                mostly fractions such as ½ and ¾. A lost character can appear as
-                &quot;{LOST_CHARACTER}&quot; or another mark, such as
-                &quot;(r)&quot; after a number. The site keeps these marks as
-                they appear in Parliament&apos;s copy.
+                Parliament&apos;s copy of some older reports has missing or
+                damaged text.
               </li>
               <li>
                 Parliament&apos;s copy of some older reports misreads letters in
