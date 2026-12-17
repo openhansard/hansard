@@ -2,7 +2,7 @@ import { LinkExternal } from '@/components/layout/LinkExternal'
 import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
 import { TWICE_MARKED_REF_LETTERS } from '@/constants/people/constants'
-import { formatSittingDate, formatSourceUrlHost } from '@/lib/format'
+import { formatSeatEventDate, formatSourceUrlHost } from '@/lib/format'
 import { getSeatNoteId, groupFootnoteFactsBySource } from '@/lib/utils'
 import type { NumberedSeatNote, SeatEvent } from '@/types/people/interfaces'
 import { Link } from '@tanstack/react-router'
@@ -44,7 +44,7 @@ export function ListSeatNote({ seatNote, isTwiceMarked }: ListSeatNoteProps) {
       <Fragment key={`${seatEvent.date}-${seatEvent.kind}`}>
         {' '}
         <span className="text-foreground">
-          {`${formatSittingDate(seatEvent.date)}, ${seatEvent.status}.`}
+          {`${formatSeatEventDate(seatEvent)}, ${seatEvent.status}.`}
         </span>{' '}
         {seatEvent.event}
         {index === run.length - 1 && <> ({renderSource(seatEvent)})</>}

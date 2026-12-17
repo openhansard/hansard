@@ -10,7 +10,7 @@ import {
   OfficeClass,
   OfficeMisreadNeighbourSide,
 } from '@/constants/offices/enums'
-import { SeatEventKind } from '@/constants/people/enums'
+import { DatePrecision, SeatEventKind } from '@/constants/people/enums'
 import { LEGISLATIVE_ASSEMBLIES } from '@/lib/__fixtures__/legislativeAssemblies'
 import {
   buildOfficeChartBars,
@@ -31,7 +31,7 @@ import {
   mergeOfficeChartBarSpans,
   OfficeChartLabelAlign,
 } from '@/lib/officeChart'
-import type { SeatNote } from '@/types/people/interfaces'
+import type { SeatEvent, SeatNote } from '@/types/people/interfaces'
 import { describe, expect, it } from 'vitest'
 
 const LAW = 'Law'
@@ -1288,6 +1288,27 @@ describe('getOfficeChartSeatText', () => {
       parliaments: 'Parliament 8',
       sittings: 'Present at 114 of 117 sittings',
     })
+  })
+
+  it('keeps the bound or the month of a vacancy with no day', () => {
+    const membership = {
+      ...buildPersonMembership(8, 'PAP', ['Toa Payoh']),
+      first_sitting_date: '1992-01-06',
+      last_sitting_date: '1993-07-30',
+    }
+    function getPeriods(precision: Partial<SeatEvent>) {
+      const note = buildSeatNote([SeatEventKind.VACATED, '1993-08-31'])
+      note.events = [{ ...note.events[0], ...precision }]
+      return getFirstSeatText([membership], [], new Map([[membership, note]]))
+        .periods
+    }
+
+    expect(getPeriods({ datePrecision: DatePrecision.MONTH })).toEqual([
+      '6 January 1992 to August 1993',
+    ])
+    expect(getPeriods({ isDateUpperBound: true })).toEqual([
+      '6 January 1992 to 31 August 1993 at the latest',
+    ])
   })
 })
 

@@ -1,5 +1,5 @@
 import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
-import { DatePrecision } from '@/constants/people/enums'
+import { DatePrecision, SeatEventKind } from '@/constants/people/enums'
 import {
   LEGISLATIVE_ASSEMBLIES,
   LEGISLATIVE_ASSEMBLY_1955,
@@ -14,6 +14,8 @@ import {
   formatParliamentOption,
   formatParliamentRuns,
   formatPartyAffiliationStart,
+  formatSeatEventDate,
+  formatSeatEventPeriodDate,
   formatSittingDate,
   formatSittingDayMonth,
   getNameListSeparator,
@@ -91,6 +93,37 @@ describe('formatSittingDayMonth', () => {
   it('writes day and month without the year', () => {
     expect(formatSittingDayMonth('2023-02-04')).toBe('4 February')
     expect(formatSittingDayMonth('2023-11-30')).toBe('30 November')
+  })
+})
+
+describe('formatSeatEventDate', () => {
+  const vacancy = {
+    kind: SeatEventKind.VACATED,
+    date: '1993-08-31',
+    status: 'seat vacant',
+    event: '',
+    source: { url: '' },
+  }
+
+  it('writes the full date of an event with no precision', () => {
+    expect(formatSeatEventDate(vacancy)).toBe('31 August 1993')
+    expect(formatSeatEventPeriodDate(vacancy)).toBe('31 August 1993')
+  })
+
+  it('writes month and year when the source gives no day', () => {
+    const monthOnly = { ...vacancy, datePrecision: DatePrecision.MONTH }
+
+    expect(formatSeatEventDate(monthOnly)).toBe('August 1993')
+    expect(formatSeatEventPeriodDate(monthOnly)).toBe('August 1993')
+  })
+
+  it('says a date is the latest the source allows', () => {
+    const bounded = { ...vacancy, isDateUpperBound: true }
+
+    expect(formatSeatEventDate(bounded)).toBe('By 31 August 1993')
+    expect(formatSeatEventPeriodDate(bounded)).toBe(
+      '31 August 1993 at the latest'
+    )
   })
 })
 

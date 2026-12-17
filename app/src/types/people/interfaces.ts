@@ -54,7 +54,10 @@ export interface HandAliasQuestion {
 
 export interface SeatEvent {
   kind: SeatEventKind
+  // the latest day the source allows, which is where the chart's bar ends
   date: string
+  datePrecision?: DatePrecision
+  isDateUpperBound?: boolean
   status: string
   event: string
   source: { reportSlug: string } | { url: string }

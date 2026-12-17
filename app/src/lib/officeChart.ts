@@ -50,6 +50,7 @@ import {
   formatMembershipParliament,
   formatParliament,
   formatParliamentRuns,
+  formatSeatEventPeriodDate,
   formatSittingDate,
 } from '@/lib/format'
 import {
@@ -100,8 +101,8 @@ export interface OfficeChartSeatSpan {
 }
 
 interface OfficeChartSeatStretch {
-  enteredOn: string | null
-  vacatedOn: string | null
+  entered: SeatEvent | null
+  vacated: SeatEvent | null
 }
 
 export interface OfficeChartSeatRow {
@@ -466,17 +467,15 @@ export function getOfficeChartBarSpan(
 function getOfficeChartSeatStretches(
   seatEvents: SeatEvent[]
 ): OfficeChartSeatStretch[] {
-  const stretches: OfficeChartSeatStretch[] = [
-    { enteredOn: null, vacatedOn: null },
-  ]
-  for (const { kind, date } of seatEvents) {
+  const stretches: OfficeChartSeatStretch[] = [{ entered: null, vacated: null }]
+  for (const seatEvent of seatEvents) {
     const lastStretch = stretches[stretches.length - 1]
-    if (kind === SeatEventKind.VACATED) {
-      lastStretch.vacatedOn = date
-    } else if (lastStretch.vacatedOn === null) {
-      lastStretch.enteredOn = date
+    if (seatEvent.kind === SeatEventKind.VACATED) {
+      lastStretch.vacated = seatEvent
+    } else if (lastStretch.vacated === null) {
+      lastStretch.entered = seatEvent
     } else {
-      stretches.push({ enteredOn: date, vacatedOn: null })
+      stretches.push({ entered: seatEvent, vacated: null })
     }
   }
   return stretches
@@ -492,19 +491,19 @@ export function getOfficeChartSeatBarSpans(
   const percentPerPixel = trackWidth === 0 ? 0 : 100 / trackWidth
   const barSpans: OfficeChartBarSpan[] = []
   let leftLimit = 0
-  for (const { enteredOn, vacatedOn } of getOfficeChartSeatStretches(
+  for (const { entered, vacated } of getOfficeChartSeatStretches(
     span.seatEvents
   )) {
     const left = Math.max(
-      enteredOn === null
+      entered === null
         ? (span.firstIndex / columns.length) * 100
-        : getOfficeChartPercent(columns, enteredOn),
+        : getOfficeChartPercent(columns, entered.date),
       leftLimit
     )
     const right =
-      vacatedOn === null
+      vacated === null
         ? ((span.lastIndex + 1) / columns.length) * 100
-        : getOfficeChartPercent(columns, vacatedOn)
+        : getOfficeChartPercent(columns, vacated.date)
     const width = Math.max(right - left, 0)
     barSpans.push({ left, width })
     leftLimit =
@@ -760,12 +759,14 @@ function formatOfficeChartSeatPeriods(span: OfficeChartSeatSpan): string[] {
     .sort()
   if (sittingDates.length === 0) return []
   return getOfficeChartSeatStretches(span.seatEvents).map(
-    ({ enteredOn, vacatedOn }) => {
-      const firstDate = enteredOn ?? sittingDates[0]
-      const lastDate = vacatedOn ?? sittingDates[sittingDates.length - 1]
-      return (firstDate === lastDate ? [firstDate] : [firstDate, lastDate])
-        .map(formatSittingDate)
-        .join(RANGE_SEPARATOR)
+    ({ entered, vacated }) => {
+      const first = entered
+        ? formatSeatEventPeriodDate(entered)
+        : formatSittingDate(sittingDates[0])
+      const last = vacated
+        ? formatSeatEventPeriodDate(vacated)
+        : formatSittingDate(sittingDates[sittingDates.length - 1])
+      return (first === last ? [first] : [first, last]).join(RANGE_SEPARATOR)
     }
   )
 }

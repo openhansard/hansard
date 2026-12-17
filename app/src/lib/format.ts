@@ -15,7 +15,7 @@ import {
 } from '@/constants/people/constants'
 import { DatePrecision } from '@/constants/people/enums'
 import { findLegislativeAssembly } from '@/lib/legislativeAssemblies'
-import type { PartyAffiliationData } from '@/types/people/interfaces'
+import type { PartyAffiliationData, SeatEvent } from '@/types/people/interfaces'
 import { format, parseISO } from 'date-fns'
 
 const SITTING_DATE_FORMAT = 'd MMMM yyyy'
@@ -200,16 +200,44 @@ export function formatMembershipSummary(memberships: MembershipData[]): string {
   ].join(MEMBERSHIP_LIST_SEPARATOR)
 }
 
+function formatDateToPrecision(
+  isoDate: string,
+  precision: DatePrecision
+): string {
+  return precision === DatePrecision.DAY
+    ? formatSittingDate(isoDate)
+    : formatMonthYear(isoDate)
+}
+
 export function formatPartyAffiliationStart(
   partyAffiliation: PartyAffiliationData
 ): string {
-  const startedOn =
-    partyAffiliation.started_on_precision === DatePrecision.DAY
-      ? formatSittingDate(partyAffiliation.started_on)
-      : format(parseISO(partyAffiliation.started_on), MONTH_YEAR_FORMAT)
+  const startedOn = formatDateToPrecision(
+    partyAffiliation.started_on,
+    partyAffiliation.started_on_precision
+  )
   return partyAffiliation.is_started_on_upper_bound
     ? `By ${startedOn}`
     : startedOn
+}
+
+function formatSeatEventDay({
+  date,
+  datePrecision = DatePrecision.DAY,
+}: SeatEvent): string {
+  return formatDateToPrecision(date, datePrecision)
+}
+
+export function formatSeatEventDate(seatEvent: SeatEvent): string {
+  const printedDate = formatSeatEventDay(seatEvent)
+  return seatEvent.isDateUpperBound ? `By ${printedDate}` : printedDate
+}
+
+export function formatSeatEventPeriodDate(seatEvent: SeatEvent): string {
+  const printedDate = formatSeatEventDay(seatEvent)
+  return seatEvent.isDateUpperBound
+    ? `${printedDate} at the latest`
+    : printedDate
 }
 
 export function formatSourceUrlHost(sourceUrl: string): string {
