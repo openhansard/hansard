@@ -210,7 +210,7 @@ _CHANGES_PATH = "/about/changes"
 _CHANGES_LABEL = "What's new"
 _AI_ASSISTANTS_PATH = "/about/ai-assistants"
 _AI_ASSISTANTS_LABEL = "AI assistants"
-_AI_ASSISTANTS_LAST_REVISED_DATE = date(2026, 12, 12)
+_AI_ASSISTANTS_LAST_REVISED_DATE = date(2026, 12, 17)
 _AI_ASSISTANTS_MCP_PATH = "/api/mcp"
 _AI_ASSISTANTS_POLICIES_PRIVACY_PATH = f"{_POLICIES_PATH}#privacy"
 _AI_ASSISTANTS_INTRODUCTION = (
@@ -224,18 +224,21 @@ _AI_ASSISTANTS_ADDRESS_NOTE = (
     "account or password."
 )
 _AI_ASSISTANTS_CONNECT_INTRODUCTION = (
-    "Add the address above to your assistant. Choose one of the three assistants "
-    "below for the steps."
+    "Choose one of the three assistants below for the steps."
 )
-_AI_ASSISTANTS_CLAUDE_STEPS = (
-    "Open Connectors in Claude's settings.",
-    "Choose Add custom connector.",
-    "Enter Open Hansard as the name, paste the address, and leave the sign-in fields empty.",
-    "Choose Add.",
+_AI_ASSISTANTS_CLAUDE_DIRECTORY_URL = (
+    "https://claude.ai/directory/31109ae0-034b-432e-bf8e-cebd4c8d9439"
+)
+_AI_ASSISTANTS_CLAUDE_DIRECTORY_PREFIX = "Open "
+_AI_ASSISTANTS_CLAUDE_DIRECTORY_LABEL = "Open Hansard in Claude's connector directory"
+_AI_ASSISTANTS_CLAUDE_STEPS_AFTER_DIRECTORY = (
+    "Choose Connect to Claude or Add, whichever appears.",
+    "In a chat, open + and turn on Open Hansard under Connectors or Plugins.",
 )
 _AI_ASSISTANTS_CLAUDE_NOTE = (
-    "Claude's Free plan allows one custom connector. On a Team or Enterprise plan, "
-    "a workspace owner adds it in Organization settings."
+    "On a Team or Enterprise plan, choose Request if shown to ask an organization "
+    "Owner to add Open Hansard. If Claude instead tells you to contact an Owner, "
+    "do that first."
 )
 _AI_ASSISTANTS_CHATGPT_STEPS = (
     "Open ChatGPT in a web browser. In the sidebar, choose Plugins, then +, then Add custom MCP server.",
@@ -1670,6 +1673,21 @@ def _get_mcp_address(site_url: Optional[str]) -> str:
     return f"{site_url.rstrip(URL_SEPARATOR)}{_AI_ASSISTANTS_MCP_PATH}"
 
 
+def _get_ai_assistants_claude_step_lines() -> list[str]:
+    directory_link_html = _get_link_html(
+        _AI_ASSISTANTS_CLAUDE_DIRECTORY_URL, _AI_ASSISTANTS_CLAUDE_DIRECTORY_LABEL
+    )
+    return [
+        "<ol>",
+        f"<li>{escape(_AI_ASSISTANTS_CLAUDE_DIRECTORY_PREFIX)}{directory_link_html}.</li>",
+        *[
+            f"<li>{escape(step)}</li>"
+            for step in _AI_ASSISTANTS_CLAUDE_STEPS_AFTER_DIRECTORY
+        ],
+        "</ol>",
+    ]
+
+
 def _get_ai_assistants_html(site_url: Optional[str]) -> str:
     return _LINE_SEPARATOR.join(
         [
@@ -1682,7 +1700,7 @@ def _get_ai_assistants_html(site_url: Optional[str]) -> str:
             "<h2>Connect an assistant</h2>",
             f"<p>{escape(_AI_ASSISTANTS_CONNECT_INTRODUCTION)}</p>",
             "<h3>Claude</h3>",
-            *_get_ordered_list_lines(_AI_ASSISTANTS_CLAUDE_STEPS),
+            *_get_ai_assistants_claude_step_lines(),
             f"<p>{escape(_AI_ASSISTANTS_CLAUDE_NOTE)}</p>",
             "<h3>ChatGPT</h3>",
             *_get_ordered_list_lines(_AI_ASSISTANTS_CHATGPT_STEPS),

@@ -19,6 +19,7 @@ import {
 } from '@/constants/about/constants'
 import {
   AI_ASSISTANTS_LAST_REVISED,
+  CLAUDE_DIRECTORY_URL,
   MCP_PATH,
 } from '@/constants/aiAssistants/constants'
 import {
@@ -144,8 +145,7 @@ export const Route = createFileRoute('/about/ai-assistants')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            Add the address above to your assistant. Choose one of the three
-            assistants below for the steps.
+            Choose one of the three assistants below for the steps.
           </p>
 
           <div className="max-w-prose space-y-3">
@@ -155,31 +155,36 @@ export const Route = createFileRoute('/about/ai-assistants')({
                 <ol className={NUMBERED_LIST_CLASS_NAME}>
                   <li>
                     Open{' '}
-                    <strong className={UI_LABEL_CLASS_NAME}>Connectors</strong>{' '}
-                    in Claude&apos;s settings.
+                    <LinkExternal href={CLAUDE_DIRECTORY_URL}>
+                      Open Hansard in Claude&apos;s connector directory
+                    </LinkExternal>
+                    .
                   </li>
                   <li>
                     Choose{' '}
                     <strong className={UI_LABEL_CLASS_NAME}>
-                      Add custom connector
-                    </strong>
-                    .
+                      Connect to Claude
+                    </strong>{' '}
+                    or <strong className={UI_LABEL_CLASS_NAME}>Add</strong>,
+                    whichever appears.
                   </li>
                   <li>
-                    Enter Open Hansard as the name, paste the address, and leave
-                    the sign-in fields empty.
-                  </li>
-                  <li>
-                    Choose <strong className={UI_LABEL_CLASS_NAME}>Add</strong>.
+                    In a chat, open{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>+</strong> and turn
+                    on{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>
+                      Open Hansard
+                    </strong>{' '}
+                    under{' '}
+                    <strong className={UI_LABEL_CLASS_NAME}>Connectors</strong>{' '}
+                    or <strong className={UI_LABEL_CLASS_NAME}>Plugins</strong>.
                   </li>
                 </ol>
                 <p className="text-muted-foreground max-w-prose">
-                  Claude&apos;s Free plan allows one custom connector. On a Team
-                  or Enterprise plan, a workspace owner adds it in{' '}
-                  <strong className={UI_LABEL_CLASS_NAME}>
-                    Organization settings
-                  </strong>
-                  .
+                  On a Team or Enterprise plan, choose{' '}
+                  <strong className={UI_LABEL_CLASS_NAME}>Request</strong> if
+                  shown to ask an organization Owner to add Open Hansard. If
+                  Claude instead tells you to contact an Owner, do that first.
                 </p>
               </>
             )}

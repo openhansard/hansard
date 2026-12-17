@@ -34,6 +34,7 @@ I opened the site to the public on 20 October 2026.
 - [Link to an individual passage](https://openhansard.sg/reports/written-answer-16079?s=1&q=asked+the+minister+for+manpower+a+apart+from) when citing or sharing the record.
 - [Trace the legislative history of an Act](https://openhansard.sg/acts/PDPA2012) through its Bills, readings, and debates.
 - [Examine recorded votes](https://openhansard.sg/reports/00075604-WA.00072155-ZZ_1#s172), including how each member voted where Parliament published names.
+- [Connect Open Hansard to Claude](https://claude.ai/directory/31109ae0-034b-432e-bf8e-cebd4c8d9439) through Claude's connector directory to search and read debates in a chat.
 
 ## Sources and principles
 
