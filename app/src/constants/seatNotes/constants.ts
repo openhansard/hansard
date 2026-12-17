@@ -1,4 +1,4 @@
-import { SeatEventKind } from '@/constants/people/enums'
+import { DatePrecision, SeatEventKind } from '@/constants/people/enums'
 import type { SeatNote } from '@/types/people/interfaces'
 
 const ELD_BY_ELECTIONS_URL = 'https://www.eld.gov.sg/elections_past_by.html'
@@ -29,11 +29,15 @@ const CHIANG_HAI_DING_PERSON_ID = 66
 
 const CHIA_THYE_POH_PERSON_ID = 12
 
+const CHIO_CHENG_THUN_PERSON_ID = 13
+
 const CHOO_WEE_KHIANG_PERSON_ID = 167
 
 const CHOR_YEOK_ENG_PERSON_ID = 14
 
 const C_V_DEVAN_NAIR_PERSON_ID = 99
+
+const DANIEL_GOH_PEI_SIONG_PERSON_ID = 388
 
 const DAVID_MARSHALL_PERSON_ID = 499
 
@@ -42,6 +46,8 @@ const DAVID_ONG_KIM_HUAT_PERSON_ID = 356
 const EUGENE_YAP_GIAU_CHENG_PERSON_ID = 117
 
 const FONG_KIM_HENG_PERSON_ID = 17
+
+const GOH_CHOK_TONG_PERSON_ID = 101
 
 const HALIMAH_YACOB_PERSON_ID = 257
 
@@ -58,6 +64,8 @@ const J_B_JEYARETNAM_PERSON_ID = 123
 const KOH_LIP_LIN_PERSON_ID = 103
 
 const KOO_YOUNG_PERSON_ID = 26
+
+const KOW_KEE_SENG_PERSON_ID = 27
 
 const LEE_KHOON_CHOY_PERSON_ID = 28
 
@@ -83,6 +91,8 @@ const LIM_SOO_PENG_PERSON_ID = 35
 
 const LOH_MIAW_GONG_PERSON_ID = 37
 
+const MATTHIAS_YAO_CHIH_PERSON_ID = 207
+
 const MICHAEL_PALMER_PERSON_ID = 310
 
 const MUHAMMAD_FAISHAL_IBRAHIM_PERSON_ID = 309
@@ -100,6 +110,12 @@ const ONG_ENG_GUAN_PERSON_ID = 511
 const ONG_LIAN_TENG_PERSON_ID = 42
 
 const ONG_SOO_CHUAN_PERSON_ID = 77
+
+const ONG_TENG_CHEONG_PERSON_ID = 95
+
+const OTHMAN_BIN_HARON_EUSOFE_PERSON_ID = 129
+
+const PHEY_YEW_KOK_PERSON_ID = 96
 
 const PNG_ENG_HUAT_PERSON_ID = 359
 
@@ -122,6 +138,8 @@ const SYED_HARUN_ALHABSYI_PERSON_ID = 414
 const S_ISWARAN_PERSON_ID = 221
 
 const S_RAMASWAMY_PERSON_ID = 49
+
+const S_T_BANI_PERSON_ID = 4
 
 const TANG_SEE_CHIM_PERSON_ID = 54
 
@@ -383,6 +401,26 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
       ],
     },
   ],
+  [CHIO_CHENG_THUN_PERSON_ID]: [
+    {
+      parliamentNumber: 1,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.VACATED,
+          date: '1966-02-23',
+          isDateUpperBound: true,
+          status: 'seat vacant',
+          event:
+            'The Speaker told the House on 23 February 1966 that the seat had become vacant.',
+          source: {
+            reportSlug:
+              '00069144-ZZ.00055836-ZZ_1#id006_19660223_S0010_T00301-speaker',
+          },
+        },
+      ],
+    },
+  ],
   [CHOO_WEE_KHIANG_PERSON_ID]: [
     {
       parliamentNumber: 9,
@@ -446,6 +484,22 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
             reportSlug:
               '00069427-ZZ.00058219-ZZ_1#id005_19811023_S0004_T00081-deputy-speaker',
           },
+        },
+      ],
+    },
+  ],
+  [DANIEL_GOH_PEI_SIONG_PERSON_ID]: [
+    {
+      parliamentNumber: 13,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.ENTERED,
+          date: '2016-02-04',
+          status: 'elected',
+          event:
+            'Declared elected, as the Speaker told the House on 29 February 2016.',
+          source: { reportSlug: 'admin-oaths-670' },
         },
       ],
     },
@@ -528,6 +582,30 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
             reportSlug:
               '00069149-ZZ.00052536-ZZ_1#id004_19661026_S0008_T00391-speaker',
           },
+        },
+      ],
+    },
+  ],
+  [GOH_CHOK_TONG_PERSON_ID]: [
+    {
+      parliamentNumber: 8,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.VACATED,
+          date: '1992-12-01',
+          status: 'seat vacant',
+          event: 'Resigned the seat.',
+          source: {
+            url: 'https://www.nlb.gov.sg/main/article-detail?cmsuuid=e2bbac23-0619-4167-9fab-1e98c3fc3700',
+          },
+        },
+        {
+          kind: SeatEventKind.ENTERED,
+          date: '1992-12-19',
+          status: 're-elected',
+          event: 'A by-election was held for Marine Parade.',
+          source: { url: ELD_BY_ELECTIONS_URL },
         },
       ],
     },
@@ -654,7 +732,7 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
           date: '1986-11-10',
           status: 'seat vacant',
           event:
-            'Ceased to be a Member of Parliament, as the Speaker told the House on 9 December 1986.',
+            'Disqualified from Parliament, as the Speaker told the House on 9 December 1986.',
           source: {
             reportSlug:
               '00069525-ZZ.00060244-ZZ_1#id004_19861209_S0007_T00241-speaker',
@@ -671,7 +749,7 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
           date: '2001-07-23',
           status: 'seat vacant',
           event:
-            'The Speaker told the House on 25 July 2001 that the seat had become vacant.',
+            'The seat became vacant because of bankruptcy, as the Speaker told the House on 25 July 2001.',
           source: {
             reportSlug:
               '00000415-XA.00068082-ZZ_1#id003_20010725_S0004_T00131-misc',
@@ -710,6 +788,26 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
           source: {
             reportSlug:
               '00069150-ZZ.00052578-ZZ_1#id005_19661205_S0009_T00451-speaker',
+          },
+        },
+      ],
+    },
+  ],
+  [KOW_KEE_SENG_PERSON_ID]: [
+    {
+      parliamentNumber: 1,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.VACATED,
+          date: '1966-02-23',
+          isDateUpperBound: true,
+          status: 'seat vacant',
+          event:
+            'The Speaker told the House on 23 February 1966 that the seat had become vacant.',
+          source: {
+            reportSlug:
+              '00069144-ZZ.00055836-ZZ_1#id006_19660223_S0010_T00301-speaker',
           },
         },
       ],
@@ -867,6 +965,21 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
         },
       ],
     },
+    {
+      parliamentNumber: 8,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.VACATED,
+          date: '1992-12-01',
+          status: 'seat vacant',
+          event: 'Resigned the seat.',
+          source: {
+            url: 'https://www.nlb.gov.sg/main/article-detail?cmsuuid=e2bbac23-0619-4167-9fab-1e98c3fc3700',
+          },
+        },
+      ],
+    },
   ],
   [LIM_CHENG_LOCK_PERSON_ID]: [
     {
@@ -898,6 +1011,23 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
           status: 'elected',
           event: 'A by-election was held for Bukit Merah.',
           source: { url: ELD_BY_ELECTIONS_URL },
+        },
+      ],
+    },
+    {
+      parliamentNumber: 4,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.VACATED,
+          date: '1977-07-01',
+          status: 'seat vacant',
+          event:
+            'The Speaker told the House on 29 June 1977 that the seat would become vacant after June.',
+          source: {
+            reportSlug:
+              '00069353-ZZ.00056751-ZZ_1#id023_19770629_S0006_T00241-speaker',
+          },
         },
       ],
     },
@@ -968,6 +1098,30 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
             reportSlug:
               '00069150-ZZ.00052578-ZZ_1#id005_19661205_S0009_T00451-speaker',
           },
+        },
+      ],
+    },
+  ],
+  [MATTHIAS_YAO_CHIH_PERSON_ID]: [
+    {
+      parliamentNumber: 8,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.VACATED,
+          date: '1992-12-01',
+          status: 'seat vacant',
+          event: 'Resigned the seat.',
+          source: {
+            url: 'https://www.nlb.gov.sg/main/article-detail?cmsuuid=e2bbac23-0619-4167-9fab-1e98c3fc3700',
+          },
+        },
+        {
+          kind: SeatEventKind.ENTERED,
+          date: '1992-12-19',
+          status: 're-elected',
+          event: 'A by-election was held for Marine Parade.',
+          source: { url: ELD_BY_ELECTIONS_URL },
         },
       ],
     },
@@ -1150,6 +1304,66 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
       ],
     },
   ],
+  [ONG_TENG_CHEONG_PERSON_ID]: [
+    {
+      parliamentNumber: 8,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.VACATED,
+          date: '1993-08-31',
+          datePrecision: DatePrecision.MONTH,
+          status: 'seat vacant',
+          event: 'Resigned from the party.',
+          source: {
+            url: 'https://www.istana.gov.sg/the-president/former-presidents/mr-ong-teng-cheong/',
+          },
+        },
+      ],
+    },
+  ],
+  [OTHMAN_BIN_HARON_EUSOFE_PERSON_ID]: [
+    {
+      parliamentNumber: 8,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.VACATED,
+          date: '1992-12-01',
+          status: 'seat vacant',
+          event: 'Resigned the seat.',
+          source: {
+            url: 'https://www.nlb.gov.sg/main/article-detail?cmsuuid=e2bbac23-0619-4167-9fab-1e98c3fc3700',
+          },
+        },
+        {
+          kind: SeatEventKind.ENTERED,
+          date: '1992-12-19',
+          status: 're-elected',
+          event: 'A by-election was held for Marine Parade.',
+          source: { url: ELD_BY_ELECTIONS_URL },
+        },
+      ],
+    },
+  ],
+  [PHEY_YEW_KOK_PERSON_ID]: [
+    {
+      parliamentNumber: 4,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.VACATED,
+          date: '1980-03-31',
+          status: 'seat vacant',
+          event:
+            "Lost the seat after missing the Speaker's deadline to attend.",
+          source: {
+            url: 'https://eresources.nlb.gov.sg/newspapers/digitised/issue/straitstimes19800403-1',
+          },
+        },
+      ],
+    },
+  ],
   [PNG_ENG_HUAT_PERSON_ID]: [
     {
       parliamentNumber: 12,
@@ -1324,6 +1538,26 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
           event:
             'This was nomination day for the Crawford by-election, with only one candidate.',
           source: { url: ELD_BY_ELECTIONS_URL },
+        },
+      ],
+    },
+  ],
+  [S_T_BANI_PERSON_ID]: [
+    {
+      parliamentNumber: 1,
+      legislativeAssemblyElectionYear: null,
+      events: [
+        {
+          kind: SeatEventKind.VACATED,
+          date: '1966-02-23',
+          isDateUpperBound: true,
+          status: 'seat vacant',
+          event:
+            'The Speaker told the House on 23 February 1966 that the seat had become vacant.',
+          source: {
+            reportSlug:
+              '00069144-ZZ.00055836-ZZ_1#id006_19660223_S0010_T00301-speaker',
+          },
         },
       ],
     },
@@ -1572,7 +1806,7 @@ export const PERSON_ID_TO_SEAT_NOTES: Partial<Record<number, SeatNote[]>> = {
           date: '2012-02-14',
           status: 'seat vacant',
           event:
-            'The Speaker told the House on 28 February 2012 that the seat had become vacant.',
+            'Expelled from the party for which the member stood at the election. The Speaker told the House on 28 February 2012 that the seat had become vacant.',
           source: { reportSlug: '00076980-WA.00076989-WA_10#speaker' },
         },
       ],
