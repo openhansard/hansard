@@ -18,6 +18,7 @@ import { NoticeRemovedReport } from '@/components/reports/NoticeRemovedReport'
 import { NoticeTextNotPublished } from '@/components/reports/NoticeTextNotPublished'
 import { NoticeTextUnavailable } from '@/components/reports/NoticeTextUnavailable'
 import { SectionReportHeader } from '@/components/reports/SectionReportHeader'
+import { SectionWhoSpoke } from '@/components/reports/SectionWhoSpoke'
 import { SkeletonReport } from '@/components/reports/SkeletonReport'
 import { SkeletonReportEnd } from '@/components/reports/SkeletonReportEnd'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
@@ -45,6 +46,7 @@ import {
 } from '@/lib/reportLinks'
 import { formatReportPageTitle } from '@/lib/reportTitle'
 import { isNotFoundError, isTextPublished } from '@/lib/utils'
+import { getWhoSpokeEntries, isWhoSpokeShown } from '@/lib/whoSpoke'
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 
@@ -194,6 +196,18 @@ export const Route = createFileRoute('/reports/$reportSlug')({
     const isWaitingForAttachedFiles =
       isLoadingAttachedFiles && canListAttachedFiles(data.sitting_date)
 
+    const body = renderBody(
+      data,
+      highlightTerms,
+      matchedWordsResponse?.words ?? [],
+      // NOTE: this response is cached for an hour, so just after a release one can arrive without this field; the page then marks no quoted text
+      matchedWordsResponse?.quoted_texts ?? [],
+      reportLinkPlacement.rangesByOrdinal,
+      attachedFileNotes.markersByOrdinal
+    )
+    const whoSpokeEntries = getWhoSpokeEntries(data.speeches)
+    const hasWhoSpoke = isWhoSpokeShown(data, whoSpokeEntries)
+
     return (
       <div className="space-y-8">
         <div className="space-y-6">
@@ -204,14 +218,16 @@ export const Route = createFileRoute('/reports/$reportSlug')({
             }
             headerLinks={headerLinks}
           />
-          {renderBody(
-            data,
-            highlightTerms,
-            matchedWordsResponse?.words ?? [],
-            // NOTE: this response is cached for an hour, so just after a release one can arrive without this field; the page then marks no quoted text
-            matchedWordsResponse?.quoted_texts ?? [],
-            reportLinkPlacement.rangesByOrdinal,
-            attachedFileNotes.markersByOrdinal
+          {hasWhoSpoke ? (
+            <SectionWhoSpoke
+              key={data.report_slug}
+              entries={whoSpokeEntries}
+              reportSlug={data.report_slug}
+            >
+              {body}
+            </SectionWhoSpoke>
+          ) : (
+            body
           )}
         </div>
         {isLoadingLinks || isWaitingForAttachedFiles ? (

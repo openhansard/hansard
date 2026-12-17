@@ -1,83 +1,107 @@
 import { ListWhoSpoke } from '@/components/reports/ListWhoSpoke'
-import { Button } from '@/components/ui/button'
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
 import {
-  PICKED_PARAGRAPH_ATTRIBUTE,
   POPOVER_COLLISION_PADDING,
+  WHO_SPOKE_BAR_LIST_SHARE,
 } from '@/constants/reports/constants'
-import { replaceAddressWithLink } from '@/lib/address'
-import { buildSpeechPermalink } from '@/lib/citation'
-import { buildSpeechAnchorId } from '@/lib/utils'
+import {
+  setOpenWhoSpokeList,
+  useWhoSpoke,
+  type WhoSpokeList,
+} from '@/hooks/useWhoSpoke'
+import { pickSpeech } from '@/lib/pickSpeech'
+import { cn } from '@/lib/utils'
 import type { WhoSpokeEntry } from '@/lib/whoSpoke'
-import { ChevronDown } from 'lucide-react'
-import { useRef, useState } from 'react'
-
-// NOTE: React does not render this attribute, so it stays through re-renders. A CSS animation plays once per element, so a second pick of the same Member rewinds it to show the fade again.
-function markPickedParagraph(paragraph: HTMLElement) {
-  paragraph.setAttribute(PICKED_PARAGRAPH_ATTRIBUTE, '')
-  for (const animation of paragraph.getAnimations({ subtree: true })) {
-    animation.currentTime = 0
-    animation.play()
-  }
-}
+import { useRouter } from '@tanstack/react-router'
+import { useRef, type ReactNode } from 'react'
 
 interface PopoverWhoSpokeProps {
+  list: WhoSpokeList
   entries: WhoSpokeEntry[]
   reportSlug: string
+  currentOrdinal?: number | null
   align: 'start' | 'end'
+  trigger: ReactNode
 }
 
-// NOTE: the Timeline control (PopoverTimeline) with Members in place of readings. A pick lands on the paragraph as ListSpeeches does on load, and writes its link into the address as a paragraph's actions do on hover, rather than through a hash navigation: once the address holds another paragraph's link, a hash navigation makes the router reload the report at that paragraph instead.
+// NOTE: the Timeline control (PopoverTimeline) with turns in place of readings. It stays open after a pick, so a reader can look through several speeches, and closes on a press outside it or Escape. Royce's ruling of 17 Dec 2026.
 export function PopoverWhoSpoke({
+  list,
   entries,
   reportSlug,
+  currentOrdinal,
   align,
+  trigger,
 }: PopoverWhoSpokeProps) {
-  const [isOpen, setIsOpen] = useState<boolean>(false)
-  const pickedEntryRef = useRef<WhoSpokeEntry | null>(null)
+  const router = useRouter()
+  const { openList } = useWhoSpoke()
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
 
-  function pickMember(entry: WhoSpokeEntry) {
-    pickedEntryRef.current = entry
-    setIsOpen(false)
+  function changeOpen(isOpen: boolean) {
+    setOpenWhoSpokeList(isOpen ? list : null)
   }
 
-  function landOnPickedParagraph(event: Event) {
-    const pickedEntry = pickedEntryRef.current
-    if (pickedEntry === null) return
-    pickedEntryRef.current = null
+  function hasTriggerLeft() {
+    const button = triggerRef.current
+    return button !== null && button.getBoundingClientRect().bottom < 0
+  }
+
+  // Focusing a button that has left the screen would scroll the page back to it
+  function stayOnSpeech(event: Event) {
+    if (hasTriggerLeft()) event.preventDefault()
+  }
+
+  function pickTurn(entry: WhoSpokeEntry) {
+    // The speech lands under the list in the bar, which takes less than half the screen
+    const listHeight = Math.min(
+      contentRef.current?.offsetHeight ?? 0,
+      window.innerHeight * WHO_SPOKE_BAR_LIST_SHARE
+    )
+    const barHeight = triggerRef.current?.parentElement?.offsetHeight ?? 0
+    pickSpeech(
+      entry,
+      reportSlug,
+      router.state.location.href,
+      listHeight + barHeight
+    )
+    // A list opened in the header leaves the screen with its button, so the bar takes it over
+    if (list !== 'bar' && hasTriggerLeft()) setOpenWhoSpokeList('bar')
+  }
+
+  function keepOpen(event: Event) {
     event.preventDefault()
-    const paragraph = document.getElementById(
-      buildSpeechAnchorId(pickedEntry.ordinal)
-    )
-    if (!paragraph) return
-    paragraph.scrollIntoView()
-    paragraph.focus({ preventScroll: true })
-    markPickedParagraph(paragraph)
-    replaceAddressWithLink(
-      buildSpeechPermalink(reportSlug, pickedEntry.ordinal, pickedEntry.anchor)
-    )
   }
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
-          Who spoke
-          <ChevronDown aria-hidden="true" />
-        </Button>
+    <Popover open={openList === list} onOpenChange={changeOpen}>
+      <PopoverTrigger asChild ref={triggerRef}>
+        {trigger}
       </PopoverTrigger>
       <PopoverContent
+        ref={contentRef}
         align={align}
         collisionPadding={POPOVER_COLLISION_PADDING}
         aria-label="Who spoke"
-        onCloseAutoFocus={landOnPickedParagraph}
-        className="relative max-h-[min(36rem,var(--radix-popover-content-available-height))] w-[min(28rem,calc(100vw-2.5rem))] overflow-y-auto p-0"
+        onFocusOutside={keepOpen}
+        onCloseAutoFocus={stayOnSpeech}
+        data-who-spoke-list
+        className={cn(
+          'relative w-[min(28rem,calc(100vw-2.5rem))] [scrollbar-width:none] overflow-y-auto p-0',
+          list === 'bar'
+            ? 'max-h-[min(40vh,var(--radix-popover-content-available-height))]'
+            : 'max-h-[min(36rem,var(--radix-popover-content-available-height))]'
+        )}
       >
-        <ListWhoSpoke entries={entries} onPick={pickMember} />
+        <ListWhoSpoke
+          entries={entries}
+          currentOrdinal={currentOrdinal}
+          onPick={pickTurn}
+        />
       </PopoverContent>
     </Popover>
   )

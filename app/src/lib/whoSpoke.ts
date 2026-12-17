@@ -5,6 +5,7 @@ import { ReportType, SpeechKind } from '@/constants/reports/enums'
 export interface WhoSpokeEntry {
   ordinal: number
   anchor: string
+  speakerKey: string
   name: string
   printedBesideName: string
   isLinked: boolean
@@ -29,36 +30,46 @@ export function getPrintedBesideName(speakerLabel: string): string {
   return speakerLabel.slice(bracketStart + 2, -1)
 }
 
-function getFirstSpeechPerMember(speeches: SpeechData[]): SpeechData[] {
+function getSpeakerKey(speech: SpeechData): string {
+  return speech.person_slug === '' ? speech.speaker_label : speech.person_slug
+}
+
+// A turn runs until another Member speaks, whatever the presiding officer says in between
+function getFirstSpeechPerTurn(speeches: SpeechData[]): SpeechData[] {
   const firstSpeeches: SpeechData[] = []
-  const seenKeys = new Set<string>()
+  let previousKey = ''
   for (const speech of speeches) {
     if (speech.kind !== SpeechKind.SPEECH) continue
-    const isLinked = speech.person_slug !== ''
-    if (!isLinked && speech.speaker_label === '') continue
-    if (PRESIDING_LABEL_PATTERN.test(speech.speaker_label)) continue
-    const key = isLinked ? speech.person_slug : speech.speaker_label
-    if (seenKeys.has(key)) continue
-    seenKeys.add(key)
+    const key = getSpeakerKey(speech)
+    if (key === '' || PRESIDING_LABEL_PATTERN.test(speech.speaker_label))
+      continue
+    if (key === previousKey) continue
+    previousKey = key
     firstSpeeches.push(speech)
   }
   return firstSpeeches
 }
 
-// NOTE: one entry per Member in the order they first spoke, each at that first paragraph. The presiding officer is left out, and a speaker the archive could not link to a person, such as An hon. Member, appears as printed. Offices always show, but constituencies show only when every linked Member has one, because the record prints an asker's question under a bare name and a list with one constituency reads as a fault. Royce's ruling of 5 Dec 2026.
+// NOTE: one entry per turn, in order, each at the turn's first paragraph, so a Member who speaks again is listed again. Royce's ruling of 17 Dec 2026, replacing one entry per Member. The presiding officer is left out, and a speaker the archive could not link to a person, such as An hon. Member, appears as printed. Offices always show, but constituencies show only when every linked Member has one when first speaking, because the record prints an asker's question under a bare name and a list with one constituency reads as a fault. Royce's ruling of 5 Dec 2026.
 export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
-  const firstSpeeches = getFirstSpeechPerMember(speeches)
-  const isConstituencyShown = firstSpeeches.every(
+  const turnSpeeches = getFirstSpeechPerTurn(speeches)
+  const firstSpeechByKey = new Map<string, SpeechData>()
+  for (const speech of turnSpeeches) {
+    const key = getSpeakerKey(speech)
+    if (!firstSpeechByKey.has(key)) firstSpeechByKey.set(key, speech)
+  }
+  const isConstituencyShown = [...firstSpeechByKey.values()].every(
     (speech) =>
       speech.person_slug === '' ||
       getPrintedBesideName(speech.speaker_label) !== ''
   )
-  return firstSpeeches.map((speech) => {
+  return turnSpeeches.map((speech) => {
     const isLinked = speech.person_slug !== ''
     const isOfficeLabel = speech.speaker_label.startsWith(OFFICE_LABEL_PREFIX)
     return {
       ordinal: speech.ordinal,
       anchor: speech.anchor,
+      speakerKey: getSpeakerKey(speech),
       name: isLinked ? speech.person_name : speech.speaker_label,
       printedBesideName:
         isOfficeLabel || isConstituencyShown
@@ -75,7 +86,8 @@ export function isWhoSpokeShown(
   entries: WhoSpokeEntry[]
 ): boolean {
   return (
-    entries.length >= WHO_SPOKE_MIN_MEMBER_COUNT &&
+    new Set(entries.map((entry) => entry.speakerKey)).size >=
+      WHO_SPOKE_MIN_MEMBER_COUNT &&
     !WRITTEN_ANSWER_TYPES.includes(report.report_type)
   )
 }

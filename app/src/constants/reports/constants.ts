@@ -348,6 +348,18 @@ export const POPOVER_SIDE_OFFSET = 6
 export const POPOVER_COLLISION_PADDING = 16
 
 export const WHO_SPOKE_MIN_MEMBER_COUNT = 3
+// The xl breakpoint, from which the list sits beside the text
+export const WHO_SPOKE_COLUMN_QUERY = '(min-width: 80rem)'
+export const WHO_SPOKE_HIDDEN_STORAGE_KEY = 'who-spoke-hidden'
+export const WHO_SPOKE_HIDDEN_NOTICE = 'Who spoke hidden'
+export const WHO_SPOKE_NOTICE_ID = 'who-spoke-hidden'
+export const WHO_SPOKE_NOTICE_MILLISECONDS = 8000
+// A speech counts as being read once its top passes this far down the screen
+export const WHO_SPOKE_READING_LINE_PX = 140
+// The share of the screen's height the list in the bar may take, as its max-h says
+export const WHO_SPOKE_BAR_LIST_SHARE = 0.4
+// Where a history entry keeps the scroll position Back returns to
+export const WHO_SPOKE_RETURN_STATE_KEY = 'whoSpokeReturnY'
 
 // The record prints the line in several short forms, some with stray punctuation, so a paragraph matches on its words
 export const QUESTION_PUT_AGREED_WORDINGS = new Set([

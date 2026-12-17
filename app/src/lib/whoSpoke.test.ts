@@ -62,7 +62,7 @@ describe('getPrintedBesideName', () => {
 })
 
 describe('getWhoSpokeEntries', () => {
-  it('lists each Member once, in the order they first spoke, at that paragraph', () => {
+  it('lists each turn in order, at its first paragraph', () => {
     const entries = getWhoSpokeEntries([
       buildSpeech(1, 'Mr Speaker', 'seah-kian-peng', 'Seah Kian Peng'),
       buildSpeech(
@@ -79,11 +79,24 @@ describe('getWhoSpokeEntries', () => {
         'pritam-singh',
         'Pritam Singh'
       ),
+      buildSpeech(6, 'Mr Speaker', 'seah-kian-peng', 'Seah Kian Peng'),
+      buildSpeech(
+        7,
+        'Mr Pritam Singh (Aljunied)',
+        'pritam-singh',
+        'Pritam Singh'
+      ),
     ])
-    expect(entries).toEqual([
+    expect(entries).toMatchObject([
+      { ordinal: 2 },
+      { ordinal: 4 },
+      { ordinal: 5 },
+    ])
+    expect(entries.slice(0, 2)).toEqual([
       {
         ordinal: 2,
         anchor: 'anchor 2',
+        speakerKey: 'pritam-singh',
         name: 'Pritam Singh',
         printedBesideName: 'Aljunied',
         isLinked: true,
@@ -91,6 +104,7 @@ describe('getWhoSpokeEntries', () => {
       {
         ordinal: 4,
         anchor: 'anchor 4',
+        speakerKey: 'he-ting-ru',
         name: 'He Ting Ru',
         printedBesideName: 'Sengkang',
         isLinked: true,
@@ -158,6 +172,7 @@ describe('getWhoSpokeEntries', () => {
       {
         ordinal: 1,
         anchor: 'anchor 1',
+        speakerKey: 'An hon. Member',
         name: 'An hon. Member',
         printedBesideName: '',
         isLinked: false,

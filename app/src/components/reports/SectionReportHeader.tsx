@@ -4,10 +4,10 @@ import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { BreadcrumbReport } from '@/components/reports/BreadcrumbReport'
 import { ButtonCopyCitation } from '@/components/reports/ButtonCopyCitation'
+import { ButtonWhoSpoke } from '@/components/reports/ButtonWhoSpoke'
 import { ListReportMetadata } from '@/components/reports/ListReportMetadata'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { PopoverTimeline } from '@/components/reports/PopoverTimeline'
-import { PopoverWhoSpoke } from '@/components/reports/PopoverWhoSpoke'
 import { TextAskedBy } from '@/components/reports/TextAskedBy'
 import { TextReportLinkLines } from '@/components/reports/TextReportLinkLines'
 import { PAGE_TITLE_CLASS_NAME } from '@/constants/constants'
@@ -80,7 +80,7 @@ export function SectionReportHeader({
               />
             )}
             {hasWhoSpoke && (
-              <PopoverWhoSpoke
+              <ButtonWhoSpoke
                 entries={whoSpokeEntries}
                 reportSlug={report.report_slug}
                 align="start"
@@ -107,7 +107,7 @@ export function SectionReportHeader({
         )}
         {hasWhoSpoke && (
           <div className="max-sm:hidden">
-            <PopoverWhoSpoke
+            <ButtonWhoSpoke
               entries={whoSpokeEntries}
               reportSlug={report.report_slug}
               align="end"

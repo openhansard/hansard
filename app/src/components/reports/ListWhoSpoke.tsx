@@ -5,15 +5,35 @@ import {
 } from '@/components/reports/ListTimelineReadings'
 import { buildSpeechAnchorId, cn } from '@/lib/utils'
 import type { WhoSpokeEntry } from '@/lib/whoSpoke'
-import type { MouseEvent } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
 
 interface RowWhoSpokeProps {
   entry: WhoSpokeEntry
+  isCurrent: boolean
   onPick: (entry: WhoSpokeEntry) => void
 }
 
-// NOTE: the Timeline's rail (ListTimelineReadings) with a Member on each row in place of a reading. The name is an anchor to the Member's first paragraph on this page; a plain click lands there through onPick, and a click with a modifier key keeps the browser's own new tab.
-function RowWhoSpoke({ entry, onPick }: RowWhoSpokeProps) {
+// Scrolls the list, never the page, so that a row out of its sight sits in the middle
+function keepRowInView(row: HTMLElement) {
+  const box = row.closest<HTMLElement>('[data-who-spoke-list]')
+  if (!box) return
+  const isAbove = row.offsetTop < box.scrollTop
+  const isBelow =
+    row.offsetTop + row.offsetHeight > box.scrollTop + box.clientHeight
+  if (isAbove || isBelow) box.scrollTop = row.offsetTop - box.clientHeight / 2
+}
+
+// NOTE: the Timeline's rail (ListTimelineReadings) with a turn on each row in place of a reading. The name is an anchor to the turn's first paragraph on this page; a plain click lands there through onPick, and a click with a modifier key keeps the browser's own new tab.
+function RowWhoSpoke({ entry, isCurrent, onPick }: RowWhoSpokeProps) {
+  const rowRef = useRef<HTMLLIElement>(null)
+
+  useEffect(
+    function showCurrentRow() {
+      if (isCurrent && rowRef.current) keepRowInView(rowRef.current)
+    },
+    [isCurrent]
+  )
+
   function pickMember(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -21,17 +41,21 @@ function RowWhoSpoke({ entry, onPick }: RowWhoSpokeProps) {
   }
 
   return (
-    <li className={cn(RAIL_ITEM_CLASS_NAME, 'after:bg-border')}>
+    <li ref={rowRef} className={cn(RAIL_ITEM_CLASS_NAME, 'after:bg-border')}>
       {entry.isLinked ? (
         <a
           href={`#${buildSpeechAnchorId(entry.ordinal)}`}
           onClick={pickMember}
+          aria-current={isCurrent ? 'location' : undefined}
           className={cn(
             READING_CLASS_NAME,
-            'text-link visited:text-visited hover:bg-muted active:bg-muted focus-visible:outline-ring outline-hidden focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid'
+            'text-link visited:text-visited hover:bg-muted active:bg-muted focus-visible:outline-ring outline-hidden focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid',
+            isCurrent && 'text-foreground visited:text-foreground'
           )}
         >
-          <span className="font-medium">{entry.name}</span>
+          <span className={cn('font-medium', isCurrent && 'font-semibold')}>
+            {entry.name}
+          </span>
           {entry.printedBesideName !== '' && (
             <span className={LABEL_CLASS_NAME}>{entry.printedBesideName}</span>
           )}
@@ -47,14 +71,24 @@ function RowWhoSpoke({ entry, onPick }: RowWhoSpokeProps) {
 
 interface ListWhoSpokeProps {
   entries: WhoSpokeEntry[]
+  currentOrdinal?: number | null
   onPick: (entry: WhoSpokeEntry) => void
 }
 
-export function ListWhoSpoke({ entries, onPick }: ListWhoSpokeProps) {
+export function ListWhoSpoke({
+  entries,
+  currentOrdinal,
+  onPick,
+}: ListWhoSpokeProps) {
   return (
     <ol className="p-1">
       {entries.map((entry) => (
-        <RowWhoSpoke key={entry.ordinal} entry={entry} onPick={onPick} />
+        <RowWhoSpoke
+          key={entry.ordinal}
+          entry={entry}
+          isCurrent={entry.ordinal === currentOrdinal}
+          onPick={onPick}
+        />
       ))}
     </ol>
   )
