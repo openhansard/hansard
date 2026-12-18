@@ -35,6 +35,7 @@ def test_the_tool_takes_the_endpoint_parameters_and_sorts_by_relevance() -> None
         "person_id",
         "act_sso_code",
         "ministry_slug",
+        "asked_by_person_id",
         "sort",
         "page",
         "page_size",

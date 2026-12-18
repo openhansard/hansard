@@ -234,6 +234,12 @@ MinistryFilterParameter = Annotated[
         description="Keeps the reports put to one ministry. The slug is the ministry's name in lower case with apostrophes dropped and hyphens between words, such as finance or prime-ministers-office."
     ),
 ]
+AskedByFilterParameter = Annotated[
+    Optional[PersonId],
+    Field(
+        description="Keeps the question reports one person asked, with every paragraph in them, the answer included. Add person_id to keep only that person's own paragraphs. The id is person_id in get_all_persons."
+    ),
+]
 SortParameter = Annotated[
     SearchSortParameter,
     Field(
@@ -628,6 +634,7 @@ def search_speeches(
     ] = None,
     act_sso_code: ActFilterParameter = None,
     ministry_slug: MinistryFilterParameter = None,
+    asked_by_person_id: AskedByFilterParameter = None,
     sort: SortParameter = SearchSort.RELEVANCE,
     page: SearchPageParameter = 1,
     page_size: PageSizeParameter = _DEFAULT_PAGE_SIZE,
@@ -652,7 +659,7 @@ def search_speeches(
             constituency,
             act_sso_code,
             ministry_slug,
-            None,
+            asked_by_person_id,
         )
     return _get_tool_answer(
         partial(
@@ -669,7 +676,7 @@ def search_speeches(
                 report_slug,
                 act_sso_code,
                 ministry_slug,
-                None,
+                asked_by_person_id,
                 sort,
                 page,
                 page_size,
@@ -758,6 +765,7 @@ def search_report_matches(
     person_id: PersonFilterParameter = None,
     act_sso_code: ActFilterParameter = None,
     ministry_slug: MinistryFilterParameter = None,
+    asked_by_person_id: AskedByFilterParameter = None,
     sort: SortParameter = SearchSort.RELEVANCE,
     page: SearchPageParameter = 1,
     page_size: PageSizeParameter = _DEFAULT_PAGE_SIZE,
@@ -773,7 +781,7 @@ def search_report_matches(
             person_id,
             act_sso_code,
             ministry_slug,
-            None,
+            asked_by_person_id,
         )
     return _get_tool_answer(
         partial(
@@ -788,7 +796,7 @@ def search_report_matches(
                 person_id,
                 act_sso_code,
                 ministry_slug,
-                None,
+                asked_by_person_id,
                 sort,
                 page,
                 page_size,
