@@ -806,16 +806,29 @@ def get_all_persons(
     session: Session,
 ) -> GetAllPersonsResponse:
     global _cached_all_persons
-    if parliament_number is not None or party is not None or constituency is not None:
+    cached_all_persons = _cached_all_persons
+    if cached_all_persons is None:
+        cached_all_persons = _get_uncached_all_persons(None, None, None, session)
+        _cached_all_persons = cached_all_persons
+    if parliament_number is None and party is None and constituency is None:
+        return cached_all_persons
+    matching_person_ids = {
+        membership.person_id
+        for membership in _get_matching_memberships(
+            parliament_number, party, constituency, session
+        )
+        if membership.person_id is not None
+    }
+    matching_persons = [
+        person
+        for person in cached_all_persons.persons
+        if person.person_id in matching_person_ids
+    ]
+    if len(matching_persons) != len(matching_person_ids):
         return _get_uncached_all_persons(
             parliament_number, party, constituency, session
         )
-    cached_all_persons = _cached_all_persons
-    if cached_all_persons is not None:
-        return cached_all_persons
-    uncached_all_persons = _get_uncached_all_persons(None, None, None, session)
-    _cached_all_persons = uncached_all_persons
-    return uncached_all_persons
+    return GetAllPersonsResponse(persons=matching_persons)
 
 
 def _get_parliament_person_membership_data(
