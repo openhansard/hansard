@@ -308,44 +308,70 @@ def _get_newest_first_speech_matches(
 ) -> _SpeechMatches:
     # NOTE: newest first is the latest Parliament's matches and then the older ones, so each range is counted up to what is left of the cap to place the page's offset in it, and the walk stops once it holds the page and 1,001 matches, so a common word reads and sorts only the latest Parliament's matches; the cap grows to the page's end when a page size above 20 reaches past the 1,001st match
     match_limit = max(_MAX_COUNTED_MATCHES + 1, offset + limit)
+    # NOTE: from offset 0 with limit covering the cap, the SELECT reads the same filtered rows up to the same cap as the COUNT unless a person or report list is set, because only the COUNT adds a Parliament date range then
+    is_counted_from_selected_rows = (
+        offset == 0
+        and limit >= match_limit
+        and membership_ids is None
+        and report_ids is None
+    )
     speeches: list[Speech] = []
     match_count = 0
     for date_range in _get_newest_first_date_ranges(
         parliament_number, date_from, date_to, session
     ):
-        range_match_count = CRUDSpeech(session).get_count_by_query_filtered(
-            query,
-            parliament_number,
-            date_range.date_from,
-            date_range.date_to,
-            report_type,
-            membership_ids,
-            constituency,
-            _get_excluded_speaker_patterns(constituency),
-            excluded_report_ids,
-            report_ids,
-            match_limit - match_count,
-        )
-        range_offset = max(offset - match_count, 0)
-        if len(speeches) < limit and range_offset < range_match_count:
-            speeches.extend(
-                CRUDSpeech(session).get_all_by_query_filtered(
-                    query,
-                    parliament_number,
-                    date_range.date_from,
-                    date_range.date_to,
-                    report_type,
-                    membership_ids,
-                    constituency,
-                    _get_excluded_speaker_patterns(constituency),
-                    excluded_report_ids,
-                    report_ids,
-                    SearchSort.DATE,
-                    limit - len(speeches),
-                    range_offset,
-                )
+        if is_counted_from_selected_rows:
+            range_speeches = CRUDSpeech(session).get_all_by_query_filtered(
+                query,
+                parliament_number,
+                date_range.date_from,
+                date_range.date_to,
+                report_type,
+                membership_ids,
+                constituency,
+                _get_excluded_speaker_patterns(constituency),
+                excluded_report_ids,
+                report_ids,
+                SearchSort.DATE,
+                limit - len(speeches),
+                0,
             )
-        match_count += range_match_count
+            speeches.extend(range_speeches)
+            match_count += len(range_speeches)
+        else:
+            range_match_count = CRUDSpeech(session).get_count_by_query_filtered(
+                query,
+                parliament_number,
+                date_range.date_from,
+                date_range.date_to,
+                report_type,
+                membership_ids,
+                constituency,
+                _get_excluded_speaker_patterns(constituency),
+                excluded_report_ids,
+                report_ids,
+                match_limit - match_count,
+            )
+            range_offset = max(offset - match_count, 0)
+            if len(speeches) < limit and range_offset < range_match_count:
+                speeches.extend(
+                    CRUDSpeech(session).get_all_by_query_filtered(
+                        query,
+                        parliament_number,
+                        date_range.date_from,
+                        date_range.date_to,
+                        report_type,
+                        membership_ids,
+                        constituency,
+                        _get_excluded_speaker_patterns(constituency),
+                        excluded_report_ids,
+                        report_ids,
+                        SearchSort.DATE,
+                        limit - len(speeches),
+                        range_offset,
+                    )
+                )
+            match_count += range_match_count
         if match_count == match_limit:
             break
     return _SpeechMatches(speeches, match_count)
