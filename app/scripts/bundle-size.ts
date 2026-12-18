@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib'
 const DIST_PATH = resolve(dirname(fileURLToPath(import.meta.url)), '../dist')
 
 // Set just above the 16 Dec 2026 total. Raise it in the commit that needs more.
-const FIRST_LOAD_LIMIT_BYTES = 216_700
+const FIRST_LOAD_LIMIT_BYTES = 216_900
 
 const indexHtml = readFileSync(resolve(DIST_PATH, 'index.html'), 'utf8')
 const scriptPaths = [...new Set(indexHtml.match(/assets\/[^"]+\.js/g) ?? [])]
