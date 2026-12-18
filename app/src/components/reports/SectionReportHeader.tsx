@@ -16,6 +16,7 @@ import {
   REPORT_HEADER_CLASS_NAME,
   REPORT_HEADER_MAIN_CLASS_NAME,
 } from '@/constants/reports/constants'
+import { useWhoSpoke } from '@/hooks/useWhoSpoke'
 import { isTimelineShown } from '@/lib/billTimeline'
 import { buildReportCitation } from '@/lib/citation'
 import { cn } from '@/lib/utils'
@@ -36,8 +37,15 @@ export function SectionReportHeader({
     report.bill !== null && isTimelineShown(report.bill) ? report.bill : null
   const whoSpokeEntries = getWhoSpokeEntries(report.speeches)
   const hasWhoSpoke = isWhoSpokeShown(report, whoSpokeEntries)
+  const { isHidden: isWhoSpokeHidden } = useWhoSpoke()
   return (
-    <div className={REPORT_HEADER_CLASS_NAME}>
+    <div
+      className={cn(
+        REPORT_HEADER_CLASS_NAME,
+        // The open Who spoke column fills the right side, so the rule runs over it too
+        hasWhoSpoke && !isWhoSpokeHidden && 'xl:after:max-w-none'
+      )}
+    >
       <BreadcrumbReport sittingDate={report.sitting_date} />
       <div className={REPORT_HEADER_MAIN_CLASS_NAME}>
         <div className="mb-0.5 flex">

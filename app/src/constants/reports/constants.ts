@@ -326,8 +326,9 @@ export const PREVIOUS_REPORT_LABEL = 'Previous report'
 export const NEXT_REPORT_LABEL = 'Next report'
 export const BACK_TO_SITTING_LABEL = 'Back to the sitting'
 
+// The rule ends where the text ends, because its 70ch is measured in the font it inherits, as the text column's is
 export const REPORT_HEADER_CLASS_NAME =
-  'border-separator grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-2 border-b pb-4 sm:gap-x-4 sm:gap-y-3'
+  'after:border-separator relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-2 pb-4 after:absolute after:inset-x-0 after:bottom-0 after:max-w-[70ch] after:border-b in-data-[width=wide]:after:max-w-none sm:gap-x-4 sm:gap-y-3'
 export const REPORT_HEADER_TRAIL_CLASS_NAME =
   'col-start-1 row-start-1 self-center sm:col-span-2'
 export const REPORT_HEADER_MAIN_CLASS_NAME =
