@@ -26,7 +26,7 @@ function keepRowInView(row: HTMLElement) {
   if (isAbove || isBelow) box.scrollTop = row.offsetTop - box.clientHeight / 2
 }
 
-// NOTE: the Timeline's rail (ListTimelineReadings) with a turn on each row in place of a reading. The name is an anchor to the turn's first paragraph on this page; a plain click lands there through onPick, and a click with a modifier key keeps the browser's own new tab. An office holder's name is semibold on every row, and the row being read takes the Timeline's tinted row and dark dot, so bold means only the office. Royce's ruling of 18 Dec 2026, inbox round 174 draft 6.
+// NOTE: the Timeline's rail (ListTimelineReadings) with a turn on each row in place of a reading. The name is an anchor to the turn's first paragraph on this page; a plain click lands there through onPick, and a click with a modifier key keeps the browser's own new tab. An office holder's name is semibold on every row, and bold in dark mode, where a Mac draws light text on a dark page thicker and semibold barely stands out from the rest. The row being read takes the Timeline's tinted row and dark dot, so bold means only the office. Royce's rulings of 18 Dec 2026: inbox round 174 draft 6, then bold in dark mode in chat.
 function RowWhoSpoke({ entry, isCurrent, onPick }: RowWhoSpokeProps) {
   const rowRef = useRef<HTMLLIElement>(null)
 
@@ -65,7 +65,11 @@ function RowWhoSpoke({ entry, isCurrent, onPick }: RowWhoSpokeProps) {
               : 'hover:bg-muted active:bg-muted'
           )}
         >
-          <span className={cn(entry.isOfficeHolder && 'font-semibold')}>
+          <span
+            className={cn(
+              entry.isOfficeHolder && 'font-semibold dark:font-bold'
+            )}
+          >
             {entry.name}
           </span>
         </a>
