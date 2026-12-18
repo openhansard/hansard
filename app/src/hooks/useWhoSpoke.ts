@@ -9,9 +9,9 @@ const whoSpokeStore = createListenerStore()
 
 function readStoredIsHidden(): boolean {
   try {
-    return localStorage.getItem(WHO_SPOKE_HIDDEN_STORAGE_KEY) === 'true'
+    return localStorage.getItem(WHO_SPOKE_HIDDEN_STORAGE_KEY) !== 'false'
   } catch {
-    return false
+    return true
   }
 }
 
