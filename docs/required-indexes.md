@@ -52,8 +52,8 @@ The superseded October plans, timings, and per-table local plans live in the [la
 | `uq_report_asker_repeat_report_asker_id_kept_report_id` | `report_asker_repeat` | `UNIQUE (report_asker_id, kept_report_id)` | `c9e3a7d5f2b8` | `GET /people/{person_id}`, `GET /people/{person_id}/reports` (anti-join), and `GET /reports/{report_slug}`. |
 | `ix_report_asker_repeat_kept_report_id` | `report_asker_repeat` | `(kept_report_id)` | `c9e3a7d5f2b8` | `GET /reports/{report_slug}` (reverse continuation note). |
 | `ix_report_search_report_id` | `report_search` | `UNIQUE (report_id)` | `d4a91c7e5b28` | Joins report rows and enables `REFRESH MATERIALIZED VIEW CONCURRENTLY`. |
-| `ix_report_search_search_tsv` | `report_search` | `GIN (search_tsv)` | `d4a91c7e5b28` | `GET /search/report-matches` ("most of the words" OR filter). |
-| `ix_report_search_word_lexeme` | `report_search_word` | `UNIQUE (lexeme)` | `d4a91c7e5b28` | `GET /search/report-matches` document-frequency lookup and concurrent refresh. |
+| `ix_report_search_search_tsv` | `report_search` | `GIN (search_tsv)` | `d4a91c7e5b28` | `GET /search/report-matches` prefilter for wildcard groups and person-filtered searches. |
+| `ix_report_search_word_lexeme` | `report_search_word` | `UNIQUE (lexeme)` | `d4a91c7e5b28`, `f8a4c2e19b37` | `GET /search/report-matches` candidate lookup, mention counts, document frequency, and concurrent refresh. |
 
 ### Report links, leave, seats, bills, Acts, offices, attached files, divisions, and minutes
 
