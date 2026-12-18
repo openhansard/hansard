@@ -1101,9 +1101,6 @@ def get_person_reports(
     report_id_to_speech_count = CRUDSpeech(
         session
     ).get_report_id_to_speech_count_by_membership_ids(membership_ids)
-    report_id_to_first_speech_ordinal = CRUDSpeech(
-        session
-    ).get_report_id_to_first_speech_ordinal_by_membership_ids(membership_ids)
     taken_down_report_ids = get_taken_down_report_ids(session)
     visible_report_ids = set(report_id_to_speech_count).difference(
         taken_down_report_ids
@@ -1133,6 +1130,11 @@ def get_person_reports(
         list(visible_report_ids)
     )
     page_report_ids = report_ids[:page_size]
+    report_id_to_first_speech_ordinal = CRUDSpeech(
+        session
+    ).get_report_id_to_first_speech_ordinal_by_membership_ids_and_report_ids(
+        membership_ids, page_report_ids
+    )
     report_id_to_report = {
         report.id: report for report in CRUDReport(session).get_by_ids(page_report_ids)
     }
