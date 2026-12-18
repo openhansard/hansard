@@ -45,3 +45,7 @@ The Seats page dropped the chamber drawing after Royce picked one row per party 
 ## Amendment, 9 Dec 2026, again
 
 Royce asked to "rethink the party colors to fit our UI" and picked the site-matched draft (inbox round 153, Draft 1). Each party keeps its hue family at the site accents' lightness and chroma, taking matching site colours: crest red for reds, pale sky blue for PAP and SDP white, sky blue for Workers' Party, table timber for Labour Front, and lawn for Singapore Alliance. Squares drop their 1px edge, reaching 3:1 on the card through at least one half (where white or yellow cannot, the other half carries it). The 7 Dec sg-elections.com/wp.sg values and 1px edge are superseded; `app/src/palette/palette.ts` and `/about/palette` hold the current values.
+
+## Amendment, 18 Dec 2026
+
+Royce found the Workers' Party's solid sky blue too close to the People's Action Party's blue half to tell apart at a glance, and allowed colours other than a party's official one. The Workers' Party square now splits on the diagonal, sky blue over yellow. The yellow is the median of the yellow hammer in the party's ballot symbol on sg-elections.com, taken from its 55 px image, at the site accents' lightness. No logo shape is drawn, only colour. The People's Action Party square is unchanged.

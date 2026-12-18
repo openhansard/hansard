@@ -101,7 +101,6 @@ const PAIRS: Pair[] = [
   ...pairs('chamber-no-party', SURFACES, UI_MINIMUM),
   ...pairs('chamber-speaker', ['card'], UI_MINIMUM),
   ...[
-    'party-wp',
     'party-psp',
     'party-spa',
     'party-labour-front',
@@ -117,6 +116,7 @@ const PAIRS: Pair[] = [
 // can't reach 3:1 and still read as white or yellow.
 const SPLIT_SQUARES: [string, string][] = [
   ['party-pap', 'party-pap-bottom-left'],
+  ['party-wp', 'party-wp-bottom-left'],
   ['party-barisan', 'party-barisan-bottom-left'],
   ['party-sdp', 'party-sdp-bottom-left'],
   ['party-spp', 'party-spp-bottom-left'],

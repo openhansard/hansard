@@ -679,6 +679,21 @@ export const COLOURS = [
     derivedFrom: 'umno-yellow',
     derivation: 'L 0.86, C 0.13',
   },
+  { name: 'wp-yellow', hex: '#ffce27', source: 'sg-elections' },
+  {
+    name: 'wp-yellow-79',
+    hex: '#e3b530',
+    source: 'sg-elections',
+    derivedFrom: 'wp-yellow',
+    derivation: 'L 0.79, C 0.15',
+  },
+  {
+    name: 'wp-yellow-84',
+    hex: '#edc548',
+    source: 'sg-elections',
+    derivedFrom: 'wp-yellow',
+    derivation: 'L 0.84, C 0.15',
+  },
   { name: 'progressive-party-band', hex: '#7689ed', source: 'sg-elections' },
   {
     name: 'progressive-party-band-58',
@@ -1107,6 +1122,12 @@ export const TOKENS: readonly Token[] = [
     group: 'accents',
     light: 'sky-blue-58',
     dark: 'sky-blue-82',
+  },
+  {
+    name: 'party-wp-bottom-left',
+    group: 'accents',
+    light: 'wp-yellow-79',
+    dark: 'wp-yellow-84',
   },
   {
     name: 'party-barisan',

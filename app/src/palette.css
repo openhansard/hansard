@@ -81,6 +81,9 @@
   --umno-yellow: #f9ec03;
   --umno-yellow-84: #d6d064;
   --umno-yellow-86: #ddd66b;
+  --wp-yellow: #ffce27;
+  --wp-yellow-79: #e3b530;
+  --wp-yellow-84: #edc548;
   --progressive-party-band: #7689ed;
   --progressive-party-band-58: #6474c1;
   --progressive-party-band-72: #90a0e4;
@@ -152,6 +155,7 @@
   --party-pap: var(--sky-blue-84);
   --party-pap-bottom-left: var(--pap-blue-40);
   --party-wp: var(--sky-blue-58);
+  --party-wp-bottom-left: var(--wp-yellow-79);
   --party-barisan: var(--barisan-blue-40);
   --party-barisan-bottom-left: var(--crest-red-55);
   --party-sdp: var(--crest-red-55);
@@ -238,6 +242,7 @@
   --party-pap: var(--sky-blue-96);
   --party-pap-bottom-left: var(--pap-blue-50);
   --party-wp: var(--sky-blue-82);
+  --party-wp-bottom-left: var(--wp-yellow-84);
   --party-barisan: var(--barisan-blue-57);
   --party-barisan-bottom-left: var(--crest-red-70);
   --party-sdp: var(--crest-red-70);
@@ -325,6 +330,7 @@
     --party-pap: var(--sky-blue-84);
     --party-pap-bottom-left: var(--pap-blue-40);
     --party-wp: var(--sky-blue-58);
+    --party-wp-bottom-left: var(--wp-yellow-79);
     --party-barisan: var(--barisan-blue-40);
     --party-barisan-bottom-left: var(--crest-red-55);
     --party-sdp: var(--crest-red-55);

@@ -79,7 +79,8 @@ export const SEATS_NOTES: Record<string, SeatsNote> = {
 export const PARTY_SQUARE_CLASS_NAMES: Record<string, string> = {
   "People's Action Party":
     'bg-linear-to-tr from-party-pap-bottom-left from-[calc(50%-0.5px)] to-party-pap to-[calc(50%+0.5px)]',
-  "Workers' Party": 'bg-party-wp',
+  "Workers' Party":
+    'bg-linear-to-tr from-party-wp-bottom-left from-[calc(50%-0.5px)] to-party-wp to-[calc(50%+0.5px)]',
   'Barisan Sosialis':
     'bg-linear-to-tr from-party-barisan-bottom-left from-[calc(50%-0.5px)] to-party-barisan to-[calc(50%+0.5px)]',
   'Singapore Democratic Party':
