@@ -75,7 +75,12 @@ export function SectionWhoSpoke({
   return (
     <div
       ref={textRef}
-      className={cn('relative', isColumnShown && 'xl:pr-75 print:pr-0')}
+      className={cn(
+        'relative',
+        // Standard width keeps the strip when the list is hidden, so the text does not shift; Wide gives it to the text
+        hasColumn && 'xl:in-data-[width=standard]:pr-75 print:pr-0',
+        isColumnShown && 'xl:pr-75 print:pr-0'
+      )}
     >
       {children}
       {isColumnShown && (
