@@ -68,6 +68,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePersonMatches } from '@/hooks/usePersonMatches'
 import { getNamedAct } from '@/lib/actName'
+import { countSearchResultClick } from '@/lib/analytics'
 import { getToday } from '@/lib/format'
 import { getNamedPerson } from '@/lib/personName'
 import { canOfferReportMatchesLink } from '@/lib/reportMatchesLink'
@@ -720,7 +721,7 @@ export const Route = createFileRoute('/search')({
     }
 
     return (
-      <div className="space-y-8">
+      <div className="space-y-8" onClick={countSearchResultClick}>
         <PageHeader
           title="Search"
           breadcrumb={

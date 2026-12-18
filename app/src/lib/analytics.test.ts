@@ -1,4 +1,8 @@
-import { getCountedPath, isReturningVisit } from '@/lib/analytics'
+import {
+  getCountedPath,
+  isReturningVisit,
+  isSearchResultPath,
+} from '@/lib/analytics'
 import { describe, expect, it } from 'vitest'
 
 describe('getCountedPath', () => {
@@ -30,5 +34,20 @@ describe('isReturningVisit', () => {
 
   it('is true when the last visit was on an earlier day', () => {
     expect(isReturningVisit('Fri Nov 06 2026', 'Sat Nov 07 2026')).toBe(true)
+  })
+})
+
+describe('isSearchResultPath', () => {
+  it('is true for a report', () => {
+    expect(isSearchResultPath('/reports/oral-answer-4271')).toBe(true)
+  })
+
+  it('is true for a person', () => {
+    expect(isSearchResultPath('/people/255-gan-kim-yong')).toBe(true)
+  })
+
+  it('is false for the people index and the search page', () => {
+    expect(isSearchResultPath('/people')).toBe(false)
+    expect(isSearchResultPath('/search')).toBe(false)
   })
 })

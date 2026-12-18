@@ -6,5 +6,6 @@ export enum AnalyticsEvent {
   SEARCH_RATE_LIMITED = 'search-rate-limited',
   SEARCH_NOTE_LINK = 'search-note-link',
   SEARCH_REPORT_MATCHES_LINK = 'search-report-matches-link',
+  SEARCH_RESULT_CLICK = 'search-result-click',
   RETURNING_VISIT = 'returning-visit',
 }

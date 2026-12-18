@@ -9,9 +9,11 @@ import {
   COUNTED_REPORT_QUERY_KEYS,
   LAST_VISIT_STORAGE_KEY,
   QUERY_COUNTED_PATH_PREFIX,
+  SEARCH_RESULT_PATH_PREFIXES,
 } from '@/constants/analytics/constants'
 import { AnalyticsEvent } from '@/constants/analytics/enums'
 import { ANALYTICS_URL } from '@/constants/constants'
+import type { MouseEvent } from 'react'
 
 interface GoatCounterCountOptions {
   path: string
@@ -92,6 +94,21 @@ export function countPageView(pathname: string, searchStr: string): void {
 
 export function countEvent(name: AnalyticsEvent): void {
   sendCount({ path: name, event: true })
+}
+
+export function isSearchResultPath(pathname: string): boolean {
+  return SEARCH_RESULT_PATH_PREFIXES.some((prefix) =>
+    pathname.startsWith(prefix)
+  )
+}
+
+export function countSearchResultClick(event: MouseEvent<HTMLElement>): void {
+  if (!(event.target instanceof Element)) return
+  const link = event.target.closest('a')
+  if (link === null || link.origin !== window.location.origin) return
+  if (isSearchResultPath(link.pathname)) {
+    countEvent(AnalyticsEvent.SEARCH_RESULT_CLICK)
+  }
 }
 
 export function isReturningVisit(
