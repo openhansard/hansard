@@ -1,4 +1,3 @@
-import hashlib
 from datetime import date
 from functools import reduce
 from itertools import combinations
@@ -48,22 +47,10 @@ from utils.text_search import (
 _FOUND_WEIGHT = literal_column("'C'")
 _FOUND_WEIGHT_FILTER = literal_column("'{c}'")
 _NO_WORDS_VECTOR = literal_column("''::tsvector")
-_NO_FOUND_WORDS = 0
 _NO_FOUND_UNITS = 0
 _NO_TITLE_BONUS = 0
 _NO_POSITIONS = 0
 _NO_REPORTS = 0
-_ONE_FOUND_UNIT = 1
-_WORD_COLUMN_HASH_LENGTH = 12
-_LEXEME_SEPARATOR = "|"
-_PLAIN_TEXT_SEPARATOR = " "
-_PLAIN_WORD_ALIAS = "plain_word"
-_FOUND_WORD_ALIAS = "found_word"
-_FOUND_WORDS_SUBQUERY_NAME = "found_words"
-_FOUND_WORDS_KIND = "words"
-_FOUND_MENTIONS_KIND = "mentions"
-_FOUND_PLAIN_KIND = "plain"
-_FOUND_VECTOR_COLUMN = "found"
 _IDF_SMOOTHING = 0.5
 
 
@@ -210,259 +197,53 @@ def _get_member_paragraphs(
     return statement.subquery()
 
 
-def _get_word_column_label(lexemes: tuple[str, ...], kind: str) -> str:
-    digest = hashlib.sha1(
-        _LEXEME_SEPARATOR.join(lexemes).encode(), usedforsecurity=False
-    ).hexdigest()[:_WORD_COLUMN_HASH_LENGTH]
-    return f"w{digest}_{kind}"
-
-
-def _get_unit_lexeme_sets(group: ReportSearchGroup) -> list[tuple[str, ...]]:
-    return list(
-        dict.fromkeys(
-            unit.lexemes for unit in group.positive_units if unit.lexemes != ()
-        )
-    )
-
-
-def _is_word_table_prefilter(group: ReportSearchGroup) -> bool:
-    # NOTE: a wildcard prefilter is a prefix such as 'crim':*, which the word table cannot answer without a prefix scan, so wildcard groups keep the GIN prefilter on report_search
-    terms = [
-        term
-        for unit in (*group.positive_units, *group.excluded_units)
-        for term in unit.terms
-    ]
-    return group.positive_units != () and not any(term.is_wildcard for term in terms)
-
-
-def _get_plain_texts(unit: ReportSearchUnit) -> tuple[str, ...]:
-    return tuple(
-        sorted(
-            {
-                _PLAIN_TEXT_SEPARATOR.join(
-                    term.words if term.split_words == () else term.split_words
-                )
-                for term in unit.terms
-            }
-        )
-    )
-
-
-def _get_plain_lexeme_array(unit: ReportSearchUnit) -> ColumnElement:
-    # NOTE: plainto_tsquery makes an AND of the lexemes to_tsvector makes of the same text, so this array holds the prefilter's words for the unit
-    return reduce(
-        lambda left, right: left.op("||")(right),
-        [
-            func.tsvector_to_array(
-                func.to_tsvector(TEXT_SEARCH_CONFIGURATION, literal(plain_text, Text))
-            )
-            for plain_text in _get_plain_texts(unit)
-        ],
-    )
-
-
-def _get_excluded_word_units(group: ReportSearchGroup) -> list[ReportSearchUnit]:
-    return [unit for unit in group.excluded_units if not unit.is_paragraph_scoped]
-
-
-def _get_found_words(
-    group: ReportSearchGroup, is_word_table_prefilter: bool
-) -> Subquery:
-    found_word = (
-        func.unnest(
-            col(ReportSearchWord.report_ids), col(ReportSearchWord.mention_counts)
-        )
-        .table_valued("report_id", "mention_count")
-        .render_derived(name=_FOUND_WORD_ALIAS)
-    )
-    columns: list[ColumnElement] = []
-    lexeme_sets = _get_unit_lexeme_sets(group)
-    if is_word_table_prefilter:
-        lexeme_sets = list(
-            dict.fromkeys(
-                [
-                    *lexeme_sets,
-                    *[unit.lexemes for unit in _get_excluded_word_units(group)],
-                ]
-            )
-        )
-    for lexemes in lexeme_sets:
-        is_unit_word = col(ReportSearchWord.lexeme) == any_(_get_lexeme_array(lexemes))
-        columns.append(
-            func.count()
-            .filter(is_unit_word)
-            .label(_get_word_column_label(lexemes, _FOUND_WORDS_KIND))
-        )
-        columns.append(
-            func.max(found_word.c.mention_count)
-            .filter(is_unit_word)
-            .label(_get_word_column_label(lexemes, _FOUND_MENTIONS_KIND))
-        )
-    fetched_lexemes: ColumnElement = _get_lexeme_array(
-        tuple(sorted({lexeme for lexemes in lexeme_sets for lexeme in lexemes}))
-    )
-    if is_word_table_prefilter:
-        plain_texts_to_unit = {
-            _get_plain_texts(unit): unit for unit in group.positive_units
-        }
-        for plain_texts, unit in plain_texts_to_unit.items():
-            plain_lexeme_array = _get_plain_lexeme_array(unit)
-            columns.append(
-                func.count()
-                .filter(col(ReportSearchWord.lexeme) == any_(plain_lexeme_array))
-                .label(_get_word_column_label(plain_texts, _FOUND_PLAIN_KIND))
-            )
-            fetched_lexemes = fetched_lexemes.op("||")(plain_lexeme_array)
-    return (
-        select(found_word.c.report_id, *columns)
-        .select_from(ReportSearchWord)
-        .join(found_word, literal(True))
-        .where(col(ReportSearchWord.lexeme) == any_(fetched_lexemes))
-        .group_by(found_word.c.report_id)
-        .subquery(_FOUND_WORDS_SUBQUERY_NAME)
-    )
-
-
-def _is_plain_unit_present(
-    unit: ReportSearchUnit, found_words: Subquery
-) -> ColumnElement:
-    plain_lexeme_array = _get_plain_lexeme_array(unit)
-    plain_word = func.unnest(plain_lexeme_array).column_valued(_PLAIN_WORD_ALIAS)
-    distinct_word_count = select(
-        func.count(func.distinct(plain_word))
-    ).scalar_subquery()
-    return (
-        func.coalesce(
-            found_words.c[
-                _get_word_column_label(_get_plain_texts(unit), _FOUND_PLAIN_KIND)
-            ],
-            _NO_FOUND_WORDS,
-        )
-        == distinct_word_count
-    )
-
-
-def _get_prefilter_from_counts(
-    group: ReportSearchGroup,
-    found_words: Subquery,
-    max_prefilter_combination_count: int,
-) -> ColumnElement:
-    filters: list[ColumnElement] = []
-    if group.counted_units != ():
-        present_unit_count = reduce(
-            lambda left, right: left + right,
-            [
-                cast(_is_plain_unit_present(unit, found_words), Integer)
-                for unit in group.counted_units
-            ],
-        )
-        is_any_unit_enough = (
-            group.min_counted_unit_count == _ONE_FOUND_UNIT
-            or comb(len(group.counted_units), group.min_counted_unit_count)
-            > max_prefilter_combination_count
-        )
-        min_present_unit_count = (
-            _ONE_FOUND_UNIT if is_any_unit_enough else group.min_counted_unit_count
-        )
-        filters.append(present_unit_count >= min_present_unit_count)
-    filters.extend(
-        _is_plain_unit_present(unit, found_words) for unit in group.required_units
-    )
-    filters.extend(
-        not_(
-            func.coalesce(
-                found_words.c[_get_word_column_label(unit.lexemes, _FOUND_WORDS_KIND)],
-                _NO_FOUND_WORDS,
-            )
-            == len(unit.lexemes)
-        )
-        for unit in _get_excluded_word_units(group)
-    )
-    return and_(*filters)
-
-
 def _get_candidates(
     group: ReportSearchGroup,
     membership_ids: Optional[list[int]],
     report_filters: list[ColumnElement],
     max_prefilter_combination_count: int,
 ) -> Subquery:
-    # NOTE: OFFSET 0 keeps the subquery whole, so word counts or found vectors are built once per report rather than in every check that reads them
-    if membership_ids is not None:
-        report_vector_filters = _get_report_vector_filters(
-            group, max_prefilter_combination_count
-        )
-        member_paragraphs = _get_member_paragraphs(group, membership_ids)
+    report_vector_filters = _get_report_vector_filters(
+        group, max_prefilter_combination_count
+    )
+    # NOTE: OFFSET 0 keeps the subquery whole, so the found vector is built once per report rather than in every check that reads it
+    if membership_ids is None:
         statement = (
             select(  # pyright: ignore[reportCallIssue]
-                member_paragraphs.c.report_id,
-                member_paragraphs.c.character_count,
+                ReportSearch.report_id,
+                ReportSearch.character_count,
                 Report.title_tsv,
                 Report.title,
                 Report.sitting_date,
-                member_paragraphs.c.found,
+                _get_found_vector(
+                    ReportSearch.search_tsv,  # pyright: ignore[reportArgumentType]
+                    _get_group_lexemes(group),
+                ).label("found"),
             )
-            .select_from(member_paragraphs)
-            .join(ReportSearch, ReportSearch.report_id == member_paragraphs.c.report_id)
-            .join(Report, Report.id == member_paragraphs.c.report_id)
+            .join(Report, Report.id == ReportSearch.report_id)
             .where(*report_vector_filters)
             .where(*report_filters)
             .offset(0)
         )
         return statement.subquery()
-    lexeme_sets = _get_unit_lexeme_sets(group)
-    if _is_word_table_prefilter(group):
-        found_words = _get_found_words(group, is_word_table_prefilter=True)
-        statement = (
-            select(  # pyright: ignore[reportCallIssue]
-                found_words.c.report_id,
-                ReportSearch.character_count,
-                Report.title_tsv,
-                Report.title,
-                Report.sitting_date,
-                *[
-                    found_words.c[_get_word_column_label(lexemes, kind)]
-                    for lexemes in lexeme_sets
-                    for kind in (_FOUND_WORDS_KIND, _FOUND_MENTIONS_KIND)
-                ],
-            )
-            .select_from(found_words)
-            .join(ReportSearch, ReportSearch.report_id == found_words.c.report_id)
-            .join(Report, Report.id == found_words.c.report_id)
-            .where(
-                _get_prefilter_from_counts(
-                    group, found_words, max_prefilter_combination_count
-                )
-            )
-            .where(*report_filters)
-            .offset(0)
-        )
-        return statement.subquery()
-    report_vector_filters = _get_report_vector_filters(
-        group, max_prefilter_combination_count
-    )
+    member_paragraphs = _get_member_paragraphs(group, membership_ids)
     statement = (
         select(  # pyright: ignore[reportCallIssue]
-            ReportSearch.report_id,
-            ReportSearch.character_count,
+            member_paragraphs.c.report_id,
+            member_paragraphs.c.character_count,
             Report.title_tsv,
             Report.title,
             Report.sitting_date,
+            member_paragraphs.c.found,
         )
-        .join(Report, Report.id == ReportSearch.report_id)
+        .select_from(member_paragraphs)
+        .join(ReportSearch, ReportSearch.report_id == member_paragraphs.c.report_id)
+        .join(Report, Report.id == member_paragraphs.c.report_id)
         .where(*report_vector_filters)
         .where(*report_filters)
+        .offset(0)
     )
-    if lexeme_sets != []:
-        found_words = _get_found_words(group, is_word_table_prefilter=False)
-        statement = statement.add_columns(
-            *[
-                found_words.c[_get_word_column_label(lexemes, kind)]
-                for lexemes in lexeme_sets
-                for kind in (_FOUND_WORDS_KIND, _FOUND_MENTIONS_KIND)
-            ]
-        ).outerjoin(found_words, found_words.c.report_id == ReportSearch.report_id)
-    return statement.offset(0).subquery()
+    return statement.subquery()
 
 
 def _get_title_match(unit: ReportSearchUnit, candidates: Subquery) -> ColumnElement:
@@ -498,12 +279,7 @@ def _get_unit_match(
     membership_ids: Optional[list[int]],
 ) -> ColumnElement:
     if not unit.is_paragraph_scoped:
-        if _FOUND_VECTOR_COLUMN in candidates.c:
-            return candidates.c.found.op("@@")(get_report_search_unit_tsquery(unit))
-        return func.coalesce(
-            candidates.c[_get_word_column_label(unit.lexemes, _FOUND_WORDS_KIND)],
-            _NO_FOUND_WORDS,
-        ) == len(unit.lexemes)
+        return candidates.c.found.op("@@")(get_report_search_unit_tsquery(unit))
     if membership_ids is not None:
         return _get_paragraph_match(unit, candidates, membership_ids)
     return or_(
@@ -573,26 +349,6 @@ def _get_report_search_figures(max_character_count: int) -> CTE:
     )
 
 
-def _get_position_count(
-    unit: ReportSearchUnit, candidates: Subquery, lexeme_array: ColumnElement
-) -> ColumnElement:
-    if _FOUND_VECTOR_COLUMN in candidates.c:
-        found_lexeme = (
-            func.unnest(candidates.c.found)
-            .table_valued("lexeme", "positions", "weights")
-            .alias()
-        )
-        return (
-            select(func.max(func.cardinality(found_lexeme.c.positions)))
-            .select_from(found_lexeme)
-            .where(found_lexeme.c.lexeme == any_(lexeme_array))
-            .scalar_subquery()
-        )
-    if unit.lexemes == ():
-        return literal(None)
-    return candidates.c[_get_word_column_label(unit.lexemes, _FOUND_MENTIONS_KIND)]
-
-
 def _get_unit_score(
     unit: ReportSearchUnit,
     candidates: Subquery,
@@ -603,7 +359,17 @@ def _get_unit_score(
     max_character_count: int,
 ) -> ColumnElement:
     lexeme_array = _get_lexeme_array(unit.lexemes)
-    position_count = _get_position_count(unit, candidates, lexeme_array)
+    found_lexeme = (
+        func.unnest(candidates.c.found)
+        .table_valued("lexeme", "positions", "weights")
+        .alias()
+    )
+    position_count = (
+        select(func.max(func.cardinality(found_lexeme.c.positions)))
+        .select_from(found_lexeme)
+        .where(found_lexeme.c.lexeme == any_(lexeme_array))
+        .scalar_subquery()
+    )
     # NOTE: a word in the title counts as more mentions before saturation, so it lifts a short report more than a long debate
     term_frequency = func.coalesce(position_count, _NO_POSITIONS) + case(
         (_get_title_match(unit, candidates), title_mention_bonus),
