@@ -50,7 +50,7 @@ function getFirstSpeechPerTurn(speeches: SpeechData[]): SpeechData[] {
   return firstSpeeches
 }
 
-// NOTE: one entry per turn, in order, each at the turn's first paragraph, so a Member who speaks again is listed again. Royce's ruling of 17 Dec 2026, replacing one entry per Member. The presiding officer is left out, and a speaker the archive could not link to a person, such as An hon. Member, appears as printed. Offices always show, but constituencies show only when every linked Member has one when first speaking, because the record prints an asker's question under a bare name and a list with one constituency reads as a fault. Royce's ruling of 5 Dec 2026.
+// NOTE: one entry per turn, in order, each at the turn's first paragraph, so a Member who speaks again is listed again, under the constituency or office the record printed at their first turn, since it prints it only once. Royce's ruling of 18 Dec 2026. Royce's ruling of 17 Dec 2026, replacing one entry per Member. The presiding officer is left out, and a speaker the archive could not link to a person, such as An hon. Member, appears as printed. Offices always show, but constituencies show only when every linked Member has one when first speaking, because the record prints an asker's question under a bare name and a list with one constituency reads as a fault. Royce's ruling of 5 Dec 2026.
 export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
   const turnSpeeches = getFirstSpeechPerTurn(speeches)
   const firstSpeechByKey = new Map<string, SpeechData>()
@@ -73,7 +73,10 @@ export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
       name: isLinked ? speech.person_name : speech.speaker_label,
       printedBesideName:
         isOfficeLabel || isConstituencyShown
-          ? getPrintedBesideName(speech.speaker_label)
+          ? getPrintedBesideName(speech.speaker_label) ||
+            getPrintedBesideName(
+              firstSpeechByKey.get(getSpeakerKey(speech))!.speaker_label
+            )
           : '',
       isLinked,
     }

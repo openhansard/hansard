@@ -151,6 +151,30 @@ describe('getWhoSpokeEntries', () => {
     ])
   })
 
+  it("repeats the constituency or office printed at a Member's first turn on their later turns", () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(1, 'Mr Alex Yam (Marsiling-Yew Tee)', 'alex-yam', 'Alex Yam'),
+      buildSpeech(2, 'Ms He Ting Ru (Sengkang)', 'he-ting-ru', 'He Ting Ru'),
+      buildSpeech(3, 'Mr Alex Yam', 'alex-yam', 'Alex Yam'),
+      buildSpeech(
+        4,
+        'The Minister for Finance (Mr Lawrence Wong)',
+        'lawrence-wong',
+        'Lawrence Wong'
+      ),
+      buildSpeech(5, 'Ms He Ting Ru', 'he-ting-ru', 'He Ting Ru'),
+      buildSpeech(6, 'Mr Lawrence Wong', 'lawrence-wong', 'Lawrence Wong'),
+    ])
+    expect(entries.map((entry) => entry.printedBesideName)).toEqual([
+      'Marsiling-Yew Tee',
+      'Sengkang',
+      'Marsiling-Yew Tee',
+      'The Minister for Finance',
+      'Sengkang',
+      'The Minister for Finance',
+    ])
+  })
+
   it('keeps constituencies beside an unlinked speaker printed without one', () => {
     const entries = getWhoSpokeEntries([
       buildSpeech(1, 'Ms He Ting Ru (Sengkang)', 'he-ting-ru', 'He Ting Ru'),
