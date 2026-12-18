@@ -25,7 +25,7 @@ def test_the_access_log_is_off_once_the_website_has_started(
     monkeypatch.setattr(access_logger, "propagate", access_logger.propagate)
     monkeypatch.setattr(
         website,
-        "fill_coverage_parliament_ministry_and_sitemap_caches_after_each_refresh",
+        "fill_coverage_parliament_person_ministry_and_sitemap_caches_after_each_refresh",
         lambda: None,
     )
     monkeypatch.setattr(

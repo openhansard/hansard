@@ -278,6 +278,7 @@ def _stub_reads(monkeypatch: pytest.MonkeyPatch, scenario: _Scenario) -> None:
         ) -> list[int]:
             return scenario.asked_report_ids
 
+    monkeypatch.setattr(person_service, "_cached_all_persons", None)
     monkeypatch.setattr(person_service, "CRUDPerson", FakePerson)
     monkeypatch.setattr(person_service, "CRUDMembership", FakeMembership)
     monkeypatch.setattr(person_service, "CRUDAttendance", FakeAttendance)

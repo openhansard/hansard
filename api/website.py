@@ -11,7 +11,7 @@ from main import GZIP_COMPRESSION_LEVEL
 from main import app as api_app
 from middleware.basic_auth import BasicAuthMiddleware
 from middleware.cache_fill import (
-    fill_coverage_parliament_ministry_and_sitemap_caches_after_each_refresh,
+    fill_coverage_parliament_person_ministry_and_sitemap_caches_after_each_refresh,
 )
 from middleware.client_address import ClientAddressMiddleware
 from middleware.frontend import FrontendFiles
@@ -40,7 +40,7 @@ async def _fill_caches_at_startup(_: FastAPI) -> AsyncIterator[None]:
     # NOTE: a full collection fires on about 1 request in 20 and scans every object made at startup; freezing moves them out of the collector, and the pause falls from 25.7 to 1.9 ms
     gc.freeze()
     Thread(
-        target=fill_coverage_parliament_ministry_and_sitemap_caches_after_each_refresh,
+        target=fill_coverage_parliament_person_ministry_and_sitemap_caches_after_each_refresh,
         daemon=True,
     ).start()
     async with api_app.router.lifespan_context(api_app):

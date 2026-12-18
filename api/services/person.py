@@ -52,6 +52,9 @@ _FIRST_PARLIAMENT_NUMBER = 1
 _FIRST_PARLIAMENT_FIRST_SITTING_DATE = date(1965, 12, 8)
 _NAME_SUFFIX_SEPARATOR = ","
 
+# NOTE: replaced whole and never mutated, so a request thread never reads a half-written answer
+_cached_all_persons: Optional[GetAllPersonsResponse] = None
+
 
 def _get_validated_person(person_id: int, session: Session) -> Person:
     person = CRUDPerson(session).get(person_id)
@@ -694,7 +697,7 @@ def validate_person_filters_exist(
         raise SearchConstituencyNotFoundException
 
 
-def get_all_persons(
+def _get_uncached_all_persons(
     parliament_number: Optional[int],
     party: Optional[str],
     constituency: Optional[str],
@@ -789,6 +792,30 @@ def get_all_persons(
             for person in persons
         ]
     )
+
+
+def fill_all_persons_cache(session: Session) -> None:
+    global _cached_all_persons
+    _cached_all_persons = _get_uncached_all_persons(None, None, None, session)
+
+
+def get_all_persons(
+    parliament_number: Optional[int],
+    party: Optional[str],
+    constituency: Optional[str],
+    session: Session,
+) -> GetAllPersonsResponse:
+    global _cached_all_persons
+    if parliament_number is not None or party is not None or constituency is not None:
+        return _get_uncached_all_persons(
+            parliament_number, party, constituency, session
+        )
+    cached_all_persons = _cached_all_persons
+    if cached_all_persons is not None:
+        return cached_all_persons
+    uncached_all_persons = _get_uncached_all_persons(None, None, None, session)
+    _cached_all_persons = uncached_all_persons
+    return uncached_all_persons
 
 
 def _get_parliament_person_membership_data(

@@ -13,6 +13,7 @@ from database.engine import engine
 from services import coverage as coverage_service
 from services import office as office_service
 from services import parliament as parliament_service
+from services import person as person_service
 from services import sitemap as sitemap_service
 
 _DATA_VERSION_CHECK_INTERVAL_SECONDS = 15 * 60
@@ -36,6 +37,11 @@ def _fill_parliament_cache() -> None:
         parliament_service.fill_all_parliaments_cache(session)
 
 
+def _fill_person_cache() -> None:
+    with Session(engine) as session:
+        person_service.fill_all_persons_cache(session)
+
+
 def _fill_ministry_caches() -> None:
     with Session(engine) as session:
         office_service.fill_ministry_caches(session)
@@ -47,11 +53,12 @@ def _fill_sitemap_cache() -> None:
 
 
 # NOTE: one session each, so a failure in one leaves the other's transaction clean; ministries before the sitemap, which lists the ministry pages
-def _fill_coverage_parliament_ministry_and_sitemap_caches() -> None:
+def _fill_coverage_parliament_person_ministry_and_sitemap_caches() -> None:
     errors_to_raise: list[Exception] = []
     for fill_cache in (
         _fill_coverage_cache,
         _fill_parliament_cache,
+        _fill_person_cache,
         _fill_ministry_caches,
         _fill_sitemap_cache,
     ):
@@ -88,7 +95,7 @@ def _get_filled_data_version_after_startup_fill(
     latest_data_version: Optional[_DataVersion],
 ) -> Optional[_DataVersion]:
     try:
-        _fill_coverage_parliament_ministry_and_sitemap_caches()
+        _fill_coverage_parliament_person_ministry_and_sitemap_caches()
     except Exception:  # noqa: BLE001 a failed startup fill must not end the thread, or nothing recomputes until a restart
         return None
     return latest_data_version
@@ -101,21 +108,23 @@ def _get_filled_data_version_after_check_and_recompute(
         latest_data_version = _get_latest_data_version()
         if latest_data_version == filled_data_version:
             return filled_data_version
-        _fill_coverage_parliament_ministry_and_sitemap_caches()
+        _fill_coverage_parliament_person_ministry_and_sitemap_caches()
     except Exception:  # noqa: BLE001 a failed check or recompute must not end the thread, or nothing recomputes until a restart
         return filled_data_version
     return latest_data_version
 
 
-def fill_coverage_parliament_ministry_and_sitemap_caches_after_each_refresh() -> None:
+def fill_coverage_parliament_person_ministry_and_sitemap_caches_after_each_refresh() -> (
+    None
+):
     try:
         latest_data_version = _get_latest_data_version()
     except ProgrammingError as error:
         if isinstance(error.orig, UndefinedTable):
-            _fill_coverage_parliament_ministry_and_sitemap_caches()
+            _fill_coverage_parliament_person_ministry_and_sitemap_caches()
             return
         if isinstance(error.orig, InsufficientPrivilege):
-            _fill_coverage_parliament_ministry_and_sitemap_caches()
+            _fill_coverage_parliament_person_ministry_and_sitemap_caches()
             return
         latest_data_version = None
     except Exception:  # noqa: BLE001 a failed first read must not stop the startup fill or the checks after it
