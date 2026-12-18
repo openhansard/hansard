@@ -1,6 +1,8 @@
 import { HeadingWhoSpoke } from '@/components/reports/HeadingWhoSpoke'
 import { ListWhoSpoke } from '@/components/reports/ListWhoSpoke'
+import { WHO_SPOKE_COLUMN_WIDTH_CLASS_NAME } from '@/constants/reports/constants'
 import { hideWhoSpoke } from '@/lib/moveWhoSpoke'
+import { cn } from '@/lib/utils'
 import type { WhoSpokeEntry } from '@/lib/whoSpoke'
 
 interface ColumnWhoSpokeProps {
@@ -16,7 +18,12 @@ export function ColumnWhoSpoke({
   onPick,
 }: ColumnWhoSpokeProps) {
   return (
-    <div className="absolute inset-y-0 right-0 w-71 print:hidden">
+    <div
+      className={cn(
+        'absolute inset-y-0 right-0 print:hidden',
+        WHO_SPOKE_COLUMN_WIDTH_CLASS_NAME
+      )}
+    >
       <nav
         aria-label="Who spoke"
         className="sticky top-6 flex max-h-[min(calc(100vh-3rem),100%)] flex-col"

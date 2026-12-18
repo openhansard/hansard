@@ -9,6 +9,7 @@ import {
   POPOVER_COLLISION_PADDING,
   WHO_SPOKE_BAR_LIST_SHARE,
   WHO_SPOKE_COLUMN_QUERY,
+  WHO_SPOKE_COLUMN_WIDTH_CLASS_NAME,
 } from '@/constants/reports/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import {
@@ -114,7 +115,9 @@ export function PopoverWhoSpoke({
         data-who-spoke-cover={hasColumn ? undefined : true}
         className={cn(
           'flex flex-col overflow-hidden p-0',
-          hasColumn ? 'w-71' : 'w-[min(28rem,calc(100vw-2.5rem))]',
+          hasColumn
+            ? WHO_SPOKE_COLUMN_WIDTH_CLASS_NAME
+            : 'w-[min(28rem,calc(100vw-2.5rem))]',
           list === 'bar'
             ? 'max-h-[min(40vh,var(--radix-popover-content-available-height))]'
             : 'max-h-[min(36rem,var(--radix-popover-content-available-height))]'

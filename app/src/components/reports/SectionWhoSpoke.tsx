@@ -75,7 +75,11 @@ export function SectionWhoSpoke({
   return (
     <div
       ref={textRef}
-      className={cn('relative', isColumnShown && 'xl:pr-75 print:pr-0')}
+      className={cn(
+        'relative',
+        // The column's 260px and a 16px gap leave Standard text its full 70ch beside the copy buttons, so opening the list doesn't re-wrap it
+        isColumnShown && 'xl:pr-69 print:pr-0'
+      )}
     >
       {children}
       {isColumnShown && (
