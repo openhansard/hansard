@@ -1,8 +1,14 @@
 import { Button } from '@/components/ui/button'
+import { AnalyticsEvent } from '@/constants/analytics/enums'
+import { countEvent } from '@/lib/analytics'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft, TriangleAlert } from 'lucide-react'
+import { useEffect } from 'react'
 
 export function NoticeErrorSearchTimedOut() {
+  useEffect(function countSearchTimedOut() {
+    countEvent(AnalyticsEvent.SEARCH_TIMED_OUT)
+  }, [])
   return (
     <div
       role="alert"
