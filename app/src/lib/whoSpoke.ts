@@ -8,8 +8,10 @@ export interface WhoSpokeEntry {
   speakerKey: string
   name: string
   isLinked: boolean
+  isOfficeHolder: boolean
 }
 
+const OFFICE_LABEL_PATTERN = /^The |\(for /
 const PRESIDING_LABEL_PATTERN =
   /^(?:The |Mr |Madam |Mdm )?(?:Deputy )?(?:Speaker|Chairman)(?: \(|$)/
 const WRITTEN_ANSWER_TYPES: ReportType[] = [
@@ -37,8 +39,21 @@ function getFirstSpeechPerTurn(speeches: SpeechData[]): SpeechData[] {
   return firstSpeeches
 }
 
-// NOTE: one entry per turn, in order, each at the turn's first paragraph, so a Member who speaks again is listed again. Royce's ruling of 17 Dec 2026, replacing one entry per Member. The presiding officer is left out, and a speaker the archive could not link to a person, such as An hon. Member, appears as printed. Rows carry the name alone, with no constituency or office, because the record prints these on some of a Member's turns and not others, so one Member read as two people. Royce's ruling of 18 Dec 2026, replacing the 5 Dec rulings that offices always show and constituencies show when every Member has one.
+// An office label opens with the office, such as The Minister for Education (Mr Desmond Lee), or names the office the Member answers for, such as Mr Chan Chun Sing (for the Prime Minister). The presiding officer's labels don't count, so a Deputy Speaker who also speaks from their seat stays plain.
+function getOfficeHolderKeys(speeches: SpeechData[]): Set<string> {
+  const keys = new Set<string>()
+  for (const speech of speeches) {
+    if (speech.kind !== SpeechKind.SPEECH || speech.person_slug === '') continue
+    if (PRESIDING_LABEL_PATTERN.test(speech.speaker_label)) continue
+    if (OFFICE_LABEL_PATTERN.test(speech.speaker_label))
+      keys.add(speech.person_slug)
+  }
+  return keys
+}
+
+// NOTE: one entry per turn, in order, each at the turn's first paragraph, so a Member who speaks again is listed again. Royce's ruling of 17 Dec 2026, replacing one entry per Member. The presiding officer is left out, and a speaker the archive could not link to a person, such as An hon. Member, appears as printed. Rows carry the name alone, with no constituency or office, because the record prints these on some of a Member's turns and not others, so one Member read as two people. Royce's ruling of 18 Dec 2026, replacing the 5 Dec rulings that offices always show and constituencies show when every Member has one. A Member the report prints under an office label on any turn is an office holder on every row, so the list can set their name in bold. Royce's ruling of 18 Dec 2026, inbox round 174 draft 6.
 export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
+  const officeHolderKeys = getOfficeHolderKeys(speeches)
   return getFirstSpeechPerTurn(speeches).map((speech) => {
     const isLinked = speech.person_slug !== ''
     return {
@@ -47,6 +62,7 @@ export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
       speakerKey: getSpeakerKey(speech),
       name: isLinked ? speech.person_name : speech.speaker_label,
       isLinked,
+      isOfficeHolder: officeHolderKeys.has(speech.person_slug),
     }
   })
 }

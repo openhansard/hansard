@@ -72,6 +72,7 @@ describe('getWhoSpokeEntries', () => {
         speakerKey: 'pritam-singh',
         name: 'Pritam Singh',
         isLinked: true,
+        isOfficeHolder: false,
       },
       {
         ordinal: 4,
@@ -79,6 +80,7 @@ describe('getWhoSpokeEntries', () => {
         speakerKey: 'he-ting-ru',
         name: 'He Ting Ru',
         isLinked: true,
+        isOfficeHolder: false,
       },
     ])
   })
@@ -121,6 +123,54 @@ describe('getWhoSpokeEntries', () => {
       'speakerKey',
       'name',
       'isLinked',
+      'isOfficeHolder',
+    ])
+  })
+
+  it('marks a Member printed under an office on any turn as an office holder on every row', () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(1, 'Mr Kenneth Tiong (Aljunied)', 'tiong', 'Kenneth Tiong'),
+      buildSpeech(2, 'Mr Desmond Lee', 'desmond-lee', 'Desmond Lee'),
+      buildSpeech(3, 'Mr Kenneth Tiong (Aljunied)', 'tiong', 'Kenneth Tiong'),
+      buildSpeech(
+        4,
+        'The Minister for Education (Mr Desmond Lee)',
+        'desmond-lee',
+        'Desmond Lee'
+      ),
+      buildSpeech(
+        5,
+        'Mr Chan Chun Sing (for the Prime Minister)',
+        'chan-chun-sing',
+        'Chan Chun Sing'
+      ),
+    ])
+    expect(entries.map((entry) => [entry.name, entry.isOfficeHolder])).toEqual([
+      ['Kenneth Tiong', false],
+      ['Desmond Lee', true],
+      ['Kenneth Tiong', false],
+      ['Desmond Lee', true],
+      ['Chan Chun Sing', true],
+    ])
+  })
+
+  it("doesn't count the presiding officer's label as an office", () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(
+        1,
+        'The Deputy Speaker (Mr Christopher de Souza)',
+        'de-souza',
+        'Christopher de Souza'
+      ),
+      buildSpeech(
+        2,
+        'Mr Christopher de Souza (Holland-Bukit Timah)',
+        'de-souza',
+        'Christopher de Souza'
+      ),
+    ])
+    expect(entries).toMatchObject([
+      { name: 'Christopher de Souza', isOfficeHolder: false },
     ])
   })
 
@@ -137,6 +187,7 @@ describe('getWhoSpokeEntries', () => {
         speakerKey: 'An hon. Member',
         name: 'An hon. Member',
         isLinked: false,
+        isOfficeHolder: false,
       },
     ])
   })
