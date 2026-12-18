@@ -25,6 +25,7 @@ from enums import (
     PictureKind,
     ReportLinkRelation,
     ReportType,
+    SearchReportType,
     SearchSort,
 )
 from exceptions.act import ActNotFoundException
@@ -1103,7 +1104,7 @@ class _SearchPageParameters(BaseModel):
     date_to: Optional[date] = Field(
         default=None, alias="to", ge=EARLIEST_SEARCH_DATE, le=LATEST_SEARCH_DATE
     )
-    report_type: Optional[ReportType] = Field(default=None, alias="type")
+    report_type: Optional[SearchReportType] = Field(default=None, alias="type")
     person_id: Optional[int] = Field(
         default=None, alias="person", ge=1, le=MAX_INTEGER_COLUMN_VALUE
     )

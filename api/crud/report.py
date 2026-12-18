@@ -20,7 +20,7 @@ from database.report import Report
 from database.report_put_to import ReportPutTo
 from database.speaker import Speaker
 from database.speech import Speech
-from enums import ReportType, SearchSort
+from enums import ReportType, ReportTypeGroup, SearchReportType, SearchSort
 from utils.search_query import get_quoted_terms, get_search_query_groups
 from utils.sitting_date import ONE_DAY
 from utils.text_search import (
@@ -38,6 +38,11 @@ from utils.whole_sentence_headline import (
 )
 
 _NO_DURATION = timedelta(0)
+_QUESTION_REPORT_TYPES = (
+    ReportType.ORAL_ANSWER,
+    ReportType.WRITTEN_ANSWER,
+    ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
+)
 _TEXT_ENCODING = "UTF8"
 _HASH_ENCODING = "hex"
 _COLUMNS_WITHOUT_REPORT_TEXT = tuple(
@@ -45,6 +50,14 @@ _COLUMNS_WITHOUT_REPORT_TEXT = tuple(
     for column in Report.__table__.columns
     if column.key != Report.markdown_content.key and column.key != Report.content.key
 )
+
+
+def get_report_type_filter(
+    report_type_column: Mapped[str], report_type: SearchReportType
+) -> ColumnElement:
+    if report_type == ReportTypeGroup.QUESTION:
+        return report_type_column.in_(_QUESTION_REPORT_TYPES)
+    return report_type_column == report_type
 
 
 def _get_is_text_available() -> ColumnElement:
@@ -95,7 +108,7 @@ def _get_report_filters(
     parliament_number: Optional[int],
     date_from: Optional[date],
     date_to: Optional[date],
-    report_type: Optional[ReportType],
+    report_type: Optional[SearchReportType],
     is_text_available: Optional[bool],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
@@ -108,7 +121,7 @@ def _get_report_filters(
     if date_to is not None:
         filters.append(Report.sitting_date < date_to + ONE_DAY)
     if report_type is not None:
-        filters.append(Report.report_type == report_type)
+        filters.append(get_report_type_filter(col(Report.report_type), report_type))
     if is_text_available is True:
         filters.append(_get_is_text_available())
     if is_text_available is False:
@@ -136,7 +149,7 @@ def _get_title_query_filters(
     parliament_number: Optional[int],
     date_from: Optional[date],
     date_to: Optional[date],
-    report_type: Optional[ReportType],
+    report_type: Optional[SearchReportType],
     is_text_available: Optional[bool],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
@@ -600,7 +613,7 @@ class CRUDReport:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         is_text_available: Optional[bool],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
@@ -662,7 +675,7 @@ class CRUDReport:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         is_text_available: Optional[bool],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
@@ -696,7 +709,7 @@ class CRUDReport:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         is_text_available: Optional[bool],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
@@ -726,7 +739,7 @@ class CRUDReport:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         is_text_available: Optional[bool],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],

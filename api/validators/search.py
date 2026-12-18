@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Optional
 
-from enums import ReportType
+from enums import SearchReportType
 from exceptions.search import (
     SearchConnectorWithoutOperandException,
     SearchDateRangeReversedException,
@@ -33,7 +33,7 @@ def validate_can_search_speeches(
     parliament_number: Optional[int],
     date_from: Optional[date],
     date_to: Optional[date],
-    report_type: Optional[ReportType],
+    report_type: Optional[SearchReportType],
     person_id: Optional[int],
     constituency: Optional[str],
     act_sso_code: Optional[str],
@@ -76,7 +76,7 @@ def validate_can_search_reports(
     parliament_number: Optional[int],
     date_from: Optional[date],
     date_to: Optional[date],
-    report_type: Optional[ReportType],
+    report_type: Optional[SearchReportType],
     is_text_available: Optional[bool],
     ministry_slug: Optional[str],
 ) -> None:
@@ -109,7 +109,7 @@ def validate_can_search_report_matches(
     parliament_number: Optional[int],
     date_from: Optional[date],
     date_to: Optional[date],
-    report_type: Optional[ReportType],
+    report_type: Optional[SearchReportType],
     person_id: Optional[int],
     act_sso_code: Optional[str],
     ministry_slug: Optional[str],

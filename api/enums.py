@@ -27,6 +27,13 @@ class ReportType(StrEnum):
     ASSENT_TO_BILLS_PASSED = "atbp"
 
 
+class ReportTypeGroup(StrEnum):
+    QUESTION = "question"
+
+
+SearchReportType = ReportType | ReportTypeGroup
+
+
 class SearchSort(StrEnum):
     RELEVANCE = "relevance"
     DATE = "date"

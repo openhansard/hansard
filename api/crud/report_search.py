@@ -27,11 +27,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import aliased
 from sqlmodel import Session, col, select
 
+from crud.report import get_report_type_filter
 from database.report import Report
 from database.report_search import ReportSearch
 from database.report_search_word import ReportSearchWord
 from database.speech import Speech
-from enums import ReportType, SearchSort
+from enums import SearchReportType, SearchSort
 from utils.search_query import ReportSearchGroup, ReportSearchUnit
 from utils.sitting_date import ONE_DAY
 from utils.text_search import (
@@ -57,7 +58,7 @@ def _get_report_filters(
     parliament_number: Optional[int],
     date_from: Optional[date],
     date_to: Optional[date],
-    report_type: Optional[ReportType],
+    report_type: Optional[SearchReportType],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
 ) -> list[ColumnElement]:
@@ -69,7 +70,7 @@ def _get_report_filters(
     if date_to is not None:
         filters.append(Report.sitting_date < date_to + ONE_DAY)
     if report_type is not None:
-        filters.append(Report.report_type == report_type)
+        filters.append(get_report_type_filter(col(Report.report_type), report_type))
     if excluded_report_ids:
         filters.append(col(Report.id).not_in(excluded_report_ids))
     if report_ids is not None:
@@ -512,7 +513,7 @@ class CRUDReportSearch:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         membership_ids: Optional[list[int]],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
@@ -584,7 +585,7 @@ class CRUDReportSearch:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         membership_ids: Optional[list[int]],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
@@ -632,7 +633,7 @@ class CRUDReportSearch:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         membership_ids: Optional[list[int]],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],

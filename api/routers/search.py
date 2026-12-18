@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlmodel import Session
 
 from database.engine import get_search_session
-from enums import ReportType, SearchSort
+from enums import SearchReportType, SearchSort
 from exceptions.base import ErrorCode
 from schemas.search import (
     SearchReportMatchesResponse,
@@ -21,6 +21,7 @@ from utils.api_docs_text import (
     PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
     PARAMETER_PERSON_ID_REPORT_MATCHES_DESCRIPTION,
     PARAMETER_REPORT_QUERY_DESCRIPTION,
+    PARAMETER_REPORT_TYPE_DESCRIPTION,
     PARAMETER_SEARCH_CONSTITUENCY_DESCRIPTION,
     SEARCH_REPORT_MATCHES_DESCRIPTION,
     SEARCH_REPORT_MATCHES_SUMMARY,
@@ -101,7 +102,9 @@ def search_speeches(
         ge=EARLIEST_SEARCH_DATE,
         le=LATEST_SEARCH_DATE,
     ),
-    report_type: Optional[ReportType] = Query(default=None),
+    report_type: Optional[SearchReportType] = Query(
+        description=PARAMETER_REPORT_TYPE_DESCRIPTION, default=None
+    ),
     person_id: Optional[int] = Query(
         default=None,
         ge=1,
@@ -239,7 +242,9 @@ def search_reports(
         ge=EARLIEST_SEARCH_DATE,
         le=LATEST_SEARCH_DATE,
     ),
-    report_type: Optional[ReportType] = Query(default=None),
+    report_type: Optional[SearchReportType] = Query(
+        description=PARAMETER_REPORT_TYPE_DESCRIPTION, default=None
+    ),
     is_text_available: Optional[bool] = Query(default=None),
     ministry_slug: Optional[str] = Query(
         description=PARAMETER_MINISTRY_DESCRIPTION,
@@ -331,7 +336,9 @@ def search_report_matches(
         ge=EARLIEST_SEARCH_DATE,  # pyright: ignore[reportArgumentType]
         le=LATEST_SEARCH_DATE,  # pyright: ignore[reportArgumentType]
     ),
-    report_type: Optional[ReportType] = Query(default=None),
+    report_type: Optional[SearchReportType] = Query(
+        description=PARAMETER_REPORT_TYPE_DESCRIPTION, default=None
+    ),
     person_id: Optional[int] = Query(
         description=PARAMETER_PERSON_ID_REPORT_MATCHES_DESCRIPTION,
         default=None,

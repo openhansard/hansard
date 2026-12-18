@@ -19,11 +19,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import aliased, defer
 from sqlmodel import Session, col, select
 
+from crud.report import get_report_type_filter
 from database.attendance import Attendance
 from database.report import Report
 from database.sitting import Sitting
 from database.speech import Speech
-from enums import ReportType, SearchSort, SpeechKind
+from enums import SearchReportType, SearchSort, SpeechKind
 from utils.location_name import get_folded_location_name
 from utils.postgres_regexp import ALL_MATCHES_FLAG, CASE_INSENSITIVE_FLAG
 from utils.search_query import (
@@ -67,7 +68,7 @@ def _get_report_filters(
     parliament_number: Optional[int],
     date_from: Optional[date],
     date_to: Optional[date],
-    report_type: Optional[ReportType],
+    report_type: Optional[SearchReportType],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
 ) -> list[ColumnElement]:
@@ -79,7 +80,7 @@ def _get_report_filters(
     if date_to is not None:
         filters.append(Report.sitting_date < date_to + ONE_DAY)
     if report_type is not None:
-        filters.append(Report.report_type == report_type)
+        filters.append(get_report_type_filter(col(Report.report_type), report_type))
     if excluded_report_ids:
         filters.append(Speech.report_id.not_in(excluded_report_ids))
     if report_ids is not None:
@@ -91,7 +92,7 @@ def _is_report_filtered(
     parliament_number: Optional[int],
     date_from: Optional[date],
     date_to: Optional[date],
-    report_type: Optional[ReportType],
+    report_type: Optional[SearchReportType],
 ) -> bool:
     return (
         parliament_number is not None
@@ -181,7 +182,7 @@ def _get_query_filters(
     parliament_number: Optional[int],
     date_from: Optional[date],
     date_to: Optional[date],
-    report_type: Optional[ReportType],
+    report_type: Optional[SearchReportType],
     membership_ids: Optional[list[int]],
     location_name: Optional[str],
     excluded_speaker_patterns: tuple[str, ...],
@@ -197,7 +198,7 @@ def _get_query_filters(
     if date_to is not None:
         filters.append(Speech.sitting_date < _get_midnight(date_to + ONE_DAY))
     if report_type is not None:
-        filters.append(Speech.report_type == report_type)
+        filters.append(get_report_type_filter(col(Speech.report_type), report_type))
     if membership_ids is not None:
         filters.append(Speech.speaker_id.in_(membership_ids))
     filters.extend(_get_location_name_filters(location_name, membership_ids))
@@ -427,7 +428,7 @@ class CRUDSpeech:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         membership_ids: Optional[list[int]],
         location_name: Optional[str],
         excluded_speaker_patterns: tuple[str, ...],
@@ -493,7 +494,7 @@ class CRUDSpeech:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
         sort: SearchSort,
@@ -528,7 +529,7 @@ class CRUDSpeech:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
         sort: SearchSort,
@@ -577,7 +578,7 @@ class CRUDSpeech:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         membership_ids: Optional[list[int]],
         location_name: Optional[str],
         excluded_speaker_patterns: tuple[str, ...],
@@ -618,7 +619,7 @@ class CRUDSpeech:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
         limit: int,
@@ -650,7 +651,7 @@ class CRUDSpeech:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
         limit: int,
@@ -689,7 +690,7 @@ class CRUDSpeech:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         membership_ids: Optional[list[int]],
         location_name: Optional[str],
         excluded_speaker_patterns: tuple[str, ...],
@@ -725,7 +726,7 @@ class CRUDSpeech:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         excluded_report_ids: list[int],
         report_ids: list[int],
     ) -> dict[int, int]:
@@ -756,7 +757,7 @@ class CRUDSpeech:
         parliament_number: Optional[int],
         date_from: Optional[date],
         date_to: Optional[date],
-        report_type: Optional[ReportType],
+        report_type: Optional[SearchReportType],
         excluded_report_ids: list[int],
         report_ids: list[int],
     ) -> dict[int, int]:

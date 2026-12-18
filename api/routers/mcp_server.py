@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field, WithJsonSchema
 from sqlmodel import Session
 
 from database.engine import get_search_session, get_session
-from enums import PersonReportFilter, ReportType, SearchSort
+from enums import PersonReportFilter, ReportType, SearchReportType, SearchSort
 from exceptions.base import AppHttpExceptionBase
 from middleware.mcp_request_context import (
     REQUEST_CONTEXT_SCOPE_KEY,
@@ -205,6 +205,12 @@ ReportTypeParameter = Annotated[
     Optional[ReportType],
     Field(
         description="Keeps one kind of report. written-answer-na is a written answer to a question put down for oral answer, matter-adj is an adjournment motion and atbp is assent to Bills passed."
+    ),
+]
+SearchReportTypeParameter = Annotated[
+    Optional[SearchReportType],
+    Field(
+        description="Keeps one kind of report, or question for oral answers, written answers and written answers to oral questions together. written-answer-na is a written answer to a question put down for oral answer, matter-adj is an adjournment motion and atbp is assent to Bills passed."
     ),
 ]
 PersonFilterParameter = Annotated[
@@ -613,7 +619,7 @@ def search_speeches(
     parliament_number: ParliamentNumberParameter = None,
     date_from: DateFromParameter = None,
     date_to: DateToParameter = None,
-    report_type: ReportTypeParameter = None,
+    report_type: SearchReportTypeParameter = None,
     person_id: PersonFilterParameter = None,
     constituency: Annotated[
         Optional[str],
@@ -702,7 +708,7 @@ def search_reports(
     parliament_number: ParliamentNumberParameter = None,
     date_from: DateFromParameter = None,
     date_to: DateToParameter = None,
-    report_type: ReportTypeParameter = None,
+    report_type: SearchReportTypeParameter = None,
     is_text_available: Annotated[
         Optional[bool],
         Field(
@@ -761,7 +767,7 @@ def search_report_matches(
     parliament_number: ParliamentNumberParameter = None,
     date_from: DateFromParameter = None,
     date_to: DateToParameter = None,
-    report_type: ReportTypeParameter = None,
+    report_type: SearchReportTypeParameter = None,
     person_id: PersonFilterParameter = None,
     act_sso_code: ActFilterParameter = None,
     ministry_slug: MinistryFilterParameter = None,
