@@ -1,10 +1,6 @@
 import type { GetReportResponse, SpeechData } from '@/api/reports/getReport'
 import { ReportType, SpeechKind } from '@/constants/reports/enums'
-import {
-  getPrintedBesideName,
-  getWhoSpokeEntries,
-  isWhoSpokeShown,
-} from '@/lib/whoSpoke'
+import { getWhoSpokeEntries, isWhoSpokeShown } from '@/lib/whoSpoke'
 import { describe, expect, it } from 'vitest'
 
 function buildSpeech(
@@ -37,29 +33,6 @@ function buildReport(
 ): GetReportResponse {
   return { speeches, report_type: reportType } as GetReportResponse
 }
-
-describe('getPrintedBesideName', () => {
-  it('takes the constituency or seat from the last bracket of a name label', () => {
-    expect(getPrintedBesideName('Mr Pritam Singh (Aljunied)')).toBe('Aljunied')
-    expect(getPrintedBesideName('Mr Mark Lee (Nominated Member)')).toBe(
-      'Nominated Member'
-    )
-  })
-
-  it('takes the office that opens an office label', () => {
-    expect(
-      getPrintedBesideName('The Minister for Home Affairs (Mr Ong Pang Boon)')
-    ).toBe('The Minister for Home Affairs')
-    expect(getPrintedBesideName('The Prime Minister')).toBe(
-      'The Prime Minister'
-    )
-  })
-
-  it('gives nothing for a bare name', () => {
-    expect(getPrintedBesideName('Dr Goh Keng Swee')).toBe('')
-    expect(getPrintedBesideName('An hon. Member')).toBe('')
-  })
-})
 
 describe('getWhoSpokeEntries', () => {
   it('lists each turn in order, at its first paragraph', () => {
@@ -98,7 +71,6 @@ describe('getWhoSpokeEntries', () => {
         anchor: 'anchor 2',
         speakerKey: 'pritam-singh',
         name: 'Pritam Singh',
-        printedBesideName: 'Aljunied',
         isLinked: true,
       },
       {
@@ -106,7 +78,6 @@ describe('getWhoSpokeEntries', () => {
         anchor: 'anchor 4',
         speakerKey: 'he-ting-ru',
         name: 'He Ting Ru',
-        printedBesideName: 'Sengkang',
         isLinked: true,
       },
     ])
@@ -128,61 +99,28 @@ describe('getWhoSpokeEntries', () => {
     expect(entries.map((entry) => entry.name)).toEqual(['Lee Kuan Yew'])
   })
 
-  it('drops every constituency when one Member first appears under a bare name, and keeps offices', () => {
+  it('lists a Member by name alone, whether the record printed an office, a constituency or neither', () => {
     const entries = getWhoSpokeEntries([
-      buildSpeech(1, 'Mr Christopher de Souza', 'de-souza', 'de Souza'),
       buildSpeech(
-        2,
-        'The Minister for Sustainability and the Environment (Ms Grace Fu Hai Yien)',
-        'grace-fu',
-        'Grace Fu'
+        1,
+        'The Minister for Education (Mr Desmond Lee)',
+        'desmond-lee',
+        'Desmond Lee'
       ),
-      buildSpeech(
-        3,
-        'Mr Pritam Singh (Aljunied)',
-        'pritam-singh',
-        'Pritam Singh'
-      ),
+      buildSpeech(2, 'Mr Kenneth Tiong (Aljunied)', 'tiong', 'Kenneth Tiong'),
+      buildSpeech(3, 'Mr Desmond Lee', 'desmond-lee', 'Desmond Lee'),
     ])
-    expect(entries.map((entry) => entry.printedBesideName)).toEqual([
-      '',
-      'The Minister for Sustainability and the Environment',
-      '',
+    expect(entries.map((entry) => entry.name)).toEqual([
+      'Desmond Lee',
+      'Kenneth Tiong',
+      'Desmond Lee',
     ])
-  })
-
-  it("repeats the constituency or office printed at a Member's first turn on their later turns", () => {
-    const entries = getWhoSpokeEntries([
-      buildSpeech(1, 'Mr Alex Yam (Marsiling-Yew Tee)', 'alex-yam', 'Alex Yam'),
-      buildSpeech(2, 'Ms He Ting Ru (Sengkang)', 'he-ting-ru', 'He Ting Ru'),
-      buildSpeech(3, 'Mr Alex Yam', 'alex-yam', 'Alex Yam'),
-      buildSpeech(
-        4,
-        'The Minister for Finance (Mr Lawrence Wong)',
-        'lawrence-wong',
-        'Lawrence Wong'
-      ),
-      buildSpeech(5, 'Ms He Ting Ru', 'he-ting-ru', 'He Ting Ru'),
-      buildSpeech(6, 'Mr Lawrence Wong', 'lawrence-wong', 'Lawrence Wong'),
-    ])
-    expect(entries.map((entry) => entry.printedBesideName)).toEqual([
-      'Marsiling-Yew Tee',
-      'Sengkang',
-      'Marsiling-Yew Tee',
-      'The Minister for Finance',
-      'Sengkang',
-      'The Minister for Finance',
-    ])
-  })
-
-  it('keeps constituencies beside an unlinked speaker printed without one', () => {
-    const entries = getWhoSpokeEntries([
-      buildSpeech(1, 'Ms He Ting Ru (Sengkang)', 'he-ting-ru', 'He Ting Ru'),
-      buildSpeech(2, 'An hon. Member'),
-    ])
-    expect(entries.map((entry) => entry.printedBesideName)).toEqual([
-      'Sengkang',
-      '',
+    expect(Object.keys(entries[0])).toEqual([
+      'ordinal',
+      'anchor',
+      'speakerKey',
+      'name',
+      'isLinked',
     ])
   })
 
@@ -198,7 +136,6 @@ describe('getWhoSpokeEntries', () => {
         anchor: 'anchor 1',
         speakerKey: 'An hon. Member',
         name: 'An hon. Member',
-        printedBesideName: '',
         isLinked: false,
       },
     ])

@@ -63,11 +63,6 @@ function RowWhoSpoke({ entry, isCurrent, onPick }: RowWhoSpokeProps) {
           )}
         >
           <span className={cn(isCurrent && 'font-semibold')}>{entry.name}</span>
-          {entry.printedBesideName !== '' && (
-            <span className={cn(LABEL_CLASS_NAME, 'text-xs')}>
-              {entry.printedBesideName}
-            </span>
-          )}
         </a>
       ) : (
         <div className={cn(ROW_CLASS_NAME, LABEL_CLASS_NAME)}>{entry.name}</div>
