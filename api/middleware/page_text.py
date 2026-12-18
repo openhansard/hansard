@@ -1077,6 +1077,10 @@ _SEARCH_MINISTRY_NOT_FOUND_NOTE_PREFIX = "No ministry matches"
 _SEARCH_MINISTRY_NOT_FOUND_NOTE = (
     "Check the address, or find the ministry in the list of ministries."
 )
+_SEARCH_PERSON_NOT_FOUND_NOTE = (
+    "No person matches this address. "
+    "Check the address, or find the person in the list of people."
+)
 _SEARCH_FAILED_NOTE = "Couldn't run the search."
 
 
@@ -1108,6 +1112,7 @@ class _SearchPageParameters(BaseModel):
     person_id: Optional[int] = Field(
         default=None, alias="person", ge=1, le=MAX_INTEGER_COLUMN_VALUE
     )
+    is_asked: bool = Field(default=False, alias="asked")
     constituency: Optional[str] = Field(
         default=None,
         min_length=1,
@@ -4196,6 +4201,12 @@ def _get_report_list_html(
         )
 
 
+def _get_asked_by_person_id(parameters: _SearchPageParameters) -> Optional[int]:
+    if parameters.is_asked:
+        return parameters.person_id
+    return None
+
+
 # NOTE: the app opens Report matches at relevance, where speech matches open newest first
 def _get_report_matches_sort(query: str, sort: Optional[SearchSort]) -> SearchSort:
     if _is_query_without_search_words(query) or sort is not None:
@@ -4215,7 +4226,7 @@ def _get_report_matches_html(
         parameters.person_id,
         parameters.act_sso_code,
         parameters.ministry_slug,
-        None,
+        _get_asked_by_person_id(parameters),
     )
     with Session(search_engine) as session:
         return _get_report_matches_results_html(
@@ -4231,7 +4242,7 @@ def _get_report_matches_html(
                 parameters.person_id,
                 parameters.act_sso_code,
                 parameters.ministry_slug,
-                None,
+                _get_asked_by_person_id(parameters),
                 _get_report_matches_sort(parameters.query, parameters.sort),
                 parameters.page,
                 _SEARCH_PAGE_SIZE,
@@ -4261,7 +4272,7 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
             parameters.constituency,
             parameters.act_sso_code,
             parameters.ministry_slug,
-            None,
+            _get_asked_by_person_id(parameters),
         )
         with Session(search_engine) as session:
             return _get_search_results_html(
@@ -4279,7 +4290,7 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
                     None,
                     parameters.act_sso_code,
                     parameters.ministry_slug,
-                    None,
+                    _get_asked_by_person_id(parameters),
                     _get_search_sort(parameters.query, parameters.sort),
                     parameters.page,
                     _SEARCH_PAGE_SIZE,
@@ -4322,6 +4333,8 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
             f"{_SEARCH_MINISTRY_NOT_FOUND_NOTE_PREFIX} {ministry_slug}. "
             f"{_SEARCH_MINISTRY_NOT_FOUND_NOTE}",
         )
+    except PersonNotFoundException:
+        return _get_search_note_html(title, _SEARCH_PERSON_NOT_FOUND_NOTE)
     except SearchBusyException:
         return _get_search_note_html(title, _SEARCH_BUSY_NOTE)
     except SearchRateLimitedException:

@@ -6,6 +6,10 @@ export const LATEST_MEMBERSHIP_PARLIAMENT_NUMBER = 15
 // The Parliament select's value for the people the Sitting MP badge marks.
 export const SITTING_MPS_FILTER = 'sitting'
 
+export const SEARCH_SPEECHES_LINK_LABEL = "Search this person's speeches"
+
+export const SEARCH_QUESTIONS_LINK_LABEL = 'Search these questions'
+
 export const SITTING_MPS_LABEL = 'Sitting MPs'
 
 export const PERSON_TITLE_SUFFIX = 'speeches in Parliament'

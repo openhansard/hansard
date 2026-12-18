@@ -42,6 +42,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { FILTER_ALL, LOWEST_PERSON_ID } from '@/constants/constants'
 import {
   PERSON_ID_TO_HAND_ALIAS_NOTE,
+  SEARCH_QUESTIONS_LINK_LABEL,
+  SEARCH_SPEECHES_LINK_LABEL,
   SPELLING_NOTE_NUMBER,
 } from '@/constants/people/constants'
 import { PersonBillsFilter, PersonReportFilter } from '@/constants/people/enums'
@@ -307,7 +309,11 @@ export const Route = createFileRoute('/people/$personSlug')({
       firstSeatNoteNumber + membershipToSeatNote.size
     )
     const firstReportsPage = reports.data?.pages[0]
-    const hasSearchLink = firstReportsPage?.total_count !== 0
+    const isAskedTab = filter === PersonReportFilter.ASKED
+    const hasSearchLink =
+      (isAskedTab
+        ? firstReportsPage?.questions_asked_count
+        : firstReportsPage?.total_count) !== 0
     const latestOffice = formatLatestPrintedOffice(
       data.memberships,
       printedRanges.data?.memberships ?? [],
@@ -383,8 +389,17 @@ export const Route = createFileRoute('/people/$personSlug')({
             />
             {hasSearchLink && (
               <Button asChild variant="link" size="sm">
-                <Link to="/search" search={{ person: data.person_id }}>
-                  Search this person's speeches
+                <Link
+                  to="/search"
+                  search={
+                    isAskedTab
+                      ? { person: data.person_id, asked: true }
+                      : { person: data.person_id }
+                  }
+                >
+                  {isAskedTab
+                    ? SEARCH_QUESTIONS_LINK_LABEL
+                    : SEARCH_SPEECHES_LINK_LABEL}
                 </Link>
               </Button>
             )}

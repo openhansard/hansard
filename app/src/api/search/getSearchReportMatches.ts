@@ -14,6 +14,7 @@ export interface GetSearchReportMatchesRequest {
   report_type?: SearchReportType
   ministry?: string
   person_id?: number
+  asked_by?: number
   act?: string
   sort?: SearchSort
 }
@@ -44,6 +45,7 @@ async function getSearchReportMatchesResponse(
       report_type: request.report_type,
       ministry: request.ministry,
       person_id: request.person_id,
+      asked_by: request.asked_by,
       act: request.act,
       sort: request.sort,
       page,
@@ -65,6 +67,7 @@ export function useGetSearchReportMatches(
       request?.report_type,
       request?.ministry,
       request?.person_id,
+      request?.asked_by,
       request?.act,
       request?.sort,
     ],

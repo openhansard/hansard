@@ -19,12 +19,15 @@ const PERSON_NAME_FALLBACK = 'this person'
 
 const ACT_TITLE_FALLBACK = 'this Act'
 
+const ASKED_FILTER_LABEL = 'Questions asked'
+
 type FilterKey =
   | 'parliament'
   | 'type'
   | 'from'
   | 'to'
   | 'person'
+  | 'asked'
   | 'constituency'
   | 'act'
   | 'ministry'
@@ -40,10 +43,19 @@ interface ListActiveFiltersProps {
 
 export function ListActiveFilters({ onClearFilters }: ListActiveFiltersProps) {
   const navigate = useNavigate()
-  const { parliament, type, from, to, person, constituency, act, ministry } =
-    useSearch({
-      from: '/search',
-    })
+  const {
+    parliament,
+    type,
+    from,
+    to,
+    person,
+    asked,
+    constituency,
+    act,
+    ministry,
+  } = useSearch({
+    from: '/search',
+  })
   const { data: personDetail } = useGetPerson({
     person_id: person ?? NO_PERSON_ID,
   })
@@ -71,6 +83,9 @@ export function ListActiveFilters({ onClearFilters }: ListActiveFiltersProps) {
       key: 'person',
       label: `Person: ${personDetail?.canonical_name ?? PERSON_NAME_FALLBACK}`,
     })
+  }
+  if (asked === true && person !== undefined) {
+    filters.push({ key: 'asked', label: ASKED_FILTER_LABEL })
   }
   if (constituency !== undefined) {
     filters.push({
@@ -117,6 +132,7 @@ export function ListActiveFilters({ onClearFilters }: ListActiveFiltersProps) {
       search: (previous) => ({
         ...previous,
         [key]: undefined,
+        ...(key === 'person' && { asked: undefined }),
       }),
     })
   }

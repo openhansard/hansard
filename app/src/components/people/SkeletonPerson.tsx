@@ -19,6 +19,10 @@ import {
   FILTER_ALL,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
+import {
+  SEARCH_QUESTIONS_LINK_LABEL,
+  SEARCH_SPEECHES_LINK_LABEL,
+} from '@/constants/people/constants'
 import type {
   PersonBillsFilter,
   PersonReportFilter,
@@ -48,6 +52,7 @@ export function SkeletonPerson({
   onChangeTab,
   onChangeType,
 }: SkeletonPersonProps) {
+  const isAskedTab = filter === ReportFilter.ASKED
   const typeLabel = type === undefined ? 'All types' : REPORT_TYPE_LABELS[type]
   return (
     <div className="space-y-8">
@@ -72,8 +77,17 @@ export function SkeletonPerson({
             <h2 className="min-w-0 font-serif text-xl lg:text-2xl">Reports</h2>
           </div>
           <Button asChild variant="link" size="sm">
-            <Link to="/search" search={{ person: personId }}>
-              Search this person's speeches
+            <Link
+              to="/search"
+              search={
+                isAskedTab
+                  ? { person: personId, asked: true }
+                  : { person: personId }
+              }
+            >
+              {isAskedTab
+                ? SEARCH_QUESTIONS_LINK_LABEL
+                : SEARCH_SPEECHES_LINK_LABEL}
             </Link>
           </Button>
         </div>

@@ -32,6 +32,7 @@ import { NoticeErrorSearchWildcardRootTooShort } from '@/components/search/Notic
 import { NoticeSearchActNotFound } from '@/components/search/NoticeSearchActNotFound'
 import { NoticeSearchConstituencyNotFound } from '@/components/search/NoticeSearchConstituencyNotFound'
 import { NoticeSearchMinistryNotFound } from '@/components/search/NoticeSearchMinistryNotFound'
+import { NoticeSearchPersonNotFound } from '@/components/search/NoticeSearchPersonNotFound'
 import { SkeletonReportTextMatches } from '@/components/search/SkeletonReportTextMatches'
 import { SkeletonSearchResults } from '@/components/search/SkeletonSearchResults'
 import { TextReportMatchesLink } from '@/components/search/TextReportMatchesLink'
@@ -90,6 +91,7 @@ import {
   isSearchConstituencyNotFoundError,
   isSearchExcludedWordsOnlyError,
   isSearchMinistryNotFoundError,
+  isSearchPersonNotFoundError,
   isSearchRateLimitedError,
   isSearchTimedOutError,
   isSearchTooManyAlternativesError,
@@ -130,6 +132,11 @@ const searchSearchSchema = z.object({
   to: z.iso.date().optional().catch(undefined),
   type: z.union([z.enum(ReportTypeGroup), z.enum(ReportType)]).optional(),
   person: z.coerce.number().int().min(1).optional(),
+  // NOTE: the address holds asked=true as text, and only a person gives it a meaning
+  asked: z
+    .preprocess((value) => (value === 'true' ? true : value), z.literal(true))
+    .optional()
+    .catch(undefined),
   constituency: z.string().trim().min(1).optional().catch(undefined),
   act: z.string().trim().min(1).optional().catch(undefined),
   ministry: z.string().trim().min(1).optional().catch(undefined),
@@ -151,6 +158,7 @@ export const Route = createFileRoute('/search')({
       to,
       type,
       person,
+      asked,
       constituency,
       act,
       ministry,
@@ -163,6 +171,7 @@ export const Route = createFileRoute('/search')({
     const personDetail = useGetPerson({ person_id: person ?? NO_PERSON_ID })
     const words = q?.trim() ?? ''
     const hasPerson = person !== undefined
+    const askedBy = asked === true ? person : undefined
     const hasConstituency = constituency !== undefined
     const hasAct = act !== undefined
     const hasMinistry = ministry !== undefined
@@ -246,6 +255,7 @@ export const Route = createFileRoute('/search')({
       date_to: to,
       report_type: type,
       person_id: person,
+      asked_by: askedBy,
       constituency:
         constituency === undefined
           ? undefined
@@ -267,6 +277,7 @@ export const Route = createFileRoute('/search')({
             report_type: type,
             ministry,
             person_id: person,
+            asked_by: askedBy,
             act,
             sort: reportMatchesSort,
           }
@@ -297,6 +308,7 @@ export const Route = createFileRoute('/search')({
           to: mapFilterToSearchValue(values.to),
           type: values.type === FILTER_ALL ? undefined : values.type,
           person: values.person ?? undefined,
+          asked: (values.person ?? undefined) === person ? asked : undefined,
           constituency: mapFilterToSearchValue(values.constituency.trim()),
           act,
           ministry: mapFilterToSearchValue(values.ministry),
@@ -487,6 +499,8 @@ export const Route = createFileRoute('/search')({
           )
         if (isSearchMinistryNotFoundError(speeches.error))
           return <NoticeSearchMinistryNotFound ministry={ministry ?? ''} />
+        if (isSearchPersonNotFoundError(speeches.error))
+          return <NoticeSearchPersonNotFound />
         if (isSearchTimedOutError(speeches.error)) return renderSearchTimedOut()
         if (isSearchExcludedWordsOnlyError(speeches.error))
           return <NoticeErrorSearchExcludedWordsOnly />
@@ -576,6 +590,8 @@ export const Route = createFileRoute('/search')({
       if (reportMatches.isLoadingError || !reportMatches.data) {
         if (isSearchMinistryNotFoundError(reportMatches.error))
           return <NoticeSearchMinistryNotFound ministry={ministry ?? ''} />
+        if (isSearchPersonNotFoundError(reportMatches.error))
+          return <NoticeSearchPersonNotFound />
         if (isActNotFoundError(reportMatches.error))
           return <NoticeSearchActNotFound act={act ?? ''} />
         if (isSearchTimedOutError(reportMatches.error))

@@ -229,6 +229,8 @@ export const SEARCH_CONSTITUENCY_NOT_FOUND_ERROR_CODE =
   'search.constituency_not_found'
 export const SEARCH_MINISTRY_NOT_FOUND_ERROR_CODE = 'search.ministry_not_found'
 
+export const PERSON_NOT_FOUND_ERROR_CODE = 'person.not_found'
+
 export const MINISTRY_NAME_FALLBACK = 'this ministry'
 
 export const SEARCH_CONNECTOR_WITHOUT_OPERAND_ERROR_CODE =

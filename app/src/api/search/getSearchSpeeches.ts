@@ -15,6 +15,7 @@ export interface GetSearchSpeechesRequest {
   date_to?: string
   report_type?: SearchReportType
   person_id?: number
+  asked_by?: number
   constituency?: string
   act?: string
   ministry?: string
@@ -60,6 +61,7 @@ async function getSearchSpeechesResponse(
       date_to: request.date_to,
       report_type: request.report_type,
       person_id: request.person_id,
+      asked_by: request.asked_by,
       constituency: request.constituency,
       act: request.act,
       ministry: request.ministry,
@@ -83,6 +85,7 @@ export function useGetSearchSpeeches(
       request?.date_to,
       request?.report_type,
       request?.person_id,
+      request?.asked_by,
       request?.constituency,
       request?.act,
       request?.ministry,

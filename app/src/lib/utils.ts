@@ -16,6 +16,7 @@ import { CONSTITUENCY_SUFFIX_WORDS } from '@/constants/people/constants'
 import { TEXTLESS_ASSENT_FIRST_SITTING } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import {
+  PERSON_NOT_FOUND_ERROR_CODE,
   PROXY_ORIGINAL_STATUS_HEADER,
   SEARCH_BUSY_ERROR_CODE,
   SEARCH_CONNECTOR_WITHOUT_OPERAND_ERROR_CODE,
@@ -376,6 +377,11 @@ export function isSearchConstituencyNotFoundError(
 export function isSearchMinistryNotFoundError(error: Error | null): boolean {
   if (!(error instanceof ApiError)) return false
   return hasApiErrorCode(error.body, SEARCH_MINISTRY_NOT_FOUND_ERROR_CODE)
+}
+
+export function isSearchPersonNotFoundError(error: Error | null): boolean {
+  if (!(error instanceof ApiError)) return false
+  return hasApiErrorCode(error.body, PERSON_NOT_FOUND_ERROR_CODE)
 }
 
 export function isNotFoundError(error: Error | null): boolean {
