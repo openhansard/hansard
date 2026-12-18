@@ -17,6 +17,7 @@ from services.search_count import (
     count_search,
     count_search_rate_limited,
     count_search_refusal,
+    count_search_timed_out,
 )
 
 _MAX_RUNNING_SEARCHES = 3
@@ -39,6 +40,7 @@ def hold_search_slot(search_endpoint: SearchEndpoint) -> Generator[None, None, N
         yield
     except OperationalError as error:
         if isinstance(error.orig, QueryCanceled):
+            count_search_timed_out(search_endpoint)
             raise SearchTimedOutException
         raise
     finally:

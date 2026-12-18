@@ -11,6 +11,7 @@ class SearchCountData(BaseModel):
     search_count: int
     refusal_count: int
     rate_limited_count: int
+    timed_out_count: int
 
 
 class GetSearchCountsResponse(BaseModel):
