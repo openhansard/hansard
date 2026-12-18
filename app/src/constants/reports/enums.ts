@@ -24,6 +24,10 @@ export enum ReportType {
   ATBP = 'atbp',
 }
 
+export enum ReportTypeGroup {
+  QUESTION = 'question',
+}
+
 export enum TranscriptSegmentKind {
   TEXT = 'text',
   BOLD = 'bold',

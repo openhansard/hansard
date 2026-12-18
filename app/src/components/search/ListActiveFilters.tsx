@@ -3,7 +3,7 @@ import { useGetAllMinistries } from '@/api/offices/getAllMinistries'
 import { useGetPerson } from '@/api/people/getPerson'
 import { BadgeActiveFilter } from '@/components/search/BadgeActiveFilter'
 import { Button } from '@/components/ui/button'
-import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
+import { SEARCH_REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import {
   CLEAR_FILTERS_LABEL,
   MINISTRY_NAME_FALLBACK,
@@ -58,7 +58,7 @@ export function ListActiveFilters({ onClearFilters }: ListActiveFiltersProps) {
     filters.push({ key: 'parliament', label: formatParliament(parliament) })
   }
   if (type !== undefined) {
-    filters.push({ key: 'type', label: REPORT_TYPE_LABELS[type] })
+    filters.push({ key: 'type', label: SEARCH_REPORT_TYPE_LABELS[type] })
   }
   if (from) {
     filters.push({ key: 'from', label: `From ${formatSittingDate(from)}` })

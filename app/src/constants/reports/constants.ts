@@ -2,6 +2,7 @@ import {
   ColumnNote,
   ReportLinkRelation,
   ReportType,
+  ReportTypeGroup,
 } from '@/constants/reports/enums'
 
 export const REPORT_TYPE_LABELS: Record<ReportType, string> = {
@@ -28,6 +29,16 @@ export const REPORT_TYPE_LABELS: Record<ReportType, string> = {
   [ReportType.YANG_DI_MESSAGE]: 'Message from the Yang di-Pertuan Negara',
   [ReportType.MISC]: 'Miscellaneous',
   [ReportType.ATBP]: 'Assent to Bills passed',
+}
+
+export const QUESTION_GROUP_LABEL = 'All questions'
+
+export const SEARCH_REPORT_TYPE_LABELS: Record<
+  ReportType | ReportTypeGroup,
+  string
+> = {
+  ...REPORT_TYPE_LABELS,
+  [ReportTypeGroup.QUESTION]: QUESTION_GROUP_LABEL,
 }
 
 export const REPORT_TYPE_DESCRIPTIONS: Record<ReportType, string> = {

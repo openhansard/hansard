@@ -1,3 +1,5 @@
+import type { ReportType, ReportTypeGroup } from '@/constants/reports/enums'
+
 export interface ConstituencyData {
   name: string
   parliamentNumbers: number[]
@@ -9,3 +11,5 @@ export interface MembershipFilters {
   personId: number | undefined
   constituency: string
 }
+
+export type SearchReportType = ReportType | ReportTypeGroup

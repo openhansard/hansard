@@ -1,9 +1,9 @@
 import { apiGet } from '@/api/client'
 import type { ReportMatchData } from '@/api/search/getSearchReports'
 import { FIRST_PAGE, SEARCH_STALE_TIME } from '@/constants/constants'
-import type { ReportType } from '@/constants/reports/enums'
 import type { SearchSort } from '@/constants/search/enums'
 import { buildQueryString } from '@/lib/utils'
+import type { SearchReportType } from '@/types/search/interfaces'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 
 export interface GetSearchReportMatchesRequest {
@@ -11,7 +11,7 @@ export interface GetSearchReportMatchesRequest {
   parliament_number?: number
   date_from?: string
   date_to?: string
-  report_type?: ReportType
+  report_type?: SearchReportType
   ministry?: string
   person_id?: number
   act?: string

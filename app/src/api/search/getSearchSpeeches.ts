@@ -5,6 +5,7 @@ import type { ReportType, SpeechKind } from '@/constants/reports/enums'
 import { VISIBLE_SPEECH_MATCHES_PER_REPORT } from '@/constants/search/constants'
 import type { SearchSort } from '@/constants/search/enums'
 import { buildQueryString } from '@/lib/utils'
+import type { SearchReportType } from '@/types/search/interfaces'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 
 export interface GetSearchSpeechesRequest {
@@ -12,7 +13,7 @@ export interface GetSearchSpeechesRequest {
   parliament_number?: number
   date_from?: string
   date_to?: string
-  report_type?: ReportType
+  report_type?: SearchReportType
   person_id?: number
   constituency?: string
   act?: string

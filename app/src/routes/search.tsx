@@ -50,7 +50,7 @@ import {
   NUMBER_LOCALE,
   PHONE_MEDIA_QUERY,
 } from '@/constants/constants'
-import { ReportType } from '@/constants/reports/enums'
+import { ReportType, ReportTypeGroup } from '@/constants/reports/enums'
 import {
   NO_PERSON_ID,
   REPORT_MATCHES_HEADING,
@@ -128,7 +128,7 @@ const searchSearchSchema = z.object({
   parliament: z.coerce.number().int().min(0).optional(),
   from: z.iso.date().optional().catch(undefined),
   to: z.iso.date().optional().catch(undefined),
-  type: z.enum(ReportType).optional(),
+  type: z.union([z.enum(ReportTypeGroup), z.enum(ReportType)]).optional(),
   person: z.coerce.number().int().min(1).optional(),
   constituency: z.string().trim().min(1).optional().catch(undefined),
   act: z.string().trim().min(1).optional().catch(undefined),

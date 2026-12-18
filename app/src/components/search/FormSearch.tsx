@@ -37,8 +37,11 @@ import {
   PHONE_MEDIA_QUERY,
   POPOVER_FILTER_LABEL_CLASS_NAME,
 } from '@/constants/constants'
-import { REPORT_TYPE_DROPDOWN_OPTIONS } from '@/constants/reports/constants'
-import { ReportType } from '@/constants/reports/enums'
+import {
+  QUESTION_GROUP_LABEL,
+  REPORT_TYPE_DROPDOWN_OPTIONS,
+} from '@/constants/reports/constants'
+import { ReportType, ReportTypeGroup } from '@/constants/reports/enums'
 import {
   FIRST_SITTING_DATE,
   SEARCH_DATE_OUT_OF_RANGE_ERROR,
@@ -86,7 +89,11 @@ const formSchema = z
         error: SEARCH_WORDS_TOO_LONG_ERROR,
       }),
     parliament: z.string(),
-    type: z.union([z.literal(FILTER_ALL), z.enum(ReportType)]),
+    type: z.union([
+      z.literal(FILTER_ALL),
+      z.enum(ReportTypeGroup),
+      z.enum(ReportType),
+    ]),
     from: z
       .string()
       .refine((value) => getSearchDateError(value, getToday()) === undefined, {
@@ -487,6 +494,9 @@ export function FormSearch({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={FILTER_ALL}>All types</SelectItem>
+              <SelectItem value={ReportTypeGroup.QUESTION}>
+                {QUESTION_GROUP_LABEL}
+              </SelectItem>
               {REPORT_TYPE_DROPDOWN_OPTIONS.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
