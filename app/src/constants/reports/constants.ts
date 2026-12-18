@@ -351,8 +351,6 @@ export const POPOVER_COLLISION_PADDING = 16
 export const WHO_SPOKE_MIN_MEMBER_COUNT = 3
 // The xl breakpoint, from which the list sits beside the text
 export const WHO_SPOKE_COLUMN_QUERY = '(min-width: 80rem)'
-// The list beside the text and the popover that stands in for it share one width
-export const WHO_SPOKE_COLUMN_WIDTH_CLASS_NAME = 'w-65'
 export const WHO_SPOKE_HIDDEN_STORAGE_KEY = 'who-spoke-hidden'
 // A speech counts as being read once its top passes this far down the screen
 export const WHO_SPOKE_READING_LINE_PX = 140
