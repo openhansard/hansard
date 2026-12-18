@@ -11,6 +11,7 @@ import {
   TranscriptSegmentKind,
   TranscriptStyle,
 } from '@/constants/reports/enums'
+import { useLostCharacterNotes } from '@/hooks/useLostCharacterNotes'
 import type { TranscriptNoteMarker } from '@/lib/attachedFiles'
 import { splitTranscriptByLinksAndNoteMarkers } from '@/lib/attachedFiles'
 import { splitPiecesByHighlight } from '@/lib/highlight'
@@ -24,6 +25,7 @@ import { Fragment } from 'react'
 
 interface TextTranscriptProps {
   transcript: string
+  reportSlug?: string
   label?: ReactNode
   transcriptStyle: TranscriptStyle
   highlightPattern?: RegExp
@@ -35,6 +37,7 @@ interface TextTranscriptProps {
 
 export function TextTranscript({
   transcript,
+  reportSlug,
   label,
   transcriptStyle,
   highlightPattern,
@@ -43,6 +46,10 @@ export function TextTranscript({
   linkRanges = [],
   noteMarkers = [],
 }: TextTranscriptProps) {
+  const { getLostCharacterNotesBySegment } = useLostCharacterNotes(
+    reportSlug,
+    transcript
+  )
   const segments = parseTranscriptInline(transcript)
 
   const isSizedByAppearance =
@@ -63,11 +70,21 @@ export function TextTranscript({
   const segmentToHighlightSegments = new Map(
     partSegments.map((segment, index) => [segment, highlightSegments[index]])
   )
+  const lostCharacterNotesBySegment = getLostCharacterNotesBySegment(
+    partSegments.map((segment) => segment.text)
+  )
+  const segmentToLostCharacterNotes = new Map(
+    partSegments.map((segment, index) => [
+      segment,
+      lostCharacterNotesBySegment?.[index],
+    ])
+  )
 
   function renderSegment(segment: TranscriptSegment, index: number) {
     const text = (
       <TextHighlightSegments
         segments={segmentToHighlightSegments.get(segment) ?? []}
+        lostCharacterNotes={segmentToLostCharacterNotes.get(segment)}
       />
     )
     if (segment.kind === TranscriptSegmentKind.BOLD) {

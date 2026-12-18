@@ -280,6 +280,7 @@ export function RowSpeech({
       >
         <TextTranscript
           transcript={speech.transcript}
+          reportSlug={reportSlug}
           label={renderSpeakerLabel()}
           transcriptStyle={getTranscriptStyle(speech)}
           highlightPattern={highlightPattern}
