@@ -556,25 +556,11 @@ export const COLOURS = [
     derivation: 'L 0.40, C 0.10',
   },
   {
-    name: 'sky-blue-58',
-    hex: '#3f7fb8',
-    source: 'house-2010',
-    derivedFrom: 'sky-blue',
-    derivation: 'L 0.58, C 0.11',
-  },
-  {
     name: 'sky-blue-75',
     hex: '#8bb2d9',
     source: 'house-2010',
     derivedFrom: 'sky-blue',
     derivation: 'L 0.75, C 0.07',
-  },
-  {
-    name: 'sky-blue-82',
-    hex: '#a0c9f0',
-    source: 'house-2010',
-    derivedFrom: 'sky-blue',
-    derivation: 'L 0.82, C 0.07',
   },
   {
     name: 'sky-blue-84',
@@ -613,11 +599,11 @@ export const COLOURS = [
     derivation: 'L 0.40, C 0.13',
   },
   {
-    name: 'pap-blue-50',
-    hex: '#2f59c8',
+    name: 'pap-blue-57',
+    hex: '#5174c4',
     source: 'sg-elections',
     derivedFrom: 'pap-blue',
-    derivation: 'L 0.50, C 0.18',
+    derivation: 'L 0.57, C 0.13',
   },
   { name: 'barisan-blue', hex: '#0503aa', source: 'sg-elections' },
   {
@@ -632,21 +618,6 @@ export const COLOURS = [
     hex: '#5174c4',
     source: 'sg-elections',
     derivedFrom: 'barisan-blue',
-    derivation: 'L 0.57, C 0.13',
-  },
-  { name: 'spp-blue', hex: '#0b0892', source: 'sg-elections' },
-  {
-    name: 'spp-blue-40',
-    hex: '#27418d',
-    source: 'sg-elections',
-    derivedFrom: 'spp-blue',
-    derivation: 'L 0.40, C 0.13',
-  },
-  {
-    name: 'spp-blue-57',
-    hex: '#5473c4',
-    source: 'sg-elections',
-    derivedFrom: 'spp-blue',
     derivation: 'L 0.57, C 0.13',
   },
   { name: 'sda-blue', hex: '#3531a0', source: 'sg-elections' },
@@ -1108,20 +1079,20 @@ export const TOKENS: readonly Token[] = [
   {
     name: 'party-pap',
     group: 'accents',
-    light: 'sky-blue-84',
-    dark: 'sky-blue-96',
+    light: 'pap-blue-40',
+    dark: 'pap-blue-57',
   },
   {
     name: 'party-pap-bottom-left',
     group: 'accents',
-    light: 'pap-blue-40',
-    dark: 'pap-blue-50',
+    light: 'crest-red',
+    dark: 'crest-red-68',
   },
   {
     name: 'party-wp',
     group: 'accents',
-    light: 'sky-blue-58',
-    dark: 'sky-blue-82',
+    light: 'crest-red',
+    dark: 'crest-red-68',
   },
   {
     name: 'party-wp-bottom-left',
@@ -1138,8 +1109,8 @@ export const TOKENS: readonly Token[] = [
   {
     name: 'party-barisan-bottom-left',
     group: 'accents',
-    light: 'crest-red-55',
-    dark: 'crest-red-70',
+    light: 'sky-blue-84',
+    dark: 'sky-blue-96',
   },
   {
     name: 'party-sdp',
@@ -1156,8 +1127,8 @@ export const TOKENS: readonly Token[] = [
   {
     name: 'party-spp',
     group: 'accents',
-    light: 'spp-blue-40',
-    dark: 'spp-blue-57',
+    light: 'sky-blue-84',
+    dark: 'sky-blue-96',
   },
   {
     name: 'party-spp-bottom-left',
@@ -1167,12 +1138,6 @@ export const TOKENS: readonly Token[] = [
   },
   {
     name: 'party-sda',
-    group: 'accents',
-    light: 'crest-red-55',
-    dark: 'crest-red-70',
-  },
-  {
-    name: 'party-sda-bottom-left',
     group: 'accents',
     light: 'sda-blue-40',
     dark: 'sda-blue-57',
@@ -1198,8 +1163,8 @@ export const TOKENS: readonly Token[] = [
   {
     name: 'party-umno-bottom-left',
     group: 'accents',
-    light: 'crest-red-55',
-    dark: 'crest-red-70',
+    light: 'lawn',
+    dark: 'lawn-sunlit-75',
   },
   {
     name: 'party-labour-front',

@@ -87,8 +87,7 @@ export const PARTY_SQUARE_CLASS_NAMES: Record<string, string> = {
     'bg-linear-to-tr from-party-sdp-bottom-left from-[calc(50%-0.5px)] to-party-sdp to-[calc(50%+0.5px)]',
   "Singapore People's Party":
     'bg-linear-to-tr from-party-spp-bottom-left from-[calc(50%-0.5px)] to-party-spp to-[calc(50%+0.5px)]',
-  'Singapore Democratic Alliance':
-    'bg-linear-to-tr from-party-sda-bottom-left from-[calc(50%-0.5px)] to-party-sda to-[calc(50%+0.5px)]',
+  'Singapore Democratic Alliance': 'bg-party-sda',
   'Progress Singapore Party': 'bg-party-psp',
   "Singapore People's Alliance": 'bg-party-spa',
   'United Malays National Organisation':

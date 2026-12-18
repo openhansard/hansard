@@ -102,6 +102,7 @@ const PAIRS: Pair[] = [
   ...pairs('chamber-speaker', ['card'], UI_MINIMUM),
   ...[
     'party-psp',
+    'party-sda',
     'party-spa',
     'party-labour-front',
     'party-singapore-alliance',
@@ -120,7 +121,6 @@ const SPLIT_SQUARES: [string, string][] = [
   ['party-barisan', 'party-barisan-bottom-left'],
   ['party-sdp', 'party-sdp-bottom-left'],
   ['party-spp', 'party-spp-bottom-left'],
-  ['party-sda', 'party-sda-bottom-left'],
   ['party-umno', 'party-umno-bottom-left'],
 ]
 
