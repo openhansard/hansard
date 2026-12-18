@@ -8,7 +8,9 @@ from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
 from crud.division import CRUDDivision
 from crud.membership import CRUDMembership
+from crud.person import CRUDPerson
 from crud.report import CRUDReport
+from crud.report_asker import CRUDReportAsker
 from crud.report_search import CRUDReportSearch
 from crud.speech import CRUDSpeech
 from database.person import Person
@@ -17,6 +19,7 @@ from database.speech import Speech
 from enums import ReportType, SearchEndpoint, SearchSort
 from exceptions.act import ActNotFoundException
 from exceptions.office import OfficeMinistryNotFoundException
+from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
 from exceptions.search import (
     SearchConstituencyNotFoundException,
@@ -200,24 +203,55 @@ def _get_report_and_act_report_ids(
     return []
 
 
+def _get_asked_report_ids(
+    asked_by_person_id: int, excluded_report_ids: list[int], session: Session
+) -> list[int]:
+    if CRUDPerson(session).get(asked_by_person_id) is None:
+        raise PersonNotFoundException
+    membership_ids = [
+        membership.id
+        for membership in CRUDMembership(session).get_all_by_person_id(
+            asked_by_person_id
+        )
+    ]
+    return sorted(
+        set(
+            CRUDReportAsker(session).get_all_report_ids_by_membership_ids(
+                membership_ids
+            )
+        )
+        - set(excluded_report_ids)
+    )
+
+
 def _get_report_ids(
     report_slug: Optional[str],
     act_sso_code: Optional[str],
     ministry_slug: Optional[str],
+    asked_by_person_id: Optional[int],
     excluded_report_ids: list[int],
     session: Session,
 ) -> Optional[list[int]]:
-    report_and_act_report_ids = _get_report_and_act_report_ids(
+    report_ids = _get_report_and_act_report_ids(
         report_slug, act_sso_code, excluded_report_ids, session
     )
-    if ministry_slug is None:
-        return report_and_act_report_ids
-    ministry_report_ids = _get_ministry_report_ids(
-        ministry_slug, excluded_report_ids, session
+    if ministry_slug is not None:
+        ministry_report_ids = _get_ministry_report_ids(
+            ministry_slug, excluded_report_ids, session
+        )
+        report_ids = (
+            ministry_report_ids
+            if report_ids is None
+            else sorted(set(report_ids) & set(ministry_report_ids))
+        )
+    if asked_by_person_id is None:
+        return report_ids
+    asked_report_ids = _get_asked_report_ids(
+        asked_by_person_id, excluded_report_ids, session
     )
-    if report_and_act_report_ids is None:
-        return ministry_report_ids
-    return sorted(set(report_and_act_report_ids) & set(ministry_report_ids))
+    if report_ids is None:
+        return asked_report_ids
+    return sorted(set(report_ids) & set(asked_report_ids))
 
 
 def _get_latest_parliament_first_sitting_date(
@@ -763,6 +797,7 @@ def search_speeches(
     report_slug: Optional[str],
     act_sso_code: Optional[str],
     ministry_slug: Optional[str],
+    asked_by_person_id: Optional[int],
     sort: SearchSort,
     page: int,
     page_size: int,
@@ -773,7 +808,12 @@ def search_speeches(
         membership_ids = _get_membership_ids(person_id, constituency, session)
         excluded_report_ids = get_taken_down_report_ids(session)
         report_ids = _get_report_ids(
-            report_slug, act_sso_code, ministry_slug, excluded_report_ids, session
+            report_slug,
+            act_sso_code,
+            ministry_slug,
+            asked_by_person_id,
+            excluded_report_ids,
+            session,
         )
         if matches_per_report is None:
             speech_page = _get_speech_page(
@@ -1130,6 +1170,7 @@ def search_report_matches(
     person_id: Optional[int],
     act_sso_code: Optional[str],
     ministry_slug: Optional[str],
+    asked_by_person_id: Optional[int],
     sort: SearchSort,
     page: int,
     page_size: int,
@@ -1139,7 +1180,12 @@ def search_report_matches(
         membership_ids = _get_membership_ids(person_id, None, session)
         excluded_report_ids = get_taken_down_report_ids(session)
         report_ids = _get_report_ids(
-            None, act_sso_code, ministry_slug, excluded_report_ids, session
+            None,
+            act_sso_code,
+            ministry_slug,
+            asked_by_person_id,
+            excluded_report_ids,
+            session,
         )
         report_search_groups = get_report_search_groups(
             query, _get_websearch_query_to_tsquery_text(query, session)

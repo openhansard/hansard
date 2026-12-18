@@ -1534,6 +1534,7 @@ def test_a_search_page_lists_the_first_page_of_speech_matches(
             None,
             None,
             None,
+            None,
             SearchSort.DATE,
             2,
             20,
@@ -1886,6 +1887,7 @@ def test_a_report_matches_search_lists_the_first_page_of_report_matches(
             None,
             None,
             None,
+            None,
             SearchSort.RELEVANCE,
             2,
             20,
@@ -1944,6 +1946,7 @@ def test_a_report_matches_search_sends_the_person_the_act_and_the_sort_the_app_s
     assert search_arguments[0][5:] == (
         person_id,
         act_sso_code,
+        None,
         None,
         sort,
         1,

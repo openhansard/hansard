@@ -15,6 +15,7 @@ from schemas.search import (
 from services import search as search_service
 from utils.api_docs_text import (
     PARAMETER_ACT_DESCRIPTION,
+    PARAMETER_ASKED_BY_DESCRIPTION,
     PARAMETER_MATCHES_PER_REPORT_DESCRIPTION,
     PARAMETER_MINISTRY_DESCRIPTION,
     PARAMETER_PARLIAMENT_NUMBER_DESCRIPTION,
@@ -62,6 +63,7 @@ router = APIRouter(prefix="/search", tags=["search"])
         ErrorCode.REPORT_NOT_FOUND,
         ErrorCode.ACT_NOT_FOUND,
         ErrorCode.SEARCH_MINISTRY_NOT_FOUND,
+        ErrorCode.PERSON_NOT_FOUND,
         ErrorCode.REPORT_TAKEN_DOWN,
         ErrorCode.SEARCH_FILTER_REQUIRED,
         ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND,
@@ -134,6 +136,14 @@ def search_speeches(
         max_length=MAX_MINISTRY_SLUG_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
+    asked_by_person_id: Optional[int] = Query(
+        description=PARAMETER_ASKED_BY_DESCRIPTION,
+        default=None,
+        alias="asked_by",
+        ge=1,
+        le=MAX_INTEGER_COLUMN_VALUE,
+        json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
+    ),
     sort: SearchSort = Query(default=SearchSort.RELEVANCE),
     page: int = Query(
         default=1,
@@ -163,6 +173,7 @@ def search_speeches(
         constituency,
         act_sso_code,
         ministry_slug,
+        asked_by_person_id,
     )
     return search_service.search_speeches(
         query,
@@ -175,6 +186,7 @@ def search_speeches(
         report_slug,
         act_sso_code,
         ministry_slug,
+        asked_by_person_id,
         sort,
         page,
         page_size,
@@ -282,6 +294,7 @@ def search_reports(
     responses=get_error_responses(
         ErrorCode.ACT_NOT_FOUND,
         ErrorCode.SEARCH_MINISTRY_NOT_FOUND,
+        ErrorCode.PERSON_NOT_FOUND,
         ErrorCode.SEARCH_FILTER_REQUIRED,
         ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND,
         ErrorCode.SEARCH_WILDCARD_ROOT_TOO_SHORT,
@@ -340,6 +353,14 @@ def search_report_matches(
         max_length=MAX_MINISTRY_SLUG_LENGTH,
         pattern=NO_NUL_BYTE_PATTERN,
     ),
+    asked_by_person_id: Optional[int] = Query(
+        description=PARAMETER_ASKED_BY_DESCRIPTION,
+        default=None,
+        alias="asked_by",
+        ge=1,
+        le=MAX_INTEGER_COLUMN_VALUE,
+        json_schema_extra=get_example_extra(EXAMPLE_PERSON_ID),
+    ),
     sort: SearchSort = Query(default=SearchSort.RELEVANCE),
     page: int = Query(
         default=1,
@@ -362,6 +383,7 @@ def search_report_matches(
         person_id,
         act_sso_code,
         ministry_slug,
+        asked_by_person_id,
     )
     return search_service.search_report_matches(
         query,
@@ -372,6 +394,7 @@ def search_report_matches(
         person_id,
         act_sso_code,
         ministry_slug,
+        asked_by_person_id,
         sort,
         page,
         page_size,

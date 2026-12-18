@@ -4214,6 +4214,7 @@ def _get_report_matches_html(
         parameters.person_id,
         parameters.act_sso_code,
         parameters.ministry_slug,
+        None,
     )
     with Session(search_engine) as session:
         return _get_report_matches_results_html(
@@ -4229,6 +4230,7 @@ def _get_report_matches_html(
                 parameters.person_id,
                 parameters.act_sso_code,
                 parameters.ministry_slug,
+                None,
                 _get_report_matches_sort(parameters.query, parameters.sort),
                 parameters.page,
                 _SEARCH_PAGE_SIZE,
@@ -4258,6 +4260,7 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
             parameters.constituency,
             parameters.act_sso_code,
             parameters.ministry_slug,
+            None,
         )
         with Session(search_engine) as session:
             return _get_search_results_html(
@@ -4275,6 +4278,7 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
                     None,
                     parameters.act_sso_code,
                     parameters.ministry_slug,
+                    None,
                     _get_search_sort(parameters.query, parameters.sort),
                     parameters.page,
                     _SEARCH_PAGE_SIZE,

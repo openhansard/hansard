@@ -652,6 +652,7 @@ def search_speeches(
             constituency,
             act_sso_code,
             ministry_slug,
+            None,
         )
     return _get_tool_answer(
         partial(
@@ -668,6 +669,7 @@ def search_speeches(
                 report_slug,
                 act_sso_code,
                 ministry_slug,
+                None,
                 sort,
                 page,
                 page_size,
@@ -771,6 +773,7 @@ def search_report_matches(
             person_id,
             act_sso_code,
             ministry_slug,
+            None,
         )
     return _get_tool_answer(
         partial(
@@ -785,6 +788,7 @@ def search_report_matches(
                 person_id,
                 act_sso_code,
                 ministry_slug,
+                None,
                 sort,
                 page,
                 page_size,
