@@ -11,7 +11,7 @@ from crud.membership import CRUDMembership
 from crud.person import CRUDPerson
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
-from crud.report_search import CRUDReportSearch
+from crud.report_search import CRUDReportSearch, ReportMatchIds
 from crud.speech import CRUDSpeech
 from database.person import Person
 from database.report import Report
@@ -1070,7 +1070,7 @@ def _get_report_words_match_ids(
     limit: int,
     offset: int,
     session: Session,
-) -> list[int]:
+) -> ReportMatchIds:
     if sort == SearchSort.RELEVANCE:
         return CRUDReportSearch(
             session
@@ -1091,21 +1091,24 @@ def _get_report_words_match_ids(
             limit,
             offset,
         )
-    return CRUDReportSearch(
-        session
-    ).get_all_report_ids_by_report_search_groups_filtered(
-        report_search_groups,
-        parliament_number,
-        date_from,
-        date_to,
-        report_type,
-        membership_ids,
-        excluded_report_ids,
-        report_ids,
-        _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
-        sort,
-        limit,
-        offset,
+    return ReportMatchIds(
+        report_ids=CRUDReportSearch(
+            session
+        ).get_all_report_ids_by_report_search_groups_filtered(
+            report_search_groups,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            excluded_report_ids,
+            report_ids,
+            _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
+            sort,
+            limit,
+            offset,
+        ),
+        match_count=None,
     )
 
 
@@ -1226,7 +1229,7 @@ def search_report_matches(
                 total_count=0,
                 is_total_capped=False,
             )
-        matched_report_ids = _get_report_words_match_ids(
+        matched = _get_report_words_match_ids(
             report_search_groups,
             parliament_number,
             date_from,
@@ -1240,10 +1243,13 @@ def search_report_matches(
             (page - 1) * page_size,
             session,
         )
-        match_count = (
-            len(matched_report_ids)
-            if page == 1 and len(matched_report_ids) <= page_size
-            else _get_report_words_match_count(
+        matched_report_ids = matched.report_ids
+        if matched.match_count is not None:
+            match_count = matched.match_count
+        elif page == 1 and len(matched_report_ids) <= page_size:
+            match_count = len(matched_report_ids)
+        else:
+            match_count = _get_report_words_match_count(
                 report_search_groups,
                 parliament_number,
                 date_from,
@@ -1254,7 +1260,6 @@ def search_report_matches(
                 report_ids,
                 session,
             )
-        )
         page_report_ids = matched_report_ids[:page_size]
         id_to_report = {
             report.id: report

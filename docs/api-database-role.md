@@ -117,11 +117,11 @@ GRANT SELECT ON legislative_assembly TO hansard_api;
 Check as `hansard_api`: `SELECT count(*) FROM legislative_assembly;` returns a row; `UPDATE legislative_assembly SET election_year = election_year WHERE false;` fails with "cannot execute UPDATE in a read-only transaction".
 
 ### Report search views
-Requires migrations `d4a91c7e5b28` (`report_search` and `report_search_word`) and `f8a4c2e19b37` (widens `report_search_word` with `report_ids` and `mention_counts`). Migration `f8a4c2e19b37` swaps the view under short lock tries and copies and checks existing grants via `aclexplode` (`hansard_api`, `hansard_refresh`, `hansard_apply`, and default-privilege roles). On a fresh setup, run:
+Requires migrations `d4a91c7e5b28` (`report_search` and `report_search_word`), `f8a4c2e19b37` (widens `report_search_word` with `report_ids` and `mention_counts`) and `a7c3e5f1b92d` (builds `report_search_fact` and copies the grants of `report_search` onto it). Migration `f8a4c2e19b37` swaps the view under short lock tries and copies and checks existing grants via `aclexplode` (`hansard_api`, `hansard_refresh`, `hansard_apply`, and default-privilege roles). On a fresh setup, run:
 ```sql
-GRANT SELECT ON report_search, report_search_word TO hansard_api;
+GRANT SELECT ON report_search, report_search_fact, report_search_word TO hansard_api;
 ```
-Check as `hansard_api`: `SELECT count(*) FROM report_search;` returns one row per report, and `SELECT report_ids, mention_counts FROM report_search_word LIMIT 1;` runs.
+Check as `hansard_api`: `SELECT count(*) FROM report_search;` returns one row per report, `SELECT count(*) FROM report_search_fact;` returns about as many, and `SELECT report_ids, mention_counts FROM report_search_word LIMIT 1;` runs.
 
 ### Repeated question marks
 Requires migration `c9e3a7d5f2b8`. In place on production as of 11 December 2026; on another database, run before deploy, because parliamentary question report pages and question lists read `report_asker_repeat` (the API model omits `rule`, and the grant covers the whole table).

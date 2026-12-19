@@ -54,6 +54,7 @@ The superseded October plans, timings, and per-table local plans live in the [la
 | `ix_report_search_report_id` | `report_search` | `UNIQUE (report_id)` | `d4a91c7e5b28` | Joins report rows and enables `REFRESH MATERIALIZED VIEW CONCURRENTLY`. |
 | `ix_report_search_search_tsv` | `report_search` | `GIN (search_tsv)` | `d4a91c7e5b28` | `GET /search/report-matches` prefilter for wildcard groups and for every filtered search (Parliament, date range, report type, person, Ministry, Act or asked-by); only an unfiltered search reads `report_search_word` rows instead. |
 | `ix_report_search_word_lexeme` | `report_search_word` | `UNIQUE (lexeme)` | `d4a91c7e5b28`, `f8a4c2e19b37` | `GET /search/report-matches` candidate lookup and mention counts for unfiltered searches, document frequency, and concurrent refresh. |
+| `ix_report_search_fact_report_id` | `report_search_fact` | `UNIQUE (report_id)` | `a7c3e5f1b92d` | `GET /search/report-matches` fact rows (length, date, title) of an unfiltered word search, joined on `report_id + 0` so Postgres reads the view once, and concurrent refresh. |
 
 ### Report links, leave, seats, bills, Acts, offices, attached files, divisions, and minutes
 

@@ -775,6 +775,16 @@ def _record_search_failure(..., error: AppHttpExceptionBase, session: Session) -
 
 *Recorded by delegation, 2026-12-19, from Royce's Do on the log line (hansard inbox log, 19 Dec about 13:35 SGT, Report matches gap questions, item 4). The wording is not ruled. Reversible as such.*
 
+## R57 — One CRUD read may return a page with its total · 2026-12-19 · one recorded exception to R30 and R35
+
+**Ruling.** `get_all_report_ids_by_report_search_groups_filtered_by_relevance` in `crud/report_search.py` returns `ReportMatchIds`, a frozen `@dataclass` built in `crud/` that holds a page of report ids and the total match count. The count comes from the same statement as the page, as `count(*) OVER ()` labelled `match_count`, and the method reads that column by name with `session.execute`, the one `session.execute` in `crud/`.
+
+**Why.** R30 and R35 would split the page and the total into two methods, so two statements. The second statement repeats the whole ranking and cost 22 ms for "minister" and 190 ms for a ten-word OR search on the desktop, on the path the change exists to speed up. `session.exec` types a two-column row as a tuple, so reading the count by name there fails the type check, and reading it by position is what R35 bans. `session.execute` gives a row whose columns are read by their labels.
+
+**What it does not allow.** A second composite built in `crud/`, or one that holds anything but a page and its total. A tuple or a `Row` returned to a service. `session.execute` for anything but reading a labelled column in this method.
+
+*Recorded by delegation, 2026-12-19, from Royce's "your reco" on the Do recommended for this exception (hansard inbox log, 19 Dec). The wording is not ruled. Reversible as such.*
+
 ---
 
 # Open — awaiting a ruling

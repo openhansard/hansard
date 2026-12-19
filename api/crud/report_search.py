@@ -1,4 +1,5 @@
 import hashlib
+from dataclasses import dataclass
 from datetime import date
 from functools import reduce
 from itertools import combinations
@@ -31,6 +32,7 @@ from sqlmodel import Session, col, select
 from crud.report import get_report_type_filter
 from database.report import Report
 from database.report_search import ReportSearch
+from database.report_search_fact import ReportSearchFact
 from database.report_search_word import ReportSearchWord
 from database.speech import Speech
 from enums import SearchReportType, SearchSort
@@ -67,6 +69,13 @@ _FOUND_VECTOR_COLUMN = "found"
 _IDF_SMOOTHING = 0.5
 
 
+@dataclass(frozen=True)
+class ReportMatchIds:
+    report_ids: list[int]
+    # NOTE: None when the statement carries no count, or when the page is empty beyond the first, where no row is left to carry it
+    match_count: Optional[int]
+
+
 def _get_report_filters(
     parliament_number: Optional[int],
     date_from: Optional[date],
@@ -89,6 +98,18 @@ def _get_report_filters(
     if report_ids is not None:
         filters.append(Report.id == any_(literal(report_ids, ARRAY(Integer))))
     return filters
+
+
+def _get_report_fact_filters(excluded_report_ids: list[int]) -> list[ColumnElement]:
+    # NOTE: a search with no filter has only the takedown filter left to apply
+    if excluded_report_ids:
+        return [col(ReportSearchFact.report_id).not_in(excluded_report_ids)]
+    return []
+
+
+def _get_empty_page_match_count(offset: int) -> Optional[int]:
+    # NOTE: an empty first page means no report matched, but an empty later page leaves no row to carry the count
+    return 0 if offset == 0 else None
 
 
 def _is_word_row_read(
@@ -404,6 +425,7 @@ def _get_candidates(
     group: ReportSearchGroup,
     membership_ids: Optional[list[int]],
     report_filters: list[ColumnElement],
+    excluded_report_ids: list[int],
     max_prefilter_combination_count: int,
     is_word_row_read: bool,
 ) -> Subquery:
@@ -456,13 +478,14 @@ def _get_candidates(
     lexeme_sets = _get_unit_lexeme_sets(group)
     if _is_word_table_prefilter(group):
         found_words = _get_found_words(group, is_word_table_prefilter=True)
+        # NOTE: adding zero hides report_id from the index, so Postgres reads the narrow fact view once and matches it in memory instead of probing report_search and report for every report that holds a word
         statement = (
             select(  # pyright: ignore[reportCallIssue]
                 found_words.c.report_id,
-                ReportSearch.character_count,
-                Report.title_tsv,
-                Report.title,
-                Report.sitting_date,
+                ReportSearchFact.character_count,
+                ReportSearchFact.title_tsv,
+                ReportSearchFact.title,
+                ReportSearchFact.sitting_date,
                 *[
                     found_words.c[_get_word_column_label(lexemes, kind)]
                     for lexemes in lexeme_sets
@@ -470,14 +493,16 @@ def _get_candidates(
                 ],
             )
             .select_from(found_words)
-            .join(ReportSearch, ReportSearch.report_id == found_words.c.report_id)
-            .join(Report, Report.id == found_words.c.report_id)
+            .join(
+                ReportSearchFact,
+                col(ReportSearchFact.report_id) + 0 == found_words.c.report_id,
+            )
             .where(
                 _get_prefilter_from_counts(
                     group, found_words, max_prefilter_combination_count
                 )
             )
-            .where(*report_filters)
+            .where(*_get_report_fact_filters(excluded_report_ids))
             .offset(0)
         )
         return statement.subquery()
@@ -611,13 +636,19 @@ def _get_match_filters(
     ]
 
 
-def _get_report_search_figures(max_character_count: int) -> CTE:
+def _get_report_search_figures(max_character_count: int, is_word_row_read: bool) -> CTE:
+    # NOTE: the two totals of an unfiltered search come from the fact view the candidates read, so the whole search reads one narrow view and not report_search again
+    character_count = (
+        ReportSearchFact.character_count
+        if is_word_row_read
+        else ReportSearch.character_count
+    )
     return (
         select(
             func.count().label("report_count"),
-            func.avg(
-                func.least(ReportSearch.character_count, max_character_count)
-            ).label("mean_character_count"),
+            func.avg(func.least(character_count, max_character_count)).label(
+                "mean_character_count"
+            ),
         )
         .cte("report_search_figures")
         .prefix_with("MATERIALIZED")
@@ -738,6 +769,7 @@ def _get_group_report_ids(
     group: ReportSearchGroup,
     membership_ids: Optional[list[int]],
     report_filters: list[ColumnElement],
+    excluded_report_ids: list[int],
     max_prefilter_combination_count: int,
     is_word_row_read: bool,
 ) -> Select:
@@ -745,6 +777,7 @@ def _get_group_report_ids(
         group,
         membership_ids,
         report_filters,
+        excluded_report_ids,
         max_prefilter_combination_count,
         is_word_row_read,
     )
@@ -757,6 +790,7 @@ def _get_scored_group_report_ids(
     group: ReportSearchGroup,
     membership_ids: Optional[list[int]],
     report_filters: list[ColumnElement],
+    excluded_report_ids: list[int],
     report_search_figures: CTE,
     term_frequency_saturation: float,
     length_normalization: float,
@@ -769,6 +803,7 @@ def _get_scored_group_report_ids(
         group,
         membership_ids,
         report_filters,
+        excluded_report_ids,
         max_prefilter_combination_count,
         is_word_row_read,
     )
@@ -828,7 +863,7 @@ class CRUDReportSearch:
         max_prefilter_combination_count: int,
         limit: int,
         offset: int,
-    ) -> list[int]:
+    ) -> ReportMatchIds:
         report_filters = _get_report_filters(
             parliament_number,
             date_from,
@@ -845,13 +880,16 @@ class CRUDReportSearch:
             membership_ids,
             report_ids,
         )
-        report_search_figures = _get_report_search_figures(max_character_count)
+        report_search_figures = _get_report_search_figures(
+            max_character_count, is_word_row_read
+        )
         matches = union_all(
             *[
                 _get_scored_group_report_ids(
                     group,
                     membership_ids,
                     report_filters,
+                    excluded_report_ids,
                     report_search_figures,
                     term_frequency_saturation,
                     length_normalization,
@@ -879,18 +917,39 @@ class CRUDReportSearch:
             )
             .subquery()
         )
-        statement = (
-            select(best_matches.c.report_id)
-            .order_by(
-                best_matches.c.found_unit_count.desc(),
-                best_matches.c.score.desc(),
-                best_matches.c.sitting_date.desc(),
-                best_matches.c.report_id,
+        ordering = (
+            best_matches.c.found_unit_count.desc(),
+            best_matches.c.score.desc(),
+            best_matches.c.sitting_date.desc(),
+            best_matches.c.report_id,
+        )
+        if not is_word_row_read:
+            statement = (
+                select(best_matches.c.report_id)
+                .order_by(*ordering)
+                .limit(limit)
+                .offset(offset)
             )
+            return ReportMatchIds(
+                report_ids=list(self.session.exec(statement).all()), match_count=None
+            )
+        # NOTE: the window count is taken over every matched report before the limit, so an unfiltered search needs no separate count statement
+        counted_statement = (
+            select(
+                best_matches.c.report_id,
+                func.count().over().label("match_count"),
+            )
+            .order_by(*ordering)
             .limit(limit)
             .offset(offset)
         )
-        return list(self.session.exec(statement).all())
+        rows = self.session.execute(counted_statement).all()
+        return ReportMatchIds(
+            report_ids=[row.report_id for row in rows],
+            match_count=rows[0].match_count
+            if rows
+            else _get_empty_page_match_count(offset),
+        )
 
     def get_all_report_ids_by_report_search_groups_filtered(
         self,
@@ -929,6 +988,7 @@ class CRUDReportSearch:
                     group,
                     membership_ids,
                     report_filters,
+                    excluded_report_ids,
                     max_prefilter_combination_count,
                     is_word_row_read,
                 )
@@ -984,6 +1044,7 @@ class CRUDReportSearch:
                     group,
                     membership_ids,
                     report_filters,
+                    excluded_report_ids,
                     max_prefilter_combination_count,
                     is_word_row_read,
                 )
