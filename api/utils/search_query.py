@@ -81,6 +81,7 @@ _WILDCARD_WORD_START = "(?<![[:alnum:]])"
 _WILDCARD_WORD_END = "(?![[:alnum:]])"
 _WILDCARD_ANY_LETTERS = "[[:alnum:]]*"
 _WILDCARD_ONE_LETTER = "[[:alpha:]]"
+_PYTHON_LETTER_CHARACTER = r"[^\W\d_]"
 _PATTERN_ALTERNATIVE = "|"
 _NON_CAPTURING_GROUP_START = "(?:"
 _GROUP_END = ")"
@@ -1241,6 +1242,17 @@ def get_wildcard_pattern(term: SearchQueryTerm) -> str:
     return pattern + _WILDCARD_WORD_END
 
 
+# NOTE: the stop words the word list leaves out are matched here by the wildcard's own pattern, in Python's spelling of its classes; a root such as the! reads a stop word through the paragraph's other words, which a word-by-word list cannot see
+def is_wildcard_matching_stop_word(term: SearchQueryTerm) -> bool:
+    pattern = re.compile(
+        get_wildcard_pattern(term)
+        .replace(_POSTGRES_WORD_CHARACTER, _PYTHON_WORD_CHARACTER)
+        .replace(_WILDCARD_ONE_LETTER, _PYTHON_LETTER_CHARACTER),
+        re.IGNORECASE,
+    )
+    return any(pattern.search(word) is not None for word in _STOP_WORDS)
+
+
 def get_quoted_terms(
     groups: tuple[SearchQueryGroup, ...],
 ) -> tuple[SearchQueryTerm, ...]:
@@ -1353,6 +1365,7 @@ class ReportSearchGroup:
     required_units: tuple[ReportSearchUnit, ...]
     excluded_units: tuple[ReportSearchUnit, ...]
     min_counted_unit_count: int
+    is_word_list_skipped: bool = False
 
     @property
     def positive_units(self) -> tuple[ReportSearchUnit, ...]:

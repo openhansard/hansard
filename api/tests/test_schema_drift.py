@@ -43,6 +43,7 @@ from database.report_put_to import ReportPutTo
 from database.report_recheck import ReportRecheck
 from database.report_search import ReportSearch
 from database.report_search_fact import ReportSearchFact
+from database.report_search_wildcard_word import ReportSearchWildcardWord
 from database.report_search_word import ReportSearchWord
 from database.seat_holding import SeatHolding
 from database.select_committee_report import SelectCommitteeReport
@@ -98,6 +99,7 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         ReportRecheck,
         ReportSearch,
         ReportSearchFact,
+        ReportSearchWildcardWord,
         ReportSearchWord,
         SeatHolding,
         SelectCommitteeReport,

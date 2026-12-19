@@ -29,6 +29,14 @@ _MINIMUM_SUM_BUDGET_DEBATE_SLUG = (
     "00000515-XA.00064079-ZZ_1#id004_19940317_S0002_T00031-budget"
 )
 _TOP_RANK_COUNT = 10
+# NOTE: each of these reports is found by the old read only through the paragraph's other words, which the word list cannot see: capabilities beside the compound capability-building, a root that starts a stop word, and a report an employ! NOT disabilit! search must leave out
+_CAPABILITY_BUILDING_SLUG = (
+    "00069422-ZZ.00058088-ZZ_1#id009_19810326_S0003_T00091-budget"
+)
+_WHERE_SLUG = "00069134-ZZ.00052131-ZZ_1#id014_19651217_S0004_T00291-oral-answer"
+_THE_SLUG = "00069053-ZZ.00050912-ZZ_1#id012_19620116_S0003_T00053-motion"
+_EMPLOYMENT_AND_DISABILITY_SLUG = "00075547-WA.00070775-ZZ_1"
+_CAPABILITY_REPORT_COUNT = 100
 
 
 def _get_body(api_client: TestClient, params: dict[str, str | int]) -> dict:
@@ -211,3 +219,72 @@ def test_words_that_are_all_stop_words_find_nothing(api_client: TestClient) -> N
 
     assert body["results"] == []
     assert body["total_count"] == 0
+
+
+def _get_day_params(
+    query: str, parliament_number: int, sitting_date: str
+) -> dict[str, str | int]:
+    return {
+        "q": query,
+        "parliament_number": parliament_number,
+        "date_from": sitting_date,
+        "date_to": sitting_date,
+    }
+
+
+@pytest.mark.database
+@pytest.mark.speech_rows
+def test_a_wildcard_finds_a_report_that_holds_a_compound_of_its_root(
+    api_client: TestClient,
+) -> None:
+    body = _get_body(api_client, _get_day_params("capabilit!", 5, "1981-03-26"))
+
+    assert _CAPABILITY_BUILDING_SLUG in _get_slugs(body)
+
+
+@pytest.mark.database
+@pytest.mark.speech_rows
+def test_a_wildcard_with_a_compound_in_its_root_finds_every_report_with_no_filter(
+    api_client: TestClient,
+) -> None:
+    body = _get_body(api_client, {"q": "capabilit!"})
+
+    assert body["total_count"] >= _CAPABILITY_REPORT_COUNT
+    assert not body["is_total_capped"]
+
+
+@pytest.mark.database
+@pytest.mark.speech_rows
+@pytest.mark.parametrize(
+    ("query", "parliament_number", "sitting_date", "expected_slug"),
+    [
+        ("whe!", 1, "1965-12-17", _WHERE_SLUG),
+        ("the!", 0, "1962-01-16", _THE_SLUG),
+    ],
+)
+def test_a_wildcard_root_that_starts_a_stop_word_finds_the_reports_the_old_read_finds(
+    api_client: TestClient,
+    query: str,
+    parliament_number: int,
+    sitting_date: str,
+    expected_slug: str,
+) -> None:
+    body = _get_body(
+        api_client, _get_day_params(query, parliament_number, sitting_date)
+    )
+
+    assert expected_slug in _get_slugs(body)
+
+
+@pytest.mark.database
+@pytest.mark.speech_rows
+def test_an_excluded_wildcard_leaves_out_a_report_held_through_a_compound_of_its_root(
+    api_client: TestClient,
+) -> None:
+    with_word = _get_body(api_client, _get_day_params("employ!", 10, "2005-03-10"))
+    without_word = _get_body(
+        api_client, _get_day_params("employ! NOT disabilit!", 10, "2005-03-10")
+    )
+
+    assert _EMPLOYMENT_AND_DISABILITY_SLUG in _get_slugs(with_word)
+    assert _EMPLOYMENT_AND_DISABILITY_SLUG not in _get_slugs(without_word)

@@ -117,11 +117,11 @@ GRANT SELECT ON legislative_assembly TO hansard_api;
 Check as `hansard_api`: `SELECT count(*) FROM legislative_assembly;` returns a row; `UPDATE legislative_assembly SET election_year = election_year WHERE false;` fails with "cannot execute UPDATE in a read-only transaction".
 
 ### Report search views
-Requires migrations `d4a91c7e5b28` (`report_search` and `report_search_word`), `f8a4c2e19b37` (widens `report_search_word` with `report_ids` and `mention_counts`), `a7c3e5f1b92d` (builds `report_search_fact` and copies the grants of `report_search` onto it) and `b6e1d9a4c0f2` (adds `parliament_number` and `report_type` to `report_search_fact`, swapping the view and copying its grants). Migration `f8a4c2e19b37` swaps the view under short lock tries and copies and checks existing grants via `aclexplode` (`hansard_api`, `hansard_refresh`, `hansard_apply`, and default-privilege roles). On a fresh setup, run:
+Requires migrations `d4a91c7e5b28` (`report_search` and `report_search_word`), `f8a4c2e19b37` (widens `report_search_word` with `report_ids` and `mention_counts`), `a7c3e5f1b92d` (builds `report_search_fact` and copies the grants of `report_search` onto it), `b6e1d9a4c0f2` (adds `parliament_number` and `report_type` to `report_search_fact`, swapping the view and copying its grants) and `b3d7e1f90a26` (`report_search_wildcard_word`). Migration `f8a4c2e19b37` swaps the view under short lock tries and copies and checks existing grants via `aclexplode` (`hansard_api`, `hansard_refresh`, `hansard_apply`, and default-privilege roles). On a fresh setup, run:
 ```sql
-GRANT SELECT ON report_search, report_search_fact, report_search_word TO hansard_api;
+GRANT SELECT ON report_search, report_search_fact, report_search_word, report_search_wildcard_word TO hansard_api;
 ```
-Check as `hansard_api`: `SELECT count(*) FROM report_search;` returns one row per report, `SELECT count(*) FROM report_search_fact;` returns about as many, and `SELECT report_ids, mention_counts FROM report_search_word LIMIT 1;` runs.
+Check as `hansard_api`: `SELECT count(*) FROM report_search;` returns one row per report, `SELECT count(*) FROM report_search_fact;` returns about as many, `SELECT report_ids, mention_counts FROM report_search_word LIMIT 1;` runs, and `SELECT word, clean_ids, other_ids FROM report_search_wildcard_word LIMIT 1;` runs.
 
 ### Repeated question marks
 Requires migration `c9e3a7d5f2b8`. In place on production as of 11 December 2026; on another database, run before deploy, because parliamentary question report pages and question lists read `report_asker_repeat` (the API model omits `rule`, and the grant covers the whole table).
