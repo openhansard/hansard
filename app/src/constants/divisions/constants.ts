@@ -5,7 +5,7 @@ export const UNMATCHED_NAMES_LABEL = 'Names not matched to members'
 export const ALL_DIVISIONS_LINK_LABEL = 'All divisions'
 
 export const UNCERTAIN_PARTY_NOTE =
-  "The record does not settle every member's party on this day. Each person page lists their party changes."
+  "The record doesn't show which party every member in this row belonged to on the day of the vote. Each member's page lists their party changes."
 
 export const DIVISION_SQUARES_PER_RUN = 10
 

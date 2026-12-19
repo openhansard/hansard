@@ -542,7 +542,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "absent",
                 "Absent",
-                "The sitting's list of who attended marks the member as absent. An absence can have many causes, such as leave or official duties.",
+                "The attendance list marks the member as absent for a sitting. Leave and official duties are two of many reasons for absence.",
             ),
             (
                 "questions-asked",
@@ -675,21 +675,19 @@ _QUESTION_HEADER_LINK_RELATION_GROUPS = (
     (ReportLinkRelation.CORRECTED_BY,),
 )
 _LIKELY_MISPRINT_NOTE = (
-    "The record prints column {column_start} here. It is likely a misprint, "
-    "out of step with the columns around it."
+    "Parliament's copy gives this column as {column_start}. "
+    "The break in the numbering points to a misprint."
 )
 _LIKELY_MISPRINT_SUGGESTED_NOTE = (
-    "The record prints column {column_start} here. It is likely a misprint: "
-    "the columns around it suggest {column_suggested}."
+    "Parliament's copy gives this column as {column_start}. "
+    "The surrounding column numbers point to a misprint and suggest {column_suggested}."
 )
 _SPEAKER_NAMED_IN_COLUMN_BEFORE_NOTE = (
     "The record names the speaker at the end of column {column_start}. "
     "The speech starts in the next column. "
     "The archive cites the column where the speaker is named."
 )
-_PRINTED_WITH_L_FOR_1_NOTE = (
-    "The record prints this column number with a letter l in place of a 1."
-)
+_PRINTED_WITH_L_FOR_1_NOTE = "Parliament's copy uses a lower-case L in place of the digit 1 in this column number."
 _NAME_LIST_SEPARATOR = ", "
 _NAME_LIST_LAST_SEPARATOR = " and "
 _NAME_LIST_OXFORD_LAST_SEPARATOR = ", and "
@@ -3378,16 +3376,13 @@ _OFFICE_NOTE_READING_SLOT = "{reading}"
 _OFFICE_NOTE_COUNT_SLOT = "{n}"
 _OFFICE_NOTE_TOTAL_SLOT = "{m}"
 _OFFICE_NOTE_MINUTES_SLOT = "{minutes}"
-_OFFICE_MISREAD_NOTE_BOTH_SIDES = 'Parliament\'s copy reads "{printed}" here. The sittings before and after read "{reading}".'
-_OFFICE_MISREAD_NOTE_BEFORE = (
-    'Parliament\'s copy reads "{printed}" here. The sittings before read "{reading}".'
-)
-_OFFICE_MISREAD_NOTE_AFTER = (
-    'Parliament\'s copy reads "{printed}" here. The sittings after read "{reading}".'
-)
-_OFFICE_MINUTES_NOTE_OPENING = 'Parliament\'s copy reads "{printed}" here.'
-_OFFICE_MINUTES_NOTE_SOME = 'Parliament\'s minutes for {n} of these {m} sittings, the Votes and Proceedings, read "{minutes}".'
-_OFFICE_MINUTES_NOTE_ONE = 'Parliament\'s minutes for this sitting, the Votes and Proceedings, read "{minutes}".'
+_OFFICE_MISREAD_NOTE_BOTH_SIDES = 'Parliament\'s copy gives the title as "{printed}". The sittings before and after read "{reading}".'
+_OFFICE_MISREAD_NOTE_BEFORE = 'Parliament\'s copy gives the title as "{printed}". The sittings before read "{reading}".'
+_OFFICE_MISREAD_NOTE_AFTER = 'Parliament\'s copy gives the title as "{printed}". The sittings after read "{reading}".'
+_OFFICE_MINUTES_NOTE_OPENING = 'Parliament\'s copy gives the title as "{printed}".'
+_OFFICE_MINUTES_NOTE_NAME = "The Votes and Proceedings are Parliament's minutes."
+_OFFICE_MINUTES_NOTE_SOME = 'They list "{minutes}" for {n} of these {m} sittings.'
+_OFFICE_MINUTES_NOTE_ONE = 'They list "{minutes}" for this sitting.'
 _OFFICE_NOTE_SEPARATOR = " "
 _DATE_RANGE_SEPARATOR = " to "
 _MIN_PRINTED_NAME_COUNT = 2
@@ -3791,6 +3786,8 @@ def _get_office_range_note(printed_range: PrintedRangeData) -> str:
                 _OFFICE_NOTE_PRINTED_SLOT, printed_range.office_printed
             )
         )
+    if printed_range.minutes_titles != []:
+        sentences.append(_OFFICE_MINUTES_NOTE_NAME)
     for minutes_title in printed_range.minutes_titles:
         sentences.append(
             _get_office_minutes_sentence(minutes_title, printed_range.sitting_count)

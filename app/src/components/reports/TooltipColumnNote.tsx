@@ -30,12 +30,12 @@ function buildColumnNoteText(
   switch (columnNote) {
     case ColumnNote.LIKELY_MISPRINT:
       return columnSuggested === null
-        ? `The record prints column ${columnStart} here. It is likely a misprint, out of step with the columns around it.`
-        : `The record prints column ${columnStart} here. It is likely a misprint: the columns around it suggest ${columnSuggested}.`
+        ? `Parliament's copy gives this column as ${columnStart}. The break in the numbering points to a misprint.`
+        : `Parliament's copy gives this column as ${columnStart}. The surrounding column numbers point to a misprint and suggest ${columnSuggested}.`
     case ColumnNote.SPEAKER_NAMED_IN_COLUMN_BEFORE:
       return `The record names the speaker at the end of column ${columnStart}. The speech starts in the next column. The archive cites the column where the speaker is named.`
     case ColumnNote.PRINTED_WITH_L_FOR_1:
-      return 'The record prints this column number with a letter l in place of a 1.'
+      return "Parliament's copy uses a lower-case L in place of the digit 1 in this column number."
   }
 }
 

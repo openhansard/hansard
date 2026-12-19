@@ -18,19 +18,24 @@ export interface AttendanceRow {
   countText: string
 }
 
-function buildLeaveNoteEnd(endText: string | null): string {
-  return endText === null ? ', with no end date.' : `, ending "${endText}".`
+function buildLeaveNoteEnd(
+  endText: string | null,
+  missingEndSentence: string
+): string {
+  return endText === null
+    ? `. ${missingEndSentence}`
+    : `. It gives the end as "${endText}".`
 }
 
 function buildLeaveNoteDates(leaveNote: AttendanceLeaveNoteData): string {
   const { start_date: startDate, end_date: endDate } = leaveNote
   if (startDate === null) {
     return endDate === null
-      ? buildLeaveNoteEnd(leaveNote.end_text)
+      ? buildLeaveNoteEnd(leaveNote.end_text, 'It gives no dates.')
       : ` until ${formatSittingDate(endDate)}.`
   }
   if (endDate === null) {
-    return ` from ${formatSittingDate(startDate)}${buildLeaveNoteEnd(leaveNote.end_text)}`
+    return ` from ${formatSittingDate(startDate)}${buildLeaveNoteEnd(leaveNote.end_text, 'It gives no end date.')}`
   }
   if (startDate === endDate) return ` on ${formatSittingDate(startDate)}.`
   return ` from ${formatSittingDate(startDate)} to ${formatSittingDate(endDate)}.`
@@ -41,7 +46,7 @@ function buildLeaveNoteText(leaveNote: AttendanceLeaveNoteData): string {
     leaveNote.printing_sitting_date === null
       ? 'this sitting'
       : `the ${formatSittingDate(leaveNote.printing_sitting_date)} sitting`
-  return `The record of ${printingSitting} prints permission to be absent${buildLeaveNoteDates(leaveNote)}`
+  return `The record for ${printingSitting} says the member had permission to be absent${buildLeaveNoteDates(leaveNote)}`
 }
 
 function buildAttendanceMember(member: AttendanceData): AttendancePanelMember {

@@ -47,7 +47,7 @@ export const ASSEMBLY_OPTION_PREFIX = 'assembly-'
 export const TEXT_NOT_IN_ARCHIVE_LABEL = 'Text not in this archive'
 
 export const ABSENCE_DEFINITION =
-  "The sitting's list of who attended marks the member as absent. An absence can have many causes, such as leave or official duties."
+  'The attendance list marks the member as absent for a sitting. Leave and official duties are two of many reasons for absence.'
 
 export const DIVISION_DEFINITION =
   "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A division is required for changes to the Constitution."
@@ -199,7 +199,7 @@ export const ATTACHED_FILE_NOTE_MARKER_NAME = 'attached file'
 export const ATTACHED_FILES_FIRST_SITTING = '2012-09-10'
 
 export const ATTACHED_FILE_FAILED_CHECK_NOTE_TEXT =
-  "Parliament's site did not serve this file when checked on"
+  "The archive couldn't get this file from Parliament's site on"
 
 export const ATTACHED_FILE_FAILED_CHECK_MARK_LABEL = 'dead link'
 

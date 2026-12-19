@@ -30,6 +30,7 @@ import {
   OFFICE_CHART_MERGED_NOTE,
   OFFICE_CHART_MINUTES_NOTE_COUNT_SLOT,
   OFFICE_CHART_MINUTES_NOTE_MINUTES_SLOT,
+  OFFICE_CHART_MINUTES_NOTE_NAME,
   OFFICE_CHART_MINUTES_NOTE_ONE,
   OFFICE_CHART_MINUTES_NOTE_OPENING,
   OFFICE_CHART_MINUTES_NOTE_SOME,
@@ -674,6 +675,9 @@ export function formatOfficeChartNote(range: PrintedRangeData): string {
       )
     )
   }
+  if (range.minutes_titles.length > 0) {
+    sentences.push(OFFICE_CHART_MINUTES_NOTE_NAME)
+  }
   for (const minutesTitle of range.minutes_titles) {
     sentences.push(
       formatOfficeChartMinutesSentence(minutesTitle, range.sitting_count)
@@ -754,7 +758,8 @@ function formatOfficeChartMergedPeriod(ranges: PrintedRangeData[]): string {
 
 // A merged bar names each title once, in the order it first appears, with each
 // run under it. The sentence on a misspelt title's neighbours is left out,
-// because those neighbours are listed in the same tooltip.
+// because those neighbours are listed in the same tooltip. The sentence naming
+// the minutes comes once, before the first title's minutes sentences.
 export function getOfficeChartMergedText(
   chartRanges: OfficeChartRange[]
 ): OfficeChartMergedText {
@@ -766,6 +771,10 @@ export function getOfficeChartMergedText(
       range,
     ])
   }
+  const titleRangeGroups = [...titleToRanges]
+  const minutesNameIndex = titleRangeGroups.findIndex(([, titleRanges]) =>
+    titleRanges.some((range) => range.minutes_titles.length > 0)
+  )
   return {
     label: OFFICE_CHART_MERGED_LABEL.replace(
       OFFICE_CHART_MERGED_LABEL_TITLES_SLOT,
@@ -777,10 +786,11 @@ export function getOfficeChartMergedText(
     parliaments: formatParliamentRuns(
       chartRanges.map((chartRange) => chartRange.parliamentNumber)
     ),
-    printings: [...titleToRanges].map(([title, titleRanges]) => ({
+    printings: titleRangeGroups.map(([title, titleRanges], index) => ({
       title,
       lines: [
         ...titleRanges.map(formatOfficeChartPrintingLine),
+        ...(index === minutesNameIndex ? [OFFICE_CHART_MINUTES_NOTE_NAME] : []),
         ...formatOfficeChartMergedMinutesSentences(titleRanges),
       ],
     })),
