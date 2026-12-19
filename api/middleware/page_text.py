@@ -11,7 +11,7 @@ from typing import Mapping, Optional, Union
 from urllib.parse import quote, urlencode, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import DataError
 from sqlmodel import Session
 
 from database.engine import engine, search_engine
@@ -3151,7 +3151,7 @@ def _get_report_page_text_html(report_slug: str) -> str:
         return _NO_PAGE_TEXT
     except ReportTakenDownException:
         return _NO_PAGE_TEXT
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -3179,7 +3179,7 @@ def _get_home_page_text_html(title: str, description: str) -> str:
                 all_parliaments.legislative_assemblies,
                 recent_sittings,
             )
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -3197,7 +3197,7 @@ def _get_parliament_sittings_page_text_html(title: str, parliament_text: str) ->
             )
     except ValueError:
         return _NO_PAGE_TEXT
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -3230,7 +3230,7 @@ def _get_assembly_sittings_page_text_html(
         return _NO_PAGE_TEXT
     except LegislativeAssemblyNotFoundException:
         return _NO_PAGE_TEXT
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -3262,7 +3262,7 @@ def _get_sitting_page_text_html(sitting_date_text: str) -> str:
         return _NO_PAGE_TEXT
     except SittingNotFoundException:
         return _NO_PAGE_TEXT
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -3287,7 +3287,7 @@ def _get_person_page_text_html(person_id: int) -> str:
             )
     except PersonNotFoundException:
         return _NO_PAGE_TEXT
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -3297,7 +3297,7 @@ def _get_act_page_text_html(sso_code: str) -> str:
             return _get_act_html(act_service.get_act(sso_code, session))
     except ActNotFoundException:
         return _NO_PAGE_TEXT
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -4021,7 +4021,7 @@ def _get_ministries_page_text_html() -> str:
     try:
         with Session(engine) as session:
             return _get_ministries_html(office_service.get_all_ministries(session))
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -4115,7 +4115,7 @@ def _get_organisations_page_text_html() -> str:
             return _get_organisations_html(
                 organisation_service.get_all_organisations(session)
             )
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -4138,7 +4138,7 @@ def _get_ministry_page_text_html(ministry_slug: str) -> str:
             )
     except OfficeMinistryNotFoundException:
         return _NO_PAGE_TEXT
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -4149,7 +4149,7 @@ def _get_coverage_page_text_html() -> str:
                 coverage_service.get_coverage(session, refresh_run_session),
                 settings.contact_email,
             )
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -4164,7 +4164,7 @@ def _get_people_page_text_html() -> str:
                     ).legislative_assemblies
                 ),
             )
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 
@@ -4341,7 +4341,7 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
         return _get_search_note_html(title, _SEARCH_RATE_LIMITED_NOTE)
     except SearchTimedOutException:
         return _get_search_note_html(title, _SEARCH_TIMED_OUT_NOTE)
-    except SQLAlchemyError:
+    except DataError:
         return _NO_PAGE_TEXT
 
 

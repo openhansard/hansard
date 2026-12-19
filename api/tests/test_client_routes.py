@@ -39,7 +39,8 @@ def frontend_client(tmp_path: Path) -> TestClient:
     return TestClient(
         Starlette(
             routes=[Mount("/", frontend.FrontendFiles(tmp_path, None), name="frontend")]
-        )
+        ),
+        headers={"Sec-Fetch-Dest": "document"},
     )
 
 

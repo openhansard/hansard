@@ -82,6 +82,8 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _ROOT_CONTENTS = re.compile(r'<div id="root">(.*)</div>', re.DOTALL)
 _STRUCTURED_DATA = re.compile(r'<script type="application/ld\+json">(.*?)</script>')
 _EMPTY_ROOT = '<div id="root"></div>'
+_BROWSER_HEADERS = {"Sec-Fetch-Dest": "document"}
+_CRAWLER_HEADERS: dict[str, str] = {}
 _LEGISLATIVE_ASSEMBLY_1955_LABEL = "Legislative Assembly (1955 to 1959)"
 _LEGISLATIVE_ASSEMBLY_1959_LABEL = "Legislative Assembly (1959 to 1963)"
 _LEGISLATIVE_ASSEMBLY_1963_LABEL = "Legislative Assembly (1963 to 1965)"
@@ -397,15 +399,28 @@ def test_a_report_page_reads_no_links_while_the_link_endpoints_are_off(
 
 
 @pytest.mark.parametrize(
-    "error",
+    ("error", "headers", "status_code"),
     [
-        ReportTakenDownException,
-        ReportNotFoundException,
-        OperationalError("SELECT 1", {}, Exception("connection refused")),
+        (ReportTakenDownException, _CRAWLER_HEADERS, status.HTTP_200_OK),
+        (ReportNotFoundException, _CRAWLER_HEADERS, status.HTTP_200_OK),
+        (
+            OperationalError("SELECT 1", {}, Exception("connection refused")),
+            _BROWSER_HEADERS,
+            status.HTTP_200_OK,
+        ),
+        (
+            OperationalError("SELECT 1", {}, Exception("connection refused")),
+            _CRAWLER_HEADERS,
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+        ),
     ],
 )
 def test_a_report_that_cannot_be_shown_leaves_the_root_empty(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: Exception
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    error: Exception,
+    headers: dict[str, str],
+    status_code: int,
 ) -> None:
     def raise_error(
         report_slug: str,
@@ -418,10 +433,44 @@ def test_a_report_that_cannot_be_shown_leaves_the_root_empty(
     monkeypatch.setattr(report_service, "get_report", raise_error)
     client = _get_client(tmp_path, monkeypatch, _get_report_preview())
 
-    response = client.get("/reports/bill-818")
+    response = client.get("/reports/bill-818", headers=headers)
 
-    assert response.status_code == status.HTTP_200_OK
+    assert response.status_code == status_code
     assert _EMPTY_ROOT in response.text
+
+
+def test_a_report_whose_preview_cannot_be_read_answers_503_to_a_crawler_and_200_to_a_browser(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def raise_error(
+        path: str,
+        speech_ordinal_text: Optional[str],
+        speech_anchor_text: Optional[str],
+        session: Session,
+    ) -> PreviewData:
+        raise OperationalError("SELECT 1", {}, Exception("connection refused"))
+
+    (tmp_path / "index.html").write_text(
+        "<html><head><!--preview-tags--><title>Open Hansard</title>"
+        f"<!--/preview-tags--></head><body>{_EMPTY_ROOT}</body></html>"
+    )
+    monkeypatch.setattr(preview_service, "get_preview", raise_error)
+    client = TestClient(
+        Starlette(
+            routes=[Mount("/", frontend.FrontendFiles(tmp_path, None), name="frontend")]
+        )
+    )
+
+    crawler_response = client.get("/reports/bill-818", headers=_CRAWLER_HEADERS)
+    browser_response = client.get("/reports/bill-818", headers=_BROWSER_HEADERS)
+
+    assert crawler_response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+    assert _EMPTY_ROOT in crawler_response.text
+    assert browser_response.status_code == status.HTTP_200_OK
+    assert (
+        f"<title>{preview_service.get_default_preview().title}</title>"
+        in browser_response.text
+    )
 
 
 @pytest.mark.parametrize(
@@ -585,8 +634,18 @@ def test_the_home_page_links_parliaments_people_and_recent_sittings(
     ]
 
 
+@pytest.mark.parametrize(
+    ("headers", "status_code"),
+    [
+        (_BROWSER_HEADERS, status.HTTP_200_OK),
+        (_CRAWLER_HEADERS, status.HTTP_503_SERVICE_UNAVAILABLE),
+    ],
+)
 def test_a_database_failure_leaves_the_home_root_empty(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    headers: dict[str, str],
+    status_code: int,
 ) -> None:
     def raise_error(session: Session) -> GetAllParliamentsResponse:
         raise OperationalError("SELECT 1", {}, Exception("connection refused"))
@@ -594,9 +653,9 @@ def test_a_database_failure_leaves_the_home_root_empty(
     monkeypatch.setattr(parliament_service, "get_all_parliaments", raise_error)
     client = _get_client(tmp_path, monkeypatch, preview_service.get_default_preview())
 
-    response = client.get("/")
+    response = client.get("/", headers=headers)
 
-    assert response.status_code == status.HTTP_200_OK
+    assert response.status_code == status_code
     assert _EMPTY_ROOT in response.text
 
 
@@ -971,14 +1030,27 @@ def test_a_sitting_page_links_each_report_of_the_sitting(
 
 
 @pytest.mark.parametrize(
-    "error",
+    ("error", "headers", "status_code"),
     [
-        SittingNotFoundException,
-        OperationalError("SELECT 1", {}, Exception("connection refused")),
+        (SittingNotFoundException, _CRAWLER_HEADERS, status.HTTP_200_OK),
+        (
+            OperationalError("SELECT 1", {}, Exception("connection refused")),
+            _BROWSER_HEADERS,
+            status.HTTP_200_OK,
+        ),
+        (
+            OperationalError("SELECT 1", {}, Exception("connection refused")),
+            _CRAWLER_HEADERS,
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+        ),
     ],
 )
 def test_a_sitting_that_cannot_be_shown_leaves_the_root_empty(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: Exception
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    error: Exception,
+    headers: dict[str, str],
+    status_code: int,
 ) -> None:
     def raise_error(sitting_date: date, session: Session) -> GetSittingResponse:
         raise error
@@ -986,9 +1058,9 @@ def test_a_sitting_that_cannot_be_shown_leaves_the_root_empty(
     monkeypatch.setattr(sitting_service, "get_sitting", raise_error)
     client = _get_client(tmp_path, monkeypatch, _get_sitting_preview())
 
-    response = client.get("/sittings/2026-10-07")
+    response = client.get("/sittings/2026-10-07", headers=headers)
 
-    assert response.status_code == status.HTTP_200_OK
+    assert response.status_code == status_code
     assert _EMPTY_ROOT in response.text
 
 
@@ -1108,8 +1180,18 @@ def test_a_sittings_page_with_no_parliament_or_no_sittings_gets_no_text(
     assert _EMPTY_ROOT in response.text
 
 
+@pytest.mark.parametrize(
+    ("headers", "status_code"),
+    [
+        (_BROWSER_HEADERS, status.HTTP_200_OK),
+        (_CRAWLER_HEADERS, status.HTTP_503_SERVICE_UNAVAILABLE),
+    ],
+)
 def test_a_database_failure_leaves_the_sittings_root_empty(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    headers: dict[str, str],
+    status_code: int,
 ) -> None:
     def raise_error(
         parliament_number: int,
@@ -1122,9 +1204,9 @@ def test_a_database_failure_leaves_the_sittings_root_empty(
     monkeypatch.setattr(sitting_service, "get_all_sittings", raise_error)
     client = _get_client(tmp_path, monkeypatch, _get_sittings_preview())
 
-    response = client.get("/sittings?parliament=15")
+    response = client.get("/sittings?parliament=15", headers=headers)
 
-    assert response.status_code == status.HTTP_200_OK
+    assert response.status_code == status_code
     assert _EMPTY_ROOT in response.text
 
 
@@ -1393,14 +1475,27 @@ def test_a_person_page_names_an_assembly_membership_by_its_term_years(
 
 
 @pytest.mark.parametrize(
-    "error",
+    ("error", "headers", "status_code"),
     [
-        PersonNotFoundException,
-        OperationalError("SELECT 1", {}, Exception("connection refused")),
+        (PersonNotFoundException, _CRAWLER_HEADERS, status.HTTP_200_OK),
+        (
+            OperationalError("SELECT 1", {}, Exception("connection refused")),
+            _BROWSER_HEADERS,
+            status.HTTP_200_OK,
+        ),
+        (
+            OperationalError("SELECT 1", {}, Exception("connection refused")),
+            _CRAWLER_HEADERS,
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+        ),
     ],
 )
 def test_a_person_who_cannot_be_shown_leaves_the_root_empty(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: Exception
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    error: Exception,
+    headers: dict[str, str],
+    status_code: int,
 ) -> None:
     def raise_error(person_id: int, session: Session) -> GetPersonResponse:
         raise error
@@ -1408,9 +1503,9 @@ def test_a_person_who_cannot_be_shown_leaves_the_root_empty(
     monkeypatch.setattr(person_service, "get_person", raise_error)
     client = _get_client(tmp_path, monkeypatch, _get_person_preview())
 
-    response = client.get("/people/7-tan")
+    response = client.get("/people/7-tan", headers=headers)
 
-    assert response.status_code == status.HTTP_200_OK
+    assert response.status_code == status_code
     assert _EMPTY_ROOT in response.text
 
 
@@ -1770,8 +1865,18 @@ def test_a_search_with_no_matches_says_so(
     ]
 
 
+@pytest.mark.parametrize(
+    ("headers", "status_code"),
+    [
+        (_BROWSER_HEADERS, status.HTTP_200_OK),
+        (_CRAWLER_HEADERS, status.HTTP_503_SERVICE_UNAVAILABLE),
+    ],
+)
 def test_a_database_failure_leaves_the_search_root_empty(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    headers: dict[str, str],
+    status_code: int,
 ) -> None:
     def raise_error(*arguments: object) -> SearchSpeechesResponse:
         raise OperationalError("SELECT 1", {}, Exception("connection refused"))
@@ -1779,9 +1884,9 @@ def test_a_database_failure_leaves_the_search_root_empty(
     monkeypatch.setattr(search_service, "search_speeches", raise_error)
     client = _get_client(tmp_path, monkeypatch, _get_search_preview())
 
-    response = client.get("/search?q=default")
+    response = client.get("/search?q=default", headers=headers)
 
-    assert response.status_code == status.HTTP_200_OK
+    assert response.status_code == status_code
     assert _EMPTY_ROOT in response.text
 
 
@@ -2159,8 +2264,18 @@ def test_a_report_search_the_api_would_refuse_runs_no_search(
     assert _get_root_contents(client.get(f"/search{query}").text) == root_contents
 
 
+@pytest.mark.parametrize(
+    ("headers", "status_code"),
+    [
+        (_BROWSER_HEADERS, status.HTTP_200_OK),
+        (_CRAWLER_HEADERS, status.HTTP_503_SERVICE_UNAVAILABLE),
+    ],
+)
 def test_a_database_failure_leaves_the_report_matches_root_empty(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    headers: dict[str, str],
+    status_code: int,
 ) -> None:
     def raise_error(*arguments: object) -> SearchReportMatchesResponse:
         raise OperationalError("SELECT 1", {}, Exception("connection refused"))
@@ -2168,9 +2283,9 @@ def test_a_database_failure_leaves_the_report_matches_root_empty(
     monkeypatch.setattr(search_service, "search_report_matches", raise_error)
     client = _get_client(tmp_path, monkeypatch, _get_search_preview())
 
-    response = client.get("/search?q=tax&tab=reports")
+    response = client.get("/search?q=tax&tab=reports", headers=headers)
 
-    assert response.status_code == status.HTTP_200_OK
+    assert response.status_code == status_code
     assert _EMPTY_ROOT in response.text
 
 

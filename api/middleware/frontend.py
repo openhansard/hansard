@@ -46,7 +46,7 @@ _USER_AGENT_HEADER = "user-agent"
 _VARY_HEADER = "Vary"
 _FETCH_DESTINATION_HEADER = "Sec-Fetch-Dest"
 _DOCUMENT_DESTINATION = "document"
-_SEARCH_PATH = "/search"
+_NO_PAGE_TEXT = ""
 _NO_STRUCTURED_DATA = ""
 _NO_PRELOAD = ""
 _NO_FEED_LINK = ""
@@ -62,8 +62,6 @@ def _get_page_preview(
             )
     except DataError:
         return preview_service.get_not_found_preview()
-    except SQLAlchemyError:
-        return preview_service.get_default_preview()
     except ValueError:
         return preview_service.get_not_found_preview()
 
@@ -86,14 +84,18 @@ def _get_page_preload_html(scope: Scope, preview: PreviewData) -> str:
     return get_report_data_preload_html(scope[_PATH_KEY])
 
 
-# NOTE: only the search page's text depends on Sec-Fetch-Dest, so only it tells caches to keep a separate copy per value
-def _get_index_headers(path: str) -> dict[str, str]:
-    if path == _SEARCH_PATH:
-        return {
-            _CACHE_CONTROL_HEADER: _INDEX_CACHE_CONTROL,
-            _VARY_HEADER: _FETCH_DESTINATION_HEADER,
-        }
-    return {_CACHE_CONTROL_HEADER: _INDEX_CACHE_CONTROL}
+def _get_preview_status(preview: PreviewData) -> int:
+    if preview.is_found:
+        return status.HTTP_200_OK
+    return status.HTTP_404_NOT_FOUND
+
+
+# NOTE: while the database fails, any page's status depends on Sec-Fetch-Dest, and the search page's text depends on it always, so every page tells caches to keep a separate copy per value
+def _get_index_headers() -> dict[str, str]:
+    return {
+        _CACHE_CONTROL_HEADER: _INDEX_CACHE_CONTROL,
+        _VARY_HEADER: _FETCH_DESTINATION_HEADER,
+    }
 
 
 class FrontendFiles(StaticFiles):
@@ -123,18 +125,68 @@ class FrontendFiles(StaticFiles):
             preview.ministry_feed_title,
         )
 
+    def _get_page_response(
+        self,
+        scope: Scope,
+        preview: PreviewData,
+        page_text_html: str,
+        status_code: int,
+    ) -> HTMLResponse:
+        return HTMLResponse(
+            get_index_html_with_page_text(
+                get_index_html_with_preview_tags(
+                    self.index_html,
+                    get_preview_tags_html(
+                        preview.title,
+                        preview.description,
+                        preview.preview_type,
+                        _get_preview_url(self.site_url, preview.path),
+                        self._get_structured_data_html(preview),
+                        _get_page_preload_html(scope, preview),
+                        self._get_feed_link_html(preview),
+                    ),
+                ),
+                page_text_html,
+            ),
+            status_code=status_code,
+            headers=_get_index_headers(),
+        )
+
+    # NOTE: a browser keeps the app page with an empty root, because DigitalOcean's edge swaps a 503 for its own bare page and the reader would lose the app, which can still draw what the API's response cache holds; any other request gets the 503 that tells a crawler to come back later
+    def _get_database_failure_response(
+        self, scope: Scope, preview: PreviewData, is_document_request: bool
+    ) -> HTMLResponse:
+        if is_document_request:
+            return self._get_page_response(
+                scope, preview, _NO_PAGE_TEXT, _get_preview_status(preview)
+            )
+        return self._get_page_response(
+            scope,
+            preview_service.get_default_preview(),
+            _NO_PAGE_TEXT,
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
     async def _get_index_response(self, scope: Scope) -> Response:
         request = Request(scope)
+        is_document_request = (
+            request.headers.get(_FETCH_DESTINATION_HEADER) == _DOCUMENT_DESTINATION
+        )
         bot_name = get_preview_bot_name(request.headers.get(_USER_AGENT_HEADER, ""))
         if bot_name is not None:
             preview_fetch_service.count_preview_fetch(bot_name, scope[_PATH_KEY])
         query_parameters = request.query_params
-        preview = await run_in_threadpool(
-            _get_page_preview,
-            scope[_PATH_KEY],
-            query_parameters.get(_SPEECH_ORDINAL_PARAMETER),
-            query_parameters.get(_SPEECH_ANCHOR_PARAMETER),
-        )
+        try:
+            preview = await run_in_threadpool(
+                _get_page_preview,
+                scope[_PATH_KEY],
+                query_parameters.get(_SPEECH_ORDINAL_PARAMETER),
+                query_parameters.get(_SPEECH_ANCHOR_PARAMETER),
+            )
+        except SQLAlchemyError:
+            return self._get_database_failure_response(
+                scope, preview_service.get_default_preview(), is_document_request
+            )
         if not preview.is_found:
             old_report_address_url = await run_in_threadpool(
                 get_old_report_address_url, scope[_PATH_KEY], request.url.query
@@ -152,33 +204,20 @@ class FrontendFiles(StaticFiles):
                     old_person_address_url,
                     status_code=status.HTTP_301_MOVED_PERMANENTLY,
                 )
-        page_text_html = await run_in_threadpool(
-            get_page_text_html,
-            scope[_PATH_KEY],
-            query_parameters,
-            request.headers.get(_FETCH_DESTINATION_HEADER) == _DOCUMENT_DESTINATION,
-            preview,
-        )
-        return HTMLResponse(
-            get_index_html_with_page_text(
-                get_index_html_with_preview_tags(
-                    self.index_html,
-                    get_preview_tags_html(
-                        preview.title,
-                        preview.description,
-                        preview.preview_type,
-                        _get_preview_url(self.site_url, preview.path),
-                        self._get_structured_data_html(preview),
-                        _get_page_preload_html(scope, preview),
-                        self._get_feed_link_html(preview),
-                    ),
-                ),
-                page_text_html,
-            ),
-            status_code=(
-                status.HTTP_200_OK if preview.is_found else status.HTTP_404_NOT_FOUND
-            ),
-            headers=_get_index_headers(scope[_PATH_KEY]),
+        try:
+            page_text_html = await run_in_threadpool(
+                get_page_text_html,
+                scope[_PATH_KEY],
+                query_parameters,
+                is_document_request,
+                preview,
+            )
+        except SQLAlchemyError:
+            return self._get_database_failure_response(
+                scope, preview, is_document_request
+            )
+        return self._get_page_response(
+            scope, preview, page_text_html, _get_preview_status(preview)
         )
 
     async def get_response(self, path: str, scope: Scope) -> Response:

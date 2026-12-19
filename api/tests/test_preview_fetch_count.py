@@ -9,7 +9,7 @@ from starlette.applications import Starlette
 from starlette.routing import Mount
 
 from gateway import analytics as analytics_gateway
-from middleware.frontend import FrontendFiles
+from middleware import frontend
 from services import preview_fetch as preview_fetch_service
 from settings import settings
 
@@ -135,10 +135,15 @@ def test_only_a_bot_page_fetch_reaches_the_counter(
         "count_preview_fetch",
         lambda bot_name, path: counted.append((bot_name, path)),
     )
+    monkeypatch.setattr(frontend, "get_page_text_html", lambda *arguments: "")
     (tmp_path / "index.html").write_text(_INDEX_HTML)
     client = TestClient(
         Starlette(
-            routes=[Mount("/", app=FrontendFiles(directory=tmp_path, site_url=None))]
+            routes=[
+                Mount(
+                    "/", app=frontend.FrontendFiles(directory=tmp_path, site_url=None)
+                )
+            ]
         )
     )
 

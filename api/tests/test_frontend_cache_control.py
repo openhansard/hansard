@@ -25,7 +25,8 @@ def frontend_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClie
     return TestClient(
         Starlette(
             routes=[Mount("/", frontend.FrontendFiles(tmp_path, None), name="frontend")]
-        )
+        ),
+        headers={"Sec-Fetch-Dest": "document"},
     )
 
 
