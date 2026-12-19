@@ -61,7 +61,7 @@ GoatCounter records page addresses, not search words, and stores no IP addresses
 
 The API counts searches, busy refusals, and rate-limited refusals in memory by day and endpoint, without search words or IP addresses (`api/services/search_count.py`). The search rate limiter holds client addresses and search times from the last minute in memory only, never on disk or in a log.
 
-Uvicorn's access log is turned off at startup (`api/website.py`). The server log records the query string only for API requests that raise an unhandled error, answer 500 or 503, or take over 3 seconds (`api/middleware/request_log.py`). A failed or slow API search can therefore leave its words in the platform log. MCP arguments travel in the `POST` body, so the request log never records them.
+Uvicorn's access log is turned off at startup (`api/website.py`). The server log records the query string only for API requests that raise an unhandled error, answer 500 or 503, or take over 3 seconds (`api/middleware/request_log.py`). A failed or slow API search can therefore leave its words in the platform log. MCP arguments travel in the `POST` body, so the request log never records them. Each search request also writes one line with its endpoint, status, SQL statement count, database time, request time and new database connections, and no words or addresses.
 
 ## Left out
 

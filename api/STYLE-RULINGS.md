@@ -765,6 +765,16 @@ def _record_search_failure(..., error: AppHttpExceptionBase, session: Session) -
 
 *Ruled directly, 2026-11-24, hansard inbox round 65.*
 
+## R56 — `request_log.py` also writes one line per search · 2026-12-19 · widens R48 by one line
+
+**Ruling.** `middleware/request_log.py` writes one more line for every response to a search endpoint (`SearchEndpoint` in `enums.py`), whatever its status: the endpoint, the status, the number of SQL statements, the database time, the request time and the number of new database connections. It holds no search words, query string or client address. A search that raises an unhandled error writes the failure line only. The counts come from SQLAlchemy events on the two engines and a context variable the middleware sets for the request. The module's logger is set to INFO with its own stderr handler, because the root logger passes WARNING only.
+
+**Why.** A search with no hits takes 7 ms on the desktop and about 0.2 s live. Nothing recorded where the rest goes: new connections, statement count or time outside the database. The line answers that from production's own logs.
+
+**What it does not allow.** A search word in the line. A second logger for it. A line per request to any other endpoint.
+
+*Recorded by delegation, 2026-12-19, from Royce's Do on the log line (hansard inbox log, 19 Dec about 13:35 SGT, Report matches gap questions, item 4). The wording is not ruled. Reversible as such.*
+
 ---
 
 # Open — awaiting a ruling
