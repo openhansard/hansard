@@ -19,6 +19,7 @@ from crud.repealed_act_entry import CRUDRepealedActEntry
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.report_participant import CRUDReportParticipant
+from crud.sitting import CRUDSitting
 from crud.speech import CRUDSpeech
 from database.act import Act
 from database.bill_stage_line import BillStageLine
@@ -69,7 +70,7 @@ from utils.site_address import (
     SITTING_PATH_PREFIX,
     URL_SEPARATOR,
 )
-from utils.sitting_date import get_sitting_date_label
+from utils.sitting_date import get_date_from_datetime, get_sitting_date_label
 from utils.speaker_label import is_chair_speaker_label
 from utils.speech_link import (
     get_linked_speech_ordinal,
@@ -97,7 +98,6 @@ _MINISTRY_TITLE_SUFFIX = "roles and holders in Parliament's record"
 _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER = 0
 _LEGISLATIVE_ASSEMBLY_LABEL = "Legislative Assembly"
 _LEGISLATIVE_ASSEMBLY_PHRASE = "the Legislative Assembly"
-_LATEST_MEMBERSHIP_LABEL = "Latest membership:"
 _ORAL_ANSWER_LABEL = "Oral answer"
 _WRITTEN_ANSWER_LABEL = "Written answer"
 _WRITTEN_ANSWER_TO_ORAL_QUESTION_LABEL = "Written answer to oral question"
@@ -151,7 +151,7 @@ _ABOUT_TITLE = "About"
 _POLICIES_TITLE = "Policies"
 _SEARCH_TITLE = "Search"
 _PEOPLE_TITLE = "People"
-_SITTINGS_TITLE = "Sittings"
+_SITTINGS_TITLE = "Singapore Parliament sittings"
 _ACTS_TITLE = "Acts"
 _HOW_PARLIAMENT_WORKS_TITLE = "How Parliament works"
 _SUPPORT_TITLE = "Support the site"
@@ -188,9 +188,27 @@ _PEOPLE_DESCRIPTION = (
     "Members of Singapore's Legislative Assembly and Parliament since 1955, "
     "with their seats and parties."
 )
-_SITTINGS_DESCRIPTION = (
-    "Sitting days of Singapore's Legislative Assembly and Parliament since 1955, "
-    "grouped by Parliament."
+_SITTINGS_FALLBACK_DESCRIPTION = (
+    "Sitting days across Singapore's Parliament and Legislative Assembly since 1955, "
+    "with attendance, debates, and answers."
+)
+_SITTING_DAY_WORD = "sitting day"
+_SITTING_DAYS_WORD = "sitting days"
+_EN_DASH = "–"
+_OPENING_QUOTE = "“"
+_CLOSING_QUOTE = "”"
+_QUESTION_REPORT_TYPES = (
+    ReportType.ORAL_ANSWER,
+    ReportType.WRITTEN_ANSWER,
+    ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
+)
+_SUPPLEMENTARY_PARTICIPANT_ROLES = (
+    ParticipantRole.ASKER_FOLLOW_UP,
+    ParticipantRole.SUPPLEMENTARY,
+)
+_PROCEDURAL_REPLY_OPENING = re.compile(
+    r"\b(?:take|answer)\s+(?:Questions?|Nos?\.?|these\s+questions?)\b.{0,80}\btogether\b",
+    re.IGNORECASE,
 )
 _ACTS_DESCRIPTION = "Acts with debates on the Bills behind them."
 _HOW_PARLIAMENT_WORKS_DESCRIPTION = (
@@ -288,8 +306,6 @@ def _get_fixed_page_title(path: str) -> Optional[str]:
         return _SEARCH_TITLE
     if path == _PEOPLE_PATH:
         return _PEOPLE_TITLE
-    if path == _SITTINGS_PATH:
-        return _SITTINGS_TITLE
     if path == _ACTS_PATH:
         return _ACTS_TITLE
     if path == _HOW_PARLIAMENT_WORKS_PATH:
@@ -320,8 +336,6 @@ def _get_fixed_page_description(path: str) -> str:
         return _SEARCH_DESCRIPTION
     if path == _PEOPLE_PATH:
         return _PEOPLE_DESCRIPTION
-    if path == _SITTINGS_PATH:
-        return _SITTINGS_DESCRIPTION
     if path == _ACTS_PATH:
         return _ACTS_DESCRIPTION
     if path == _HOW_PARLIAMENT_WORKS_PATH:
@@ -525,10 +539,89 @@ def _get_describing_paragraph_quote(
     )
 
 
+def _is_substantive_reply_paragraph(transcript: str) -> bool:
+    text = transcript.strip()
+    if len(text) < _MIN_DESCRIBING_PARAGRAPH_LENGTH:
+        return False
+    return _PROCEDURAL_REPLY_OPENING.search(text) is None
+
+
+# NOTE: quoting the answering Minister's opening reply instead of the asker's question boilerplate tells searchers and chat recipients what was answered, and names supplementary questions when Parliament held them
+def _get_question_reply_description(
+    report: Report, speeches: list[Speech], session: Session
+) -> Optional[str]:
+    if report.report_type not in _QUESTION_REPORT_TYPES:
+        return None
+    participants = CRUDReportParticipant(session).get_all_by_report_id(report.id)
+    answerer_participants = [
+        participant
+        for participant in participants
+        if participant.role == ParticipantRole.ANSWERER
+    ]
+    answerer_membership_ids = {
+        participant.speaker_id
+        for participant in answerer_participants
+        if participant.speaker_id is not None
+    }
+    if not answerer_membership_ids:
+        return None
+    answerer_names = _get_person_names(
+        [
+            participant.speaker_id
+            for participant in answerer_participants
+            if participant.speaker_id is not None
+        ],
+        session,
+    )
+    if not answerer_names:
+        return None
+    answerer_speeches = [
+        speech
+        for speech in speeches
+        if speech.speaker_id in answerer_membership_ids
+        and speech.transcript.strip() != _EMPTY_LABEL
+    ]
+    if not answerer_speeches:
+        return None
+    reply_speech = next(
+        (
+            speech
+            for speech in answerer_speeches
+            if _is_substantive_reply_paragraph(speech.transcript)
+        ),
+        answerer_speeches[0],
+    )
+    answerer_label = _get_names_label(answerer_names)
+    reply_quote = get_transcript_quote(reply_speech.transcript)
+    if report.report_type == ReportType.ORAL_ANSWER:
+        is_with_supplementaries = any(
+            participant.role in _SUPPLEMENTARY_PARTICIPANT_ROLES
+            for participant in participants
+        )
+        if is_with_supplementaries:
+            return (
+                f"Oral answer by {answerer_label} and supplementary questions. "
+                f"{_OPENING_QUOTE}{reply_quote}{_CLOSING_QUOTE}"
+            )
+        return (
+            f"Oral answer by {answerer_label}: "
+            f"{_OPENING_QUOTE}{reply_quote}{_CLOSING_QUOTE}"
+        )
+    return (
+        f"{answerer_label} replied in writing: "
+        f"{_OPENING_QUOTE}{reply_quote}{_CLOSING_QUOTE}"
+    )
+
+
 def _get_report_description(
     report: Report, sitting_date_label: str, session: Session
 ) -> str:
     speeches = CRUDSpeech(session).get_all_by_report_id(report.id)
+    question_reply_description = _get_question_reply_description(
+        report, speeches, session
+    )
+    if question_reply_description is not None:
+        return question_reply_description
     first_speech = next(iter(speeches), None)
     if (
         first_speech is None
@@ -850,17 +943,23 @@ def _get_seat_labels(membership: Speaker, session: Session) -> list[str]:
     return [label for label in labels if label != _EMPTY_LABEL]
 
 
-def _get_person_reports_sentence(person_name: str, reports: list[Report]) -> str:
-    if not reports:
-        return f"No reports in this archive for {person_name}."
-    word = _REPORT_WORD if len(reports) == 1 else _REPORTS_WORD
-    chamber_range_label = _get_chamber_range_label(
-        [report.parliament_number for report in reports]
-    )
-    years = [report.sitting_date.year for report in reports]
+def _get_short_sitting_date_label(sitting_date: date) -> str:
+    return f"{sitting_date.day} {sitting_date:%b} {sitting_date.year}"
+
+
+def _get_compact_year_range_label(first_year: int, last_year: int) -> str:
+    if first_year == last_year:
+        return f"{first_year}"
+    return f"{first_year}{_EN_DASH}{last_year}"
+
+
+def _get_latest_report_sort_key(report: Report) -> tuple[int, bool, int, int, int]:
     return (
-        f"{len(reports):,} {word} in {chamber_range_label}, "
-        f"{_get_year_range_label(min(years), max(years))}."
+        -report.sitting_date.toordinal(),
+        report.printed_place is None,
+        report.printed_place or 0,
+        report.speech_number,
+        report.id,
     )
 
 
@@ -890,15 +989,32 @@ def _get_person_description(
 ) -> str:
     seat_labels = [] if not memberships else _get_seat_labels(memberships[-1], session)
     other_names_line = _get_person_other_names_line(person_id, session)
+    other_names_parts = (
+        [f"{other_names_line}."] if other_names_line != _EMPTY_LABEL else []
+    )
+    if not reports:
+        return _SENTENCE_SEPARATOR.join(
+            [
+                f"No reports in this archive for {person_name}.",
+                *([f"{_SEAT_SEPARATOR.join(seat_labels)}."] if seat_labels else []),
+                *other_names_parts,
+            ]
+        )
+    years = [report.sitting_date.year for report in reports]
+    year_range_label = _get_compact_year_range_label(min(years), max(years))
+    context_label = (
+        _SEAT_SEPARATOR.join(seat_labels)
+        if seat_labels
+        else _get_chamber_range_label([report.parliament_number for report in reports])
+    )
+    latest_report = min(reports, key=_get_latest_report_sort_key)
+    latest_heading = get_report_heading(latest_report.title, latest_report.subtitle)
+    latest_date_label = _get_short_sitting_date_label(latest_report.sitting_date.date())
     return _SENTENCE_SEPARATOR.join(
         [
-            _get_person_reports_sentence(person_name, reports),
-            *(
-                [f"{_LATEST_MEMBERSHIP_LABEL} {_SEAT_SEPARATOR.join(seat_labels)}."]
-                if seat_labels
-                else []
-            ),
-            *([f"{other_names_line}."] if other_names_line != _EMPTY_LABEL else []),
+            f"{context_label} ({year_range_label}).",
+            f"Most recent: {_OPENING_QUOTE}{latest_heading}{_CLOSING_QUOTE} ({latest_date_label}).",
+            *other_names_parts,
         ]
     )
 
@@ -952,6 +1068,33 @@ def _get_sitting_description(reports: list[Report]) -> str:
             _get_sitting_chamber_sentence(shown_reports[0]),
             _get_reports_sentence(shown_reports),
         ]
+    )
+
+
+def _get_sittings_preview(session: Session) -> PreviewData:
+    sitting_count = CRUDSitting(session).get_count()
+    last_sitting_date = get_date_from_datetime(
+        CRUDReport(session).get_max_sitting_date()
+    )
+    if last_sitting_date is not None and sitting_count > 0:
+        word = _SITTING_DAY_WORD if sitting_count == 1 else _SITTING_DAYS_WORD
+        description = (
+            f"Latest sitting: {get_sitting_date_label(last_sitting_date)}. "
+            f"{sitting_count:,} {word} across Parliament and the Legislative Assembly "
+            f"since 1955, with attendance, debates, and answers."
+        )
+    else:
+        description = _SITTINGS_FALLBACK_DESCRIPTION
+    return PreviewData(
+        title=_SITTINGS_TITLE,
+        description=description,
+        preview_type=PreviewType.WEBSITE,
+        path=_SITTINGS_PATH,
+        is_found=True,
+        report_title=_EMPTY_LABEL,
+        person_name=_EMPTY_LABEL,
+        ministry_feed_title=_EMPTY_LABEL,
+        sitting_date=None,
     )
 
 
@@ -1170,6 +1313,8 @@ def _get_uncached_preview(
     sitting_match = _SITTING_PATH.match(path)
     if sitting_match is not None:
         return _get_sitting_preview(date.fromisoformat(sitting_match.group(1)), session)
+    if path == _SITTINGS_PATH:
+        return _get_sittings_preview(session)
     act_match = _ACT_PATH.match(path)
     if act_match is not None:
         return _get_act_preview(act_match.group(1), session)
@@ -1196,6 +1341,7 @@ def _is_database_path(path: str) -> bool:
         _REPORT_PATH.match(path) is not None
         or _PERSON_PATH.match(path) is not None
         or _SITTING_PATH.match(path) is not None
+        or path == _SITTINGS_PATH
         or _ACT_PATH.match(path) is not None
         or _MINISTRY_PATH.match(path) is not None
         or path == _SEATS_PATH

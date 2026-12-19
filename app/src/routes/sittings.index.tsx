@@ -54,7 +54,7 @@ const sittingsSearchSchema = z.object({
 export const Route = createFileRoute('/sittings/')({
   validateSearch: sittingsSearchSchema,
   component: function PageSittings() {
-    useDocumentTitle('Sittings')
+    useDocumentTitle('Singapore Parliament sittings')
     useFeedLink(SITTINGS_FEED_PATH, 'Sittings')
     const { year, parliament, assembly } = Route.useSearch()
     const navigate = useNavigate()

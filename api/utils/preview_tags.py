@@ -23,6 +23,7 @@ from utils.site_address import (
 from utils.sitting_date import get_sitting_date_label
 
 _TITLE_SEPARATOR = " · "
+_MAX_PAGE_TITLE_WITH_SUFFIX_LENGTH = 70
 _TWITTER_CARD = "summary"
 _TAG_SEPARATOR = "\n    "
 _PREVIEW_TAGS_START = "<!--preview-tags-->"
@@ -59,7 +60,10 @@ _URI_COMPONENT_SAFE_CHARACTERS = "!*'()"
 def get_page_title(title: str) -> str:
     if title.startswith(SITE_NAME):
         return title
-    return f"{title}{_TITLE_SEPARATOR}{SITE_NAME}"
+    title_with_suffix = f"{title}{_TITLE_SEPARATOR}{SITE_NAME}"
+    if len(title_with_suffix) > _MAX_PAGE_TITLE_WITH_SUFFIX_LENGTH:
+        return title
+    return title_with_suffix
 
 
 def _get_structured_data_script_html(structured_data: dict[str, Any]) -> str:

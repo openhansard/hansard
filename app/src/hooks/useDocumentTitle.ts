@@ -5,12 +5,18 @@ import {
 } from '@/constants/constants'
 import { useEffect } from 'react'
 
+const MAX_DOCUMENT_TITLE_WITH_SUFFIX_LENGTH = 70
+
 export function useDocumentTitle(...pageTitleParts: (string | undefined)[]) {
   const isTitleKnown = pageTitleParts.every((part) => part !== undefined)
+  const baseTitle = pageTitleParts.join(DOCUMENT_TITLE_SEPARATOR)
+  const titleWithSuffix = `${baseTitle}${DOCUMENT_TITLE_SEPARATOR}${SITE_NAME}`
   const documentTitle =
     pageTitleParts.length === 0
       ? HOME_DOCUMENT_TITLE
-      : [...pageTitleParts, SITE_NAME].join(DOCUMENT_TITLE_SEPARATOR)
+      : titleWithSuffix.length > MAX_DOCUMENT_TITLE_WITH_SUFFIX_LENGTH
+        ? baseTitle
+        : titleWithSuffix
 
   useEffect(
     function syncDocumentTitle() {
