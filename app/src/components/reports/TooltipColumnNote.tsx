@@ -33,7 +33,7 @@ function buildColumnNoteText(
         ? `Likely misprint: Parliament's copy gives this column as ${columnStart}. It breaks the sequence of the surrounding column numbers.`
         : `Likely misprint: Parliament's copy gives this column as ${columnStart}. The surrounding column numbers suggest ${columnSuggested}.`
     case ColumnNote.SPEAKER_NAMED_IN_COLUMN_BEFORE:
-      return `One column early: The record names the speaker at the end of column ${columnStart}. The speech starts in the next column. The archive cites the column where the speaker is named.`
+      return `Speech starts in next column: This number is one column before the speech text. Parliament's copy prints the speaker's name at the end of column ${columnStart}. Look in the next column for the speech.`
     case ColumnNote.PRINTED_WITH_L_FOR_1:
       return "Likely misprint: Parliament's copy uses a lower-case L in place of the digit 1 in this column number."
   }

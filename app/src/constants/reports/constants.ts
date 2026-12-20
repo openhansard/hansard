@@ -390,28 +390,28 @@ export const REPEAT_LABEL_SEVERAL_REPORTS = '(counted in other reports)'
 export const REPEAT_LABEL_CONTINUED = '(continued in another report)'
 
 export const REPEAT_DEFERRED_NOTE =
-  'This question was put off. It counts in the report where it was answered.'
+  "This question was put off. This member's page counts it only in the report where it was answered."
 
 export const REPEAT_WRITTEN_COPY_NOTE =
-  'This question was answered in another report. It counts there.'
+  "This question was answered in another report. This member's page counts it only in that report."
 
 export const REPEAT_CONTINUED_NOTE =
-  'This exchange began in another report. This question counts there.'
+  "This exchange began in another report. This member's page counts the question only in that report."
 
 export const REPEAT_FURTHER_INFORMATION_NOTE =
-  'This report adds information to an earlier answer. The question counts in the earlier report.'
+  "This report adds information to an earlier answer. This member's page counts the question only in the earlier report."
 
 export const REPEAT_TAKEN_IN_STATEMENT_NOTE =
-  'Permission was requested to take this question in a ministerial statement. The question counts in the other report that prints it.'
+  "Permission was requested to take this question in a ministerial statement. This member's page counts it only in the other report that prints it."
 
 export const REPEAT_SEVERAL_DEFERRED_NOTE =
-  'These questions were put off. They count in the reports where they were answered.'
+  "These questions were put off. This member's page counts them only in the reports where they were answered."
 
 export const REPEAT_SEVERAL_REPORTS_NOTE =
-  'These questions count in other reports.'
+  "These questions also appear in other reports. This member's page counts them only in those reports."
 
 export const REPEAT_CONTINUED_REPORT_NOTE =
-  'This exchange continues in another report. This question counts here.'
+  "This exchange continues in another report. This member's page counts the question only in this report."
 
 export const REPEAT_START_OF_EXCHANGE_LINK_LABEL = 'Start of the exchange'
 

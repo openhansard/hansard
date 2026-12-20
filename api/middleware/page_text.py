@@ -634,9 +634,9 @@ _LIKELY_MISPRINT_SUGGESTED_NOTE = (
     "The surrounding column numbers suggest {column_suggested}."
 )
 _SPEAKER_NAMED_IN_COLUMN_BEFORE_NOTE = (
-    "One column early: The record names the speaker at the end of column {column_start}. "
-    "The speech starts in the next column. "
-    "The archive cites the column where the speaker is named."
+    "Speech starts in next column: This number is one column before the speech text. "
+    "Parliament's copy prints the speaker's name at the end of column {column_start}. "
+    "Look in the next column for the speech."
 )
 _PRINTED_WITH_L_FOR_1_NOTE = "Likely misprint: Parliament's copy uses a lower-case L in place of the digit 1 in this column number."
 _NAME_LIST_SEPARATOR = ", "
@@ -3321,10 +3321,13 @@ _OFFICE_MISREAD_NOTE_AFTER = (
     'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings after.'
 )
 _OFFICE_MINUTES_NOTE_OPENING = (
-    "Minutes differ: The Votes and Proceedings are Parliament's minutes."
+    "Title differs in minutes: Parliament's debate record and its sitting minutes disagree on this office title. "
+    "This site shows the debate record's title without correcting either record."
 )
-_OFFICE_MINUTES_NOTE_SOME = 'They list "{minutes}" for {n} of these {m} sittings.'
-_OFFICE_MINUTES_NOTE_ONE = 'They list "{minutes}" for this sitting.'
+_OFFICE_MINUTES_NOTE_SOME = (
+    'The minutes list "{minutes}" for {n} of these {m} sittings.'
+)
+_OFFICE_MINUTES_NOTE_ONE = 'The minutes list "{minutes}" for this sitting.'
 _OFFICE_NOTE_SEPARATOR = " "
 _DATE_RANGE_SEPARATOR = " to "
 _MIN_PRINTED_NAME_COUNT = 2

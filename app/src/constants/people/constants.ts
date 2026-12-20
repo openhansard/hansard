@@ -65,13 +65,13 @@ export const OFFICE_CHART_MISREAD_NOTE_AFTER =
   'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings after.'
 
 export const OFFICE_CHART_MINUTES_NOTE_OPENING =
-  "Minutes differ: The Votes and Proceedings are Parliament's minutes."
+  "Title differs in minutes: Parliament's debate record and its sitting minutes disagree on this office title. This site shows the debate record's title without correcting either record."
 
 export const OFFICE_CHART_MINUTES_NOTE_SOME =
-  'They list "{minutes}" for {n} of these {m} sittings.'
+  'The minutes list "{minutes}" for {n} of these {m} sittings.'
 
 export const OFFICE_CHART_MINUTES_NOTE_ONE =
-  'They list "{minutes}" for this sitting.'
+  'The minutes list "{minutes}" for this sitting.'
 
 export const OFFICE_CHART_MINUTES_NOTE_COUNT_SLOT = '{n}'
 

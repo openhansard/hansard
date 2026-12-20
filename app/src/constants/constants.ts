@@ -199,7 +199,7 @@ export const ATTACHED_FILE_NOTE_MARKER_NAME = 'attached file'
 export const ATTACHED_FILES_FIRST_SITTING = '2012-09-10'
 
 export const ATTACHED_FILE_FAILED_CHECK_NOTE_TEXT =
-  "The archive couldn't get this file from Parliament's site on"
+  "This file wasn't available on Parliament's site when checked on"
 
 export const ATTACHED_FILE_FAILED_CHECK_MARK_LABEL = 'dead link'
 

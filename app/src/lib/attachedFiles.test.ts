@@ -42,7 +42,7 @@ const SIM_ANN_FILE = buildFile('Vernacular Speech by Ms Sim Ann', 'Sim Ann.pdf')
 const ANNEX_FILE = buildFile('Annex 1', 'Annex 1.pdf')
 const FAILED_CHECK_DATE = '2026-11-29'
 const FAILED_CHECK_NOTE =
-  "The archive couldn't get this file from Parliament's site on 29 November 2026."
+  "This file wasn't available on Parliament's site when checked on 29 November 2026."
 
 function buildFile(printedTitle: string, fileName: string): AttachedFileData {
   return {

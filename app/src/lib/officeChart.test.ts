@@ -1140,8 +1140,8 @@ describe('getOfficeChartMergedText', () => {
         lines: [
           '1 January 1960 to 10 January 1960, 4 sittings',
           '1 February 1960 to 10 February 1960, 6 sittings',
-          "Minutes differ: The Votes and Proceedings are Parliament's minutes.",
-          'They list "Leader" for 3 of these 10 sittings.',
+          "Title differs in minutes: Parliament's debate record and its sitting minutes disagree on this office title. This site shows the debate record's title without correcting either record.",
+          'The minutes list "Leader" for 3 of these 10 sittings.',
         ],
       },
     ])
@@ -1174,15 +1174,15 @@ describe('getOfficeChartMergedText', () => {
         title: LEADER,
         lines: [
           '1 January 1960 to 10 January 1960, 4 sittings',
-          "Minutes differ: The Votes and Proceedings are Parliament's minutes.",
-          'They list "Leader" for 1 of these 4 sittings.',
+          "Title differs in minutes: Parliament's debate record and its sitting minutes disagree on this office title. This site shows the debate record's title without correcting either record.",
+          'The minutes list "Leader" for 1 of these 4 sittings.',
         ],
       },
       {
         title: 'Leader of the House',
         lines: [
           '1 February 1960 to 10 February 1960, 6 sittings',
-          'They list "Leader" for 2 of these 6 sittings.',
+          'The minutes list "Leader" for 2 of these 6 sittings.',
         ],
       },
     ])
@@ -1560,7 +1560,7 @@ describe('formatOfficeChartNote', () => {
         minutes_titles: [{ office_printed: MINUTES, sitting_count: 3 }],
       })
     ).toBe(
-      `Minutes differ: The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for 3 of these 12 sittings.`
+      `Title differs in minutes: Parliament's debate record and its sitting minutes disagree on this office title. This site shows the debate record's title without correcting either record. The minutes list "${MINUTES}" for 3 of these 12 sittings.`
     )
   })
 
@@ -1571,7 +1571,7 @@ describe('formatOfficeChartNote', () => {
         minutes_titles: [{ office_printed: MINUTES, sitting_count: 1 }],
       })
     ).toBe(
-      `Minutes differ: The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for this sitting.`
+      `Title differs in minutes: Parliament's debate record and its sitting minutes disagree on this office title. This site shows the debate record's title without correcting either record. The minutes list "${MINUTES}" for this sitting.`
     )
   })
 
@@ -1583,7 +1583,7 @@ describe('formatOfficeChartNote', () => {
         minutes_titles: [{ office_printed: MINUTES, sitting_count: 2 }],
       })
     ).toBe(
-      `${MISREAD_NOTE}\nMinutes differ: The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for 2 of these 12 sittings.`
+      `${MISREAD_NOTE}\nTitle differs in minutes: Parliament's debate record and its sitting minutes disagree on this office title. This site shows the debate record's title without correcting either record. The minutes list "${MINUTES}" for 2 of these 12 sittings.`
     )
   })
 
@@ -1597,7 +1597,7 @@ describe('formatOfficeChartNote', () => {
         ],
       })
     ).toBe(
-      `Minutes differ: The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for 2 of these 12 sittings. They list "Minister for Trade" for 1 of these 12 sittings.`
+      `Title differs in minutes: Parliament's debate record and its sitting minutes disagree on this office title. This site shows the debate record's title without correcting either record. The minutes list "${MINUTES}" for 2 of these 12 sittings. The minutes list "Minister for Trade" for 1 of these 12 sittings.`
     )
   })
 })

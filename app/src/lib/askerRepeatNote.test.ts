@@ -35,7 +35,7 @@ describe('getAskerNote', () => {
     )
     expect(note?.label).toBe('(counted in another report)')
     expect(note?.text).toBe(
-      'This question was put off. It counts in the report where it was answered.'
+      "This question was put off. This member's page counts it only in the report where it was answered."
     )
     expect(note?.links).toEqual([
       { reportSlug: 'a', label: 'Title of a, 18 March 1974' },
@@ -60,7 +60,7 @@ describe('getAskerNote', () => {
     )
     expect(note?.label).toBe('(counted in other reports)')
     expect(note?.text).toBe(
-      'These questions were put off. They count in the reports where they were answered.'
+      "These questions were put off. This member's page counts them only in the reports where they were answered."
     )
     expect(note?.links.map((link) => link.reportSlug)).toEqual(['a', 'b'])
   })
@@ -74,7 +74,9 @@ describe('getAskerNote', () => {
       []
     )
     expect(note?.label).toBe('(counted in other reports)')
-    expect(note?.text).toBe('These questions count in other reports.')
+    expect(note?.text).toBe(
+      "These questions also appear in other reports. This member's page counts them only in those reports."
+    )
     expect(note?.links.map((link) => link.reportSlug)).toEqual(['a', 'b'])
   })
 
