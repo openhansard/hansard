@@ -68,6 +68,7 @@ export function PopoverPersonFilter({
   const emptyLine =
     persons.isSuccess && matches.length === 0 ? `${noMatchesLine}.` : null
   const isAnyPersonListed = typedName.trim() === ''
+  const chosenRowValue = value === undefined ? ANY_PERSON_LABEL : String(value)
 
   function getTriggerLabel(): string {
     if (value === undefined) return ANY_PERSON_LABEL
@@ -130,7 +131,11 @@ export function PopoverPersonFilter({
   )
 
   const command = (
-    <Command shouldFilter={false} onKeyDown={ignoreReturnInEmptyBox}>
+    <Command
+      shouldFilter={false}
+      defaultValue={chosenRowValue}
+      onKeyDown={ignoreReturnInEmptyBox}
+    >
       <CommandInput
         aria-label="Person name"
         value={typedName}

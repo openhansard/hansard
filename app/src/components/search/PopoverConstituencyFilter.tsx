@@ -73,6 +73,7 @@ export function PopoverConstituencyFilter({
   const emptyLine =
     persons.isSuccess && matches.length === 0 ? `${noMatchesLine}.` : null
   const isAnyConstituencyListed = typedName.trim() === ''
+  const chosenRowValue = value === '' ? ANY_CONSTITUENCY_LABEL : value
   const listedParliamentNumbers = listedConstituencies.flatMap(
     (constituency) => constituency.parliamentNumbers
   )
@@ -130,7 +131,11 @@ export function PopoverConstituencyFilter({
   )
 
   const command = (
-    <Command shouldFilter={false} onKeyDown={ignoreReturnInEmptyBox}>
+    <Command
+      shouldFilter={false}
+      defaultValue={chosenRowValue}
+      onKeyDown={ignoreReturnInEmptyBox}
+    >
       <CommandInput
         aria-label="Constituency name"
         value={typedName}
