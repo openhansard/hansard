@@ -1,5 +1,6 @@
 import type { ActSummaryData } from '@/api/acts/getAllActs'
 import { useGetAllActs } from '@/api/acts/getAllActs'
+import { FormFilterActStatus } from '@/components/acts/FormFilterActStatus'
 import { FormFilterActs } from '@/components/acts/FormFilterActs'
 import { ListActs, type ActListItem } from '@/components/acts/ListActs'
 import { NoticeErrorActs } from '@/components/acts/NoticeErrorActs'
@@ -13,6 +14,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { ActStatus } from '@/constants/acts/enums'
+import { FILTER_ALL } from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { isActCodeMatch, isEveryWordMatched, splitIntoWords } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
@@ -21,26 +25,51 @@ import { z } from 'zod'
 
 const actsSearchSchema = z.object({
   title: z.string().optional(),
+  status: z.enum(ActStatus).optional().catch(undefined),
 })
+
+function getActStatus(act: ActSummaryData): ActStatus {
+  return act.repeal_status === null ? ActStatus.CURRENT : ActStatus.REPEALED
+}
+
+// NOTE: two Acts can share a title, such as the two old Accountants Acts, so those rows also show their codes.
+function getSharedTitles(acts: ActSummaryData[]): Set<string> {
+  const seenTitles = new Set<string>()
+  const sharedTitles = new Set<string>()
+  for (const act of acts) {
+    if (seenTitles.has(act.title)) sharedTitles.add(act.title)
+    seenTitles.add(act.title)
+  }
+  return sharedTitles
+}
 
 function filterActs(acts: ActSummaryData[], typedText: string): ActListItem[] {
   const typedWords = splitIntoWords(typedText)
+  const sharedTitles = getSharedTitles(acts)
   const items: ActListItem[] = []
   for (const act of acts) {
+    const isTitleShared = sharedTitles.has(act.title)
     if (isEveryWordMatched(typedWords, splitIntoWords(act.title))) {
-      items.push({ act, isCodeMatch: false })
+      items.push({ act, isCodeMatch: false, isTitleShared })
     } else if (isActCodeMatch(typedText, act.sso_code)) {
-      items.push({ act, isCodeMatch: true })
+      items.push({ act, isCodeMatch: true, isTitleShared })
     }
   }
   return items
+}
+
+function countActsByStatus(items: ActListItem[]): Record<ActStatus, number> {
+  const counts = { [ActStatus.CURRENT]: 0, [ActStatus.REPEALED]: 0 }
+  for (const { act } of items) counts[getActStatus(act)] += 1
+  return counts
 }
 
 export const Route = createFileRoute('/acts/')({
   validateSearch: actsSearchSchema,
   component: function PageActs() {
     useDocumentTitle('Acts')
-    const { title } = Route.useSearch()
+    const { title, status } = Route.useSearch()
+    const activeTab = status ?? FILTER_ALL
     const navigate = useNavigate()
     const acts = useGetAllActs({})
     const [typedTitle, setTypedTitle] = useState<string>(title ?? '')
@@ -61,8 +90,19 @@ export const Route = createFileRoute('/acts/')({
       })
     }
 
-    // The title field stays mounted while the list loads, so a reader who
-    // starts typing before it arrives keeps the field and what they typed
+    function changeTab(nextTab: string) {
+      void navigate({
+        to: '/acts',
+        search: (previous) => ({
+          ...previous,
+          status: nextTab === FILTER_ALL ? undefined : (nextTab as ActStatus),
+        }),
+        resetScroll: false,
+      })
+    }
+
+    // The title field and tabs stay mounted while the list loads, so a reader
+    // who starts typing before it arrives keeps the field and what they typed
     function renderBody() {
       if (!acts.isLoading && (acts.isLoadingError || !acts.data)) {
         return (
@@ -72,10 +112,25 @@ export const Route = createFileRoute('/acts/')({
       const items = acts.data
         ? filterActs(acts.data.acts, typedTitle)
         : undefined
+      const tabItems = items?.filter(
+        ({ act }) => status === undefined || getActStatus(act) === status
+      )
       return (
         <div className="space-y-6">
           <FormFilterActs value={typedTitle} onChange={changeTitle} />
-          {items === undefined ? <SkeletonActs /> : <ListActs items={items} />}
+          <Tabs value={activeTab} onValueChange={changeTab} className="gap-4">
+            <FormFilterActStatus
+              total={items?.length}
+              counts={items && countActsByStatus(items)}
+            />
+            <TabsContent value={activeTab}>
+              {tabItems === undefined ? (
+                <SkeletonActs />
+              ) : (
+                <ListActs items={tabItems} />
+              )}
+            </TabsContent>
+          </Tabs>
         </div>
       )
     }

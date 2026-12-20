@@ -1,4 +1,4 @@
-import { ActEventKind } from '@/constants/acts/enums'
+import { ActEventKind, ActStatus } from '@/constants/acts/enums'
 
 export const ACT_NOT_FOUND_ERROR_CODE = 'act.not_found'
 
@@ -21,6 +21,13 @@ export const PROPOSED_BILL_LABEL = 'Bill'
 export const ALL_EVENTS_TAB = 'all'
 
 export const ALL_EVENTS_LABEL = 'All events'
+
+export const ALL_ACTS_LABEL = 'All'
+
+export const ACT_STATUS_LABELS: Record<ActStatus, string> = {
+  [ActStatus.CURRENT]: 'Current',
+  [ActStatus.REPEALED]: 'Repealed',
+}
 
 export const ACT_EVENT_KIND_LABELS: Record<ActEventKind, string> = {
   [ActEventKind.READING]: 'Readings',

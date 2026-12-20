@@ -6,7 +6,7 @@ interface NoticeCountActsProps {
   count: number
 }
 
-// NOTE: one status region holds the count or the empty notice, so a screen reader hears the change when the typed words stop matching.
+// NOTE: one status region holds the count or the empty notice, so a screen reader hears the change when the typed words stop matching. The count is for screen readers only, because the tabs show it.
 export function NoticeCountActs({ count }: NoticeCountActsProps) {
   return (
     <div role="status">
@@ -17,9 +17,7 @@ export function NoticeCountActs({ count }: NoticeCountActsProps) {
           description="Try fewer words, a different spelling, or the code. Acts passed but not yet in force are not listed here."
         />
       ) : (
-        <p className="text-muted-foreground text-sm">
-          {formatCount(count, 'Act', 'Acts')}
-        </p>
+        <p className="sr-only">{formatCount(count, 'Act', 'Acts')}</p>
       )}
     </div>
   )

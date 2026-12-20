@@ -1,15 +1,37 @@
 import type { ActSummaryData } from '@/api/acts/getAllActs'
 import { NoticeCountActs } from '@/components/acts/NoticeCountActs'
+import { Badge } from '@/components/ui/badge'
 import { ENTITY_LINK_CLASS_NAME } from '@/constants/constants'
 import { Link } from '@tanstack/react-router'
 
 export interface ActListItem {
   act: ActSummaryData
   isCodeMatch: boolean
+  isTitleShared: boolean
 }
 
 interface ListActsProps {
   items: ActListItem[]
+}
+
+// NOTE: an old Act's status sits in a tag after its title, as on its own page, so the title reads as the Act's name.
+function TitleAct({ act }: { act: ActSummaryData }) {
+  const link = (
+    <Link
+      to="/acts/$ssoCode"
+      params={{ ssoCode: act.sso_code }}
+      className={ENTITY_LINK_CLASS_NAME}
+    >
+      {act.title}
+    </Link>
+  )
+  if (act.repeal_status === null) return link
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      {link}
+      <Badge variant="tag-quiet">{act.repeal_status}</Badge>
+    </div>
+  )
 }
 
 export function ListActs({ items }: ListActsProps) {
@@ -17,19 +39,13 @@ export function ListActs({ items }: ListActsProps) {
     <div className="space-y-2">
       <NoticeCountActs count={items.length} />
       <ul>
-        {items.map(({ act, isCodeMatch }) => (
+        {items.map(({ act, isCodeMatch, isTitleShared }) => (
           <li
             key={act.sso_code}
             className="border-separator border-b py-2 last:border-b-0"
           >
-            <Link
-              to="/acts/$ssoCode"
-              params={{ ssoCode: act.sso_code }}
-              className={ENTITY_LINK_CLASS_NAME}
-            >
-              {act.title}
-            </Link>
-            {isCodeMatch && (
+            <TitleAct act={act} />
+            {(isCodeMatch || isTitleShared) && (
               <p className="text-muted-foreground text-sm">
                 Code {act.sso_code}
               </p>
