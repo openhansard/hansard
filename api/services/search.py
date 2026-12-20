@@ -308,12 +308,9 @@ def _get_newest_first_speech_matches(
 ) -> _SpeechMatches:
     # NOTE: newest first is the latest Parliament's matches and then the older ones, so each range is counted up to what is left of the cap to place the page's offset in it, and the walk stops once it holds the page and 1,001 matches, so a common word reads and sorts only the latest Parliament's matches; the cap grows to the page's end when a page size above 20 reaches past the 1,001st match
     match_limit = max(_MAX_COUNTED_MATCHES + 1, offset + limit)
-    # NOTE: from offset 0 with limit covering the cap, the SELECT reads the same filtered rows up to the same cap as the COUNT unless a person or report list is set, because only the COUNT adds a Parliament date range then
+    # NOTE: from offset 0 with limit covering the cap, the SELECT reads the same filtered rows up to the same cap as the COUNT unless a person is set, because only the COUNT adds a Parliament date range then; for a report list the range cuts none of them, because the scraper copies each report's sitting date onto its speeches and never changes it after (its build_speeches and the speech sitting_date migration), and a report's own date lies inside its Parliament's first and last report dates
     is_counted_from_selected_rows = (
-        offset == 0
-        and limit >= match_limit
-        and membership_ids is None
-        and report_ids is None
+        offset == 0 and limit >= match_limit and membership_ids is None
     )
     speeches: list[Speech] = []
     match_count = 0
