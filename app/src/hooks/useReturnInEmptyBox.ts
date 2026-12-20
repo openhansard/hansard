@@ -1,6 +1,9 @@
-import { ENTER_KEY, LIST_MOVE_KEYS } from '@/constants/constants'
 import type { KeyboardEvent } from 'react'
 import { useState } from 'react'
+
+// NOTE: these sit here, not in constants/, because constants/ loads with every first visit and the first-load budget (`pnpm size`) has no room for them.
+const ENTER_KEY = 'Enter'
+const LIST_MOVE_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End']
 
 // NOTE: a list filter highlights its first row as soon as it opens, so Return in an empty search box chose a row nobody pointed at ("A Nithiah Nandan", in a phone test of 20 Dec 2026). Royce's ruling of 20 Dec 2026: Return in an empty box picks nothing, unless the arrow keys moved the highlight first.
 export function useReturnInEmptyBox(typedName: string) {

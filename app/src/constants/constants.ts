@@ -185,10 +185,6 @@ export const TAB_KEY = 'Tab'
 
 export const ARROW_DOWN_KEY = 'ArrowDown'
 
-export const ENTER_KEY = 'Enter'
-
-export const LIST_MOVE_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End']
-
 export const RANGE_SEPARATOR = ' to '
 
 export const RESEARCHERS_FORM_HEADING_ID = 'form'
