@@ -249,6 +249,27 @@ Royce ruled the first three on 14 Nov 2026. The fourth repeats `app/STYLE.md`.
 - Write a body's full name each time, unless the page has already given a short name for it. "What council?" (14 Nov 2026) turned "sent to the Council" into "sent to the Presidential Council for Minority Rights".
 - When text names a mark on the screen, say what it looks like and where it sits. "the "i" [...] feels like it came out of nowhere" (7 Nov 2026) turned "Credits to a Deputy Speaker or a Chairman carry an i" into "Credits to a Deputy Speaker or a Chairman carry a small i beside the person's name."
 
+### Notes
+
+A note is the tooltip that carries our reading beside a printed value or a mark on a record page, as ADR 0006 asks: a column marker, a gold leave square, an uncertain party row in a vote, a bar on an office chart. Royce ruled these on 20 Dec 2026.
+
+- Open with a lead: a word or a few words that say why the note is there, then a colon and a capital letter. The explanation follows.
+  > "Stating why we have a tooltip upfront makes things easier for readers to latch on to that idea before we delve into an explanation (ie. users need extra cognitive effort in figuring out why we are explaining this)"
+  - Before: "Parliament's copy gives this column as 123. It breaks the sequence of the surrounding column numbers."
+  - After: "Likely misprint: Parliament's copy gives this column as 123. It breaks the sequence of the surrounding column numbers."
+- Name the problem in the lead in words the reader already knows. "Letter for digit" became "Likely misprint", because Royce found it vague.
+- A lead must be true for every case the note shows for. "Likely misprint" on a merged office bar was false where every title on the bar is spelt correctly, so it became "Titles differ".
+- Leave the lead off when the mark itself already says why the note is there: the Absent label, "[dead link]", and "+3 Acts".
+- A note that flags a possible problem says three things, in this order: what the problem could be, why it exists, and what it means for the reader. "Why it exists" tells the reader whose gap it is: Parliament's record, or a gap in the archive's data.
+  > "The tooltip should say what the possible problem is, why the problem exists (is it lack of data? did we not scrape properly? Is this data not publicly available or difficult to obtain?), and what does it mean for the reader"
+- Keep it simple. Count the ideas a newcomer has to hold, and cut any the reader can act without: how the archive works something out, where a missing fact might be found, how often the note is wrong, and the archive's own names for things. A gap or a method that is cut goes to `docs/checks-and-gaps.md` (see "Shorten facts, don't delete them" in `app/STYLE.md`).
+  > "There are too many things to follow and too much contexual information required. [...] Keep it simple"
+  - Before (62 words): "Party uncertain: A member in this row could already have changed party. Hansard leaves parties off division lists and doesn't date every change. Exact dates require searching old newspapers and aren't always recorded. The archive has only a later date and keeps the member's earlier party on votes before it. Many marked rows show the right party for that day."
+  - After (29 words): "Party uncertain: This row's vote count could be off. The official record doesn't list parties on votes and doesn't always record when a member joined or left a party."
+- Don't repeat what the reader can already see. The Absent tooltip lost its first sentence ("The sitting's list of who attended marks the member as absent"), and the office bar notes lost the sentence that repeated the bar's title.
+  > "The first sentence is obvious; not sure if we still need it"
+- Every sentence must hold for every case the note shows for. Say "could" when the note shows for cases where the problem may not be there. Promise nothing about the values that carry no note.
+
 ### Numbers and dates
 
 - On a page for lay readers, give a rate as a percentage, the form readers already know. "Let's do percentages instead" (7 Nov 2026). He asked the same of his resume on 6 Nov 2026: "Do percentage."
@@ -294,3 +315,4 @@ Run this on each page you change, in order, and fix what fails before you move o
 14. On an explanatory page, is it "I", never "we", with no name outside About? If a sentence adds a second idea after a comma, split it.
 15. Is every fact, figure, date, name, link target, placeholder, and kept word unchanged? On Home and About, did you add no sentence? List every fact you cut and every question you couldn't answer from the text.
 16. Does any paragraph open with "I" and a limit? If so, do the three tests of principle 10 hold, and does the rule's reason trace to a ruling, an ADR or Royce's own text?
+17. For each note, does it open with a lead and a colon, unless its mark already says why? Is the lead true for every case? If it flags a problem, does it say what the problem could be, why it exists, and what it means for the reader, in that order? Could a newcomer follow it without knowing how the archive works? Does it repeat anything already on screen?
