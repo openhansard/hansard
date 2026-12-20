@@ -1,8 +1,9 @@
-import type { ActEntryData } from '@/api/acts/getAct'
+import type { ActEntryBillData, ActEntryData } from '@/api/acts/getAct'
 import {
   BodyInForce,
   CaptionInForce,
   ItemDated,
+  LinkProposedBill,
   RowActEvent,
 } from '@/components/acts/RowActEvent'
 import { TooltipOtherActs } from '@/components/acts/TooltipOtherActs'
@@ -15,7 +16,7 @@ import {
   VISITED_EMPHASISED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import type { ReadingActEvent } from '@/lib/actTimeline'
-import { getEntryEvent } from '@/lib/actTimeline'
+import { getBillReadingsNewestFirst, getEntryEvent } from '@/lib/actTimeline'
 import { formatSittingDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
@@ -68,6 +69,23 @@ function SubRowReading({ reading }: { reading: ReadingActEvent }) {
   )
 }
 
+function ListSubRowReadings({ readings }: { readings: ReadingActEvent[] }) {
+  return (
+    <ol className="mt-1 basis-full">
+      {readings.map((reading) => (
+        <SubRowReading
+          key={
+            'report' in reading
+              ? reading.report.report_slug
+              : `select-committee-${reading.selectCommitteeReport.parliament_report_id}`
+          }
+          reading={reading}
+        />
+      ))}
+    </ol>
+  )
+}
+
 // NOTE: an entry with readings shows them under its In force line, newest first, so a reader sees how the Bill became the law. An entry with none is a plain row.
 export function RowActGroup({ group, actTitle, isOriginal }: RowActGroupProps) {
   const { entry, readings } = group
@@ -90,18 +108,26 @@ export function RowActGroup({ group, actTitle, isOriginal }: RowActGroupProps) {
       caption={<CaptionInForce entry={entry} />}
     >
       <BodyInForce entry={entry} isOriginal={isOriginal} />
-      <ol className="mt-1 basis-full">
-        {readings.map((reading) => (
-          <SubRowReading
-            key={
-              'report' in reading
-                ? reading.report.report_slug
-                : `select-committee-${reading.selectCommitteeReport.parliament_report_id}`
-            }
-            reading={reading}
-          />
-        ))}
-      </ol>
+      <ListSubRowReadings readings={readings} />
+    </ItemDated>
+  )
+}
+
+// NOTE: an Act off the statute book has no history entries, so each of its Bills is a row like an entry with readings: the Bill's title, then its readings newest first.
+export function RowActBill({ bill }: { bill: ActEntryBillData }) {
+  return (
+    <ItemDated
+      markerClassName={TIMELINE_DATED_HOLLOW_MARKER_CLASS_NAME}
+      date={null}
+      caption={null}
+    >
+      <span className={TIMELINE_TITLE_CLASS_NAME}>{bill.title}</span>
+      {bill.bill_text_url !== null && (
+        <span className="basis-full">
+          <LinkProposedBill href={bill.bill_text_url} />
+        </span>
+      )}
+      <ListSubRowReadings readings={getBillReadingsNewestFirst(bill)} />
     </ItemDated>
   )
 }

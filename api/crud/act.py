@@ -28,3 +28,7 @@ class CRUDAct:
     def get_all(self) -> list[Act]:
         statement = select(Act).order_by(col(Act.title), col(Act.id))
         return list(self.session.exec(statement).all())
+
+    def get_all_sso_codes(self) -> list[str]:
+        statement = select(Act.sso_code).order_by(col(Act.sso_code))
+        return list(self.session.exec(statement).all())

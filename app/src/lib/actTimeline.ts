@@ -199,6 +199,12 @@ function getBillEventsOldestFirst(
   )
 }
 
+export function getBillReadingsNewestFirst(
+  bill: ActEntryBillData
+): ReadingActEvent[] {
+  return getBillEventsOldestFirst(bill, null).reverse()
+}
+
 export function getEntryEvent(
   entry: ActEntryData
 ): Extract<ActEvent, { entry: ActEntryData }> {

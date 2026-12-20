@@ -49,6 +49,7 @@ export interface GetActResponse {
   repeal_status: string | null
   entries: ActEntryData[]
   bill: ActEntryBillData | null
+  bills: ActEntryBillData[]
 }
 
 export interface GetActRequest {

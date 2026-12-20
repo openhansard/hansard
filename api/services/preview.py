@@ -34,6 +34,7 @@ from enums import (
     PreviewType,
     ReportType,
 )
+from exceptions.act import ActNotFoundException
 from exceptions.office import OfficeMinistryNotFoundException
 from middleware.bill import get_bill_id_to_visible_bill
 from middleware.bill_part import ReportBill, get_report_bill, get_report_bill_part
@@ -45,6 +46,7 @@ from middleware.ministry_page import (
     is_ministry_page_former,
     is_ministry_page_with_questions,
 )
+from middleware.repealed_act import RepealedAct, get_validated_repealed_act
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.preview import PreviewData
 from utils.bill_opening_line import get_resumed_from_label
@@ -1133,9 +1135,11 @@ def _get_act_bill_ids(act: Act, session: Session) -> list[int]:
     )
 
 
-def _get_act_debate_sentence(act: Act, session: Session) -> str:
+def _get_act_debate_sentence(
+    act_title: str, bill_ids: list[int], session: Session
+) -> str:
     visible_bills = get_bill_id_to_visible_bill(
-        _get_act_bill_ids(act, session), get_taken_down_report_ids(session), session
+        bill_ids, get_taken_down_report_ids(session), session
     ).values()
     report_id_to_report = {
         report.id: report
@@ -1143,7 +1147,7 @@ def _get_act_debate_sentence(act: Act, session: Session) -> str:
         for report in visible_bill.reports
     }
     if not report_id_to_report:
-        return f"No debate reports in this archive for {act.title}."
+        return f"No debate reports in this archive for {act_title}."
     bill_word = _BILL_COUNT_WORD if len(visible_bills) == 1 else _BILLS_COUNT_WORD
     report_word = (
         _DEBATE_REPORT_WORD if len(report_id_to_report) == 1 else _DEBATE_REPORTS_WORD
@@ -1157,7 +1161,9 @@ def _get_act_debate_sentence(act: Act, session: Session) -> str:
 
 
 def _get_act_description(act: Act, session: Session) -> str:
-    debate_sentence = _get_act_debate_sentence(act, session)
+    debate_sentence = _get_act_debate_sentence(
+        act.title, _get_act_bill_ids(act, session), session
+    )
     if act.repealed_act_entry_id is None:
         return _SENTENCE_SEPARATOR.join([debate_sentence, _STATUTES_ONLINE_SENTENCE])
     repealed_act_entry = CRUDRepealedActEntry(session).get_by_ids(
@@ -1172,20 +1178,50 @@ def _get_act_description(act: Act, session: Session) -> str:
     )
 
 
-def _get_act_preview(sso_code: str, session: Session) -> PreviewData:
-    act = CRUDAct(session).get_by_sso_code(sso_code)
-    if act is None:
-        return get_not_found_preview()
+def _get_repealed_act_description(repealed_act: RepealedAct, session: Session) -> str:
+    return _SENTENCE_SEPARATOR.join(
+        [
+            _get_act_debate_sentence(
+                repealed_act.title, repealed_act.bill_ids, session
+            ),
+            f"{repealed_act.repeal_status}.",
+            _STATUTES_ONLINE_SENTENCE,
+        ]
+    )
+
+
+def _get_found_act_preview(sso_code: str, title: str, description: str) -> PreviewData:
     return PreviewData(
-        title=f"{act.title}, {_ACT_TITLE_SUFFIX}",
-        description=_get_act_description(act, session),
+        title=f"{title}, {_ACT_TITLE_SUFFIX}",
+        description=description,
         preview_type=PreviewType.WEBSITE,
-        path=f"{ACT_PATH_PREFIX}{quote(act.sso_code, safe='')}",
+        path=f"{ACT_PATH_PREFIX}{quote(sso_code, safe='')}",
         is_found=True,
         report_title=_EMPTY_LABEL,
         person_name=_EMPTY_LABEL,
         ministry_feed_title=_EMPTY_LABEL,
         sitting_date=None,
+    )
+
+
+def _get_repealed_act_preview(sso_code: str, session: Session) -> PreviewData:
+    try:
+        repealed_act = get_validated_repealed_act(sso_code, session)
+    except ActNotFoundException:
+        return get_not_found_preview()
+    return _get_found_act_preview(
+        repealed_act.sso_code,
+        repealed_act.title,
+        _get_repealed_act_description(repealed_act, session),
+    )
+
+
+def _get_act_preview(sso_code: str, session: Session) -> PreviewData:
+    act = CRUDAct(session).get_by_sso_code(sso_code)
+    if act is None:
+        return _get_repealed_act_preview(sso_code, session)
+    return _get_found_act_preview(
+        act.sso_code, act.title, _get_act_description(act, session)
     )
 
 

@@ -12,3 +12,7 @@ class CRUDRepealedActEntry:
             col(RepealedActEntry.id).in_(repealed_act_entry_ids)
         )
         return list(self.session.exec(statement).all())
+
+    def get_all(self) -> list[RepealedActEntry]:
+        statement = select(RepealedActEntry).order_by(col(RepealedActEntry.id))
+        return list(self.session.exec(statement).all())

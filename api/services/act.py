@@ -6,16 +6,15 @@ from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
 from crud.bill_stage_line import CRUDBillStageLine
 from crud.repealed_act_entry import CRUDRepealedActEntry
-from database.act import Act
 from database.act_history_entry import ActHistoryEntry
 from database.bill_stage_line import BillStageLine
 from database.report import Report
-from exceptions.act import ActNotFoundException
 from middleware.bill import (
     VisibleBill,
     get_bill_id_to_visible_bill,
     get_sprs_report_id_to_bill_id,
 )
+from middleware.repealed_act import RepealedAct, get_validated_repealed_act
 from middleware.select_committee_report import get_bill_id_to_select_committee_reports
 from middleware.takedown import get_taken_down_report_ids
 from schemas.act import (
@@ -30,13 +29,6 @@ from schemas.select_committee_report import SelectCommitteeReportData
 from utils.act_url import get_act_sso_url, get_repealed_act_sso_url
 from utils.repeal_status import get_repeal_status
 from utils.report_slug import get_report_slug
-
-
-def _get_validated_act(sso_code: str, session: Session) -> Act:
-    act = CRUDAct(session).get_by_sso_code(sso_code)
-    if act is None:
-        raise ActNotFoundException
-    return act
 
 
 def get_all_acts(session: Session) -> GetAllActsResponse:
@@ -83,16 +75,10 @@ def _get_bill_ids(
 
 
 def _get_bill_data(
-    bill_id: Optional[int],
-    bill_id_to_visible_bill: dict[int, VisibleBill],
+    visible_bill: VisibleBill,
     sprs_report_id_to_stage_lines: dict[str, list[BillStageLine]],
-    bill_id_to_select_committee_reports: dict[int, list[SelectCommitteeReportData]],
-) -> Optional[ActEntryBillData]:
-    if bill_id is None:
-        return None
-    visible_bill = bill_id_to_visible_bill.get(bill_id)
-    if visible_bill is None:
-        return None
+    select_committee_reports: list[SelectCommitteeReportData],
+) -> ActEntryBillData:
     return ActEntryBillData(
         bill_key=visible_bill.bill_key,
         title=visible_bill.bill.title,
@@ -110,16 +96,16 @@ def _get_bill_data(
             ],
             key=_get_act_entry_report_sort_key,
         ),
-        select_committee_reports=bill_id_to_select_committee_reports.get(bill_id, []),
+        select_committee_reports=select_committee_reports,
     )
 
 
-def get_act(sso_code: str, session: Session) -> GetActResponse:
-    act = _get_validated_act(sso_code, session)
-    entries = CRUDActHistoryEntry(session).get_all_by_act_id(act.id)
+def _get_bill_id_to_bill_data(
+    bill_ids: list[int], session: Session
+) -> dict[int, ActEntryBillData]:
     taken_down_report_ids = get_taken_down_report_ids(session)
     bill_id_to_visible_bill = get_bill_id_to_visible_bill(
-        _get_bill_ids(act.bill_id, entries), taken_down_report_ids, session
+        bill_ids, taken_down_report_ids, session
     )
     bill_id_to_select_committee_reports = get_bill_id_to_select_committee_reports(
         sorted(bill_id_to_visible_bill), session
@@ -134,14 +120,54 @@ def get_act(sso_code: str, session: Session) -> GetActResponse:
         sprs_report_id_to_stage_lines.setdefault(stage_line.sprs_report_id, []).append(
             stage_line
         )
+    return {
+        bill_id: _get_bill_data(
+            visible_bill,
+            sprs_report_id_to_stage_lines,
+            bill_id_to_select_committee_reports.get(bill_id, []),
+        )
+        for bill_id, visible_bill in bill_id_to_visible_bill.items()
+    }
+
+
+def _get_linked_bill_data(
+    bill_id: Optional[int], bill_id_to_bill_data: dict[int, ActEntryBillData]
+) -> Optional[ActEntryBillData]:
+    if bill_id is None:
+        return None
+    return bill_id_to_bill_data.get(bill_id)
+
+
+def _get_repealed_act_bill_sort_key(bill_data: ActEntryBillData) -> tuple[int, str]:
+    return (-bill_data.last_sitting_date.toordinal(), bill_data.bill_key)
+
+
+def _get_repealed_act(repealed_act: RepealedAct, session: Session) -> GetActResponse:
+    bill_id_to_bill_data = _get_bill_id_to_bill_data(repealed_act.bill_ids, session)
+    return GetActResponse(
+        sso_code=repealed_act.sso_code,
+        title=repealed_act.title,
+        sso_url=repealed_act.sso_url,
+        repeal_status=repealed_act.repeal_status,
+        entries=[],
+        bill=None,
+        bills=sorted(
+            bill_id_to_bill_data.values(), key=_get_repealed_act_bill_sort_key
+        ),
+    )
+
+
+def get_act(sso_code: str, session: Session) -> GetActResponse:
+    act = CRUDAct(session).get_by_sso_code(sso_code)
+    if act is None:
+        return _get_repealed_act(get_validated_repealed_act(sso_code, session), session)
+    entries = CRUDActHistoryEntry(session).get_all_by_act_id(act.id)
+    bill_id_to_bill_data = _get_bill_id_to_bill_data(
+        _get_bill_ids(act.bill_id, entries), session
+    )
     entry_datas = []
     for entry in entries:
-        bill_data = _get_bill_data(
-            entry.bill_id,
-            bill_id_to_visible_bill,
-            sprs_report_id_to_stage_lines,
-            bill_id_to_select_committee_reports,
-        )
+        bill_data = _get_linked_bill_data(entry.bill_id, bill_id_to_bill_data)
         entry_datas.append(
             ActEntryData(
                 ordinal=entry.ordinal,
@@ -159,12 +185,7 @@ def get_act(sso_code: str, session: Session) -> GetActResponse:
                 bill=bill_data,
             )
         )
-    act_bill_data = _get_bill_data(
-        act.bill_id,
-        bill_id_to_visible_bill,
-        sprs_report_id_to_stage_lines,
-        bill_id_to_select_committee_reports,
-    )
+    act_bill_data = _get_linked_bill_data(act.bill_id, bill_id_to_bill_data)
     if act.repealed_act_entry_id is None:
         return GetActResponse(
             sso_code=act.sso_code,
@@ -173,6 +194,7 @@ def get_act(sso_code: str, session: Session) -> GetActResponse:
             repeal_status=None,
             entries=entry_datas,
             bill=act_bill_data,
+            bills=[],
         )
     repealed_act_entry_id_to_repealed_act_entry = {
         repealed_act_entry.id: repealed_act_entry
@@ -190,4 +212,5 @@ def get_act(sso_code: str, session: Session) -> GetActResponse:
         repeal_status=get_repeal_status(repealed_act_entry.printed_title),
         entries=entry_datas,
         bill=act_bill_data,
+        bills=[],
     )

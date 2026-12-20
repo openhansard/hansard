@@ -73,7 +73,7 @@ export function ItemDated({
   )
 }
 
-function LinkProposedBill({ href }: { href: string }) {
+export function LinkProposedBill({ href }: { href: string }) {
   return (
     <span className="text-sm">
       <LinkExternal href={href}>{PROPOSED_BILL_LABEL}</LinkExternal>

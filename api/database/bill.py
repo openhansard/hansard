@@ -11,3 +11,4 @@ class Bill(SQLModel, table=True):
     last_sitting_date: NaiveDatetime
     is_passed: bool
     bill_text_url: Optional[str] = None
+    repealed_act_url: Optional[str] = None

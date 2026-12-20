@@ -83,8 +83,10 @@ _GET_ALL_ACTS_DESCRIPTION = (
 )
 _GET_ACT_DESCRIPTION = (
     "Returns one Act by its SSO code, such as AMA2017: its history entries and, for each, the Bill that made it "
-    "with the reports that debated it, in the order the Bill went through Parliament."
-    + _RECORD_NOTE
+    "with the reports that debated it, in the order the Bill went through Parliament. "
+    "repeal_status is null for an Act in force. For an Act no longer in force it is the status SSO prints, "
+    "such as Repealed or Expired; such an Act with no history entries lists under bills, newest first, "
+    "the passed Bills matched to it by title and dates." + _RECORD_NOTE
 )
 _GET_REPORT_DESCRIPTION = (
     "Returns one report by its slug: a debate, an answer, a statement or a Bill reading. "

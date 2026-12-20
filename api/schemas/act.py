@@ -57,3 +57,4 @@ class GetActResponse(BaseModel):
     repeal_status: Optional[str]
     entries: list[ActEntryData]
     bill: Optional[ActEntryBillData]
+    bills: list[ActEntryBillData]

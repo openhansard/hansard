@@ -6,6 +6,7 @@ import { ListActEvents } from '@/components/acts/ListActEvents'
 import { NoticeEmptyActEvents } from '@/components/acts/NoticeEmptyActEvents'
 import { NoticeErrorAct } from '@/components/acts/NoticeErrorAct'
 import { NoticeNotFoundAct } from '@/components/acts/NoticeNotFoundAct'
+import { RowActBill } from '@/components/acts/RowActGroup'
 import { SkeletonAct } from '@/components/acts/SkeletonAct'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { LinkExternal } from '@/components/layout/LinkExternal'
@@ -116,7 +117,13 @@ export const Route = createFileRoute('/acts/$ssoCode')({
               )}
             </div>
           )}
-          {events.length === 0 ? (
+          {data.bills.length > 0 ? (
+            <ol>
+              {data.bills.map((bill) => (
+                <RowActBill key={bill.bill_key} bill={bill} />
+              ))}
+            </ol>
+          ) : events.length === 0 ? (
             <NoticeEmptyActEvents />
           ) : (
             <TabsContent value={tab}>

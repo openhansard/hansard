@@ -2745,7 +2745,31 @@ def _is_act_with_reports(act: GetActResponse) -> bool:
     )
 
 
+# NOTE: the Bill's title, then its readings newest first, as RowActBill in app/src/components/acts/RowActGroup.tsx lists them
+def _get_act_bill_lines(bill: ActEntryBillData, act_title: str) -> list[str]:
+    return [
+        f"<li>{escape(bill.title)}",
+        "<ol>",
+        *[
+            _get_act_event_item_html(event, act_title, None)
+            for event in reversed(_get_act_bill_events_oldest_first(bill))
+        ],
+        "</ol>",
+        "</li>",
+    ]
+
+
 def _get_act_event_lines(act: GetActResponse) -> list[str]:
+    if act.bills != []:
+        return [
+            "<ol>",
+            *[
+                line
+                for bill in act.bills
+                for line in _get_act_bill_lines(bill, act.title)
+            ],
+            "</ol>",
+        ]
     events = _get_act_events_newest_first(act.entries, act.bill)
     if events == []:
         return [f"<p>{escape(_NO_ACT_HISTORY_NOTE)}</p>"]

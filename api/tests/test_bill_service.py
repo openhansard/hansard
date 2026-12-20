@@ -25,6 +25,7 @@ from enums import (
 from middleware import bill as bill_middleware
 from middleware import select_committee_report as select_committee_report_middleware
 from middleware import takedown
+from middleware.repealed_act import RepealedAct
 from schemas.act import ActEntryBillData
 from schemas.bill import GetPersonBillsResponse, PersonBillData
 from services import act as act_service
@@ -34,6 +35,7 @@ _BILL_ID = 1
 _OTHER_BILL_ID = 2
 _ACT_ID = 1
 _SSO_CODE = "ITA1947"
+_REPEALED_SSO_CODE = "CPCR1955"
 _MEMBER_A_ID = 10
 _MEMBER_B_ID = 20
 _PERSON_A_ID = 1
@@ -507,3 +509,55 @@ def test_person_bills_count_only_bills_with_a_visible_member_row(
     person_bills = world.get_person_bills(_PERSON_A_ID)
     assert person_bills.total_count == 0
     assert person_bills.bills == []
+
+
+def test_an_act_off_the_statute_book_lists_its_bills_newest_first(
+    world: _World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class _FakeActWithoutRow:
+        def __init__(self, session: Session):
+            pass
+
+        def get_by_sso_code(self, sso_code: str) -> None:
+            return None
+
+    class _FakeDatedBill:
+        def __init__(self, session: Session):
+            pass
+
+        def get_by_ids(self, bill_ids: list[int]) -> list[Bill]:
+            return [
+                Bill(
+                    id=bill_id,
+                    title=f"bill {bill_id}",
+                    first_sitting_date=datetime(2019 + bill_id, 1, 1),
+                    last_sitting_date=datetime(2019 + bill_id, 6, 1),
+                    is_passed=True,
+                )
+                for bill_id in bill_ids
+            ]
+
+    repealed_act = RepealedAct(
+        sso_code=_REPEALED_SSO_CODE,
+        title="Criminal Procedure Code",
+        repeal_status="Repealed",
+        sso_url="https://sso.agc.gov.sg/Act/CPCR1955/Repealed/20110102",
+        bill_ids=[_BILL_ID, _OTHER_BILL_ID],
+    )
+    monkeypatch.setattr(act_service, "CRUDAct", _FakeActWithoutRow)
+    monkeypatch.setattr(bill_middleware, "CRUDBill", _FakeDatedBill)
+    monkeypatch.setattr(
+        act_service,
+        "get_validated_repealed_act",
+        lambda sso_code, session: repealed_act,
+    )
+
+    act = act_service.get_act(_REPEALED_SSO_CODE, Session())
+
+    assert (act.title, act.repeal_status, act.sso_url) == (
+        repealed_act.title,
+        repealed_act.repeal_status,
+        repealed_act.sso_url,
+    )
+    assert (act.entries, act.bill) == ([], None)
+    assert [bill.bill_key for bill in act.bills] == ["r5", "r1"]

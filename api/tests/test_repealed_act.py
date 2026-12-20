@@ -1,0 +1,170 @@
+from datetime import date
+from typing import Optional
+
+import pytest
+from sqlmodel import Session
+
+from database.repealed_act_entry import RepealedActEntry
+from enums import BillStage, ReportType
+from exceptions.act import ActNotFoundException
+from middleware import page_text
+from middleware import repealed_act as repealed_act_middleware
+from schemas.act import ActEntryBillData, ActEntryReportData, GetActResponse
+from utils.act_url import get_repealed_act_sso_code
+from utils.repeal_status import get_repeal_status, get_title_without_repeal_status
+
+_LINKED_LINK = "/Act/CPCR1955/Repealed/20110102?DocDate=20101231"
+_KEPT_LINK = "/Act/STBA1963/Repealed/20210601?DocDate=20200101"
+_UNLINKED_LINK = "/Act/BA1970/Repealed/19880101?DocDate=19871231"
+_SSO_URL = "https://sso.agc.gov.sg"
+_LINKED_BILL_IDS = (3, 4)
+
+
+@pytest.mark.parametrize(
+    "printed_title, expected_title, expected_status",
+    [
+        ("Criminal Procedure Code (Repealed)", "Criminal Procedure Code", "Repealed"),
+        ("Supply Act 1990 (Spent)", "Supply Act 1990", "Spent"),
+        (
+            "Tourist Promotion Board Act (Renamed) (Expired)",
+            "Tourist Promotion Board Act (Renamed)",
+            "Expired",
+        ),
+    ],
+)
+def test_a_printed_title_splits_into_its_title_and_its_last_brackets(
+    printed_title: str, expected_title: str, expected_status: str
+) -> None:
+    assert get_title_without_repeal_status(printed_title) == expected_title
+    assert get_repeal_status(printed_title) == expected_status
+
+
+def test_the_sso_code_of_a_repealed_act_is_read_from_its_link() -> None:
+    assert get_repealed_act_sso_code(_LINKED_LINK) == "CPCR1955"
+
+
+class _FakeBill:
+    def __init__(self, session: Session):
+        pass
+
+    def get_repealed_act_url_to_bill_ids_by_is_passed(
+        self, is_passed: bool
+    ) -> dict[Optional[str], list[int]]:
+        assert is_passed
+        return {
+            f"{_SSO_URL}{_LINKED_LINK}": list(_LINKED_BILL_IDS),
+            f"{_SSO_URL}{_KEPT_LINK}": [5],
+        }
+
+
+class _FakeAct:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all_sso_codes(self) -> list[str]:
+        return ["STBA1963"]
+
+
+class _FakeRepealedActEntry:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all(self) -> list[RepealedActEntry]:
+        return [
+            RepealedActEntry(
+                id=1,
+                printed_title="Criminal Procedure Code (Repealed)",
+                link=_LINKED_LINK,
+            ),
+            RepealedActEntry(
+                id=2,
+                printed_title="Tourist Promotion Board Act (Renamed) (Expired)",
+                link=_KEPT_LINK,
+            ),
+            RepealedActEntry(
+                id=3, printed_title="Banking Act (Repealed)", link=_UNLINKED_LINK
+            ),
+        ]
+
+
+@pytest.fixture
+def stubbed_reads(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(repealed_act_middleware, "CRUDBill", _FakeBill)
+    monkeypatch.setattr(repealed_act_middleware, "CRUDAct", _FakeAct)
+    monkeypatch.setattr(
+        repealed_act_middleware, "CRUDRepealedActEntry", _FakeRepealedActEntry
+    )
+
+
+@pytest.mark.usefixtures("stubbed_reads")
+def test_only_an_entry_a_passed_bill_links_and_act_lacks_is_a_repealed_act() -> None:
+    sso_code_to_repealed_act = repealed_act_middleware.get_sso_code_to_repealed_act(
+        Session()
+    )
+
+    assert sso_code_to_repealed_act == {
+        "CPCR1955": repealed_act_middleware.RepealedAct(
+            sso_code="CPCR1955",
+            title="Criminal Procedure Code",
+            repeal_status="Repealed",
+            sso_url=f"{_SSO_URL}{_LINKED_LINK}",
+            bill_ids=list(_LINKED_BILL_IDS),
+        )
+    }
+
+
+@pytest.mark.usefixtures("stubbed_reads")
+@pytest.mark.parametrize("sso_code", ["STBA1963", "BA1970"])
+def test_a_code_that_is_no_repealed_act_is_not_found(sso_code: str) -> None:
+    with pytest.raises(ActNotFoundException):
+        repealed_act_middleware.get_validated_repealed_act(sso_code, Session())
+
+
+def _get_bill_data(bill_key: str, title: str, sitting_date: date) -> ActEntryBillData:
+    return ActEntryBillData(
+        bill_key=bill_key,
+        title=title,
+        first_sitting_date=sitting_date,
+        last_sitting_date=sitting_date,
+        is_passed=True,
+        bill_text_url=None,
+        act_count=1,
+        reports=[
+            ActEntryReportData(
+                report_slug=bill_key,
+                title=title,
+                report_type=ReportType.BILL,
+                sitting_date=sitting_date,
+                stages=[BillStage.THIRD_READING],
+            )
+        ],
+        select_committee_reports=[],
+    )
+
+
+def test_a_repealed_act_page_text_lists_each_bill_with_its_readings() -> None:
+    act = GetActResponse(
+        sso_code="CPCR1955",
+        title="Criminal Procedure Code",
+        sso_url=f"{_SSO_URL}{_LINKED_LINK}",
+        repeal_status="Repealed",
+        entries=[],
+        bill=None,
+        bills=[
+            _get_bill_data(
+                "bill-2", "CRIMINAL PROCEDURE CODE (AMENDMENT) BILL", date(1996, 8, 27)
+            ),
+            _get_bill_data("bill-1", "CRIMINAL PROCEDURE CODE BILL", date(1955, 3, 1)),
+        ],
+    )
+
+    act_html = page_text._get_act_html(act)
+
+    assert "<h1>Criminal Procedure Code</h1>\n<p>Repealed</p>" in act_html
+    assert page_text._NO_ACT_HISTORY_NOTE not in act_html
+    assert (
+        "<ol>\n<li>CRIMINAL PROCEDURE CODE (AMENDMENT) BILL\n<ol>\n"
+        '<li><a href="/reports/bill-2">27 August 1996</a>, Third reading: '
+        "CRIMINAL PROCEDURE CODE (AMENDMENT) BILL</li>\n</ol>\n</li>\n"
+        "<li>CRIMINAL PROCEDURE CODE BILL\n<ol>\n"
+    ) in act_html
