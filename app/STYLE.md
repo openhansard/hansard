@@ -872,6 +872,8 @@ A filter or sort control applies as soon as its value changes, with no Apply but
 
 The two filter forms differ on purpose. Search keeps its constituency field without the Find your constituency link People has (`TextConstituencyHint`), and the clear controls stay different: an outline Clear search button that People always shows (`FormFilterPersons`), and a Clear filters link beside the active-filter chips on Search (`ListActiveFilters`). Royce rejected aligning them on 2 Dec 2026 (round 85). On People a chosen constituency is removed through an Any constituency row at the top of its list, shown only once one is chosen (`canChooseAnyConstituency`). On Search the constituency chip removes it. Royce's pick of 3 Dec 2026 (round 92, draft 1).
 
+Person and Constituency open a list with a search box. Ministry, Parliament and Type are selects. Ministry became a select on every screen because it lists 23 ministries, about as many as Parliament's 19 (`SelectMinistryFilter`, Royce's ruling of 20 Dec 2026).
+
 ---
 
 ## Buttons

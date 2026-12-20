@@ -7,8 +7,8 @@ import { TextConstituencyHint } from '@/components/people/TextConstituencyHint'
 import { FormSearchSort } from '@/components/search/FormSearchSort'
 import { PopoverConstituencyFilter } from '@/components/search/PopoverConstituencyFilter'
 import { PopoverFieldHint } from '@/components/search/PopoverFieldHint'
-import { PopoverMinistryFilter } from '@/components/search/PopoverMinistryFilter'
 import { PopoverPersonFilter } from '@/components/search/PopoverPersonFilter'
+import { SelectMinistryFilter } from '@/components/search/SelectMinistryFilter'
 import { TextSearchHelp } from '@/components/search/TextSearchHelp'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -411,18 +411,13 @@ export function FormSearch({
     return (
       <div className="flex w-full flex-col gap-2 md:w-56">
         <div className="flex h-6 items-center">
-          <Label
-            htmlFor="search-ministry"
-            className={POPOVER_FILTER_LABEL_CLASS_NAME}
-          >
-            Ministry
-          </Label>
+          <Label htmlFor="search-ministry">Ministry</Label>
         </div>
         <Controller
           control={control}
           name="ministry"
           render={({ field }) => (
-            <PopoverMinistryFilter
+            <SelectMinistryFilter
               id="search-ministry"
               value={field.value === '' ? undefined : field.value}
               onChange={onChange}
