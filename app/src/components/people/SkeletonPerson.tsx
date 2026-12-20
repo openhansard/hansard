@@ -102,15 +102,18 @@ export function SkeletonPerson({
               className="flex-wrap group-data-[orientation=horizontal]/tabs:h-auto"
             >
               <TabsTrigger value={FILTER_ALL}>
-                All reports
+                <span className="sm:hidden">All</span>
+                <span className="max-sm:hidden">All reports</span>
                 <TextMutedCount count={undefined} isLoading />
               </TabsTrigger>
               <TabsTrigger value={ReportFilter.ASKED}>
-                Questions asked
+                <span className="sm:hidden">Questions</span>
+                <span className="max-sm:hidden">Questions asked</span>
                 <TextMutedCount count={undefined} isLoading />
               </TabsTrigger>
               <TabsTrigger value={BillsFilter.BILLS}>
-                Bills spoken on
+                <span className="sm:hidden">Bills</span>
+                <span className="max-sm:hidden">Bills spoken on</span>
                 <TextMutedCount count={undefined} isLoading />
               </TabsTrigger>
             </TabsList>

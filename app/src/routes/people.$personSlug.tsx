@@ -415,21 +415,24 @@ export const Route = createFileRoute('/people/$personSlug')({
                 className="flex-wrap group-data-[orientation=horizontal]/tabs:h-auto"
               >
                 <TabsTrigger value={FILTER_ALL}>
-                  All reports
+                  <span className="sm:hidden">All</span>
+                  <span className="max-sm:hidden">All reports</span>
                   <TextMutedCount
                     count={firstReportsPage?.total_count}
                     isLoading={reports.isLoading}
                   />
                 </TabsTrigger>
                 <TabsTrigger value={PersonReportFilter.ASKED}>
-                  Questions asked
+                  <span className="sm:hidden">Questions</span>
+                  <span className="max-sm:hidden">Questions asked</span>
                   <TextMutedCount
                     count={firstReportsPage?.questions_asked_count}
                     isLoading={reports.isLoading}
                   />
                 </TabsTrigger>
                 <TabsTrigger value={PersonBillsFilter.BILLS}>
-                  Bills spoken on
+                  <span className="sm:hidden">Bills</span>
+                  <span className="max-sm:hidden">Bills spoken on</span>
                   <TextMutedCount
                     count={billGroups && countPersonBills(billGroups)}
                     isLoading={
