@@ -3,6 +3,7 @@ import { RowActGroup } from '@/components/acts/RowActGroup'
 import { ALL_EVENTS_TAB } from '@/constants/acts/constants'
 import { ActEventKind } from '@/constants/acts/enums'
 import type { ActEvent, ActEventTab, ActGroup } from '@/lib/actTimeline'
+import type { ReactNode } from 'react'
 
 function getActEventKey(event: ActEvent): string {
   if ('selectCommitteeReport' in event) {
@@ -19,6 +20,7 @@ interface ListActEventsProps {
   tab: ActEventTab
   actTitle: string
   originalOrdinal: number | null
+  repealRow: ReactNode
 }
 
 export function ListActEvents({
@@ -27,6 +29,7 @@ export function ListActEvents({
   tab,
   actTitle,
   originalOrdinal,
+  repealRow,
 }: ListActEventsProps) {
   function renderEvent(event: ActEvent) {
     return (
@@ -50,6 +53,7 @@ export function ListActEvents({
 
   return (
     <ol>
+      {repealRow}
       {groups.flatMap(({ entry, readings }) =>
         entry === null ? (
           readings.map(renderEvent)

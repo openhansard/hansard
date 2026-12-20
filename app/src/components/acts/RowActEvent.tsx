@@ -125,6 +125,24 @@ export function BodyInForce({
   )
 }
 
+interface RowActRepealProps {
+  repealDate: string
+  repealStatus: string
+}
+
+// NOTE: the date comes from SSO's link to its repealed copy and the caption is the status word SSO prints, Repealed, Expired or Spent. No reading falls after it, so it heads the list. The row prints no title, because it would repeat the page's, as a revised edition with the Act's own title prints none.
+export function RowActRepeal({ repealDate, repealStatus }: RowActRepealProps) {
+  return (
+    <ItemDated
+      markerClassName={TIMELINE_DATED_HOLLOW_MARKER_CLASS_NAME}
+      date={formatSittingDate(repealDate)}
+      caption={repealStatus}
+    >
+      {null}
+    </ItemDated>
+  )
+}
+
 export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
   if ('selectCommitteeReport' in event) {
     return (

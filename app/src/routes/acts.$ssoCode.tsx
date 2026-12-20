@@ -6,6 +6,7 @@ import { ListActEvents } from '@/components/acts/ListActEvents'
 import { NoticeEmptyActEvents } from '@/components/acts/NoticeEmptyActEvents'
 import { NoticeErrorAct } from '@/components/acts/NoticeErrorAct'
 import { NoticeNotFoundAct } from '@/components/acts/NoticeNotFoundAct'
+import { RowActRepeal } from '@/components/acts/RowActEvent'
 import { RowActBill } from '@/components/acts/RowActGroup'
 import { SkeletonAct } from '@/components/acts/SkeletonAct'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
@@ -74,6 +75,13 @@ export const Route = createFileRoute('/acts/$ssoCode')({
     const tab = parseActEventTab(kind, availableKinds)
     const hasFilter = availableKinds.length > 1
     const hasSearchLink = hasActReports(data)
+    const repealRow = data.repeal_date !== null &&
+      data.repeal_status !== null && (
+        <RowActRepeal
+          repealDate={data.repeal_date}
+          repealStatus={data.repeal_status}
+        />
+      )
 
     function changeTab(nextTab: string) {
       void navigate({
@@ -148,6 +156,7 @@ export const Route = createFileRoute('/acts/$ssoCode')({
           )}
           {data.bills.length > 0 ? (
             <ol>
+              {repealRow}
               {data.bills.map((bill) => (
                 <RowActBill key={bill.bill_key} bill={bill} />
               ))}
@@ -165,6 +174,7 @@ export const Route = createFileRoute('/acts/$ssoCode')({
                   data.title,
                   data.entries
                 )}
+                repealRow={repealRow}
               />
             </TabsContent>
           )}

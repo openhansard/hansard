@@ -47,6 +47,7 @@ export interface GetActResponse {
   title: string
   sso_url: string
   repeal_status: string | null
+  repeal_date: string | null
   entries: ActEntryData[]
   bill: ActEntryBillData | null
   bills: ActEntryBillData[]
