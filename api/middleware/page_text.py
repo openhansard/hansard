@@ -675,19 +675,19 @@ _QUESTION_HEADER_LINK_RELATION_GROUPS = (
     (ReportLinkRelation.CORRECTED_BY,),
 )
 _LIKELY_MISPRINT_NOTE = (
-    "Likely misprint. Parliament's copy gives this column as {column_start}. "
+    "Likely misprint: Parliament's copy gives this column as {column_start}. "
     "It breaks the sequence of the surrounding column numbers."
 )
 _LIKELY_MISPRINT_SUGGESTED_NOTE = (
-    "Likely misprint. Parliament's copy gives this column as {column_start}. "
+    "Likely misprint: Parliament's copy gives this column as {column_start}. "
     "The surrounding column numbers suggest {column_suggested}."
 )
 _SPEAKER_NAMED_IN_COLUMN_BEFORE_NOTE = (
-    "One column early. The record names the speaker at the end of column {column_start}. "
+    "One column early: The record names the speaker at the end of column {column_start}. "
     "The speech starts in the next column. "
     "The archive cites the column where the speaker is named."
 )
-_PRINTED_WITH_L_FOR_1_NOTE = "Letter for digit. Parliament's copy uses a lower-case L in place of the digit 1 in this column number."
+_PRINTED_WITH_L_FOR_1_NOTE = "Likely misprint: Parliament's copy uses a lower-case L in place of the digit 1 in this column number."
 _NAME_LIST_SEPARATOR = ", "
 _NAME_LIST_LAST_SEPARATOR = " and "
 _NAME_LIST_OXFORD_LAST_SEPARATOR = ", and "
@@ -3375,15 +3375,15 @@ _OFFICE_NOTE_READING_SLOT = "{reading}"
 _OFFICE_NOTE_COUNT_SLOT = "{n}"
 _OFFICE_NOTE_TOTAL_SLOT = "{m}"
 _OFFICE_NOTE_MINUTES_SLOT = "{minutes}"
-_OFFICE_MISREAD_NOTE_BOTH_SIDES = 'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings before and after.'
+_OFFICE_MISREAD_NOTE_BOTH_SIDES = 'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings before and after.'
 _OFFICE_MISREAD_NOTE_BEFORE = (
-    'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings before.'
+    'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings before.'
 )
 _OFFICE_MISREAD_NOTE_AFTER = (
-    'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings after.'
+    'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings after.'
 )
 _OFFICE_MINUTES_NOTE_OPENING = (
-    "Minutes differ. The Votes and Proceedings are Parliament's minutes."
+    "Minutes differ: The Votes and Proceedings are Parliament's minutes."
 )
 _OFFICE_MINUTES_NOTE_SOME = 'They list "{minutes}" for {n} of these {m} sittings.'
 _OFFICE_MINUTES_NOTE_ONE = 'They list "{minutes}" for this sitting.'

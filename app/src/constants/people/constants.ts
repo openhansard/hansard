@@ -53,16 +53,16 @@ export const NOMINATED_MEMBER_PARTY = 'Nominated Member of Parliament'
 export const OFFICE_CHART_MISREAD_NOTE_READING_SLOT = '{reading}'
 
 export const OFFICE_CHART_MISREAD_NOTE_BOTH_SIDES =
-  'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings before and after.'
+  'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings before and after.'
 
 export const OFFICE_CHART_MISREAD_NOTE_BEFORE =
-  'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings before.'
+  'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings before.'
 
 export const OFFICE_CHART_MISREAD_NOTE_AFTER =
-  'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings after.'
+  'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings after.'
 
 export const OFFICE_CHART_MINUTES_NOTE_OPENING =
-  "Minutes differ. The Votes and Proceedings are Parliament's minutes."
+  "Minutes differ: The Votes and Proceedings are Parliament's minutes."
 
 export const OFFICE_CHART_MINUTES_NOTE_SOME =
   'They list "{minutes}" for {n} of these {m} sittings.'
@@ -95,7 +95,7 @@ export const OFFICE_CHART_PRINTING_LINE_SITTINGS_SLOT = '{sittings}'
 export const OFFICE_CHART_PRINTING_LINE = '{dates}, {sittings}'
 
 export const OFFICE_CHART_MERGED_NOTE =
-  "Each title stays as Parliament's copy reads it. The site does not correct misspellings."
+  "Likely misprint: Some titles are misspelt in Parliament's copy; this site does not correct misspellings."
 
 export const OFFICE_CHART_NOT_A_MEMBER_SUFFIX = ' (not a member)'
 

@@ -115,7 +115,7 @@ describe('leave note text', () => {
         buildLeaveNote(null, '2026-11-01', '2026-11-05', null)
       )
     ).toBe(
-      'Leave granted. The record for this sitting says the member had permission to be absent from 1 November 2026 to 5 November 2026.'
+      'Leave granted: The record for this sitting says the member had permission to be absent from 1 November 2026 to 5 November 2026.'
     )
   })
 
@@ -126,7 +126,7 @@ describe('leave note text', () => {
         buildLeaveNote(null, '2026-11-04', '2026-11-04', null)
       )
     ).toBe(
-      'Leave granted. The record for this sitting says the member had permission to be absent on 4 November 2026.'
+      'Leave granted: The record for this sitting says the member had permission to be absent on 4 November 2026.'
     )
   })
 
@@ -137,7 +137,7 @@ describe('leave note text', () => {
         buildLeaveNote('2026-11-03', '2026-11-01', '2026-11-05', null)
       )
     ).toBe(
-      'Leave granted. The record for the 3 November 2026 sitting says the member had permission to be absent from 1 November 2026 to 5 November 2026.'
+      'Leave granted: The record for the 3 November 2026 sitting says the member had permission to be absent from 1 November 2026 to 5 November 2026.'
     )
   })
 
@@ -148,7 +148,7 @@ describe('leave note text', () => {
         buildLeaveNote(null, '2023-08-12', null, 'Till further notice')
       )
     ).toBe(
-      'Leave granted. The record for this sitting says the member had permission to be absent from 12 August 2023. It gives the end as "Till further notice".'
+      'Leave granted: The record for this sitting says the member had permission to be absent from 12 August 2023. It gives the end as "Till further notice".'
     )
   })
 
@@ -159,7 +159,7 @@ describe('leave note text', () => {
         buildLeaveNote(null, null, null, 'Till further notice')
       )
     ).toBe(
-      'Leave granted. The record for this sitting says the member had permission to be absent. It gives the end as "Till further notice".'
+      'Leave granted: The record for this sitting says the member had permission to be absent. It gives the end as "Till further notice".'
     )
   })
 
@@ -167,7 +167,7 @@ describe('leave note text', () => {
     expect(
       buildLeaveNoteText(false, buildLeaveNote(null, '2023-08-12', null, null))
     ).toBe(
-      'Leave granted. The record for this sitting says the member had permission to be absent from 12 August 2023. It gives no end date.'
+      'Leave granted: The record for this sitting says the member had permission to be absent from 12 August 2023. It gives no end date.'
     )
   })
 
@@ -175,7 +175,7 @@ describe('leave note text', () => {
     expect(
       buildLeaveNoteText(false, buildLeaveNote(null, null, null, null))
     ).toBe(
-      'Leave granted. The record for this sitting says the member had permission to be absent. It gives no dates.'
+      'Leave granted: The record for this sitting says the member had permission to be absent. It gives no dates.'
     )
   })
 
@@ -183,7 +183,7 @@ describe('leave note text', () => {
     expect(
       buildLeaveNoteText(false, buildLeaveNote(null, null, '2026-11-05', null))
     ).toBe(
-      'Leave granted. The record for this sitting says the member had permission to be absent until 5 November 2026.'
+      'Leave granted: The record for this sitting says the member had permission to be absent until 5 November 2026.'
     )
   })
 
@@ -205,7 +205,7 @@ describe('leave note text', () => {
       buildAttendance('Toh', false),
     ])
     expect(absent.runs[0].map((member) => member.leaveNoteText)).toEqual([
-      'Leave granted. The record for this sitting says the member had permission to be absent on 4 November 2026.',
+      'Leave granted: The record for this sitting says the member had permission to be absent on 4 November 2026.',
       null,
     ])
   })

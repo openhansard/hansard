@@ -1059,7 +1059,7 @@ describe('getOfficeChartMergedText', () => {
           ],
         },
       ],
-      note: "Each title stays as Parliament's copy reads it. The site does not correct misspellings.",
+      note: "Likely misprint: Some titles are misspelt in Parliament's copy; this site does not correct misspellings.",
     })
   })
 
@@ -1140,7 +1140,7 @@ describe('getOfficeChartMergedText', () => {
         lines: [
           '1 January 1960 to 10 January 1960, 4 sittings',
           '1 February 1960 to 10 February 1960, 6 sittings',
-          "Minutes differ. The Votes and Proceedings are Parliament's minutes.",
+          "Minutes differ: The Votes and Proceedings are Parliament's minutes.",
           'They list "Leader" for 3 of these 10 sittings.',
         ],
       },
@@ -1174,7 +1174,7 @@ describe('getOfficeChartMergedText', () => {
         title: LEADER,
         lines: [
           '1 January 1960 to 10 January 1960, 4 sittings',
-          "Minutes differ. The Votes and Proceedings are Parliament's minutes.",
+          "Minutes differ: The Votes and Proceedings are Parliament's minutes.",
           'They list "Leader" for 1 of these 4 sittings.',
         ],
       },
@@ -1476,7 +1476,7 @@ describe('formatOfficeChartMisreadNote', () => {
         neighbour_side: OfficeMisreadNeighbourSide.BOTH,
       })
     ).toBe(
-      'Likely misspelling. Parliament\'s copy reads "Prime Minister" at the sittings before and after.'
+      'Likely misprint: Parliament\'s copy reads "Prime Minister" at the sittings before and after.'
     )
   })
 
@@ -1487,7 +1487,7 @@ describe('formatOfficeChartMisreadNote', () => {
         neighbour_side: OfficeMisreadNeighbourSide.BEFORE,
       })
     ).toBe(
-      'Likely misspelling. Parliament\'s copy reads "Minister for National Development" at the sittings before.'
+      'Likely misprint: Parliament\'s copy reads "Minister for National Development" at the sittings before.'
     )
   })
 
@@ -1498,7 +1498,7 @@ describe('formatOfficeChartMisreadNote', () => {
         neighbour_side: OfficeMisreadNeighbourSide.AFTER,
       })
     ).toBe(
-      'Likely misspelling. Parliament\'s copy reads "Minister for Defence" at the sittings after.'
+      'Likely misprint: Parliament\'s copy reads "Minister for Defence" at the sittings after.'
     )
   })
 
@@ -1522,7 +1522,7 @@ describe('formatOfficeChartMisreadNote', () => {
         legislativeAssemblyElectionYear: null,
       }).note
     ).toBe(
-      'Likely misspelling. Parliament\'s copy reads "Prime Minister" at the sittings before and after.'
+      'Likely misprint: Parliament\'s copy reads "Prime Minister" at the sittings before and after.'
     )
   })
 })
@@ -1534,7 +1534,7 @@ describe('formatOfficeChartNote', () => {
     neighbour_office_printed: 'Prime Minister',
     neighbour_side: OfficeMisreadNeighbourSide.BOTH,
   }
-  const MISREAD_NOTE = `Likely misspelling. Parliament's copy reads "Prime Minister" at the sittings before and after.`
+  const MISREAD_NOTE = `Likely misprint: Parliament's copy reads "Prime Minister" at the sittings before and after.`
 
   it('gives no note to a range with neither a misread nor a minutes title', () => {
     expect(
@@ -1560,7 +1560,7 @@ describe('formatOfficeChartNote', () => {
         minutes_titles: [{ office_printed: MINUTES, sitting_count: 3 }],
       })
     ).toBe(
-      `Minutes differ. The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for 3 of these 12 sittings.`
+      `Minutes differ: The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for 3 of these 12 sittings.`
     )
   })
 
@@ -1571,7 +1571,7 @@ describe('formatOfficeChartNote', () => {
         minutes_titles: [{ office_printed: MINUTES, sitting_count: 1 }],
       })
     ).toBe(
-      `Minutes differ. The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for this sitting.`
+      `Minutes differ: The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for this sitting.`
     )
   })
 
@@ -1583,7 +1583,7 @@ describe('formatOfficeChartNote', () => {
         minutes_titles: [{ office_printed: MINUTES, sitting_count: 2 }],
       })
     ).toBe(
-      `${MISREAD_NOTE}\nMinutes differ. The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for 2 of these 12 sittings.`
+      `${MISREAD_NOTE}\nMinutes differ: The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for 2 of these 12 sittings.`
     )
   })
 
@@ -1597,7 +1597,7 @@ describe('formatOfficeChartNote', () => {
         ],
       })
     ).toBe(
-      `Minutes differ. The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for 2 of these 12 sittings. They list "Minister for Trade" for 1 of these 12 sittings.`
+      `Minutes differ: The Votes and Proceedings are Parliament's minutes. They list "${MINUTES}" for 2 of these 12 sittings. They list "Minister for Trade" for 1 of these 12 sittings.`
     )
   })
 })

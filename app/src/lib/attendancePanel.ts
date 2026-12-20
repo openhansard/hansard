@@ -46,7 +46,7 @@ function buildLeaveNoteText(leaveNote: AttendanceLeaveNoteData): string {
     leaveNote.printing_sitting_date === null
       ? 'this sitting'
       : `the ${formatSittingDate(leaveNote.printing_sitting_date)} sitting`
-  return `Leave granted. The record for ${printingSitting} says the member had permission to be absent${buildLeaveNoteDates(leaveNote)}`
+  return `Leave granted: The record for ${printingSitting} says the member had permission to be absent${buildLeaveNoteDates(leaveNote)}`
 }
 
 function buildAttendanceMember(member: AttendanceData): AttendancePanelMember {
