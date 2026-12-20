@@ -5,6 +5,9 @@ export const ATTENDANCE_ROW_LABELS: Record<AttendanceRowKey, string> = {
   [AttendanceRowKey.ABSENT]: 'Absent',
 }
 
+export const ABSENT_ROW_TOOLTIP_TEXT =
+  'Leave and official duties are two of many reasons for absence.'
+
 export const ATTENDANCE_SQUARE_BASE_CLASS_NAME =
   'hover:ring-foreground hover:ring-offset-card box-border block size-2 shrink-0 rounded-xs hover:ring-2 hover:ring-offset-2'
 

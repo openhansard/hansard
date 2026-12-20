@@ -50,24 +50,19 @@ export const OFFICE_CHART_ASSEMBLY_LABEL = 'Assembly'
 
 export const NOMINATED_MEMBER_PARTY = 'Nominated Member of Parliament'
 
-export const OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT = '{printed}'
-
 export const OFFICE_CHART_MISREAD_NOTE_READING_SLOT = '{reading}'
 
 export const OFFICE_CHART_MISREAD_NOTE_BOTH_SIDES =
-  'Parliament\'s copy gives the title as "{printed}". The sittings before and after read "{reading}".'
+  'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings before and after.'
 
 export const OFFICE_CHART_MISREAD_NOTE_BEFORE =
-  'Parliament\'s copy gives the title as "{printed}". The sittings before read "{reading}".'
+  'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings before.'
 
 export const OFFICE_CHART_MISREAD_NOTE_AFTER =
-  'Parliament\'s copy gives the title as "{printed}". The sittings after read "{reading}".'
+  'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings after.'
 
 export const OFFICE_CHART_MINUTES_NOTE_OPENING =
-  'Parliament\'s copy gives the title as "{printed}".'
-
-export const OFFICE_CHART_MINUTES_NOTE_NAME =
-  "The Votes and Proceedings are Parliament's minutes."
+  "Minutes differ. The Votes and Proceedings are Parliament's minutes."
 
 export const OFFICE_CHART_MINUTES_NOTE_SOME =
   'They list "{minutes}" for {n} of these {m} sittings.'
@@ -82,6 +77,8 @@ export const OFFICE_CHART_MINUTES_NOTE_TOTAL_SLOT = '{m}'
 export const OFFICE_CHART_MINUTES_NOTE_MINUTES_SLOT = '{minutes}'
 
 export const OFFICE_CHART_NOTE_SEPARATOR = ' '
+
+export const OFFICE_CHART_NOTE_PARAGRAPH_SEPARATOR = '\n'
 
 export const OFFICE_CHART_MERGED_LABEL_TITLES_SLOT = '{titles}'
 

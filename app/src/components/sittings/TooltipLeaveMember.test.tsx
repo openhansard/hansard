@@ -6,7 +6,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 const NOTE =
-  'The record for this sitting says the member had permission to be absent on 4 November 2026.'
+  'Leave granted. The record for this sitting says the member had permission to be absent on 4 November 2026.'
 
 let container: HTMLElement
 let root: Root

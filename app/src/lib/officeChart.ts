@@ -30,7 +30,6 @@ import {
   OFFICE_CHART_MERGED_NOTE,
   OFFICE_CHART_MINUTES_NOTE_COUNT_SLOT,
   OFFICE_CHART_MINUTES_NOTE_MINUTES_SLOT,
-  OFFICE_CHART_MINUTES_NOTE_NAME,
   OFFICE_CHART_MINUTES_NOTE_ONE,
   OFFICE_CHART_MINUTES_NOTE_OPENING,
   OFFICE_CHART_MINUTES_NOTE_SOME,
@@ -38,9 +37,9 @@ import {
   OFFICE_CHART_MISREAD_NOTE_AFTER,
   OFFICE_CHART_MISREAD_NOTE_BEFORE,
   OFFICE_CHART_MISREAD_NOTE_BOTH_SIDES,
-  OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT,
   OFFICE_CHART_MISREAD_NOTE_READING_SLOT,
   OFFICE_CHART_NOT_A_MEMBER_SUFFIX,
+  OFFICE_CHART_NOTE_PARAGRAPH_SEPARATOR,
   OFFICE_CHART_NOTE_SEPARATOR,
   OFFICE_CHART_PRINTING_LINE,
   OFFICE_CHART_PRINTING_LINE_DATES_SLOT,
@@ -625,15 +624,12 @@ function getOfficeChartMisreadNoteTemplate(
 }
 
 export function formatOfficeChartMisreadNote(
-  officePrinted: string,
   misread: OfficeMisreadData
 ): string {
-  return getOfficeChartMisreadNoteTemplate(misread.neighbour_side)
-    .replace(OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT, officePrinted)
-    .replace(
-      OFFICE_CHART_MISREAD_NOTE_READING_SLOT,
-      misread.neighbour_office_printed
-    )
+  return getOfficeChartMisreadNoteTemplate(misread.neighbour_side).replace(
+    OFFICE_CHART_MISREAD_NOTE_READING_SLOT,
+    misread.neighbour_office_printed
+  )
 }
 
 export function formatOfficeChartMinutesSentence(
@@ -661,29 +657,21 @@ export function formatOfficeChartMinutesSentence(
 }
 
 export function formatOfficeChartNote(range: PrintedRangeData): string {
-  const sentences: string[] = []
+  const paragraphs: string[] = []
   if (range.misread !== null) {
-    sentences.push(
-      formatOfficeChartMisreadNote(range.office_printed, range.misread)
-    )
-  }
-  if (range.minutes_titles.length > 0 && range.misread === null) {
-    sentences.push(
-      OFFICE_CHART_MINUTES_NOTE_OPENING.replace(
-        OFFICE_CHART_MISREAD_NOTE_PRINTED_SLOT,
-        range.office_printed
-      )
-    )
+    paragraphs.push(formatOfficeChartMisreadNote(range.misread))
   }
   if (range.minutes_titles.length > 0) {
-    sentences.push(OFFICE_CHART_MINUTES_NOTE_NAME)
-  }
-  for (const minutesTitle of range.minutes_titles) {
-    sentences.push(
-      formatOfficeChartMinutesSentence(minutesTitle, range.sitting_count)
+    paragraphs.push(
+      [
+        OFFICE_CHART_MINUTES_NOTE_OPENING,
+        ...range.minutes_titles.map((minutesTitle) =>
+          formatOfficeChartMinutesSentence(minutesTitle, range.sitting_count)
+        ),
+      ].join(OFFICE_CHART_NOTE_SEPARATOR)
     )
   }
-  return sentences.join(OFFICE_CHART_NOTE_SEPARATOR)
+  return paragraphs.join(OFFICE_CHART_NOTE_PARAGRAPH_SEPARATOR)
 }
 
 function formatOfficeChartRangePeriod(range: PrintedRangeData): string {
@@ -758,8 +746,8 @@ function formatOfficeChartMergedPeriod(ranges: PrintedRangeData[]): string {
 
 // A merged bar names each title once, in the order it first appears, with each
 // run under it. The sentence on a misspelt title's neighbours is left out,
-// because those neighbours are listed in the same tooltip. The sentence naming
-// the minutes comes once, before the first title's minutes sentences.
+// because those neighbours are listed in the same tooltip. The minutes opening
+// comes once, before the first title's minutes sentences.
 export function getOfficeChartMergedText(
   chartRanges: OfficeChartRange[]
 ): OfficeChartMergedText {
@@ -772,7 +760,7 @@ export function getOfficeChartMergedText(
     ])
   }
   const titleRangeGroups = [...titleToRanges]
-  const minutesNameIndex = titleRangeGroups.findIndex(([, titleRanges]) =>
+  const minutesOpeningIndex = titleRangeGroups.findIndex(([, titleRanges]) =>
     titleRanges.some((range) => range.minutes_titles.length > 0)
   )
   return {
@@ -790,7 +778,9 @@ export function getOfficeChartMergedText(
       title,
       lines: [
         ...titleRanges.map(formatOfficeChartPrintingLine),
-        ...(index === minutesNameIndex ? [OFFICE_CHART_MINUTES_NOTE_NAME] : []),
+        ...(index === minutesOpeningIndex
+          ? [OFFICE_CHART_MINUTES_NOTE_OPENING]
+          : []),
         ...formatOfficeChartMergedMinutesSentences(titleRanges),
       ],
     })),

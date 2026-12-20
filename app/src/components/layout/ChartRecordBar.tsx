@@ -71,7 +71,7 @@ export function ChartRecordBar({
             ))}
           </div>
         ))}
-        {note !== '' && <p className="mt-2">{note}</p>}
+        {note !== '' && <p className="mt-2 whitespace-pre-line">{note}</p>}
       </TooltipContent>
     </Tooltip>
   )

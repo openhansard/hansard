@@ -675,19 +675,19 @@ _QUESTION_HEADER_LINK_RELATION_GROUPS = (
     (ReportLinkRelation.CORRECTED_BY,),
 )
 _LIKELY_MISPRINT_NOTE = (
-    "Parliament's copy gives this column as {column_start}. "
-    "The break in the numbering points to a misprint."
+    "Likely misprint. Parliament's copy gives this column as {column_start}. "
+    "It breaks the sequence of the surrounding column numbers."
 )
 _LIKELY_MISPRINT_SUGGESTED_NOTE = (
-    "Parliament's copy gives this column as {column_start}. "
-    "The surrounding column numbers point to a misprint and suggest {column_suggested}."
+    "Likely misprint. Parliament's copy gives this column as {column_start}. "
+    "The surrounding column numbers suggest {column_suggested}."
 )
 _SPEAKER_NAMED_IN_COLUMN_BEFORE_NOTE = (
-    "The record names the speaker at the end of column {column_start}. "
+    "One column early. The record names the speaker at the end of column {column_start}. "
     "The speech starts in the next column. "
     "The archive cites the column where the speaker is named."
 )
-_PRINTED_WITH_L_FOR_1_NOTE = "Parliament's copy uses a lower-case L in place of the digit 1 in this column number."
+_PRINTED_WITH_L_FOR_1_NOTE = "Letter for digit. Parliament's copy uses a lower-case L in place of the digit 1 in this column number."
 _NAME_LIST_SEPARATOR = ", "
 _NAME_LIST_LAST_SEPARATOR = " and "
 _NAME_LIST_OXFORD_LAST_SEPARATOR = ", and "
@@ -3371,16 +3371,20 @@ _MINISTRY_ROLE_ORDER = (
     "Assistant Minister",
     "",
 )
-_OFFICE_NOTE_PRINTED_SLOT = "{printed}"
 _OFFICE_NOTE_READING_SLOT = "{reading}"
 _OFFICE_NOTE_COUNT_SLOT = "{n}"
 _OFFICE_NOTE_TOTAL_SLOT = "{m}"
 _OFFICE_NOTE_MINUTES_SLOT = "{minutes}"
-_OFFICE_MISREAD_NOTE_BOTH_SIDES = 'Parliament\'s copy gives the title as "{printed}". The sittings before and after read "{reading}".'
-_OFFICE_MISREAD_NOTE_BEFORE = 'Parliament\'s copy gives the title as "{printed}". The sittings before read "{reading}".'
-_OFFICE_MISREAD_NOTE_AFTER = 'Parliament\'s copy gives the title as "{printed}". The sittings after read "{reading}".'
-_OFFICE_MINUTES_NOTE_OPENING = 'Parliament\'s copy gives the title as "{printed}".'
-_OFFICE_MINUTES_NOTE_NAME = "The Votes and Proceedings are Parliament's minutes."
+_OFFICE_MISREAD_NOTE_BOTH_SIDES = 'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings before and after.'
+_OFFICE_MISREAD_NOTE_BEFORE = (
+    'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings before.'
+)
+_OFFICE_MISREAD_NOTE_AFTER = (
+    'Likely misspelling. Parliament\'s copy reads "{reading}" at the sittings after.'
+)
+_OFFICE_MINUTES_NOTE_OPENING = (
+    "Minutes differ. The Votes and Proceedings are Parliament's minutes."
+)
 _OFFICE_MINUTES_NOTE_SOME = 'They list "{minutes}" for {n} of these {m} sittings.'
 _OFFICE_MINUTES_NOTE_ONE = 'They list "{minutes}" for this sitting.'
 _OFFICE_NOTE_SEPARATOR = " "
@@ -3748,11 +3752,9 @@ def _get_office_misread_note_template(
     return _OFFICE_MISREAD_NOTE_AFTER
 
 
-def _get_office_misread_note(office_printed: str, misread: OfficeMisreadData) -> str:
-    return (
-        _get_office_misread_note_template(misread.neighbour_side)
-        .replace(_OFFICE_NOTE_PRINTED_SLOT, office_printed)
-        .replace(_OFFICE_NOTE_READING_SLOT, misread.neighbour_office_printed)
+def _get_office_misread_note(misread: OfficeMisreadData) -> str:
+    return _get_office_misread_note_template(misread.neighbour_side).replace(
+        _OFFICE_NOTE_READING_SLOT, misread.neighbour_office_printed
     )
 
 
@@ -3775,19 +3777,9 @@ def _get_office_minutes_sentence(
 def _get_office_range_note(printed_range: PrintedRangeData) -> str:
     sentences: list[str] = []
     if printed_range.misread is not None:
-        sentences.append(
-            _get_office_misread_note(
-                printed_range.office_printed, printed_range.misread
-            )
-        )
-    if printed_range.minutes_titles != [] and printed_range.misread is None:
-        sentences.append(
-            _OFFICE_MINUTES_NOTE_OPENING.replace(
-                _OFFICE_NOTE_PRINTED_SLOT, printed_range.office_printed
-            )
-        )
+        sentences.append(_get_office_misread_note(printed_range.misread))
     if printed_range.minutes_titles != []:
-        sentences.append(_OFFICE_MINUTES_NOTE_NAME)
+        sentences.append(_OFFICE_MINUTES_NOTE_OPENING)
     for minutes_title in printed_range.minutes_titles:
         sentences.append(
             _get_office_minutes_sentence(minutes_title, printed_range.sitting_count)
