@@ -53,20 +53,28 @@ interface ItemDatedProps {
   children: ReactNode
 }
 
-// NOTE: the date and its kind of event sit in a column left of the rail on a wide screen, and on one line above the body on a phone.
+// NOTE: the date and its kind of event sit in a column left of the rail on a wide screen, and on one line above the body on a phone. A row with neither, a Bill of an Act off the statute book, prints no date line, so on a phone its title sits beside the marker.
 export function ItemDated({
   markerClassName,
   date,
   caption,
   children,
 }: ItemDatedProps) {
+  const hasDateCell = date !== null || caption !== null
   return (
     <li className={cn(TIMELINE_DATED_ITEM_CLASS_NAME, markerClassName)}>
-      <div className={cn(DATE_CELL_CLASS_NAME, 'col-start-2')}>
-        <span className="tabular-nums">{date}</span>
-        <span className={CAPTION_CLASS_NAME}>{caption}</span>
-      </div>
-      <div className={cn(BODY_CELL_CLASS_NAME, 'max-sm:row-start-2')}>
+      {hasDateCell && (
+        <div className={cn(DATE_CELL_CLASS_NAME, 'col-start-2')}>
+          <span className="tabular-nums">{date}</span>
+          <span className={CAPTION_CLASS_NAME}>{caption}</span>
+        </div>
+      )}
+      <div
+        className={cn(
+          BODY_CELL_CLASS_NAME,
+          hasDateCell && 'max-sm:row-start-2'
+        )}
+      >
         {children}
       </div>
     </li>
