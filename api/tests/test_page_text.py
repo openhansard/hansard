@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from datetime import date
 from pathlib import Path
@@ -437,6 +438,35 @@ def test_a_report_that_cannot_be_shown_leaves_the_root_empty(
 
     assert response.status_code == status_code
     assert _EMPTY_ROOT in response.text
+
+
+def test_a_503_sent_to_a_crawler_is_logged_with_the_path_and_the_database_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    def raise_error(
+        report_slug: str,
+        speech_ordinal: object,
+        speech_anchor: object,
+        session: Session,
+    ) -> GetReportResponse:
+        raise OperationalError(
+            "SELECT secret", {"token": "hidden"}, Exception("statement timeout")
+        )
+
+    monkeypatch.setattr(report_service, "get_report", raise_error)
+    client = _get_client(tmp_path, monkeypatch, _get_report_preview())
+    caplog.set_level(logging.WARNING, logger=frontend.logger.name)
+
+    client.get("/reports/bill-818", headers=_BROWSER_HEADERS)
+    assert caplog.messages == []
+    client.get("/reports/bill-818", headers=_CRAWLER_HEADERS)
+
+    assert caplog.messages == [
+        "crawler 503 path=/reports/bill-818 error=OperationalError"
+        " message=statement timeout"
+    ]
 
 
 def test_a_report_whose_preview_cannot_be_read_answers_503_to_a_crawler_and_200_to_a_browser(

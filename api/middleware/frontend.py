@@ -1,10 +1,11 @@
+import logging
 from pathlib import Path
 from typing import Optional
 
 from fastapi import Response, status
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy.exc import DataError, SQLAlchemyError
+from sqlalchemy.exc import DataError, DBAPIError, SQLAlchemyError
 from sqlmodel import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
@@ -50,6 +51,9 @@ _NO_PAGE_TEXT = ""
 _NO_STRUCTURED_DATA = ""
 _NO_PRELOAD = ""
 _NO_FEED_LINK = ""
+_NO_DRIVER_MESSAGE = ""
+
+logger = logging.getLogger(__name__)
 
 
 def _get_page_preview(
@@ -154,12 +158,22 @@ class FrontendFiles(StaticFiles):
 
     # NOTE: a browser keeps the app page with an empty root, because DigitalOcean's edge swaps a 503 for its own bare page and the reader would lose the app, which can still draw what the API's response cache holds; any other request gets the 503 that tells a crawler to come back later
     def _get_database_failure_response(
-        self, scope: Scope, preview: PreviewData, is_document_request: bool
+        self,
+        scope: Scope,
+        preview: PreviewData,
+        is_document_request: bool,
+        error: SQLAlchemyError,
     ) -> HTMLResponse:
         if is_document_request:
             return self._get_page_response(
                 scope, preview, _NO_PAGE_TEXT, _get_preview_status(preview)
             )
+        logger.warning(
+            "crawler 503 path=%s error=%s message=%s",
+            scope[_PATH_KEY],
+            type(error).__name__,
+            error.orig if isinstance(error, DBAPIError) else _NO_DRIVER_MESSAGE,
+        )
         return self._get_page_response(
             scope,
             preview_service.get_default_preview(),
@@ -183,9 +197,9 @@ class FrontendFiles(StaticFiles):
                 query_parameters.get(_SPEECH_ORDINAL_PARAMETER),
                 query_parameters.get(_SPEECH_ANCHOR_PARAMETER),
             )
-        except SQLAlchemyError:
+        except SQLAlchemyError as error:
             return self._get_database_failure_response(
-                scope, preview_service.get_default_preview(), is_document_request
+                scope, preview_service.get_default_preview(), is_document_request, error
             )
         if not preview.is_found:
             old_report_address_url = await run_in_threadpool(
@@ -212,9 +226,9 @@ class FrontendFiles(StaticFiles):
                 is_document_request,
                 preview,
             )
-        except SQLAlchemyError:
+        except SQLAlchemyError as error:
             return self._get_database_failure_response(
-                scope, preview, is_document_request
+                scope, preview, is_document_request, error
             )
         return self._get_page_response(
             scope, preview, page_text_html, _get_preview_status(preview)
