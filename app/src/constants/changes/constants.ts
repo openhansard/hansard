@@ -1,4 +1,3 @@
-import { ActsIndexTab } from '@/constants/acts/enums'
 import { ReportType } from '@/constants/reports/enums'
 import { SearchTab } from '@/constants/search/enums'
 import type { SiteChange } from '@/types/changes/interfaces'
@@ -301,15 +300,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-03',
     heading: 'Browse Acts by year',
     body: 'The "By year" tab on Acts lists Acts by the year in their title, newest first. You can filter the table by title and open an Act\'s page from its row.',
-    examples: [
-      {
-        label: 'View example',
-        options: linkOptions({
-          to: '/acts',
-          search: { view: ActsIndexTab.BY_YEAR },
-        }),
-      },
-    ],
+    examples: [],
   },
   {
     date: '2026-12-02',
