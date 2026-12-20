@@ -1433,6 +1433,8 @@ def _get_home_html(
             f"<p>Search: {escape(search_example_url)}</p>",
             _SEARCH_FORM_HTML,
             f'<p><a href="{_PEOPLE_PATH}">{_PEOPLE_LINK_TEXT}</a></p>',
+            f'<p><a href="{_AI_ASSISTANTS_PATH}">{_AI_ASSISTANTS_LABEL}</a></p>',
+            f'<p><a href="{_API_DOCS_PATH}">{_API_DOCS_LABEL}</a></p>',
             f"<h2>{_PARLIAMENTS_HEADING}</h2>",
             "<ul>",
             *parliament_items,

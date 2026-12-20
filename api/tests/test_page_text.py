@@ -615,6 +615,8 @@ def test_the_home_page_links_parliaments_people_and_recent_sittings(
         '<input type="search" name="q"></label> <button type="submit">Search</button>'
         "</form>",
         '<p><a href="/people">Members of Parliament</a></p>',
+        '<p><a href="/about/ai-assistants">AI assistants</a></p>',
+        '<p><a href="/api/docs">API</a></p>',
         "<h2>Parliaments</h2>",
         "<ul>",
         f'<li><a href="/sittings?assembly=1955">{_LEGISLATIVE_ASSEMBLY_1955_LABEL}</a></li>',
