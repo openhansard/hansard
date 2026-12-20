@@ -14,5 +14,7 @@ class ReportSearchFact(SQLModel, table=True):
     character_count: int
     sitting_date: NaiveDatetime
     title: str
+    parliament_number: int
+    report_type: str
     # NOTE: a deferred class attribute, so reading a ReportSearchFact never loads the vector
     title_tsv: ClassVar = deferred(Column(TSVECTOR))

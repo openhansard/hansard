@@ -107,6 +107,69 @@ def _get_report_fact_filters(excluded_report_ids: list[int]) -> list[ColumnEleme
     return []
 
 
+def _get_filtered_facts(
+    report_search_groups: tuple[ReportSearchGroup, ...],
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[SearchReportType],
+    membership_ids: Optional[list[int]],
+    excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
+    is_word_row_read: bool,
+) -> Optional[CTE]:
+    # NOTE: a person's words count in that member's paragraphs only and a wildcard group keeps the GIN prefilter, so neither reads the word rows and neither needs the fact rows cut first
+    if (
+        is_word_row_read
+        or membership_ids is not None
+        or not any(_is_word_table_prefilter(group) for group in report_search_groups)
+    ):
+        return None
+    fact_filters: list[ColumnElement] = []
+    if parliament_number is not None:
+        fact_filters.append(
+            col(ReportSearchFact.parliament_number) == parliament_number
+        )
+    if date_from is not None:
+        fact_filters.append(col(ReportSearchFact.sitting_date) >= date_from)
+    if date_to is not None:
+        fact_filters.append(col(ReportSearchFact.sitting_date) < date_to + ONE_DAY)
+    if report_type is not None:
+        fact_filters.append(
+            get_report_type_filter(col(ReportSearchFact.report_type), report_type)
+        )
+    if excluded_report_ids:
+        fact_filters.append(col(ReportSearchFact.report_id).not_in(excluded_report_ids))
+    if report_ids is not None:
+        fact_filters.append(
+            col(ReportSearchFact.report_id) == any_(literal(report_ids, ARRAY(Integer)))
+        )
+    # NOTE: MATERIALIZED keeps Postgres from folding the filters into the join, so the fact rows are cut once before the word rows are grouped; every group of an OR search reads the same cut
+    return (
+        select(  # pyright: ignore[reportCallIssue]
+            ReportSearchFact.report_id,
+            ReportSearchFact.character_count,
+            ReportSearchFact.sitting_date,
+            ReportSearchFact.title,
+            ReportSearchFact.title_tsv,
+        )
+        .where(*fact_filters)
+        .cte("filtered_facts")
+        .prefix_with("MATERIALIZED")
+    )
+
+
+def _is_group_word_read(
+    group: ReportSearchGroup,
+    membership_ids: Optional[list[int]],
+    is_word_row_read: bool,
+) -> bool:
+    # NOTE: a group with a wildcard reads report_search and a person's words come from that member's paragraphs, so a filter sends only the other groups to the word rows
+    return is_word_row_read or (
+        membership_ids is None and _is_word_table_prefilter(group)
+    )
+
+
 def _get_empty_page_match_count(offset: int) -> Optional[int]:
     # NOTE: an empty first page means no report matched, but an empty later page leaves no row to carry the count
     return 0 if offset == 0 else None
@@ -306,7 +369,9 @@ def _get_excluded_word_units(group: ReportSearchGroup) -> list[ReportSearchUnit]
 
 
 def _get_found_words(
-    group: ReportSearchGroup, is_word_table_prefilter: bool
+    group: ReportSearchGroup,
+    is_word_table_prefilter: bool,
+    filtered_facts: Optional[CTE] = None,
 ) -> Subquery:
     found_word = (
         func.unnest(
@@ -353,13 +418,19 @@ def _get_found_words(
                 .label(_get_word_column_label(plain_texts, _FOUND_PLAIN_KIND))
             )
             fetched_lexemes = fetched_lexemes.op("||")(plain_lexeme_array)
-    return (
+    statement = (
         select(found_word.c.report_id, *columns)
         .select_from(ReportSearchWord)
         .join(found_word, literal(True))
         .where(col(ReportSearchWord.lexeme) == any_(fetched_lexemes))
-        .group_by(found_word.c.report_id)
-        .subquery(_FOUND_WORDS_SUBQUERY_NAME)
+    )
+    if filtered_facts is not None:
+        # NOTE: a report outside the filters is dropped before the word counts are grouped, so the group-by sees the filtered reports and not every report that holds the word
+        statement = statement.where(
+            found_word.c.report_id.in_(select(filtered_facts.c.report_id))
+        )
+    return statement.group_by(found_word.c.report_id).subquery(
+        _FOUND_WORDS_SUBQUERY_NAME
     )
 
 
@@ -426,6 +497,7 @@ def _get_candidates(
     membership_ids: Optional[list[int]],
     report_filters: list[ColumnElement],
     excluded_report_ids: list[int],
+    filtered_facts: Optional[CTE],
     max_prefilter_combination_count: int,
     is_word_row_read: bool,
 ) -> Subquery:
@@ -476,6 +548,33 @@ def _get_candidates(
         )
         return statement.subquery()
     lexeme_sets = _get_unit_lexeme_sets(group)
+    if _is_word_table_prefilter(group) and filtered_facts is not None:
+        found_words = _get_found_words(
+            group, is_word_table_prefilter=True, filtered_facts=filtered_facts
+        )
+        statement = (
+            select(  # pyright: ignore[reportCallIssue]
+                found_words.c.report_id,
+                filtered_facts.c.character_count,
+                filtered_facts.c.title_tsv,
+                filtered_facts.c.title,
+                filtered_facts.c.sitting_date,
+                *[
+                    found_words.c[_get_word_column_label(lexemes, kind)]
+                    for lexemes in lexeme_sets
+                    for kind in (_FOUND_WORDS_KIND, _FOUND_MENTIONS_KIND)
+                ],
+            )
+            .select_from(found_words)
+            .join(filtered_facts, filtered_facts.c.report_id == found_words.c.report_id)
+            .where(
+                _get_prefilter_from_counts(
+                    group, found_words, max_prefilter_combination_count
+                )
+            )
+            .offset(0)
+        )
+        return statement.subquery()
     if _is_word_table_prefilter(group):
         found_words = _get_found_words(group, is_word_table_prefilter=True)
         # NOTE: adding zero hides report_id from the index, so Postgres reads the narrow fact view once and matches it in memory instead of probing report_search and report for every report that holds a word
@@ -637,7 +736,7 @@ def _get_match_filters(
 
 
 def _get_report_search_figures(max_character_count: int, is_word_row_read: bool) -> CTE:
-    # NOTE: the two totals of an unfiltered search come from the fact view the candidates read, so the whole search reads one narrow view and not report_search again
+    # NOTE: the two totals of a search whose candidates all come from the word rows are read from the fact view, so the whole search reads one narrow view and not report_search again
     character_count = (
         ReportSearchFact.character_count
         if is_word_row_read
@@ -770,6 +869,7 @@ def _get_group_report_ids(
     membership_ids: Optional[list[int]],
     report_filters: list[ColumnElement],
     excluded_report_ids: list[int],
+    filtered_facts: Optional[CTE],
     max_prefilter_combination_count: int,
     is_word_row_read: bool,
 ) -> Select:
@@ -778,6 +878,7 @@ def _get_group_report_ids(
         membership_ids,
         report_filters,
         excluded_report_ids,
+        filtered_facts,
         max_prefilter_combination_count,
         is_word_row_read,
     )
@@ -791,6 +892,7 @@ def _get_scored_group_report_ids(
     membership_ids: Optional[list[int]],
     report_filters: list[ColumnElement],
     excluded_report_ids: list[int],
+    filtered_facts: Optional[CTE],
     report_search_figures: CTE,
     term_frequency_saturation: float,
     length_normalization: float,
@@ -804,6 +906,7 @@ def _get_scored_group_report_ids(
         membership_ids,
         report_filters,
         excluded_report_ids,
+        filtered_facts,
         max_prefilter_combination_count,
         is_word_row_read,
     )
@@ -880,8 +983,24 @@ class CRUDReportSearch:
             membership_ids,
             report_ids,
         )
+        filtered_facts = _get_filtered_facts(
+            report_search_groups,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            excluded_report_ids,
+            report_ids,
+            is_word_row_read,
+        )
+        group_word_reads = [
+            _is_group_word_read(group, membership_ids, is_word_row_read)
+            for group in report_search_groups
+        ]
+        has_window_count = all(group_word_reads)
         report_search_figures = _get_report_search_figures(
-            max_character_count, is_word_row_read
+            max_character_count, has_window_count
         )
         matches = union_all(
             *[
@@ -890,15 +1009,18 @@ class CRUDReportSearch:
                     membership_ids,
                     report_filters,
                     excluded_report_ids,
+                    filtered_facts,
                     report_search_figures,
                     term_frequency_saturation,
                     length_normalization,
                     title_mention_bonus,
                     max_character_count,
                     max_prefilter_combination_count,
-                    is_word_row_read,
+                    is_group_word_read,
                 )
-                for group in report_search_groups
+                for group, is_group_word_read in zip(
+                    report_search_groups, group_word_reads
+                )
             ]
         ).subquery()
         # NOTE: a report found by two OR groups keeps its best row
@@ -923,7 +1045,7 @@ class CRUDReportSearch:
             best_matches.c.sitting_date.desc(),
             best_matches.c.report_id,
         )
-        if not is_word_row_read:
+        if not has_window_count:
             statement = (
                 select(best_matches.c.report_id)
                 .order_by(*ordering)
@@ -933,7 +1055,7 @@ class CRUDReportSearch:
             return ReportMatchIds(
                 report_ids=list(self.session.exec(statement).all()), match_count=None
             )
-        # NOTE: the window count is taken over every matched report before the limit, so an unfiltered search needs no separate count statement
+        # NOTE: the window count is taken over every matched report before the limit, so a search read from the word rows needs no separate count statement
         counted_statement = (
             select(
                 best_matches.c.report_id,
@@ -982,6 +1104,21 @@ class CRUDReportSearch:
             membership_ids,
             report_ids,
         )
+        filtered_facts = _get_filtered_facts(
+            report_search_groups,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            excluded_report_ids,
+            report_ids,
+            is_word_row_read,
+        )
+        group_word_reads = [
+            _is_group_word_read(group, membership_ids, is_word_row_read)
+            for group in report_search_groups
+        ]
         matches = union(
             *[
                 _get_group_report_ids(
@@ -989,10 +1126,13 @@ class CRUDReportSearch:
                     membership_ids,
                     report_filters,
                     excluded_report_ids,
+                    filtered_facts,
                     max_prefilter_combination_count,
-                    is_word_row_read,
+                    is_group_word_read,
                 )
-                for group in report_search_groups
+                for group, is_group_word_read in zip(
+                    report_search_groups, group_word_reads
+                )
             ]
         ).subquery()
         statement = (
@@ -1038,6 +1178,21 @@ class CRUDReportSearch:
             membership_ids,
             report_ids,
         )
+        filtered_facts = _get_filtered_facts(
+            report_search_groups,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            excluded_report_ids,
+            report_ids,
+            is_word_row_read,
+        )
+        group_word_reads = [
+            _is_group_word_read(group, membership_ids, is_word_row_read)
+            for group in report_search_groups
+        ]
         matching_ids = union(
             *[
                 _get_group_report_ids(
@@ -1045,10 +1200,13 @@ class CRUDReportSearch:
                     membership_ids,
                     report_filters,
                     excluded_report_ids,
+                    filtered_facts,
                     max_prefilter_combination_count,
-                    is_word_row_read,
+                    is_group_word_read,
                 )
-                for group in report_search_groups
+                for group, is_group_word_read in zip(
+                    report_search_groups, group_word_reads
+                )
             ]
         ).limit(limit)
         statement = select(func.count()).select_from(matching_ids.subquery())
