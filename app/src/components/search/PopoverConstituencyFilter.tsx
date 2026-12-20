@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/popover'
 import { Spinner } from '@/components/ui/spinner'
 import { ARROW_DOWN_KEY, PHONE_MEDIA_QUERY } from '@/constants/constants'
+import { useListOpenedAtTop } from '@/hooks/useListOpenedAtTop'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useReturnInEmptyBox } from '@/hooks/useReturnInEmptyBox'
 import {
@@ -53,6 +54,7 @@ export function PopoverConstituencyFilter({
   const [typedName, setTypedName] = useState<string>('')
   const { ignoreReturnInEmptyBox, forgetRowMove } =
     useReturnInEmptyBox(typedName)
+  const { listRef, scrollListToTopOnOpen } = useListOpenedAtTop()
   const persons = useGetAllPersons({})
   const allPersons = persons.data?.persons ?? []
   const allConstituencies = isSeatTypeListed
@@ -82,6 +84,7 @@ export function PopoverConstituencyFilter({
     setIsOpen(isNextOpen)
     setTypedName('')
     forgetRowMove()
+    if (isNextOpen) scrollListToTopOnOpen()
   }
 
   function changeTypedName(name: string) {
@@ -141,7 +144,7 @@ export function PopoverConstituencyFilter({
         value={typedName}
         onValueChange={changeTypedName}
       />
-      <CommandList>
+      <CommandList ref={listRef}>
         {isAnyConstituencyListed && (
           <CommandItem
             value={ANY_CONSTITUENCY_LABEL}

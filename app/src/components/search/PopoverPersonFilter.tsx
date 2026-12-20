@@ -18,6 +18,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { ARROW_DOWN_KEY, PHONE_MEDIA_QUERY } from '@/constants/constants'
 import { NO_PERSON_ID } from '@/constants/search/constants'
+import { useListOpenedAtTop } from '@/hooks/useListOpenedAtTop'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useReturnInEmptyBox } from '@/hooks/useReturnInEmptyBox'
 import { formatMembershipSummary } from '@/lib/format'
@@ -49,6 +50,7 @@ export function PopoverPersonFilter({
   const [typedName, setTypedName] = useState<string>('')
   const { ignoreReturnInEmptyBox, forgetRowMove } =
     useReturnInEmptyBox(typedName)
+  const { listRef, scrollListToTopOnOpen } = useListOpenedAtTop()
   const persons = useGetAllPersons({})
   const chosenPerson = useGetPerson({ person_id: value ?? NO_PERSON_ID })
   const allPersons = persons.data?.persons ?? []
@@ -80,6 +82,7 @@ export function PopoverPersonFilter({
     setIsOpen(isNextOpen)
     setTypedName('')
     forgetRowMove()
+    if (isNextOpen) scrollListToTopOnOpen()
   }
 
   function changeTypedName(name: string) {
@@ -141,7 +144,7 @@ export function PopoverPersonFilter({
         value={typedName}
         onValueChange={changeTypedName}
       />
-      <CommandList>
+      <CommandList ref={listRef}>
         {isAnyPersonListed && (
           <CommandItem
             value={ANY_PERSON_LABEL}
