@@ -1059,7 +1059,7 @@ describe('getOfficeChartMergedText', () => {
           ],
         },
       ],
-      note: "Likely misprint: Some titles are misspelt in Parliament's copy; this site does not correct misspellings.",
+      note: "Titles differ: Each one appears as Parliament's copy reads it. This site does not correct misspelt titles.",
     })
   })
 

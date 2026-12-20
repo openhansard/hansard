@@ -95,7 +95,7 @@ export const OFFICE_CHART_PRINTING_LINE_SITTINGS_SLOT = '{sittings}'
 export const OFFICE_CHART_PRINTING_LINE = '{dates}, {sittings}'
 
 export const OFFICE_CHART_MERGED_NOTE =
-  "Likely misprint: Some titles are misspelt in Parliament's copy; this site does not correct misspellings."
+  "Titles differ: Each one appears as Parliament's copy reads it. This site does not correct misspelt titles."
 
 export const OFFICE_CHART_NOT_A_MEMBER_SUFFIX = ' (not a member)'
 
