@@ -1,6 +1,7 @@
 import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { useGetPerson } from '@/api/people/getPerson'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
+import { SheetFilterPage } from '@/components/search/SheetFilterPage'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -14,8 +15,9 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Spinner } from '@/components/ui/spinner'
-import { ARROW_DOWN_KEY } from '@/constants/constants'
+import { ARROW_DOWN_KEY, PHONE_MEDIA_QUERY } from '@/constants/constants'
 import { NO_PERSON_ID } from '@/constants/search/constants'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { formatMembershipSummary } from '@/lib/format'
 import { filterPersonsByMembership } from '@/lib/membershipFilter'
 import { getPersonNameMatches } from '@/lib/personName'
@@ -38,6 +40,7 @@ export function PopoverPersonFilter({
   filters,
   onChange,
 }: PopoverPersonFilterProps) {
+  const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [typedName, setTypedName] = useState<string>('')
   const persons = useGetAllPersons({})
@@ -87,85 +90,98 @@ export function PopoverPersonFilter({
     return formatCount(matches.length, 'person matches', 'people match')
   }
 
-  return (
-    <Popover open={isOpen} onOpenChange={changeOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          type="button"
-          variant="field"
-          role="combobox"
-          className="w-full"
-          onKeyDown={openOnArrowDown}
-        >
-          <span
-            className={cn(
-              'truncate',
-              value === undefined && 'text-muted-foreground'
-            )}
+  const trigger = (
+    <Button
+      id={id}
+      type="button"
+      variant="field"
+      role="combobox"
+      className="w-full"
+      onKeyDown={openOnArrowDown}
+    >
+      <span
+        className={cn(
+          'truncate',
+          value === undefined && 'text-muted-foreground'
+        )}
+      >
+        {getTriggerLabel()}
+      </span>
+      <ChevronDown aria-hidden="true" className="text-muted-foreground" />
+    </Button>
+  )
+
+  const command = (
+    <Command shouldFilter={false}>
+      <CommandInput
+        aria-label="Person name"
+        value={typedName}
+        onValueChange={setTypedName}
+      />
+      <CommandList>
+        {matches.map((person) => (
+          <CommandItem
+            key={person.person_id}
+            value={String(person.person_id)}
+            onSelect={choosePerson}
+            className="flex-col items-start gap-0"
           >
-            {getTriggerLabel()}
-          </span>
-          <ChevronDown aria-hidden="true" className="text-muted-foreground" />
-        </Button>
-      </PopoverTrigger>
+            <span className="flex items-center gap-2">
+              {person.canonical_name}
+              {isSittingMember(person.memberships) && <BadgeSittingMember />}
+            </span>
+            <span className="text-muted-foreground text-xs">
+              {formatMembershipSummary(person.memberships)}
+            </span>
+          </CommandItem>
+        ))}
+      </CommandList>
+      {emptyLine !== null && (
+        <p className="text-muted-foreground p-3 text-sm">{emptyLine}</p>
+      )}
+      {persons.isLoading && (
+        <div className="flex items-center gap-2 p-3 text-sm">
+          <Spinner />
+          Loading people…
+        </div>
+      )}
+      {persons.isLoadingError && (
+        <div
+          role="alert"
+          className="flex flex-row items-center gap-2 p-3 text-sm"
+        >
+          <TriangleAlert
+            aria-hidden="true"
+            className="text-destructive size-4"
+          />
+          <p className="text-destructive">
+            Couldn&apos;t load people. Reload the page to try again.
+          </p>
+        </div>
+      )}
+      <p role="status" aria-live="polite" className="sr-only">
+        {renderAnnouncement()}
+      </p>
+    </Command>
+  )
+
+  return isPhone ? (
+    <SheetFilterPage
+      title="Person"
+      trigger={trigger}
+      isOpen={isOpen}
+      onOpenChange={changeOpen}
+    >
+      {command}
+    </SheetFilterPage>
+  ) : (
+    <Popover open={isOpen} onOpenChange={changeOpen}>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
         align="start"
         className="w-(--radix-popover-trigger-width) min-w-72 p-0"
       >
-        <Command shouldFilter={false}>
-          <CommandInput
-            aria-label="Person name"
-            value={typedName}
-            onValueChange={setTypedName}
-          />
-          <CommandList>
-            {matches.map((person) => (
-              <CommandItem
-                key={person.person_id}
-                value={String(person.person_id)}
-                onSelect={choosePerson}
-                className="flex-col items-start gap-0"
-              >
-                <span className="flex items-center gap-2">
-                  {person.canonical_name}
-                  {isSittingMember(person.memberships) && (
-                    <BadgeSittingMember />
-                  )}
-                </span>
-                <span className="text-muted-foreground text-xs">
-                  {formatMembershipSummary(person.memberships)}
-                </span>
-              </CommandItem>
-            ))}
-          </CommandList>
-          {emptyLine !== null && (
-            <p className="text-muted-foreground p-3 text-sm">{emptyLine}</p>
-          )}
-          {persons.isLoading && (
-            <div className="flex items-center gap-2 p-3 text-sm">
-              <Spinner />
-              Loading people…
-            </div>
-          )}
-          {persons.isLoadingError && (
-            <div
-              role="alert"
-              className="flex flex-row items-center gap-2 p-3 text-sm"
-            >
-              <TriangleAlert
-                aria-hidden="true"
-                className="text-destructive size-4"
-              />
-              <p className="text-destructive">
-                Couldn&apos;t load people. Reload the page to try again.
-              </p>
-            </div>
-          )}
-          <p role="status" aria-live="polite" className="sr-only">
-            {renderAnnouncement()}
-          </p>
-        </Command>
+        {command}
       </PopoverContent>
     </Popover>
   )

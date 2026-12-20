@@ -1,4 +1,5 @@
 import { useGetAllMinistries } from '@/api/offices/getAllMinistries'
+import { SheetFilterPage } from '@/components/search/SheetFilterPage'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -12,9 +13,10 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Spinner } from '@/components/ui/spinner'
-import { ARROW_DOWN_KEY } from '@/constants/constants'
+import { ARROW_DOWN_KEY, PHONE_MEDIA_QUERY } from '@/constants/constants'
 import { FORMER_LABEL } from '@/constants/ministries/constants'
 import { MINISTRY_NAME_FALLBACK } from '@/constants/search/constants'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn, formatCount, getMinistryName } from '@/lib/utils'
 import { ChevronDown, TriangleAlert } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
@@ -33,6 +35,7 @@ export function PopoverMinistryFilter({
   value,
   onChange,
 }: PopoverMinistryFilterProps) {
+  const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [typedName, setTypedName] = useState<string>('')
   const ministries = useGetAllMinistries({})
@@ -85,82 +88,97 @@ export function PopoverMinistryFilter({
     return formatCount(matches.length, 'ministry matches', 'ministries match')
   }
 
-  return (
-    <Popover open={isOpen} onOpenChange={changeOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          type="button"
-          variant="field"
-          role="combobox"
-          className="w-full"
-          onKeyDown={openOnArrowDown}
-        >
-          <span
-            className={cn(
-              'truncate',
-              value === undefined && 'text-muted-foreground'
-            )}
+  const trigger = (
+    <Button
+      id={id}
+      type="button"
+      variant="field"
+      role="combobox"
+      className="w-full"
+      onKeyDown={openOnArrowDown}
+    >
+      <span
+        className={cn(
+          'truncate',
+          value === undefined && 'text-muted-foreground'
+        )}
+      >
+        {getTriggerLabel()}
+      </span>
+      <ChevronDown aria-hidden="true" className="text-muted-foreground" />
+    </Button>
+  )
+
+  const command = (
+    <Command shouldFilter={false}>
+      <CommandInput
+        aria-label="Ministry name"
+        value={typedName}
+        onValueChange={setTypedName}
+      />
+      <CommandList>
+        {matches.map(({ ministry, isFormer }) => (
+          <CommandItem
+            key={ministry.slug}
+            value={ministry.slug}
+            onSelect={chooseMinistry}
+            className="flex-col items-start gap-0"
           >
-            {getTriggerLabel()}
-          </span>
-          <ChevronDown aria-hidden="true" className="text-muted-foreground" />
-        </Button>
-      </PopoverTrigger>
+            {ministry.name}
+            {isFormer && (
+              <span className="text-muted-foreground text-xs">
+                {FORMER_LABEL}
+              </span>
+            )}
+          </CommandItem>
+        ))}
+      </CommandList>
+      {emptyLine !== null && (
+        <p className="text-muted-foreground p-3 text-sm">{emptyLine}</p>
+      )}
+      {ministries.isLoading && (
+        <div className="flex items-center gap-2 p-3 text-sm">
+          <Spinner />
+          Loading ministries…
+        </div>
+      )}
+      {ministries.isLoadingError && (
+        <div
+          role="alert"
+          className="flex flex-row items-center gap-2 p-3 text-sm"
+        >
+          <TriangleAlert
+            aria-hidden="true"
+            className="text-destructive size-4"
+          />
+          <p className="text-destructive">
+            Couldn&apos;t load ministries. Reload the page to try again.
+          </p>
+        </div>
+      )}
+      <p role="status" aria-live="polite" className="sr-only">
+        {renderAnnouncement()}
+      </p>
+    </Command>
+  )
+
+  return isPhone ? (
+    <SheetFilterPage
+      title="Ministry"
+      trigger={trigger}
+      isOpen={isOpen}
+      onOpenChange={changeOpen}
+    >
+      {command}
+    </SheetFilterPage>
+  ) : (
+    <Popover open={isOpen} onOpenChange={changeOpen}>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
         align="start"
         className="w-(--radix-popover-trigger-width) min-w-72 p-0"
       >
-        <Command shouldFilter={false}>
-          <CommandInput
-            aria-label="Ministry name"
-            value={typedName}
-            onValueChange={setTypedName}
-          />
-          <CommandList>
-            {matches.map(({ ministry, isFormer }) => (
-              <CommandItem
-                key={ministry.slug}
-                value={ministry.slug}
-                onSelect={chooseMinistry}
-                className="flex-col items-start gap-0"
-              >
-                {ministry.name}
-                {isFormer && (
-                  <span className="text-muted-foreground text-xs">
-                    {FORMER_LABEL}
-                  </span>
-                )}
-              </CommandItem>
-            ))}
-          </CommandList>
-          {emptyLine !== null && (
-            <p className="text-muted-foreground p-3 text-sm">{emptyLine}</p>
-          )}
-          {ministries.isLoading && (
-            <div className="flex items-center gap-2 p-3 text-sm">
-              <Spinner />
-              Loading ministries…
-            </div>
-          )}
-          {ministries.isLoadingError && (
-            <div
-              role="alert"
-              className="flex flex-row items-center gap-2 p-3 text-sm"
-            >
-              <TriangleAlert
-                aria-hidden="true"
-                className="text-destructive size-4"
-              />
-              <p className="text-destructive">
-                Couldn&apos;t load ministries. Reload the page to try again.
-              </p>
-            </div>
-          )}
-          <p role="status" aria-live="polite" className="sr-only">
-            {renderAnnouncement()}
-          </p>
-        </Command>
+        {command}
       </PopoverContent>
     </Popover>
   )

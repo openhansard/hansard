@@ -1,5 +1,6 @@
 import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { BadgeCurrentConstituency } from '@/components/search/BadgeCurrentConstituency'
+import { SheetFilterPage } from '@/components/search/SheetFilterPage'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -13,7 +14,8 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Spinner } from '@/components/ui/spinner'
-import { ARROW_DOWN_KEY } from '@/constants/constants'
+import { ARROW_DOWN_KEY, PHONE_MEDIA_QUERY } from '@/constants/constants'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import {
   getConstituencies,
   getConstituencyMatches,
@@ -46,6 +48,7 @@ export function PopoverConstituencyFilter({
   canChooseAnyConstituency,
   onChange,
 }: PopoverConstituencyFilterProps) {
+  const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [typedName, setTypedName] = useState<string>('')
   const persons = useGetAllPersons({})
@@ -103,94 +106,107 @@ export function PopoverConstituencyFilter({
     )
   }
 
-  return (
-    <Popover open={isOpen} onOpenChange={changeOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          type="button"
-          variant="field"
-          role="combobox"
-          className="w-full"
-          onKeyDown={openOnArrowDown}
-        >
-          <span
-            className={cn('truncate', value === '' && 'text-muted-foreground')}
+  const trigger = (
+    <Button
+      id={id}
+      type="button"
+      variant="field"
+      role="combobox"
+      className="w-full"
+      onKeyDown={openOnArrowDown}
+    >
+      <span className={cn('truncate', value === '' && 'text-muted-foreground')}>
+        {value === '' ? ANY_CONSTITUENCY_LABEL : value}
+      </span>
+      <ChevronDown aria-hidden="true" className="text-muted-foreground" />
+    </Button>
+  )
+
+  const command = (
+    <Command shouldFilter={false}>
+      <CommandInput
+        aria-label="Constituency name"
+        value={typedName}
+        onValueChange={setTypedName}
+      />
+      <CommandList>
+        {isAnyConstituencyListed && (
+          <CommandItem
+            value={ANY_CONSTITUENCY_LABEL}
+            onSelect={chooseAnyConstituency}
+            className="flex-col items-start gap-0"
           >
-            {value === '' ? ANY_CONSTITUENCY_LABEL : value}
-          </span>
-          <ChevronDown aria-hidden="true" className="text-muted-foreground" />
-        </Button>
-      </PopoverTrigger>
+            <span>{ANY_CONSTITUENCY_LABEL}</span>
+            {listedParliamentNumbers.length > 0 && (
+              <span className="text-muted-foreground text-xs">
+                {formatParliamentRange(listedParliamentNumbers)}
+              </span>
+            )}
+          </CommandItem>
+        )}
+        {matches.map((constituency) => (
+          <CommandItem
+            key={constituency.name}
+            value={constituency.name}
+            onSelect={chooseConstituency}
+            className="flex-col items-start gap-0"
+          >
+            <span className="flex items-center gap-2">
+              {constituency.name}
+              {constituency.isCurrent && <BadgeCurrentConstituency />}
+            </span>
+            <span className="text-muted-foreground text-xs">
+              {formatParliamentRange(constituency.parliamentNumbers)}
+            </span>
+          </CommandItem>
+        ))}
+      </CommandList>
+      {emptyLine !== null && (
+        <p className="text-muted-foreground p-3 text-sm">{emptyLine}</p>
+      )}
+      {persons.isLoading && (
+        <div className="flex items-center gap-2 p-3 text-sm">
+          <Spinner />
+          Loading constituencies…
+        </div>
+      )}
+      {persons.isLoadingError && (
+        <div
+          role="alert"
+          className="flex flex-row items-center gap-2 p-3 text-sm"
+        >
+          <TriangleAlert
+            aria-hidden="true"
+            className="text-destructive size-4"
+          />
+          <p className="text-destructive">
+            Couldn&apos;t load constituencies. Reload the page to try again.
+          </p>
+        </div>
+      )}
+      <p role="status" aria-live="polite" className="sr-only">
+        {renderAnnouncement()}
+      </p>
+    </Command>
+  )
+
+  return isPhone ? (
+    <SheetFilterPage
+      title="Constituency"
+      trigger={trigger}
+      isOpen={isOpen}
+      onOpenChange={changeOpen}
+    >
+      {command}
+    </SheetFilterPage>
+  ) : (
+    <Popover open={isOpen} onOpenChange={changeOpen}>
+      <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
         align="start"
         className="w-(--radix-popover-trigger-width) min-w-72 p-0"
       >
-        <Command shouldFilter={false}>
-          <CommandInput
-            aria-label="Constituency name"
-            value={typedName}
-            onValueChange={setTypedName}
-          />
-          <CommandList>
-            {isAnyConstituencyListed && (
-              <CommandItem
-                value={ANY_CONSTITUENCY_LABEL}
-                onSelect={chooseAnyConstituency}
-                className="flex-col items-start gap-0"
-              >
-                <span>{ANY_CONSTITUENCY_LABEL}</span>
-                {listedParliamentNumbers.length > 0 && (
-                  <span className="text-muted-foreground text-xs">
-                    {formatParliamentRange(listedParliamentNumbers)}
-                  </span>
-                )}
-              </CommandItem>
-            )}
-            {matches.map((constituency) => (
-              <CommandItem
-                key={constituency.name}
-                value={constituency.name}
-                onSelect={chooseConstituency}
-                className="flex-col items-start gap-0"
-              >
-                <span className="flex items-center gap-2">
-                  {constituency.name}
-                  {constituency.isCurrent && <BadgeCurrentConstituency />}
-                </span>
-                <span className="text-muted-foreground text-xs">
-                  {formatParliamentRange(constituency.parliamentNumbers)}
-                </span>
-              </CommandItem>
-            ))}
-          </CommandList>
-          {emptyLine !== null && (
-            <p className="text-muted-foreground p-3 text-sm">{emptyLine}</p>
-          )}
-          {persons.isLoading && (
-            <div className="flex items-center gap-2 p-3 text-sm">
-              <Spinner />
-              Loading constituencies…
-            </div>
-          )}
-          {persons.isLoadingError && (
-            <div
-              role="alert"
-              className="flex flex-row items-center gap-2 p-3 text-sm"
-            >
-              <TriangleAlert
-                aria-hidden="true"
-                className="text-destructive size-4"
-              />
-              <p className="text-destructive">
-                Couldn&apos;t load constituencies. Reload the page to try again.
-              </p>
-            </div>
-          )}
-          <p role="status" aria-live="polite" className="sr-only">
-            {renderAnnouncement()}
-          </p>
-        </Command>
+        {command}
       </PopoverContent>
     </Popover>
   )
