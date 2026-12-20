@@ -18,6 +18,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { ARROW_DOWN_KEY, PHONE_MEDIA_QUERY } from '@/constants/constants'
 import { NO_PERSON_ID } from '@/constants/search/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useReturnInEmptyBox } from '@/hooks/useReturnInEmptyBox'
 import { formatMembershipSummary } from '@/lib/format'
 import { filterPersonsByMembership } from '@/lib/membershipFilter'
 import { getPersonNameMatches } from '@/lib/personName'
@@ -43,6 +44,8 @@ export function PopoverPersonFilter({
   const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
   const [isOpen, setIsOpen] = useState<boolean>(false)
   const [typedName, setTypedName] = useState<string>('')
+  const { ignoreReturnInEmptyBox, forgetRowMove } =
+    useReturnInEmptyBox(typedName)
   const persons = useGetAllPersons({})
   const chosenPerson = useGetPerson({ person_id: value ?? NO_PERSON_ID })
   const allPersons = persons.data?.persons ?? []
@@ -71,6 +74,12 @@ export function PopoverPersonFilter({
   function changeOpen(isNextOpen: boolean) {
     setIsOpen(isNextOpen)
     setTypedName('')
+    forgetRowMove()
+  }
+
+  function changeTypedName(name: string) {
+    setTypedName(name)
+    forgetRowMove()
   }
 
   function openOnArrowDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -112,11 +121,11 @@ export function PopoverPersonFilter({
   )
 
   const command = (
-    <Command shouldFilter={false}>
+    <Command shouldFilter={false} onKeyDown={ignoreReturnInEmptyBox}>
       <CommandInput
         aria-label="Person name"
         value={typedName}
-        onValueChange={setTypedName}
+        onValueChange={changeTypedName}
       />
       <CommandList>
         {matches.map((person) => (
