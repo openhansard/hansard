@@ -19,6 +19,7 @@ interface SheetFilterPageProps {
 }
 
 // NOTE: on a phone a list filter opens as a page over the Filters sheet instead of a popover, because the keyboard leaves a popover too little room and it opened upward with its search box off the screen. The page is as tall as the Filters sheet can grow, so its search box sits near the top, above the keyboard. Its back link copies the phone back link on record pages (BreadcrumbAct), and its list keeps the popover's border. Royce's pick of 20 Dec 2026 (inbox round 177, draft 4), for every list filter in a Filters sheet.
+// NOTE: the page does not slide up. It takes the Filters sheet's place at once, so its search box is already near the top when it takes focus. Sliding up, the box took focus below the screen, and iPhone Safari scrolled down to show it above the keyboard, which left the box above the screen once the page settled.
 export function SheetFilterPage({
   title,
   trigger,
@@ -39,6 +40,7 @@ export function SheetFilterPage({
         side="bottom"
         showOverlay={false}
         showCloseButton={false}
+        isAnimated={false}
         className="h-[90dvh]"
         onOpenAutoFocus={focusSearchBox}
       >
