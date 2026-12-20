@@ -46,18 +46,18 @@ function SheetContent({
   children,
   side = 'right',
   showCloseButton = true,
-  showOverlay = true,
   isAnimated = true,
+  overlayClassName,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: 'top' | 'right' | 'bottom' | 'left'
   showCloseButton?: boolean
-  showOverlay?: boolean
   isAnimated?: boolean
+  overlayClassName?: string
 }) {
   return (
     <SheetPortal>
-      {showOverlay && <SheetOverlay />}
+      <SheetOverlay className={overlayClassName} />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
