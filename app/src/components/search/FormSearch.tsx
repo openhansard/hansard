@@ -124,6 +124,16 @@ const formSchema = z
     { error: 'Enter search words or choose a filter.', path: ['q'] }
   )
 
+const FILTERS_SHEET_FIELD_NAMES = [
+  'person',
+  'constituency',
+  'ministry',
+  'parliament',
+  'type',
+  'from',
+  'to',
+] as const
+
 function countActiveFilters(values: FormSearchValues): number {
   return [
     values.parliament !== FILTER_ALL,
@@ -156,6 +166,7 @@ export function FormSearch({
     control,
     setValue,
     getValues,
+    resetField,
     handleSubmit,
     formState: { errors },
   } = useForm<FormSearchValues>({
@@ -226,6 +237,13 @@ export function FormSearch({
 
   function closeFilters() {
     setIsFiltersOpen(false)
+  }
+
+  function changeFiltersOpen(isNextOpen: boolean) {
+    if (!isNextOpen) {
+      for (const name of FILTERS_SHEET_FIELD_NAMES) resetField(name)
+    }
+    setIsFiltersOpen(isNextOpen)
   }
 
   function closeFiltersOnInvalidSubmit(
@@ -581,7 +599,7 @@ export function FormSearch({
             <Button type="submit" variant="outline" className="flex-1">
               Search
             </Button>
-            <Sheet open={isFiltersOpen} onOpenChange={setIsFiltersOpen}>
+            <Sheet open={isFiltersOpen} onOpenChange={changeFiltersOpen}>
               <SheetTrigger asChild>
                 <Button
                   type="button"

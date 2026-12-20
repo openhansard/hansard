@@ -841,7 +841,7 @@ export function FormEditSavedSearch({ description }: Props) {
 
 ### Reset
 
-Call `form.reset()` in `onSuccess` after a successful submission. Do not reset on close or cancel — a failed or abandoned form preserves its state.
+Call `form.reset()` in `onSuccess` after a successful submission. Do not reset on close or cancel — a failed or abandoned form preserves its state. The one exception is Search's Filters sheet on a phone, as [Filter forms](#filter-forms) says.
 
 ```typescript
 function closeAfterSave() {
@@ -868,7 +868,7 @@ Disable all form inputs while `isPending` — not just the submit button. This p
 
 ### Filter forms
 
-A filter or sort control applies as soon as its value changes, with no Apply button. A date field applies on blur, and only when its value changed. Free-text words sent to the API wait for Enter or the Search button. Words that filter a list already loaded in the page, such as Name on /people, apply as they are typed, and those boxes have no Search button. On a phone, where filters sit in a sheet over the results, the sheet's "Show results" button applies them. On /people they apply as they change, so the button only closes the sheet.
+A filter or sort control applies as soon as its value changes, with no Apply button. A date field applies on blur, and only when its value changed. Free-text words sent to the API wait for Enter or the Search button. Words that filter a list already loaded in the page, such as Name on /people, apply as they are typed, and those boxes have no Search button. On a phone, where filters sit in a sheet over the results, the sheet's "Show results" button applies them. Closing Search's sheet any other way, by its ×, a tap outside it or Escape, puts its fields back to the search on screen, so the next search does not pick up a choice made by mistake (`FormSearch`, Royce's ruling of 20 Dec 2026). On /people they apply as they change, so the button only closes the sheet.
 
 The two filter forms differ on purpose. Search keeps its constituency field without the Find your constituency link People has (`TextConstituencyHint`), and the clear controls stay different: an outline Clear search button that People always shows (`FormFilterPersons`), and a Clear filters link beside the active-filter chips on Search (`ListActiveFilters`). Royce rejected aligning them on 2 Dec 2026 (round 85).
 
