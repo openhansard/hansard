@@ -62,6 +62,7 @@ from utils.whole_sentence_headline import (
 _BEFORE_FIRST_SITTING = datetime(1900, 1, 1)
 _AFTER_LAST_SITTING = datetime(2100, 1, 1)
 _NO_SPEAKER_LABEL = ""
+_NARROW_SPAN_DAYS = 7 * 366
 
 
 def _get_report_filters(
@@ -492,6 +493,28 @@ class CRUDSpeech:
             or is_wildcard_word_in_query(query)
             or (report_type is not None and is_hyphenated_word_in_query(query))
         )
+        # NOTE: a relevance search of plain ASCII words over a Parliament of seven years or less is ranked after filtering too, with the Parliament's first and last sitting dates as literal midnight timestamps, because the planner walked the rum index in rank order and probed report for each match to check the Parliament, dropping most of them: 54,000 pages for minister in the 14th Parliament against 23,000 here, and 51,000 against 6,100 in the 15th; Parliaments never overlap in date and speech.sitting_date is its report's, so the dates keep the same speeches; a member, a report list, a non-ASCII character or a quote or punctuation inside a word keep today's statement, because covid-19, 5,000 and minister OR 3½years came back from the index in a different order; the Legislative Assembly (Parliament 0) spans more than seven years and keeps today's statement, and a date range does too, because the same rule there tripled the pages for minister from 2019 to 2026 and for government in the 1959 Assembly term
+        if (
+            sort == SearchSort.RELEVANCE
+            and parliament_number is not None
+            and membership_ids is None
+            and report_ids is None
+            and query.isascii()
+            and not is_quote_or_punctuated_word_in_query(query)
+        ):
+            first_day, last_day = self.session.exec(
+                select(
+                    func.min(Report.sitting_date), func.max(Report.sitting_date)
+                ).where(Report.parliament_number == parliament_number)
+            ).one()
+            if (
+                first_day is not None
+                and last_day is not None
+                and (last_day - first_day).days <= _NARROW_SPAN_DAYS
+            ):
+                query_filters.append(col(Speech.sitting_date) >= first_day)
+                query_filters.append(col(Speech.sitting_date) <= last_day)
+                is_ranked_after_filtering = True
         speech_ordering = _get_speech_ordering(
             sort, rank_tsquery, is_ranked_after_filtering, is_date_index_ordered
         )
