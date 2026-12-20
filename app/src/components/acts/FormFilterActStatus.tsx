@@ -1,11 +1,10 @@
 import { SkeletonInline } from '@/components/layout/SkeletonInline'
 import { TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ACT_STATUS_LABELS, ALL_ACTS_LABEL } from '@/constants/acts/constants'
+import { ACT_STATUS_LABELS } from '@/constants/acts/constants'
 import { ActStatus } from '@/constants/acts/enums'
-import { FILTER_ALL, NUMBER_LOCALE } from '@/constants/constants'
+import { NUMBER_LOCALE } from '@/constants/constants'
 
 interface FormFilterActStatusProps {
-  total: number | undefined
   counts: Record<ActStatus, number> | undefined
 }
 
@@ -20,19 +19,12 @@ function Count({ count }: { count: number | undefined }) {
   )
 }
 
-export function FormFilterActStatus({
-  total,
-  counts,
-}: FormFilterActStatusProps) {
+export function FormFilterActStatus({ counts }: FormFilterActStatusProps) {
   return (
     <TabsList
       variant="line"
       className="mr-auto flex-wrap group-data-[orientation=horizontal]/tabs:h-auto"
     >
-      <TabsTrigger value={FILTER_ALL}>
-        {ALL_ACTS_LABEL}
-        <Count count={total} />
-      </TabsTrigger>
       {Object.values(ActStatus).map((status) => (
         <TabsTrigger key={status} value={status}>
           {ACT_STATUS_LABELS[status]}

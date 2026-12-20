@@ -16,7 +16,6 @@ import {
 } from '@/components/ui/breadcrumb'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { ActStatus } from '@/constants/acts/enums'
-import { FILTER_ALL } from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { isActCodeMatch, isEveryWordMatched, splitIntoWords } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
@@ -69,7 +68,7 @@ export const Route = createFileRoute('/acts/')({
   component: function PageActs() {
     useDocumentTitle('Acts')
     const { title, status } = Route.useSearch()
-    const activeTab = status ?? FILTER_ALL
+    const activeTab = status ?? ActStatus.CURRENT
     const navigate = useNavigate()
     const acts = useGetAllActs({})
     const [typedTitle, setTypedTitle] = useState<string>(title ?? '')
@@ -95,7 +94,8 @@ export const Route = createFileRoute('/acts/')({
         to: '/acts',
         search: (previous) => ({
           ...previous,
-          status: nextTab === FILTER_ALL ? undefined : (nextTab as ActStatus),
+          status:
+            nextTab === ActStatus.CURRENT ? undefined : (nextTab as ActStatus),
         }),
         resetScroll: false,
       })
@@ -112,22 +112,27 @@ export const Route = createFileRoute('/acts/')({
       const items = acts.data
         ? filterActs(acts.data.acts, typedTitle)
         : undefined
+      const counts = items && countActsByStatus(items)
       const tabItems = items?.filter(
-        ({ act }) => status === undefined || getActStatus(act) === status
+        ({ act }) => getActStatus(act) === activeTab
       )
       return (
         <div className="space-y-6">
           <FormFilterActs value={typedTitle} onChange={changeTitle} />
           <Tabs value={activeTab} onValueChange={changeTab} className="gap-4">
-            <FormFilterActStatus
-              total={items?.length}
-              counts={items && countActsByStatus(items)}
-            />
+            <FormFilterActStatus counts={counts} />
             <TabsContent value={activeTab}>
               {tabItems === undefined ? (
                 <SkeletonActs />
               ) : (
-                <ListActs items={tabItems} />
+                <ListActs
+                  items={tabItems}
+                  repealedCount={
+                    activeTab === ActStatus.CURRENT
+                      ? counts?.[ActStatus.REPEALED]
+                      : undefined
+                  }
+                />
               )}
             </TabsContent>
           </Tabs>

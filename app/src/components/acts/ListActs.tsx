@@ -12,6 +12,7 @@ export interface ActListItem {
 
 interface ListActsProps {
   items: ActListItem[]
+  repealedCount?: number
 }
 
 // NOTE: an old Act's status sits in a tag after its title, as on its own page, so the title reads as the Act's name.
@@ -34,10 +35,10 @@ function TitleAct({ act }: { act: ActSummaryData }) {
   )
 }
 
-export function ListActs({ items }: ListActsProps) {
+export function ListActs({ items, repealedCount }: ListActsProps) {
   return (
     <div className="space-y-2">
-      <NoticeCountActs count={items.length} />
+      <NoticeCountActs count={items.length} repealedCount={repealedCount} />
       <ul>
         {items.map(({ act, isCodeMatch, isTitleShared }) => (
           <li
