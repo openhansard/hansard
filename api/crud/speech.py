@@ -215,7 +215,7 @@ def _get_relevance_distance(
 ) -> ColumnElement:
     distance = Speech.transcript_tsv.op("<=>", return_type=Float)(tsquery)
     if is_ranked_after_filtering:
-        # NOTE: adding zero hides the order from the rum index, so a member's speeches, a quoted OR search, a date range with quotes or punctuation inside a word, or a report type with a hyphenated word are matched first and only those matches are ranked
+        # NOTE: adding zero hides the order from the rum index, so a member's speeches, a search inside a report list, a quoted OR search, a date range with quotes or punctuation inside a word, or a report type with a hyphenated word are matched first and only those matches are ranked
         return distance + 0
     return distance
 
@@ -473,6 +473,7 @@ class CRUDSpeech:
             query_filters.extend(
                 _get_parliament_sitting_date_filters(parliament_number)
             )
+        # NOTE: a search inside a report list (a Ministry, an Act, an asker or one report) is ranked after filtering too, unless it has a non-ASCII character or a quote or punctuation inside a word, because the rum index walks every match of a broad word in rank order to keep the few inside the list, 127,000 buffers for minister under Health against 22,000 ranked after filtering; the exception keeps the index's order for covid-19 and 5,000, which differs from their <=> distance; Python counts ½, ² and ₂ as word characters while Postgres splits a word at them into a phrase, so minister OR 3½years changed page 1 under Health until any non-ASCII search kept the index's order
         # NOTE: a report type with a hyphenated word is ranked after filtering too, because Postgres reads the word as a phrase and the rum index returns a phrase's matches in an order that disagrees with their <=> distance, so without it the page would depend on the plan; other punctuation that Postgres also reads as a phrase (a comma in a number such as "5,000", an en dash, U+2011, "o'clock", "3.30pm") is not covered, and those pages keep the plan's order
         # NOTE: a quoted OR search is always ranked after filtering, because otherwise Postgres can scan the rum index with the whole query as its condition and the ranking query as its order, and for a quoted OR search rum 1.3.15 drops rows from that scan: "prime minister" OR "deputy prime minister" lost one from page 1
         # NOTE: a distance connector or a wildcard word is always ranked after filtering, because the rum index returns phrase and prefix matches in an order that disagrees with their <=> distance; for govern /3 polici page 1 from the index shared no id with page 1 ranked after filtering
@@ -481,6 +482,11 @@ class CRUDSpeech:
         is_ranked_after_filtering = (
             (is_date_ranged and is_quote_or_punctuated_word_in_query(query))
             or membership_ids is not None
+            or (
+                report_ids is not None
+                and query.isascii()
+                and not is_quote_or_punctuated_word_in_query(query)
+            )
             or is_quoted_or_query(query)
             or is_distance_checked_in_query(query)
             or is_wildcard_word_in_query(query)
