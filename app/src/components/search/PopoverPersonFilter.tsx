@@ -2,7 +2,7 @@ import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { useGetPerson } from '@/api/people/getPerson'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
 import { IconChosenRow } from '@/components/search/IconChosenRow'
-import { SheetFilterPage } from '@/components/search/SheetFilterPage'
+import { SheetFilterList } from '@/components/search/SheetFilterList'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -200,14 +200,14 @@ export function PopoverPersonFilter({
   )
 
   return isPhone ? (
-    <SheetFilterPage
+    <SheetFilterList
       title="Person"
       trigger={trigger}
       isOpen={isOpen}
       onOpenChange={changeOpen}
     >
       {command}
-    </SheetFilterPage>
+    </SheetFilterList>
   ) : (
     <Popover open={isOpen} onOpenChange={changeOpen}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
