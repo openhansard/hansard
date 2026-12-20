@@ -1,4 +1,7 @@
-import type { LegislativeAssemblyData } from '@/api/parliaments/getAllParliaments'
+import type {
+  LegislativeAssemblyData,
+  ParliamentData,
+} from '@/api/parliaments/getAllParliaments'
 import type { PersonData } from '@/api/people/getAllPersons'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
@@ -9,11 +12,17 @@ import { TextPartyNoteMarker } from '@/components/people/TextPartyNoteMarker'
 import { TextHighlighted } from '@/components/reports/TextHighlighted'
 import {
   ENTITY_LINK_CLASS_NAME,
+  PHONE_MEDIA_QUERY,
   SECTION_HEADING_CLASS_NAME,
   SECTION_HEADING_ROW_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { formatMembershipParliament } from '@/lib/format'
+import {
+  getMembershipSeatRuns,
+  listLegislatureTerms,
+} from '@/lib/membershipSeatRuns'
 import {
   buildPersonSlug,
   formatCount,
@@ -27,6 +36,7 @@ import { Fragment, startTransition, useEffect, useState } from 'react'
 
 interface ListPersonsProps {
   persons: PersonData[]
+  parliaments: ParliamentData[]
   legislativeAssemblies: LegislativeAssemblyData[]
   typedName: string
   namePattern: RegExp | undefined
@@ -55,11 +65,14 @@ function groupPersonsByLetter(
 
 export function ListPersons({
   persons,
+  parliaments,
   legislativeAssemblies,
   typedName,
   namePattern,
   constituencyPattern,
 }: ListPersonsProps) {
+  const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
+  const terms = listLegislatureTerms(parliaments, legislativeAssemblies)
   const membershipToPartyNote = getPersonsMembershipToPartyNote(persons)
   const historyEntryKey = useLocation({
     select: (location) => location.state.__TSR_key,
@@ -89,6 +102,57 @@ export function ListPersons({
     [isEveryRowShown]
   )
 
+  function renderConstituencyLink(constituency: string) {
+    return (
+      <Link
+        to="/search"
+        search={{ constituency }}
+        className={UNDERLINED_LINK_CLASS_NAME}
+      >
+        <TextHighlighted text={constituency} pattern={constituencyPattern} />
+      </Link>
+    )
+  }
+
+  function renderMemberships(person: PersonData) {
+    return person.memberships.map((membership, index) => (
+      <Fragment key={getMembershipListKey(membership)}>
+        {index > 0 && '; '}
+        {formatMembershipParliament(membership, legislativeAssemblies)}
+        {membership.constituencies.map((constituency) => (
+          <Fragment key={constituency}>
+            {', '}
+            {renderConstituencyLink(constituency)}
+          </Fragment>
+        ))}
+        {`, ${membership.party}`}
+        <TextPartyNoteMarker
+          partyNote={membershipToPartyNote.get(membership)}
+        />
+      </Fragment>
+    ))
+  }
+
+  // NOTE: on a phone each seat shows with the years it was held and no party, because a member of many Parliaments filled several lines with the same seat and party. Where a term had no seat, the party stands in. The party notes explain parties the line leaves out, so they go too. The person page keeps every membership. Royce's pick of 20 Dec 2026 (inbox round 177, draft 2), against his rule of 7 Dec 2026 that every printed value shows on every device.
+  function renderSeatRuns(person: PersonData) {
+    return getMembershipSeatRuns(person.memberships, terms).map(
+      (run, index) => (
+        <Fragment key={run.key}>
+          {index > 0 && '; '}
+          {run.constituencies.length === 0
+            ? run.party
+            : run.constituencies.map((constituency, constituencyIndex) => (
+                <Fragment key={constituency}>
+                  {constituencyIndex > 0 && ', '}
+                  {renderConstituencyLink(constituency)}
+                </Fragment>
+              ))}
+          {run.years !== '' && `, ${run.years}`}
+        </Fragment>
+      )
+    )
+  }
+
   function renderPerson(person: PersonData) {
     return (
       <li
@@ -116,31 +180,7 @@ export function ListPersons({
           namePattern={namePattern}
         />
         <p className="text-muted-foreground text-sm">
-          {person.memberships.map((membership, index) => (
-            <Fragment key={getMembershipListKey(membership)}>
-              {index > 0 && '; '}
-              {formatMembershipParliament(membership, legislativeAssemblies)}
-              {membership.constituencies.map((constituency) => (
-                <Fragment key={constituency}>
-                  {', '}
-                  <Link
-                    to="/search"
-                    search={{ constituency }}
-                    className={UNDERLINED_LINK_CLASS_NAME}
-                  >
-                    <TextHighlighted
-                      text={constituency}
-                      pattern={constituencyPattern}
-                    />
-                  </Link>
-                </Fragment>
-              ))}
-              {`, ${membership.party}`}
-              <TextPartyNoteMarker
-                partyNote={membershipToPartyNote.get(membership)}
-              />
-            </Fragment>
-          ))}
+          {isPhone ? renderSeatRuns(person) : renderMemberships(person)}
         </p>
       </li>
     )
@@ -186,7 +226,9 @@ export function ListPersons({
           )}
         </div>
       </div>
-      <ListPartyNotes notes={[...membershipToPartyNote.values()]} />
+      {!isPhone && (
+        <ListPartyNotes notes={[...membershipToPartyNote.values()]} />
+      )}
     </>
   )
 }

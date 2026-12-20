@@ -260,6 +260,7 @@ export const Route = createFileRoute('/people/')({
             </p>
           )}
           <ListPersons
+            parliaments={parliaments.data?.parliaments ?? []}
             legislativeAssemblies={
               parliaments.data?.legislative_assemblies ?? []
             }

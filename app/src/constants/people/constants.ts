@@ -3,6 +3,9 @@ import type { HandAliasNote } from '@/types/people/interfaces'
 // NOTE: SITTING_MP_DEFINITION in constants/constants.ts and its copy in api/middleware/page_text.py name this Parliament and its first sitting, so they change with it.
 export const LATEST_MEMBERSHIP_PARLIAMENT_NUMBER = 15
 
+// Begins the years of a seat its member still holds on the People index on a phone, such as "from 2025".
+export const ONGOING_YEARS_PREFIX = 'from '
+
 // The Parliament select's value for the people the Sitting MP badge marks.
 export const SITTING_MPS_FILTER = 'sitting'
 
