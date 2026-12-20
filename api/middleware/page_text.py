@@ -2741,7 +2741,7 @@ def _get_act_event_item_html(
 def _is_act_with_reports(act: GetActResponse) -> bool:
     return any(
         bill is not None and bill.reports != []
-        for bill in [act.bill, *[entry.bill for entry in act.entries]]
+        for bill in [act.bill, *[entry.bill for entry in act.entries], *act.bills]
     )
 
 

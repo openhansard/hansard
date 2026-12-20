@@ -34,9 +34,11 @@ const actSearchSchema = z.object({
 })
 
 function hasActReports(act: GetActResponse): boolean {
-  return [act.bill, ...act.entries.map((entry) => entry.bill)].some(
-    (bill) => bill !== null && bill.reports.length > 0
-  )
+  return [
+    act.bill,
+    ...act.entries.map((entry) => entry.bill),
+    ...act.bills,
+  ].some((bill) => bill !== null && bill.reports.length > 0)
 }
 
 export const Route = createFileRoute('/acts/$ssoCode')({

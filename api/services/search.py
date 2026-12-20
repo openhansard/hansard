@@ -17,7 +17,6 @@ from database.person import Person
 from database.report import Report
 from database.speech import Speech
 from enums import SearchEndpoint, SearchReportType, SearchSort
-from exceptions.act import ActNotFoundException
 from exceptions.office import OfficeMinistryNotFoundException
 from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
@@ -33,6 +32,7 @@ from middleware.ministry_page import (
     get_ministry_page_ministry_ids,
     get_ministry_page_reading,
 )
+from middleware.repealed_act import get_validated_repealed_act
 from middleware.report_link import get_report_id_to_link_lines
 from middleware.search_slot import hold_search_slot
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
@@ -137,23 +137,25 @@ def _get_validated_report(report_slug: str, session: Session) -> Report:
     raise ReportNotFoundException
 
 
+def _get_act_bill_ids(act_sso_code: str, session: Session) -> list[int]:
+    act = CRUDAct(session).get_by_sso_code(act_sso_code)
+    if act is None:
+        return get_validated_repealed_act(act_sso_code, session).bill_ids
+    entries = CRUDActHistoryEntry(session).get_all_by_act_id(act.id)
+    return sorted(
+        {
+            bill_id
+            for bill_id in [act.bill_id, *[entry.bill_id for entry in entries]]
+            if bill_id is not None
+        }
+    )
+
+
 def _get_act_report_ids(
     act_sso_code: str, excluded_report_ids: list[int], session: Session
 ) -> list[int]:
-    act = CRUDAct(session).get_by_sso_code(act_sso_code)
-    if act is None:
-        raise ActNotFoundException
-    entries = CRUDActHistoryEntry(session).get_all_by_act_id(act.id)
     bill_id_to_visible_bill = get_bill_id_to_visible_bill(
-        sorted(
-            {
-                bill_id
-                for bill_id in [act.bill_id, *[entry.bill_id for entry in entries]]
-                if bill_id is not None
-            }
-        ),
-        excluded_report_ids,
-        session,
+        _get_act_bill_ids(act_sso_code, session), excluded_report_ids, session
     )
     return sorted(
         {

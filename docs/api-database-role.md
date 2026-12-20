@@ -100,7 +100,7 @@ GRANT SELECT (old_person_id, person_id) ON person_redirect TO hansard_api;
 Check as `hansard_api`: `SELECT old_person_id, person_id FROM person_redirect LIMIT 1;` runs (no rows until a merge); `SELECT old_canonical_name FROM person_redirect LIMIT 1;` fails with "permission denied for table person_redirect". Scraper roles need nothing (`hansard_backup` reads it via default privileges in [restore.md](restore.md)).
 
 ### Repealed Acts
-Requires migrations `e69a18459895` (`act.repealed_act_entry_id` uses `act`'s existing grant) and `c8d3e1f6a2b9` (`bill.repealed_act_url` uses `bill`'s; every read of `bill` selects it). In place on production as of 11 December 2026; on another database, run before deploy, or the Acts index, the sitemap, the page of an Act marked repealed and every `/acts/{sso_code}` whose code is not in `act`, the pages of Acts off the statute book among them, fail (other Act pages do not read `repealedactentry` and still work).
+Requires migrations `e69a18459895` (`act.repealed_act_entry_id` uses `act`'s existing grant) and `c8d3e1f6a2b9` (`bill.repealed_act_url` uses `bill`'s; every read of `bill` selects it). In place on production as of 11 December 2026; on another database, run before deploy, or the Acts index, the sitemap, the page of an Act marked repealed and every `/acts/{sso_code}` whose code is not in `act`, the pages of Acts off the statute book among them, and the `act` search filter on such a code fail (other Act pages do not read `repealedactentry` and still work).
 ```sql
 GRANT SELECT (id, printed_title, link) ON repealedactentry TO hansard_api;
 ```

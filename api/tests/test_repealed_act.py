@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
 import pytest
@@ -6,15 +6,19 @@ from sqlalchemy import text
 from sqlmodel import Session, col, select
 
 from database.act import Act
+from database.bill import Bill
 from database.engine import engine
 from database.repealed_act_entry import RepealedActEntry
-from enums import BillStage, ReportType
+from database.report import Report
+from enums import BillReportRole, BillStage, ReportType
 from exceptions.act import ActNotFoundException
 from middleware import page_text
 from middleware import repealed_act as repealed_act_middleware
+from middleware.bill import VisibleBill
 from middleware.repealed_act import RepealedAct
 from schemas.act import ActEntryBillData, ActEntryReportData, GetActResponse
 from services import act as act_service
+from services import search as search_service
 from utils.act_url import get_repealed_act_sso_code
 from utils.repeal_status import get_repeal_status, get_title_without_repeal_status
 
@@ -173,6 +177,64 @@ def test_a_repealed_act_page_text_lists_each_bill_with_its_readings() -> None:
         "CRIMINAL PROCEDURE CODE (AMENDMENT) BILL</li>\n</ol>\n</li>\n"
         "<li>CRIMINAL PROCEDURE CODE BILL\n<ol>\n"
     ) in act_html
+
+
+def test_a_repealed_act_page_text_links_the_search_of_its_bill_debates() -> None:
+    act = GetActResponse(
+        sso_code="CPCR1955",
+        title="Criminal Procedure Code",
+        sso_url=f"{_SSO_URL}{_LINKED_LINK}",
+        repeal_status="Repealed",
+        entries=[],
+        bill=None,
+        bills=[
+            _get_bill_data("bill-1", "CRIMINAL PROCEDURE CODE BILL", date(1955, 3, 1))
+        ],
+    )
+
+    assert '<a href="/search?act=CPCR1955">' in page_text._get_act_html(act)
+
+
+class _FakeActWithoutCode:
+    def __init__(self, session: Session):
+        pass
+
+    def get_by_sso_code(self, sso_code: str) -> Optional[Act]:
+        return None
+
+
+def _get_stub_bill_id_to_visible_bill(
+    bill_ids: list[int], excluded_report_ids: list[int], session: Session
+) -> dict[int, VisibleBill]:
+    assert bill_ids == list(_LINKED_BILL_IDS)
+    return {
+        bill_id: VisibleBill(
+            bill=Bill(
+                id=bill_id,
+                title="Criminal Procedure Code (Amendment) Bill",
+                first_sitting_date=datetime(1996, 8, 27),
+                last_sitting_date=datetime(1996, 8, 27),
+                is_passed=True,
+            ),
+            bill_key=f"bill-{bill_id}",
+            act_count=1,
+            reports=[Report(id=report_id)],  # type: ignore[call-arg]
+            sprs_report_id_to_role={f"report-{report_id}": BillReportRole.READING},
+        )
+        for bill_id, report_id in zip(_LINKED_BILL_IDS, (12, 11))
+    }
+
+
+@pytest.mark.usefixtures("stubbed_reads")
+def test_the_act_search_filter_keeps_the_debates_on_an_old_acts_bills(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(search_service, "CRUDAct", _FakeActWithoutCode)
+    monkeypatch.setattr(
+        search_service, "get_bill_id_to_visible_bill", _get_stub_bill_id_to_visible_bill
+    )
+
+    assert search_service._get_act_report_ids("CPCR1955", [], Session()) == [11, 12]
 
 
 class _FakeActWithRows:
