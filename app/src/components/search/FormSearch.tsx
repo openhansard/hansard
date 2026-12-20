@@ -220,8 +220,8 @@ export function FormSearch({
       matchedLegislativeAssemblies.includes(legislativeAssembly)
   )
 
-  function choosePersonInSheet(personId: number) {
-    setValue('person', personId)
+  function choosePersonInSheet(personId: number | undefined) {
+    setValue('person', personId ?? null)
   }
 
   function closeFilters() {
@@ -243,8 +243,8 @@ export function FormSearch({
     document.getElementById(SEARCH_WORDS_INPUT_ID)?.focus()
   }
 
-  function choosePerson(personId: number) {
-    setValue('person', personId)
+  function choosePerson(personId: number | undefined) {
+    setValue('person', personId ?? null)
     void handleSubmit(submitSearch)()
   }
 
@@ -346,7 +346,7 @@ export function FormSearch({
     </div>
   )
 
-  function renderPersonField(onChange: (personId: number) => void) {
+  function renderPersonField(onChange: (personId: number | undefined) => void) {
     return (
       <div className="flex w-full flex-col gap-2 md:w-72">
         <div className="flex h-6 items-center">
@@ -398,7 +398,6 @@ export function FormSearch({
               value={field.value}
               filters={membershipFilters}
               isSeatTypeListed={false}
-              canChooseAnyConstituency={false}
               onChange={onChange}
             />
           )}

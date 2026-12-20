@@ -1,6 +1,7 @@
 import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { useGetPerson } from '@/api/people/getPerson'
 import { BadgeSittingMember } from '@/components/people/BadgeSittingMember'
+import { IconChosenRow } from '@/components/search/IconChosenRow'
 import { SheetFilterPage } from '@/components/search/SheetFilterPage'
 import { Button } from '@/components/ui/button'
 import {
@@ -28,11 +29,13 @@ import { ChevronDown, TriangleAlert } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { useState } from 'react'
 
+const ANY_PERSON_LABEL = 'Any person'
+
 interface PopoverPersonFilterProps {
   id: string
   value: number | undefined
   filters: MembershipFilters
-  onChange: (personId: number) => void
+  onChange: (personId: number | undefined) => void
 }
 
 export function PopoverPersonFilter({
@@ -64,9 +67,10 @@ export function PopoverPersonFilter({
         : 'No people match this name'
   const emptyLine =
     persons.isSuccess && matches.length === 0 ? `${noMatchesLine}.` : null
+  const isAnyPersonListed = typedName.trim() === ''
 
   function getTriggerLabel(): string {
-    if (value === undefined) return 'Any person'
+    if (value === undefined) return ANY_PERSON_LABEL
     if (chosenPerson.isLoading) return 'Loading…'
     return chosenPerson.data?.canonical_name ?? ''
   }
@@ -91,6 +95,11 @@ export function PopoverPersonFilter({
   function choosePerson(personValue: string) {
     changeOpen(false)
     onChange(Number(personValue))
+  }
+
+  function chooseAnyPerson() {
+    changeOpen(false)
+    onChange(undefined)
   }
 
   function renderAnnouncement() {
@@ -128,12 +137,22 @@ export function PopoverPersonFilter({
         onValueChange={changeTypedName}
       />
       <CommandList>
+        {isAnyPersonListed && (
+          <CommandItem
+            value={ANY_PERSON_LABEL}
+            onSelect={chooseAnyPerson}
+            className="pr-8"
+          >
+            {ANY_PERSON_LABEL}
+            {value === undefined && <IconChosenRow />}
+          </CommandItem>
+        )}
         {matches.map((person) => (
           <CommandItem
             key={person.person_id}
             value={String(person.person_id)}
             onSelect={choosePerson}
-            className="flex-col items-start gap-0"
+            className="flex-col items-start gap-0 pr-8"
           >
             <span className="flex items-center gap-2">
               {person.canonical_name}
@@ -142,6 +161,7 @@ export function PopoverPersonFilter({
             <span className="text-muted-foreground text-xs">
               {formatMembershipSummary(person.memberships)}
             </span>
+            {person.person_id === value && <IconChosenRow />}
           </CommandItem>
         ))}
       </CommandList>

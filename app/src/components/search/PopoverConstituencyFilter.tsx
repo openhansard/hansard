@@ -1,5 +1,6 @@
 import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { BadgeCurrentConstituency } from '@/components/search/BadgeCurrentConstituency'
+import { IconChosenRow } from '@/components/search/IconChosenRow'
 import { SheetFilterPage } from '@/components/search/SheetFilterPage'
 import { Button } from '@/components/ui/button'
 import {
@@ -37,7 +38,6 @@ interface PopoverConstituencyFilterProps {
   value: string
   filters: MembershipFilters
   isSeatTypeListed: boolean
-  canChooseAnyConstituency: boolean
   onChange: (constituency: string) => void
 }
 
@@ -46,7 +46,6 @@ export function PopoverConstituencyFilter({
   value,
   filters,
   isSeatTypeListed,
-  canChooseAnyConstituency,
   onChange,
 }: PopoverConstituencyFilterProps) {
   const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
@@ -73,8 +72,7 @@ export function PopoverConstituencyFilter({
         : 'No constituencies match this name'
   const emptyLine =
     persons.isSuccess && matches.length === 0 ? `${noMatchesLine}.` : null
-  const isAnyConstituencyListed =
-    canChooseAnyConstituency && value !== '' && typedName.trim() === ''
+  const isAnyConstituencyListed = typedName.trim() === ''
   const listedParliamentNumbers = listedConstituencies.flatMap(
     (constituency) => constituency.parliamentNumbers
   )
@@ -143,7 +141,7 @@ export function PopoverConstituencyFilter({
           <CommandItem
             value={ANY_CONSTITUENCY_LABEL}
             onSelect={chooseAnyConstituency}
-            className="flex-col items-start gap-0"
+            className="flex-col items-start gap-0 pr-8"
           >
             <span>{ANY_CONSTITUENCY_LABEL}</span>
             {listedParliamentNumbers.length > 0 && (
@@ -151,6 +149,7 @@ export function PopoverConstituencyFilter({
                 {formatParliamentRange(listedParliamentNumbers)}
               </span>
             )}
+            {value === '' && <IconChosenRow />}
           </CommandItem>
         )}
         {matches.map((constituency) => (
@@ -158,7 +157,7 @@ export function PopoverConstituencyFilter({
             key={constituency.name}
             value={constituency.name}
             onSelect={chooseConstituency}
-            className="flex-col items-start gap-0"
+            className="flex-col items-start gap-0 pr-8"
           >
             <span className="flex items-center gap-2">
               {constituency.name}
@@ -167,6 +166,7 @@ export function PopoverConstituencyFilter({
             <span className="text-muted-foreground text-xs">
               {formatParliamentRange(constituency.parliamentNumbers)}
             </span>
+            {constituency.name === value && <IconChosenRow />}
           </CommandItem>
         ))}
       </CommandList>
