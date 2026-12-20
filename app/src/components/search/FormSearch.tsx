@@ -246,9 +246,28 @@ export function FormSearch({
     setIsFiltersOpen(isNextOpen)
   }
 
+  function isClearingLastFilter(invalidFields: FieldErrors<FormSearchValues>) {
+    const isWordsOrFilterErrorOnly =
+      Object.keys(invalidFields).length === 1 && invalidFields.q !== undefined
+    return (
+      isWordsOrFilterErrorOnly &&
+      getValues('q').trim() === '' &&
+      defaultValues.q.trim() === '' &&
+      activeFilterCount > 0
+    )
+  }
+
+  function submitClearedSearch(invalidFields: FieldErrors<FormSearchValues>) {
+    if (isClearingLastFilter(invalidFields)) submitSearch(getValues())
+  }
+
   function closeFiltersOnInvalidSubmit(
     invalidFields: FieldErrors<FormSearchValues>
   ) {
+    if (isClearingLastFilter(invalidFields)) {
+      submitSearch(getValues())
+      return
+    }
     if (invalidFields.from || invalidFields.to) return
     setIsInvalidSubmit(true)
     closeFilters()
@@ -263,7 +282,7 @@ export function FormSearch({
 
   function choosePerson(personId: number | undefined) {
     setValue('person', personId ?? null)
-    void handleSubmit(submitSearch)()
+    void handleSubmit(submitSearch, submitClearedSearch)()
   }
 
   function chooseConstituencyInSheet(constituency: string) {
@@ -272,7 +291,7 @@ export function FormSearch({
 
   function chooseConstituency(constituency: string) {
     setValue('constituency', constituency)
-    void handleSubmit(submitSearch)()
+    void handleSubmit(submitSearch, submitClearedSearch)()
   }
 
   function chooseMinistryInSheet(ministry: string) {
@@ -281,12 +300,12 @@ export function FormSearch({
 
   function chooseMinistry(ministry: string) {
     setValue('ministry', ministry)
-    void handleSubmit(submitSearch)()
+    void handleSubmit(submitSearch, submitClearedSearch)()
   }
 
   function applyFiltersOnDesktop() {
     if (isPhone) return
-    void handleSubmit(submitSearch)()
+    void handleSubmit(submitSearch, submitClearedSearch)()
   }
 
   function changeParliament(parliament: string) {
