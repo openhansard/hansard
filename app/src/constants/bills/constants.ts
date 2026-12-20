@@ -14,6 +14,8 @@ export const DEBATE_LABEL = 'Debate'
 
 export const APPENDIX_LABEL = 'Appendix'
 
+export const READING_LABEL_SEPARATOR = ', '
+
 export const FIRST_READING_TITLE_LABEL = 'First reading'
 
 export const SECOND_READING_TITLE_LABEL = 'Second reading'

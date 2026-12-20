@@ -27,15 +27,16 @@ export function SkeletonAct({ ssoCode }: SkeletonActProps) {
         descriptionLineCount={0}
         breadcrumb={<BreadcrumbAct name={<Skeleton className="h-4 w-40" />} />}
         belowDescription={
-          <p className="print-source text-muted-foreground text-sm">
+          <p className="print-source text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
             <span className={UNDERLINED_LINK_CLASS_NAME}>Source</span>
+            <Skeleton className="h-4 w-56 sm:hidden" />
           </p>
         }
       />
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
           <Skeleton className="mr-auto h-4 w-56 max-w-full" />
-          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-8 w-56 max-sm:hidden" />
         </div>
         <ol>
           {Array.from({ length: EVENT_ROW_COUNT }, (_, index) => (

@@ -15,7 +15,12 @@ import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
-import { ACT_TITLE_SUFFIX, ALL_EVENTS_TAB } from '@/constants/acts/constants'
+import {
+  ACT_TITLE_SUFFIX,
+  ALL_EVENTS_TAB,
+  SEARCH_ACT_REPORTS_LABEL,
+} from '@/constants/acts/constants'
+import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
   countActEventsByKind,
@@ -25,7 +30,7 @@ import {
   getAvailableActEventKinds,
   parseActEventTab,
 } from '@/lib/actTimeline'
-import { isActNotFoundError } from '@/lib/utils'
+import { cn, isActNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 
@@ -95,15 +100,32 @@ export const Route = createFileRoute('/acts/$ssoCode')({
             )
           }
           belowDescription={
-            <p className="print-source text-muted-foreground text-sm">
+            <p className="print-source text-muted-foreground flex flex-wrap gap-x-5 gap-y-1 text-sm">
               <LinkExternal href={data.sso_url}>Source</LinkExternal>
+              {hasSearchLink && (
+                <Link
+                  to="/search"
+                  search={{ act: data.sso_code }}
+                  className={cn(
+                    UNDERLINED_LINK_CLASS_NAME,
+                    'sm:hidden print:hidden'
+                  )}
+                >
+                  {SEARCH_ACT_REPORTS_LABEL}
+                </Link>
+              )}
             </p>
           }
           breadcrumb={<BreadcrumbAct name={data.title} />}
         />
         <Tabs value={tab} onValueChange={changeTab} className="gap-4">
           {(hasFilter || hasSearchLink) && (
-            <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+            <div
+              className={cn(
+                'flex flex-wrap items-center justify-end gap-x-4 gap-y-2',
+                !hasFilter && 'max-sm:hidden'
+              )}
+            >
               {hasFilter && (
                 <FormFilterActEvents
                   availableKinds={availableKinds}
@@ -111,9 +133,14 @@ export const Route = createFileRoute('/acts/$ssoCode')({
                 />
               )}
               {hasSearchLink && (
-                <Button asChild variant="link" size="sm">
+                <Button
+                  asChild
+                  variant="link"
+                  size="sm"
+                  className="max-sm:hidden"
+                >
                   <Link to="/search" search={{ act: data.sso_code }}>
-                    Search the reports on this Act
+                    {SEARCH_ACT_REPORTS_LABEL}
                   </Link>
                 </Button>
               )}

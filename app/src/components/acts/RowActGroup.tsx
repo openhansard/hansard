@@ -8,7 +8,10 @@ import {
 } from '@/components/acts/RowActEvent'
 import { TooltipOtherActs } from '@/components/acts/TooltipOtherActs'
 import { LinkExternal } from '@/components/layout/LinkExternal'
-import { SELECT_COMMITTEE_REPORT_LABEL } from '@/constants/bills/constants'
+import {
+  READING_LABEL_SEPARATOR,
+  SELECT_COMMITTEE_REPORT_LABEL,
+} from '@/constants/bills/constants'
 import {
   TIMELINE_DATED_HOLLOW_MARKER_CLASS_NAME,
   TIMELINE_LABEL_CLASS_NAME,
@@ -20,9 +23,14 @@ import { getBillReadingsNewestFirst, getEntryEvent } from '@/lib/actTimeline'
 import { formatSittingDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
+import { Fragment } from 'react'
 
+// NOTE: phones keep the desktop's two columns, the date beside its readings, so a reading that wraps stays in its own column and a sitting reads as one row. The date column is as wide as the widest date, "12 September 2022". Royce's pick of 20 Dec 2026 (inbox round 178, suggestion 4).
 const SUB_ROW_CLASS_NAME =
-  'flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-0.5 text-sm sm:grid sm:grid-cols-[152px_minmax(0,1fr)] sm:gap-x-4'
+  'grid grid-cols-[135px_minmax(0,1fr)] items-baseline gap-x-3 gap-y-0.5 py-0.5 text-sm sm:grid-cols-[152px_minmax(0,1fr)] sm:gap-x-4'
+
+const READINGS_CELL_CLASS_NAME =
+  'flex flex-wrap items-baseline gap-x-3 max-sm:block max-sm:space-x-3'
 
 interface RowActGroupProps {
   group: { entry: ActEntryData; readings: ReadingActEvent[] }
@@ -30,7 +38,27 @@ interface RowActGroupProps {
   isOriginal: boolean
 }
 
-function SubRowReading({ reading }: { reading: ReadingActEvent }) {
+interface SubRowReadingProps {
+  reading: ReadingActEvent
+  billTextUrl: string | null
+}
+
+// NOTE: on a phone each reading in a label breaks onto a line as a whole, so "Second reading," sits over "Third reading".
+function TextReadingLabel({ label }: { label: string }) {
+  const readings = label.split(READING_LABEL_SEPARATOR)
+  return readings.map((reading, index) => (
+    <Fragment key={reading}>
+      {index > 0 && ' '}
+      <span className="max-sm:inline-block max-sm:max-w-full max-sm:align-top">
+        {index < readings.length - 1
+          ? `${reading}${READING_LABEL_SEPARATOR.trim()}`
+          : reading}
+      </span>
+    </Fragment>
+  ))
+}
+
+function SubRowReading({ reading, billTextUrl }: SubRowReadingProps) {
   if ('selectCommitteeReport' in reading) {
     return (
       <li className={SUB_ROW_CLASS_NAME}>
@@ -49,7 +77,7 @@ function SubRowReading({ reading }: { reading: ReadingActEvent }) {
   return (
     <li className={SUB_ROW_CLASS_NAME}>
       <span className="text-muted-foreground tabular-nums">{readingDate}</span>
-      <span className="flex flex-wrap items-baseline gap-x-3">
+      <span className={READINGS_CELL_CLASS_NAME}>
         <Link
           to="/reports/$reportSlug"
           params={{ reportSlug: reading.report.report_slug }}
@@ -59,20 +87,44 @@ function SubRowReading({ reading }: { reading: ReadingActEvent }) {
             TIMELINE_TITLE_CLASS_NAME
           )}
         >
-          {reading.label}
+          <TextReadingLabel label={reading.label} />
         </Link>
         {reading.isNewestReading && (
           <TooltipOtherActs actCount={reading.bill.act_count} />
+        )}
+        {billTextUrl !== null && (
+          <span className="sm:hidden">
+            <LinkProposedBill href={billTextUrl} />
+          </span>
         )}
       </span>
     </li>
   )
 }
 
-function ListSubRowReadings({ readings }: { readings: ReadingActEvent[] }) {
+// NOTE: on a phone the Bill link sits at the end of the oldest reading row, the First reading, so the entry spends no line of its own on it. Royce's pick of 20 Dec 2026 (inbox round 177, draft 4).
+function getBillTextUrlOnReadings(
+  readings: ReadingActEvent[],
+  billTextUrl: string | null | undefined
+): string | null {
+  const oldestReading = readings[readings.length - 1]
+  return billTextUrl != null &&
+    oldestReading !== undefined &&
+    'report' in oldestReading
+    ? billTextUrl
+    : null
+}
+
+function ListSubRowReadings({
+  readings,
+  billTextUrl,
+}: {
+  readings: ReadingActEvent[]
+  billTextUrl: string | null
+}) {
   return (
     <ol className="mt-1 basis-full">
-      {readings.map((reading) => (
+      {readings.map((reading, index) => (
         <SubRowReading
           key={
             'report' in reading
@@ -80,6 +132,7 @@ function ListSubRowReadings({ readings }: { readings: ReadingActEvent[] }) {
               : `select-committee-${reading.selectCommitteeReport.parliament_report_id}`
           }
           reading={reading}
+          billTextUrl={index === readings.length - 1 ? billTextUrl : null}
         />
       ))}
     </ol>
@@ -98,6 +151,10 @@ export function RowActGroup({ group, actTitle, isOriginal }: RowActGroupProps) {
       />
     )
   }
+  const billTextUrlOnReadings = getBillTextUrlOnReadings(
+    readings,
+    entry.bill?.bill_text_url
+  )
   return (
     <ItemDated
       markerClassName={TIMELINE_DATED_HOLLOW_MARKER_CLASS_NAME}
@@ -107,14 +164,26 @@ export function RowActGroup({ group, actTitle, isOriginal }: RowActGroupProps) {
       }
       caption={<CaptionInForce entry={entry} />}
     >
-      <BodyInForce entry={entry} isOriginal={isOriginal} />
-      <ListSubRowReadings readings={readings} />
+      <BodyInForce
+        entry={entry}
+        isOriginal={isOriginal}
+        isBillLinkOnReadingsOnPhones={billTextUrlOnReadings !== null}
+      />
+      <ListSubRowReadings
+        readings={readings}
+        billTextUrl={billTextUrlOnReadings}
+      />
     </ItemDated>
   )
 }
 
 // NOTE: an Act off the statute book has no history entries, so each of its Bills is a row like an entry with readings: the Bill's title, then its readings newest first.
 export function RowActBill({ bill }: { bill: ActEntryBillData }) {
+  const readings = getBillReadingsNewestFirst(bill)
+  const billTextUrlOnReadings = getBillTextUrlOnReadings(
+    readings,
+    bill.bill_text_url
+  )
   return (
     <ItemDated
       markerClassName={TIMELINE_DATED_HOLLOW_MARKER_CLASS_NAME}
@@ -123,11 +192,19 @@ export function RowActBill({ bill }: { bill: ActEntryBillData }) {
     >
       <span className={TIMELINE_TITLE_CLASS_NAME}>{bill.title}</span>
       {bill.bill_text_url !== null && (
-        <span className="basis-full">
+        <span
+          className={cn(
+            'basis-full',
+            billTextUrlOnReadings !== null && 'max-sm:hidden'
+          )}
+        >
           <LinkProposedBill href={bill.bill_text_url} />
         </span>
       )}
-      <ListSubRowReadings readings={getBillReadingsNewestFirst(bill)} />
+      <ListSubRowReadings
+        readings={readings}
+        billTextUrl={billTextUrlOnReadings}
+      />
     </ItemDated>
   )
 }

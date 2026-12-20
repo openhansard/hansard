@@ -13,6 +13,7 @@ import {
   APPENDIX_LABEL,
   DEBATE_LABEL,
   FIRST_READING_LABEL,
+  READING_LABEL_SEPARATOR,
   SECOND_READING_CONTINUED_LABEL,
   SECOND_READING_LABEL,
   THIRD_READING_CONTINUED_LABEL,
@@ -142,7 +143,7 @@ export function getReportLabels(
     }
     if (stages.has(BillStage.THIRD_READING_ORDER)) isThirdReadingOpen = true
     if (stages.has(BillStage.THIRD_READING)) isThirdReadingPassed = true
-    return labels.join(', ')
+    return labels.join(READING_LABEL_SEPARATOR)
   })
 }
 

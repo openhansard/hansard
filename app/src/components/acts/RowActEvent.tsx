@@ -101,16 +101,23 @@ export function CaptionInForce({ entry }: { entry: ActEntryData }) {
 export function BodyInForce({
   entry,
   isOriginal,
+  isBillLinkOnReadingsOnPhones = false,
 }: {
   entry: ActEntryData
   isOriginal: boolean
+  isBillLinkOnReadingsOnPhones?: boolean
 }) {
   return (
     <>
       <span className={TIMELINE_TITLE_CLASS_NAME}>{entry.printed_title}</span>
       {isOriginal && <Badge variant="tag-quiet">{ORIGINAL_LABEL}</Badge>}
       {entry.bill?.bill_text_url != null && (
-        <span className="basis-full">
+        <span
+          className={cn(
+            'basis-full',
+            isBillLinkOnReadingsOnPhones && 'max-sm:hidden'
+          )}
+        >
           <LinkProposedBill href={entry.bill.bill_text_url} />
         </span>
       )}
