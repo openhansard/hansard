@@ -32,7 +32,11 @@ from schemas.act import (
     GetAllActsResponse,
 )
 from schemas.select_committee_report import SelectCommitteeReportData
-from utils.act_url import get_act_sso_url, get_repealed_act_sso_url
+from utils.act_url import (
+    get_act_sso_url,
+    get_repealed_act_repeal_date,
+    get_repealed_act_sso_url,
+)
 from utils.repeal_status import get_repeal_status
 from utils.report_slug import get_report_slug
 
@@ -200,6 +204,7 @@ def _get_repealed_act(repealed_act: RepealedAct, session: Session) -> GetActResp
         title=repealed_act.title,
         sso_url=repealed_act.sso_url,
         repeal_status=repealed_act.repeal_status,
+        repeal_date=repealed_act.repeal_date,
         entries=[],
         bill=None,
         bills=sorted(
@@ -243,6 +248,7 @@ def get_act(sso_code: str, session: Session) -> GetActResponse:
             title=act.title,
             sso_url=get_act_sso_url(act.sso_code),
             repeal_status=None,
+            repeal_date=None,
             entries=entry_datas,
             bill=act_bill_data,
             bills=[],
@@ -261,6 +267,7 @@ def get_act(sso_code: str, session: Session) -> GetActResponse:
         title=act.title,
         sso_url=get_repealed_act_sso_url(repealed_act_entry.link),
         repeal_status=get_repeal_status(repealed_act_entry.printed_title),
+        repeal_date=get_repealed_act_repeal_date(repealed_act_entry.link),
         entries=entry_datas,
         bill=act_bill_data,
         bills=[],

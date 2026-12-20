@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import date
 
 from sqlmodel import Session
 
@@ -6,7 +7,11 @@ from crud.act import CRUDAct
 from crud.bill import CRUDBill
 from crud.repealed_act_entry import CRUDRepealedActEntry
 from exceptions.act import ActNotFoundException
-from utils.act_url import get_repealed_act_sso_code, get_repealed_act_sso_url
+from utils.act_url import (
+    get_repealed_act_repeal_date,
+    get_repealed_act_sso_code,
+    get_repealed_act_sso_url,
+)
 from utils.repeal_status import get_repeal_status, get_title_without_repeal_status
 
 _IS_BILL_PASSED = True
@@ -17,6 +22,7 @@ class RepealedAct:
     sso_code: str
     title: str
     repeal_status: str
+    repeal_date: date
     sso_url: str
     bill_ids: list[int]
 
@@ -40,6 +46,7 @@ def get_sso_code_to_repealed_act(session: Session) -> dict[str, RepealedAct]:
             sso_code=sso_code,
             title=get_title_without_repeal_status(repealed_act_entry.printed_title),
             repeal_status=get_repeal_status(repealed_act_entry.printed_title),
+            repeal_date=get_repealed_act_repeal_date(repealed_act_entry.link),
             sso_url=sso_url,
             bill_ids=bill_ids,
         )

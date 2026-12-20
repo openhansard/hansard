@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 from sqlmodel import Session
@@ -541,6 +541,7 @@ def test_an_act_off_the_statute_book_lists_its_bills_newest_first(
         sso_code=_REPEALED_SSO_CODE,
         title="Criminal Procedure Code",
         repeal_status="Repealed",
+        repeal_date=date(2011, 1, 2),
         sso_url="https://sso.agc.gov.sg/Act/CPCR1955/Repealed/20110102",
         bill_ids=[_BILL_ID, _OTHER_BILL_ID],
     )

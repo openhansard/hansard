@@ -2673,10 +2673,20 @@ def _get_act_bill_lines(bill: ActEntryBillData, act_title: str) -> list[str]:
     ]
 
 
+# NOTE: the date SSO's link gives and the status word as printed, first in the list, as RowActRepeal in app/src/components/acts/RowActEvent.tsx shows them
+def _get_act_repeal_item_lines(act: GetActResponse) -> list[str]:
+    if act.repeal_date is None or act.repeal_status is None:
+        return []
+    return [
+        f"<li>{_get_act_date_html(act.repeal_date)}, {escape(act.repeal_status)}</li>"
+    ]
+
+
 def _get_act_event_lines(act: GetActResponse) -> list[str]:
     if act.bills != []:
         return [
             "<ol>",
+            *_get_act_repeal_item_lines(act),
             *[
                 line
                 for bill in act.bills
@@ -2690,6 +2700,7 @@ def _get_act_event_lines(act: GetActResponse) -> list[str]:
     original_ordinal = _get_original_act_ordinal(act.title, events)
     return [
         "<ol>",
+        *_get_act_repeal_item_lines(act),
         *[
             _get_act_event_item_html(event, act.title, original_ordinal)
             for event in events

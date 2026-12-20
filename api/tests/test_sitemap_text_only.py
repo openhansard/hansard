@@ -64,6 +64,7 @@ def _get_stub_sso_code_to_repealed_act(session: Session) -> dict[str, RepealedAc
             sso_code="CPCR1955",
             title="Criminal Procedure Code",
             repeal_status="Repealed",
+            repeal_date=date(2011, 1, 2),
             sso_url="https://sso.agc.gov.sg/Act/CPCR1955/Repealed/20110102",
             bill_ids=[1],
         )

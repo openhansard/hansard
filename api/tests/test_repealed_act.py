@@ -116,6 +116,7 @@ def test_only_an_entry_a_passed_bill_links_and_act_lacks_is_a_repealed_act() -> 
             sso_code="CPCR1955",
             title="Criminal Procedure Code",
             repeal_status="Repealed",
+            repeal_date=date(2011, 1, 2),
             sso_url=f"{_SSO_URL}{_LINKED_LINK}",
             bill_ids=list(_LINKED_BILL_IDS),
         )
@@ -157,6 +158,7 @@ def test_a_repealed_act_page_text_lists_each_bill_with_its_readings() -> None:
         title="Criminal Procedure Code",
         sso_url=f"{_SSO_URL}{_LINKED_LINK}",
         repeal_status="Repealed",
+        repeal_date=date(2011, 1, 2),
         entries=[],
         bill=None,
         bills=[
@@ -172,7 +174,8 @@ def test_a_repealed_act_page_text_lists_each_bill_with_its_readings() -> None:
     assert "<h1>Criminal Procedure Code</h1>\n<p>Repealed</p>" in act_html
     assert page_text._NO_ACT_HISTORY_NOTE not in act_html
     assert (
-        "<ol>\n<li>CRIMINAL PROCEDURE CODE (AMENDMENT) BILL\n<ol>\n"
+        "<ol>\n<li>2 January 2011, Repealed</li>\n"
+        "<li>CRIMINAL PROCEDURE CODE (AMENDMENT) BILL\n<ol>\n"
         '<li><a href="/reports/bill-2">27 August 1996</a>, Third reading: '
         "CRIMINAL PROCEDURE CODE (AMENDMENT) BILL</li>\n</ol>\n</li>\n"
         "<li>CRIMINAL PROCEDURE CODE BILL\n<ol>\n"
@@ -185,6 +188,7 @@ def test_a_repealed_act_page_text_links_the_search_of_its_bill_debates() -> None
         title="Criminal Procedure Code",
         sso_url=f"{_SSO_URL}{_LINKED_LINK}",
         repeal_status="Repealed",
+        repeal_date=date(2011, 1, 2),
         entries=[],
         bill=None,
         bills=[
@@ -274,6 +278,7 @@ def _get_stub_sso_code_to_repealed_act(session: Session) -> dict[str, RepealedAc
             sso_code=sso_code,
             title="Accountants Act",
             repeal_status="Repealed",
+            repeal_date=date(2005, 1, 1),
             sso_url=f"{_SSO_URL}/Act/{sso_code}/Repealed/20050101",
             bill_ids=[bill_id],
         )
