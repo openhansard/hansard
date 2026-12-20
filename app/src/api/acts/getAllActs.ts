@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 export interface ActSummaryData {
   sso_code: string
   title: string
+  repeal_status: string | null
 }
 
 export interface GetAllActsResponse {

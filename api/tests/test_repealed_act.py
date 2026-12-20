@@ -2,14 +2,19 @@ from datetime import date
 from typing import Optional
 
 import pytest
-from sqlmodel import Session
+from sqlalchemy import text
+from sqlmodel import Session, col, select
 
+from database.act import Act
+from database.engine import engine
 from database.repealed_act_entry import RepealedActEntry
 from enums import BillStage, ReportType
 from exceptions.act import ActNotFoundException
 from middleware import page_text
 from middleware import repealed_act as repealed_act_middleware
+from middleware.repealed_act import RepealedAct
 from schemas.act import ActEntryBillData, ActEntryReportData, GetActResponse
+from services import act as act_service
 from utils.act_url import get_repealed_act_sso_code
 from utils.repeal_status import get_repeal_status, get_title_without_repeal_status
 
@@ -168,3 +173,94 @@ def test_a_repealed_act_page_text_lists_each_bill_with_its_readings() -> None:
         "CRIMINAL PROCEDURE CODE (AMENDMENT) BILL</li>\n</ol>\n</li>\n"
         "<li>CRIMINAL PROCEDURE CODE BILL\n<ol>\n"
     ) in act_html
+
+
+class _FakeActWithRows:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all(self) -> list[Act]:
+        return [
+            Act(id=1, sso_code="AA2004", title="Accountants Act 2004"),
+            Act(
+                id=2,
+                sso_code="STBA1963",
+                title="Tourist Promotion Board Act",
+                repealed_act_entry_id=2,
+            ),
+        ]
+
+
+class _FakeRepealedActEntryById:
+    def __init__(self, session: Session):
+        pass
+
+    def get_by_ids(self, repealed_act_entry_ids: list[int]) -> list[RepealedActEntry]:
+        assert repealed_act_entry_ids == [2]
+        return [
+            RepealedActEntry(
+                id=2,
+                printed_title="Tourist Promotion Board Act (Renamed) (Expired)",
+                link=_KEPT_LINK,
+            )
+        ]
+
+
+def _get_stub_sso_code_to_repealed_act(session: Session) -> dict[str, RepealedAct]:
+    return {
+        sso_code: RepealedAct(
+            sso_code=sso_code,
+            title="Accountants Act",
+            repeal_status="Repealed",
+            sso_url=f"{_SSO_URL}/Act/{sso_code}/Repealed/20050101",
+            bill_ids=[bill_id],
+        )
+        for sso_code, bill_id in (("AA1987", 1), ("AA1963", 2))
+    }
+
+
+def test_the_act_list_holds_the_old_acts_in_title_order_with_their_status(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(act_service, "CRUDAct", _FakeActWithRows)
+    monkeypatch.setattr(act_service, "CRUDRepealedActEntry", _FakeRepealedActEntryById)
+    monkeypatch.setattr(
+        act_service, "get_sso_code_to_repealed_act", _get_stub_sso_code_to_repealed_act
+    )
+
+    acts = act_service.get_all_acts(Session()).acts
+
+    assert [(act.sso_code, act.title, act.repeal_status) for act in acts] == [
+        ("AA1963", "Accountants Act", "Repealed"),
+        ("AA1987", "Accountants Act", "Repealed"),
+        ("AA2004", "Accountants Act 2004", None),
+        ("STBA1963", "Tourist Promotion Board Act", "Expired"),
+    ]
+
+
+@pytest.mark.database
+def test_the_act_list_keeps_the_database_title_order_and_adds_each_linked_old_act() -> (
+    None
+):
+    with Session(engine) as session:
+        act_sso_codes_in_title_order = list(
+            session.exec(select(Act.sso_code).order_by(col(Act.title), col(Act.id)))
+        )
+        linked_old_act_sso_codes = set(
+            session.execute(
+                text(
+                    "SELECT substring(link FROM '^/Act/([^/?]+)/Repealed/') "
+                    "FROM repealedactentry WHERE EXISTS (SELECT 1 FROM bill "
+                    "WHERE bill.is_passed AND bill.repealed_act_url = "
+                    "'https://sso.agc.gov.sg' || repealedactentry.link)"
+                )
+            ).scalars()
+        ) - set(act_sso_codes_in_title_order)
+        acts = act_service.get_all_acts(session).acts
+
+    assert [
+        act.sso_code for act in acts if act.repeal_status is None
+    ] == act_sso_codes_in_title_order
+    assert {
+        act.sso_code for act in acts if act.repeal_status is not None
+    } == linked_old_act_sso_codes

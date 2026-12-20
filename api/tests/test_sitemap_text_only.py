@@ -11,6 +11,7 @@ from middleware.ministry_page import (
     MinistryPageKind,
     MinistryPageReading,
 )
+from middleware.repealed_act import RepealedAct
 from services import sitemap as sitemap_service
 
 _SITE_URL = "https://hansard.example.sg"
@@ -57,6 +58,18 @@ class _StubCRUDAct:
         return [Act(id=1, sso_code="CAMC1999A2007", title="Carriage by Air Act")]
 
 
+def _get_stub_sso_code_to_repealed_act(session: Session) -> dict[str, RepealedAct]:
+    return {
+        "CPCR1955": RepealedAct(
+            sso_code="CPCR1955",
+            title="Criminal Procedure Code",
+            repeal_status="Repealed",
+            sso_url="https://sso.agc.gov.sg/Act/CPCR1955/Repealed/20110102",
+            bill_ids=[1],
+        )
+    }
+
+
 class _StubCRUDLegislativeAssembly:
     def __init__(self, session: Session):
         pass
@@ -97,6 +110,11 @@ def test_the_reports_file_lists_only_the_reports_the_crud_returns_as_having_text
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
     monkeypatch.setattr(
+        sitemap_service,
+        "get_sso_code_to_repealed_act",
+        _get_stub_sso_code_to_repealed_act,
+    )
+    monkeypatch.setattr(
         sitemap_service, "CRUDLegislativeAssembly", _StubCRUDLegislativeAssembly
     )
     monkeypatch.setattr(
@@ -119,6 +137,11 @@ def test_the_acts_file_lists_each_act_by_its_sso_code_with_no_last_modified_date
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
     monkeypatch.setattr(
+        sitemap_service,
+        "get_sso_code_to_repealed_act",
+        _get_stub_sso_code_to_repealed_act,
+    )
+    monkeypatch.setattr(
         sitemap_service, "CRUDLegislativeAssembly", _StubCRUDLegislativeAssembly
     )
     monkeypatch.setattr(
@@ -134,6 +157,10 @@ def test_the_acts_file_lists_each_act_by_its_sso_code_with_no_last_modified_date
         f"<url><loc>{_SITE_URL}/acts/CAMC1999A2007</loc></url>"
         in file_name_to_xml["sitemap-acts-1.xml"]
     )
+    assert (
+        f"<url><loc>{_SITE_URL}/acts/CPCR1955</loc></url>"
+        in file_name_to_xml["sitemap-acts-1.xml"]
+    )
 
 
 def test_the_ministries_file_lists_each_page_by_its_slug_with_no_last_modified_date(
@@ -142,6 +169,11 @@ def test_the_ministries_file_lists_each_page_by_its_slug_with_no_last_modified_d
     monkeypatch.setattr(sitemap_service, "CRUDReport", _StubCRUDReport)
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
+    monkeypatch.setattr(
+        sitemap_service,
+        "get_sso_code_to_repealed_act",
+        _get_stub_sso_code_to_repealed_act,
+    )
     monkeypatch.setattr(
         sitemap_service, "CRUDLegislativeAssembly", _StubCRUDLegislativeAssembly
     )
@@ -166,6 +198,11 @@ def test_the_pages_file_lists_each_seats_page_but_not_the_latest_address(
     monkeypatch.setattr(sitemap_service, "CRUDReport", _StubCRUDReport)
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
+    monkeypatch.setattr(
+        sitemap_service,
+        "get_sso_code_to_repealed_act",
+        _get_stub_sso_code_to_repealed_act,
+    )
     monkeypatch.setattr(
         sitemap_service, "CRUDLegislativeAssembly", _StubCRUDLegislativeAssembly
     )

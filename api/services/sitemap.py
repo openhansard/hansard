@@ -11,6 +11,7 @@ from crud.person import CRUDPerson
 from crud.report import CRUDReport
 from exceptions.sitemap import SitemapNotFoundException
 from middleware.ministry_page import get_ministry_page_reading
+from middleware.repealed_act import get_sso_code_to_repealed_act
 from middleware.takedown import get_taken_down_report_id_candidates
 from settings import settings
 from utils.legislature_key import (
@@ -113,6 +114,7 @@ def _get_kind_to_sitemap_urls(
         taken_down_report_id_candidates
     )
     acts = CRUDAct(session).get_all()
+    sso_code_to_repealed_act = get_sso_code_to_repealed_act(session)
     ministry_pages = get_ministry_page_reading(session).ministry_pages
     report_id_to_sitting_date = CRUDReport(
         session
@@ -149,9 +151,9 @@ def _get_kind_to_sitemap_urls(
         ],
         _SitemapKind.ACTS: [
             SitemapUrl(
-                f"{site_origin}{ACT_PATH_PREFIX}{quote(act.sso_code, safe='')}", None
+                f"{site_origin}{ACT_PATH_PREFIX}{quote(sso_code, safe='')}", None
             )
-            for act in acts
+            for sso_code in [*[act.sso_code for act in acts], *sso_code_to_repealed_act]
         ],
         _SitemapKind.MINISTRIES: [
             SitemapUrl(

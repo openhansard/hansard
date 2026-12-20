@@ -133,7 +133,11 @@ export function getNamedAct(
   const typedWords = splitQueryIntoWords(query)
   const matchWords = typedWords.map(getMatchWord)
   const reduced = dropAmendmentWords(matchWords)
+  // Only an Act in force is named. An old Act often shares its name, year
+  // aside, with the Act that replaced it, as the Criminal Procedure Code does,
+  // and the tie would leave the Act in force unnamed
   const matches = acts
+    .filter((act) => act.repeal_status === null)
     .flatMap((act) => {
       const run = findActTitleRun(matchWords, reduced, act)
       return run === undefined ? [] : [{ act, ...run }]

@@ -1,3 +1,4 @@
+import re
 from typing import Optional
 
 from sqlmodel import Session
@@ -6,6 +7,7 @@ from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
 from crud.bill_stage_line import CRUDBillStageLine
 from crud.repealed_act_entry import CRUDRepealedActEntry
+from database.act import Act
 from database.act_history_entry import ActHistoryEntry
 from database.bill_stage_line import BillStageLine
 from database.report import Report
@@ -14,7 +16,11 @@ from middleware.bill import (
     get_bill_id_to_visible_bill,
     get_sprs_report_id_to_bill_id,
 )
-from middleware.repealed_act import RepealedAct, get_validated_repealed_act
+from middleware.repealed_act import (
+    RepealedAct,
+    get_sso_code_to_repealed_act,
+    get_validated_repealed_act,
+)
 from middleware.select_committee_report import get_bill_id_to_select_committee_reports
 from middleware.takedown import get_taken_down_report_ids
 from schemas.act import (
@@ -30,14 +36,59 @@ from utils.act_url import get_act_sso_url, get_repealed_act_sso_url
 from utils.repeal_status import get_repeal_status
 from utils.report_slug import get_report_slug
 
+_TITLE_SORT_SKIPPED_CHARACTERS = re.compile(r"[^0-9a-z]")
+
+
+def _get_act_summary_data(
+    act: Act, repealed_act_entry_id_to_repeal_status: dict[int, str]
+) -> ActSummaryData:
+    if act.repealed_act_entry_id is None:
+        return ActSummaryData(
+            sso_code=act.sso_code, title=act.title, repeal_status=None
+        )
+    return ActSummaryData(
+        sso_code=act.sso_code,
+        title=act.title,
+        repeal_status=repealed_act_entry_id_to_repeal_status[act.repealed_act_entry_id],
+    )
+
+
+# NOTE: the order Postgres gave act.title under en_US, by letters and digits with case and punctuation aside, then by the whole title, kept now that the list also holds Acts that are not rows of act
+def _get_act_summary_sort_key(act_summary: ActSummaryData) -> tuple[str, str, str]:
+    return (
+        _TITLE_SORT_SKIPPED_CHARACTERS.sub("", act_summary.title.lower()),
+        act_summary.title,
+        act_summary.sso_code,
+    )
+
 
 def get_all_acts(session: Session) -> GetAllActsResponse:
-    return GetAllActsResponse(
-        acts=[
-            ActSummaryData(sso_code=act.sso_code, title=act.title)
-            for act in CRUDAct(session).get_all()
-        ]
-    )
+    acts = CRUDAct(session).get_all()
+    repealed_act_entry_id_to_repeal_status = {
+        repealed_act_entry.id: get_repeal_status(repealed_act_entry.printed_title)
+        for repealed_act_entry in CRUDRepealedActEntry(session).get_by_ids(
+            [
+                act.repealed_act_entry_id
+                for act in acts
+                if act.repealed_act_entry_id is not None
+            ]
+        )
+    }
+    act_summaries = [
+        *[
+            _get_act_summary_data(act, repealed_act_entry_id_to_repeal_status)
+            for act in acts
+        ],
+        *[
+            ActSummaryData(
+                sso_code=repealed_act.sso_code,
+                title=repealed_act.title,
+                repeal_status=repealed_act.repeal_status,
+            )
+            for repealed_act in get_sso_code_to_repealed_act(session).values()
+        ],
+    ]
+    return GetAllActsResponse(acts=sorted(act_summaries, key=_get_act_summary_sort_key))
 
 
 def _get_act_entry_report_sort_key(

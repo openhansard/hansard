@@ -3,23 +3,45 @@ import { getNamedAct } from '@/lib/actName'
 import { describe, expect, it } from 'vitest'
 
 const ACTS: ActSummaryData[] = [
-  { sso_code: 'EmA1968', title: 'Employment Act 1968' },
-  { sso_code: 'EFMA1990', title: 'Employment of Foreign Manpower Act 1990' },
-  { sso_code: 'MDA1973', title: 'Misuse of Drugs Act 1973' },
-  { sso_code: 'PAA1960', title: 'People’s Association Act 1960' },
+  { sso_code: 'EmA1968', title: 'Employment Act 1968', repeal_status: null },
+  {
+    sso_code: 'EFMA1990',
+    title: 'Employment of Foreign Manpower Act 1990',
+    repeal_status: null,
+  },
+  {
+    sso_code: 'MDA1973',
+    title: 'Misuse of Drugs Act 1973',
+    repeal_status: null,
+  },
+  {
+    sso_code: 'PAA1960',
+    title: 'People’s Association Act 1960',
+    repeal_status: null,
+  },
   {
     sso_code: 'LCSCA2015',
     title: 'Liquor Control (Supply and Consumption) Act 2015',
+    repeal_status: null,
   },
-  { sso_code: 'PEOA1976', title: 'Pensions (Expatriate Officers) Act' },
-  { sso_code: 'PC1871', title: 'Penal Code 1871' },
-  { sso_code: 'SA2025', title: 'Supply Act 2025' },
-  { sso_code: 'SA2026', title: 'Supply Act 2026' },
-  { sso_code: 'CRS', title: 'Constitution of the Republic of Singapore' },
-  { sso_code: 'CA1967', title: 'Companies Act 1967' },
+  {
+    sso_code: 'PEOA1976',
+    title: 'Pensions (Expatriate Officers) Act',
+    repeal_status: null,
+  },
+  { sso_code: 'PC1871', title: 'Penal Code 1871', repeal_status: null },
+  { sso_code: 'SA2025', title: 'Supply Act 2025', repeal_status: null },
+  { sso_code: 'SA2026', title: 'Supply Act 2026', repeal_status: null },
+  {
+    sso_code: 'CRS',
+    title: 'Constitution of the Republic of Singapore',
+    repeal_status: null,
+  },
+  { sso_code: 'CA1967', title: 'Companies Act 1967', repeal_status: null },
   {
     sso_code: 'VCCA2018',
     title: 'Variable Capital Companies Act 2018',
+    repeal_status: null,
   },
 ]
 
@@ -146,6 +168,15 @@ describe('getNamedAct', () => {
     expect(getCode('Supply Act 2019')).toBeUndefined()
     expect(getCode('Supply Act')).toBeUndefined()
     expect(getCode('Supply Bill')).toBeUndefined()
+  })
+
+  it('names the Act in force when an old Act shares its name', () => {
+    const oldAct: ActSummaryData = {
+      sso_code: 'EmA1955',
+      title: 'Employment Act',
+      repeal_status: 'Repealed',
+    }
+    expect(getNamedAct('Employment Act', [...ACTS, oldAct])?.act).toBe(ACTS[0])
   })
 
   it('lets a typed year pick one of two Acts that share a name', () => {

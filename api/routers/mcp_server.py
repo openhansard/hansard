@@ -79,7 +79,9 @@ _RECORD_NOTE = (
     " and nothing on how a member's views changed."
 )
 _GET_ALL_ACTS_DESCRIPTION = (
-    "Lists every Act the site holds, each with its SSO code and title." + _RECORD_NOTE
+    "Lists every Act the site holds, each with its SSO code, title and repeal_status: null for an Act in force, "
+    "or the status SSO prints for an Act no longer in force, such as Repealed or Expired."
+    + _RECORD_NOTE
 )
 _GET_ACT_DESCRIPTION = (
     "Returns one Act by its SSO code, such as AMA2017: its history entries and, for each, the Bill that made it "

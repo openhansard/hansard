@@ -10,6 +10,7 @@ from schemas.select_committee_report import SelectCommitteeReportData
 class ActSummaryData(BaseModel):
     sso_code: str
     title: str
+    repeal_status: Optional[str]
 
 
 class GetAllActsResponse(BaseModel):
