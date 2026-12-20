@@ -705,9 +705,6 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         '<h2 id="terms">Terms</h2>',
     ]
     assert [line for line in lines if line.startswith("<h3")] == [
-        '<h3 id="missing-text">Missing or damaged text</h3>',
-        '<h3 id="who-spoke">Speakers and people</h3>',
-        '<h3 id="incomplete-details">Reports and laws</h3>',
         '<h3 id="record">The record</h3>',
         '<h3 id="people">People</h3>',
         '<h3 id="acts">Acts</h3>',
@@ -727,12 +724,14 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         'search/">Official Report</a>. The archive splits the text at each speaker '
         "heading so you can search individual speeches.</p>"
     ) in lines
-    assert any(
-        line.endswith(
-            ' under the <a href="/about/policies#names">party-recording rule</a>.</li>'
-        )
-        for line in lines
-    )
+    assert (
+        "<p>In reports from 1955 to 2011, random checks found mistakes in 0.07% of "
+        "paragraphs. For 2011 to 2025, the figure was 0.02%.</p>"
+    ) in lines
+    assert (
+        '<p><a href="https://github.com/openhansard/hansard/blob/master/docs/'
+        'checks-and-gaps.md">Checks, gaps, and corrections on GitHub</a></p>'
+    ) in lines
     assert (
         "<p>These are the archive&#x27;s words for its records and its 23 types of "
         "report.</p>"
@@ -741,11 +740,12 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     assert '<dt id="parliamentary-question">Parliamentary question (PQ)</dt>' in lines
     assert '<dt id="speaker">Presiding officer&#x27;s statement</dt>' in lines
     assert (
-        "<li>Parliament&#x27;s copy of some older reports has missing or damaged "
-        "text.</li>"
+        "<p>Most gaps and errors affect reports from before 10 September 2012. "
+        "Some of the reports have missing text or words that run together, "
+        "amongst other problems.</p>"
     ) in lines
     assert lines[-4:] == [
-        "<p>Last revised 17 December 2026.</p>",
+        "<p>Last revised 20 December 2026.</p>",
         '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
         'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
         '<p><a href="/support">Support the site</a></p>',

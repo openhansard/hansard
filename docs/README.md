@@ -8,6 +8,7 @@ I keep the project's background, runbooks, and architecture decisions here. If y
 | --- | --- | --- |
 | [how-this-was-built.md](how-this-was-built.md) | My account of building with AI tools, the decisions I made, and what the audits and reviews did and did not check. | Visitors and reviewers |
 | [corrections.md](corrections.md) | How to report an error in the record and the log of fixes. | Readers reporting errors, and maintainers |
+| [checks-and-gaps.md](checks-and-gaps.md) | What the accuracy checks found and the archive's known gaps, which the Coverage page summarises. | Readers and reviewers |
 | [dropped.md](dropped.md) | Approaches I tried and dropped, with the date, reason, and decision record. | Visitors and reviewers |
 | [user-testing.md](user-testing.md) | The five usability test tasks and a log for session findings. | Visitors and reviewers |
 | [running-cost.md](running-cost.md) | How I'll track visits, hosting costs, cost per 1,000 visits, and corrections each quarter. | Visitors and maintainers |

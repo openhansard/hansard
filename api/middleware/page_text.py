@@ -381,7 +381,7 @@ _COVERAGE_EXCLUDED_HOUSE_PARAGRAPH = "The record also excludes debates of Malays
 _COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report, the written record Parliament publishes on its website."
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
-_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 17)
+_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 20)
 # NOTE: the same as METHODS_ATTRIBUTION_HEADING_ID and METHODS_TERMS_SECTION_ID in app/src/constants/coverage/constants.ts
 _COVERAGE_ATTRIBUTION_SECTION_ID = "attribution"
 _COVERAGE_TERMS_SECTION_ID = "terms"
@@ -404,64 +404,15 @@ _COVERAGE_HOW_THIS_WAS_BUILT_URL = (
     f"{_SOURCE_CODE_URL}/blob/master/docs/how-this-was-built.md"
 )
 _COVERAGE_ATTRIBUTION_HEADING = "How accurate it is"
-_COVERAGE_ATTRIBUTION_FIRST_PARAGRAPH = f"Random checks found mistakes in {_ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs in reports from 1955 to 2011, and {_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} in reports from 2011 to 2025. The checks found none in the paragraphs checked from the current Parliament. They cover only part of the archive, so they can miss mistakes, including in the current Parliament."
-_COVERAGE_ATTRIBUTION_KINDS_PARAGRAPH = "Checks against Parliament's text looked for three kinds of mistake: words credited to the wrong person, text lost or repeated, and events in the debating chamber shown as someone's words."
-_SCRAPER_SOURCE_CODE_URL = "https://github.com/openhansard/hansard-scraper"
-# NOTE: the same as SCRAPER_REPORTS_URL and DATA_LOSS_REGISTER_URL in app/src/constants/coverage/constants.ts
-_COVERAGE_CHECK_REPORTS_URL = f"{_SCRAPER_SOURCE_CODE_URL}/tree/master/docs/report"
-_COVERAGE_DATA_LOSS_REGISTER_URL = (
-    f"{_SCRAPER_SOURCE_CODE_URL}/blob/master/docs/data-loss-register.md"
-)
-_COVERAGE_CHECK_REPORTS_PREFIX = "The "
-_COVERAGE_CHECK_REPORTS_LABEL = "check reports"
-_COVERAGE_CORRECTIONS_LOG_PREFIX = " give the findings. The "
-_COVERAGE_CORRECTIONS_LOG_LABEL = "corrections log"
-_COVERAGE_DATA_LOSS_REGISTER_PREFIX = " lists every mistake I've fixed. The "
-_COVERAGE_DATA_LOSS_REGISTER_LABEL = "data-loss register"
-_COVERAGE_DATA_LOSS_REGISTER_SUFFIX = (
-    " lists what the archive changes or leaves out when copying Parliament's text."
-)
+_COVERAGE_ATTRIBUTION_PARAGRAPH = f"In reports from 1955 to 2011, random checks found mistakes in {_ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs. For 2011 to 2025, the figure was {_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN}."
 _COVERAGE_GAPS_SECTION_ID = "gaps"
 _COVERAGE_GAPS_HEADING = "What's missing or could be wrong"
-_COVERAGE_GAPS_PARAGRAPH = "Most gaps and errors affect reports before 10 September 2012, when Parliament's website moved to a newer system."
-_COVERAGE_PARTY_RULE_PATH = f"{_POLICIES_PATH}#names"
-_COVERAGE_PARTY_RULE_LABEL = "party-recording rule"
-# NOTE: each subsection is the gap list of the same id in app/src/routes/about.coverage.index.tsx; {party_rule_link}, {speaker_type_label} and {act_source_name} are filled in when it prints
-_COVERAGE_GAP_SUBSECTIONS = (
-    (
-        "missing-text",
-        "Missing or damaged text",
-        "Text has four known problems:",
-        (
-            "Report pages leave out text outside speeches, such as headings and lines before the first speaker. This is about 1.2% of the text from before 10 September 2012.",
-            "In 149 reports from before that date, words run together, so a search for either word can miss the passage.",
-            "Parliament's copy of some older reports has missing or damaged text.",
-            'Parliament\'s copy of some older reports misreads letters in office titles. These appear in about 70 of 1,519 bars on Member pages, from 1957 to 2006, and also on ministry pages. The attendance list of 27 March 1985, for example, reads "Prime Ministdr" for Lee Kuan Yew; the sittings before and after read "Prime Minister".',
-        ),
-    ),
-    (
-        "who-spoke",
-        "Speakers and people",
-        "Paragraph credits and members' parties have three limits:",
-        (
-            'About 9,000 paragraphs say "The Chairman" without a name, so the archive can\'t credit them to a person.',
-            "19 reports still use earlier paragraph breaks and speaker credits to keep corrections made by hand or because they need fixes or decisions. Parliament's reports are unchanged.",
-            "A member's party change during a Parliament shows only with a note beside the party, under the {party_rule_link}.",
-        ),
-    ),
-    (
-        "incomplete-details",
-        "Reports and laws",
-        "Reports and laws have five limits:",
-        (
-            'Attachments such as planned spending lists sometimes have the type "{speaker_type_label}", for statements by the presiding officer, the person running the sitting.',
-            "Links from 526 Acts to their Bills use copies of {act_source_name} taken on 13 November 2026. Changes made after that date aren't listed.",
-            "The Acts list covers {act_source_name}'s current Acts and repealed Acts (laws that are no longer in force). Acts passed by Parliament but not yet in force sit in its separate Uncommenced list. The site lists them only once they take effect.",
-            "As of 30 November 2026, Parliament's online list lacks at least two Select Committee reports (reports from committees of MPs examining a Bill) that the debates show were presented. Bill timelines use that list, so a missing \"Select Committee report\" row doesn't mean the committee never reported.",
-            "The site lists attached files only for sittings from 10 September 2012 onwards. Some older reports had attached files that the site doesn't list.",
-        ),
-    ),
+_COVERAGE_GAPS_PARAGRAPH = "Most gaps and errors affect reports from before 10 September 2012. Some of the reports have missing text or words that run together, amongst other problems."
+# NOTE: the same as CHECKS_AND_GAPS_URL in app/src/constants/coverage/constants.ts
+_COVERAGE_CHECKS_AND_GAPS_URL = (
+    f"{_SOURCE_CODE_URL}/blob/master/docs/checks-and-gaps.md"
 )
+_COVERAGE_CHECKS_AND_GAPS_LABEL = "Checks, gaps, and corrections on GitHub"
 _COVERAGE_TERMS_HEADING = "Terms"
 _COVERAGE_TERMS_PREFIX = "These are the archive's words for its records and its "
 _COVERAGE_TERMS_SUFFIX = " types of report."
@@ -2112,38 +2063,7 @@ def _get_coverage_attribution_lines() -> list[str]:
         _get_coverage_section_heading_html(
             _COVERAGE_ATTRIBUTION_SECTION_ID, _COVERAGE_ATTRIBUTION_HEADING
         ),
-        f"<p>{escape(_COVERAGE_ATTRIBUTION_FIRST_PARAGRAPH)}</p>",
-        f"<p>{escape(_COVERAGE_ATTRIBUTION_KINDS_PARAGRAPH)}</p>",
-        f"<p>{escape(_COVERAGE_CHECK_REPORTS_PREFIX)}"
-        f"{_get_link_html(_COVERAGE_CHECK_REPORTS_URL, _COVERAGE_CHECK_REPORTS_LABEL)}"
-        f"{escape(_COVERAGE_CORRECTIONS_LOG_PREFIX)}"
-        f"{_get_link_html(_CORRECTIONS_LOG_URL, _COVERAGE_CORRECTIONS_LOG_LABEL)}"
-        f"{escape(_COVERAGE_DATA_LOSS_REGISTER_PREFIX)}"
-        f"{_get_link_html(_COVERAGE_DATA_LOSS_REGISTER_URL, _COVERAGE_DATA_LOSS_REGISTER_LABEL)}"
-        f"{escape(_COVERAGE_DATA_LOSS_REGISTER_SUFFIX)}</p>",
-    ]
-
-
-def _get_coverage_gap_item_html(item: str) -> str:
-    item_html = escape(item).format(
-        party_rule_link=_get_link_html(
-            _COVERAGE_PARTY_RULE_PATH, _COVERAGE_PARTY_RULE_LABEL
-        ),
-        speaker_type_label=escape(get_report_type_label(ReportType.SPEAKER)),
-        act_source_name=escape(_ACT_SOURCE_NAME),
-    )
-    return f"<li>{item_html}</li>"
-
-
-def _get_coverage_gap_subsection_lines(
-    subsection_id: str, heading: str, introduction: str, items: tuple[str, ...]
-) -> list[str]:
-    return [
-        _get_coverage_subsection_heading_html(subsection_id, heading),
-        f"<p>{escape(introduction)}</p>",
-        "<ul>",
-        *[_get_coverage_gap_item_html(item) for item in items],
-        "</ul>",
+        f"<p>{escape(_COVERAGE_ATTRIBUTION_PARAGRAPH)}</p>",
     ]
 
 
@@ -2153,13 +2073,7 @@ def _get_coverage_gaps_lines() -> list[str]:
             _COVERAGE_GAPS_SECTION_ID, _COVERAGE_GAPS_HEADING
         ),
         f"<p>{escape(_COVERAGE_GAPS_PARAGRAPH)}</p>",
-        *[
-            line
-            for subsection_id, heading, introduction, items in _COVERAGE_GAP_SUBSECTIONS
-            for line in _get_coverage_gap_subsection_lines(
-                subsection_id, heading, introduction, items
-            )
-        ],
+        f"<p>{_get_link_html(_COVERAGE_CHECKS_AND_GAPS_URL, _COVERAGE_CHECKS_AND_GAPS_LABEL)}</p>",
     ]
 
 

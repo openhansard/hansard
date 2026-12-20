@@ -1,6 +1,6 @@
-import { SCRAPER_SOURCE_CODE_URL, SOURCE_CODE_URL } from '@/constants/constants'
+import { SOURCE_CODE_URL } from '@/constants/constants'
 
-export const METHODS_LAST_REVISED = '2026-12-17'
+export const METHODS_LAST_REVISED = '2026-12-20'
 
 export const OFFICE_DATES_DEFINITION =
   "The first and last sittings whose attendance list prints this office beside the person's name. They are not the dates of appointment or of leaving office."
@@ -15,13 +15,11 @@ export const ERROR_SHARE_TO_PARLIAMENT_ELEVEN = '0.07%'
 
 export const ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = '0.02%'
 
-export const SCRAPER_REPORTS_URL = `${SCRAPER_SOURCE_CODE_URL}/tree/master/docs/report`
-
-export const DATA_LOSS_REGISTER_URL = `${SCRAPER_SOURCE_CODE_URL}/blob/master/docs/data-loss-register.md`
-
 export const HOW_THIS_WAS_BUILT_URL = `${SOURCE_CODE_URL}/blob/master/docs/how-this-was-built.md`
 
 export const CORRECTIONS_LOG_URL = `${SOURCE_CODE_URL}/blob/master/docs/corrections.md`
+
+export const CHECKS_AND_GAPS_URL = `${SOURCE_CODE_URL}/blob/master/docs/checks-and-gaps.md`
 
 export const ORIENTATION_PARAGRAPHS = [
   {

@@ -13,3 +13,7 @@ On 13 November 2026 Royce stripped the Act page down to each entry's title and r
 ## Amendment, 3 Dec 2026
 
 The premise of differing per-Act dates no longer holds. On 13 November 2026 the scraper read all 526 Acts from SSO copies taken that day (`hansard-scraper` `docs/vision.md`), so every Act's Legislative History runs to the same date and includes Acts of 2026. One date now covers every Act, so Known gaps on `/about/coverage` states it once, and storing a per-Act copy date is no longer needed. Whether an individual Act page shows that date stays open for a ruling.
+
+## Amendment, 20 Dec 2026
+
+The one date moved with the rest of the known gaps to [checks-and-gaps.md](../checks-and-gaps.md), which `/about/coverage` links. Coverage now keeps only the error rates and one line on the gaps. Royce's pick of 20 December 2026 (inbox round 177, draft 1).

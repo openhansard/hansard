@@ -16,8 +16,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import { POLICIES_NAMES_SECTION_ID } from '@/constants/about/constants'
-import { ACT_SOURCE_NAME } from '@/constants/acts/constants'
 import {
   ABSENCE_DEFINITION,
   BACKDATED_DEFINITION,
@@ -37,8 +35,7 @@ import {
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import {
-  CORRECTIONS_LOG_URL,
-  DATA_LOSS_REGISTER_URL,
+  CHECKS_AND_GAPS_URL,
   ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN,
   ERROR_SHARE_TO_PARLIAMENT_ELEVEN,
   HOW_THIS_WAS_BUILT_URL,
@@ -47,7 +44,6 @@ import {
   METHODS_QUESTIONS_ASKED_TERM_ID,
   METHODS_TERMS_SECTION_ID,
   OFFICE_DATES_DEFINITION,
-  SCRAPER_REPORTS_URL,
 } from '@/constants/coverage/constants'
 import {
   REPORT_TYPE_DESCRIPTIONS,
@@ -68,8 +64,6 @@ const SUBHEADING_ROW_CLASS_NAME = 'pt-4'
 const SUBHEADING_CLASS_NAME = 'text-lg font-semibold'
 
 const SUBSECTION_CLASS_NAME = 'space-y-2'
-
-const GAP_LIST_CLASS_NAME = 'max-w-prose list-disc space-y-2 pl-5'
 
 const TERM_LIST_CLASS_NAME = 'max-w-prose'
 
@@ -283,33 +277,9 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            Random checks found mistakes in {ERROR_SHARE_TO_PARLIAMENT_ELEVEN}{' '}
-            of paragraphs in reports from 1955 to 2011, and{' '}
-            {ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} in reports from 2011 to
-            2025. The checks found none in the paragraphs checked from the
-            current Parliament. They cover only part of the archive, so they can
-            miss mistakes, including in the current Parliament.
-          </p>
-          <p className="max-w-prose">
-            Checks against Parliament&apos;s text looked for three kinds of
-            mistake: words credited to the wrong person, text lost or repeated,
-            and events in the debating chamber shown as someone&apos;s words.
-          </p>
-          <p className="max-w-prose">
-            The{' '}
-            <LinkExternal href={SCRAPER_REPORTS_URL}>
-              check reports
-            </LinkExternal>{' '}
-            give the findings. The{' '}
-            <LinkExternal href={CORRECTIONS_LOG_URL}>
-              corrections log
-            </LinkExternal>{' '}
-            lists every mistake I&apos;ve fixed. The{' '}
-            <LinkExternal href={DATA_LOSS_REGISTER_URL}>
-              data-loss register
-            </LinkExternal>{' '}
-            lists what the archive changes or leaves out when copying
-            Parliament&apos;s text.
+            In reports from 1955 to 2011, random checks found mistakes in{' '}
+            {ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs. For 2011 to 2025,
+            the figure was {ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN}.
           </p>
         </section>
 
@@ -321,118 +291,15 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            Most gaps and errors affect reports before 10 September 2012, when
-            Parliament&apos;s website moved to a newer system.
+            Most gaps and errors affect reports from before 10 September 2012.
+            Some of the reports have missing text or words that run together,
+            amongst other problems.
           </p>
-          <div className={SUBSECTION_CLASS_NAME}>
-            <HeadingSection
-              id="missing-text"
-              name="Missing or damaged text"
-              level="h3"
-              className={SUBHEADING_ROW_CLASS_NAME}
-              headingClassName={SUBHEADING_CLASS_NAME}
-            />
-            <p className="max-w-prose">Text has four known problems:</p>
-            <ul className={GAP_LIST_CLASS_NAME}>
-              <li>
-                Report pages leave out text outside speeches, such as headings
-                and lines before the first speaker. This is about 1.2% of the
-                text from before 10 September 2012.
-              </li>
-              <li>
-                In 149 reports from before that date, words run together, so a
-                search for either word can miss the passage.
-              </li>
-              <li>
-                Parliament&apos;s copy of some older reports has missing or
-                damaged text.
-              </li>
-              <li>
-                Parliament&apos;s copy of some older reports misreads letters in
-                office titles. These appear in about 70 of 1,519 bars on Member
-                pages, from 1957 to 2006, and also on ministry pages. The
-                attendance list of 27 March 1985, for example, reads &quot;Prime
-                Ministdr&quot; for Lee Kuan Yew; the sittings before and after
-                read &quot;Prime Minister&quot;.
-              </li>
-            </ul>
-          </div>
-          <div className={SUBSECTION_CLASS_NAME}>
-            <HeadingSection
-              id="who-spoke"
-              name="Speakers and people"
-              level="h3"
-              className={SUBHEADING_ROW_CLASS_NAME}
-              headingClassName={SUBHEADING_CLASS_NAME}
-            />
-            <p className="max-w-prose">
-              Paragraph credits and members&apos; parties have three limits:
-            </p>
-            <ul className={GAP_LIST_CLASS_NAME}>
-              <li>
-                About 9,000 paragraphs say &quot;The Chairman&quot; without a
-                name, so the archive can&apos;t credit them to a person.
-              </li>
-              <li>
-                19 reports still use earlier paragraph breaks and speaker
-                credits to keep corrections made by hand or because they need
-                fixes or decisions. Parliament&apos;s reports are unchanged.
-              </li>
-              <li>
-                A member&apos;s party change during a Parliament shows only with
-                a note beside the party, under the{' '}
-                <Link
-                  to="/about/policies"
-                  hash={POLICIES_NAMES_SECTION_ID}
-                  className={UNDERLINED_LINK_CLASS_NAME}
-                >
-                  party-recording rule
-                </Link>
-                .
-              </li>
-            </ul>
-          </div>
-          <div className={SUBSECTION_CLASS_NAME}>
-            <HeadingSection
-              id="incomplete-details"
-              name="Reports and laws"
-              level="h3"
-              className={SUBHEADING_ROW_CLASS_NAME}
-              headingClassName={SUBHEADING_CLASS_NAME}
-            />
-            <p className="max-w-prose">Reports and laws have five limits:</p>
-            <ul className={GAP_LIST_CLASS_NAME}>
-              <li>
-                Attachments such as planned spending lists sometimes have the
-                type &quot;{REPORT_TYPE_LABELS[ReportType.SPEAKER]}&quot;, for
-                statements by the presiding officer, the person running the
-                sitting.
-              </li>
-              <li>
-                Links from 526 Acts to their Bills use copies of{' '}
-                {ACT_SOURCE_NAME} taken on 13 November 2026. Changes made after
-                that date aren&apos;t listed.
-              </li>
-              <li>
-                The Acts list covers {ACT_SOURCE_NAME}&apos;s current Acts and
-                repealed Acts (laws that are no longer in force). Acts passed by
-                Parliament but not yet in force sit in its separate Uncommenced
-                list. The site lists them only once they take effect.
-              </li>
-              <li>
-                As of 30 November 2026, Parliament&apos;s online list lacks at
-                least two Select Committee reports (reports from committees of
-                MPs examining a Bill) that the debates show were presented. Bill
-                timelines use that list, so a missing &quot;Select Committee
-                report&quot; row doesn&apos;t mean the committee never reported.
-              </li>
-              <li>
-                The site lists attached files only for sittings from 10
-                September 2012 onwards. Some older reports had attached files
-                that the site doesn&apos;t list.
-              </li>
-            </ul>
-          </div>
+          <p className="max-w-prose">
+            <LinkExternal href={CHECKS_AND_GAPS_URL}>
+              Checks, gaps, and corrections on GitHub
+            </LinkExternal>
+          </p>
         </section>
 
         <section

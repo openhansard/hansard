@@ -62,6 +62,8 @@ Note, 3 December 2026. Royce rewrote and renamed that section to "Linking to the
 
 Note, 11 December 2026. Parliament sometimes revises a report by adding the note "[Please refer to Vernacular Speech.]" at the start of a paragraph, so a link shared before the revision matches nothing. When `anchor` matches no paragraph, the server tries once more with that note left out of the start of each paragraph, and a link that matched before still lands where it did (Royce, 11 Dec 2026). The page still prints the note.
 
+Note, 20 December 2026. The three gap lists on `/about/coverage` moved to `docs/checks-and-gaps.md` (Royce's pick in inbox round 177), so their anchors `#missing-text`, `#who-spoke` and `#incomplete-details` now open the top of Coverage. `#attribution` and `#gaps` stay.
+
 ## Amendment, 3 Dec 2026
 
 A person id removed by a merge now 301-redirects to the kept person instead of leaving an empty old-name page. When scraper stage 9 merges two stored persons, it keeps the lower id, deletes the other row, and writes the old id to `person_redirect` in the same transaction. It rewrites older rows when their target merges again (keeping redirects single-hop) and refuses any run that would split a stored person so splits cannot silently reuse ids.
