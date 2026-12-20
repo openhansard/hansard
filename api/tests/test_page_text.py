@@ -729,10 +729,6 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "paragraphs. For 2011 to 2025, the figure was 0.02%.</p>"
     ) in lines
     assert (
-        '<p><a href="https://github.com/openhansard/hansard/blob/master/docs/'
-        'checks-and-gaps.md">Checks, gaps, and corrections on GitHub</a></p>'
-    ) in lines
-    assert (
         "<p>These are the archive&#x27;s words for its records and its 23 types of "
         "report.</p>"
     ) in lines
@@ -740,7 +736,9 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     assert '<dt id="parliamentary-question">Parliamentary question (PQ)</dt>' in lines
     assert '<dt id="speaker">Presiding officer&#x27;s statement</dt>' in lines
     assert (
-        "<p>Most gaps and errors affect reports from before 10 September 2012. "
+        '<p><a href="https://github.com/openhansard/hansard/blob/master/docs/'
+        'checks-and-gaps.md">Most gaps and errors</a> affect reports from before '
+        "10 September 2012. "
         "Some of the reports have missing text or words that run together, "
         "amongst other problems.</p>"
     ) in lines

@@ -25,8 +25,9 @@ Text has four known problems:
 
 ### Speakers and people
 
-Paragraph credits and members' parties have three limits:
+Paragraph credits and members' parties have four limits:
 
+- For a role such as "Mr Speaker" or "The Chairman", the archive credits whoever held the role at that time. If the role changed hands without a note in the record, that credit can be wrong.
 - About 9,000 paragraphs say "The Chairman" without a name, so the archive can't credit them to a person.
 - 19 reports still use earlier paragraph breaks and speaker credits to keep corrections made by hand or because they need fixes or decisions. Parliament's reports are unchanged.
 - A member's party change during a Parliament shows only with a note beside the party, under the [party-recording rule](https://openhansard.sg/about/policies#names).

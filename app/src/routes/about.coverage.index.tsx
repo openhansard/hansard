@@ -254,9 +254,8 @@ export const Route = createFileRoute('/about/coverage/')({
           <p className="max-w-prose">
             The archive identifies speakers in two ways. First, it credits named
             speakers directly. Second, for a role such as &quot;Mr Speaker&quot;
-            or &quot;The Chairman&quot;, the archive credits whoever held that
-            role at the time. If the role changed hands without a note in the
-            record, that credit can be wrong.
+            or &quot;The Chairman&quot;, the archive credits whoever held the
+            role at that time.
           </p>
           <p className="max-w-prose">
             <LinkExternal href={HOW_THIS_WAS_BUILT_URL}>
@@ -291,14 +290,12 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            Most gaps and errors affect reports from before 10 September 2012.
-            Some of the reports have missing text or words that run together,
-            amongst other problems.
-          </p>
-          <p className="max-w-prose">
             <LinkExternal href={CHECKS_AND_GAPS_URL}>
-              Checks, gaps, and corrections on GitHub
-            </LinkExternal>
+              Most gaps and errors
+            </LinkExternal>{' '}
+            affect reports from before 10 September 2012. Some of the reports
+            have missing text or words that run together, amongst other
+            problems.
           </p>
         </section>
 

@@ -396,7 +396,7 @@ _COVERAGE_TEXT_GATHERED_SECTION_ID = "text-gathered"
 _COVERAGE_TEXT_GATHERED_HEADING = "How the archive was made"
 _COVERAGE_TEXT_GATHERED_SOURCE_PREFIX = "The archive copies its text from the "
 _COVERAGE_TEXT_GATHERED_SOURCE_SUFFIX = ". The archive splits the text at each speaker heading so you can search individual speeches."
-_COVERAGE_TEXT_GATHERED_SPEAKERS_PARAGRAPH = 'The archive identifies speakers in two ways. First, it credits named speakers directly. Second, for a role such as "Mr Speaker" or "The Chairman", the archive credits whoever held that role at the time. If the role changed hands without a note in the record, that credit can be wrong.'
+_COVERAGE_TEXT_GATHERED_SPEAKERS_PARAGRAPH = 'The archive identifies speakers in two ways. First, it credits named speakers directly. Second, for a role such as "Mr Speaker" or "The Chairman", the archive credits whoever held the role at that time.'
 _COVERAGE_HOW_THIS_WAS_BUILT_LABEL = "How this was built"
 _COVERAGE_HOW_THIS_WAS_BUILT_SUFFIX = " explains the tools I used and how the work ran."
 # NOTE: the same as HOW_THIS_WAS_BUILT_URL in app/src/constants/coverage/constants.ts
@@ -407,12 +407,12 @@ _COVERAGE_ATTRIBUTION_HEADING = "How accurate it is"
 _COVERAGE_ATTRIBUTION_PARAGRAPH = f"In reports from 1955 to 2011, random checks found mistakes in {_ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs. For 2011 to 2025, the figure was {_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN}."
 _COVERAGE_GAPS_SECTION_ID = "gaps"
 _COVERAGE_GAPS_HEADING = "What's missing or could be wrong"
-_COVERAGE_GAPS_PARAGRAPH = "Most gaps and errors affect reports from before 10 September 2012. Some of the reports have missing text or words that run together, amongst other problems."
+_COVERAGE_GAPS_LINK_LABEL = "Most gaps and errors"
+_COVERAGE_GAPS_PARAGRAPH_SUFFIX = " affect reports from before 10 September 2012. Some of the reports have missing text or words that run together, amongst other problems."
 # NOTE: the same as CHECKS_AND_GAPS_URL in app/src/constants/coverage/constants.ts
 _COVERAGE_CHECKS_AND_GAPS_URL = (
     f"{_SOURCE_CODE_URL}/blob/master/docs/checks-and-gaps.md"
 )
-_COVERAGE_CHECKS_AND_GAPS_LABEL = "Checks, gaps, and corrections on GitHub"
 _COVERAGE_TERMS_HEADING = "Terms"
 _COVERAGE_TERMS_PREFIX = "These are the archive's words for its records and its "
 _COVERAGE_TERMS_SUFFIX = " types of report."
@@ -2072,8 +2072,8 @@ def _get_coverage_gaps_lines() -> list[str]:
         _get_coverage_section_heading_html(
             _COVERAGE_GAPS_SECTION_ID, _COVERAGE_GAPS_HEADING
         ),
-        f"<p>{escape(_COVERAGE_GAPS_PARAGRAPH)}</p>",
-        f"<p>{_get_link_html(_COVERAGE_CHECKS_AND_GAPS_URL, _COVERAGE_CHECKS_AND_GAPS_LABEL)}</p>",
+        f"<p>{_get_link_html(_COVERAGE_CHECKS_AND_GAPS_URL, _COVERAGE_GAPS_LINK_LABEL)}"
+        f"{escape(_COVERAGE_GAPS_PARAGRAPH_SUFFIX)}</p>",
     ]
 
 
