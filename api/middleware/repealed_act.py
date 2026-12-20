@@ -21,7 +21,7 @@ class RepealedAct:
     bill_ids: list[int]
 
 
-# NOTE: an Act off the statute book that a passed Bill names as the Act it repealed; one whose code is still in act is that Act's page
+# NOTE: an Act off the statute book that the scraper matched to a passed Bill by title (bill.repealed_act_url), so its Bills are ones that share its title, such as those that made or amended it, and seldom the one that repealed it; one whose code is still in act is that Act's page
 def get_sso_code_to_repealed_act(session: Session) -> dict[str, RepealedAct]:
     repealed_act_url_to_bill_ids = CRUDBill(
         session
