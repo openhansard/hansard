@@ -7,6 +7,7 @@ from sqlmodel import Session, col, select
 
 from database.act import Act
 from database.act_history_entry import ActHistoryEntry
+from database.acts_supplement_entry import ActsSupplementEntry
 from database.bill import Bill
 from database.engine import engine
 from database.repealed_act_entry import RepealedActEntry
@@ -199,6 +200,53 @@ _FOUNDING_BILL_DATA = _get_bill_data(
 _AMENDING_COMMENCEMENT_DATES = (date(1996, 9, 27), date(1997, 1, 1))
 
 
+_BILL_ID_TO_ACT_NUMBER = {2: "31/1996"}
+
+
+class _FakeActNumberBill:
+    def __init__(self, session: Session):
+        pass
+
+    def get_by_ids(self, bill_ids: list[int]) -> list[Bill]:
+        return [
+            Bill(
+                id=bill_id,
+                title="CRIMINAL PROCEDURE CODE (AMENDMENT) BILL",
+                first_sitting_date=datetime(1996, 7, 12),
+                last_sitting_date=datetime(1996, 8, 27),
+                is_passed=True,
+                act_number=_BILL_ID_TO_ACT_NUMBER.get(bill_id),
+            )
+            for bill_id in bill_ids
+        ]
+
+
+class _FakeEmptyActsSupplementEntry:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all_dated_by_act_numbers(
+        self, act_numbers: list[str]
+    ) -> list[ActsSupplementEntry]:
+        return []
+
+
+class _FakeActsSupplementEntry(_FakeEmptyActsSupplementEntry):
+    def get_all_dated_by_act_numbers(
+        self, act_numbers: list[str]
+    ) -> list[ActsSupplementEntry]:
+        return [
+            ActsSupplementEntry(
+                id=1,
+                printed_title="Criminal Procedure Code (Amendment) Act 1996",
+                printed_number="Act 31 of 1996",
+                act_number=act_number,
+                commencement_date=date(1996, 10, 1),
+            )
+            for act_number in act_numbers
+        ]
+
+
 class _FakeEmptyActHistoryEntry:
     def __init__(self, session: Session):
         pass
@@ -256,6 +304,10 @@ def test_a_dated_old_act_has_one_entry_holding_the_bill_that_made_it(
         act_service, "_get_bill_id_to_bill_data", _get_stub_bill_id_to_bill_data
     )
     monkeypatch.setattr(act_service, "CRUDActHistoryEntry", _FakeEmptyActHistoryEntry)
+    monkeypatch.setattr(act_service, "CRUDBill", _FakeActNumberBill)
+    monkeypatch.setattr(
+        act_service, "CRUDActsSupplementEntry", _FakeEmptyActsSupplementEntry
+    )
 
     act = act_service._get_repealed_act(
         _get_old_act(date(1955, 7, 1), "Ordinance 13 of 1955"), Session()
@@ -280,6 +332,10 @@ def test_an_amending_law_another_history_dates_is_an_entry_at_its_first_date(
         act_service, "_get_bill_id_to_bill_data", _get_stub_bill_id_to_bill_data
     )
     monkeypatch.setattr(act_service, "CRUDActHistoryEntry", _FakeActHistoryEntry)
+    monkeypatch.setattr(act_service, "CRUDBill", _FakeActNumberBill)
+    monkeypatch.setattr(
+        act_service, "CRUDActsSupplementEntry", _FakeActsSupplementEntry
+    )
 
     act = act_service._get_repealed_act(
         _get_old_act(date(1955, 7, 1), "Ordinance 13 of 1955"), Session()
@@ -300,6 +356,49 @@ def test_an_amending_law_another_history_dates_is_an_entry_at_its_first_date(
     assert act.bills == []
 
 
+def test_an_amending_law_no_history_dates_takes_its_acts_supplement_date(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        act_service, "_get_bill_id_to_bill_data", _get_stub_bill_id_to_bill_data
+    )
+    monkeypatch.setattr(act_service, "CRUDActHistoryEntry", _FakeEmptyActHistoryEntry)
+    monkeypatch.setattr(act_service, "CRUDBill", _FakeActNumberBill)
+    monkeypatch.setattr(
+        act_service, "CRUDActsSupplementEntry", _FakeActsSupplementEntry
+    )
+
+    act = act_service._get_repealed_act(_get_old_act(None, None), Session())
+
+    assert [
+        (entry.ordinal, entry.printed_law_number, entry.commencement_date, entry.bill)
+        for entry in act.entries
+    ] == [(2, "Act 31 of 1996", date(1996, 10, 1), _AMENDMENT_BILL_DATA)]
+    assert act.bills == [_FOUNDING_BILL_DATA]
+
+
+def test_an_old_act_with_no_stored_date_takes_its_bills_acts_supplement_date(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        act_service, "_get_bill_id_to_bill_data", _get_stub_bill_id_to_bill_data
+    )
+    monkeypatch.setitem(_BILL_ID_TO_ACT_NUMBER, 1, "13/1955")
+    monkeypatch.setattr(act_service, "CRUDActHistoryEntry", _FakeEmptyActHistoryEntry)
+    monkeypatch.setattr(act_service, "CRUDBill", _FakeActNumberBill)
+    monkeypatch.setattr(
+        act_service, "CRUDActsSupplementEntry", _FakeActsSupplementEntry
+    )
+
+    act = act_service._get_repealed_act(_get_old_act(None, None), Session())
+
+    assert [(entry.ordinal, entry.bill) for entry in act.entries] == [
+        (1, _FOUNDING_BILL_DATA),
+        (2, _AMENDMENT_BILL_DATA),
+    ]
+    assert act.bills == []
+
+
 def test_an_old_act_with_no_date_keeps_every_bill_and_has_no_entry(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -307,6 +406,10 @@ def test_an_old_act_with_no_date_keeps_every_bill_and_has_no_entry(
         act_service, "_get_bill_id_to_bill_data", _get_stub_bill_id_to_bill_data
     )
     monkeypatch.setattr(act_service, "CRUDActHistoryEntry", _FakeEmptyActHistoryEntry)
+    monkeypatch.setattr(act_service, "CRUDBill", _FakeActNumberBill)
+    monkeypatch.setattr(
+        act_service, "CRUDActsSupplementEntry", _FakeEmptyActsSupplementEntry
+    )
 
     act = act_service._get_repealed_act(_get_old_act(None, None), Session())
 

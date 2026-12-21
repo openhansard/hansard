@@ -5,11 +5,13 @@ from sqlmodel import Session
 
 from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
+from crud.acts_supplement_entry import CRUDActsSupplementEntry
 from crud.bill import CRUDBill
 from crud.bill_stage_line import CRUDBillStageLine
 from crud.repealed_act_entry import CRUDRepealedActEntry
 from database.act import Act
 from database.act_history_entry import ActHistoryEntry
+from database.acts_supplement_entry import ActsSupplementEntry
 from database.bill_stage_line import BillStageLine
 from database.report import Report
 from enums import ActHistoryEntryKind
@@ -227,17 +229,17 @@ def _get_repealed_act_bill_sort_key(bill_data: ActEntryBillData) -> tuple[int, s
     return (-bill_data.last_sitting_date.toordinal(), bill_data.bill_key)
 
 
-def _get_founding_bill_data(
-    bill_datas: list[ActEntryBillData],
-) -> Optional[ActEntryBillData]:
-    founding_bill_datas = [
-        bill_data
-        for bill_data in bill_datas
+def _get_founding_bill_id(
+    bill_id_to_bill_data: dict[int, ActEntryBillData],
+) -> Optional[int]:
+    founding_bill_ids = [
+        bill_id
+        for bill_id, bill_data in bill_id_to_bill_data.items()
         if _AMENDMENT_TITLE_PATTERN.search(bill_data.title) is None
     ]
-    if len(founding_bill_datas) != 1:
+    if len(founding_bill_ids) != 1:
         return None
-    return founding_bill_datas[0]
+    return founding_bill_ids[0]
 
 
 def _get_act_entry_data(
@@ -258,15 +260,68 @@ def _get_act_entry_data(
     )
 
 
-# NOTE: the entry of an Act off the statute book for the Act itself has the start date the scraper stores and the Bill that made it, the only linked Bill whose title does not say Amendment
+def _get_bill_id_to_acts_supplement_entry(
+    bill_ids: list[int], session: Session
+) -> dict[int, ActsSupplementEntry]:
+    bill_id_to_act_number = {
+        bill.id: bill.act_number
+        for bill in CRUDBill(session).get_by_ids(bill_ids)
+        if bill.act_number is not None
+    }
+    act_number_to_entry = {
+        entry.act_number: entry
+        for entry in CRUDActsSupplementEntry(session).get_all_dated_by_act_numbers(
+            sorted(set(bill_id_to_act_number.values()))
+        )
+    }
+    return {
+        bill_id: act_number_to_entry[act_number]
+        for bill_id, act_number in bill_id_to_act_number.items()
+        if act_number in act_number_to_entry
+    }
+
+
+def _get_acts_supplement_entry_data(
+    entry: ActsSupplementEntry, ordinal: int, bill_data: ActEntryBillData
+) -> ActEntryData:
+    return ActEntryData(
+        ordinal=ordinal,
+        kind=ActHistoryEntryKind.ACT,
+        printed_title=entry.printed_title,
+        printed_law_number=entry.printed_number,
+        printed_bill_number=None,
+        first_reading_date=None,
+        second_reading_date=None,
+        third_reading_date=None,
+        commencement_date=entry.commencement_date,
+        bill_link_source=None,
+        bill=bill_data,
+    )
+
+
+# NOTE: the entry of an Act off the statute book for the Act itself has the start date the scraper stores for the Act and the Bill that made it, the only linked Bill whose title does not say Amendment. An Act with no such date takes the one its Bill's Acts Supplement page prints.
 def _get_founding_entries(
-    repealed_act: RepealedAct, bill_datas: list[ActEntryBillData]
+    repealed_act: RepealedAct,
+    bill_id_to_bill_data: dict[int, ActEntryBillData],
+    bill_id_to_acts_supplement_entry: dict[int, ActsSupplementEntry],
 ) -> list[ActEntryData]:
+    founding_bill_id = _get_founding_bill_id(bill_id_to_bill_data)
     if (
         repealed_act.commencement_date is None
         or repealed_act.commencement_law_number is None
     ):
-        return []
+        if (
+            founding_bill_id is None
+            or founding_bill_id not in bill_id_to_acts_supplement_entry
+        ):
+            return []
+        return [
+            _get_acts_supplement_entry_data(
+                bill_id_to_acts_supplement_entry[founding_bill_id],
+                _FOUNDING_ENTRY_ORDINAL,
+                bill_id_to_bill_data[founding_bill_id],
+            )
+        ]
     is_ordinance = repealed_act.commencement_law_number.startswith(
         _ORDINANCE_LAW_NUMBER_START
     )
@@ -286,30 +341,60 @@ def _get_founding_entries(
             third_reading_date=None,
             commencement_date=repealed_act.commencement_date,
             bill_link_source=None,
-            bill=_get_founding_bill_data(bill_datas),
+            bill=_get_linked_bill_data(founding_bill_id, bill_id_to_bill_data),
         )
     ]
 
 
-# NOTE: SSO keeps no Legislative History for an Act off the statute book, but the history of a current Act, often the one that replaced it, can list the laws that amended it, with their start dates. A law two histories list, or that has two dates, takes its first date.
-def _get_amending_entries(
-    bill_id_to_bill_data: dict[int, ActEntryBillData], session: Session
-) -> list[ActEntryData]:
+def _get_bill_id_to_first_history_entry(
+    bill_ids: list[int], session: Session
+) -> dict[int, ActHistoryEntry]:
     bill_id_to_entry: dict[int, ActHistoryEntry] = {}
-    for entry in CRUDActHistoryEntry(session).get_all_dated_by_bill_ids(
-        sorted(
-            bill_id
-            for bill_id, bill_data in bill_id_to_bill_data.items()
-            if _AMENDMENT_TITLE_PATTERN.search(bill_data.title) is not None
-        )
-    ):
+    for entry in CRUDActHistoryEntry(session).get_all_dated_by_bill_ids(bill_ids):
         if entry.bill_id is not None:
             bill_id_to_entry.setdefault(entry.bill_id, entry)
+    return bill_id_to_entry
+
+
+# NOTE: SSO keeps no Legislative History for an Act off the statute book, but the history of a current Act, often the one that replaced it, can list the laws that amended it, with their start dates. A law two histories list, or that has two dates, takes its first date. A law no history dates takes the date the scraper stores from the law's own Acts Supplement page.
+def _get_amending_entries(
+    bill_id_to_bill_data: dict[int, ActEntryBillData],
+    bill_id_to_acts_supplement_entry: dict[int, ActsSupplementEntry],
+    session: Session,
+) -> list[ActEntryData]:
+    amending_bill_ids = sorted(
+        bill_id
+        for bill_id, bill_data in bill_id_to_bill_data.items()
+        if _AMENDMENT_TITLE_PATTERN.search(bill_data.title) is not None
+    )
+    bill_id_to_history_entry = _get_bill_id_to_first_history_entry(
+        amending_bill_ids, session
+    )
+    acts_supplement_bill_ids = [
+        bill_id
+        for bill_id in amending_bill_ids
+        if bill_id not in bill_id_to_history_entry
+        and bill_id in bill_id_to_acts_supplement_entry
+    ]
+    first_ordinal = _FOUNDING_ENTRY_ORDINAL + 1
     return [
-        _get_act_entry_data(entry, ordinal, bill_id_to_bill_data[bill_id])
-        for ordinal, (bill_id, entry) in enumerate(
-            bill_id_to_entry.items(), start=_FOUNDING_ENTRY_ORDINAL + 1
-        )
+        *[
+            _get_act_entry_data(entry, ordinal, bill_id_to_bill_data[bill_id])
+            for ordinal, (bill_id, entry) in enumerate(
+                bill_id_to_history_entry.items(), start=first_ordinal
+            )
+        ],
+        *[
+            _get_acts_supplement_entry_data(
+                bill_id_to_acts_supplement_entry[bill_id],
+                ordinal,
+                bill_id_to_bill_data[bill_id],
+            )
+            for ordinal, bill_id in enumerate(
+                acts_supplement_bill_ids,
+                start=first_ordinal + len(bill_id_to_history_entry),
+            )
+        ],
     ]
 
 
@@ -318,9 +403,16 @@ def _get_repealed_act(repealed_act: RepealedAct, session: Session) -> GetActResp
     bill_datas = sorted(
         bill_id_to_bill_data.values(), key=_get_repealed_act_bill_sort_key
     )
+    bill_id_to_acts_supplement_entry = _get_bill_id_to_acts_supplement_entry(
+        sorted(bill_id_to_bill_data), session
+    )
     entries = [
-        *_get_founding_entries(repealed_act, bill_datas),
-        *_get_amending_entries(bill_id_to_bill_data, session),
+        *_get_founding_entries(
+            repealed_act, bill_id_to_bill_data, bill_id_to_acts_supplement_entry
+        ),
+        *_get_amending_entries(
+            bill_id_to_bill_data, bill_id_to_acts_supplement_entry, session
+        ),
     ]
     entry_bills = [entry.bill for entry in entries]
     return GetActResponse(

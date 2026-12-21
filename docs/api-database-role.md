@@ -115,6 +115,13 @@ GRANT SELECT (id, printed_title, link, commencement_date, commencement_law_numbe
 ```
 Check as `hansard_api`: `SELECT id, printed_title, link, commencement_date, commencement_law_number FROM repealedactentry LIMIT 1;` runs; `SELECT sso_code FROM repealedactentry LIMIT 1;` fails with "permission denied for table repealedactentry".
 
+### Start dates from the Acts Supplement
+Requires migration `b7d4e2a91c56` (the `commencement_date` column); `bill.act_number` uses `bill`'s existing grant. Run before deploy, or every page of an Act off the statute book fails (other Act pages do not read `actssupplemententry` and still work).
+```sql
+GRANT SELECT (id, printed_title, printed_number, act_number, commencement_date) ON actssupplemententry TO hansard_api;
+```
+Check as `hansard_api`: `SELECT id, printed_title, printed_number, act_number, commencement_date FROM actssupplemententry LIMIT 1;` runs; `SELECT link FROM actssupplemententry LIMIT 1;` fails with "permission denied for table actssupplemententry".
+
 ### Acts linked to a Bill by rule
 Migration `33a249e16f28` adds `act.bill_id`. No grant is needed because `act` already has a whole-table grant, but the migration must run before deploy because every read of `act` selects `bill_id`. Without it, every Act page, the Acts index, the sitemap, the `act` search filter, and the report page of every Bill debate fail.
 

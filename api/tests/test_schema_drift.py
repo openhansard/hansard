@@ -4,6 +4,7 @@ from sqlmodel import Session, SQLModel, select
 
 from database.act import Act
 from database.act_history_entry import ActHistoryEntry
+from database.acts_supplement_entry import ActsSupplementEntry
 from database.attached_file import AttachedFile
 from database.attached_file_address_check import AttachedFileAddressCheck
 from database.attached_file_pointer import AttachedFilePointer
@@ -62,6 +63,7 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
     [
         Act,
         ActHistoryEntry,
+        ActsSupplementEntry,
         AttachedFile,
         AttachedFileAddressCheck,
         AttachedFilePointer,
