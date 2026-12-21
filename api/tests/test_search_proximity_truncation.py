@@ -174,6 +174,7 @@ def _get_count(session: Session, query: str) -> int:
         excluded_report_ids=[],
         report_ids=None,
         limit=_COUNT_LIMIT,
+        is_planned_for_every_match=False,
     )
 
 

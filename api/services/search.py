@@ -306,6 +306,7 @@ def _get_newest_first_speech_matches(
     report_ids: Optional[list[int]],
     limit: int,
     offset: int,
+    page_end_report_count: Optional[int],
     session: Session,
 ) -> _SpeechMatches:
     # NOTE: newest first is the latest Parliament's matches and then the older ones, so each range is counted up to what is left of the cap to place the page's offset in it, and the walk stops once it holds the page and 1,001 matches, so a common word reads and sorts only the latest Parliament's matches; the cap grows to the page's end when a page size above 20 reaches past the 1,001st match
@@ -319,7 +320,13 @@ def _get_newest_first_speech_matches(
     for date_range in _get_newest_first_date_ranges(
         parliament_number, date_from, date_to, session
     ):
-        if is_counted_from_selected_rows:
+        # NOTE: a page grouped by report needs no older speeches once the latest Parliament holds more reports than the page ends at, because a report sits in one range; only the count is left, and counting stops at the cap, where fetching a report list's older matches reads and sorts all of them: minister under Health fetched 4,926 to keep 307; with no report list and no person the index already returns them newest first and stops
+        is_page_filled = (
+            page_end_report_count is not None
+            and report_ids is not None
+            and len({speech.report_id for speech in speeches}) > page_end_report_count
+        )
+        if is_counted_from_selected_rows and not is_page_filled:
             range_speeches = CRUDSpeech(session).get_all_by_query_filtered(
                 query,
                 parliament_number,
@@ -350,9 +357,14 @@ def _get_newest_first_speech_matches(
                 excluded_report_ids,
                 report_ids,
                 match_limit - match_count,
+                is_page_filled,
             )
             range_offset = max(offset - match_count, 0)
-            if len(speeches) < limit and range_offset < range_match_count:
+            if (
+                not is_page_filled
+                and len(speeches) < limit
+                and range_offset < range_match_count
+            ):
                 speeches.extend(
                     CRUDSpeech(session).get_all_by_query_filtered(
                         query,
@@ -526,6 +538,7 @@ def _get_speech_match_count(
         report_ids,
         0,
         0,
+        None,
         session,
     ).match_count
 
@@ -643,6 +656,7 @@ def _get_speech_page(
             report_ids,
             page_size + 1,
             (page - 1) * page_size,
+            None,
             session,
         )
         speeches = newest_first_speech_matches.speeches
@@ -697,6 +711,7 @@ def _get_first_speech_matches(
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
     sort: SearchSort,
+    page_end_report_count: int,
     session: Session,
 ) -> _SpeechMatches:
     if sort == SearchSort.DATE and not _is_query_without_search_words(query):
@@ -712,6 +727,7 @@ def _get_first_speech_matches(
             report_ids,
             _MAX_COUNTED_MATCHES + 1,
             0,
+            page_end_report_count,
             session,
         )
     speeches = _get_speeches(
@@ -759,6 +775,7 @@ def _get_speech_page_grouped_by_report(
         excluded_report_ids,
         report_ids,
         sort,
+        page * page_size,
         session,
     )
     report_id_to_speeches: dict[Optional[int], list[Speech]] = {}

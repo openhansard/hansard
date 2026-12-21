@@ -626,6 +626,7 @@ class CRUDSpeech:
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
         limit: int,
+        is_planned_for_every_match: bool,
     ) -> int:
         query_filters = _get_query_filters(
             query,
@@ -644,15 +645,17 @@ class CRUDSpeech:
             query_filters.extend(
                 _get_parliament_sitting_date_filters(parliament_number)
             )
-        matching_ids = (
-            _get_with_report_required(
-                select(Speech.id),
-                parliament_number is not None,
-            )
-            .where(*query_filters)
-            .limit(limit)
+        matching_ids = _get_with_report_required(
+            select(Speech.id),
+            parliament_number is not None,
+        ).where(*query_filters)
+        if is_planned_for_every_match:
+            # NOTE: materialized, so Postgres plans to find every match and still stops at the limit; planned for the limit, it walked every match of the word looking for the few in the report list, and housing under Health read 61,800 buffers instead of 2,700; not for every count, because it reads the whole index entry of each word first, which cost a list of 16 words about 0.6 s
+            query_matches = matching_ids.cte("query_match").prefix_with("MATERIALIZED")
+            matching_ids = select(query_matches.c.id)
+        statement = select(func.count()).select_from(
+            matching_ids.limit(limit).subquery()
         )
-        statement = select(func.count()).select_from(matching_ids.subquery())
         return self.session.exec(statement).one()
 
     def get_count_filtered(
