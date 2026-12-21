@@ -200,10 +200,15 @@ function getBillEventsOldestFirst(
   )
 }
 
-export function getBillReadingsNewestFirst(
-  bill: ActEntryBillData
+// NOTE: Bills with no entry list their readings by date, so two Bills before the House at once interleave.
+function getReadingsWithoutEntryOldestFirst(
+  bills: ActEntryBillData[]
 ): ReadingActEvent[] {
-  return getBillEventsOldestFirst(bill, null).reverse()
+  return bills
+    .flatMap((bill) => getBillEventsOldestFirst(bill, null))
+    .sort((a, b) =>
+      getReadingEventDate(a).localeCompare(getReadingEventDate(b))
+    )
 }
 
 export function getEntryEvent(
@@ -226,10 +231,10 @@ function getEntryEventsOldestFirst(entry: ActEntryData): ActEvent[] {
   return [...readingEvents, getEntryEvent(entry)]
 }
 
-// NOTE: every reading and every entry is one event, newest first by its own date, so a backdated In force falls below its readings. An entry the record gives no date sits just above the entry before it in the record. On one date, a later entry comes first, and an entry's own event comes above its readings. The Bill linked to the Act itself, for an Act the record gives no history, comes after every entry.
+// NOTE: every reading and every entry is one event, newest first by its own date, so a backdated In force falls below its readings. An entry the record gives no date sits just above the entry before it in the record. On one date, a later entry comes first, and an entry's own event comes above its readings. The Bills linked to the Act itself, for an Act the record gives no history, come after every entry.
 export function getActEventsNewestFirst(
   entries: ActEntryData[],
-  bill: ActEntryBillData | null
+  billsWithoutEntry: ActEntryBillData[]
 ): ActEvent[] {
   let previousEntryDate = ''
   const datedEvents = [...entries]
@@ -245,13 +250,9 @@ export function getActEventsNewestFirst(
             : entryDate,
       }))
     })
-  const billEvents =
-    bill === null
-      ? []
-      : getBillEventsOldestFirst(bill, null).map((event) => ({
-          event,
-          date: getReadingEventDate(event),
-        }))
+  const billEvents = getReadingsWithoutEntryOldestFirst(billsWithoutEntry).map(
+    (event) => ({ event, date: getReadingEventDate(event) })
+  )
   return [...datedEvents, ...billEvents]
     .map((datedEvent, recordIndex) => ({ ...datedEvent, recordIndex }))
     .sort(
@@ -260,10 +261,10 @@ export function getActEventsNewestFirst(
     .map(({ event }) => event)
 }
 
-// NOTE: the Act page groups by the entry that brought the law in force. Each group holds that entry and the readings of its Bill, newest first. Groups follow the entry order of the event list. The Bill linked to the Act itself, for an Act the record gives no history, is a last group with no entry.
+// NOTE: the Act page groups by the entry that brought the law in force. Each group holds that entry and the readings of its Bill, newest first. Groups follow the entry order of the event list. The Bills linked to the Act itself, for an Act the record gives no history, are a last group with no entry.
 export function getActGroupsNewestFirst(
   entries: ActEntryData[],
-  bill: ActEntryBillData | null
+  billsWithoutEntry: ActEntryBillData[]
 ): ActGroup[] {
   let previousEntryDate = ''
   const groups = [...entries]
@@ -283,10 +284,13 @@ export function getActGroupsNewestFirst(
           ? []
           : getBillEventsOldestFirst(entry.bill, entry.ordinal).reverse(),
     }))
-  if (bill === null) return groups
+  if (billsWithoutEntry.length === 0) return groups
   return [
     ...groups,
-    { entry: null, readings: getBillEventsOldestFirst(bill, null).reverse() },
+    {
+      entry: null,
+      readings: getReadingsWithoutEntryOldestFirst(billsWithoutEntry).reverse(),
+    },
   ]
 }
 
@@ -333,7 +337,7 @@ export function findOriginalEntryOrdinal(
   entries: ActEntryData[]
 ): number | null {
   const actName = normaliseLawName(actTitle)
-  const namedEntries = getActEventsNewestFirst(entries, null)
+  const namedEntries = getActEventsNewestFirst(entries, [])
     .filter((event) => event.kind !== ActEventKind.READING)
     .map((event) => event.entry)
     .filter(

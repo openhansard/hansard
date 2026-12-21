@@ -7,7 +7,6 @@ import { NoticeEmptyActEvents } from '@/components/acts/NoticeEmptyActEvents'
 import { NoticeErrorAct } from '@/components/acts/NoticeErrorAct'
 import { NoticeNotFoundAct } from '@/components/acts/NoticeNotFoundAct'
 import { RowActRepeal } from '@/components/acts/RowActEvent'
-import { RowActBill } from '@/components/acts/RowActGroup'
 import { SkeletonAct } from '@/components/acts/SkeletonAct'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { LinkExternal } from '@/components/layout/LinkExternal'
@@ -69,7 +68,8 @@ export const Route = createFileRoute('/acts/$ssoCode')({
     }
 
     const { data } = act
-    const events = getActEventsNewestFirst(data.entries, data.bill)
+    const billsWithoutEntry = data.bill === null ? data.bills : [data.bill]
+    const events = getActEventsNewestFirst(data.entries, billsWithoutEntry)
     const eventCounts = countActEventsByKind(events)
     const availableKinds = getAvailableActEventKinds(eventCounts)
     const tab = parseActEventTab(kind, availableKinds)
@@ -154,20 +154,16 @@ export const Route = createFileRoute('/acts/$ssoCode')({
               )}
             </div>
           )}
-          {data.bills.length > 0 ? (
-            <ol>
-              {repealRow}
-              {data.bills.map((bill) => (
-                <RowActBill key={bill.bill_key} bill={bill} />
-              ))}
-            </ol>
-          ) : events.length === 0 ? (
+          {events.length === 0 ? (
             <NoticeEmptyActEvents />
           ) : (
             <TabsContent value={tab}>
               <ListActEvents
                 events={events}
-                groups={getActGroupsNewestFirst(data.entries, data.bill)}
+                groups={getActGroupsNewestFirst(
+                  data.entries,
+                  billsWithoutEntry
+                )}
                 tab={tab}
                 actTitle={data.title}
                 originalOrdinal={findOriginalEntryOrdinal(

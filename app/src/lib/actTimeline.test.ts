@@ -1,4 +1,8 @@
-import type { ActEntryData, ActEntryReportData } from '@/api/acts/getAct'
+import type {
+  ActEntryBillData,
+  ActEntryData,
+  ActEntryReportData,
+} from '@/api/acts/getAct'
 import type { SelectCommitteeReportData } from '@/api/reports/getReport'
 import { ActEventKind } from '@/constants/acts/enums'
 import { ActHistoryEntryKind, BillStage } from '@/constants/bills/enums'
@@ -85,6 +89,10 @@ function buildEntry(
             select_committee_reports: options.selectCommitteeReports ?? [],
           },
   }
+}
+
+function listBills(...bills: (ActEntryBillData | null)[]): ActEntryBillData[] {
+  return bills.filter((bill) => bill !== null)
 }
 
 function describeEvent(event: ActEvent): string {
@@ -246,7 +254,7 @@ describe('getActEventsNewestFirst', () => {
         ],
       }),
     ]
-    expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
+    expect(getActEventsNewestFirst(entries, []).map(describeEvent)).toEqual([
       'in-force 2',
       'first-2003',
       'in-force 1',
@@ -265,7 +273,7 @@ describe('getActEventsNewestFirst', () => {
         ],
       }),
     ]
-    expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
+    expect(getActEventsNewestFirst(entries, []).map(describeEvent)).toEqual([
       'third',
       'first',
       'in-force 1',
@@ -281,7 +289,7 @@ describe('getActEventsNewestFirst', () => {
       }),
       buildEntry(3, 'Later', { commencementDate: '1990-01-01' }),
     ]
-    expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
+    expect(getActEventsNewestFirst(entries, []).map(describeEvent)).toEqual([
       'in-force 3',
       'in-force 2',
       'in-force 1',
@@ -298,7 +306,7 @@ describe('getActEventsNewestFirst', () => {
         ],
       }),
     ]
-    expect(getActEventsNewestFirst(entries, null).map(describeEvent)).toEqual([
+    expect(getActEventsNewestFirst(entries, []).map(describeEvent)).toEqual([
       'in-force 1',
       'closes',
       'opens',
@@ -314,7 +322,7 @@ describe('getActEventsNewestFirst', () => {
         ],
       }),
     ]
-    const newestReadings = getActEventsNewestFirst(entries, null)
+    const newestReadings = getActEventsNewestFirst(entries, [])
       .filter((event) => 'isNewestReading' in event && event.isNewestReading)
       .map(describeEvent)
     expect(newestReadings).toEqual(['third'])
@@ -337,7 +345,7 @@ describe('getActEventsNewestFirst', () => {
         selectCommitteeReports: [buildSelectCommitteeReport(336, '1996-08-15')],
       }),
     ]
-    const events = getActEventsNewestFirst(entries, null)
+    const events = getActEventsNewestFirst(entries, [])
     expect(events.map(describeEvent)).toEqual([
       'in-force 1',
       'third-pass',
@@ -370,7 +378,7 @@ describe('getActEventsNewestFirst', () => {
         selectCommitteeReports: [buildSelectCommitteeReport(12, '1969-12-23')],
       }),
     ]
-    const events = getActEventsNewestFirst(entries, null)
+    const events = getActEventsNewestFirst(entries, [])
     expect(events.map(describeEvent).slice(0, 3)).toEqual([
       'in-force 1',
       'third',
@@ -392,7 +400,7 @@ describe('getActEventsNewestFirst', () => {
         selectCommitteeReports: [buildSelectCommitteeReport(336, '2003-01-15')],
       }),
     ]
-    const newestReadings = getActEventsNewestFirst(entries, null)
+    const newestReadings = getActEventsNewestFirst(entries, [])
       .filter((event) => 'isNewestReading' in event && event.isNewestReading)
       .map(describeEvent)
     expect(newestReadings).toEqual(['third'])
@@ -409,7 +417,7 @@ describe('getActEventsNewestFirst', () => {
         ),
       ],
     })
-    const events = getActEventsNewestFirst([], bill)
+    const events = getActEventsNewestFirst([], listBills(bill))
     expect(events.map(describeEvent)).toEqual(['second-third', 'first'])
     expect(countActEventsByKind(events)).toEqual({
       [ActEventKind.READING]: 2,
@@ -429,7 +437,7 @@ describe('event kind filter', () => {
       commencementDate: '2021-12-31',
     }),
   ]
-  const counts = countActEventsByKind(getActEventsNewestFirst(entries, null))
+  const counts = countActEventsByKind(getActEventsNewestFirst(entries, []))
   const availableKinds = getAvailableActEventKinds(counts)
 
   it('counts each kind and offers only the kinds the Act has', () => {
@@ -458,7 +466,7 @@ describe('event kind filter', () => {
           ],
         }),
       ],
-      null
+      []
     )
     const selectCommitteeCounts = countActEventsByKind(selectCommitteeEvents)
     expect(selectCommitteeCounts).toEqual({
@@ -517,7 +525,7 @@ describe('getActGroupsNewestFirst', () => {
           commencementDate: '2021-12-31',
         }),
       ],
-      null
+      []
     )
     expect(
       groups.map(({ entry, readings }) => [
@@ -538,7 +546,7 @@ describe('getActGroupsNewestFirst', () => {
           reports: [buildReport('2002-10-31', [BillStage.FIRST_READING], 'a')],
         }),
       ],
-      null
+      []
     )
     expect(groups.map(({ entry }) => entry?.ordinal)).toEqual([1])
     expect(groups[0].readings.map(describeEvent)).toEqual(['a'])
@@ -551,7 +559,7 @@ describe('getActGroupsNewestFirst', () => {
         buildEntry(2, 'B Act 2002', { commencementDate: '2003-01-01' }),
         buildEntry(3, 'C Act 2003', { commencementDate: null }),
       ],
-      null
+      []
     )
     expect(groups.map(({ entry }) => entry?.ordinal)).toEqual([3, 2, 1])
   })
@@ -563,10 +571,36 @@ describe('getActGroupsNewestFirst', () => {
         buildReport('2024-11-12', [BillStage.THIRD_READING], 'third'),
       ],
     })
-    const groups = getActGroupsNewestFirst([], bill)
+    const groups = getActGroupsNewestFirst([], listBills(bill))
     expect(groups).toHaveLength(1)
     expect(groups[0].entry).toBeNull()
     expect(groups[0].readings.map(describeEvent)).toEqual(['third', 'first'])
+  })
+
+  it('lists the readings of two overlapping Bills by date in one group', () => {
+    const older = buildEntry(1, 'Merchant Shipping Act', {
+      reports: [
+        buildReport('1980-03-01', [BillStage.FIRST_READING], 'older-first'),
+        buildReport('1980-07-01', [BillStage.THIRD_READING], 'older-third'),
+      ],
+    })
+    const newer = buildEntry(2, 'Merchant Shipping Act', {
+      reports: [
+        buildReport('1980-05-01', [BillStage.FIRST_READING], 'newer-first'),
+        buildReport('1980-09-01', [BillStage.THIRD_READING], 'newer-third'),
+      ],
+    })
+    const groups = getActGroupsNewestFirst(
+      [],
+      listBills(newer.bill, older.bill)
+    )
+    expect(groups).toHaveLength(1)
+    expect(groups[0].readings.map(describeEvent)).toEqual([
+      'newer-third',
+      'older-third',
+      'newer-first',
+      'older-first',
+    ])
   })
 })
 

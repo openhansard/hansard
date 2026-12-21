@@ -1,4 +1,4 @@
-import type { ActEntryBillData, ActEntryData } from '@/api/acts/getAct'
+import type { ActEntryData } from '@/api/acts/getAct'
 import {
   BodyInForce,
   CaptionInForce,
@@ -19,7 +19,7 @@ import {
   VISITED_EMPHASISED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import type { ReadingActEvent } from '@/lib/actTimeline'
-import { getBillReadingsNewestFirst, getEntryEvent } from '@/lib/actTimeline'
+import { getEntryEvent } from '@/lib/actTimeline'
 import { formatSittingDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
@@ -169,38 +169,6 @@ export function RowActGroup({ group, actTitle, isOriginal }: RowActGroupProps) {
         isOriginal={isOriginal}
         isBillLinkOnReadingsOnPhones={billTextUrlOnReadings !== null}
       />
-      <ListSubRowReadings
-        readings={readings}
-        billTextUrl={billTextUrlOnReadings}
-      />
-    </ItemDated>
-  )
-}
-
-// NOTE: an Act off the statute book has no history entries, so each of its Bills is a row like an entry with readings: the Bill's title, then its readings newest first.
-export function RowActBill({ bill }: { bill: ActEntryBillData }) {
-  const readings = getBillReadingsNewestFirst(bill)
-  const billTextUrlOnReadings = getBillTextUrlOnReadings(
-    readings,
-    bill.bill_text_url
-  )
-  return (
-    <ItemDated
-      markerClassName={TIMELINE_DATED_HOLLOW_MARKER_CLASS_NAME}
-      date={null}
-      caption={null}
-    >
-      <span className={TIMELINE_TITLE_CLASS_NAME}>{bill.title}</span>
-      {bill.bill_text_url !== null && (
-        <span
-          className={cn(
-            'basis-full',
-            billTextUrlOnReadings !== null && 'max-sm:hidden'
-          )}
-        >
-          <LinkProposedBill href={bill.bill_text_url} />
-        </span>
-      )}
       <ListSubRowReadings
         readings={readings}
         billTextUrl={billTextUrlOnReadings}
