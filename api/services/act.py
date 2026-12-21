@@ -5,6 +5,7 @@ from sqlmodel import Session
 
 from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
+from crud.bill import CRUDBill
 from crud.bill_stage_line import CRUDBillStageLine
 from crud.repealed_act_entry import CRUDRepealedActEntry
 from database.act import Act
@@ -27,6 +28,7 @@ from middleware.takedown import get_taken_down_report_ids
 from schemas.act import (
     ActEntryBillData,
     ActEntryData,
+    ActEntryLinkedBillData,
     ActEntryReportData,
     ActSummaryData,
     GetActResponse,
@@ -133,12 +135,12 @@ def _get_bill_ids(
     )
 
 
-def _get_bill_data(
+def _get_bill_data_without_lapsed_bills(
     visible_bill: VisibleBill,
     sprs_report_id_to_stage_lines: dict[str, list[BillStageLine]],
     select_committee_reports: list[SelectCommitteeReportData],
-) -> ActEntryBillData:
-    return ActEntryBillData(
+) -> ActEntryLinkedBillData:
+    return ActEntryLinkedBillData(
         bill_key=visible_bill.bill_key,
         title=visible_bill.bill.title,
         first_sitting_date=visible_bill.bill.first_sitting_date.date(),
@@ -159,12 +161,16 @@ def _get_bill_data(
     )
 
 
+# NOTE: a Bill that lapsed travels with the Bill that passed in its place (bill.passed_bill_id), so every page that shows the passed Bill shows it too. Both are read in the same few queries, and a lapsed Bill whose reports are all taken down is left out like any other Bill.
 def _get_bill_id_to_bill_data(
     bill_ids: list[int], session: Session
 ) -> dict[int, ActEntryBillData]:
     taken_down_report_ids = get_taken_down_report_ids(session)
+    lapsed_bills = CRUDBill(session).get_all_by_passed_bill_ids(bill_ids)
     bill_id_to_visible_bill = get_bill_id_to_visible_bill(
-        bill_ids, taken_down_report_ids, session
+        sorted({*bill_ids, *[lapsed_bill.id for lapsed_bill in lapsed_bills]}),
+        taken_down_report_ids,
+        session,
     )
     bill_id_to_select_committee_reports = get_bill_id_to_select_committee_reports(
         sorted(bill_id_to_visible_bill), session
@@ -179,13 +185,33 @@ def _get_bill_id_to_bill_data(
         sprs_report_id_to_stage_lines.setdefault(stage_line.sprs_report_id, []).append(
             stage_line
         )
+    passed_bill_id_to_lapsed_bill_datas: dict[int, list[ActEntryLinkedBillData]] = {}
+    for lapsed_bill in lapsed_bills:
+        lapsed_visible_bill = bill_id_to_visible_bill.get(lapsed_bill.id)
+        if lapsed_visible_bill is None or lapsed_bill.passed_bill_id is None:
+            continue
+        passed_bill_id_to_lapsed_bill_datas.setdefault(
+            lapsed_bill.passed_bill_id, []
+        ).append(
+            _get_bill_data_without_lapsed_bills(
+                lapsed_visible_bill,
+                sprs_report_id_to_stage_lines,
+                bill_id_to_select_committee_reports.get(lapsed_bill.id, []),
+            )
+        )
     return {
-        bill_id: _get_bill_data(
-            visible_bill,
-            sprs_report_id_to_stage_lines,
-            bill_id_to_select_committee_reports.get(bill_id, []),
+        bill_id: ActEntryBillData(
+            **dict(
+                _get_bill_data_without_lapsed_bills(
+                    visible_bill,
+                    sprs_report_id_to_stage_lines,
+                    bill_id_to_select_committee_reports.get(bill_id, []),
+                )
+            ),
+            lapsed_bills=passed_bill_id_to_lapsed_bill_datas.get(bill_id, []),
         )
         for bill_id, visible_bill in bill_id_to_visible_bill.items()
+        if bill_id in bill_ids
     }
 
 

@@ -25,7 +25,7 @@ class ActEntryReportData(BaseModel):
     stages: list[BillStage]
 
 
-class ActEntryBillData(BaseModel):
+class ActEntryLinkedBillData(BaseModel):
     bill_key: str
     title: str
     first_sitting_date: date
@@ -35,6 +35,10 @@ class ActEntryBillData(BaseModel):
     act_count: int
     reports: list[ActEntryReportData]
     select_committee_reports: list[SelectCommitteeReportData]
+
+
+class ActEntryBillData(ActEntryLinkedBillData):
+    lapsed_bills: list[ActEntryLinkedBillData]
 
 
 class ActEntryData(BaseModel):

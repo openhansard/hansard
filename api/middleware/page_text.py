@@ -1,6 +1,6 @@
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
@@ -51,6 +51,7 @@ from exceptions.sitting import SittingNotFoundException
 from schemas.act import (
     ActEntryBillData,
     ActEntryData,
+    ActEntryLinkedBillData,
     ActEntryReportData,
     GetActResponse,
 )
@@ -592,6 +593,7 @@ _APPENDIX_LABEL = "Appendix"
 _APPENDIX_TITLE_PATTERN = re.compile(r"^appendix\b", re.IGNORECASE)
 _IN_FORCE_LABEL = "In force"
 _BACKDATED_LABEL = "backdated"
+_LAPSED_LABEL = "Lapsed"
 _ORIGINAL_LABEL = "Original"
 _NO_ACT_EVENT_DATE = ""
 _MEMBERSHIPS_HEADING = "Memberships"
@@ -2393,11 +2395,12 @@ def _get_person_html(
 
 @dataclass(frozen=True)
 class _ActReadingEvent:
-    bill: ActEntryBillData
+    bill: ActEntryLinkedBillData
     report: ActEntryReportData
     label: str
     sort_date: str
     is_newest_reading: bool
+    is_lapsed_bill_newest: bool
     bill_text_url: Optional[str]
 
 
@@ -2406,6 +2409,7 @@ class _ActSelectCommitteeEvent:
     bill_title: str
     select_committee_report: SelectCommitteeReportData
     sort_date: str
+    is_lapsed_bill_newest: bool
 
 
 @dataclass(frozen=True)
@@ -2487,7 +2491,9 @@ def _get_first_reading_index(reports: list[ActEntryReportData]) -> Optional[int]
     return None
 
 
-def _get_act_bill_events_oldest_first(bill: ActEntryBillData) -> list[_ActEvent]:
+def _get_act_bill_events_oldest_first(
+    bill: ActEntryLinkedBillData, is_lapsed: bool
+) -> list[_ActEvent]:
     reports = sorted(bill.reports, key=lambda report: report.sitting_date)
     first_reading_index = _get_first_reading_index(reports)
     reading_events: list[_ActEvent] = [
@@ -2496,7 +2502,8 @@ def _get_act_bill_events_oldest_first(bill: ActEntryBillData) -> list[_ActEvent]
             report=report,
             label=_get_act_reading_label(report, reports[:index]),
             sort_date=report.sitting_date.isoformat(),
-            is_newest_reading=index == len(reports) - 1,
+            is_newest_reading=not is_lapsed and index == len(reports) - 1,
+            is_lapsed_bill_newest=False,
             bill_text_url=bill.bill_text_url if index == first_reading_index else None,
         )
         for index, report in enumerate(reports)
@@ -2506,25 +2513,45 @@ def _get_act_bill_events_oldest_first(bill: ActEntryBillData) -> list[_ActEvent]
             bill_title=bill.title,
             select_committee_report=select_committee_report,
             sort_date=select_committee_report.presentation_date.isoformat(),
+            is_lapsed_bill_newest=False,
         )
         for select_committee_report in bill.select_committee_reports
     ]
-    return sorted(
+    events = sorted(
         [*select_committee_events, *reading_events], key=attrgetter("sort_date")
     )
+    if is_lapsed and events != []:
+        events[-1] = replace(events[-1], is_lapsed_bill_newest=True)
+    return events
 
 
 def _get_act_entry_events(entry: ActEntryData, entry_date_text: str) -> list[_ActEvent]:
     legislation_event = _ActLegislationEvent(entry=entry, sort_date=entry_date_text)
     if entry.bill is None:
         return [legislation_event]
-    return [*_get_act_bill_events_oldest_first(entry.bill), legislation_event]
+    return [
+        *_get_act_bill_events_oldest_first(entry.bill, is_lapsed=False),
+        legislation_event,
+    ]
 
 
 # NOTE: the order of getActEventsNewestFirst in app/src/lib/actTimeline.ts. Reversing the record order and sorting by date, newest first, keeps a later entry above an earlier one on one date, because the sort is stable. The Bills linked to the Act itself take their place by date
 def _get_act_events_newest_first(
     entries: list[ActEntryData], bills_without_entry: list[ActEntryBillData]
 ) -> list[_ActEvent]:
+    lapsed_bills = [
+        *[
+            lapsed_bill
+            for entry in entries
+            if entry.bill is not None
+            for lapsed_bill in entry.bill.lapsed_bills
+        ],
+        *[
+            lapsed_bill
+            for bill in bills_without_entry
+            for lapsed_bill in bill.lapsed_bills
+        ],
+    ]
     ordered_entries = sorted(entries, key=lambda entry: entry.ordinal)
     entry_events = [
         event
@@ -2536,8 +2563,11 @@ def _get_act_events_newest_first(
     bill_events = sorted(
         [
             event
-            for bill in bills_without_entry
-            for event in _get_act_bill_events_oldest_first(bill)
+            for bill, is_lapsed in [
+                *[(bill, False) for bill in bills_without_entry],
+                *[(lapsed_bill, True) for lapsed_bill in lapsed_bills],
+            ]
+            for event in _get_act_bill_events_oldest_first(bill, is_lapsed)
         ],
         key=attrgetter("sort_date"),
     )
@@ -2598,6 +2628,12 @@ def _get_other_act_count_html(event: _ActReadingEvent) -> str:
     return f" ({escape(_get_other_act_count_text(event.bill.act_count))})"
 
 
+def _get_lapsed_html(event: Union[_ActReadingEvent, _ActSelectCommitteeEvent]) -> str:
+    if not event.is_lapsed_bill_newest:
+        return ""
+    return f" ({_LAPSED_LABEL})"
+
+
 def _get_bill_text_link_html(event: _ActReadingEvent) -> str:
     if event.bill_text_url is None:
         return ""
@@ -2610,6 +2646,7 @@ def _get_act_reading_item_html(event: _ActReadingEvent) -> str:
         f"{_get_act_date_html(event.report.sitting_date)}</a>, "
         f"{escape(event.label)}: {escape(event.report.title)}"
         f"{_get_other_act_count_html(event)}"
+        f"{_get_lapsed_html(event)}"
         f"{_get_bill_text_link_html(event)}</li>"
     )
 
@@ -2618,7 +2655,8 @@ def _get_act_select_committee_item_html(event: _ActSelectCommitteeEvent) -> str:
     return (
         f'<li><a href="{escape(event.select_committee_report.pdf_url)}">'
         f"{_get_act_date_html(event.select_committee_report.presentation_date)}</a>, "
-        f"{escape(_SELECT_COMMITTEE_REPORT_LABEL)}: {escape(event.bill_title)}</li>"
+        f"{escape(_SELECT_COMMITTEE_REPORT_LABEL)}: {escape(event.bill_title)}"
+        f"{_get_lapsed_html(event)}</li>"
     )
 
 

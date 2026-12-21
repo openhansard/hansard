@@ -4,6 +4,7 @@ from typing import Optional
 
 from sqlmodel import Session
 
+from crud.bill import CRUDBill
 from crud.bill_report import CRUDBillReport
 from crud.bill_report_speaker import CRUDBillReportSpeaker
 from crud.bill_stage_line import CRUDBillStageLine
@@ -63,6 +64,73 @@ def get_report_bill(report: Report, session: Session) -> Optional[ReportBill]:
         visible_bill=visible_bill,
         reading_reports=reading_reports,
         sprs_report_id_to_stage_lines=sprs_report_id_to_stage_lines,
+    )
+
+
+@dataclass(frozen=True)
+class LinkedReportBills:
+    passed_bill: Optional[ReportBill]
+    lapsed_bills: list[ReportBill]
+
+
+# NOTE: the Bill that lapsed and the Bill that passed in its place (bill.passed_bill_id) are read together, in one batch. A linked Bill with no visible reading report is left out, as a Bill whose reports are all taken down is anywhere else.
+def get_linked_report_bills(
+    report_bill: ReportBill, session: Session
+) -> LinkedReportBills:
+    bill = report_bill.visible_bill.bill
+    lapsed_bills = CRUDBill(session).get_all_by_passed_bill_ids([bill.id])
+    linked_bill_ids = [lapsed_bill.id for lapsed_bill in lapsed_bills]
+    if bill.passed_bill_id is not None:
+        linked_bill_ids.append(bill.passed_bill_id)
+    if not linked_bill_ids:
+        return LinkedReportBills(passed_bill=None, lapsed_bills=[])
+    taken_down_report_ids = get_taken_down_report_ids(session)
+    bill_id_to_visible_bill = get_bill_id_to_visible_bill(
+        linked_bill_ids, taken_down_report_ids, session
+    )
+    bill_id_to_reading_reports = {
+        bill_id: [
+            visible_report
+            for visible_report in visible_bill.reports
+            if visible_bill.sprs_report_id_to_role[visible_report.report_id]
+            == BillReportRole.READING
+        ]
+        for bill_id, visible_bill in bill_id_to_visible_bill.items()
+    }
+    sprs_report_id_to_stage_lines: dict[str, list[BillStageLine]] = {}
+    for stage_line in CRUDBillStageLine(
+        session
+    ).get_all_by_sprs_report_ids_excluding_report_ids(
+        [
+            reading_report.report_id
+            for reading_reports in bill_id_to_reading_reports.values()
+            for reading_report in reading_reports
+        ],
+        taken_down_report_ids,
+    ):
+        sprs_report_id_to_stage_lines.setdefault(stage_line.sprs_report_id, []).append(
+            stage_line
+        )
+    bill_id_to_report_bill = {
+        bill_id: ReportBill(
+            visible_bill=bill_id_to_visible_bill[bill_id],
+            reading_reports=reading_reports,
+            sprs_report_id_to_stage_lines=sprs_report_id_to_stage_lines,
+        )
+        for bill_id, reading_reports in bill_id_to_reading_reports.items()
+        if reading_reports
+    }
+    return LinkedReportBills(
+        passed_bill=(
+            None
+            if bill.passed_bill_id is None
+            else bill_id_to_report_bill.get(bill.passed_bill_id)
+        ),
+        lapsed_bills=[
+            bill_id_to_report_bill[lapsed_bill.id]
+            for lapsed_bill in lapsed_bills
+            if lapsed_bill.id in bill_id_to_report_bill
+        ],
     )
 
 

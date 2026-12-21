@@ -154,6 +154,7 @@ def _get_bill_data(bill_key: str, title: str, sitting_date: date) -> ActEntryBil
             )
         ],
         select_committee_reports=[],
+        lapsed_bills=[],
     )
 
 

@@ -12,3 +12,4 @@ class Bill(SQLModel, table=True):
     is_passed: bool
     bill_text_url: Optional[str] = None
     repealed_act_url: Optional[str] = None
+    passed_bill_id: Optional[int] = None

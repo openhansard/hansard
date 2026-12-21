@@ -39,7 +39,12 @@ from exceptions.report import (
     ReportPictureNotFoundException,
     ReportTakenDownException,
 )
-from middleware.bill_part import get_report_bill, get_report_bill_part
+from middleware.bill_part import (
+    ReportBill,
+    get_linked_report_bills,
+    get_report_bill,
+    get_report_bill_part,
+)
 from middleware.division_question import get_division_question_data
 from middleware.membership import get_membership_id_to_person
 from middleware.report_link import (
@@ -65,12 +70,14 @@ from schemas.report import (
     ReportDivisionData,
     ReportDivisionNoteData,
     ReportDivisionVoteData,
+    ReportLinkedBillData,
     ReportPictureData,
     SpeechData,
     SpeechLinkData,
     TypedCopyData,
 )
 from schemas.report_link import GetReportLinksResponse, ReportLinkData
+from schemas.select_committee_report import SelectCommitteeReportData
 from utils.law_name import get_law_name
 from utils.marked_words import get_marked_words, get_quoted_texts
 from utils.official_record import get_official_record_url
@@ -372,26 +379,56 @@ def _is_act_made_by_bill(printed_title: str, act_title: str) -> bool:
     return get_law_name(printed_title) == get_law_name(act_title)
 
 
-def _get_report_bill_data(report: Report, session: Session) -> Optional[ReportBillData]:
-    report_bill = get_report_bill(report, session)
-    if report_bill is None:
-        return None
-    visible_bill = report_bill.visible_bill
-    select_committee_reports = get_bill_id_to_select_committee_reports(
-        [visible_bill.bill.id], session
-    ).get(visible_bill.bill.id, [])
-    entries = CRUDActHistoryEntry(session).get_all_by_bill_id(visible_bill.bill.id)
+def _get_bill_id_to_acts(
+    bill_ids: list[int], session: Session
+) -> dict[int, list[ReportBillActData]]:
+    entries = CRUDActHistoryEntry(session).get_all_by_bill_ids(bill_ids)
+    acts = CRUDAct(session).get_all_by_bill_ids(bill_ids)
     act_id_to_act = {
         act.id: act
         for act in [
             *CRUDAct(session).get_by_ids(sorted({entry.act_id for entry in entries})),
-            *CRUDAct(session).get_all_by_bill_id(visible_bill.bill.id),
+            *acts,
         ]
     }
-    return ReportBillData(
-        title=visible_bill.bill.title,
-        bill_text_url=visible_bill.bill.bill_text_url,
-        report_part=get_report_bill_part(report, report_bill, session),
+    bill_id_to_act_ids: dict[int, set[int]] = {}
+    for entry in entries:
+        if entry.bill_id is not None:
+            bill_id_to_act_ids.setdefault(entry.bill_id, set()).add(entry.act_id)
+    for act in acts:
+        if act.bill_id is not None:
+            bill_id_to_act_ids.setdefault(act.bill_id, set()).add(act.id)
+    return {
+        bill_id: [
+            ReportBillActData(
+                sso_code=act_id_to_act[act_id].sso_code,
+                title=act_id_to_act[act_id].title,
+                is_made_by_bill=act_id_to_act[act_id].bill_id == bill_id
+                or any(
+                    _is_act_made_by_bill(
+                        entry.printed_title, act_id_to_act[act_id].title
+                    )
+                    for entry in entries
+                    if entry.act_id == act_id and entry.bill_id == bill_id
+                ),
+            )
+            for act_id in sorted(
+                act_ids, key=lambda act_id: act_id_to_act[act_id].sso_code
+            )
+        ]
+        for bill_id, act_ids in bill_id_to_act_ids.items()
+    }
+
+
+def _get_report_linked_bill_data(
+    report_bill: ReportBill,
+    bill_id_to_acts: dict[int, list[ReportBillActData]],
+    bill_id_to_select_committee_reports: dict[int, list[SelectCommitteeReportData]],
+) -> ReportLinkedBillData:
+    bill_id = report_bill.visible_bill.bill.id
+    return ReportLinkedBillData(
+        title=report_bill.visible_bill.bill.title,
+        bill_text_url=report_bill.visible_bill.bill.bill_text_url,
         reports=[
             ReportBillReportData(
                 report_slug=get_report_slug(reading_report.report_id),
@@ -408,19 +445,56 @@ def _get_report_bill_data(report: Report, session: Session) -> Optional[ReportBi
             )
             for reading_report in report_bill.reading_reports
         ],
-        select_committee_reports=select_committee_reports,
-        acts=[
-            ReportBillActData(
-                sso_code=act.sso_code,
-                title=act.title,
-                is_made_by_bill=act.bill_id == visible_bill.bill.id
-                or any(
-                    _is_act_made_by_bill(entry.printed_title, act.title)
-                    for entry in entries
-                    if entry.act_id == act.id
-                ),
+        select_committee_reports=bill_id_to_select_committee_reports.get(bill_id, []),
+        acts=bill_id_to_acts.get(bill_id, []),
+    )
+
+
+def _get_report_bill_data(report: Report, session: Session) -> Optional[ReportBillData]:
+    report_bill = get_report_bill(report, session)
+    if report_bill is None:
+        return None
+    linked_report_bills = get_linked_report_bills(report_bill, session)
+    lapsed_bill_report_bills = linked_report_bills.lapsed_bills
+    passed_report_bill = linked_report_bills.passed_bill
+    bill_ids = [
+        report_bill.visible_bill.bill.id,
+        *[
+            linked_report_bill.visible_bill.bill.id
+            for linked_report_bill in [
+                *([passed_report_bill] if passed_report_bill is not None else []),
+                *lapsed_bill_report_bills,
+            ]
+        ],
+    ]
+    bill_id_to_select_committee_reports = get_bill_id_to_select_committee_reports(
+        bill_ids, session
+    )
+    bill_id_to_acts = _get_bill_id_to_acts(bill_ids, session)
+
+    return ReportBillData(
+        **dict(
+            _get_report_linked_bill_data(
+                report_bill, bill_id_to_acts, bill_id_to_select_committee_reports
             )
-            for act in sorted(act_id_to_act.values(), key=lambda act: act.sso_code)
+        ),
+        report_part=get_report_bill_part(report, report_bill, session),
+        passed_bill=(
+            None
+            if passed_report_bill is None
+            else _get_report_linked_bill_data(
+                passed_report_bill,
+                bill_id_to_acts,
+                bill_id_to_select_committee_reports,
+            )
+        ),
+        lapsed_bills=[
+            _get_report_linked_bill_data(
+                lapsed_report_bill,
+                bill_id_to_acts,
+                bill_id_to_select_committee_reports,
+            )
+            for lapsed_report_bill in lapsed_bill_report_bills
         ],
     )
 

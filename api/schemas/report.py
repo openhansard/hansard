@@ -86,13 +86,18 @@ class ReportBillActData(BaseModel):
     is_made_by_bill: bool
 
 
-class ReportBillData(BaseModel):
+class ReportLinkedBillData(BaseModel):
     title: str
     bill_text_url: Optional[str]
-    report_part: Optional[BillReportPart]
     reports: list[ReportBillReportData]
     select_committee_reports: list[SelectCommitteeReportData]
     acts: list[ReportBillActData]
+
+
+class ReportBillData(ReportLinkedBillData):
+    report_part: Optional[BillReportPart]
+    passed_bill: Optional[ReportLinkedBillData]
+    lapsed_bills: list[ReportLinkedBillData]
 
 
 class ReportDivisionNoteData(BaseModel):

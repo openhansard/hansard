@@ -2,6 +2,7 @@ import type { GetActResponse } from '@/api/acts/getAct'
 import type {
   ReportBillActData,
   ReportBillData,
+  ReportLinkedBillData,
   SelectCommitteeReportData,
 } from '@/api/reports/getReport'
 import { BillStage } from '@/constants/bills/enums'
@@ -10,6 +11,8 @@ import {
   findTimelineAct,
   formatChangedActCount,
   getBillTimelineReadings,
+  getBillTimelineRows,
+  getTimelineBill,
   getTimelineOtherActs,
   isTimelineShown,
 } from '@/lib/billTimeline'
@@ -51,6 +54,8 @@ function buildBill(
       stages: [BillStage.SECOND_READING_AGREED],
     })),
     select_committee_reports: selectCommitteeReports,
+    passed_bill: null,
+    lapsed_bills: [],
   }
 }
 
@@ -139,6 +144,8 @@ describe('getBillTimelineReadings', () => {
       bill_text_url: null,
       report_part: null,
       acts: [],
+      passed_bill: null,
+      lapsed_bills: [],
       select_committee_reports: [buildSelectCommitteeReport(100, '1996-08-15')],
       reports: [
         {
@@ -273,5 +280,125 @@ describe('findTimelineAct', () => {
       acts
     )
     expect(findTimelineAct(bill)).toBeNull()
+  })
+})
+
+describe('a Bill that lapsed', () => {
+  function buildLinkedBill(
+    reports: { slug: string; date: string; stages: BillStage[] }[],
+    billTextUrl: string | null,
+    acts: ReportBillActData[] = []
+  ): ReportLinkedBillData {
+    return {
+      title: 'Some Bill',
+      bill_text_url: billTextUrl,
+      acts,
+      select_committee_reports: [],
+      reports: reports.map((report) => ({
+        report_slug: report.slug,
+        title: 'SOME BILL',
+        sitting_date: report.date,
+        stages: report.stages,
+      })),
+    }
+  }
+
+  const lapsedBill = buildLinkedBill(
+    [
+      { slug: 'l1', date: '1990-01-15', stages: [BillStage.FIRST_READING] },
+      {
+        slug: 'l2',
+        date: '1990-02-22',
+        stages: [BillStage.SECOND_READING_ORDER],
+      },
+    ],
+    'https://example.test/lapsed'
+  )
+  const passedBill = buildLinkedBill(
+    [
+      { slug: 'p1', date: '1990-06-12', stages: [BillStage.FIRST_READING] },
+      { slug: 'p2', date: '1990-11-09', stages: [BillStage.THIRD_READING] },
+    ],
+    'https://example.test/passed',
+    [buildAct('MRHA1990', 'Maintenance of Religious Harmony Act 1990', true)]
+  )
+  const lapsedPage: ReportBillData = {
+    ...lapsedBill,
+    report_part: null,
+    passed_bill: passedBill,
+    lapsed_bills: [],
+  }
+  const passedPage: ReportBillData = {
+    ...passedBill,
+    report_part: null,
+    passed_bill: null,
+    lapsed_bills: [lapsedBill],
+  }
+
+  function describeRows(bill: ReportBillData): (string | null)[] {
+    return getBillTimelineRows(bill).map((row) => {
+      if ('lapsedBillIndex' in row) return 'Lapsed'
+      return 'reportSlug' in row ? row.reportSlug : null
+    })
+  }
+
+  it('lists its rows, then Lapsed, then the Bill that passed, on both pages', () => {
+    const expected = ['l1', 'l2', 'Lapsed', 'p1', 'p2']
+    expect(describeRows(lapsedPage)).toEqual(expected)
+    expect(describeRows(passedPage)).toEqual(expected)
+  })
+
+  it('keeps each Bill text link on its own first reading', () => {
+    expect(
+      getBillTimelineRows(passedPage).flatMap((row) =>
+        'billTextUrl' in row && row.billTextUrl !== null
+          ? [[row.reportSlug, row.billTextUrl]]
+          : []
+      )
+    ).toEqual([
+      ['l1', 'https://example.test/lapsed'],
+      ['p1', 'https://example.test/passed'],
+    ])
+  })
+
+  it('ends on the Act of the Bill that passed, whichever page is open', () => {
+    expect(findTimelineAct(getTimelineBill(lapsedPage))?.sso_code).toBe(
+      'MRHA1990'
+    )
+    expect(findTimelineAct(getTimelineBill(passedPage))?.sso_code).toBe(
+      'MRHA1990'
+    )
+  })
+
+  it('shows the Timeline on a lapsed Bill with one report and no first reading stored', () => {
+    const lone: ReportBillData = {
+      ...buildLinkedBill(
+        [{ slug: 'l1', date: '1986-03-10', stages: [] }],
+        'https://example.test/lapsed'
+      ),
+      report_part: null,
+      passed_bill: passedBill,
+      lapsed_bills: [],
+    }
+    expect(isTimelineShown(lone)).toBe(true)
+    expect(getBillTimelineRows(lone)[0]).toMatchObject({ label: 'Debate' })
+  })
+
+  it('shows the Timeline on a Bill that passed, with no other reason to', () => {
+    const bare: ReportBillData = {
+      ...buildBill([]),
+      lapsed_bills: [lapsedBill],
+    }
+    expect(isTimelineShown(bare)).toBe(true)
+  })
+
+  it('reads an answer cached before the lapsed Bill fields as a Bill with none', () => {
+    const cached = { ...buildBill([]), ...passedBill, acts: [] }
+    Reflect.deleteProperty(cached, 'passed_bill')
+    Reflect.deleteProperty(cached, 'lapsed_bills')
+    expect(describeRows(cached)).toEqual(['p1', 'p2'])
+    expect(
+      isTimelineShown({ ...cached, reports: [], bill_text_url: null })
+    ).toBe(false)
   })
 })

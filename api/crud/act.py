@@ -19,9 +19,11 @@ class CRUDAct:
         )
         return list(self.session.exec(statement).all())
 
-    def get_all_by_bill_id(self, bill_id: int) -> list[Act]:
+    def get_all_by_bill_ids(self, bill_ids: list[int]) -> list[Act]:
         statement = (
-            select(Act).where(Act.bill_id == bill_id).order_by(col(Act.sso_code))
+            select(Act)
+            .where(col(Act.bill_id).in_(bill_ids))
+            .order_by(col(Act.sso_code))
         )
         return list(self.session.exec(statement).all())
 

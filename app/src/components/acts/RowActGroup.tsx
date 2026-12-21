@@ -19,7 +19,7 @@ import {
   TIMELINE_TITLE_CLASS_NAME,
   VISITED_EMPHASISED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import type { ActGroup, ReadingActEvent } from '@/lib/actTimeline'
+import type { ActLawGroup, ReadingActEvent } from '@/lib/actTimeline'
 import {
   getBillGroupHeading,
   getEntryEvent,
@@ -38,7 +38,7 @@ const READINGS_CELL_CLASS_NAME =
   'flex flex-wrap items-baseline gap-x-3 max-sm:block max-sm:space-x-3'
 
 interface RowActGroupProps {
-  group: ActGroup
+  group: ActLawGroup
   actTitle: string
   isOriginal: boolean
 }

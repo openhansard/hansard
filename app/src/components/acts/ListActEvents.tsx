@@ -2,7 +2,12 @@ import { RowActEvent } from '@/components/acts/RowActEvent'
 import { RowActGroup } from '@/components/acts/RowActGroup'
 import { ALL_EVENTS_TAB } from '@/constants/acts/constants'
 import { ActEventKind } from '@/constants/acts/enums'
-import type { ActEvent, ActEventTab, ActGroup } from '@/lib/actTimeline'
+import type {
+  ActEvent,
+  ActEventTab,
+  ActGroup,
+  ActLawGroup,
+} from '@/lib/actTimeline'
 import type { ReactNode } from 'react'
 
 function getActEventKey(event: ActEvent): string {
@@ -14,7 +19,7 @@ function getActEventKey(event: ActEvent): string {
     : `${event.entry.ordinal}`
 }
 
-function getActGroupKey(group: ActGroup): string {
+function getActLawGroupKey(group: ActLawGroup): string {
   return group.entry === null ? group.bill.bill_key : `${group.entry.ordinal}`
 }
 
@@ -58,16 +63,20 @@ export function ListActEvents({
   return (
     <ol>
       {repealRow}
-      {groups.map((group) => (
-        <RowActGroup
-          key={getActGroupKey(group)}
-          group={group}
-          actTitle={actTitle}
-          isOriginal={
-            group.entry !== null && group.entry.ordinal === originalOrdinal
-          }
-        />
-      ))}
+      {groups.map((group) =>
+        group.entry === null && group.bill === null ? (
+          renderEvent(group.readings[0])
+        ) : (
+          <RowActGroup
+            key={getActLawGroupKey(group)}
+            group={group}
+            actTitle={actTitle}
+            isOriginal={
+              group.entry !== null && group.entry.ordinal === originalOrdinal
+            }
+          />
+        )
+      )}
     </ol>
   )
 }

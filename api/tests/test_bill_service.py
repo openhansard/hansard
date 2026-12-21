@@ -33,6 +33,7 @@ from services import bill as bill_service
 
 _BILL_ID = 1
 _OTHER_BILL_ID = 2
+_LAPSED_BILL_ID = 3
 _ACT_ID = 1
 _SSO_CODE = "ITA1947"
 _REPEALED_SSO_CODE = "CPCR1955"
@@ -79,6 +80,8 @@ class _World:
             "r3": _get_report(3, "r3", datetime(2020, 3, 1)),
             "r4": _get_report(4, "r4", datetime(2019, 12, 1)),
             "r5": _get_report(5, "r5", datetime(2020, 5, 1)),
+            "r6": _get_report(6, "r6", datetime(2019, 7, 1)),
+            "r7": _get_report(7, "r7", datetime(2019, 6, 1)),
         }
         self.bill_reports = [
             BillReport(
@@ -98,6 +101,12 @@ class _World:
             ),
             BillReport(
                 id=5, role=BillReportRole.READING, bill_id=_OTHER_BILL_ID, report_id=5
+            ),
+            BillReport(
+                id=6, role=BillReportRole.READING, bill_id=_LAPSED_BILL_ID, report_id=6
+            ),
+            BillReport(
+                id=7, role=BillReportRole.READING, bill_id=_LAPSED_BILL_ID, report_id=7
             ),
         ]
         self.speaker_rows = [
@@ -121,7 +130,15 @@ class _World:
                 ordinal=1,
                 sprs_report_id="r2#",
             ),
+            BillStageLine(
+                id=3,
+                stage=BillStage.FIRST_READING,
+                printed_text="lapsed first reading printed text",
+                ordinal=1,
+                sprs_report_id="r7#",
+            ),
         ]
+        self.passed_bill_id_calls: list[list[int]] = []
         self.excluded_report_ids_passed: dict[str, list[int]] = {}
         self._monkeypatch = monkeypatch
         self._stub_reads()
@@ -177,7 +194,9 @@ class _World:
                     BillKey(
                         id=bill_id,
                         act_count=1,
-                        bill_key=("r1#" if bill_id == _BILL_ID else "r5#"),
+                        bill_key={_BILL_ID: "r1#", _LAPSED_BILL_ID: "r7#"}.get(
+                            bill_id, "r5#"
+                        ),
                         bill_id=bill_id,
                     )
                     for bill_id in bill_ids
@@ -194,10 +213,19 @@ class _World:
                         title=f"bill {bill_id}",
                         first_sitting_date=datetime(2019, 12, 1),
                         last_sitting_date=datetime(2020, 3, 1),
-                        is_passed=True,
+                        is_passed=bill_id != _LAPSED_BILL_ID,
+                        passed_bill_id=_BILL_ID if bill_id == _LAPSED_BILL_ID else None,
                     )
                     for bill_id in bill_ids
                 ]
+
+            def get_all_by_passed_bill_ids(
+                self, passed_bill_ids: list[int]
+            ) -> list[Bill]:
+                world.passed_bill_id_calls.append(passed_bill_ids)
+                if _BILL_ID not in passed_bill_ids:
+                    return []
+                return self.get_by_ids([_LAPSED_BILL_ID])
 
         class _FakeBillReport:
             def __init__(self, session: Session):
@@ -344,6 +372,7 @@ class _World:
         monkeypatch.setattr(bill_middleware, "CRUDReport", _FakeReport)
         monkeypatch.setattr(bill_middleware, "CRUDBillKey", _FakeBillKey)
         monkeypatch.setattr(bill_middleware, "CRUDBill", _FakeBill)
+        monkeypatch.setattr(act_service, "CRUDBill", _FakeBill)
         monkeypatch.setattr(bill_middleware, "CRUDSpeech", _FakeSpeech)
         for module in (bill_service, bill_middleware):
             monkeypatch.setattr(module, "CRUDBillReport", _FakeBillReport)
@@ -569,3 +598,59 @@ def test_an_act_off_the_statute_book_lists_its_bills_newest_first(
     )
     assert (act.entries, act.bill) == ([], None)
     assert [bill.bill_key for bill in act.bills] == ["r5", "r1"]
+
+
+def test_a_bill_that_lapsed_travels_with_the_bill_that_passed(world: _World) -> None:
+    lapsed_bills = world.get_act_bill().lapsed_bills
+
+    assert [lapsed_bill.bill_key for lapsed_bill in lapsed_bills] == ["r7"]
+    assert [report.report_slug for report in lapsed_bills[0].reports] == ["r7", "r6"]
+    assert lapsed_bills[0].is_passed is False
+    assert not hasattr(lapsed_bills[0], "lapsed_bills")
+
+
+def test_a_lapsed_bill_keeps_its_own_first_reading_stage(world: _World) -> None:
+    lapsed_bill = world.get_act_bill().lapsed_bills[0]
+
+    assert [report.stages for report in lapsed_bill.reports] == [
+        [BillStage.FIRST_READING],
+        [],
+    ]
+
+
+def test_a_taken_down_report_leaves_a_lapsed_bills_reports(world: _World) -> None:
+    world.take_down("r7")
+
+    lapsed_bills = world.get_act_bill().lapsed_bills
+
+    assert [report.report_slug for report in lapsed_bills[0].reports] == ["r6"]
+    assert lapsed_bills[0].bill_key == "r6"
+
+
+def test_a_lapsed_bill_with_every_report_taken_down_is_left_out(
+    world: _World,
+) -> None:
+    world.take_down("r6", "r7")
+
+    assert world.get_act_bill().lapsed_bills == []
+
+
+def test_the_reads_of_a_lapsed_bill_receive_the_taken_down_report_ids(
+    world: _World,
+) -> None:
+    world.take_down("r2", "r6")
+
+    world.get_act_bill()
+
+    assert world.excluded_report_ids_passed == {
+        "bill_report_by_bill_ids": [2, 6],
+        "stage_line_by_sprs_ids": [2, 6],
+    }
+
+
+def test_an_act_page_reads_the_lapsed_bills_of_every_bill_in_one_query(
+    world: _World,
+) -> None:
+    world.get_act_bill()
+
+    assert world.passed_bill_id_calls == [[_BILL_ID]]

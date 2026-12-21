@@ -1,5 +1,9 @@
 import { useGetAct } from '@/api/acts/getAct'
-import type { ReportBillActData, ReportBillData } from '@/api/reports/getReport'
+import type {
+  ReportBillActData,
+  ReportBillData,
+  ReportLinkedBillData,
+} from '@/api/reports/getReport'
 import { ButtonTimelineOtherActs } from '@/components/reports/ButtonTimelineOtherActs'
 import { ListTimelineActs } from '@/components/reports/ListTimelineActs'
 import { ListTimelineReadings } from '@/components/reports/ListTimelineReadings'
@@ -15,13 +19,14 @@ import {
   findBillEntry,
   findTimelineAct,
   formatChangedActCount,
-  getBillTimelineReadings,
+  getBillTimelineRows,
+  getTimelineBill,
   getTimelineOtherActs,
 } from '@/lib/billTimeline'
 import { ChevronDown } from 'lucide-react'
 
 interface RowTimelineLeadActProps {
-  bill: ReportBillData
+  bill: ReportLinkedBillData
   act: ReportBillActData
 }
 
@@ -51,8 +56,9 @@ export function PopoverTimeline({
   reportSlug,
   align,
 }: PopoverTimelineProps) {
-  const leadAct = findTimelineAct(bill)
-  const otherActs = getTimelineOtherActs(bill, leadAct)
+  const timelineBill = getTimelineBill(bill)
+  const leadAct = findTimelineAct(timelineBill)
+  const otherActs = getTimelineOtherActs(timelineBill, leadAct)
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -65,13 +71,16 @@ export function PopoverTimeline({
         align={align}
         collisionPadding={POPOVER_COLLISION_PADDING}
         aria-label="Timeline"
+        data-row-list
         className="relative max-h-[min(36rem,var(--radix-popover-content-available-height))] w-[min(28rem,calc(100vw-2.5rem))] overflow-y-auto p-0"
       >
         <ListTimelineReadings
-          rows={getBillTimelineReadings(bill)}
+          rows={getBillTimelineRows(bill)}
           reportSlug={reportSlug}
           tail={
-            leadAct !== null && <RowTimelineLeadAct bill={bill} act={leadAct} />
+            leadAct !== null && (
+              <RowTimelineLeadAct bill={timelineBill} act={leadAct} />
+            )
           }
         />
         {leadAct !== null && otherActs.length > 0 && (

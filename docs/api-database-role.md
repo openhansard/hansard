@@ -51,6 +51,8 @@ GRANT SELECT ON bill, billreport, act, acthistoryentry, billkey, billreportspeak
 ```
 Check as `hansard_api`: `SELECT count(*) FROM billkey;` returns a row.
 
+The scraper's `bill.passed_bill_id` column (a lapsed Bill's later Bill that passed) needs no grant, because `bill` has a whole-table grant, but its migration must run before the deploy that reads it: every read of `bill` selects the column, so without it each endpoint that reads `bill` fails.
+
 ### Put forward
 Requires the scraper's `put_forward` migration. `GET /people/{person_id}/put-forward` reads the table, and a database without the table or this grant fails the call and the person page's Put forward tab.
 ```sql

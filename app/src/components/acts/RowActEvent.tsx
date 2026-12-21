@@ -1,4 +1,5 @@
 import type { ActEntryData } from '@/api/acts/getAct'
+import { PopoverLapsed } from '@/components/acts/PopoverLapsed'
 import { TooltipOtherActs } from '@/components/acts/TooltipOtherActs'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import {
@@ -168,6 +169,7 @@ export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
         caption={SELECT_COMMITTEE_REPORT_LABEL}
       >
         <span className={TIMELINE_TITLE_CLASS_NAME}>{event.billTitle}</span>
+        {event.isLapsedBillNewest && <PopoverLapsed />}
       </ItemDated>
     )
   }
@@ -194,6 +196,7 @@ export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
         {event.isNewestReading && (
           <TooltipOtherActs actCount={event.bill.act_count} />
         )}
+        {event.isLapsedBillNewest && <PopoverLapsed />}
         {event.billTextUrl !== null && (
           <LinkProposedBill href={event.billTextUrl} />
         )}

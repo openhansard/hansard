@@ -1,6 +1,7 @@
 import type {
   ActEntryBillData,
   ActEntryData,
+  ActEntryLinkedBillData,
   ActEntryReportData,
 } from '@/api/acts/getAct'
 import type { SelectCommitteeReportData } from '@/api/reports/getReport'
@@ -45,11 +46,12 @@ const ACT_EVENT_KINDS = new Set<string>(Object.values(ActEventKind))
 export type ActEvent =
   | {
       kind: ActEventKind.READING
-      bill: ActEntryBillData
+      bill: ActEntryLinkedBillData
       entryOrdinal: number | null
       report: ActEntryReportData
       label: string
       isNewestReading: boolean
+      isLapsedBillNewest: boolean
       billTextUrl: string | null
     }
   | {
@@ -57,6 +59,7 @@ export type ActEvent =
       entryOrdinal: number | null
       selectCommitteeReport: SelectCommitteeReportData
       billTitle: string
+      isLapsedBillNewest: boolean
     }
   | {
       kind: ActEventKind.IN_FORCE | ActEventKind.REVISED_EDITION
@@ -65,9 +68,12 @@ export type ActEvent =
 
 export type ReadingActEvent = Extract<ActEvent, { kind: ActEventKind.READING }>
 
-export type ActGroup =
+export type ActLawGroup =
   | { entry: ActEntryData; readings: ReadingActEvent[] }
   | { entry: null; bill: ActEntryBillData; readings: ReadingActEvent[] }
+
+export type ActGroup =
+  ActLawGroup | { entry: null; bill: null; readings: [ReadingActEvent] }
 
 interface DatedActGroup {
   date: string
@@ -176,9 +182,11 @@ function getReadingEventDate(event: ReadingActEvent): string {
     : event.report.sitting_date
 }
 
+// NOTE: a Bill that lapsed has no "+N Acts" note, and its newest row of any kind, a Select Committee report included, carries Lapsed instead.
 function getBillEventsOldestFirst(
-  bill: ActEntryBillData,
-  entryOrdinal: number | null
+  bill: ActEntryLinkedBillData,
+  entryOrdinal: number | null,
+  isLapsed: boolean
 ): ReadingActEvent[] {
   const reports = sortBySittingDateOldestFirst(bill.reports)
   const labels = getReportLabels(reports)
@@ -189,7 +197,8 @@ function getBillEventsOldestFirst(
     entryOrdinal,
     report,
     label: labels[index],
-    isNewestReading: index === reports.length - 1,
+    isNewestReading: !isLapsed && index === reports.length - 1,
+    isLapsedBillNewest: false,
     billTextUrl: index === firstReadingIndex ? bill.bill_text_url : null,
   }))
   const selectCommitteeEvents = bill.select_committee_reports.map(
@@ -198,22 +207,50 @@ function getBillEventsOldestFirst(
       entryOrdinal,
       selectCommitteeReport,
       billTitle: bill.title,
+      isLapsedBillNewest: false,
     })
   )
-  return [...selectCommitteeEvents, ...readings].sort((a, b) =>
+  const events = [...selectCommitteeEvents, ...readings].sort((a, b) =>
+    getReadingEventDate(a).localeCompare(getReadingEventDate(b))
+  )
+  const newestEvent = events[events.length - 1]
+  if (isLapsed && newestEvent !== undefined) {
+    newestEvent.isLapsedBillNewest = true
+  }
+  return events
+}
+
+function sortReadingsOldestFirst(
+  readings: ReadingActEvent[]
+): ReadingActEvent[] {
+  return [...readings].sort((a, b) =>
     getReadingEventDate(a).localeCompare(getReadingEventDate(b))
   )
 }
 
-// NOTE: Bills with no entry list their readings by date, so two Bills before the House at once interleave.
-function getReadingsWithoutEntryOldestFirst(
-  bills: ActEntryBillData[]
+function getLapsedBillEventsOldestFirst(
+  bills: ActEntryBillData[],
+  entries: ActEntryData[]
 ): ReadingActEvent[] {
-  return bills
-    .flatMap((bill) => getBillEventsOldestFirst(bill, null))
-    .sort((a, b) =>
-      getReadingEventDate(a).localeCompare(getReadingEventDate(b))
-    )
+  // NOTE: API answers are cached for an hour, so just after a release one can arrive without lapsed_bills
+  const lapsedBills = [
+    ...entries.flatMap((entry) => entry.bill?.lapsed_bills ?? []),
+    ...bills.flatMap((bill) => bill.lapsed_bills ?? []),
+  ]
+  return sortReadingsOldestFirst(
+    lapsedBills.flatMap((bill) => getBillEventsOldestFirst(bill, null, true))
+  )
+}
+
+// NOTE: Bills with no entry list their readings by date, so two Bills before the House at once interleave. A Bill that lapsed does the same, wherever the Bill that passed in its place stands.
+function getReadingsWithoutEntryOldestFirst(
+  bills: ActEntryBillData[],
+  entries: ActEntryData[]
+): ReadingActEvent[] {
+  return sortReadingsOldestFirst([
+    ...bills.flatMap((bill) => getBillEventsOldestFirst(bill, null, false)),
+    ...getLapsedBillEventsOldestFirst(bills, entries),
+  ])
 }
 
 export function getEntryEvent(
@@ -232,7 +269,7 @@ function getEntryEventsOldestFirst(entry: ActEntryData): ActEvent[] {
   const readingEvents =
     entry.bill === null
       ? []
-      : getBillEventsOldestFirst(entry.bill, entry.ordinal)
+      : getBillEventsOldestFirst(entry.bill, entry.ordinal, false)
   return [...readingEvents, getEntryEvent(entry)]
 }
 
@@ -255,9 +292,10 @@ export function getActEventsNewestFirst(
             : entryDate,
       }))
     })
-  const billEvents = getReadingsWithoutEntryOldestFirst(billsWithoutEntry).map(
-    (event) => ({ event, date: getReadingEventDate(event) })
-  )
+  const billEvents = getReadingsWithoutEntryOldestFirst(
+    billsWithoutEntry,
+    entries
+  ).map((event) => ({ event, date: getReadingEventDate(event) }))
   return [...datedEvents, ...billEvents]
     .map((datedEvent, recordIndex) => ({ ...datedEvent, recordIndex }))
     .sort(
@@ -294,7 +332,7 @@ export function isReadingNamedByTitle(
   )
 }
 
-// NOTE: the Act page groups by the entry that brought the law in force. Each group holds that entry and the readings of its Bill, newest first. Groups follow the entry order of the event list. A Bill linked to the Act itself, with no entry of its own, is a group of its readings that takes its place by the newest one's date.
+// NOTE: the Act page groups by the entry that brought the law in force. Each group holds that entry and the readings of its Bill, newest first. Groups follow the entry order of the event list. A Bill linked to the Act itself, with no entry of its own, is a group of its readings that takes its place by the newest one's date. A Bill that lapsed made no law, so each of its readings is a row of its own that takes its place by date.
 export function getActGroupsNewestFirst(
   entries: ActEntryData[],
   billsWithoutEntry: ActEntryBillData[]
@@ -308,20 +346,27 @@ export function getActGroupsNewestFirst(
       const readings =
         entry.bill === null
           ? []
-          : getBillEventsOldestFirst(entry.bill, entry.ordinal).reverse()
+          : getBillEventsOldestFirst(entry.bill, entry.ordinal, false).reverse()
       return { date, group: { entry, readings } }
     })
   const billGroups = billsWithoutEntry
     .map((bill) => ({
       bill,
-      readings: getBillEventsOldestFirst(bill, null).reverse(),
+      readings: getBillEventsOldestFirst(bill, null, false).reverse(),
     }))
     .filter(({ readings }) => readings.length > 0)
     .map(({ bill, readings }): DatedActGroup => ({
       date: getReadingEventDate(readings[0]),
       group: { entry: null, bill, readings },
     }))
-  return [...entryGroups, ...billGroups]
+  const lapsedReadingGroups = getLapsedBillEventsOldestFirst(
+    billsWithoutEntry,
+    entries
+  ).map((reading): DatedActGroup => ({
+    date: getReadingEventDate(reading),
+    group: { entry: null, bill: null, readings: [reading] },
+  }))
+  return [...entryGroups, ...billGroups, ...lapsedReadingGroups]
     .map((datedGroup, recordIndex) => ({ ...datedGroup, recordIndex }))
     .sort(
       (a, b) => b.date.localeCompare(a.date) || b.recordIndex - a.recordIndex

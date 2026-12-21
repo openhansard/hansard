@@ -63,6 +63,9 @@ export const SITTING_MP_DEFINITION =
 export const BACKDATED_DEFINITION =
   'The law takes effect from a date earlier than the day its Bill, the proposed law, was first read in Parliament.'
 
+export const LAPSED_DEFINITION =
+  'The earlier Bill (proposed law) could go no further when the session ended. It later returned as a new Bill and passed.'
+
 export const REVISED_EDITION_DEFINITION =
   'A new copy of an Act with every change made to it up to then written into the text.'
 

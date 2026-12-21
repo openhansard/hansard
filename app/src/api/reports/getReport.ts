@@ -89,13 +89,18 @@ export interface SelectCommitteeReportData {
   pdf_url: string
 }
 
-export interface ReportBillData {
+export interface ReportLinkedBillData {
   title: string
   bill_text_url: string | null
-  report_part: BillReportPart | null
   reports: ReportBillReportData[]
   select_committee_reports: SelectCommitteeReportData[]
   acts: ReportBillActData[]
+}
+
+export interface ReportBillData extends ReportLinkedBillData {
+  report_part: BillReportPart | null
+  passed_bill: ReportLinkedBillData | null
+  lapsed_bills: ReportLinkedBillData[]
 }
 
 export interface ReportDivisionNoteData {

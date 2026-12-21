@@ -1,3 +1,4 @@
+import { PopoverLapsed } from '@/components/acts/PopoverLapsed'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import {
   BILL_TEXT_LABEL,
@@ -22,7 +23,23 @@ export const LABEL_CLASS_NAME = 'text-muted-foreground'
 export const HOLLOW_MARKER_CLASS_NAME =
   'after:border-border after:bg-popover after:top-[calc(var(--marker-top)-3.5px)] after:left-[10px] after:size-[7px] after:border'
 
+// Scrolls the list, never the page, so that a row out of its sight sits in the middle
+export function keepRowInView(row: HTMLElement) {
+  const box = row.closest<HTMLElement>('[data-row-list]')
+  if (!box) return
+  const isAbove = row.offsetTop < box.scrollTop
+  const isBelow =
+    row.offsetTop + row.offsetHeight > box.scrollTop + box.clientHeight
+  if (isAbove || isBelow) box.scrollTop = row.offsetTop - box.clientHeight / 2
+}
+
+// NOTE: the menu is not at its final height until the popover has placed it, so the row is brought into view on the next frame.
+function keepCurrentRowInView(row: HTMLLIElement | null) {
+  if (row) requestAnimationFrame(() => keepRowInView(row))
+}
+
 function getTimelineRowKey(row: TimelineRow): string {
+  if ('lapsedBillIndex' in row) return `lapsed-${row.lapsedBillIndex}`
   return 'reportSlug' in row
     ? row.reportSlug
     : `select-committee-${row.parliamentReportId}`
@@ -42,6 +59,18 @@ export function ListTimelineReadings({
   return (
     <ol className="p-1">
       {rows.map((row) => {
+        if ('lapsedBillIndex' in row) {
+          return (
+            <li
+              key={getTimelineRowKey(row)}
+              className={cn(RAIL_ITEM_CLASS_NAME, HOLLOW_MARKER_CLASS_NAME)}
+            >
+              <div className={READING_CLASS_NAME}>
+                <PopoverLapsed />
+              </div>
+            </li>
+          )
+        }
         if ('parliamentReportId' in row) {
           return (
             <li
@@ -65,6 +94,7 @@ export function ListTimelineReadings({
         return (
           <li
             key={getTimelineRowKey(row)}
+            ref={isCurrent ? keepCurrentRowInView : undefined}
             aria-current={isCurrent ? 'page' : undefined}
             className={cn(
               RAIL_ITEM_CLASS_NAME,

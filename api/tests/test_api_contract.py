@@ -133,6 +133,7 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ("SpeechData", f"{_REPORT_INTERFACES_FILE}::SpeechData"),
     ("SpeechLinkData", f"{_REPORT_INTERFACES_FILE}::SpeechLinkData"),
     ("ReportBillData", f"{_REPORT_INTERFACES_FILE}::ReportBillData"),
+    ("ReportLinkedBillData", f"{_REPORT_INTERFACES_FILE}::ReportLinkedBillData"),
     ("ReportBillReportData", f"{_REPORT_INTERFACES_FILE}::ReportBillReportData"),
     ("ReportBillActData", f"{_REPORT_INTERFACES_FILE}::ReportBillActData"),
     (
@@ -239,6 +240,7 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ("GetActResponse", f"{_ACT_INTERFACES_FILE}::GetActResponse"),
     ("ActEntryData", f"{_ACT_INTERFACES_FILE}::ActEntryData"),
     ("ActEntryBillData", f"{_ACT_INTERFACES_FILE}::ActEntryBillData"),
+    ("ActEntryLinkedBillData", f"{_ACT_INTERFACES_FILE}::ActEntryLinkedBillData"),
     ("ActEntryReportData", f"{_ACT_INTERFACES_FILE}::ActEntryReportData"),
     (
         "GetPersonBillsResponse",

@@ -15,6 +15,14 @@ class CRUDBill:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_by_passed_bill_ids(self, passed_bill_ids: list[int]) -> list[Bill]:
+        statement = (
+            select(Bill)
+            .where(col(Bill.passed_bill_id).in_(passed_bill_ids))
+            .order_by(col(Bill.first_sitting_date), col(Bill.id))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_repealed_act_url_to_bill_ids_by_is_passed(
         self, is_passed: bool
     ) -> dict[Optional[str], list[int]]:

@@ -16,11 +16,11 @@ class CRUDActHistoryEntry:
         )
         return list(self.session.exec(statement).all())
 
-    def get_all_by_bill_id(self, bill_id: int) -> list[ActHistoryEntry]:
+    def get_all_by_bill_ids(self, bill_ids: list[int]) -> list[ActHistoryEntry]:
         statement = (
             select(ActHistoryEntry)
             .join(Act, col(Act.id) == col(ActHistoryEntry.act_id))
-            .where(ActHistoryEntry.bill_id == bill_id)
+            .where(col(ActHistoryEntry.bill_id).in_(bill_ids))
             .order_by(col(Act.sso_code), col(ActHistoryEntry.ordinal))
         )
         return list(self.session.exec(statement).all())

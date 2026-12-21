@@ -89,12 +89,16 @@ _GET_ACT_DESCRIPTION = (
     "repeal_status is null for an Act in force. For an Act no longer in force it is the status SSO prints, "
     "such as Repealed or Expired, and repeal_date is the date SSO gives for it (null for an Act in force). "
     "Such an Act with no history entries lists under bills, newest first, "
-    "the passed Bills matched to it by title and dates." + _RECORD_NOTE
+    "the passed Bills matched to it by title and dates. "
+    "A Bill that lapsed when a session ended and came back as a new Bill that passed is listed under that "
+    "Bill's lapsed_bills, with its own reports." + _RECORD_NOTE
 )
 _GET_REPORT_DESCRIPTION = (
     "Returns one report by its slug: a debate, an answer, a statement or a Bill reading. "
     "It holds the paragraphs with their speaker labels as printed, the divisions, pictures and Bill links, "
-    "and the previous and next report of its sitting. A long report runs to hundreds of kilobytes, "
+    "and the previous and next report of its sitting. "
+    "For a Bill reading, bill also names the Bill that lapsed before it (lapsed_bills) or, on a lapsed Bill's "
+    "report, the Bill that passed in its place (passed_bill). A long report runs to hundreds of kilobytes, "
     "so the paragraphs come a page at a time: first_ordinal is the ordinal to start at (ordinals count up from 1) "
     "and paragraph_count the number of paragraphs, 40 by default and 50 at most. "
     "paragraph_total is the report's whole paragraph count and next_first_ordinal is where the next page starts, null on the last page. "

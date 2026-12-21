@@ -1,6 +1,7 @@
 import type {
   ActEntryBillData,
   ActEntryData,
+  ActEntryLinkedBillData,
   ActEntryReportData,
 } from '@/api/acts/getAct'
 import type { SelectCommitteeReportData } from '@/api/reports/getReport'
@@ -59,6 +60,8 @@ function buildEntry(
     reports?: ActEntryReportData[]
     actCount?: number
     selectCommitteeReports?: SelectCommitteeReportData[]
+    billTextUrl?: string | null
+    lapsedBills?: ActEntryLinkedBillData[]
   } = {}
 ): ActEntryData {
   const reports = options.reports ?? []
@@ -85,11 +88,32 @@ function buildEntry(
             first_sitting_date: reports[0].sitting_date,
             last_sitting_date: reports[reports.length - 1].sitting_date,
             is_passed: true,
-            bill_text_url: null,
+            bill_text_url: options.billTextUrl ?? null,
             act_count: options.actCount ?? 1,
             reports,
             select_committee_reports: options.selectCommitteeReports ?? [],
+            lapsed_bills: options.lapsedBills ?? [],
           },
+  }
+}
+
+function buildLapsedBill(
+  reports: ActEntryReportData[],
+  options: {
+    billTextUrl?: string | null
+    selectCommitteeReports?: SelectCommitteeReportData[]
+  } = {}
+): ActEntryLinkedBillData {
+  return {
+    bill_key: 'lapsed-bill',
+    title: 'Strategic Goods (Control) Bill',
+    first_sitting_date: reports[0].sitting_date,
+    last_sitting_date: reports[reports.length - 1].sitting_date,
+    is_passed: false,
+    bill_text_url: options.billTextUrl ?? null,
+    act_count: 0,
+    reports,
+    select_committee_reports: options.selectCommitteeReports ?? [],
   }
 }
 
@@ -769,5 +793,180 @@ describe('formatOtherActCountShort', () => {
 
   it('says nothing when the Bill changed this Act alone', () => {
     expect(formatOtherActCountShort(1)).toBeNull()
+  })
+})
+
+describe('a Bill that lapsed', () => {
+  const lapsedReports = [
+    buildReport('1990-01-15', [BillStage.FIRST_READING], 'lapsed-1'),
+    buildReport('1990-02-22', [BillStage.SECOND_READING_ORDER], 'lapsed-2'),
+    buildReport('1990-02-23', [], 'lapsed-3'),
+  ]
+  const passedReports = [
+    buildReport('1990-06-12', [BillStage.FIRST_READING], 'passed-1'),
+    buildReport('1990-11-09', [BillStage.THIRD_READING], 'passed-2'),
+  ]
+
+  function buildEntryWithLapsedBill(
+    lapsedBill: ActEntryLinkedBillData = buildLapsedBill(lapsedReports, {
+      billTextUrl: 'https://example.test/lapsed',
+    })
+  ): ActEntryData {
+    return buildEntry(1, 'Maintenance of Religious Harmony Act 1990', {
+      commencementDate: '1992-03-31',
+      reports: passedReports,
+      billTextUrl: 'https://example.test/passed',
+      lapsedBills: [lapsedBill],
+    })
+  }
+
+  it('gives each of its readings a dated row, in date order with everything else', () => {
+    const events = getActEventsNewestFirst([buildEntryWithLapsedBill()], [])
+    expect(events.map(describeEvent)).toEqual([
+      'in-force 1',
+      'passed-2',
+      'passed-1',
+      'lapsed-3',
+      'lapsed-2',
+      'lapsed-1',
+    ])
+  })
+
+  it('puts each reading in a group of its own, below the Act it came back as', () => {
+    const groups = getActGroupsNewestFirst([buildEntryWithLapsedBill()], [])
+    expect(
+      groups.map((group) => [
+        group.entry?.ordinal ?? null,
+        group.readings.length,
+      ])
+    ).toEqual([
+      [1, 2],
+      [null, 1],
+      [null, 1],
+      [null, 1],
+    ])
+  })
+
+  it('marks only its newest row, and gives it no other-Acts note', () => {
+    const events = getActEventsNewestFirst([buildEntryWithLapsedBill()], [])
+    const lapsedEvents = events.filter(
+      (event) =>
+        'report' in event && event.report.report_slug.startsWith('lapsed')
+    )
+    expect(
+      lapsedEvents.map((event) =>
+        'report' in event
+          ? [
+              event.report.report_slug,
+              event.isLapsedBillNewest,
+              event.isNewestReading,
+            ]
+          : null
+      )
+    ).toEqual([
+      ['lapsed-3', true, false],
+      ['lapsed-2', false, false],
+      ['lapsed-1', false, false],
+    ])
+  })
+
+  it('marks a Select Committee report that is its newest row', () => {
+    const events = getActEventsNewestFirst(
+      [
+        buildEntryWithLapsedBill(
+          buildLapsedBill(lapsedReports, {
+            selectCommitteeReports: [
+              buildSelectCommitteeReport(286, '1990-08-16'),
+            ],
+          })
+        ),
+      ],
+      []
+    )
+    const marked = events.filter(
+      (event) => 'isLapsedBillNewest' in event && event.isLapsedBillNewest
+    )
+    expect(marked.map(describeEvent)).toEqual(['select-committee 286'])
+  })
+
+  it('keeps each Bill text link on its own first reading', () => {
+    const events = getActEventsNewestFirst([buildEntryWithLapsedBill()], [])
+    expect(
+      events.flatMap((event) =>
+        'report' in event && event.billTextUrl !== null
+          ? [[event.report.report_slug, event.billTextUrl]]
+          : []
+      )
+    ).toEqual([
+      ['passed-1', 'https://example.test/passed'],
+      ['lapsed-1', 'https://example.test/lapsed'],
+    ])
+  })
+
+  it('reads Debate on its first row when no first reading is stored, and gives that row no link', () => {
+    const lapsedBill = buildLapsedBill(
+      [buildReport('1986-03-10', [], 'lapsed-only')],
+      { billTextUrl: 'https://example.test/lapsed' }
+    )
+    const events = getActEventsNewestFirst(
+      [buildEntryWithLapsedBill(lapsedBill)],
+      []
+    )
+    const row = events.find(
+      (event) => 'report' in event && event.report.report_slug === 'lapsed-only'
+    )
+    expect(row).toMatchObject({ label: 'Debate', billTextUrl: null })
+  })
+
+  it('counts its readings under Readings, and the Select Committee report too', () => {
+    const events = getActEventsNewestFirst(
+      [
+        buildEntryWithLapsedBill(
+          buildLapsedBill(lapsedReports, {
+            selectCommitteeReports: [
+              buildSelectCommitteeReport(286, '1990-08-16'),
+            ],
+          })
+        ),
+      ],
+      []
+    )
+    expect(countActEventsByKind(events)[ActEventKind.READING]).toBe(6)
+  })
+
+  it('travels with a Bill linked to the Act itself', () => {
+    const passedBill = buildEntry(1, 'x', { reports: passedReports }).bill
+    if (passedBill === null) throw new Error('no Bill')
+    const events = getActEventsNewestFirst(
+      [],
+      [{ ...passedBill, lapsed_bills: [buildLapsedBill(lapsedReports)] }]
+    )
+    expect(events.map(describeEvent)).toEqual([
+      'passed-2',
+      'passed-1',
+      'lapsed-3',
+      'lapsed-2',
+      'lapsed-1',
+    ])
+  })
+
+  it('reads an answer cached before the lapsed_bills field as a Bill with none', () => {
+    const passedBill = buildEntry(1, 'x', { reports: passedReports }).bill
+    if (passedBill === null) throw new Error('no Bill')
+    Reflect.deleteProperty(passedBill, 'lapsed_bills')
+    expect(
+      getActEventsNewestFirst([], [passedBill]).map(describeEvent)
+    ).toEqual(['passed-2', 'passed-1'])
+  })
+
+  it('leaves the backdated reading to the Bill that passed', () => {
+    const entry = buildEntry(1, 'Industrial Relations Act', {
+      commencementDate: '1972-07-01',
+      reports: [buildReport('1972-10-10', [BillStage.FIRST_READING])],
+      lapsedBills: [
+        buildLapsedBill([buildReport('1972-06-05', [BillStage.FIRST_READING])]),
+      ],
+    })
+    expect(isEntryBackdated(entry)).toBe(true)
   })
 })

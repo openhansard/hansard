@@ -16,7 +16,7 @@ export interface ActEntryReportData {
   stages: BillStage[]
 }
 
-export interface ActEntryBillData {
+export interface ActEntryLinkedBillData {
   bill_key: string
   title: string
   first_sitting_date: string
@@ -26,6 +26,10 @@ export interface ActEntryBillData {
   act_count: number
   reports: ActEntryReportData[]
   select_committee_reports: SelectCommitteeReportData[]
+}
+
+export interface ActEntryBillData extends ActEntryLinkedBillData {
+  lapsed_bills: ActEntryLinkedBillData[]
 }
 
 export interface ActEntryData {

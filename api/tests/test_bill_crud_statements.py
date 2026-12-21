@@ -5,6 +5,7 @@ from sqlalchemy.dialects import postgresql
 from sqlalchemy.sql.expression import ClauseElement
 from sqlmodel import Session
 
+from crud.bill import CRUDBill
 from crud.bill_report import CRUDBillReport
 from crud.bill_report_speaker import CRUDBillReportSpeaker
 from crud.bill_stage_line import CRUDBillStageLine
@@ -122,3 +123,12 @@ def test_the_bill_report_read_by_report_id_takes_the_lowest_id_first() -> None:
     )
 
     assert "ORDER BY billreport.id" in compiled_statement
+
+
+def test_the_lapsed_bills_of_a_passed_bill_come_oldest_first() -> None:
+    compiled_statement = _get_compiled_statement(
+        lambda session: CRUDBill(session).get_all_by_passed_bill_ids(list(_BILL_IDS))
+    )
+
+    assert "bill.passed_bill_id IN (1)" in compiled_statement
+    assert "ORDER BY bill.first_sitting_date, bill.id" in compiled_statement
