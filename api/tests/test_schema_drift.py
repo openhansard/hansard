@@ -1,4 +1,5 @@
 import pytest
+from sqlalchemy.orm import undefer
 from sqlmodel import Session, SQLModel, select
 
 from database.act import Act
@@ -114,6 +115,7 @@ def test_every_column_the_model_declares_exists_in_the_table(
     model: type[SQLModel],
 ) -> None:
     with Session(engine) as session:
-        rows = session.exec(select(model).limit(0)).all()
+        # NOTE: a plain select leaves out deferred columns, so a renamed one would pass
+        rows = session.exec(select(model).options(undefer("*")).limit(0)).all()
 
     assert rows == []
