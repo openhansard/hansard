@@ -86,6 +86,8 @@ class ReportMatchIds:
     report_ids: list[int]
     # NOTE: None when the statement carries no count, or when the page is empty beyond the first, where no row is left to carry it
     match_count: Optional[int]
+    # NOTE: the count stops at this number when it is not the usual 1,000
+    count_cap: Optional[int] = None
 
 
 def _get_report_filters(
@@ -1641,16 +1643,49 @@ class CRUDReportSearch:
         statement = select(func.count()).select_from(matching_ids.subquery())
         return self.session.exec(statement).one()
 
-    def get_report_id_to_character_count_by_report_ids(
-        self, report_ids: list[int]
-    ) -> dict[int, int]:
-        statement = select(
-            ReportSearchFact.report_id, ReportSearchFact.character_count
-        ).where(
-            col(ReportSearchFact.report_id) == any_(literal(report_ids, ARRAY(Integer)))
+    # NOTE: None when more than max_paragraph_count paragraphs hold the phrase (those of the listed reports only when asked, so a filter keeps a rare phrase of common words cheap); otherwise every listed report whose title or paragraphs hold it, found without reading each listed report's paragraphs
+    def get_all_report_ids_by_report_ids_and_report_search_unit_if_few_paragraphs(
+        self,
+        report_ids: list[int],
+        unit: ReportSearchUnit,
+        max_paragraph_count: int,
+        is_listed_reports_only: bool,
+    ) -> Optional[list[int]]:
+        paragraph_report_ids = self.session.exec(
+            select(Speech.report_id)
+            .where(
+                col(Speech.report_id).is_not(None),
+                *get_report_search_unit_paragraph_filters(
+                    unit,
+                    Speech.transcript_tsv,  # pyright: ignore[reportArgumentType]
+                    Speech.transcript,  # pyright: ignore[reportArgumentType]
+                ),
+                *(
+                    [col(Speech.report_id) == any_(literal(report_ids, ARRAY(Integer)))]
+                    if is_listed_reports_only
+                    else []
+                ),
+            )
+            .limit(max_paragraph_count + 1)
+        ).all()
+        if len(paragraph_report_ids) > max_paragraph_count:
+            return None
+        candidates = (
+            select(  # pyright: ignore[reportCallIssue]
+                ReportSearchFact.report_id,
+                ReportSearchFact.title_tsv,
+                ReportSearchFact.title,
+            )
+            .where(
+                col(ReportSearchFact.report_id)
+                == any_(literal(report_ids, ARRAY(Integer)))
+            )
+            .subquery()
         )
-        rows = self.session.exec(statement).all()
-        return {report_id: character_count for report_id, character_count in rows}
+        title_report_ids = self.session.exec(
+            select(candidates.c.report_id).where(_get_title_match(unit, candidates))
+        ).all()
+        return [*paragraph_report_ids, *title_report_ids]  # pyright: ignore[reportReturnType]
 
     def get_all_report_ids_by_report_ids_and_report_search_unit(
         self, report_ids: list[int], unit: ReportSearchUnit

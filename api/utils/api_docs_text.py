@@ -1,7 +1,7 @@
 SEARCH_SPEECHES_DESCRIPTION = "Searches paragraphs. Supports stemming, quoted phrases, `OR`, `-word` exclusions, and `/N` proximity. Requires `q` or a filter other than `report`. When `is_total_capped` is true, `total_count` is a lower bound. Results cap at page 50."
 SEARCH_REPORTS_DESCRIPTION = "Searches report titles only, using speech search syntax. Requires `q` or a filter. When `is_total_capped` is true, `total_count` is a lower bound. Results cap at page 50."
 SEARCH_REPORT_MATCHES_SUMMARY = "Search whole reports"
-SEARCH_REPORT_MATCHES_DESCRIPTION = "Searches report text and titles for most query words, which may appear in different paragraphs. Supports speech search syntax plus `AND` and `NOT`. Requires `q` or a filter. With `person_id`, only that person's paragraphs count. `speech_ordinal` is null when no words are given or only the title matches. Results cap at page 50."
+SEARCH_REPORT_MATCHES_DESCRIPTION = "Searches report text and titles for most query words, which may appear in different paragraphs. Supports speech search syntax plus `AND` and `NOT`. Requires `q` or a filter. With `person_id`, only that person's paragraphs count. `speech_ordinal` is null when no words are given or only the title matches. When `is_total_capped` is true, `total_count` is a lower bound; a quoted phrase alone found in many paragraphs stops at the first hundred at or above the page's last result. Results cap at page 50."
 ASKER_REPEAT_OF_DESCRIPTION = (
     "Reports where this repeated question is counted. Empty if counted in this report."
 )

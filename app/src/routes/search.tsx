@@ -640,7 +640,9 @@ export const Route = createFileRoute('/search')({
           />
         )
       }
-      const [firstPage] = reportMatches.data.pages
+      // NOTE: a phrase's count grows with the pages loaded, so it is read from the latest page
+      const latestPage =
+        reportMatches.data.pages[reportMatches.data.pages.length - 1]
       const results = reportMatches.data.pages.flatMap((page) => page.results)
       return (
         <ListReportTextMatches
@@ -649,8 +651,8 @@ export const Route = createFileRoute('/search')({
           hasWords={hasWords}
           exactWord={exactWord}
           highlightWords={hasWords ? words : undefined}
-          totalCount={firstPage.total_count}
-          isTotalCapped={firstPage.is_total_capped}
+          totalCount={latestPage.total_count}
+          isTotalCapped={latestPage.is_total_capped}
           sortControl={renderSortControl()}
           hasNextPage={
             reportMatches.hasNextPage && !reportMatches.isPlaceholderData
@@ -722,7 +724,7 @@ export const Route = createFileRoute('/search')({
                 : REPORTS_HEADING}
               {isReportMatchesCountFromEarlierSearch
                 ? null
-                : renderTabCount(reportMatches.data?.pages[0])}
+                : renderTabCount(reportMatches.data?.pages.slice(-1)[0])}
             </TabsTrigger>
           </TabsList>
           <TabsContent value={SearchTab.SPEECHES}>

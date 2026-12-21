@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import date
 from typing import Optional
@@ -29,7 +30,7 @@ _WEBSEARCH_QUERY_TO_TSQUERY_TEXT = {
     "minister": "'minist'",
 }
 _PAGE_SIZE = 20
-_HEAD_REPORT_COUNT = 60
+_BATCH_REPORT_COUNT = search_service._PHRASE_WALK_BATCH_REPORT_COUNT
 _CANDIDATE_COUNT = 3_000
 # NOTE: a report whose title holds the phrase and whose paragraphs do not, in the desktop copy
 _TITLE_ONLY_REPORT_ID = 11_298
@@ -102,19 +103,29 @@ def test_a_group_that_skips_the_wording_check_still_leaves_out_an_excluded_phras
 
 
 class _FakeReportSearch:
-    # NOTE: stands in for the CRUD class, with the reports that hold the phrase and each report's length
+    # NOTE: stands in for the CRUD class, with the reports that hold the phrase
     confirmed_report_ids: set[int] = set()
     checked_report_ids: list[list[int]] = []
     checked_units: list[ReportSearchUnit] = []
     whole_check_groups: list[tuple[ReportSearchGroup, ...]] = []
+    # NOTE: None stands for a phrase in more paragraphs than the limit
+    few_paragraph_report_ids: Optional[list[int]] = None
+    paragraph_limits: list[int] = []
+    listed_only_flags: list[bool] = []
 
     def __init__(self, session: Session):
         self.session = session
 
-    def get_report_id_to_character_count_by_report_ids(
-        self, report_ids: list[int]
-    ) -> dict[int, int]:
-        return {report_id: report_id * 10 for report_id in report_ids}
+    def get_all_report_ids_by_report_ids_and_report_search_unit_if_few_paragraphs(
+        self,
+        report_ids: list[int],
+        unit: ReportSearchUnit,
+        max_paragraph_count: int,
+        is_listed_reports_only: bool,
+    ) -> Optional[list[int]]:
+        self.paragraph_limits.append(max_paragraph_count)
+        self.listed_only_flags.append(is_listed_reports_only)
+        return self.few_paragraph_report_ids
 
     def get_all_report_ids_by_report_ids_and_report_search_unit(
         self, report_ids: list[int], unit: ReportSearchUnit
@@ -145,7 +156,11 @@ def _route(
     date_to: Optional[date] = None,
     report_type: Optional[ReportTypeGroup] = None,
     report_ids: Optional[list[int]] = None,
+    few_paragraph_report_ids: Optional[list[int]] = None,
 ) -> search_service.ReportMatchIds:
+    _FakeReportSearch.few_paragraph_report_ids = few_paragraph_report_ids
+    _FakeReportSearch.paragraph_limits = []
+    _FakeReportSearch.listed_only_flags = []
     _FakeReportSearch.confirmed_report_ids = confirmed_report_ids
     _FakeReportSearch.checked_report_ids = []
     _FakeReportSearch.checked_units = []
@@ -196,7 +211,7 @@ def _get_expected_page(
     ][offset : offset + _PAGE_SIZE + 1]
 
 
-def test_enough_confirmed_reports_answer_the_page_and_the_capped_count(
+def test_a_common_phrase_stops_walking_once_the_page_and_the_count_are_proved(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     confirmed = {
@@ -206,8 +221,46 @@ def test_enough_confirmed_reports_answer_the_page_and_the_capped_count(
     matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
 
     assert matched.report_ids == _get_expected_page(confirmed, _CANDIDATE_COUNT)
-    assert matched.match_count == search_service._MAX_COUNTED_MATCHES + 1
-    assert len(_FakeReportSearch.checked_report_ids) == 2
+    assert matched.match_count == 101
+    assert matched.count_cap == 100
+    assert _FakeReportSearch.checked_report_ids == [
+        list(range(1, _BATCH_REPORT_COUNT + 1)),
+        list(range(_BATCH_REPORT_COUNT + 1, 2 * _BATCH_REPORT_COUNT + 1)),
+    ]
+    assert _FakeReportSearch.whole_check_groups == []
+
+
+@pytest.mark.parametrize(
+    ("offset", "count_cap"),
+    [(0, 100), (20, 100), (80, 100), (81, 200), (100, 200), (400, 500), (980, 1000)],
+)
+def test_the_count_stops_at_the_first_hundred_above_the_pages_last_report(
+    monkeypatch: pytest.MonkeyPatch, offset: int, count_cap: int
+) -> None:
+    candidate_count = 5_000
+    confirmed = set(range(1, candidate_count + 1))
+
+    matched = _route(monkeypatch, candidate_count, confirmed, offset)
+
+    assert matched.report_ids == _get_expected_page(confirmed, candidate_count, offset)
+    assert matched.count_cap == count_cap
+    assert matched.match_count == count_cap + 1
+
+
+def test_a_list_that_runs_out_before_the_goal_gives_the_exact_count(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    candidate_count = 1_200
+    confirmed = {
+        report_id for report_id in range(1, candidate_count + 1) if report_id % 25 == 0
+    }
+
+    matched = _route(monkeypatch, candidate_count, confirmed)
+
+    assert matched.report_ids == _get_expected_page(confirmed, candidate_count)
+    assert matched.match_count == len(confirmed)
+    assert matched.count_cap == 100
+    assert len(_FakeReportSearch.checked_report_ids) == 12
     assert _FakeReportSearch.whole_check_groups == []
 
 
@@ -223,6 +276,7 @@ def test_1000_or_fewer_candidates_are_checked_once_over_the_live_match(
 
     assert matched.report_ids == _get_expected_page(confirmed, candidate_count)
     assert matched.match_count == len(confirmed)
+    assert matched.count_cap is None
     assert _FakeReportSearch.checked_report_ids == []
     assert len(_FakeReportSearch.whole_check_groups) == 1
     assert not _FakeReportSearch.whole_check_groups[0][
@@ -230,79 +284,102 @@ def test_1000_or_fewer_candidates_are_checked_once_over_the_live_match(
     ].is_required_wording_check_skipped
 
 
-def test_a_head_with_too_few_confirmed_reports_finishes_from_the_ranking(
+def test_a_phrase_in_few_paragraphs_is_checked_in_full_with_the_exact_count(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    confirmed = {
-        *range(1, _PAGE_SIZE),
-        *range(_HEAD_REPORT_COUNT + 1, _CANDIDATE_COUNT + 1),
-    }
+    confirmed = [2, 7, _CANDIDATE_COUNT - 5]
 
-    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
-
-    assert matched.report_ids == _get_expected_page(confirmed, _CANDIDATE_COUNT)
-    assert matched.match_count == search_service._MAX_COUNTED_MATCHES + 1
-    assert len(_FakeReportSearch.checked_report_ids) == 1
-    assert len(_FakeReportSearch.whole_check_groups) == 1
-
-
-def test_a_low_hit_rate_finishes_from_the_ranking_with_the_exact_count(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    confirmed = {
-        report_id for report_id in range(1, _CANDIDATE_COUNT + 1) if report_id % 3 == 0
-    }
-
-    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
-
-    assert matched.report_ids == _get_expected_page(confirmed, _CANDIDATE_COUNT)
-    assert matched.match_count == search_service._MAX_COUNTED_MATCHES
-    assert len(_FakeReportSearch.checked_report_ids) == 1
-    assert len(_FakeReportSearch.whole_check_groups) == 1
-
-
-def test_unchecked_reports_are_not_counted_as_confirmed(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    confirmed = {report_id for report_id in range(1, 700) if report_id % 4}
-
-    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
-
-    assert matched.match_count == len(confirmed)
-    assert len(_FakeReportSearch.checked_report_ids) == 2
-    assert len(_FakeReportSearch.whole_check_groups) == 1
-
-
-def test_the_second_batch_holds_the_shortest_reports_the_first_left(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    confirmed = {
-        report_id for report_id in range(1, _CANDIDATE_COUNT + 1) if report_id % 4
-    }
-
-    _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
-
-    first_batch, second_batch = _FakeReportSearch.checked_report_ids
-    assert first_batch[:_HEAD_REPORT_COUNT] == list(range(1, _HEAD_REPORT_COUNT + 1))
-    assert second_batch[0] == len(first_batch) + 1
-    assert not set(first_batch) & set(second_batch)
-
-
-def test_a_later_page_reads_the_ranking_past_the_head(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    confirmed = {
-        report_id for report_id in range(1, _CANDIDATE_COUNT + 1) if report_id % 4
-    }
-
-    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed, _PAGE_SIZE)
-
-    assert matched.report_ids == _get_expected_page(
-        confirmed, _CANDIDATE_COUNT, _PAGE_SIZE
+    matched = _route(
+        monkeypatch,
+        _CANDIDATE_COUNT,
+        set(),
+        few_paragraph_report_ids=[*confirmed, 7],
     )
-    assert matched.match_count == search_service._MAX_COUNTED_MATCHES + 1
+
+    assert matched.report_ids == confirmed
+    assert matched.match_count == len(confirmed)
+    assert matched.count_cap is None
+    assert _FakeReportSearch.paragraph_limits == [
+        search_service._PHRASE_MAX_PARAGRAPH_COUNT
+    ]
     assert _FakeReportSearch.checked_report_ids == []
+    assert _FakeReportSearch.whole_check_groups == []
+
+
+def test_a_walk_that_projects_past_the_limit_checks_the_rest_at_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    confirmed = {2, 7, _CANDIDATE_COUNT - 5}
+
+    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
+
+    assert matched.report_ids == sorted(confirmed)
+    assert matched.match_count == len(confirmed)
+    # NOTE: 2 hits in 100 reports project to 5,050 reports for 101, past the 5,000 limit
+    assert len(_FakeReportSearch.checked_report_ids) == 1
     assert len(_FakeReportSearch.whole_check_groups) == 1
+
+
+def test_the_last_page_of_a_phrase_in_few_reports_does_not_walk_the_whole_list(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # NOTE: page 50 wants 1,001 confirmed reports; a phrase in 300 of 3,000 reports cannot reach them, and walking on would check every report
+    confirmed = set(range(10, _CANDIDATE_COUNT + 1, 10))
+
+    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed, 980)
+
+    assert matched.report_ids == []
+    assert matched.match_count == len(confirmed)
+    assert len(_FakeReportSearch.checked_report_ids) < _CANDIDATE_COUNT // 100
+    assert len(_FakeReportSearch.whole_check_groups) == 1
+
+
+def test_a_walk_that_keeps_hitting_goes_on_batch_by_batch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    confirmed = {
+        report_id for report_id in range(1, _CANDIDATE_COUNT + 1) if report_id % 10 == 0
+    }
+
+    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
+
+    assert matched.match_count == 101
+    assert len(_FakeReportSearch.checked_report_ids) == 11
+    assert _FakeReportSearch.whole_check_groups == []
+
+
+@pytest.mark.parametrize(
+    ("candidate_count", "filters", "is_listed_reports_only"),
+    [
+        (2_000, {"parliament_number": 14}, True),
+        (2_000, {"report_type": ReportTypeGroup.QUESTION}, True),
+        (2_000, {"report_ids": [5, 6]}, True),
+        (2_000, {}, False),
+        (
+            search_service._PHRASE_MAX_FILTERED_CANDIDATE_COUNT + 1,
+            {"parliament_number": 14},
+            False,
+        ),
+    ],
+)
+def test_a_filter_keeps_the_paragraph_question_to_the_listed_reports(
+    monkeypatch: pytest.MonkeyPatch,
+    candidate_count: int,
+    filters: dict,
+    is_listed_reports_only: bool,
+) -> None:
+    _route(monkeypatch, candidate_count, {1, 2, 3}, **filters)
+
+    assert _FakeReportSearch.listed_only_flags == [is_listed_reports_only]
+
+
+def test_a_page_past_the_last_match_of_a_long_list_is_empty_with_the_exact_count(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    matched = _route(monkeypatch, _CANDIDATE_COUNT, {1, 2, 3}, _PAGE_SIZE)
+
+    assert matched.report_ids == []
+    assert matched.match_count == 3
 
 
 def test_a_page_past_the_last_match_is_empty_with_the_exact_count(
@@ -312,39 +389,6 @@ def test_a_page_past_the_last_match_is_empty_with_the_exact_count(
 
     assert matched.report_ids == []
     assert matched.match_count == 3
-
-
-def test_a_filtered_search_with_few_candidates_checks_only_those_candidates(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    candidate_count = search_service._PHRASE_MAX_FILTERED_CANDIDATE_COUNT
-    # NOTE: a third of the candidates hold the phrase, which fails the short cut's hit rate, so the finish runs
-    confirmed = {
-        report_id for report_id in range(1, candidate_count + 1) if report_id % 3 == 0
-    }
-
-    matched = _route(monkeypatch, candidate_count, confirmed, parliament_number=14)
-
-    assert matched.report_ids == _get_expected_page(confirmed, candidate_count)
-    assert matched.match_count == search_service._MAX_COUNTED_MATCHES + 1
-    assert _FakeReportSearch.checked_report_ids[-1] == list(
-        range(1, candidate_count + 1)
-    )
-    assert _FakeReportSearch.whole_check_groups == []
-
-
-def test_a_filtered_search_with_too_many_candidates_runs_the_whole_check(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    candidate_count = search_service._PHRASE_MAX_FILTERED_CANDIDATE_COUNT + 1
-    confirmed = {
-        report_id for report_id in range(1, candidate_count + 1) if report_id % 3 == 0
-    }
-
-    matched = _route(monkeypatch, candidate_count, confirmed, parliament_number=14)
-
-    assert matched.report_ids == _get_expected_page(confirmed, candidate_count)
-    assert len(_FakeReportSearch.whole_check_groups) == 1
 
 
 def test_an_unfiltered_search_with_few_candidates_runs_the_whole_check(
@@ -402,28 +446,6 @@ def test_each_filter_alone_checks_the_phrase_on_the_candidates_only(
     assert _FakeReportSearch.whole_check_groups == []
 
 
-def test_a_report_removed_after_the_ranking_does_not_break_the_short_cut(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    confirmed = {
-        report_id for report_id in range(1, _CANDIDATE_COUNT + 1) if report_id % 4
-    }
-    real_get_lengths = _FakeReportSearch.get_report_id_to_character_count_by_report_ids
-    monkeypatch.setattr(
-        _FakeReportSearch,
-        "get_report_id_to_character_count_by_report_ids",
-        lambda self, report_ids: {
-            report_id: length
-            for report_id, length in real_get_lengths(self, report_ids).items()
-            if report_id != _HEAD_REPORT_COUNT + 5
-        },
-    )
-
-    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
-
-    assert matched.report_ids == _get_expected_page(confirmed, _CANDIDATE_COUNT)
-
-
 def test_the_ranking_and_the_whole_check_get_the_search_own_filters_and_sort(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -445,9 +467,7 @@ def test_the_ranking_and_the_whole_check_get_the_search_own_filters_and_sort(
     ) -> search_service.ReportMatchIds:
         ranking_arguments.append(arguments)
         return search_service.ReportMatchIds(
-            report_ids=list(
-                range(1, search_service._PHRASE_MAX_FILTERED_CANDIDATE_COUNT + 2)
-            ),
+            report_ids=list(range(1, 30)),
             match_count=None,
         )
 
@@ -468,22 +488,88 @@ def test_the_ranking_and_the_whole_check_get_the_search_own_filters_and_sort(
         [5, 6],
     )
 
-    search_service._get_phrase_rank_first_match_ids(
-        _get_groups('"prime minister"'),
-        *filters,
-        SearchSort.OLDEST,
-        _PAGE_SIZE + 1,
-        0,
-        None,  # pyright: ignore[reportArgumentType]
-    )
+    only_excluded = (None, None, None, None, None, [7, 8], None)
+    for search_filters in (filters, only_excluded):
+        search_service._get_phrase_rank_first_match_ids(
+            _get_groups('"prime minister"'),
+            *search_filters,
+            SearchSort.OLDEST,
+            _PAGE_SIZE + 1,
+            0,
+            None,  # pyright: ignore[reportArgumentType]
+        )
 
     assert ranking_arguments[0][:7] == filters
     assert ranking_arguments[0][7] == SearchSort.OLDEST
-    assert whole_check_arguments[0][:7] == filters
+    # NOTE: a filtered short list is checked on its candidates, so only a search with no filter reaches the whole check
+    assert len(whole_check_arguments) == 1
+    assert whole_check_arguments[0][:7] == only_excluded
     assert (
         whole_check_arguments[0][7]
         == search_service._REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT
     )
+
+
+@pytest.mark.parametrize(
+    ("count_cap", "match_count", "total_count", "is_total_capped"),
+    [(100, 101, 100, True), (200, 150, 150, False), (None, 1001, 1000, True)],
+)
+def test_the_answer_reads_the_count_against_the_cap_the_route_set(
+    monkeypatch: pytest.MonkeyPatch,
+    count_cap: Optional[int],
+    match_count: int,
+    total_count: int,
+    is_total_capped: bool,
+) -> None:
+    monkeypatch.setattr(
+        search_service, "hold_search_slot", lambda *arguments: nullcontext()
+    )
+    monkeypatch.setattr(search_service, "_get_membership_ids", lambda *arguments: None)
+    monkeypatch.setattr(
+        search_service, "get_taken_down_report_ids", lambda *arguments: []
+    )
+    monkeypatch.setattr(search_service, "_get_report_ids", lambda *arguments: None)
+    monkeypatch.setattr(
+        search_service,
+        "_get_websearch_query_to_tsquery_text",
+        lambda *arguments: _WEBSEARCH_QUERY_TO_TSQUERY_TEXT,
+    )
+    monkeypatch.setattr(
+        search_service,
+        "_get_phrase_rank_first_match_ids",
+        lambda *arguments: search_service.ReportMatchIds(
+            report_ids=list(range(1, _PAGE_SIZE + 2)),
+            match_count=match_count,
+            count_cap=count_cap,
+        ),
+    )
+    monkeypatch.setattr(
+        search_service,
+        "CRUDReport",
+        lambda session: type("FakeReport", (), {"get_by_ids": lambda self, ids: []})(),
+    )
+    monkeypatch.setattr(
+        search_service, "_get_report_words_match_data", lambda *arguments: []
+    )
+
+    response = search_service.search_report_matches(
+        '"prime minister"',
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        SearchSort.RELEVANCE,
+        1,
+        _PAGE_SIZE,
+        None,  # pyright: ignore[reportArgumentType]
+    )
+
+    assert response.total_count == total_count
+    assert response.is_total_capped == is_total_capped
 
 
 def _get_phrase_body(
@@ -500,10 +586,24 @@ def _get_phrase_body(
     return response.json()
 
 
+def _assert_same_answer_but_for_the_count_cap(walked: dict, full_check: dict) -> None:
+    assert walked["results"] == full_check["results"]
+    assert walked["has_next_page"] == full_check["has_next_page"]
+    if walked["is_total_capped"]:
+        assert walked["total_count"] % 100 == 0
+        assert (
+            walked["total_count"] < full_check["total_count"]
+            or (full_check["is_total_capped"])
+        )
+    else:
+        assert walked["total_count"] == full_check["total_count"]
+        assert not full_check["is_total_capped"]
+
+
 @pytest.mark.database
 @pytest.mark.speech_rows
 @pytest.mark.parametrize("sort", list(SearchSort))
-def test_a_phrase_ranked_first_answers_what_the_full_check_answers(
+def test_a_phrase_walked_down_the_ranking_answers_what_the_full_check_answers(
     api_client: TestClient, monkeypatch: pytest.MonkeyPatch, sort: SearchSort
 ) -> None:
     check_count = []
@@ -520,33 +620,33 @@ def test_a_phrase_ranked_first_answers_what_the_full_check_answers(
         "get_all_report_ids_by_report_ids_and_report_search_unit",
         count_check,
     )
-    ranked_first = _get_phrase_body(api_client, sort)
+    walked = _get_phrase_body(api_client, sort)
     monkeypatch.setattr(response_cache, "_cache_key_to_cached_response", {})
     monkeypatch.setattr(search_service, "_is_phrase_alone", lambda *arguments: False)
     full_check = _get_phrase_body(api_client, sort)
 
     assert len(check_count) == 2
-    assert ranked_first == full_check
-    assert ranked_first["is_total_capped"]
-    assert ranked_first["has_next_page"]
+    _assert_same_answer_but_for_the_count_cap(walked, full_check)
+    assert walked["total_count"] == 100
+    assert walked["is_total_capped"]
+    assert walked["has_next_page"]
 
 
 @pytest.mark.database
 @pytest.mark.speech_rows
 @pytest.mark.parametrize("sort", list(SearchSort))
-@pytest.mark.parametrize("page", [1, 2])
-def test_a_phrase_finished_from_the_ranking_answers_what_the_full_check_answers(
+@pytest.mark.parametrize("page", [1, 2, 6])
+def test_a_phrase_of_a_longer_list_answers_what_the_full_check_answers(
     api_client: TestClient, monkeypatch: pytest.MonkeyPatch, sort: SearchSort, page: int
 ) -> None:
-    # NOTE: this phrase fails the short cut in the desktop copy, so the page comes from the ranking and one check of every candidate
     query = '"public housing"'
-    finished = _get_phrase_body(api_client, sort, query, page)
+    walked = _get_phrase_body(api_client, sort, query, page)
     monkeypatch.setattr(response_cache, "_cache_key_to_cached_response", {})
     monkeypatch.setattr(search_service, "_is_phrase_alone", lambda *arguments: False)
     full_check = _get_phrase_body(api_client, sort, query, page)
 
-    assert finished == full_check
-    assert finished["results"]
+    _assert_same_answer_but_for_the_count_cap(walked, full_check)
+    assert walked["results"]
 
 
 @pytest.mark.database
@@ -587,7 +687,7 @@ def test_a_filtered_phrase_checked_on_its_candidates_answers_what_the_full_check
     full_check = get_body()
 
     assert check_count
-    assert checked_on_candidates == full_check
+    _assert_same_answer_but_for_the_count_cap(checked_on_candidates, full_check)
     assert checked_on_candidates["results"]
 
 
