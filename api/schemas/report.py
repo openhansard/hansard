@@ -19,6 +19,8 @@ from schemas.select_committee_report import SelectCommitteeReportData
 from utils.api_docs_text import (
     ASKER_REPEAT_OF_DESCRIPTION,
     CONTINUED_REPORTS_DESCRIPTION,
+    IS_SHARED_ROLE_CREDIT_DESCRIPTION,
+    SPEECH_KIND_DESCRIPTION,
     TEXT_CHANGE_FOUND_DATE_DESCRIPTION,
 )
 
@@ -28,11 +30,11 @@ class SpeechData(BaseModel):
     speaker_label: str
     language_note: Optional[str]
     transcript: str
-    kind: Optional[SpeechKind]
+    kind: Optional[SpeechKind] = Field(description=SPEECH_KIND_DESCRIPTION)
     person_id: Optional[int]
     person_slug: str
     person_name: str
-    is_shared_role_credit: bool
+    is_shared_role_credit: bool = Field(description=IS_SHARED_ROLE_CREDIT_DESCRIPTION)
     anchor: str
     column_start: Optional[int]
     column_note: Optional[ColumnNote]

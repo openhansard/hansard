@@ -9,6 +9,10 @@ CONTINUED_REPORTS_DESCRIPTION = (
     "Later reports continuing this report's question exchange."
 )
 TEXT_CHANGE_FOUND_DATE_DESCRIPTION = "The Singapore date this site first found Parliament's copy changed to the text shown. Null when the text shown is the one first copied."
+SPEECH_SNIPPET_DESCRIPTION = "Paragraph excerpt: the matching sentence, up to 60 words, with search words; the first 35 words with filters only. Full paragraph in `transcript` at the same `ordinal` in `GET /reports/{report_slug}`."
+SPEECH_KIND_DESCRIPTION = "`SPEECH`: a member's spoken or written words, including written answers. `PROCEDURAL`: a step in the House's business. `CHAMBER_EVENT`: something that happened in the room. `EDITORIAL_NOTE`: a reporter's or editor's note. `DOCUMENT_TEXT`: a document quoted into the record. `HEADING`: a title or caption. `UNCLASSIFIED`: no speaker and no rule matched. `null`: not classified; may still be speech."
+IS_SHARED_ROLE_CREDIT_DESCRIPTION = "True when the printed label names an office held by several people at once, such as Deputy Speaker or Chairman, without a person's name. Rules infer `person_id` from who was in the chair; an unrecorded change of chair can make it wrong."
+LINKED_ROW_COUNT_DESCRIPTION = "Paragraphs linked to a person in this group. Excludes those with no printed speaker label, so the groups sum to less than `linked_speech_count`. `all_linked_share` and `text_share` include those paragraphs."
 GET_REPORT_MATCHED_WORDS_DESCRIPTION = "Uses speech search syntax. `words` holds the report's forms of words typed without quotes, in small letters. `quoted_texts` holds each quoted term as the report prints it, capitals included."
 LIST_PERSON_REPORTS_DESCRIPTION = "Newest first. Includes reports where the person asked or answered a written question. `total_count` ignores `filter` and `type`."
 LIST_MINISTRY_REPORTS_DESCRIPTION = "Newest first. Includes written answers and questions put to the ministry under its former names."

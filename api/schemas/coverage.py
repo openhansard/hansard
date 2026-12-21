@@ -1,13 +1,15 @@
 from datetime import date
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+from utils.api_docs_text import LINKED_ROW_COUNT_DESCRIPTION
 
 
 class ParliamentGroupFiguresData(BaseModel):
     first_parliament_number: int
     last_parliament_number: int
-    linked_row_count: int
+    linked_row_count: int = Field(description=LINKED_ROW_COUNT_DESCRIPTION)
     speaker_label_row_count: int
     row_count: int
     named_linked_share: float
