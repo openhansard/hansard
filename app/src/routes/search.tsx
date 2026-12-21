@@ -219,9 +219,11 @@ export const Route = createFileRoute('/search')({
     const listedSort = hasWords
       ? (sort ?? SearchSort.DATE)
       : getSortWithoutWords(sort)
+    // NOTE: with the paragraph tab open the request is there for its tab's count, which no sort changes, so a new paragraph sort asks for no new count
+    const chosenReportMatchesSort = isReportMatchesTab ? sort : undefined
     const reportMatchesSort = hasWords
-      ? (sort ?? SearchSort.RELEVANCE)
-      : getSortWithoutWords(sort)
+      ? (chosenReportMatchesSort ?? SearchSort.RELEVANCE)
+      : getSortWithoutWords(chosenReportMatchesSort)
     const personName = personDetail.data?.canonical_name
     const canNameAct = hasWords && !hasAct && !hasSearchOperatorWord(words)
     const acts = useGetAllActs(hasAct || canNameAct ? {} : undefined)
@@ -267,6 +269,9 @@ export const Route = createFileRoute('/search')({
     const speeches = useGetSearchSpeeches(
       canSearch ? speechesRequest : undefined
     )
+    // NOTE: the two lists share one database processor and slow each other down, so with the paragraph tab open Report matches waits until the paragraphs arrive or fail
+    const isReportMatchesWaiting =
+      !isReportMatchesTab && (speeches.isLoading || speeches.isPlaceholderData)
     const reportMatches = useGetSearchReportMatches(
       canSearchReports || (isReportMatchesTab && canSearch)
         ? {
@@ -281,8 +286,12 @@ export const Route = createFileRoute('/search')({
             act,
             sort: reportMatchesSort,
           }
-        : undefined
+        : undefined,
+      isReportMatchesWaiting
     )
+    // NOTE: beside the paragraphs, a count kept from an earlier search would read as this search's count
+    const isReportMatchesCountFromEarlierSearch =
+      !isReportMatchesTab && reportMatches.isPlaceholderData
 
     function retryParliaments() {
       void parliaments.refetch()
@@ -711,7 +720,9 @@ export const Route = createFileRoute('/search')({
               {hasWords
                 ? renderTabLabel(REPORTS_HEADING, REPORT_MATCHES_HEADING)
                 : REPORTS_HEADING}
-              {renderTabCount(reportMatches.data?.pages[0])}
+              {isReportMatchesCountFromEarlierSearch
+                ? null
+                : renderTabCount(reportMatches.data?.pages[0])}
             </TabsTrigger>
           </TabsList>
           <TabsContent value={SearchTab.SPEECHES}>

@@ -54,7 +54,8 @@ async function getSearchReportMatchesResponse(
 }
 
 export function useGetSearchReportMatches(
-  request: GetSearchReportMatchesRequest | undefined
+  request: GetSearchReportMatchesRequest | undefined,
+  isWaiting: boolean
 ) {
   return useInfiniteQuery({
     queryKey: [
@@ -78,6 +79,6 @@ export function useGetSearchReportMatches(
     getNextPageParam: (lastPage) =>
       lastPage.has_next_page ? lastPage.page + 1 : undefined,
     staleTime: SEARCH_STALE_TIME,
-    enabled: !!request,
+    enabled: !!request && !isWaiting,
   })
 }
