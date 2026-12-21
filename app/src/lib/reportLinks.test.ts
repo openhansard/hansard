@@ -289,6 +289,9 @@ describe('formatReportLinkLabel', () => {
       'Debate resumed from 5 February 2013'
     )
     expect(formatReportLinkLabel(correction)).toBe('Corrected by')
+    expect(formatReportLinkLabel(buildLink('motion-93', 'Motion', ''))).toBe(
+      'Mentioned here'
+    )
   })
 })
 

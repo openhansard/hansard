@@ -1270,7 +1270,7 @@ def _get_paragraphs_with_pictures_html(
 # NOTE: the same words as REPORT_LINK_RELATION_LABELS in app/src/constants/reports/constants.ts; a continuation prints no line, so it has no label here
 def _get_report_link_label(relation: ReportLinkRelation) -> str:
     if relation == ReportLinkRelation.REFERS_TO:
-        return "Refers to"
+        return "Answered in"
     if relation == ReportLinkRelation.REFERS_TO_CORRECTED_BY:
         return "That report corrected by"
     if relation == ReportLinkRelation.CORRECTED_BY:

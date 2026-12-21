@@ -341,10 +341,10 @@ def test_a_question_report_prints_its_cited_reports_and_correction_lines_under_t
     assert root_lines[4:9] == [
         "<p>Singapore Parliamentary Debates, Official Report (1 January 2020) "
         "vol 95. The record gives no column numbers for this report.</p>",
-        '<p>Refers to <a href="/reports/oral-answer-4224">Reply</a></p>',
+        '<p>Answered in <a href="/reports/oral-answer-4224">Reply</a></p>',
         "<p>That report corrected by "
         '<a href="/reports/statement-3051">Reply fix</a></p>',
-        '<p>Refers to <a href="/reports/oral-answer-4230">Reply 2</a></p>',
+        '<p>Answered in <a href="/reports/oral-answer-4230">Reply 2</a></p>',
         '<p>Corrected by <a href="/reports/clarification-9">FIX &lt;1&gt;</a></p>',
     ]
     assert root_lines[9].startswith("<p>Source: ")
@@ -368,7 +368,7 @@ def test_a_report_that_is_not_a_question_prints_only_its_correction_line(
         '<p>Corrected by <a href="/reports/clarification-9">Fix</a></p>'
     )
     assert root_lines[6].startswith("<p>Source: ")
-    assert "Refers to" not in "".join(root_lines)
+    assert "Answered in" not in "".join(root_lines)
     assert "Corrects" not in "".join(root_lines)
 
 
@@ -2391,7 +2391,7 @@ def test_a_speech_match_prints_the_cited_report_and_correction_lines_between_its
 
     assert (
         '<time datetime="2020-01-01">1 January 2020</time>'
-        '<br>Refers to: <a href="/reports/oral-answer-4224">Reply</a>'
+        '<br>Answered in: <a href="/reports/oral-answer-4224">Reply</a>'
         "<br>That report corrected by: "
         '<a href="/reports/statement-3051">Reply &lt;fix&gt;</a>'
         '<br>Corrected by: <a href="/reports/clarification-9">Fix</a>'

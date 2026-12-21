@@ -1,6 +1,9 @@
 import type { SpeechData } from '@/api/reports/getReport'
 import type { ReportLinkData } from '@/api/reports/getReportLinks'
-import { REPORT_LINK_RELATION_LABELS } from '@/constants/reports/constants'
+import {
+  FOOT_REFERS_TO_LABEL,
+  REPORT_LINK_RELATION_LABELS,
+} from '@/constants/reports/constants'
 import { ReportLinkRelation, ReportType } from '@/constants/reports/enums'
 import { formatSittingDate } from '@/lib/format'
 import type { TranscriptSegment } from '@/lib/transcript'
@@ -267,7 +270,10 @@ export function splitTranscriptByLinks(
   return parts
 }
 
+// NOTE: a question lists what it refers to in its header, so at the foot of the page that relation is some other report's
 export function formatReportLinkLabel(link: ReportLinkData): string {
+  if (link.relation === ReportLinkRelation.REFERS_TO)
+    return FOOT_REFERS_TO_LABEL
   const label = REPORT_LINK_RELATION_LABELS[link.relation]
   if (link.relation !== ReportLinkRelation.CONTINUES) return label
   return `${label} ${formatSittingDate(link.sitting_date)}`
