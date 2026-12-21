@@ -34,6 +34,7 @@ const WHITESPACE_PATTERN = /\s+/g
 const TRAILING_YEAR_PATTERN = /\s+(of\s+)?\d{4}$/i
 const ORDINANCE_PATTERN = /\bordinance\b/gi
 const APPENDIX_TITLE_PATTERN = /^appendix\b/i
+const BILL_WORD_PATTERN = /\bbill\b/i
 
 const ORIGINAL_KINDS = new Set<ActHistoryEntryKind>([
   ActHistoryEntryKind.ACT,
@@ -314,14 +315,13 @@ export function getBillGroupHeading(readingsNewestFirst: ReadingActEvent[]): {
   return { date, label: label.split(READING_LABEL_SEPARATOR).slice(-1)[0] }
 }
 
-// NOTE: a Supply Bill's budget debates name no reading and differ only by title, such as "BUDGET, MINISTRY OF LAW", so under a Bill with no entry such a report goes by its own title.
+// NOTE: a Supply Bill's budget debates name no reading and differ only by title, such as "BUDGET, MINISTRY OF LAW", so such a report goes by its own title. A report on a reading has the word Bill in its title.
 export function isReadingNamedByTitle(
   reading: Extract<ReadingActEvent, { report: ActEntryReportData }>
 ): boolean {
   return (
-    reading.entryOrdinal === null &&
     reading.report.stages.length === 0 &&
-    !reading.report.title.includes(reading.bill.title)
+    !BILL_WORD_PATTERN.test(reading.report.title)
   )
 }
 

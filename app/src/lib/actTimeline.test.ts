@@ -693,8 +693,8 @@ describe('isReadingNamedByTitle', () => {
     expect(listTitledSlugs([], listBills(entry.bill))).toEqual(['budget'])
   })
 
-  it('is false under an entry', () => {
-    expect(listTitledSlugs([entry], [])).toEqual([])
+  it('is true of a budget debate under an entry', () => {
+    expect(listTitledSlugs([entry], [])).toEqual(['budget'])
   })
 
   it('is false of an appendix that carries the title of the Bill', () => {
