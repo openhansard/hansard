@@ -572,12 +572,36 @@ describe('getActGroupsNewestFirst', () => {
       ],
     })
     const groups = getActGroupsNewestFirst([], listBills(bill))
-    expect(groups).toHaveLength(1)
-    expect(groups[0].entry).toBeNull()
-    expect(groups[0].readings.map(describeEvent)).toEqual(['third', 'first'])
+    expect(groups.map(({ entry }) => entry)).toEqual([null, null])
+    expect(
+      groups.flatMap(({ readings }) => readings.map(describeEvent))
+    ).toEqual(['third', 'first'])
   })
 
-  it('lists the readings of two overlapping Bills by date in one group', () => {
+  it('puts the In force entry of an old Act below its later amendment Bills', () => {
+    const amendment = buildEntry(1, 'Accountants (Amendment) Act', {
+      reports: [
+        buildReport('1971-12-02', [BillStage.FIRST_READING], 'first'),
+        buildReport('1972-03-07', [BillStage.THIRD_READING], 'third'),
+      ],
+    })
+    const groups = getActGroupsNewestFirst(
+      [buildEntry(1, 'Accountants Act', { commencementDate: '1963-12-13' })],
+      listBills(amendment.bill)
+    )
+    expect(
+      groups.map(({ entry, readings }) => [
+        entry?.commencement_date,
+        readings.map(describeEvent),
+      ])
+    ).toEqual([
+      [undefined, ['third']],
+      [undefined, ['first']],
+      ['1963-12-13', []],
+    ])
+  })
+
+  it('lists the readings of two overlapping Bills by date', () => {
     const older = buildEntry(1, 'Merchant Shipping Act', {
       reports: [
         buildReport('1980-03-01', [BillStage.FIRST_READING], 'older-first'),
@@ -594,13 +618,9 @@ describe('getActGroupsNewestFirst', () => {
       [],
       listBills(newer.bill, older.bill)
     )
-    expect(groups).toHaveLength(1)
-    expect(groups[0].readings.map(describeEvent)).toEqual([
-      'newer-third',
-      'older-third',
-      'newer-first',
-      'older-first',
-    ])
+    expect(
+      groups.flatMap(({ readings }) => readings.map(describeEvent))
+    ).toEqual(['newer-third', 'older-third', 'newer-first', 'older-first'])
   })
 })
 

@@ -261,37 +261,35 @@ export function getActEventsNewestFirst(
     .map(({ event }) => event)
 }
 
-// NOTE: the Act page groups by the entry that brought the law in force. Each group holds that entry and the readings of its Bill, newest first. Groups follow the entry order of the event list. The Bills linked to the Act itself, for an Act the record gives no history, are a last group with no entry.
+// NOTE: the Act page groups by the entry that brought the law in force. Each group holds that entry and the readings of its Bill, newest first. Groups follow the entry order of the event list. A reading of a Bill linked to the Act itself, with no entry of its own, is a group of one that takes its place by date.
 export function getActGroupsNewestFirst(
   entries: ActEntryData[],
   billsWithoutEntry: ActEntryBillData[]
 ): ActGroup[] {
   let previousEntryDate = ''
-  const groups = [...entries]
+  const entryGroups = [...entries]
     .sort((a, b) => a.ordinal - b.ordinal)
-    .map((entry, recordIndex) => {
+    .map((entry) => {
       const date = entry.commencement_date ?? previousEntryDate
       previousEntryDate = date
-      return { entry, date, recordIndex }
+      const readings =
+        entry.bill === null
+          ? []
+          : getBillEventsOldestFirst(entry.bill, entry.ordinal).reverse()
+      return { date, group: { entry, readings } }
     })
+  const readingGroups = getReadingsWithoutEntryOldestFirst(
+    billsWithoutEntry
+  ).map((reading) => ({
+    date: getReadingEventDate(reading),
+    group: { entry: null, readings: [reading] },
+  }))
+  return [...entryGroups, ...readingGroups]
+    .map((datedGroup, recordIndex) => ({ ...datedGroup, recordIndex }))
     .sort(
       (a, b) => b.date.localeCompare(a.date) || b.recordIndex - a.recordIndex
     )
-    .map(({ entry }) => ({
-      entry,
-      readings:
-        entry.bill === null
-          ? []
-          : getBillEventsOldestFirst(entry.bill, entry.ordinal).reverse(),
-    }))
-  if (billsWithoutEntry.length === 0) return groups
-  return [
-    ...groups,
-    {
-      entry: null,
-      readings: getReadingsWithoutEntryOldestFirst(billsWithoutEntry).reverse(),
-    },
-  ]
+    .map(({ group }) => group)
 }
 
 export function countActEventsByKind(

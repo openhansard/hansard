@@ -100,11 +100,11 @@ GRANT SELECT (old_person_id, person_id) ON person_redirect TO hansard_api;
 Check as `hansard_api`: `SELECT old_person_id, person_id FROM person_redirect LIMIT 1;` runs (no rows until a merge); `SELECT old_canonical_name FROM person_redirect LIMIT 1;` fails with "permission denied for table person_redirect". Scraper roles need nothing (`hansard_backup` reads it via default privileges in [restore.md](restore.md)).
 
 ### Repealed Acts
-Requires migrations `e69a18459895` (`act.repealed_act_entry_id` uses `act`'s existing grant) and `c8d3e1f6a2b9` (`bill.repealed_act_url` uses `bill`'s; every read of `bill` selects it). In place on production as of 11 December 2026; on another database, run before deploy, or the Acts index, the sitemap, the page of an Act marked repealed and every `/acts/{sso_code}` whose code is not in `act`, the pages of Acts off the statute book among them, and the `act` search filter on such a code fail (other Act pages do not read `repealedactentry` and still work).
+Requires migrations `d5f1a8c3e607` (the commencement columns), `e69a18459895` (`act.repealed_act_entry_id` uses `act`'s existing grant) and `c8d3e1f6a2b9` (`bill.repealed_act_url` uses `bill`'s; every read of `bill` selects it). In place on production as of 11 December 2026; on another database, run before deploy, or the Acts index, the sitemap, the page of an Act marked repealed and every `/acts/{sso_code}` whose code is not in `act`, the pages of Acts off the statute book among them, and the `act` search filter on such a code fail (other Act pages do not read `repealedactentry` and still work).
 ```sql
-GRANT SELECT (id, printed_title, link) ON repealedactentry TO hansard_api;
+GRANT SELECT (id, printed_title, link, commencement_date, commencement_law_number) ON repealedactentry TO hansard_api;
 ```
-Check as `hansard_api`: `SELECT id, printed_title, link FROM repealedactentry LIMIT 1;` runs; `SELECT sso_code FROM repealedactentry LIMIT 1;` fails with "permission denied for table repealedactentry".
+Check as `hansard_api`: `SELECT id, printed_title, link, commencement_date, commencement_law_number FROM repealedactentry LIMIT 1;` runs; `SELECT sso_code FROM repealedactentry LIMIT 1;` fails with "permission denied for table repealedactentry".
 
 ### Acts linked to a Bill by rule
 Migration `33a249e16f28` adds `act.bill_id`. No grant is needed because `act` already has a whole-table grant, but the migration must run before deploy because every read of `act` selects `bill_id`. Without it, every Act page, the Acts index, the sitemap, the `act` search filter, and the report page of every Bill debate fail.

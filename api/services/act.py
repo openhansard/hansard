@@ -11,6 +11,7 @@ from database.act import Act
 from database.act_history_entry import ActHistoryEntry
 from database.bill_stage_line import BillStageLine
 from database.report import Report
+from enums import ActHistoryEntryKind
 from middleware.bill import (
     VisibleBill,
     get_bill_id_to_visible_bill,
@@ -41,6 +42,9 @@ from utils.repeal_status import get_repeal_status
 from utils.report_slug import get_report_slug
 
 _TITLE_SORT_SKIPPED_CHARACTERS = re.compile(r"[^0-9a-z]")
+_AMENDMENT_TITLE_PATTERN = re.compile(r"\bamendment\b", re.IGNORECASE)
+_ORDINANCE_LAW_NUMBER_START = "Ordinance"
+_REPEALED_ACT_ENTRY_ORDINAL = 1
 
 
 def _get_act_summary_data(
@@ -197,19 +201,68 @@ def _get_repealed_act_bill_sort_key(bill_data: ActEntryBillData) -> tuple[int, s
     return (-bill_data.last_sitting_date.toordinal(), bill_data.bill_key)
 
 
+def _get_founding_bill_data(
+    bill_datas: list[ActEntryBillData],
+) -> Optional[ActEntryBillData]:
+    founding_bill_datas = [
+        bill_data
+        for bill_data in bill_datas
+        if _AMENDMENT_TITLE_PATTERN.search(bill_data.title) is None
+    ]
+    if len(founding_bill_datas) != 1:
+        return None
+    return founding_bill_datas[0]
+
+
+# NOTE: SSO keeps no Legislative History for an Act off the statute book, so its one entry is the Act itself, with the start date the scraper stores and the Bill that made it, the only linked Bill whose title does not say Amendment
+def _get_repealed_act_entries(
+    repealed_act: RepealedAct, bill_datas: list[ActEntryBillData]
+) -> list[ActEntryData]:
+    if (
+        repealed_act.commencement_date is None
+        or repealed_act.commencement_law_number is None
+    ):
+        return []
+    is_ordinance = repealed_act.commencement_law_number.startswith(
+        _ORDINANCE_LAW_NUMBER_START
+    )
+    return [
+        ActEntryData(
+            ordinal=_REPEALED_ACT_ENTRY_ORDINAL,
+            kind=(
+                ActHistoryEntryKind.ORDINANCE
+                if is_ordinance
+                else ActHistoryEntryKind.ACT
+            ),
+            printed_title=repealed_act.title,
+            printed_law_number=repealed_act.commencement_law_number,
+            printed_bill_number=None,
+            first_reading_date=None,
+            second_reading_date=None,
+            third_reading_date=None,
+            commencement_date=repealed_act.commencement_date,
+            bill_link_source=None,
+            bill=_get_founding_bill_data(bill_datas),
+        )
+    ]
+
+
 def _get_repealed_act(repealed_act: RepealedAct, session: Session) -> GetActResponse:
-    bill_id_to_bill_data = _get_bill_id_to_bill_data(repealed_act.bill_ids, session)
+    bill_datas = sorted(
+        _get_bill_id_to_bill_data(repealed_act.bill_ids, session).values(),
+        key=_get_repealed_act_bill_sort_key,
+    )
+    entries = _get_repealed_act_entries(repealed_act, bill_datas)
+    entry_bills = [entry.bill for entry in entries]
     return GetActResponse(
         sso_code=repealed_act.sso_code,
         title=repealed_act.title,
         sso_url=repealed_act.sso_url,
         repeal_status=repealed_act.repeal_status,
         repeal_date=repealed_act.repeal_date,
-        entries=[],
+        entries=entries,
         bill=None,
-        bills=sorted(
-            bill_id_to_bill_data.values(), key=_get_repealed_act_bill_sort_key
-        ),
+        bills=[bill_data for bill_data in bill_datas if bill_data not in entry_bills],
     )
 
 

@@ -2521,9 +2521,9 @@ def _get_act_entry_events(entry: ActEntryData, entry_date_text: str) -> list[_Ac
     return [*_get_act_bill_events_oldest_first(entry.bill), legislation_event]
 
 
-# NOTE: the order of getActEventsNewestFirst in app/src/lib/actTimeline.ts. Reversing the record order and sorting by date, newest first, keeps a later entry above an earlier one on one date, because the sort is stable. The Bill linked to the Act itself comes after every entry
+# NOTE: the order of getActEventsNewestFirst in app/src/lib/actTimeline.ts. Reversing the record order and sorting by date, newest first, keeps a later entry above an earlier one on one date, because the sort is stable. The Bills linked to the Act itself take their place by date
 def _get_act_events_newest_first(
-    entries: list[ActEntryData], bill: Optional[ActEntryBillData]
+    entries: list[ActEntryData], bills_without_entry: list[ActEntryBillData]
 ) -> list[_ActEvent]:
     ordered_entries = sorted(entries, key=lambda entry: entry.ordinal)
     entry_events = [
@@ -2533,7 +2533,14 @@ def _get_act_events_newest_first(
             entry, _get_act_entry_date_text(ordered_entries[: index + 1])
         )
     ]
-    bill_events = [] if bill is None else _get_act_bill_events_oldest_first(bill)
+    bill_events = sorted(
+        [
+            event
+            for bill in bills_without_entry
+            for event in _get_act_bill_events_oldest_first(bill)
+        ],
+        key=attrgetter("sort_date"),
+    )
     return sorted(
         reversed([*entry_events, *bill_events]),
         key=attrgetter("sort_date"),
@@ -2661,20 +2668,6 @@ def _is_act_with_reports(act: GetActResponse) -> bool:
     )
 
 
-# NOTE: the Bill's title, then its readings newest first, as RowActBill in app/src/components/acts/RowActGroup.tsx lists them
-def _get_act_bill_lines(bill: ActEntryBillData, act_title: str) -> list[str]:
-    return [
-        f"<li>{escape(bill.title)}",
-        "<ol>",
-        *[
-            _get_act_event_item_html(event, act_title, None)
-            for event in reversed(_get_act_bill_events_oldest_first(bill))
-        ],
-        "</ol>",
-        "</li>",
-    ]
-
-
 # NOTE: the date SSO's link gives and the status word as printed, first in the list, as RowActRepeal in app/src/components/acts/RowActEvent.tsx shows them
 def _get_act_repeal_item_lines(act: GetActResponse) -> list[str]:
     if act.repeal_date is None or act.repeal_status is None:
@@ -2685,18 +2678,8 @@ def _get_act_repeal_item_lines(act: GetActResponse) -> list[str]:
 
 
 def _get_act_event_lines(act: GetActResponse) -> list[str]:
-    if act.bills != []:
-        return [
-            "<ol>",
-            *_get_act_repeal_item_lines(act),
-            *[
-                line
-                for bill in act.bills
-                for line in _get_act_bill_lines(bill, act.title)
-            ],
-            "</ol>",
-        ]
-    events = _get_act_events_newest_first(act.entries, act.bill)
+    bills_without_entry = act.bills if act.bill is None else [act.bill]
+    events = _get_act_events_newest_first(act.entries, bills_without_entry)
     if events == []:
         return [f"<p>{escape(_NO_ACT_HISTORY_NOTE)}</p>"]
     original_ordinal = _get_original_act_ordinal(act.title, events)

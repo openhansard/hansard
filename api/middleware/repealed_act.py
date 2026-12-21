@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import date
+from typing import Optional
 
 from sqlmodel import Session
 
@@ -24,6 +25,8 @@ class RepealedAct:
     repeal_status: str
     repeal_date: date
     sso_url: str
+    commencement_date: Optional[date]
+    commencement_law_number: Optional[str]
     bill_ids: list[int]
 
 
@@ -48,6 +51,8 @@ def get_sso_code_to_repealed_act(session: Session) -> dict[str, RepealedAct]:
             repeal_status=get_repeal_status(repealed_act_entry.printed_title),
             repeal_date=get_repealed_act_repeal_date(repealed_act_entry.link),
             sso_url=sso_url,
+            commencement_date=repealed_act_entry.commencement_date,
+            commencement_law_number=repealed_act_entry.commencement_law_number,
             bill_ids=bill_ids,
         )
     return sso_code_to_repealed_act

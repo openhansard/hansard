@@ -543,6 +543,8 @@ def test_an_act_off_the_statute_book_lists_its_bills_newest_first(
         repeal_status="Repealed",
         repeal_date=date(2011, 1, 2),
         sso_url="https://sso.agc.gov.sg/Act/CPCR1955/Repealed/20110102",
+        commencement_date=None,
+        commencement_law_number=None,
         bill_ids=[_BILL_ID, _OTHER_BILL_ID],
     )
     monkeypatch.setattr(act_service, "CRUDAct", _FakeActWithoutRow)

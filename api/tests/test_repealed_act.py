@@ -10,7 +10,7 @@ from database.bill import Bill
 from database.engine import engine
 from database.repealed_act_entry import RepealedActEntry
 from database.report import Report
-from enums import BillReportRole, BillStage, ReportType
+from enums import ActHistoryEntryKind, BillReportRole, BillStage, ReportType
 from exceptions.act import ActNotFoundException
 from middleware import page_text
 from middleware import repealed_act as repealed_act_middleware
@@ -84,6 +84,8 @@ class _FakeRepealedActEntry:
                 id=1,
                 printed_title="Criminal Procedure Code (Repealed)",
                 link=_LINKED_LINK,
+                commencement_date=date(1955, 7, 1),
+                commencement_law_number="Ordinance 13 of 1955",
             ),
             RepealedActEntry(
                 id=2,
@@ -118,6 +120,8 @@ def test_only_an_entry_a_passed_bill_links_and_act_lacks_is_a_repealed_act() -> 
             repeal_status="Repealed",
             repeal_date=date(2011, 1, 2),
             sso_url=f"{_SSO_URL}{_LINKED_LINK}",
+            commencement_date=date(1955, 7, 1),
+            commencement_law_number="Ordinance 13 of 1955",
             bill_ids=list(_LINKED_BILL_IDS),
         )
     }
@@ -175,11 +179,76 @@ def test_a_repealed_act_page_text_lists_each_bill_with_its_readings() -> None:
     assert page_text._NO_ACT_HISTORY_NOTE not in act_html
     assert (
         "<ol>\n<li>2 January 2011, Repealed</li>\n"
-        "<li>CRIMINAL PROCEDURE CODE (AMENDMENT) BILL\n<ol>\n"
         '<li><a href="/reports/bill-2">27 August 1996</a>, Third reading: '
-        "CRIMINAL PROCEDURE CODE (AMENDMENT) BILL</li>\n</ol>\n</li>\n"
-        "<li>CRIMINAL PROCEDURE CODE BILL\n<ol>\n"
+        "CRIMINAL PROCEDURE CODE (AMENDMENT) BILL</li>\n"
+        '<li><a href="/reports/bill-1">1 March 1955</a>, Third reading: '
+        "CRIMINAL PROCEDURE CODE BILL</li>\n</ol>"
     ) in act_html
+
+
+_AMENDMENT_BILL_DATA = _get_bill_data(
+    "bill-2", "CRIMINAL PROCEDURE CODE (AMENDMENT) BILL", date(1996, 8, 27)
+)
+_FOUNDING_BILL_DATA = _get_bill_data(
+    "bill-1", "CRIMINAL PROCEDURE CODE BILL", date(1955, 3, 1)
+)
+
+
+def _get_stub_bill_id_to_bill_data(
+    bill_ids: list[int], session: Session
+) -> dict[int, ActEntryBillData]:
+    return {1: _FOUNDING_BILL_DATA, 2: _AMENDMENT_BILL_DATA}
+
+
+def _get_old_act(
+    commencement_date: Optional[date], law_number: Optional[str]
+) -> RepealedAct:
+    return RepealedAct(
+        sso_code="CPCR1955",
+        title="Criminal Procedure Code",
+        repeal_status="Repealed",
+        repeal_date=date(2011, 1, 2),
+        sso_url=f"{_SSO_URL}{_LINKED_LINK}",
+        commencement_date=commencement_date,
+        commencement_law_number=law_number,
+        bill_ids=[1, 2],
+    )
+
+
+def test_a_dated_old_act_has_one_entry_holding_the_bill_that_made_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        act_service, "_get_bill_id_to_bill_data", _get_stub_bill_id_to_bill_data
+    )
+
+    act = act_service._get_repealed_act(
+        _get_old_act(date(1955, 7, 1), "Ordinance 13 of 1955"), Session()
+    )
+
+    assert [
+        (entry.kind, entry.commencement_date, entry.bill) for entry in act.entries
+    ] == [(ActHistoryEntryKind.ORDINANCE, date(1955, 7, 1), _FOUNDING_BILL_DATA)]
+    assert act.bills == [_AMENDMENT_BILL_DATA]
+    act_html = page_text._get_act_html(act)
+    assert (
+        act_html.index("27 August 1996")
+        < act_html.index("1 July 1955, In force: Criminal Procedure Code (Original)")
+        < act_html.index("1 March 1955")
+    )
+
+
+def test_an_old_act_with_no_date_keeps_every_bill_and_has_no_entry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        act_service, "_get_bill_id_to_bill_data", _get_stub_bill_id_to_bill_data
+    )
+
+    act = act_service._get_repealed_act(_get_old_act(None, None), Session())
+
+    assert act.entries == []
+    assert act.bills == [_AMENDMENT_BILL_DATA, _FOUNDING_BILL_DATA]
 
 
 def test_a_repealed_act_page_text_links_the_search_of_its_bill_debates() -> None:
@@ -280,6 +349,8 @@ def _get_stub_sso_code_to_repealed_act(session: Session) -> dict[str, RepealedAc
             repeal_status="Repealed",
             repeal_date=date(2005, 1, 1),
             sso_url=f"{_SSO_URL}/Act/{sso_code}/Repealed/20050101",
+            commencement_date=None,
+            commencement_law_number=None,
             bill_ids=[bill_id],
         )
         for sso_code, bill_id in (("AA1987", 1), ("AA1963", 2))
