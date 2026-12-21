@@ -15,7 +15,7 @@ interface ListActsProps {
   repealedCount?: number
 }
 
-// NOTE: an old Act's status sits in a tag after its title, as on its own page, so the title reads as the Act's name.
+// NOTE: an old Act's status sits in a tag after its title, as on its own page, so the title reads as the Act's name. On a phone it is hidden, because the list sits under its status tab.
 function TitleAct({ act }: { act: ActSummaryData }) {
   const link = (
     <Link
@@ -30,7 +30,9 @@ function TitleAct({ act }: { act: ActSummaryData }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
       {link}
-      <Badge variant="tag-quiet">{act.repeal_status}</Badge>
+      <Badge variant="tag-quiet" className="max-sm:hidden">
+        {act.repeal_status}
+      </Badge>
     </div>
   )
 }
