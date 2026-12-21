@@ -832,7 +832,7 @@ describe('a Bill that lapsed', () => {
     ])
   })
 
-  it('puts each reading in a group of its own, below the Act it came back as', () => {
+  it('puts its readings in one group, below the Act it came back as', () => {
     const groups = getActGroupsNewestFirst([buildEntryWithLapsedBill()], [])
     expect(
       groups.map((group) => [
@@ -841,9 +841,7 @@ describe('a Bill that lapsed', () => {
       ])
     ).toEqual([
       [1, 2],
-      [null, 1],
-      [null, 1],
-      [null, 1],
+      [null, 3],
     ])
   })
 

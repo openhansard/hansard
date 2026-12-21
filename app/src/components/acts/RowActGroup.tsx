@@ -1,4 +1,5 @@
-import type { ActEntryBillData } from '@/api/acts/getAct'
+import type { ActEntryLinkedBillData } from '@/api/acts/getAct'
+import { PopoverLapsed } from '@/components/acts/PopoverLapsed'
 import {
   BodyInForce,
   CaptionInForce,
@@ -19,7 +20,7 @@ import {
   TIMELINE_TITLE_CLASS_NAME,
   VISITED_EMPHASISED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import type { ActLawGroup, ReadingActEvent } from '@/lib/actTimeline'
+import type { ActGroup, ReadingActEvent } from '@/lib/actTimeline'
 import {
   getBillGroupHeading,
   getEntryEvent,
@@ -38,7 +39,7 @@ const READINGS_CELL_CLASS_NAME =
   'flex flex-wrap items-baseline gap-x-3 max-sm:block max-sm:space-x-3'
 
 interface RowActGroupProps {
-  group: ActLawGroup
+  group: ActGroup
   actTitle: string
   isOriginal: boolean
 }
@@ -151,9 +152,11 @@ function ListSubRowReadings({
 // NOTE: we hold no In force date for this Bill's law, so its last reading's date and name stand where an In force line has its own. The rest of the row is an entry's row.
 function RowBillGroup({
   bill,
+  isLapsed,
   readings,
 }: {
-  bill: ActEntryBillData
+  bill: ActEntryLinkedBillData
+  isLapsed: boolean
   readings: ReadingActEvent[]
 }) {
   const { date, label } = getBillGroupHeading(readings)
@@ -168,6 +171,7 @@ function RowBillGroup({
       caption={label}
     >
       <span className={TIMELINE_TITLE_CLASS_NAME}>{bill.title}</span>
+      {isLapsed && <PopoverLapsed />}
       {bill.bill_text_url !== null && (
         <LinkProposedBillUnderTitle
           href={bill.bill_text_url}
@@ -185,7 +189,13 @@ function RowBillGroup({
 // NOTE: an entry with readings shows them under its In force line, newest first, so a reader sees how the Bill became the law. An entry with none is a plain row.
 export function RowActGroup({ group, actTitle, isOriginal }: RowActGroupProps) {
   if (group.entry === null) {
-    return <RowBillGroup bill={group.bill} readings={group.readings} />
+    return (
+      <RowBillGroup
+        bill={group.bill}
+        isLapsed={group.isLapsed}
+        readings={group.readings}
+      />
+    )
   }
   const { entry, readings } = group
   if (readings.length === 0) {

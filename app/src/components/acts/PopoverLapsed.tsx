@@ -1,6 +1,5 @@
 import { PopoverDefinition } from '@/components/layout/PopoverDefinition'
-import { LAPSED_LABEL } from '@/constants/bills/constants'
-import { LAPSED_DEFINITION } from '@/constants/constants'
+import { LAPSED_DEFINITION, LAPSED_LABEL } from '@/constants/bills/constants'
 
 // NOTE: the "+N Acts" trigger's type and dotted underline (TooltipOtherActs) with the note box of "backdated" (PopoverDefinition).
 export function PopoverLapsed() {

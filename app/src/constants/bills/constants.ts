@@ -32,3 +32,5 @@ export const SECOND_READING_DEBATE_RESUMED_TITLE_LABEL =
 export const BILL_TEXT_LABEL = 'Bill text as introduced'
 
 export const LAPSED_LABEL = 'Lapsed'
+export const LAPSED_DEFINITION =
+  'The earlier Bill (proposed law) could go no further when the session ended. It later returned as a new Bill and passed.'
