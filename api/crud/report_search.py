@@ -127,8 +127,12 @@ def _get_filtered_facts(
     report_ids: Optional[list[int]],
     is_word_row_read: bool,
 ) -> Optional[CTE]:
-    # NOTE: a person's words count in that member's paragraphs only and a wildcard group reads the wildcard word list or keeps the GIN prefilter, so neither reads the word rows and neither needs the fact rows cut first
-    if (
+    # NOTE: a person's words count in that member's paragraphs only and a wildcard group reads the wildcard word list or keeps the GIN prefilter, so neither reads the word rows and neither needs the fact rows cut first; a wildcard beside plain words reads their word rows and takes its facts from this cut, filtered or not
+    is_wildcard_beside_plain_words = any(
+        _is_wildcard_beside_plain_words(group, membership_ids)
+        for group in report_search_groups
+    )
+    if not is_wildcard_beside_plain_words and (
         is_word_row_read
         or membership_ids is not None
         or not any(_is_word_table_prefilter(group) for group in report_search_groups)
@@ -173,9 +177,13 @@ def _is_group_word_read(
     membership_ids: Optional[list[int]],
     is_word_row_read: bool,
 ) -> bool:
-    # NOTE: a group with a wildcard reads report_search and a person's words come from that member's paragraphs, so a filter sends only the other groups to the word rows
+    # NOTE: a group with a wildcard reads report_search, unless it is one wildcard beside plain words, and a person's words come from that member's paragraphs, so a filter sends only the other groups to the word rows
     return is_word_row_read or (
-        membership_ids is None and _is_word_table_prefilter(group)
+        membership_ids is None
+        and (
+            _is_word_table_prefilter(group)
+            or _is_wildcard_beside_plain_words(group, membership_ids)
+        )
     )
 
 
@@ -529,11 +537,18 @@ def _is_word_list_wildcard_unit(unit: ReportSearchUnit) -> bool:
 def _get_word_list_wildcard_units(
     group: ReportSearchGroup, membership_ids: Optional[list[int]]
 ) -> list[ReportSearchUnit]:
-    # NOTE: a group reads the word list only when every wildcard in it is one the list answers and no plain word is searched beside it; a wildcard beside a connector, with a mark inside a word, or whose root reads a stop word keeps the whole group on the report vector and the paragraph check, and so does a person's search, which counts only that member's paragraphs; a second word narrows the report vector's own index read first, which the list cannot do, so employ! levy and hawker govern! ran up to 1.9 times slower through the list
+    # NOTE: a group reads the word list only when every wildcard in it is one the list answers; a wildcard beside a connector, with a mark inside a word, or whose root reads a stop word keeps the whole group on the report vector and the paragraph check, and so does a person's search, which counts only that member's paragraphs; plain words beside the wildcard are fine when it is the only required word and nothing is left out, because their word rows narrow the check; two wildcards, a phrase, a required or left-out word keep the report vector
     if (
         membership_ids is not None
-        or group.counted_units != ()
         or group.is_word_list_skipped
+        or (
+            group.counted_units != ()
+            and (
+                group.excluded_units != ()
+                or len(group.required_units) != 1
+                or any(unit.is_paragraph_scoped for unit in group.counted_units)
+            )
+        )
     ):
         return []
     wildcard_units = [
@@ -546,6 +561,15 @@ def _get_word_list_wildcard_units(
     if any(unit not in wildcard_units for unit in group.required_units):
         return []
     return list(group.required_units)
+
+
+def _is_wildcard_beside_plain_words(
+    group: ReportSearchGroup, membership_ids: Optional[list[int]]
+) -> bool:
+    return (
+        group.counted_units != ()
+        and _get_word_list_wildcard_units(group, membership_ids) != []
+    )
 
 
 def _get_wildcard_word_pattern_filters(unit: ReportSearchUnit) -> list[ColumnElement]:
@@ -576,7 +600,10 @@ def _get_wildcard_word_filters(unit: ReportSearchUnit) -> list[ColumnElement]:
 
 
 def _get_wildcard_word_report_ids(
-    unit: ReportSearchUnit, listed_ids: ColumnElement, report_ids: Optional[list[int]]
+    unit: ReportSearchUnit,
+    listed_ids: ColumnElement,
+    report_ids: Optional[list[int]],
+    candidate_report_ids: Optional[Select] = None,
 ) -> Select:
     # NOTE: the only read of the wildcard word list: the reports listed under each word that the unit's own prefilter and pattern accept, in the word's ascending range; the Ministry, Act and asked-by ids filter here, never on report, where Postgres would probe every listed id again for each row
     listed_report = (
@@ -600,6 +627,8 @@ def _get_wildcard_word_report_ids(
                 )
             )
         )
+    if candidate_report_ids is not None:
+        statement = statement.where(listed_report.c.report_id.in_(candidate_report_ids))
     return statement.distinct()
 
 
@@ -667,16 +696,19 @@ def _get_wildcard_report_ids(
     unit: ReportSearchUnit,
     report_ids: Optional[list[int]],
     report_filters: list[ColumnElement],
+    candidate_report_ids: Optional[Select] = None,
 ) -> Select:
     clean_ids = _get_wildcard_word_report_ids(
         unit,
         col(ReportSearchWildcardWord.clean_ids),  # pyright: ignore[reportArgumentType]
         report_ids,
     )
+    # NOTE: only the reports beside a mark are cut to the candidates, because that is the list the paragraph check reads; the reports where the word stands plain cost no check
     other_ids = _get_wildcard_word_report_ids(
         unit,
         col(ReportSearchWildcardWord.other_ids),  # pyright: ignore[reportArgumentType]
         report_ids,
+        candidate_report_ids,
     )
     return union(  # pyright: ignore[reportReturnType]
         clean_ids,
@@ -752,6 +784,49 @@ def _get_wildcard_candidates(
     return statement.offset(0).subquery()
 
 
+def _get_wildcard_beside_plain_words_candidates(
+    group: ReportSearchGroup, wildcard_unit: ReportSearchUnit, filtered_facts: CTE
+) -> Subquery:
+    found_words = _get_found_words(
+        group, is_word_table_prefilter=False, filtered_facts=filtered_facts
+    )
+    plain_candidates = (
+        select(  # pyright: ignore[reportCallIssue]
+            found_words.c.report_id,
+            filtered_facts.c.character_count,
+            filtered_facts.c.title_tsv,
+            filtered_facts.c.title,
+            filtered_facts.c.sitting_date,
+            *[
+                found_words.c[_get_word_column_label(lexemes, kind)]
+                for lexemes in _get_unit_lexeme_sets(group)
+                for kind in (_FOUND_WORDS_KIND, _FOUND_MENTIONS_KIND)
+            ],
+        )
+        .select_from(found_words)
+        .join(filtered_facts, filtered_facts.c.report_id == found_words.c.report_id)
+        .where(
+            _get_found_unit_count(group, found_words, None, True)
+            >= group.min_counted_unit_count
+        )
+        .cte()
+        .prefix_with("MATERIALIZED")
+    )
+    wildcard_report_ids = _get_wildcard_report_ids(
+        wildcard_unit, None, [], select(plain_candidates.c.report_id)
+    ).subquery()
+    return (
+        select(*plain_candidates.c)
+        .select_from(plain_candidates)
+        .join(
+            wildcard_report_ids,
+            wildcard_report_ids.c.report_id == plain_candidates.c.report_id,
+        )
+        .offset(0)
+        .subquery()
+    )
+
+
 def _get_candidates(
     group: ReportSearchGroup,
     membership_ids: Optional[list[int]],
@@ -786,6 +861,12 @@ def _get_candidates(
         )
         return statement.subquery()
     wildcard_units = _get_word_list_wildcard_units(group, membership_ids)
+    if filtered_facts is not None and _is_wildcard_beside_plain_words(
+        group, membership_ids
+    ):
+        return _get_wildcard_beside_plain_words_candidates(
+            group, wildcard_units[0], filtered_facts
+        )
     if wildcard_units != []:
         return _get_wildcard_candidates(
             group,
@@ -1320,8 +1401,11 @@ class CRUDReportSearch:
             membership_ids,
             report_ids,
         )
+        groups_with_routing = self._get_groups_with_word_list_routing(
+            report_search_groups, membership_ids
+        )
         filtered_facts = _get_filtered_facts(
-            report_search_groups,
+            groups_with_routing,
             parliament_number,
             date_from,
             date_to,
@@ -1333,7 +1417,7 @@ class CRUDReportSearch:
         )
         group_word_reads = [
             _is_group_word_read(group, membership_ids, is_word_row_read)
-            for group in report_search_groups
+            for group in groups_with_routing
         ]
         has_window_count = all(group_word_reads)
         report_search_figures = _get_report_search_figures(
@@ -1357,10 +1441,7 @@ class CRUDReportSearch:
                     is_group_word_read,
                 )
                 for group, is_group_word_read in zip(
-                    self._get_groups_with_word_list_routing(
-                        report_search_groups, membership_ids
-                    ),
-                    group_word_reads,
+                    groups_with_routing, group_word_reads
                 )
             ]
         ).subquery()
@@ -1444,8 +1525,11 @@ class CRUDReportSearch:
             membership_ids,
             report_ids,
         )
+        groups_with_routing = self._get_groups_with_word_list_routing(
+            report_search_groups, membership_ids
+        )
         filtered_facts = _get_filtered_facts(
-            report_search_groups,
+            groups_with_routing,
             parliament_number,
             date_from,
             date_to,
@@ -1457,7 +1541,7 @@ class CRUDReportSearch:
         )
         group_word_reads = [
             _is_group_word_read(group, membership_ids, is_word_row_read)
-            for group in report_search_groups
+            for group in groups_with_routing
         ]
         matches = union(
             *[
@@ -1472,10 +1556,7 @@ class CRUDReportSearch:
                     is_group_word_read,
                 )
                 for group, is_group_word_read in zip(
-                    self._get_groups_with_word_list_routing(
-                        report_search_groups, membership_ids
-                    ),
-                    group_word_reads,
+                    groups_with_routing, group_word_reads
                 )
             ]
         ).subquery()
@@ -1521,8 +1602,11 @@ class CRUDReportSearch:
             membership_ids,
             report_ids,
         )
+        groups_with_routing = self._get_groups_with_word_list_routing(
+            report_search_groups, membership_ids
+        )
         filtered_facts = _get_filtered_facts(
-            report_search_groups,
+            groups_with_routing,
             parliament_number,
             date_from,
             date_to,
@@ -1534,7 +1618,7 @@ class CRUDReportSearch:
         )
         group_word_reads = [
             _is_group_word_read(group, membership_ids, is_word_row_read)
-            for group in report_search_groups
+            for group in groups_with_routing
         ]
         matching_ids = union(
             *[
@@ -1549,10 +1633,7 @@ class CRUDReportSearch:
                     is_group_word_read,
                 )
                 for group, is_group_word_read in zip(
-                    self._get_groups_with_word_list_routing(
-                        report_search_groups, membership_ids
-                    ),
-                    group_word_reads,
+                    groups_with_routing, group_word_reads
                 )
             ]
         ).limit(limit)

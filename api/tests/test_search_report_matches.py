@@ -288,3 +288,17 @@ def test_an_excluded_wildcard_leaves_out_a_report_held_through_a_compound_of_its
 
     assert _EMPLOYMENT_AND_DISABILITY_SLUG in _get_slugs(with_word)
     assert _EMPLOYMENT_AND_DISABILITY_SLUG not in _get_slugs(without_word)
+
+
+@pytest.mark.database
+@pytest.mark.speech_rows
+@pytest.mark.parametrize(
+    "query",
+    ["employ! disability", "employ! disability zzqxv house"],
+)
+def test_a_wildcard_beside_plain_words_finds_the_report_that_holds_most_of_them(
+    query: str, api_client: TestClient
+) -> None:
+    body = _get_body(api_client, _get_day_params(query, 10, "2005-03-10"))
+
+    assert _EMPLOYMENT_AND_DISABILITY_SLUG in _get_slugs(body)

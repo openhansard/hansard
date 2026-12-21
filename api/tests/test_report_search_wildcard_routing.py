@@ -25,6 +25,9 @@ _WEBSEARCH_QUERY_TO_TSQUERY_TEXT = {
     "levy": "'levi'",
     "foreign": "'foreign'",
     "minister": "'minist'",
+    "housing": "'hous'",
+    "school": "'school'",
+    '"foreign minister"': "'foreign' <-> 'minist'",
 }
 _STOP_WORD_ROOTS = ("the!", "whe!", "you!", "int!")
 
@@ -52,6 +55,9 @@ class _CountingSession:
         self.statement_count += 1
         self.last_statement = statement
         return _OneRowResult(row)
+
+    def execute(self, statement: Select) -> _OneRowResult:
+        return self.exec(statement)
 
 
 def _get_only_group(query: str) -> ReportSearchGroup:
@@ -104,8 +110,32 @@ def test_a_wildcard_with_a_left_out_word_can_read_the_word_list(query: str) -> N
     assert len(_get_word_list_wildcard_units(_get_only_group(query), None)) == 1
 
 
-@pytest.mark.parametrize("query", ["employ! levy", "levy govern!"])
-def test_another_word_beside_the_wildcard_keeps_the_old_read(query: str) -> None:
+@pytest.mark.parametrize(
+    "query",
+    [
+        "employ! levy",
+        "levy govern!",
+        "govern! levy foreign",
+        "govern! levy housing school",
+    ],
+)
+def test_plain_words_beside_the_wildcard_can_read_the_word_list(query: str) -> None:
+    assert len(_get_word_list_wildcard_units(_get_only_group(query), None)) == 1
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "govern! levy NOT foreign",
+        "govern! employ! levy",
+        "govern! AND levy",
+        'govern! "foreign minister"',
+        "levy foreign",
+    ],
+)
+def test_a_wildcard_beside_a_left_out_word_a_second_wildcard_or_a_phrase_keeps_the_old_read(
+    query: str,
+) -> None:
     assert _get_word_list_wildcard_units(_get_only_group(query), None) == []
 
 
@@ -113,6 +143,7 @@ def test_a_person_search_keeps_the_old_read() -> None:
     group = _get_only_group("govern!")
 
     assert _get_word_list_wildcard_units(group, [1]) == []
+    assert _get_word_list_wildcard_units(_get_only_group("govern! levy"), [1]) == []
 
 
 def test_a_group_the_routing_skipped_keeps_the_old_read() -> None:
@@ -188,3 +219,63 @@ def test_a_filtered_plain_word_or_a_list_wildcard_reads_the_facts_and_the_word_l
     sql = str(session.last_statement.compile(dialect=postgresql.dialect()))
     assert "filtered_facts" in sql
     assert "report_search_wildcard_word" in sql
+
+
+def _get_ranking_sql(
+    query: str,
+    rows: list[tuple[int, int, int]],
+    parliament_number: Optional[int],
+    membership_ids: Optional[list[int]] = None,
+) -> str:
+    session = _CountingSession(rows)
+    crud = CRUDReportSearch(session)  # pyright: ignore[reportArgumentType]
+    crud.get_all_report_ids_by_report_search_groups_filtered_by_relevance(
+        report_search_groups=get_report_search_groups(
+            query, _WEBSEARCH_QUERY_TO_TSQUERY_TEXT
+        ),
+        parliament_number=parliament_number,
+        date_from=None,
+        date_to=None,
+        report_type=None,
+        membership_ids=membership_ids,
+        excluded_report_ids=[],
+        report_ids=None,
+        term_frequency_saturation=1.2,
+        length_normalization=0.75,
+        title_mention_bonus=1,
+        max_character_count=1_000_000,
+        max_prefilter_combination_count=10,
+        limit=20,
+        offset=0,
+    )
+    assert session.last_statement is not None
+    return str(session.last_statement.compile(dialect=postgresql.dialect()))
+
+
+@pytest.mark.parametrize("parliament_number", [None, 14])
+def test_a_wildcard_beside_a_plain_word_reads_the_fact_cut_and_both_word_lists(
+    parliament_number: Optional[int],
+) -> None:
+    sql = _get_ranking_sql("govern! levy", [(100, 5, 0)], parliament_number)
+
+    assert "filtered_facts" in sql
+    assert "report_search_word" in sql
+    assert "report_search_wildcard_word" in sql
+    assert "count(*) OVER ()" in sql
+
+
+@pytest.mark.parametrize(
+    ("query", "rows", "membership_ids"),
+    [
+        ("govern! levy", [(5, 100, 0)], None),
+        ("govern! levy", [(100, 5, 1)], None),
+        ("govern! levy NOT foreign", [(100, 5, 0)], None),
+        ("govern! levy", [(100, 5, 0)], [1]),
+    ],
+)
+def test_a_wildcard_beside_a_plain_word_the_list_cannot_answer_reads_the_report_vector(
+    query: str, rows: list[tuple[int, int, int]], membership_ids: Optional[list[int]]
+) -> None:
+    sql = _get_ranking_sql(query, rows, 14, membership_ids)
+
+    assert "filtered_facts" not in sql
