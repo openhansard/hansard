@@ -1366,6 +1366,7 @@ class ReportSearchGroup:
     excluded_units: tuple[ReportSearchUnit, ...]
     min_counted_unit_count: int
     is_word_list_skipped: bool = False
+    is_required_wording_check_skipped: bool = False
 
     @property
     def positive_units(self) -> tuple[ReportSearchUnit, ...]:

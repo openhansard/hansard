@@ -1077,11 +1077,12 @@ def _get_match_filters(
 ) -> list[ColumnElement]:
     wildcard_units = _get_word_list_wildcard_units(group, membership_ids)
     return [
-        # NOTE: a wildcard the word list answered is already what the candidates are, so only the other required words are checked here
+        # NOTE: a wildcard the word list answered is already what the candidates are, so only the other required words are checked here; a group that skips the check keeps every candidate that holds the words, for the caller to check on the reports it reads
         *[
             _get_unit_match(unit, candidates, membership_ids, is_word_row_read)
             for unit in group.required_units
             if unit not in wildcard_units
+            and not group.is_required_wording_check_skipped
         ],
         # NOTE: an excluded phrase or connector leaves out a report that holds it in any paragraph or the title, whoever spoke it
         *[
@@ -1639,3 +1640,47 @@ class CRUDReportSearch:
         ).limit(limit)
         statement = select(func.count()).select_from(matching_ids.subquery())
         return self.session.exec(statement).one()
+
+    def get_report_id_to_character_count_by_report_ids(
+        self, report_ids: list[int]
+    ) -> dict[int, int]:
+        statement = select(
+            ReportSearchFact.report_id, ReportSearchFact.character_count
+        ).where(
+            col(ReportSearchFact.report_id) == any_(literal(report_ids, ARRAY(Integer)))
+        )
+        rows = self.session.exec(statement).all()
+        return {report_id: character_count for report_id, character_count in rows}
+
+    def get_all_report_ids_by_report_ids_and_report_search_unit(
+        self, report_ids: list[int], unit: ReportSearchUnit
+    ) -> list[int]:
+        candidates = (
+            select(  # pyright: ignore[reportCallIssue]
+                ReportSearchFact.report_id,
+                ReportSearchFact.title_tsv,
+                ReportSearchFact.title,
+            )
+            .where(
+                col(ReportSearchFact.report_id)
+                == any_(literal(report_ids, ARRAY(Integer)))
+            )
+            .subquery()
+        )
+        # NOTE: the paragraph read is limited to the listed reports in the statement, so the paragraph index is read for those reports and not for every report that holds the phrase
+        paragraph_report_ids = select(Speech.report_id).where(
+            col(Speech.report_id) == any_(literal(report_ids, ARRAY(Integer))),
+            col(Speech.report_id).is_not(None),
+            *get_report_search_unit_paragraph_filters(
+                unit,
+                Speech.transcript_tsv,  # pyright: ignore[reportArgumentType]
+                Speech.transcript,  # pyright: ignore[reportArgumentType]
+            ),
+        )
+        statement = select(candidates.c.report_id).where(
+            or_(
+                _get_title_match(unit, candidates),
+                candidates.c.report_id.in_(paragraph_report_ids),
+            )
+        )
+        return list(self.session.exec(statement).all())
