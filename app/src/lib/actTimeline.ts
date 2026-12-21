@@ -16,6 +16,7 @@ import {
   READING_LABEL_SEPARATOR,
   SECOND_READING_CONTINUED_LABEL,
   SECOND_READING_LABEL,
+  SELECT_COMMITTEE_REPORT_LABEL,
   THIRD_READING_CONTINUED_LABEL,
   THIRD_READING_LABEL,
 } from '@/constants/bills/constants'
@@ -64,9 +65,13 @@ export type ActEvent =
 
 export type ReadingActEvent = Extract<ActEvent, { kind: ActEventKind.READING }>
 
-export interface ActGroup {
-  entry: ActEntryData | null
-  readings: ReadingActEvent[]
+export type ActGroup =
+  | { entry: ActEntryData; readings: ReadingActEvent[] }
+  | { entry: null; bill: ActEntryBillData; readings: ReadingActEvent[] }
+
+interface DatedActGroup {
+  date: string
+  group: ActGroup
 }
 
 export type ActEventTab = ActEventKind | typeof ALL_EVENTS_TAB
@@ -261,13 +266,41 @@ export function getActEventsNewestFirst(
     .map(({ event }) => event)
 }
 
-// NOTE: the Act page groups by the entry that brought the law in force. Each group holds that entry and the readings of its Bill, newest first. Groups follow the entry order of the event list. A reading of a Bill linked to the Act itself, with no entry of its own, is a group of one that takes its place by date.
+// NOTE: a sitting can hold more than one report on a Bill, such as an appendix or, for a Supply Bill, a budget debate, so the heading takes the reading the record names on the last day, and of two readings on one report the later.
+export function getBillGroupHeading(readingsNewestFirst: ReadingActEvent[]): {
+  date: string
+  label: string
+} {
+  const date = getReadingEventDate(readingsNewestFirst[0])
+  const labels = readingsNewestFirst.flatMap((reading) =>
+    'report' in reading && reading.report.sitting_date === date
+      ? [{ label: reading.label, stageCount: reading.report.stages.length }]
+      : []
+  )
+  const label =
+    (labels.find(({ stageCount }) => stageCount > 0) ?? labels[0])?.label ??
+    SELECT_COMMITTEE_REPORT_LABEL
+  return { date, label: label.split(READING_LABEL_SEPARATOR).slice(-1)[0] }
+}
+
+// NOTE: a Supply Bill's budget debates name no reading and differ only by title, such as "BUDGET, MINISTRY OF LAW", so under a Bill with no entry such a report goes by its own title.
+export function isReadingNamedByTitle(
+  reading: Extract<ReadingActEvent, { report: ActEntryReportData }>
+): boolean {
+  return (
+    reading.entryOrdinal === null &&
+    reading.report.stages.length === 0 &&
+    !reading.report.title.includes(reading.bill.title)
+  )
+}
+
+// NOTE: the Act page groups by the entry that brought the law in force. Each group holds that entry and the readings of its Bill, newest first. Groups follow the entry order of the event list. A Bill linked to the Act itself, with no entry of its own, is a group of its readings that takes its place by the newest one's date.
 export function getActGroupsNewestFirst(
   entries: ActEntryData[],
   billsWithoutEntry: ActEntryBillData[]
 ): ActGroup[] {
   let previousEntryDate = ''
-  const entryGroups = [...entries]
+  const entryGroups: DatedActGroup[] = [...entries]
     .sort((a, b) => a.ordinal - b.ordinal)
     .map((entry) => {
       const date = entry.commencement_date ?? previousEntryDate
@@ -278,13 +311,17 @@ export function getActGroupsNewestFirst(
           : getBillEventsOldestFirst(entry.bill, entry.ordinal).reverse()
       return { date, group: { entry, readings } }
     })
-  const readingGroups = getReadingsWithoutEntryOldestFirst(
-    billsWithoutEntry
-  ).map((reading) => ({
-    date: getReadingEventDate(reading),
-    group: { entry: null, readings: [reading] },
-  }))
-  return [...entryGroups, ...readingGroups]
+  const billGroups = billsWithoutEntry
+    .map((bill) => ({
+      bill,
+      readings: getBillEventsOldestFirst(bill, null).reverse(),
+    }))
+    .filter(({ readings }) => readings.length > 0)
+    .map(({ bill, readings }): DatedActGroup => ({
+      date: getReadingEventDate(readings[0]),
+      group: { entry: null, bill, readings },
+    }))
+  return [...entryGroups, ...billGroups]
     .map((datedGroup, recordIndex) => ({ ...datedGroup, recordIndex }))
     .sort(
       (a, b) => b.date.localeCompare(a.date) || b.recordIndex - a.recordIndex

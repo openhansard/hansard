@@ -16,8 +16,10 @@ import {
   getActEventsNewestFirst,
   getActGroupsNewestFirst,
   getAvailableActEventKinds,
+  getBillGroupHeading,
   getReportLabels,
   isEntryBackdated,
+  isReadingNamedByTitle,
   parseActEventTab,
 } from '@/lib/actTimeline'
 import { describe, expect, it } from 'vitest'
@@ -564,7 +566,7 @@ describe('getActGroupsNewestFirst', () => {
     expect(groups.map(({ entry }) => entry?.ordinal)).toEqual([3, 2, 1])
   })
 
-  it('ends with the readings of the Bill linked to an Act with no history', () => {
+  it('groups the readings of the Bill linked to an Act with no history', () => {
     const { bill } = buildEntry(1, 'Good Samaritan Food Donation Act 2024', {
       reports: [
         buildReport('2024-10-14', [BillStage.FIRST_READING], 'first'),
@@ -572,10 +574,9 @@ describe('getActGroupsNewestFirst', () => {
       ],
     })
     const groups = getActGroupsNewestFirst([], listBills(bill))
-    expect(groups.map(({ entry }) => entry)).toEqual([null, null])
     expect(
-      groups.flatMap(({ readings }) => readings.map(describeEvent))
-    ).toEqual(['third', 'first'])
+      groups.map(({ entry, readings }) => [entry, readings.map(describeEvent)])
+    ).toEqual([[null, ['third', 'first']]])
   })
 
   it('puts the In force entry of an old Act below its later amendment Bills', () => {
@@ -595,13 +596,12 @@ describe('getActGroupsNewestFirst', () => {
         readings.map(describeEvent),
       ])
     ).toEqual([
-      [undefined, ['third']],
-      [undefined, ['first']],
+      [undefined, ['third', 'first']],
       ['1963-12-13', []],
     ])
   })
 
-  it('lists the readings of two overlapping Bills by date', () => {
+  it('keeps two overlapping Bills apart, the one read last first', () => {
     const older = buildEntry(1, 'Merchant Shipping Act', {
       reports: [
         buildReport('1980-03-01', [BillStage.FIRST_READING], 'older-first'),
@@ -618,9 +618,75 @@ describe('getActGroupsNewestFirst', () => {
       [],
       listBills(newer.bill, older.bill)
     )
-    expect(
-      groups.flatMap(({ readings }) => readings.map(describeEvent))
-    ).toEqual(['newer-third', 'older-third', 'newer-first', 'older-first'])
+    expect(groups.map(({ readings }) => readings.map(describeEvent))).toEqual([
+      ['newer-third', 'newer-first'],
+      ['older-third', 'older-first'],
+    ])
+  })
+})
+
+describe('getBillGroupHeading', () => {
+  it('takes the later reading of the last day, not an appendix or a budget debate', () => {
+    const { bill } = buildEntry(1, 'Supply Act 1998', {
+      reports: [
+        buildReport('1998-02-27', [BillStage.FIRST_READING], 'first'),
+        buildReport(
+          '1998-03-20',
+          [BillStage.SECOND_READING_ORDER, BillStage.THIRD_READING],
+          'third'
+        ),
+        buildReport('1998-03-20', [], 'budget', 'BUDGET, MINISTRY OF LAW'),
+        buildReport('1998-03-20', [], 'appendix', 'APPENDIX - BUDGET'),
+      ],
+    })
+    const [{ readings }] = getActGroupsNewestFirst([], listBills(bill))
+    expect(getBillGroupHeading(readings)).toEqual({
+      date: '1998-03-20',
+      label: 'Third reading',
+    })
+  })
+})
+
+describe('isReadingNamedByTitle', () => {
+  function listTitledSlugs(entries: ActEntryData[], bills: ActEntryBillData[]) {
+    return getActGroupsNewestFirst(entries, bills)
+      .flatMap(({ readings }) => readings)
+      .flatMap((reading) =>
+        'report' in reading && isReadingNamedByTitle(reading)
+          ? [reading.report.report_slug]
+          : []
+      )
+  }
+  const entry = buildEntry(1, 'Supply Act 1998', {
+    commencementDate: '1998-04-01',
+    reports: [
+      buildReport('1998-02-27', [BillStage.FIRST_READING], 'first'),
+      buildReport('1998-03-11', [], 'budget', 'BUDGET, MINISTRY OF LAW'),
+    ],
+  })
+
+  it('is true of a budget debate under a Bill with no entry', () => {
+    expect(listTitledSlugs([], listBills(entry.bill))).toEqual(['budget'])
+  })
+
+  it('is false under an entry', () => {
+    expect(listTitledSlugs([entry], [])).toEqual([])
+  })
+
+  it('is false of an appendix that carries the title of the Bill', () => {
+    const bills = listBills(entry.bill).map((bill) => ({
+      ...bill,
+      title: 'JUDICIAL COMMITTEE BILL',
+      reports: [
+        buildReport(
+          '1989-04-07',
+          [],
+          'a',
+          'APPENDIX - JUDICIAL COMMITTEE BILL'
+        ),
+      ],
+    }))
+    expect(listTitledSlugs([], bills)).toEqual([])
   })
 })
 

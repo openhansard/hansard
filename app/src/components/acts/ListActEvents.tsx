@@ -14,6 +14,10 @@ function getActEventKey(event: ActEvent): string {
     : `${event.entry.ordinal}`
 }
 
+function getActGroupKey(group: ActGroup): string {
+  return group.entry === null ? group.bill.bill_key : `${group.entry.ordinal}`
+}
+
 interface ListActEventsProps {
   events: ActEvent[]
   groups: ActGroup[]
@@ -54,18 +58,16 @@ export function ListActEvents({
   return (
     <ol>
       {repealRow}
-      {groups.flatMap(({ entry, readings }) =>
-        entry === null ? (
-          readings.map(renderEvent)
-        ) : (
-          <RowActGroup
-            key={entry.ordinal}
-            group={{ entry, readings }}
-            actTitle={actTitle}
-            isOriginal={entry.ordinal === originalOrdinal}
-          />
-        )
-      )}
+      {groups.map((group) => (
+        <RowActGroup
+          key={getActGroupKey(group)}
+          group={group}
+          actTitle={actTitle}
+          isOriginal={
+            group.entry !== null && group.entry.ordinal === originalOrdinal
+          }
+        />
+      ))}
     </ol>
   )
 }

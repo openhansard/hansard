@@ -283,6 +283,11 @@ class _World:
                     )
                 ]
 
+            def get_all_dated_by_bill_ids(
+                self, bill_ids: list[int]
+            ) -> list[ActHistoryEntry]:
+                return []
+
         class _FakeAct:
             def __init__(self, session: Session):
                 pass

@@ -1,9 +1,10 @@
-import type { ActEntryData } from '@/api/acts/getAct'
+import type { ActEntryBillData } from '@/api/acts/getAct'
 import {
   BodyInForce,
   CaptionInForce,
   ItemDated,
   LinkProposedBill,
+  LinkProposedBillUnderTitle,
   RowActEvent,
 } from '@/components/acts/RowActEvent'
 import { TooltipOtherActs } from '@/components/acts/TooltipOtherActs'
@@ -18,8 +19,12 @@ import {
   TIMELINE_TITLE_CLASS_NAME,
   VISITED_EMPHASISED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import type { ReadingActEvent } from '@/lib/actTimeline'
-import { getEntryEvent } from '@/lib/actTimeline'
+import type { ActGroup, ReadingActEvent } from '@/lib/actTimeline'
+import {
+  getBillGroupHeading,
+  getEntryEvent,
+  isReadingNamedByTitle,
+} from '@/lib/actTimeline'
 import { formatSittingDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
@@ -33,7 +38,7 @@ const READINGS_CELL_CLASS_NAME =
   'flex flex-wrap items-baseline gap-x-3 max-sm:block max-sm:space-x-3'
 
 interface RowActGroupProps {
-  group: { entry: ActEntryData; readings: ReadingActEvent[] }
+  group: ActGroup
   actTitle: string
   isOriginal: boolean
 }
@@ -87,7 +92,11 @@ function SubRowReading({ reading, billTextUrl }: SubRowReadingProps) {
             TIMELINE_TITLE_CLASS_NAME
           )}
         >
-          <TextReadingLabel label={reading.label} />
+          {isReadingNamedByTitle(reading) ? (
+            reading.report.title
+          ) : (
+            <TextReadingLabel label={reading.label} />
+          )}
         </Link>
         {reading.isNewestReading && (
           <TooltipOtherActs actCount={reading.bill.act_count} />
@@ -139,8 +148,45 @@ function ListSubRowReadings({
   )
 }
 
+// NOTE: we hold no In force date for this Bill's law, so its last reading's date and name stand where an In force line has its own. The rest of the row is an entry's row.
+function RowBillGroup({
+  bill,
+  readings,
+}: {
+  bill: ActEntryBillData
+  readings: ReadingActEvent[]
+}) {
+  const { date, label } = getBillGroupHeading(readings)
+  const billTextUrlOnReadings = getBillTextUrlOnReadings(
+    readings,
+    bill.bill_text_url
+  )
+  return (
+    <ItemDated
+      markerClassName={TIMELINE_DATED_HOLLOW_MARKER_CLASS_NAME}
+      date={formatSittingDate(date)}
+      caption={label}
+    >
+      <span className={TIMELINE_TITLE_CLASS_NAME}>{bill.title}</span>
+      {bill.bill_text_url !== null && (
+        <LinkProposedBillUnderTitle
+          href={bill.bill_text_url}
+          isOnReadingsOnPhones={billTextUrlOnReadings !== null}
+        />
+      )}
+      <ListSubRowReadings
+        readings={readings}
+        billTextUrl={billTextUrlOnReadings}
+      />
+    </ItemDated>
+  )
+}
+
 // NOTE: an entry with readings shows them under its In force line, newest first, so a reader sees how the Bill became the law. An entry with none is a plain row.
 export function RowActGroup({ group, actTitle, isOriginal }: RowActGroupProps) {
+  if (group.entry === null) {
+    return <RowBillGroup bill={group.bill} readings={group.readings} />
+  }
   const { entry, readings } = group
   if (readings.length === 0) {
     return (

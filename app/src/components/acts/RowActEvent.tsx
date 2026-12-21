@@ -81,6 +81,20 @@ export function LinkProposedBill({ href }: { href: string }) {
   )
 }
 
+export function LinkProposedBillUnderTitle({
+  href,
+  isOnReadingsOnPhones,
+}: {
+  href: string
+  isOnReadingsOnPhones: boolean
+}) {
+  return (
+    <span className={cn('basis-full', isOnReadingsOnPhones && 'max-sm:hidden')}>
+      <LinkProposedBill href={href} />
+    </span>
+  )
+}
+
 export function CaptionInForce({ entry }: { entry: ActEntryData }) {
   if (entry.commencement_date === null) return null
   return (
@@ -112,14 +126,10 @@ export function BodyInForce({
       <span className={TIMELINE_TITLE_CLASS_NAME}>{entry.printed_title}</span>
       {isOriginal && <Badge variant="tag-quiet">{ORIGINAL_LABEL}</Badge>}
       {entry.bill?.bill_text_url != null && (
-        <span
-          className={cn(
-            'basis-full',
-            isBillLinkOnReadingsOnPhones && 'max-sm:hidden'
-          )}
-        >
-          <LinkProposedBill href={entry.bill.bill_text_url} />
-        </span>
+        <LinkProposedBillUnderTitle
+          href={entry.bill.bill_text_url}
+          isOnReadingsOnPhones={isBillLinkOnReadingsOnPhones}
+        />
       )}
     </>
   )

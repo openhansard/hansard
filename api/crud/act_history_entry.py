@@ -24,3 +24,16 @@ class CRUDActHistoryEntry:
             .order_by(col(Act.sso_code), col(ActHistoryEntry.ordinal))
         )
         return list(self.session.exec(statement).all())
+
+    def get_all_dated_by_bill_ids(self, bill_ids: list[int]) -> list[ActHistoryEntry]:
+        if not bill_ids:
+            return []
+        statement = (
+            select(ActHistoryEntry)
+            .where(
+                col(ActHistoryEntry.bill_id).in_(bill_ids),
+                col(ActHistoryEntry.commencement_date).is_not(None),
+            )
+            .order_by(col(ActHistoryEntry.commencement_date), col(ActHistoryEntry.id))
+        )
+        return list(self.session.exec(statement).all())
