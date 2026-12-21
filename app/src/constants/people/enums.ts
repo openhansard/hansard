@@ -18,6 +18,10 @@ export enum PersonBillsFilter {
   BILLS = 'bills',
 }
 
+export enum PersonPutForwardFilter {
+  PUT_FORWARD = 'put-forward',
+}
+
 export enum SeatEventKind {
   VACATED = 'vacated',
   ENTERED = 'entered',

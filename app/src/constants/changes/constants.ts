@@ -1,9 +1,25 @@
+import { PersonPutForwardFilter } from '@/constants/people/enums'
 import { ReportType } from '@/constants/reports/enums'
 import { SearchTab } from '@/constants/search/enums'
 import type { SiteChange } from '@/types/changes/interfaces'
 import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
+  {
+    date: '2026-12-21',
+    heading: 'See what a Member put forward',
+    body: 'The new "Put forward" tab on a Member\'s page lists Bills, motions, adjournment matters, and petitions by Parliament. Separate headings show where another member moved the item or the Member acted for a Minister.',
+    examples: [
+      {
+        label: 'Member page',
+        options: linkOptions({
+          to: '/people/$personSlug',
+          params: { personSlug: '399-louis-ng-kok-kwang' },
+          search: { filter: PersonPutForwardFilter.PUT_FORWARD },
+        }),
+      },
+    ],
+  },
   {
     date: '2026-12-17',
     heading: 'Follow every turn in a report',

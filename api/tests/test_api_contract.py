@@ -42,6 +42,7 @@ _PEOPLE_TYPES_FILE = "src/types/people/interfaces.ts"
 _ACT_INTERFACES_FILE = "src/api/acts/getAct.ts"
 _ALL_ACTS_INTERFACES_FILE = "src/api/acts/getAllActs.ts"
 _PERSON_BILLS_INTERFACES_FILE = "src/api/people/getPersonBills.ts"
+_PERSON_PUT_FORWARD_INTERFACES_FILE = "src/api/people/getPersonPutForward.ts"
 _PERSON_PRINTED_RANGES_INTERFACES_FILE = "src/api/people/getPersonPrintedRanges.ts"
 _OFFICES_INTERFACES_FILE = "src/api/offices/getOffices.ts"
 _ALL_MINISTRIES_INTERFACES_FILE = "src/api/offices/getAllMinistries.ts"
@@ -247,6 +248,18 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     (
         "PersonBillReportData",
         f"{_PERSON_BILLS_INTERFACES_FILE}::PersonBillReportData",
+    ),
+    (
+        "GetPersonPutForwardResponse",
+        f"{_PERSON_PUT_FORWARD_INTERFACES_FILE}::GetPersonPutForwardResponse",
+    ),
+    (
+        "PersonPutForwardData",
+        f"{_PERSON_PUT_FORWARD_INTERFACES_FILE}::PersonPutForwardData",
+    ),
+    (
+        "PutForwardPersonData",
+        f"{_PERSON_PUT_FORWARD_INTERFACES_FILE}::PutForwardPersonData",
     ),
     (
         "GetAllMinistriesResponse",

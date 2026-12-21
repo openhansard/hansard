@@ -7,6 +7,7 @@ import {
   getPersonPrintedRangesQueryOptions,
   useGetPersonPrintedRanges,
 } from '@/api/people/getPersonPrintedRanges'
+import { useGetPersonPutForward } from '@/api/people/getPersonPutForward'
 import { useGetPersonReports } from '@/api/people/getPersonReports'
 import { ButtonCopyFeedLink } from '@/components/layout/ButtonCopyFeedLink'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
@@ -16,15 +17,18 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import { ListPersonBillsByParliament } from '@/components/people/ListPersonBillsByParliament'
+import { ListPersonPutForwardByParliament } from '@/components/people/ListPersonPutForwardByParliament'
 import { ListPersonReports } from '@/components/people/ListPersonReports'
 import { NoticeErrorPerson } from '@/components/people/NoticeErrorPerson'
 import { NoticeErrorPersonBills } from '@/components/people/NoticeErrorPersonBills'
+import { NoticeErrorPersonPutForward } from '@/components/people/NoticeErrorPersonPutForward'
 import { NoticeErrorPersonReports } from '@/components/people/NoticeErrorPersonReports'
 import { NoticeNotFoundPerson } from '@/components/people/NoticeNotFoundPerson'
 import { PopoverSittingMember } from '@/components/people/PopoverSittingMember'
 import { SectionPersonRecord } from '@/components/people/SectionPersonRecord'
 import { SkeletonPerson } from '@/components/people/SkeletonPerson'
 import { SkeletonPersonBills } from '@/components/people/SkeletonPersonBills'
+import { SkeletonPersonPutForward } from '@/components/people/SkeletonPersonPutForward'
 import { TextHandAliasNoteMarker } from '@/components/people/TextHandAliasNoteMarker'
 import { TextPersonSummary } from '@/components/people/TextPersonSummary'
 import { TextSpellingNoteMarker } from '@/components/people/TextSpellingNoteMarker'
@@ -46,7 +50,12 @@ import {
   SEARCH_SPEECHES_LINK_LABEL,
   SPELLING_NOTE_NUMBER,
 } from '@/constants/people/constants'
-import { PersonBillsFilter, PersonReportFilter } from '@/constants/people/enums'
+import {
+  PersonBillsFilter,
+  PersonPutForwardFilter,
+  PersonReportFilter,
+} from '@/constants/people/enums'
+import { PUT_FORWARD_TAB_LABEL } from '@/constants/putForward/constants'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
 import { PERSON_ID_TO_SEAT_NOTES } from '@/constants/seatNotes/constants'
@@ -60,6 +69,7 @@ import {
   groupPersonBillsByParliament,
 } from '@/lib/personBills'
 import { formatOtherNames, getNameSpellings } from '@/lib/personName'
+import { groupPutForwardByParliament } from '@/lib/personPutForward'
 import { formatLatestPrintedOffice } from '@/lib/personSummary'
 import { getMembershipToSeatNote } from '@/lib/seatNote'
 import {
@@ -77,7 +87,11 @@ import { z } from 'zod'
 
 const personSearchSchema = z.object({
   filter: z
-    .union([z.enum(PersonReportFilter), z.enum(PersonBillsFilter)])
+    .union([
+      z.enum(PersonReportFilter),
+      z.enum(PersonPutForwardFilter),
+      z.enum(PersonBillsFilter),
+    ])
     .optional()
     .catch(undefined),
   type: z.enum(ReportType).optional().catch(undefined),
@@ -111,7 +125,8 @@ export const Route = createFileRoute('/people/$personSlug')({
     const printedRanges = useGetPersonPrintedRanges({ person_id: personId })
     const parliaments = useGetAllParliaments()
     const legislativeAssemblies = parliaments.data?.legislative_assemblies ?? []
-    const reportFilter = filter === PersonBillsFilter.BILLS ? undefined : filter
+    const reportFilter =
+      filter === PersonReportFilter.ASKED ? filter : undefined
     const reportType = filter === undefined ? type : undefined
     const reports = useGetPersonReports({
       person_id: personId,
@@ -126,6 +141,7 @@ export const Route = createFileRoute('/people/$personSlug')({
             legislativeAssemblies
           )
         : undefined
+    const putForward = useGetPersonPutForward({ person_id: personId })
     const canonicalSlug = person.data?.person_slug
     useDocumentTitle(
       person.data &&
@@ -166,6 +182,10 @@ export const Route = createFileRoute('/people/$personSlug')({
       else void bills.fetchNextPage()
     }
 
+    function retryPutForward() {
+      void putForward.refetch()
+    }
+
     function changeTab(nextTab: string) {
       void navigate({
         to: '/people/$personSlug',
@@ -193,6 +213,9 @@ export const Route = createFileRoute('/people/$personSlug')({
 
     function getFilterOfTab(nextTab: string) {
       if (nextTab === PersonReportFilter.ASKED) return PersonReportFilter.ASKED
+      if (nextTab === PersonPutForwardFilter.PUT_FORWARD) {
+        return PersonPutForwardFilter.PUT_FORWARD
+      }
       if (nextTab === PersonBillsFilter.BILLS) return PersonBillsFilter.BILLS
       return undefined
     }
@@ -254,6 +277,28 @@ export const Route = createFileRoute('/people/$personSlug')({
       return (
         <ListPersonBillsByParliament
           groups={billGroups}
+          legislativeAssemblies={legislativeAssemblies}
+          personName={personName}
+        />
+      )
+    }
+
+    function renderPutForward(personName: string) {
+      if (putForward.isLoadingError) {
+        return (
+          <NoticeErrorPersonPutForward
+            onRetry={retryPutForward}
+            isRetrying={putForward.isRefetching}
+          />
+        )
+      }
+      if (putForward.data === undefined) return <SkeletonPersonPutForward />
+      return (
+        <ListPersonPutForwardByParliament
+          groups={groupPutForwardByParliament(
+            putForward.data.put_forward,
+            legislativeAssemblies
+          )}
           legislativeAssemblies={legislativeAssemblies}
           personName={personName}
         />
@@ -430,6 +475,13 @@ export const Route = createFileRoute('/people/$personSlug')({
                     isLoading={reports.isLoading}
                   />
                 </TabsTrigger>
+                <TabsTrigger value={PersonPutForwardFilter.PUT_FORWARD}>
+                  {PUT_FORWARD_TAB_LABEL}
+                  <TextMutedCount
+                    count={putForward.data?.put_forward.length}
+                    isLoading={putForward.isLoading}
+                  />
+                </TabsTrigger>
                 <TabsTrigger value={PersonBillsFilter.BILLS}>
                   <span className="sm:hidden">Bills</span>
                   <span className="max-sm:hidden">Bills spoken on</span>
@@ -475,6 +527,9 @@ export const Route = createFileRoute('/people/$personSlug')({
             </TabsContent>
             <TabsContent value={PersonReportFilter.ASKED}>
               {renderReports(data.canonical_name)}
+            </TabsContent>
+            <TabsContent value={PersonPutForwardFilter.PUT_FORWARD}>
+              {renderPutForward(data.canonical_name)}
             </TabsContent>
             <TabsContent value={PersonBillsFilter.BILLS}>
               {renderBills(data.canonical_name)}

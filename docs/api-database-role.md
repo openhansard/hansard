@@ -51,6 +51,13 @@ GRANT SELECT ON bill, billreport, act, acthistoryentry, billkey, billreportspeak
 ```
 Check as `hansard_api`: `SELECT count(*) FROM billkey;` returns a row.
 
+### Put forward
+Requires the scraper's `put_forward` migration. `GET /people/{person_id}/put-forward` reads the table, and a database without the table or this grant fails the call and the person page's Put forward tab.
+```sql
+GRANT SELECT ON put_forward TO hansard_api;
+```
+Check as `hansard_api`: `SELECT count(*) FROM put_forward;` returns a row.
+
 ### Offices and minutes attendance
 Requires migration `e7b4c2a9f1d3` and the three `apply_*` scripts. `GET /offices/ministries`, `GET /offices/ministries/{ministry_slug}`, and `GET /people/{person_id}/printed-ranges` are live. Only the page previews read `report_participant`.
 ```sql

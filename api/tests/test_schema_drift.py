@@ -32,6 +32,7 @@ from database.party_affiliation import PartyAffiliation
 from database.person import Person
 from database.person_name_spelling import PersonNameSpelling
 from database.person_redirect import PersonRedirect
+from database.put_forward import PutForward
 from database.refresh_run import RefreshRun
 from database.repealed_act_entry import RepealedActEntry
 from database.report import Report
@@ -88,6 +89,7 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         Person,
         PersonNameSpelling,
         PersonRedirect,
+        PutForward,
         RefreshRun,
         RepealedActEntry,
         Report,

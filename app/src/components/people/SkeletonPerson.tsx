@@ -3,6 +3,7 @@ import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import { ChartPersonRecord } from '@/components/people/ChartPersonRecord'
 import { SkeletonPersonBills } from '@/components/people/SkeletonPersonBills'
+import { SkeletonPersonPutForward } from '@/components/people/SkeletonPersonPutForward'
 import { SkeletonReportsBySitting } from '@/components/reports/SkeletonReportsBySitting'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,12 +26,15 @@ import {
 } from '@/constants/people/constants'
 import type {
   PersonBillsFilter,
+  PersonPutForwardFilter,
   PersonReportFilter,
 } from '@/constants/people/enums'
 import {
   PersonBillsFilter as BillsFilter,
+  PersonPutForwardFilter as PutForwardFilter,
   PersonReportFilter as ReportFilter,
 } from '@/constants/people/enums'
+import { PUT_FORWARD_TAB_LABEL } from '@/constants/putForward/constants'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import type { ReportType } from '@/constants/reports/enums'
 import { Link } from '@tanstack/react-router'
@@ -39,7 +43,8 @@ const PERSON_SUMMARY_LINE_COUNT = 2
 
 interface SkeletonPersonProps {
   personId: number
-  filter: PersonReportFilter | PersonBillsFilter | undefined
+  filter:
+    PersonReportFilter | PersonPutForwardFilter | PersonBillsFilter | undefined
   type: ReportType | undefined
   onChangeTab: (nextTab: string) => void
   onChangeType: (nextType: string) => void
@@ -111,6 +116,10 @@ export function SkeletonPerson({
                 <span className="max-sm:hidden">Questions asked</span>
                 <TextMutedCount count={undefined} isLoading />
               </TabsTrigger>
+              <TabsTrigger value={PutForwardFilter.PUT_FORWARD}>
+                {PUT_FORWARD_TAB_LABEL}
+                <TextMutedCount count={undefined} isLoading />
+              </TabsTrigger>
               <TabsTrigger value={BillsFilter.BILLS}>
                 <span className="sm:hidden">Bills</span>
                 <span className="max-sm:hidden">Bills spoken on</span>
@@ -132,11 +141,14 @@ export function SkeletonPerson({
             )}
           </div>
           <TabsContent value={filter ?? FILTER_ALL}>
-            {filter === BillsFilter.BILLS ? (
-              <SkeletonPersonBills />
-            ) : (
-              <SkeletonReportsBySitting />
+            {filter === BillsFilter.BILLS && <SkeletonPersonBills />}
+            {filter === PutForwardFilter.PUT_FORWARD && (
+              <SkeletonPersonPutForward />
             )}
+            {filter !== BillsFilter.BILLS &&
+              filter !== PutForwardFilter.PUT_FORWARD && (
+                <SkeletonReportsBySitting />
+              )}
           </TabsContent>
         </Tabs>
       </section>

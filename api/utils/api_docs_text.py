@@ -19,6 +19,7 @@ LIST_MINISTRY_REPORTS_DESCRIPTION = "Newest first. Includes written answers and 
 LIST_PERSON_BILLS_DESCRIPTION = (
     "Bills whose readings or budget debates the person spoke in."
 )
+LIST_PERSON_PUT_FORWARD_DESCRIPTION = "Bills, motions, adjournment matters and petitions the person put before the House, newest first. Includes motions the person was only named on."
 LIST_SITTINGS_DESCRIPTION = (
     "Set at least one of `parliament_number`, `assembly_election_year`, or `year`."
 )
