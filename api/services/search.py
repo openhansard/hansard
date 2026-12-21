@@ -65,6 +65,7 @@ _MAX_COUNTED_MATCHES = 1_000
 _PHRASE_HEAD_REPORT_COUNT = 60
 _PHRASE_SHORT_REPORT_COUNT = 240
 _PHRASE_MIN_HIT_RATE = 0.5
+_PHRASE_MAX_FILTERED_CANDIDATE_COUNT = 8_000
 _MAX_CANDIDATE_REPORT_COUNT = 1_000_000
 MAX_SEARCH_PAGE = 50
 _CHAIR_WORD_PATTERN = r"(?i)speaker|chairman"
@@ -1221,7 +1222,25 @@ def _get_phrase_short_cut_match_ids(
     )
 
 
-# NOTE: a phrase alone scores the same whether or not its wording is checked, so the reports are ranked first and the wording is checked after; the short cut settles page 1 of a common phrase from a few reports, and any other page checks every candidate once; None sends a search that is not one phrase to the full check
+# NOTE: the check over every paragraph that holds the words ignores the filters, so a filtered search whose ranked list is short checks the wording of that list only; one statement over a longer list changes plan and reads far more
+def _is_phrase_checked_on_candidates(
+    ranked_report_ids: list[int],
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[SearchReportType],
+    report_ids: Optional[list[int]],
+) -> bool:
+    is_filtered = any(
+        value is not None
+        for value in (parliament_number, date_from, date_to, report_type, report_ids)
+    )
+    return (
+        is_filtered and len(ranked_report_ids) <= _PHRASE_MAX_FILTERED_CANDIDATE_COUNT
+    )
+
+
+# NOTE: a phrase alone scores the same whether or not its wording is checked, so the reports are ranked first and the wording is checked after; the short cut settles page 1 of a common phrase from a few reports, and any other page checks every candidate once, over the candidate list alone when a filter has cut it to 8,000 reports or fewer and over every paragraph that holds the words when not; None sends a search that is not one phrase to the full check
 def _get_phrase_rank_first_match_ids(
     report_search_groups: tuple[ReportSearchGroup, ...],
     parliament_number: Optional[int],
@@ -1264,22 +1283,40 @@ def _get_phrase_rank_first_match_ids(
         )
         if short_cut is not None:
             return short_cut
-    confirmed_report_ids = set(
-        CRUDReportSearch(session).get_all_report_ids_by_report_search_groups_filtered(
-            report_search_groups,
-            parliament_number,
-            date_from,
-            date_to,
-            report_type,
-            membership_ids,
-            excluded_report_ids,
-            report_ids,
-            _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
-            SearchSort.DATE,
-            _MAX_CANDIDATE_REPORT_COUNT,
-            0,
+    if _is_phrase_checked_on_candidates(
+        ranked_report_ids,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        report_ids,
+    ):
+        confirmed_report_ids = set(
+            CRUDReportSearch(
+                session
+            ).get_all_report_ids_by_report_ids_and_report_search_unit(
+                ranked_report_ids, report_search_groups[0].required_units[0]
+            )
         )
-    )
+    else:
+        confirmed_report_ids = set(
+            CRUDReportSearch(
+                session
+            ).get_all_report_ids_by_report_search_groups_filtered(
+                report_search_groups,
+                parliament_number,
+                date_from,
+                date_to,
+                report_type,
+                membership_ids,
+                excluded_report_ids,
+                report_ids,
+                _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
+                SearchSort.DATE,
+                _MAX_CANDIDATE_REPORT_COUNT,
+                0,
+            )
+        )
     matching_report_ids = [
         report_id
         for report_id in ranked_report_ids
