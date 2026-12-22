@@ -828,10 +828,9 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         "cared about most.</p>"
     ) in lines
     assert (
-        "<p>I fix text that doesn&#x27;t match the Official Report and "
-        "speeches credited to the wrong person. Within 2 working days of you "
-        "reporting either error, I&#x27;ll fix it or hide the report until "
-        "it&#x27;s fixed. Errors in Parliament&#x27;s own text are left "
+        "<p>I fix errors anywhere on the site. Within 2 working days of you "
+        "reporting an error, I&#x27;ll fix it or hide the affected content "
+        "until it&#x27;s fixed. I leave errors in Parliament&#x27;s own text "
         "unchanged.</p>"
     ) in lines
     assert (

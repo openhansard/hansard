@@ -9,7 +9,7 @@ Errors found in the archive, by an audit or by a reader's report, and the fix fo
 
 ## What happens next
 
-I run the site on my own. I fix text that doesn't match the Official Report and speeches credited to the wrong person. Within 2 working days of you reporting either error, I'll fix it or hide the report until it's fixed. I add every fix to the log below. Errors in Parliament's own text are left unchanged. If Parliament asks me to take a report down, I'll do it within 2 working days without asking for a reason.
+I run the site on my own. I fix errors anywhere on the site. Within 2 working days of you reporting an error, I'll fix it or hide the affected content until it's fixed. I add every fix to the log below. I leave errors in Parliament's own text unchanged. If Parliament asks me to take a report down, I'll do it within 2 working days without asking for a reason.
 
 Fixes to the stored text or credits go into [openhansard/hansard-scraper](https://github.com/openhansard/hansard-scraper), which owns the database. This site only reads it.
 

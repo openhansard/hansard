@@ -169,11 +169,10 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            I fix text that doesn&apos;t match the Official Report and speeches
-            credited to the wrong person. Within{' '}
-            {TAKEDOWN_DEADLINE_WORKING_DAYS} working days of you reporting
-            either error, I&apos;ll fix it or hide the report until it&apos;s
-            fixed. Errors in Parliament&apos;s own text are left unchanged.
+            I fix errors anywhere on the site. Within{' '}
+            {TAKEDOWN_DEADLINE_WORKING_DAYS} working days of you reporting an
+            error, I&apos;ll fix it or hide the affected content until it&apos;s
+            fixed. I leave errors in Parliament&apos;s own text unchanged.
           </p>
           <p className="max-w-prose">
             The{' '}
