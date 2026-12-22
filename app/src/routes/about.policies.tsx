@@ -179,7 +179,7 @@ export const Route = createFileRoute('/about/policies')({
             <LinkExternal href={CORRECTIONS_LOG_URL}>
               corrections log
             </LinkExternal>{' '}
-            lists every fix.{' '}
+            lists every fix to the archive.{' '}
             <Link
               to="/about/coverage"
               hash={METHODS_ATTRIBUTION_HEADING_ID}

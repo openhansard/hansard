@@ -835,7 +835,7 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
     ) in lines
     assert (
         '<p>The <a href="https://github.com/openhansard/hansard/blob/master/docs/'
-        'corrections.md">corrections log</a> lists every fix. '
+        'corrections.md">corrections log</a> lists every fix to the archive. '
         '<a href="/about/coverage#attribution">Coverage</a> explains how I check the '
         "record and the limits of those checks.</p>"
     ) in lines

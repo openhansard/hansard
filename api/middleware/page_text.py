@@ -332,7 +332,7 @@ _POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS = 2
 _POLICIES_ERRORS_PARAGRAPH = f"I fix errors anywhere on the site. Within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days of you reporting an error, I'll fix it or hide the affected content until it's fixed. I leave errors in Parliament's own text unchanged."
 _POLICIES_ERRORS_LOG_PREFIX = "The "
 _POLICIES_ERRORS_LOG_LABEL = "corrections log"
-_POLICIES_ERRORS_LOG_SUFFIX = " lists every fix. "
+_POLICIES_ERRORS_LOG_SUFFIX = " lists every fix to the archive. "
 _POLICIES_ERRORS_COVERAGE_LABEL = "Coverage"
 _POLICIES_ERRORS_COVERAGE_SUFFIX = (
     " explains how I check the record and the limits of those checks."
