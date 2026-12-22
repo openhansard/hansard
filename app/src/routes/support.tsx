@@ -222,11 +222,11 @@ export const Route = createFileRoute('/support')({
             balance can run a little over six months.
           </p>
           <p className="max-w-prose">
-            Every January I&apos;ll post a financial statement covering what
-            came in, what hosting cost, what I sent back, what I gave to the
-            Singapore Book Council, and the balance alongside the cost of six
-            months of hosting. I&apos;ll include the charity&apos;s receipt for
-            any money I gave.
+            Every January from 2028 I&apos;ll post a financial statement
+            covering what came in, what hosting cost, what I sent back, what I
+            gave to the Singapore Book Council, and the balance alongside the
+            cost of six months of hosting. I&apos;ll include the charity&apos;s
+            receipt for any money I gave.
           </p>
         </section>
       </div>
