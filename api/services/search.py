@@ -51,6 +51,7 @@ from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.search_query import (
     ReportSearchGroup,
+    get_indexed_word_count,
     get_report_search_groups,
     get_report_search_websearch_queries,
     is_query_only_excluded_words,
@@ -1160,6 +1161,20 @@ def _is_phrase_alone(
     )
 
 
+# NOTE: a person is no filter here, because a person's search is not ranked first; a Ministry, Act or asked-by search arrives as its report list
+def _is_phrase_search_filtered(
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[SearchReportType],
+    report_ids: Optional[list[int]],
+) -> bool:
+    return any(
+        value is not None
+        for value in (parliament_number, date_from, date_to, report_type, report_ids)
+    )
+
+
 # NOTE: the read of up to 501 paragraphs knows nothing of a Ministry, Act or asked-by list, so a filtered search whose ranked list is short reads that list's paragraphs only; one statement over a longer list changes plan and reads far more; the check of the rest of a walk picks its read the same way
 def _is_paragraph_read_of_listed_reports(
     ranked_report_ids: list[int],
@@ -1169,12 +1184,11 @@ def _is_paragraph_read_of_listed_reports(
     report_type: Optional[SearchReportType],
     report_ids: Optional[list[int]],
 ) -> bool:
-    is_filtered = any(
-        value is not None
-        for value in (parliament_number, date_from, date_to, report_type, report_ids)
-    )
     return (
-        is_filtered and len(ranked_report_ids) <= _PHRASE_MAX_FILTERED_CANDIDATE_COUNT
+        _is_phrase_search_filtered(
+            parliament_number, date_from, date_to, report_type, report_ids
+        )
+        and len(ranked_report_ids) <= _PHRASE_MAX_FILTERED_CANDIDATE_COUNT
     )
 
 
@@ -1362,7 +1376,7 @@ def _get_phrase_walk_match_ids(
     )
 
 
-# NOTE: a phrase alone scores the same whether or not its wording is checked, so the reports are ranked first and the wording is checked after; a phrase in 1,000 reports or fewer, or in 500 paragraphs or fewer, is checked in full and counted exactly, and any other is walked down the ranking only as far as the page and the count need; None sends a search that is not one phrase to the full check
+# NOTE: a phrase alone scores the same whether or not its wording is checked, so the reports are ranked first and the wording is checked after; a phrase in 1,000 reports or fewer, or in 500 paragraphs or fewer where that is asked, is checked in full and counted exactly, and any other is walked down the ranking only as far as the page and the count need; None sends a search that is not one phrase to the full check
 def _get_phrase_rank_first_match_ids(
     report_search_groups: tuple[ReportSearchGroup, ...],
     parliament_number: Optional[int],
@@ -1416,13 +1430,17 @@ def _get_phrase_rank_first_match_ids(
         )
         ranked_report_ids = list(report_id_to_sitting_date)
     unit = report_search_groups[0].required_units[0]
+    confirmed_report_ids = None
     if len(ranked_report_ids) <= _MAX_COUNTED_MATCHES:
         confirmed_report_ids = CRUDReportSearch(
             session
         ).get_all_report_ids_by_report_ids_and_report_search_unit(
             ranked_report_ids, unit
         )
-    else:
+    # NOTE: with one indexed word the index cannot narrow the phrase, so with no filter the question of 500 paragraphs would check the text of every paragraph holding that word; such a search is walked, however few paragraphs hold the phrase. A filter keeps the question, which its reports keep cheap
+    elif get_indexed_word_count(unit.terms[0]) > 1 or _is_phrase_search_filtered(
+        parliament_number, date_from, date_to, report_type, report_ids
+    ):
         confirmed_report_ids = CRUDReportSearch(
             session
         ).get_all_report_ids_by_report_ids_and_report_search_unit_if_few_paragraphs(

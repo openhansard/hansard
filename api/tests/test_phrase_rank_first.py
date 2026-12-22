@@ -363,6 +363,40 @@ def test_a_walk_that_keeps_hitting_goes_on_batch_by_batch(
     ] == list(range(1, 1_101))
 
 
+def test_a_phrase_of_one_indexed_word_skips_the_question_of_few_paragraphs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _route(monkeypatch, _CANDIDATE_COUNT, {1, 2, 3}, query='"that the minister"')
+
+    assert _FakeReportSearch.paragraph_limits == []
+
+
+@pytest.mark.parametrize(
+    "filters",
+    [
+        {"parliament_number": 14},
+        {"date_from": date(2015, 1, 1)},
+        {"date_to": date(2020, 12, 31)},
+        {"report_type": ReportTypeGroup.QUESTION},
+        {"report_ids": [5, 6]},
+    ],
+)
+def test_a_filter_keeps_the_question_of_few_paragraphs_for_one_indexed_word(
+    monkeypatch: pytest.MonkeyPatch, filters: dict
+) -> None:
+    _route(
+        monkeypatch,
+        _CANDIDATE_COUNT,
+        {1, 2, 3},
+        query='"that the minister"',
+        **filters,
+    )
+
+    assert _FakeReportSearch.paragraph_limits == [
+        search_service._PHRASE_MAX_PARAGRAPH_COUNT
+    ]
+
+
 def test_a_phrase_of_indexed_words_in_few_reports_checks_the_rest_at_once(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

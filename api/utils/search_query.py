@@ -340,11 +340,20 @@ def _get_wildcard_word_match(bare_token: str) -> Optional[re.Match[str]]:
 
 # NOTE: the paragraph index leaves stop words out, so it reads a phrase that holds one by its other words only
 def is_stop_word_in_term(term: SearchQueryTerm) -> bool:
-    return any(
-        part.lower() in _STOP_WORDS
+    return any(part.lower() in _STOP_WORDS for part in _get_word_parts(term))
+
+
+def get_indexed_word_count(term: SearchQueryTerm) -> int:
+    return sum(part.lower() not in _STOP_WORDS for part in _get_word_parts(term))
+
+
+def _get_word_parts(term: SearchQueryTerm) -> list[str]:
+    return [
+        part
         for word in term.words
         for part in _NON_WORD_CHARACTERS.split(word)
-    )
+        if part != ""
+    ]
 
 
 def _is_group_searchable(terms: tuple[SearchQueryTerm, ...]) -> bool:
