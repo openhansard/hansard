@@ -62,6 +62,7 @@ from utils.transcript_snippet import get_transcript_snippet
 
 _MAX_COUNTED_MATCHES = 1_000
 _PHRASE_WALK_BATCH_REPORT_COUNT = 100
+_PHRASE_WALK_LARGE_BATCH_REPORT_COUNT = 500
 _PHRASE_COUNT_STEP = 100
 _PHRASE_WALK_MAX_REPORT_COUNT = 5_000
 _PHRASE_MAX_PARAGRAPH_COUNT = 500
@@ -1220,7 +1221,7 @@ def _get_phrase_confirmed_report_ids(
     )
 
 
-# NOTE: walks the ranked list in batches until the page is full and the count reaches the first hundred at or above the page's last report, plus one; a list that runs out first gives the exact count; when the reports checked so far, scaled up to that many confirmed, pass _PHRASE_WALK_MAX_REPORT_COUNT, the rest is checked at once, which bounds a late page
+# NOTE: walks the ranked list in batches until the page is full and the count reaches the first hundred at or above the page's last report, plus one; a list that runs out first gives the exact count; a batch is 100 reports, or 500 when the hit rate so far says more than 500 are still needed, so a low hit rate runs fewer statements and a high one reads no further than before; when the reports checked so far, scaled up to that many confirmed, pass _PHRASE_WALK_MAX_REPORT_COUNT, the rest is checked at once, which bounds a late page
 def _get_phrase_walk_match_ids(
     report_search_groups: tuple[ReportSearchGroup, ...],
     parliament_number: Optional[int],
@@ -1248,8 +1249,17 @@ def _get_phrase_walk_match_ids(
             <= len(matching_report_ids) * _PHRASE_WALK_MAX_REPORT_COUNT
         )
         if is_walking:
+            # NOTE: reports still needed at the hit rate so far, both sides multiplied by the hits
+            is_large_batch = (wanted_count - len(matching_report_ids)) * position > (
+                _PHRASE_WALK_LARGE_BATCH_REPORT_COUNT * len(matching_report_ids)
+            )
+            batch_report_count = (
+                _PHRASE_WALK_LARGE_BATCH_REPORT_COUNT
+                if is_large_batch
+                else _PHRASE_WALK_BATCH_REPORT_COUNT
+            )
             checked_report_ids = ranked_report_ids[
-                position : position + _PHRASE_WALK_BATCH_REPORT_COUNT
+                position : position + batch_report_count
             ]
             confirmed_report_ids = set(
                 CRUDReportSearch(

@@ -108,6 +108,7 @@ class _FakeReportSearch:
     checked_report_ids: list[list[int]] = []
     checked_units: list[ReportSearchUnit] = []
     whole_check_groups: list[tuple[ReportSearchGroup, ...]] = []
+    whole_check_arguments: list[tuple] = []
     # NOTE: None stands for a phrase in more paragraphs than the limit
     few_paragraph_report_ids: Optional[list[int]] = None
     paragraph_limits: list[int] = []
@@ -142,6 +143,8 @@ class _FakeReportSearch:
         self, report_search_groups: tuple[ReportSearchGroup, ...], *arguments: object
     ) -> list[int]:
         self.whole_check_groups.append(report_search_groups)
+        # NOTE: the filters and the two report lists, without the combination limit, sort and page that follow them
+        self.whole_check_arguments.append(arguments[:7])
         # NOTE: newest first, which is not the order of the ranking, so a page cannot come from this order
         return sorted(self.confirmed_report_ids, reverse=True)
 
@@ -157,6 +160,7 @@ def _route(
     report_type: Optional[ReportTypeGroup] = None,
     report_ids: Optional[list[int]] = None,
     few_paragraph_report_ids: Optional[list[int]] = None,
+    excluded_report_ids: Optional[list[int]] = None,
 ) -> search_service.ReportMatchIds:
     _FakeReportSearch.few_paragraph_report_ids = few_paragraph_report_ids
     _FakeReportSearch.paragraph_limits = []
@@ -165,6 +169,7 @@ def _route(
     _FakeReportSearch.checked_report_ids = []
     _FakeReportSearch.checked_units = []
     _FakeReportSearch.whole_check_groups = []
+    _FakeReportSearch.whole_check_arguments = []
     monkeypatch.setattr(search_service, "CRUDReportSearch", _FakeReportSearch)
     ranked = search_service.ReportMatchIds(
         report_ids=list(range(1, candidate_count + 1)), match_count=None
@@ -185,7 +190,7 @@ def _route(
         date_to,
         report_type,
         None,
-        [],
+        excluded_report_ids or [],
         report_ids,
         SearchSort.RELEVANCE,
         _PAGE_SIZE + 1,
@@ -260,7 +265,12 @@ def test_a_list_that_runs_out_before_the_goal_gives_the_exact_count(
     assert matched.report_ids == _get_expected_page(confirmed, candidate_count)
     assert matched.match_count == len(confirmed)
     assert matched.count_cap == 100
-    assert len(_FakeReportSearch.checked_report_ids) == 12
+    assert [len(ids) for ids in _FakeReportSearch.checked_report_ids] == [
+        100,
+        500,
+        500,
+        100,
+    ]
     assert _FakeReportSearch.whole_check_groups == []
 
 
@@ -344,8 +354,35 @@ def test_a_walk_that_keeps_hitting_goes_on_batch_by_batch(
     matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
 
     assert matched.match_count == 101
-    assert len(_FakeReportSearch.checked_report_ids) == 11
+    # NOTE: 10 hits in the first 100 project to 910 more reports, so one batch of 500; then 410 more, so 100 at a time
+    assert [len(ids) for ids in _FakeReportSearch.checked_report_ids] == [
+        100,
+        500,
+        *[100] * 5,
+    ]
+    assert [
+        report_id for ids in _FakeReportSearch.checked_report_ids for report_id in ids
+    ] == list(range(1, 1_101))
     assert _FakeReportSearch.whole_check_groups == []
+
+
+def test_the_check_of_the_rest_keeps_the_filters_and_the_left_out_reports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # NOTE: a filtered list this long is checked past the walk by the whole check, which needs the filters itself
+    _route(
+        monkeypatch,
+        search_service._PHRASE_MAX_FILTERED_CANDIDATE_COUNT + 500,
+        {2},
+        date_from=date(2010, 1, 1),
+        date_to=date(2015, 12, 31),
+        report_ids=[5, 6],
+        excluded_report_ids=[7, 8],
+    )
+
+    assert _FakeReportSearch.whole_check_arguments == [
+        (None, date(2010, 1, 1), date(2015, 12, 31), None, None, [7, 8], [5, 6])
+    ]
 
 
 @pytest.mark.parametrize(
