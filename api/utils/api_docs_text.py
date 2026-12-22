@@ -8,6 +8,7 @@ ASKER_REPEAT_OF_DESCRIPTION = (
 CONTINUED_REPORTS_DESCRIPTION = (
     "Later reports continuing this report's question exchange."
 )
+DEBATE_REPORTS_DESCRIPTION = 'The reports of the debate this report belongs to, oldest first, when it ran over more than one report: a motion, a ministerial statement, the President\'s Address or the Budget statement. A later day\'s report links to the first day\'s, and a report of a day those links prove joins when its title matches exactly after case, punctuation, "the", "of" and a leading APPENDIX are set aside. Null for any other report.'
 TEXT_CHANGE_FOUND_DATE_DESCRIPTION = "The Singapore date this site first found Parliament's copy changed to the text shown. Null when the text shown is the one first copied."
 SPEECH_SNIPPET_DESCRIPTION = "Paragraph excerpt: the matching sentence, up to 60 words, with search words; the first 35 words with filters only. Full paragraph in `transcript` at the same `ordinal` in `GET /reports/{report_slug}`."
 SPEECH_KIND_DESCRIPTION = "`SPEECH`: a member's spoken or written words, including written answers. `PROCEDURAL`: a step in the House's business. `CHAMBER_EVENT`: something that happened in the room. `EDITORIAL_NOTE`: a reporter's or editor's note. `DOCUMENT_TEXT`: a document quoted into the record. `HEADING`: a title or caption. `UNCLASSIFIED`: no speaker and no rule matched. `null`: not classified; may still be speech."

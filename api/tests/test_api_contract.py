@@ -140,6 +140,7 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         "SelectCommitteeReportData",
         f"{_REPORT_INTERFACES_FILE}::SelectCommitteeReportData",
     ),
+    ("ReportDebateReportData", f"{_REPORT_INTERFACES_FILE}::ReportDebateReportData"),
     (
         "ReportDivisionNoteData",
         f"{_REPORT_INTERFACES_FILE}::ReportDivisionNoteData",

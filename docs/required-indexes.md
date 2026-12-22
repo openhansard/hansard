@@ -61,8 +61,8 @@ The superseded October plans, timings, and per-table local plans live in the [la
 
 | Index | Table | Key columns | Endpoints and notes |
 | --- | --- | --- | --- |
-| `uq_report_link_source_target_type` | `report_link` | `UNIQUE (source_report_id, target_report_id, link_type)` | `GET /reports/{report_slug}/links` (outgoing links by `source_report_id`). |
-| `ix_report_link_target_report_id` | `report_link` | `(target_report_id)` | `GET /reports/{report_slug}/links` (incoming links by `target_report_id` and `link_type`). |
+| `uq_report_link_source_target_type` | `report_link` | `UNIQUE (source_report_id, target_report_id, link_type)` | `GET /reports/{report_slug}/links` (outgoing links by `source_report_id`), `GET /reports/{report_slug}` (`debate_reports`, with the target index). |
+| `ix_report_link_target_report_id` | `report_link` | `(target_report_id)` | `GET /reports/{report_slug}/links` (incoming links by `target_report_id` and `link_type`), `GET /reports/{report_slug}` (`debate_reports`). |
 | `leave_period_pkey` | `leave_period` | `UNIQUE (id)` | `GET /people/{person_id}/leave-periods` and `GET /leave-periods/latest-sitting`. |
 | `ix_leave_period_printing_speaker_id` | `leave_period_printing` | `(speaker_id)` | `GET /people/{person_id}/leave-periods` (printings of a person's Memberships). |
 | `ix_leave_period_printing_leave_period_id` | `leave_period_printing` | `(leave_period_id)` | `GET /people/{person_id}/leave-periods` (printings of named periods). |

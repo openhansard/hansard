@@ -47,6 +47,7 @@ from middleware.bill_part import (
 )
 from middleware.division_question import get_division_question_data
 from middleware.membership import get_membership_id_to_person
+from middleware.report_debate import get_report_debate_reports
 from middleware.report_link import (
     LinkedReport,
     get_ordering_report,
@@ -67,6 +68,7 @@ from schemas.report import (
     ReportBillData,
     ReportBillReportData,
     ReportColumnRangeData,
+    ReportDebateReportData,
     ReportDivisionData,
     ReportDivisionNoteData,
     ReportDivisionVoteData,
@@ -450,6 +452,28 @@ def _get_report_linked_bill_data(
     )
 
 
+def _get_report_debate_reports_data(
+    report: Report,
+    report_bill: Optional[ReportBillData],
+    sitting_reports: list[Report],
+    session: Session,
+) -> Optional[list[ReportDebateReportData]]:
+    if report_bill is not None:
+        return None
+    debate_reports = get_report_debate_reports(report, sitting_reports, session)
+    if debate_reports is None:
+        return None
+    return [
+        ReportDebateReportData(
+            report_slug=get_report_slug(debate_report.report_id),
+            sitting_date=debate_report.sitting_date.date(),
+            title=debate_report.title,
+            report_type=debate_report.report_type,
+        )
+        for debate_report in debate_reports
+    ]
+
+
 def _get_report_bill_data(report: Report, session: Session) -> Optional[ReportBillData]:
     report_bill = get_report_bill(report, session)
     if report_bill is None:
@@ -746,6 +770,7 @@ def get_report(
     report_index = [sitting_report.id for sitting_report in sitting_reports].index(
         report.id
     )
+    report_bill = _get_report_bill_data(report, session)
     return GetReportResponse(
         report_slug=get_report_slug(report.report_id),
         title=report.title,
@@ -807,7 +832,10 @@ def get_report(
         ),
         previous_report=_get_sitting_neighbour_data(sitting_reports, report_index - 1),
         next_report=_get_sitting_neighbour_data(sitting_reports, report_index + 1),
-        bill=_get_report_bill_data(report, session),
+        bill=report_bill,
+        debate_reports=_get_report_debate_reports_data(
+            report, report_bill, sitting_reports, session
+        ),
         division_notes=_get_division_note_data(report.report_id, speeches, session),
         divisions=_get_report_division_data(
             report.report_id, report.sitting_date.date(), session

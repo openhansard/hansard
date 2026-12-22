@@ -19,6 +19,7 @@ from schemas.select_committee_report import SelectCommitteeReportData
 from utils.api_docs_text import (
     ASKER_REPEAT_OF_DESCRIPTION,
     CONTINUED_REPORTS_DESCRIPTION,
+    DEBATE_REPORTS_DESCRIPTION,
     IS_SHARED_ROLE_CREDIT_DESCRIPTION,
     SPEECH_KIND_DESCRIPTION,
     TEXT_CHANGE_FOUND_DATE_DESCRIPTION,
@@ -100,6 +101,13 @@ class ReportBillData(ReportLinkedBillData):
     lapsed_bills: list[ReportLinkedBillData]
 
 
+class ReportDebateReportData(BaseModel):
+    report_slug: str
+    sitting_date: date
+    title: str
+    report_type: str
+
+
 class ReportDivisionNoteData(BaseModel):
     count_line_ordinal: int
     non_chair_speech_ordinal: Optional[int]
@@ -176,6 +184,9 @@ class GetReportResponse(BaseModel):
     previous_report: Optional[ReferencedReportData]
     next_report: Optional[ReferencedReportData]
     bill: Optional[ReportBillData]
+    debate_reports: Optional[list[ReportDebateReportData]] = Field(
+        description=DEBATE_REPORTS_DESCRIPTION
+    )
     division_notes: list[ReportDivisionNoteData]
     divisions: list[ReportDivisionData]
     pictures: list[ReportPictureData]

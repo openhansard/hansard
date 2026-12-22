@@ -587,6 +587,23 @@ class CRUDReport:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_by_sitting_dates_and_report_types(
+        self, sitting_dates: list[datetime], report_types: tuple[ReportType, ...]
+    ) -> list[Report]:
+        statement = (
+            select(Report)
+            .options(defer(Report.markdown_content))  # pyright: ignore[reportArgumentType]
+            .where(col(Report.sitting_date).in_(sitting_dates))
+            .where(col(Report.report_type).in_(report_types))
+            .order_by(
+                col(Report.sitting_date),
+                col(Report.printed_place).nulls_last(),
+                col(Report.speech_number),
+                col(Report.id),
+            )
+        )
+        return list(self.session.exec(statement).all())
+
     def get_min_sitting_date(self) -> Optional[datetime]:
         statement = select(func.min(Report.sitting_date))
         return self.session.exec(statement).one()
