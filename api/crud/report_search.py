@@ -34,6 +34,7 @@ from sqlalchemy.orm import aliased
 from sqlmodel import Session, col, select
 
 from crud.report import get_report_type_filter
+from crud.speech import get_speech_report_filters
 from database.report import Report
 from database.report_search import ReportSearch
 from database.report_search_fact import ReportSearchFact
@@ -808,7 +809,7 @@ def _get_wildcard_beside_plain_words_candidates(
         .select_from(found_words)
         .join(filtered_facts, filtered_facts.c.report_id == found_words.c.report_id)
         .where(
-            _get_found_unit_count(group, found_words, None, True)
+            _get_found_unit_count(group, found_words, None, [], True)
             >= group.min_counted_unit_count
         )
         .cte()
@@ -997,6 +998,7 @@ def _get_paragraph_match(
     unit: ReportSearchUnit,
     candidates: Subquery,
     membership_ids: Optional[list[int]],
+    speech_report_filters: list[ColumnElement],
 ) -> ColumnElement:
     # NOTE: a report id that is NULL would turn NOT IN into NULL and drop every report, so the paragraphs outside a report are left out
     filters = [
@@ -1006,6 +1008,7 @@ def _get_paragraph_match(
             Speech.transcript_tsv,  # pyright: ignore[reportArgumentType]
             Speech.transcript,  # pyright: ignore[reportArgumentType]
         ),
+        *speech_report_filters,
     ]
     if membership_ids is not None:
         filters.append(col(Speech.speaker_id).in_(membership_ids))
@@ -1017,6 +1020,7 @@ def _get_unit_match(
     unit: ReportSearchUnit,
     candidates: Subquery,
     membership_ids: Optional[list[int]],
+    speech_report_filters: list[ColumnElement],
     is_word_row_read: bool,
 ) -> ColumnElement:
     if not unit.is_paragraph_scoped:
@@ -1027,10 +1031,12 @@ def _get_unit_match(
             ) == len(unit.lexemes)
         return candidates.c.found.op("@@")(get_report_search_unit_tsquery(unit))
     if membership_ids is not None:
-        return _get_paragraph_match(unit, candidates, membership_ids)
+        return _get_paragraph_match(
+            unit, candidates, membership_ids, speech_report_filters
+        )
     return or_(
         _get_title_match(unit, candidates),
-        _get_paragraph_match(unit, candidates, None),
+        _get_paragraph_match(unit, candidates, None, speech_report_filters),
     )
 
 
@@ -1038,6 +1044,7 @@ def _get_found_unit_count(
     group: ReportSearchGroup,
     candidates: Subquery,
     membership_ids: Optional[list[int]],
+    speech_report_filters: list[ColumnElement],
     is_word_row_read: bool,
 ) -> ColumnElement:
     if group.counted_units == ():
@@ -1046,7 +1053,13 @@ def _get_found_unit_count(
         lambda left, right: left + right,
         [
             cast(
-                _get_unit_match(unit, candidates, membership_ids, is_word_row_read),
+                _get_unit_match(
+                    unit,
+                    candidates,
+                    membership_ids,
+                    speech_report_filters,
+                    is_word_row_read,
+                ),
                 Integer,
             )
             for unit in group.counted_units
@@ -1058,6 +1071,7 @@ def _get_excluded_unit_match(
     unit: ReportSearchUnit,
     candidates: Subquery,
     report_ids: Optional[list[int]],
+    speech_report_filters: list[ColumnElement],
     is_word_list_read: bool,
 ) -> ColumnElement:
     if is_word_list_read:
@@ -1066,7 +1080,7 @@ def _get_excluded_unit_match(
         )
     return or_(
         _get_title_match(unit, candidates),
-        _get_paragraph_match(unit, candidates, None),
+        _get_paragraph_match(unit, candidates, None, speech_report_filters),
     )
 
 
@@ -1075,13 +1089,20 @@ def _get_match_filters(
     candidates: Subquery,
     membership_ids: Optional[list[int]],
     report_ids: Optional[list[int]],
+    speech_report_filters: list[ColumnElement],
     is_word_row_read: bool,
 ) -> list[ColumnElement]:
     wildcard_units = _get_word_list_wildcard_units(group, membership_ids)
     return [
         # NOTE: a wildcard the word list answered is already what the candidates are, so only the other required words are checked here; a group that skips the check keeps every candidate that holds the words, for the caller to check on the reports it reads
         *[
-            _get_unit_match(unit, candidates, membership_ids, is_word_row_read)
+            _get_unit_match(
+                unit,
+                candidates,
+                membership_ids,
+                speech_report_filters,
+                is_word_row_read,
+            )
             for unit in group.required_units
             if unit not in wildcard_units
             and not group.is_required_wording_check_skipped
@@ -1093,6 +1114,7 @@ def _get_match_filters(
                     unit,
                     candidates,
                     report_ids,
+                    speech_report_filters,
                     wildcard_units != [] and _is_word_list_wildcard_unit(unit),
                 )
             )
@@ -1102,7 +1124,11 @@ def _get_match_filters(
         *(
             [
                 _get_found_unit_count(
-                    group, candidates, membership_ids, is_word_row_read
+                    group,
+                    candidates,
+                    membership_ids,
+                    speech_report_filters,
+                    is_word_row_read,
                 )
                 >= group.min_counted_unit_count
             ]
@@ -1248,6 +1274,7 @@ def _get_group_report_ids(
     excluded_report_ids: list[int],
     filtered_facts: Optional[CTE],
     report_ids: Optional[list[int]],
+    speech_report_filters: list[ColumnElement],
     max_prefilter_combination_count: int,
     is_word_row_read: bool,
 ) -> Select:
@@ -1263,7 +1290,12 @@ def _get_group_report_ids(
     )
     return select(candidates.c.report_id, candidates.c.sitting_date).where(
         *_get_match_filters(
-            group, candidates, membership_ids, report_ids, is_word_row_read
+            group,
+            candidates,
+            membership_ids,
+            report_ids,
+            speech_report_filters,
+            is_word_row_read,
         )
     )
 
@@ -1276,6 +1308,7 @@ def _get_scored_group_report_ids(
     filtered_facts: Optional[CTE],
     report_ids: Optional[list[int]],
     report_search_figures: CTE,
+    speech_report_filters: list[ColumnElement],
     term_frequency_saturation: float,
     length_normalization: float,
     title_mention_bonus: int,
@@ -1297,7 +1330,11 @@ def _get_scored_group_report_ids(
         candidates.c.report_id,
         candidates.c.sitting_date,
         _get_found_unit_count(
-            group, candidates, membership_ids, is_word_row_read
+            group,
+            candidates,
+            membership_ids,
+            speech_report_filters,
+            is_word_row_read,
         ).label("found_unit_count"),
         _get_group_score(
             group,
@@ -1311,7 +1348,12 @@ def _get_scored_group_report_ids(
         ).label("score"),
     ).where(
         *_get_match_filters(
-            group, candidates, membership_ids, report_ids, is_word_row_read
+            group,
+            candidates,
+            membership_ids,
+            report_ids,
+            speech_report_filters,
+            is_word_row_read,
         )
     )
 
@@ -1418,6 +1460,9 @@ class CRUDReportSearch:
             report_ids,
             is_word_row_read,
         )
+        speech_report_filters = get_speech_report_filters(
+            parliament_number, date_from, date_to, report_type
+        )
         group_word_reads = [
             _is_group_word_read(group, membership_ids, is_word_row_read)
             for group in groups_with_routing
@@ -1436,6 +1481,7 @@ class CRUDReportSearch:
                     filtered_facts,
                     report_ids,
                     report_search_figures,
+                    speech_report_filters,
                     term_frequency_saturation,
                     length_normalization,
                     title_mention_bonus,
@@ -1542,6 +1588,9 @@ class CRUDReportSearch:
             report_ids,
             is_word_row_read,
         )
+        speech_report_filters = get_speech_report_filters(
+            parliament_number, date_from, date_to, report_type
+        )
         group_word_reads = [
             _is_group_word_read(group, membership_ids, is_word_row_read)
             for group in groups_with_routing
@@ -1555,6 +1604,7 @@ class CRUDReportSearch:
                     excluded_report_ids,
                     filtered_facts,
                     report_ids,
+                    speech_report_filters,
                     max_prefilter_combination_count,
                     is_group_word_read,
                 )
@@ -1619,6 +1669,9 @@ class CRUDReportSearch:
             report_ids,
             is_word_row_read,
         )
+        speech_report_filters = get_speech_report_filters(
+            parliament_number, date_from, date_to, report_type
+        )
         group_word_reads = [
             _is_group_word_read(group, membership_ids, is_word_row_read)
             for group in groups_with_routing
@@ -1632,6 +1685,7 @@ class CRUDReportSearch:
                     excluded_report_ids,
                     filtered_facts,
                     report_ids,
+                    speech_report_filters,
                     max_prefilter_combination_count,
                     is_group_word_read,
                 )
@@ -1648,6 +1702,10 @@ class CRUDReportSearch:
         self,
         report_ids: list[int],
         unit: ReportSearchUnit,
+        parliament_number: Optional[int],
+        date_from: Optional[date],
+        date_to: Optional[date],
+        report_type: Optional[SearchReportType],
         max_paragraph_count: int,
         is_listed_reports_only: bool,
     ) -> Optional[list[int]]:
@@ -1660,10 +1718,13 @@ class CRUDReportSearch:
                     Speech.transcript_tsv,  # pyright: ignore[reportArgumentType]
                     Speech.transcript,  # pyright: ignore[reportArgumentType]
                 ),
+                # NOTE: the listed reports already meet every filter, so their read takes the list alone; the speech's own type, dates and Parliament only narrow a read of every paragraph
                 *(
                     [col(Speech.report_id) == any_(literal(report_ids, ARRAY(Integer)))]
                     if is_listed_reports_only
-                    else []
+                    else get_speech_report_filters(
+                        parliament_number, date_from, date_to, report_type
+                    )
                 ),
             )
             .limit(max_paragraph_count + 1)

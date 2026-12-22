@@ -75,7 +75,7 @@ def _get_required_unit_filters(group: ReportSearchGroup) -> list:
         .offset(0)
         .subquery()
     )
-    return _get_match_filters(group, candidates, None, None, True)
+    return _get_match_filters(group, candidates, None, None, [], True)
 
 
 def test_a_group_that_skips_the_wording_check_keeps_every_candidate() -> None:
@@ -111,6 +111,7 @@ class _FakeReportSearch:
     whole_check_arguments: list[tuple] = []
     # NOTE: None stands for a phrase in more paragraphs than the limit
     few_paragraph_report_ids: Optional[list[int]] = None
+    paragraph_filters: list[tuple] = []
     paragraph_limits: list[int] = []
     listed_only_flags: list[bool] = []
 
@@ -121,9 +122,16 @@ class _FakeReportSearch:
         self,
         report_ids: list[int],
         unit: ReportSearchUnit,
+        parliament_number: Optional[int],
+        date_from: Optional[date],
+        date_to: Optional[date],
+        report_type: Optional[ReportTypeGroup],
         max_paragraph_count: int,
         is_listed_reports_only: bool,
     ) -> Optional[list[int]]:
+        self.paragraph_filters.append(
+            (parliament_number, date_from, date_to, report_type)
+        )
         self.paragraph_limits.append(max_paragraph_count)
         self.listed_only_flags.append(is_listed_reports_only)
         return self.few_paragraph_report_ids
@@ -163,6 +171,7 @@ def _route(
     excluded_report_ids: Optional[list[int]] = None,
 ) -> search_service.ReportMatchIds:
     _FakeReportSearch.few_paragraph_report_ids = few_paragraph_report_ids
+    _FakeReportSearch.paragraph_filters = []
     _FakeReportSearch.paragraph_limits = []
     _FakeReportSearch.listed_only_flags = []
     _FakeReportSearch.confirmed_report_ids = confirmed_report_ids
@@ -406,6 +415,15 @@ def test_a_filter_keeps_the_paragraph_question_to_the_listed_reports(
     is_listed_reports_only: bool,
 ) -> None:
     _route(monkeypatch, candidate_count, {1, 2, 3}, **filters)
+
+    assert _FakeReportSearch.paragraph_filters == [
+        (
+            filters.get("parliament_number"),
+            None,
+            None,
+            filters.get("report_type"),
+        )
+    ]
 
     assert _FakeReportSearch.listed_only_flags == [is_listed_reports_only]
 

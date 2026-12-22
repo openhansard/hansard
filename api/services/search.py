@@ -1157,7 +1157,7 @@ def _is_phrase_alone(
     )
 
 
-# NOTE: the check over every paragraph that holds the words ignores the filters, so a filtered search whose ranked list is short checks the wording of that list only; one statement over a longer list changes plan and reads far more
+# NOTE: the check over every paragraph that holds the words knows nothing of a Ministry, Act or asked-by list, so a filtered search whose ranked list is short checks the wording of that list only; one statement over a longer list changes plan and reads far more
 def _is_phrase_checked_on_candidates(
     ranked_report_ids: list[int],
     parliament_number: Optional[int],
@@ -1336,6 +1336,10 @@ def _get_phrase_rank_first_match_ids(
         ).get_all_report_ids_by_report_ids_and_report_search_unit_if_few_paragraphs(
             ranked_report_ids,
             report_search_groups[0].required_units[0],
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
             _PHRASE_MAX_PARAGRAPH_COUNT,
             _is_phrase_checked_on_candidates(
                 ranked_report_ids,

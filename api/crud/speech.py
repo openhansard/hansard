@@ -129,6 +129,19 @@ def _get_sitting_year_filter(first_year: int, last_year: int) -> ColumnElement:
     return array([sitting_year]).overlap(list(range(first_year, last_year + 1)))
 
 
+def get_speech_report_filters(
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[SearchReportType],
+) -> list[ColumnElement]:
+    # NOTE: a report's Parliament, dates and type, read from the speech's own columns, so a paragraph search skips the paragraphs outside them; a Parliament becomes the span of its sitting dates, which keeps all its reports
+    filters = _get_speech_date_and_type_filters(date_from, date_to, report_type)
+    if parliament_number is not None:
+        filters.extend(_get_parliament_sitting_date_filters(parliament_number))
+    return filters
+
+
 def _get_location_name_filters(
     location_name: Optional[str], membership_ids: Optional[list[int]]
 ) -> list[ColumnElement]:
@@ -187,6 +200,22 @@ def _get_midnight(day: date) -> datetime:
     return datetime.combine(day, time.min)
 
 
+def _get_speech_date_and_type_filters(
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[SearchReportType],
+) -> list[ColumnElement]:
+    # NOTE: dates filter on the speech's own sitting date as midnight timestamps, because a date parameter makes Postgres compare the timestamp column with a date, which the rum index on transcript_tsv and sitting_date cannot take as an index condition
+    filters = []
+    if date_from is not None:
+        filters.append(Speech.sitting_date >= _get_midnight(date_from))
+    if date_to is not None:
+        filters.append(Speech.sitting_date < _get_midnight(date_to + ONE_DAY))
+    if report_type is not None:
+        filters.append(get_report_type_filter(col(Speech.report_type), report_type))
+    return filters
+
+
 def _get_query_filters(
     query: str,
     parliament_number: Optional[int],
@@ -199,16 +228,10 @@ def _get_query_filters(
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
 ) -> list[ColumnElement]:
-    # NOTE: dates filter on the speech's own sitting date as midnight timestamps, because a date parameter makes Postgres compare the timestamp column with a date, which the rum index on transcript_tsv and sitting_date cannot take as an index condition
     filters = [get_match_filter(query, Speech.transcript_tsv, Speech.transcript)]
     if parliament_number is not None:
         filters.append(Report.parliament_number == parliament_number)
-    if date_from is not None:
-        filters.append(Speech.sitting_date >= _get_midnight(date_from))
-    if date_to is not None:
-        filters.append(Speech.sitting_date < _get_midnight(date_to + ONE_DAY))
-    if report_type is not None:
-        filters.append(get_report_type_filter(col(Speech.report_type), report_type))
+    filters.extend(_get_speech_date_and_type_filters(date_from, date_to, report_type))
     if membership_ids is not None:
         filters.append(Speech.speaker_id.in_(membership_ids))
     filters.extend(_get_location_name_filters(location_name, membership_ids))
