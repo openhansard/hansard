@@ -24,6 +24,7 @@ from utils.search_query import (
 # NOTE: what websearch_to_tsquery('english', ...) returns for each query, so these tests need no database
 _WEBSEARCH_QUERY_TO_TSQUERY_TEXT = {
     '"prime minister"': "'prime' <-> 'minist'",
+    '"that the minister"': "'minist'",
     '"finance minister"': "'financ' <-> 'minist'",
     "tax": "'tax'",
     "prime": "'prime'",
@@ -107,6 +108,7 @@ class _FakeReportSearch:
     confirmed_report_ids: set[int] = set()
     checked_report_ids: list[list[int]] = []
     checked_units: list[ReportSearchUnit] = []
+    whole_check_groups: list[tuple[ReportSearchGroup, ...]] = []
     # NOTE: None stands for a phrase in more paragraphs than the limit
     few_paragraph_report_ids: Optional[list[int]] = None
     paragraph_filters: list[tuple] = []
@@ -134,6 +136,13 @@ class _FakeReportSearch:
         self.listed_only_flags.append(is_listed_reports_only)
         return self.few_paragraph_report_ids
 
+    def get_all_report_ids_by_report_search_groups_filtered(
+        self, report_search_groups: tuple[ReportSearchGroup, ...], *arguments: object
+    ) -> list[int]:
+        self.whole_check_groups.append(report_search_groups)
+        # NOTE: newest first, which is not the order of the ranking, so a page cannot come from this order
+        return sorted(self.confirmed_report_ids, reverse=True)
+
     def get_all_report_ids_by_report_ids_and_report_search_unit(
         self, report_ids: list[int], unit: ReportSearchUnit
     ) -> list[int]:
@@ -157,6 +166,7 @@ def _route(
     report_type: Optional[ReportTypeGroup] = None,
     report_ids: Optional[list[int]] = None,
     few_paragraph_report_ids: Optional[list[int]] = None,
+    query: str = '"prime minister"',
 ) -> search_service.ReportMatchIds:
     _FakeReportSearch.few_paragraph_report_ids = few_paragraph_report_ids
     _FakeReportSearch.paragraph_filters = []
@@ -165,6 +175,7 @@ def _route(
     _FakeReportSearch.confirmed_report_ids = confirmed_report_ids
     _FakeReportSearch.checked_report_ids = []
     _FakeReportSearch.checked_units = []
+    _FakeReportSearch.whole_check_groups = []
     monkeypatch.setattr(search_service, "CRUDReportSearch", _FakeReportSearch)
     ranked = search_service.ReportMatchIds(
         report_ids=list(range(1, candidate_count + 1)), match_count=None
@@ -179,7 +190,7 @@ def _route(
 
     monkeypatch.setattr(search_service, "_get_report_words_match_ids", rank)
     matched = search_service._get_phrase_rank_first_match_ids(
-        _get_groups('"prime minister"'),
+        _get_groups(query),
         parliament_number,
         date_from,
         date_to,
@@ -254,7 +265,9 @@ def test_a_list_that_runs_out_before_the_goal_gives_the_exact_count(
         report_id for report_id in range(1, candidate_count + 1) if report_id % 25 == 0
     }
 
-    matched = _route(monkeypatch, candidate_count, confirmed)
+    matched = _route(
+        monkeypatch, candidate_count, confirmed, query='"that the minister"'
+    )
 
     assert matched.report_ids == _get_expected_page(confirmed, candidate_count)
     assert matched.match_count == len(confirmed)
@@ -310,10 +323,13 @@ def test_a_phrase_in_few_reports_walks_the_whole_list_in_growing_batches(
     candidate_count = 20_000
     confirmed = {2, 7, candidate_count - 5}
 
-    matched = _route(monkeypatch, candidate_count, confirmed)
+    matched = _route(
+        monkeypatch, candidate_count, confirmed, query='"that the minister"'
+    )
 
     assert matched.report_ids == sorted(confirmed)
     assert matched.match_count == len(confirmed)
+    assert _FakeReportSearch.whole_check_groups == []
     assert [len(ids) for ids in _FakeReportSearch.checked_report_ids] == [
         100,
         500,
@@ -331,7 +347,9 @@ def test_a_walk_that_keeps_hitting_goes_on_batch_by_batch(
         report_id for report_id in range(1, _CANDIDATE_COUNT + 1) if report_id % 10 == 0
     }
 
-    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
+    matched = _route(
+        monkeypatch, _CANDIDATE_COUNT, confirmed, query='"that the minister"'
+    )
 
     assert matched.match_count == 101
     # NOTE: 10 hits in the first 100 project to 910 more reports, so one batch of 500; then 410 more, so 100 at a time
@@ -343,6 +361,20 @@ def test_a_walk_that_keeps_hitting_goes_on_batch_by_batch(
     assert [
         report_id for ids in _FakeReportSearch.checked_report_ids for report_id in ids
     ] == list(range(1, 1_101))
+
+
+def test_a_phrase_of_indexed_words_in_few_reports_checks_the_rest_at_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    confirmed = {2, 7, _CANDIDATE_COUNT - 5}
+
+    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
+
+    assert matched.report_ids == sorted(confirmed)
+    assert matched.match_count == len(confirmed)
+    # NOTE: 2 hits in 100 reports project to 5,050 reports for 101, past the 5,000 limit
+    assert [len(ids) for ids in _FakeReportSearch.checked_report_ids] == [100]
+    assert len(_FakeReportSearch.whole_check_groups) == 1
 
 
 @pytest.mark.parametrize(

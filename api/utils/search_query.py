@@ -40,6 +40,7 @@ _WORD_SEPARATOR = " "
 _TOKEN = re.compile(r'(-?)"([^"]*)"?|[^\s"]+')
 _HYPHEN_BETWEEN_LETTERS = re.compile(r"(?<=[^\W\d_])-(?=[^\W\d_])")
 _WORD_EDGE = re.compile(r"^[\W_]+|[\W_]+$")
+_NON_WORD_CHARACTERS = re.compile(r"[\W_]+")
 _PUNCTUATION_INSIDE_WORD = re.compile(r"[^\W_][\W_]+[^\W_]")
 # NOTE: a quoted word is the whole word, so a hyphen joined to a letter is not a word edge; "employment" does not match "Re-employment"
 _EXACT_FORM_START = "(?<![[:alnum:]])(?<![[:alnum:]]-)"
@@ -334,6 +335,15 @@ def _get_required_term(term: SearchQueryTerm) -> SearchQueryTerm:
 def _get_wildcard_word_match(bare_token: str) -> Optional[re.Match[str]]:
     return _WILDCARD_WORD.fullmatch(
         _PUNCTUATION_AFTER_WORD.sub("", _LEADING_WORD_EDGE.sub("", bare_token))
+    )
+
+
+# NOTE: the paragraph index leaves stop words out, so it reads a phrase that holds one by its other words only
+def is_stop_word_in_term(term: SearchQueryTerm) -> bool:
+    return any(
+        part.lower() in _STOP_WORDS
+        for word in term.words
+        for part in _NON_WORD_CHARACTERS.split(word)
     )
 
 
