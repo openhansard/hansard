@@ -770,7 +770,7 @@ _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
         None,
     ),
     (
-        "Subsidiary legislation doesn't go through the three readings, but it must be presented to Parliament. It generally takes effect on publication in the Government Gazette, unless another date is provided. MPs can ask Ministers oral or written questions about it in Parliament. The Minister or agency that made it can also change or cancel it.",
+        "Subsidiary legislation doesn't go through the three readings, but some Acts require it to be presented to Parliament. It generally takes effect on publication in the Government Gazette, unless another date is provided. MPs can ask Ministers oral or written questions about it in Parliament. The Minister or agency that made it can also change or cancel it.",
         (),
         None,
     ),

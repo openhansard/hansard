@@ -268,11 +268,11 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
           <p className="max-w-prose">
             Subsidiary legislation doesn&apos;t go through the three readings,
-            but it must be presented to Parliament. It generally takes effect on
-            publication in the Government Gazette, unless another date is
-            provided. MPs can ask Ministers oral or written questions about it
-            in Parliament. The Minister or agency that made it can also change
-            or cancel it.
+            but some Acts require it to be presented to Parliament. It generally
+            takes effect on publication in the Government Gazette, unless
+            another date is provided. MPs can ask Ministers oral or written
+            questions about it in Parliament. The Minister or agency that made
+            it can also change or cancel it.
           </p>
         </section>
 
