@@ -7,14 +7,8 @@ import type {
 import { ButtonTimelineOtherActs } from '@/components/reports/ButtonTimelineOtherActs'
 import { ListTimelineActs } from '@/components/reports/ListTimelineActs'
 import { ListTimelineReadings } from '@/components/reports/ListTimelineReadings'
+import { PopoverTimelineMenu } from '@/components/reports/PopoverTimelineMenu'
 import { RowTimelineAct } from '@/components/reports/RowTimelineAct'
-import { Button } from '@/components/ui/button'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
-import { POPOVER_COLLISION_PADDING } from '@/constants/reports/constants'
 import {
   findBillEntry,
   findTimelineAct,
@@ -23,7 +17,6 @@ import {
   getTimelineBill,
   getTimelineOtherActs,
 } from '@/lib/billTimeline'
-import { ChevronDown } from 'lucide-react'
 
 interface RowTimelineLeadActProps {
   bill: ReportLinkedBillData
@@ -60,41 +53,27 @@ export function PopoverTimeline({
   const leadAct = findTimelineAct(timelineBill)
   const otherActs = getTimelineOtherActs(timelineBill, leadAct)
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
-          Timeline
-          <ChevronDown aria-hidden="true" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align={align}
-        collisionPadding={POPOVER_COLLISION_PADDING}
-        aria-label="Timeline"
-        data-row-list
-        className="relative max-h-[min(36rem,var(--radix-popover-content-available-height))] w-[min(28rem,calc(100vw-2.5rem))] overflow-y-auto p-0"
-      >
-        <ListTimelineReadings
-          rows={getBillTimelineRows(bill)}
-          reportSlug={reportSlug}
-          tail={
-            leadAct !== null && (
-              <RowTimelineLeadAct bill={timelineBill} act={leadAct} />
-            )
-          }
-        />
-        {leadAct !== null && otherActs.length > 0 && (
-          <ButtonTimelineOtherActs acts={otherActs} />
-        )}
-        {leadAct === null && otherActs.length > 0 && (
-          <div className="border-separator border-t py-1">
-            <p className="text-muted-foreground px-4 pt-2 pb-1 text-sm">
-              {formatChangedActCount(otherActs.length)}
-            </p>
-            <ListTimelineActs acts={otherActs} />
-          </div>
-        )}
-      </PopoverContent>
-    </Popover>
+    <PopoverTimelineMenu align={align}>
+      <ListTimelineReadings
+        rows={getBillTimelineRows(bill)}
+        reportSlug={reportSlug}
+        tail={
+          leadAct !== null && (
+            <RowTimelineLeadAct bill={timelineBill} act={leadAct} />
+          )
+        }
+      />
+      {leadAct !== null && otherActs.length > 0 && (
+        <ButtonTimelineOtherActs acts={otherActs} />
+      )}
+      {leadAct === null && otherActs.length > 0 && (
+        <div className="border-separator border-t py-1">
+          <p className="text-muted-foreground px-4 pt-2 pb-1 text-sm">
+            {formatChangedActCount(otherActs.length)}
+          </p>
+          <ListTimelineActs acts={otherActs} />
+        </div>
+      )}
+    </PopoverTimelineMenu>
   )
 }

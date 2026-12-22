@@ -12,6 +12,8 @@ export const SELECT_COMMITTEE_REPORT_LABEL = 'Select Committee report'
 
 export const DEBATE_LABEL = 'Debate'
 
+export const DEBATE_CONTINUED_LABEL = 'Debate continued'
+
 export const APPENDIX_LABEL = 'Appendix'
 
 export const READING_LABEL_SEPARATOR = ', '

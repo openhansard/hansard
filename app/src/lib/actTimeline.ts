@@ -33,7 +33,7 @@ const PUNCTUATION_PATTERN = /[,.]/g
 const WHITESPACE_PATTERN = /\s+/g
 const TRAILING_YEAR_PATTERN = /\s+(of\s+)?\d{4}$/i
 const ORDINANCE_PATTERN = /\bordinance\b/gi
-const APPENDIX_TITLE_PATTERN = /^appendix\b/i
+export const APPENDIX_TITLE_PATTERN = /^append(ix|ices|ixes)\b/i
 const BILL_WORD_PATTERN = /\bbill\b/i
 
 const ORIGINAL_KINDS = new Set<ActHistoryEntryKind>([

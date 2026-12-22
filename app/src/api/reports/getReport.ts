@@ -103,6 +103,13 @@ export interface ReportBillData extends ReportLinkedBillData {
   lapsed_bills: ReportLinkedBillData[]
 }
 
+export interface ReportDebateReportData {
+  report_slug: string
+  sitting_date: string
+  title: string
+  report_type: ReportType
+}
+
 export interface ReportDivisionNoteData {
   count_line_ordinal: number
   non_chair_speech_ordinal: number | null
@@ -170,6 +177,7 @@ export interface GetReportResponse {
   previous_report: ReferencedReportData | null
   next_report: ReferencedReportData | null
   bill: ReportBillData | null
+  debate_reports: ReportDebateReportData[] | null
   division_notes: ReportDivisionNoteData[]
   divisions: ReportDivisionData[]
   pictures: ReportPictureData[]

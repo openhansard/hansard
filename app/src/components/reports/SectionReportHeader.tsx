@@ -8,6 +8,7 @@ import { ButtonWhoSpoke } from '@/components/reports/ButtonWhoSpoke'
 import { ListReportMetadata } from '@/components/reports/ListReportMetadata'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { PopoverTimeline } from '@/components/reports/PopoverTimeline'
+import { PopoverTimelineDebate } from '@/components/reports/PopoverTimelineDebate'
 import { TextAskedBy } from '@/components/reports/TextAskedBy'
 import { TextReportLinkLines } from '@/components/reports/TextReportLinkLines'
 import { PAGE_TITLE_CLASS_NAME } from '@/constants/constants'
@@ -35,6 +36,9 @@ export function SectionReportHeader({
 }: SectionReportHeaderProps) {
   const timelineBill =
     report.bill !== null && isTimelineShown(report.bill) ? report.bill : null
+  // NOTE: API answers are cached for an hour, so just after a release one can arrive without debate_reports
+  const debateReports = report.debate_reports ?? null
+  const isTimelineAvailable = timelineBill !== null || debateReports !== null
   const whoSpokeEntries = getWhoSpokeEntries(report.speeches)
   const hasWhoSpoke = isWhoSpokeShown(report, whoSpokeEntries)
   const { isHidden: isWhoSpokeHidden } = useWhoSpoke()
@@ -77,12 +81,20 @@ export function SectionReportHeader({
             <LinkExternal href={officialRecordUrl}>Source</LinkExternal>
           )}
         </div>
-        {(timelineBill !== null || hasWhoSpoke) && (
+        {(isTimelineAvailable || hasWhoSpoke) && (
           <div className="mt-3 flex gap-2 sm:hidden">
             {timelineBill !== null && (
               <PopoverTimeline
                 key={report.report_slug}
                 bill={timelineBill}
+                reportSlug={report.report_slug}
+                align="start"
+              />
+            )}
+            {debateReports !== null && (
+              <PopoverTimelineDebate
+                key={report.report_slug}
+                debateReports={debateReports}
                 reportSlug={report.report_slug}
                 align="start"
               />
@@ -109,6 +121,16 @@ export function SectionReportHeader({
             <PopoverTimeline
               key={report.report_slug}
               bill={timelineBill}
+              reportSlug={report.report_slug}
+              align="end"
+            />
+          </div>
+        )}
+        {debateReports !== null && (
+          <div className="max-sm:hidden">
+            <PopoverTimelineDebate
+              key={report.report_slug}
+              debateReports={debateReports}
               reportSlug={report.report_slug}
               align="end"
             />
