@@ -51,6 +51,7 @@ from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.search_query import (
     ReportSearchGroup,
+    ReportSearchUnit,
     get_report_search_groups,
     get_report_search_websearch_queries,
     is_query_only_excluded_words,
@@ -61,10 +62,11 @@ from utils.speech_link import get_speech_anchor
 from utils.transcript_snippet import get_transcript_snippet
 
 _MAX_COUNTED_MATCHES = 1_000
-_PHRASE_WALK_BATCH_REPORT_COUNT = 100
-_PHRASE_WALK_LARGE_BATCH_REPORT_COUNT = 500
+# NOTE: a walk statement reads at most 6,000 reports' paragraphs; a much longer list in one statement changes plan and reads far more
+_PHRASE_WALK_BATCH_REPORT_COUNTS = (100, 500, 2_000, 6_000)
+# NOTE: a batch is at most this many times the reports already checked, so a slow start in the first 100 does not send 2,000 reports to a walk that 500 would have finished
+_PHRASE_WALK_MAX_BATCH_GROWTH = 5
 _PHRASE_COUNT_STEP = 100
-_PHRASE_WALK_MAX_REPORT_COUNT = 5_000
 _PHRASE_MAX_PARAGRAPH_COUNT = 500
 _PHRASE_MAX_FILTERED_CANDIDATE_COUNT = 8_000
 _MAX_CANDIDATE_REPORT_COUNT = 1_000_000
@@ -1157,8 +1159,8 @@ def _is_phrase_alone(
     )
 
 
-# NOTE: the check over every paragraph that holds the words knows nothing of a Ministry, Act or asked-by list, so a filtered search whose ranked list is short checks the wording of that list only; one statement over a longer list changes plan and reads far more
-def _is_phrase_checked_on_candidates(
+# NOTE: the read of up to 501 paragraphs knows nothing of a Ministry, Act or asked-by list, so a filtered search whose ranked list is short reads that list's paragraphs only; one statement over a longer list changes plan and reads far more
+def _is_paragraph_read_of_listed_reports(
     ranked_report_ids: list[int],
     parliament_number: Optional[int],
     date_from: Optional[date],
@@ -1172,52 +1174,6 @@ def _is_phrase_checked_on_candidates(
     )
     return (
         is_filtered and len(ranked_report_ids) <= _PHRASE_MAX_FILTERED_CANDIDATE_COUNT
-    )
-
-
-# NOTE: the check over every paragraph that holds the words, or the candidate check, whichever reads less; both confirm the same reports
-def _get_phrase_confirmed_report_ids(
-    report_search_groups: tuple[ReportSearchGroup, ...],
-    parliament_number: Optional[int],
-    date_from: Optional[date],
-    date_to: Optional[date],
-    report_type: Optional[SearchReportType],
-    membership_ids: Optional[list[int]],
-    excluded_report_ids: list[int],
-    report_ids: Optional[list[int]],
-    checked_report_ids: list[int],
-    session: Session,
-) -> set[int]:
-    if _is_phrase_checked_on_candidates(
-        checked_report_ids,
-        parliament_number,
-        date_from,
-        date_to,
-        report_type,
-        report_ids,
-    ):
-        return set(
-            CRUDReportSearch(
-                session
-            ).get_all_report_ids_by_report_ids_and_report_search_unit(
-                checked_report_ids, report_search_groups[0].required_units[0]
-            )
-        )
-    return set(
-        CRUDReportSearch(session).get_all_report_ids_by_report_search_groups_filtered(
-            report_search_groups,
-            parliament_number,
-            date_from,
-            date_to,
-            report_type,
-            membership_ids,
-            excluded_report_ids,
-            report_ids,
-            _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
-            SearchSort.DATE,
-            _MAX_CANDIDATE_REPORT_COUNT,
-            0,
-        )
     )
 
 
@@ -1262,16 +1218,9 @@ def _get_date_sorted_page(
     )[page_start : page_start + limit]
 
 
-# NOTE: walks the ranked list in batches until the page is full and the count reaches the first hundred at or above the page's last report, plus one; a list that runs out first gives the exact count; a batch is 100 reports, or 500 when the hit rate so far says more than 500 are still needed, so a low hit rate runs fewer statements and a high one reads no further than before; when the reports checked so far, scaled up to that many confirmed, pass _PHRASE_WALK_MAX_REPORT_COUNT, the rest is checked at once, which bounds a late page
+# NOTE: walks the ranked list in batches until the page is full and the count reaches the first hundred at or above the page's last report, plus one; a list that runs out first gives the exact count; a batch is the largest size below the reports still needed at the hit rate so far and no more than five times the reports checked, else 100, so a low hit rate runs fewer statements and a high one reads no further than before
 def _get_phrase_walk_match_ids(
-    report_search_groups: tuple[ReportSearchGroup, ...],
-    parliament_number: Optional[int],
-    date_from: Optional[date],
-    date_to: Optional[date],
-    report_type: Optional[SearchReportType],
-    membership_ids: Optional[list[int]],
-    excluded_report_ids: list[int],
-    report_ids: Optional[list[int]],
+    unit: ReportSearchUnit,
     ranked_report_ids: list[int],
     report_id_to_sitting_date: dict[int, datetime],
     limit: int,
@@ -1286,48 +1235,31 @@ def _get_phrase_walk_match_ids(
     matching_report_ids: list[int] = []
     position = 0
     while len(matching_report_ids) < wanted_count and position < len(ranked_report_ids):
-        is_walking = (
-            position * wanted_count
-            <= len(matching_report_ids) * _PHRASE_WALK_MAX_REPORT_COUNT
+        # NOTE: reports still needed at the hit rate so far, both sides multiplied by the hits
+        needed = (wanted_count - len(matching_report_ids)) * position
+        batch_report_count = max(
+            (
+                report_count
+                for report_count in _PHRASE_WALK_BATCH_REPORT_COUNTS
+                if report_count * len(matching_report_ids) < needed
+                and report_count <= _PHRASE_WALK_MAX_BATCH_GROWTH * position
+            ),
+            default=_PHRASE_WALK_BATCH_REPORT_COUNTS[0],
         )
-        if is_walking:
-            # NOTE: reports still needed at the hit rate so far, both sides multiplied by the hits
-            is_large_batch = (wanted_count - len(matching_report_ids)) * position > (
-                _PHRASE_WALK_LARGE_BATCH_REPORT_COUNT * len(matching_report_ids)
+        checked_report_ids = ranked_report_ids[
+            position : _get_batch_end(
+                ranked_report_ids,
+                report_id_to_sitting_date,
+                position + batch_report_count,
             )
-            batch_report_count = (
-                _PHRASE_WALK_LARGE_BATCH_REPORT_COUNT
-                if is_large_batch
-                else _PHRASE_WALK_BATCH_REPORT_COUNT
+        ]
+        confirmed_report_ids = set(
+            CRUDReportSearch(
+                session
+            ).get_all_report_ids_by_report_ids_and_report_search_unit(
+                checked_report_ids, unit
             )
-            checked_report_ids = ranked_report_ids[
-                position : _get_batch_end(
-                    ranked_report_ids,
-                    report_id_to_sitting_date,
-                    position + batch_report_count,
-                )
-            ]
-            confirmed_report_ids = set(
-                CRUDReportSearch(
-                    session
-                ).get_all_report_ids_by_report_ids_and_report_search_unit(
-                    checked_report_ids, report_search_groups[0].required_units[0]
-                )
-            )
-        else:
-            checked_report_ids = ranked_report_ids[position:]
-            confirmed_report_ids = _get_phrase_confirmed_report_ids(
-                report_search_groups,
-                parliament_number,
-                date_from,
-                date_to,
-                report_type,
-                membership_ids,
-                excluded_report_ids,
-                report_ids,
-                checked_report_ids,
-                session,
-            )
+        )
         matching_report_ids.extend(
             report_id
             for report_id in checked_report_ids
@@ -1341,7 +1273,7 @@ def _get_phrase_walk_match_ids(
     )
 
 
-# NOTE: a phrase alone scores the same whether or not its wording is checked, so the reports are ranked first and the wording is checked after; a phrase in 1,000 reports or fewer, or in 500 paragraphs or fewer, is checked in full and counted exactly, and any other is walked down the ranking only as far as the page and the count need, then checked at once past a limit; None sends a search that is not one phrase to the full check
+# NOTE: a phrase alone scores the same whether or not its wording is checked, so the reports are ranked first and the wording is checked after; a phrase in 1,000 reports or fewer, or in 500 paragraphs or fewer, is checked in full and counted exactly, and any other is walked down the ranking only as far as the page and the count need; None sends a search that is not one phrase to the full check
 def _get_phrase_rank_first_match_ids(
     report_search_groups: tuple[ReportSearchGroup, ...],
     parliament_number: Optional[int],
@@ -1394,19 +1326,25 @@ def _get_phrase_rank_first_match_ids(
             sort,
         )
         ranked_report_ids = list(report_id_to_sitting_date)
-    few_paragraph_report_ids = None
-    if len(ranked_report_ids) > _MAX_COUNTED_MATCHES:
-        few_paragraph_report_ids = CRUDReportSearch(
+    unit = report_search_groups[0].required_units[0]
+    if len(ranked_report_ids) <= _MAX_COUNTED_MATCHES:
+        confirmed_report_ids = CRUDReportSearch(
+            session
+        ).get_all_report_ids_by_report_ids_and_report_search_unit(
+            ranked_report_ids, unit
+        )
+    else:
+        confirmed_report_ids = CRUDReportSearch(
             session
         ).get_all_report_ids_by_report_ids_and_report_search_unit_if_few_paragraphs(
             ranked_report_ids,
-            report_search_groups[0].required_units[0],
+            unit,
             parliament_number,
             date_from,
             date_to,
             report_type,
             _PHRASE_MAX_PARAGRAPH_COUNT,
-            _is_phrase_checked_on_candidates(
+            _is_paragraph_read_of_listed_reports(
                 ranked_report_ids,
                 parliament_number,
                 date_from,
@@ -1415,19 +1353,9 @@ def _get_phrase_rank_first_match_ids(
                 report_ids,
             ),
         )
-    if (
-        len(ranked_report_ids) > _MAX_COUNTED_MATCHES
-        and few_paragraph_report_ids is None
-    ):
+    if confirmed_report_ids is None:
         matched = _get_phrase_walk_match_ids(
-            report_search_groups,
-            parliament_number,
-            date_from,
-            date_to,
-            report_type,
-            membership_ids,
-            excluded_report_ids,
-            report_ids,
+            unit,
             ranked_report_ids,
             report_id_to_sitting_date,
             limit,
@@ -1435,25 +1363,9 @@ def _get_phrase_rank_first_match_ids(
             session,
         )
     else:
-        if few_paragraph_report_ids is None:
-            confirmed_report_ids = _get_phrase_confirmed_report_ids(
-                report_search_groups,
-                parliament_number,
-                date_from,
-                date_to,
-                report_type,
-                membership_ids,
-                excluded_report_ids,
-                report_ids,
-                ranked_report_ids,
-                session,
-            )
-        else:
-            confirmed_report_ids = set(few_paragraph_report_ids)
+        confirmed = set(confirmed_report_ids)
         matching_report_ids = [
-            report_id
-            for report_id in ranked_report_ids
-            if report_id in confirmed_report_ids
+            report_id for report_id in ranked_report_ids if report_id in confirmed
         ]
         matched = ReportMatchIds(
             report_ids=matching_report_ids,

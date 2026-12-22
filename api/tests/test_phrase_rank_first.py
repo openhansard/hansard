@@ -30,7 +30,7 @@ _WEBSEARCH_QUERY_TO_TSQUERY_TEXT = {
     "minister": "'minist'",
 }
 _PAGE_SIZE = 20
-_BATCH_REPORT_COUNT = search_service._PHRASE_WALK_BATCH_REPORT_COUNT
+_BATCH_REPORT_COUNT = search_service._PHRASE_WALK_BATCH_REPORT_COUNTS[0]
 _CANDIDATE_COUNT = 3_000
 # NOTE: a report whose title holds the phrase and whose paragraphs do not, in the desktop copy
 _TITLE_ONLY_REPORT_ID = 11_298
@@ -107,8 +107,6 @@ class _FakeReportSearch:
     confirmed_report_ids: set[int] = set()
     checked_report_ids: list[list[int]] = []
     checked_units: list[ReportSearchUnit] = []
-    whole_check_groups: list[tuple[ReportSearchGroup, ...]] = []
-    whole_check_arguments: list[tuple] = []
     # NOTE: None stands for a phrase in more paragraphs than the limit
     few_paragraph_report_ids: Optional[list[int]] = None
     paragraph_filters: list[tuple] = []
@@ -147,15 +145,6 @@ class _FakeReportSearch:
             if report_id in self.confirmed_report_ids
         ]
 
-    def get_all_report_ids_by_report_search_groups_filtered(
-        self, report_search_groups: tuple[ReportSearchGroup, ...], *arguments: object
-    ) -> list[int]:
-        self.whole_check_groups.append(report_search_groups)
-        # NOTE: the filters and the two report lists, without the combination limit, sort and page that follow them
-        self.whole_check_arguments.append(arguments[:7])
-        # NOTE: newest first, which is not the order of the ranking, so a page cannot come from this order
-        return sorted(self.confirmed_report_ids, reverse=True)
-
 
 def _route(
     monkeypatch: pytest.MonkeyPatch,
@@ -168,7 +157,6 @@ def _route(
     report_type: Optional[ReportTypeGroup] = None,
     report_ids: Optional[list[int]] = None,
     few_paragraph_report_ids: Optional[list[int]] = None,
-    excluded_report_ids: Optional[list[int]] = None,
 ) -> search_service.ReportMatchIds:
     _FakeReportSearch.few_paragraph_report_ids = few_paragraph_report_ids
     _FakeReportSearch.paragraph_filters = []
@@ -177,8 +165,6 @@ def _route(
     _FakeReportSearch.confirmed_report_ids = confirmed_report_ids
     _FakeReportSearch.checked_report_ids = []
     _FakeReportSearch.checked_units = []
-    _FakeReportSearch.whole_check_groups = []
-    _FakeReportSearch.whole_check_arguments = []
     monkeypatch.setattr(search_service, "CRUDReportSearch", _FakeReportSearch)
     ranked = search_service.ReportMatchIds(
         report_ids=list(range(1, candidate_count + 1)), match_count=None
@@ -199,7 +185,7 @@ def _route(
         date_to,
         report_type,
         None,
-        excluded_report_ids or [],
+        [],
         report_ids,
         SearchSort.RELEVANCE,
         _PAGE_SIZE + 1,
@@ -241,7 +227,6 @@ def test_a_common_phrase_stops_walking_once_the_page_and_the_count_are_proved(
         list(range(1, _BATCH_REPORT_COUNT + 1)),
         list(range(_BATCH_REPORT_COUNT + 1, 2 * _BATCH_REPORT_COUNT + 1)),
     ]
-    assert _FakeReportSearch.whole_check_groups == []
 
 
 @pytest.mark.parametrize(
@@ -280,7 +265,6 @@ def test_a_list_that_runs_out_before_the_goal_gives_the_exact_count(
         500,
         100,
     ]
-    assert _FakeReportSearch.whole_check_groups == []
 
 
 def test_1000_or_fewer_candidates_are_checked_once_over_the_live_match(
@@ -296,11 +280,7 @@ def test_1000_or_fewer_candidates_are_checked_once_over_the_live_match(
     assert matched.report_ids == _get_expected_page(confirmed, candidate_count)
     assert matched.match_count == len(confirmed)
     assert matched.count_cap is None
-    assert _FakeReportSearch.checked_report_ids == []
-    assert len(_FakeReportSearch.whole_check_groups) == 1
-    assert not _FakeReportSearch.whole_check_groups[0][
-        0
-    ].is_required_wording_check_skipped
+    assert _FakeReportSearch.checked_report_ids == [list(range(1, candidate_count + 1))]
 
 
 def test_a_phrase_in_few_paragraphs_is_checked_in_full_with_the_exact_count(
@@ -322,35 +302,26 @@ def test_a_phrase_in_few_paragraphs_is_checked_in_full_with_the_exact_count(
         search_service._PHRASE_MAX_PARAGRAPH_COUNT
     ]
     assert _FakeReportSearch.checked_report_ids == []
-    assert _FakeReportSearch.whole_check_groups == []
 
 
-def test_a_walk_that_projects_past_the_limit_checks_the_rest_at_once(
+def test_a_phrase_in_few_reports_walks_the_whole_list_in_growing_batches(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    confirmed = {2, 7, _CANDIDATE_COUNT - 5}
+    candidate_count = 20_000
+    confirmed = {2, 7, candidate_count - 5}
 
-    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed)
+    matched = _route(monkeypatch, candidate_count, confirmed)
 
     assert matched.report_ids == sorted(confirmed)
     assert matched.match_count == len(confirmed)
-    # NOTE: 2 hits in 100 reports project to 5,050 reports for 101, past the 5,000 limit
-    assert len(_FakeReportSearch.checked_report_ids) == 1
-    assert len(_FakeReportSearch.whole_check_groups) == 1
-
-
-def test_the_last_page_of_a_phrase_in_few_reports_does_not_walk_the_whole_list(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # NOTE: page 50 wants 1,001 confirmed reports; a phrase in 300 of 3,000 reports cannot reach them, and walking on would check every report
-    confirmed = set(range(10, _CANDIDATE_COUNT + 1, 10))
-
-    matched = _route(monkeypatch, _CANDIDATE_COUNT, confirmed, 980)
-
-    assert matched.report_ids == []
-    assert matched.match_count == len(confirmed)
-    assert len(_FakeReportSearch.checked_report_ids) < _CANDIDATE_COUNT // 100
-    assert len(_FakeReportSearch.whole_check_groups) == 1
+    assert [len(ids) for ids in _FakeReportSearch.checked_report_ids] == [
+        100,
+        500,
+        2_000,
+        6_000,
+        6_000,
+        5_400,
+    ]
 
 
 def test_a_walk_that_keeps_hitting_goes_on_batch_by_batch(
@@ -372,26 +343,6 @@ def test_a_walk_that_keeps_hitting_goes_on_batch_by_batch(
     assert [
         report_id for ids in _FakeReportSearch.checked_report_ids for report_id in ids
     ] == list(range(1, 1_101))
-    assert _FakeReportSearch.whole_check_groups == []
-
-
-def test_the_check_of_the_rest_keeps_the_filters_and_the_left_out_reports(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # NOTE: a filtered list this long is checked past the walk by the whole check, which needs the filters itself
-    _route(
-        monkeypatch,
-        search_service._PHRASE_MAX_FILTERED_CANDIDATE_COUNT + 500,
-        {2},
-        date_from=date(2010, 1, 1),
-        date_to=date(2015, 12, 31),
-        report_ids=[5, 6],
-        excluded_report_ids=[7, 8],
-    )
-
-    assert _FakeReportSearch.whole_check_arguments == [
-        (None, date(2010, 1, 1), date(2015, 12, 31), None, None, [7, 8], [5, 6])
-    ]
 
 
 @pytest.mark.parametrize(
@@ -446,16 +397,6 @@ def test_a_page_past_the_last_match_is_empty_with_the_exact_count(
     assert matched.match_count == 3
 
 
-def test_an_unfiltered_search_with_few_candidates_runs_the_whole_check(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    matched = _route(monkeypatch, 30, {1, 2, 3})
-
-    assert matched.report_ids == [1, 2, 3]
-    assert _FakeReportSearch.checked_report_ids == []
-    assert len(_FakeReportSearch.whole_check_groups) == 1
-
-
 def test_a_filtered_search_with_no_candidates_has_no_match(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -463,7 +404,6 @@ def test_a_filtered_search_with_no_candidates_has_no_match(
 
     assert matched.report_ids == []
     assert matched.match_count == 0
-    assert _FakeReportSearch.whole_check_groups == []
 
 
 def test_a_later_page_of_a_filtered_search_comes_from_the_checked_candidates(
@@ -475,7 +415,6 @@ def test_a_later_page_of_a_filtered_search_comes_from_the_checked_candidates(
 
     assert matched.report_ids == _get_expected_page(confirmed, 100, _PAGE_SIZE)
     assert matched.match_count == len(confirmed)
-    assert _FakeReportSearch.whole_check_groups == []
 
 
 @pytest.mark.parametrize(
@@ -498,24 +437,13 @@ def test_each_filter_alone_checks_the_phrase_on_the_candidates_only(
     assert _FakeReportSearch.checked_units == [
         _get_groups('"prime minister"')[0].required_units[0]
     ]
-    assert _FakeReportSearch.whole_check_groups == []
 
 
-def test_the_ranking_and_the_whole_check_get_the_search_own_filters_and_sort(
+def test_the_ranking_gets_the_search_own_filters(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _FakeReportSearch.confirmed_report_ids = {1, 2, 3}
-    _FakeReportSearch.whole_check_groups = []
-    whole_check_arguments: list[tuple] = []
     ranking_arguments: list[tuple] = []
-
-    def get_whole_check(
-        self: _FakeReportSearch,
-        groups: tuple[ReportSearchGroup, ...],
-        *arguments: object,
-    ) -> list[int]:
-        whole_check_arguments.append(arguments)
-        return [1, 2, 3]
 
     def rank(
         groups: tuple[ReportSearchGroup, ...], *arguments: object
@@ -526,11 +454,6 @@ def test_the_ranking_and_the_whole_check_get_the_search_own_filters_and_sort(
             match_count=None,
         )
 
-    monkeypatch.setattr(
-        _FakeReportSearch,
-        "get_all_report_ids_by_report_search_groups_filtered",
-        get_whole_check,
-    )
     monkeypatch.setattr(search_service, "CRUDReportSearch", _FakeReportSearch)
     monkeypatch.setattr(search_service, "_get_report_words_match_ids", rank)
     filters = (
@@ -543,26 +466,16 @@ def test_the_ranking_and_the_whole_check_get_the_search_own_filters_and_sort(
         [5, 6],
     )
 
-    only_excluded = (None, None, None, None, None, [7, 8], None)
-    for search_filters in (filters, only_excluded):
-        search_service._get_phrase_rank_first_match_ids(
-            _get_groups('"prime minister"'),
-            *search_filters,
-            SearchSort.RELEVANCE,
-            _PAGE_SIZE + 1,
-            0,
-            None,  # pyright: ignore[reportArgumentType]
-        )
-
-    assert ranking_arguments[0][:7] == filters
-    assert ranking_arguments[0][7] == SearchSort.RELEVANCE
-    # NOTE: a filtered short list is checked on its candidates, so only a search with no filter reaches the whole check
-    assert len(whole_check_arguments) == 1
-    assert whole_check_arguments[0][:7] == only_excluded
-    assert (
-        whole_check_arguments[0][7]
-        == search_service._REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT
+    search_service._get_phrase_rank_first_match_ids(
+        _get_groups('"prime minister"'),
+        *filters,
+        SearchSort.RELEVANCE,
+        _PAGE_SIZE + 1,
+        0,
+        None,  # pyright: ignore[reportArgumentType]
     )
+
+    assert ranking_arguments[0][:8] == (*filters, SearchSort.RELEVANCE)
 
 
 @pytest.mark.parametrize(
