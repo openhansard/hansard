@@ -548,14 +548,14 @@ def test_the_ranking_and_the_whole_check_get_the_search_own_filters_and_sort(
         search_service._get_phrase_rank_first_match_ids(
             _get_groups('"prime minister"'),
             *search_filters,
-            SearchSort.OLDEST,
+            SearchSort.RELEVANCE,
             _PAGE_SIZE + 1,
             0,
             None,  # pyright: ignore[reportArgumentType]
         )
 
     assert ranking_arguments[0][:7] == filters
-    assert ranking_arguments[0][7] == SearchSort.OLDEST
+    assert ranking_arguments[0][7] == SearchSort.RELEVANCE
     # NOTE: a filtered short list is checked on its candidates, so only a search with no filter reaches the whole check
     assert len(whole_check_arguments) == 1
     assert whole_check_arguments[0][:7] == only_excluded
@@ -680,7 +680,8 @@ def test_a_phrase_walked_down_the_ranking_answers_what_the_full_check_answers(
     monkeypatch.setattr(search_service, "_is_phrase_alone", lambda *arguments: False)
     full_check = _get_phrase_body(api_client, sort)
 
-    assert len(check_count) == 2
+    # NOTE: a date sorted batch runs to the end of its last sitting, so one batch can hold all 101
+    assert len(check_count) in (1, 2)
     _assert_same_answer_but_for_the_count_cap(walked, full_check)
     assert walked["total_count"] == 100
     assert walked["is_total_capped"]

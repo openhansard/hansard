@@ -1,6 +1,6 @@
 import hashlib
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, datetime
 from functools import reduce
 from itertools import combinations
 from math import comb
@@ -1544,7 +1544,7 @@ class CRUDReportSearch:
             else _get_empty_page_match_count(offset),
         )
 
-    def get_all_report_ids_by_report_search_groups_filtered(
+    def _get_matches(
         self,
         report_search_groups: tuple[ReportSearchGroup, ...],
         parliament_number: Optional[int],
@@ -1555,10 +1555,7 @@ class CRUDReportSearch:
         excluded_report_ids: list[int],
         report_ids: Optional[list[int]],
         max_prefilter_combination_count: int,
-        sort: SearchSort,
-        limit: int,
-        offset: int,
-    ) -> list[int]:
+    ) -> Subquery:
         report_filters = _get_report_filters(
             parliament_number,
             date_from,
@@ -1595,7 +1592,7 @@ class CRUDReportSearch:
             _is_group_word_read(group, membership_ids, is_word_row_read)
             for group in groups_with_routing
         ]
-        matches = union(
+        return union(
             *[
                 _get_group_report_ids(
                     group,
@@ -1613,6 +1610,33 @@ class CRUDReportSearch:
                 )
             ]
         ).subquery()
+
+    def get_all_report_ids_by_report_search_groups_filtered(
+        self,
+        report_search_groups: tuple[ReportSearchGroup, ...],
+        parliament_number: Optional[int],
+        date_from: Optional[date],
+        date_to: Optional[date],
+        report_type: Optional[SearchReportType],
+        membership_ids: Optional[list[int]],
+        excluded_report_ids: list[int],
+        report_ids: Optional[list[int]],
+        max_prefilter_combination_count: int,
+        sort: SearchSort,
+        limit: int,
+        offset: int,
+    ) -> list[int]:
+        matches = self._get_matches(
+            report_search_groups,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            excluded_report_ids,
+            report_ids,
+            max_prefilter_combination_count,
+        )
         statement = (
             select(matches.c.report_id)
             .join(Report, col(Report.id) == matches.c.report_id)
@@ -1626,6 +1650,40 @@ class CRUDReportSearch:
             .offset(offset)
         )
         return list(self.session.exec(statement).all())
+
+    # NOTE: the sitting date and report id come from the match itself, so no report row is read; the reports of one sitting are left in id order, for the caller to put in the printed order on the reports it shows
+    def get_report_id_to_sitting_date_by_report_search_groups_filtered(
+        self,
+        report_search_groups: tuple[ReportSearchGroup, ...],
+        parliament_number: Optional[int],
+        date_from: Optional[date],
+        date_to: Optional[date],
+        report_type: Optional[SearchReportType],
+        membership_ids: Optional[list[int]],
+        excluded_report_ids: list[int],
+        report_ids: Optional[list[int]],
+        max_prefilter_combination_count: int,
+        sort: SearchSort,
+    ) -> dict[int, datetime]:
+        matches = self._get_matches(
+            report_search_groups,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            excluded_report_ids,
+            report_ids,
+            max_prefilter_combination_count,
+        )
+        statement = select(matches.c.report_id, matches.c.sitting_date).order_by(
+            _get_sitting_date_ordering(sort, matches.c.sitting_date),
+            matches.c.report_id,
+        )
+        return {
+            row.report_id: row.sitting_date
+            for row in self.session.execute(statement).all()
+        }
 
     def get_count_by_report_search_groups_filtered(
         self,

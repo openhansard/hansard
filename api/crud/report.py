@@ -206,6 +206,23 @@ class CRUDReport:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_ids_by_ids_in_sitting_date_order(
+        self, report_ids: list[int], is_oldest_first: bool
+    ) -> list[int]:
+        # NOTE: newest or oldest sitting first, and a sitting's reports in the order the record prints them
+        sitting_date = col(Report.sitting_date)
+        statement = (
+            select(Report.id)
+            .where(col(Report.id).in_(report_ids))
+            .order_by(
+                sitting_date.asc() if is_oldest_first else sitting_date.desc(),
+                col(Report.printed_place).nulls_last(),
+                col(Report.speech_number),
+                col(Report.id),
+            )
+        )
+        return list(self.session.exec(statement).all())  # pyright: ignore[reportReturnType]
+
     def get_all_by_sitting_date(self, sitting_date: datetime) -> list[Report]:
         statement = (
             select(Report)

@@ -1,5 +1,5 @@
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, datetime
 from math import ceil
 from typing import Optional
 
@@ -1221,6 +1221,47 @@ def _get_phrase_confirmed_report_ids(
     )
 
 
+# NOTE: a batch of a date sorted list runs to the end of its last sitting, so every sitting with a checked report is checked in full; a ranked by relevance list has no sitting date to run on to
+def _get_batch_end(
+    ranked_report_ids: list[int],
+    report_id_to_sitting_date: dict[int, datetime],
+    batch_end: int,
+) -> int:
+    while batch_end < len(ranked_report_ids) and report_id_to_sitting_date.get(
+        ranked_report_ids[batch_end], ranked_report_ids[batch_end]
+    ) == report_id_to_sitting_date.get(
+        ranked_report_ids[batch_end - 1], ranked_report_ids[batch_end - 1]
+    ):
+        batch_end += 1
+    return batch_end
+
+
+# NOTE: a sitting's reports are in id order in a date sorted list, so the sittings the page touches are put in the order the record prints them before the page is cut
+def _get_date_sorted_page(
+    matching_report_ids: list[int],
+    report_id_to_sitting_date: dict[int, datetime],
+    sort: SearchSort,
+    limit: int,
+    offset: int,
+    session: Session,
+) -> list[int]:
+    page_sitting_dates = {
+        report_id_to_sitting_date[report_id]
+        for report_id in matching_report_ids[offset : offset + limit]
+    }
+    if not page_sitting_dates:
+        return []
+    sitting_report_ids = [
+        report_id
+        for report_id in matching_report_ids
+        if report_id_to_sitting_date[report_id] in page_sitting_dates
+    ]
+    page_start = offset - matching_report_ids.index(sitting_report_ids[0])
+    return CRUDReport(session).get_all_ids_by_ids_in_sitting_date_order(
+        sitting_report_ids, sort == SearchSort.OLDEST
+    )[page_start : page_start + limit]
+
+
 # NOTE: walks the ranked list in batches until the page is full and the count reaches the first hundred at or above the page's last report, plus one; a list that runs out first gives the exact count; a batch is 100 reports, or 500 when the hit rate so far says more than 500 are still needed, so a low hit rate runs fewer statements and a high one reads no further than before; when the reports checked so far, scaled up to that many confirmed, pass _PHRASE_WALK_MAX_REPORT_COUNT, the rest is checked at once, which bounds a late page
 def _get_phrase_walk_match_ids(
     report_search_groups: tuple[ReportSearchGroup, ...],
@@ -1232,6 +1273,7 @@ def _get_phrase_walk_match_ids(
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
     ranked_report_ids: list[int],
+    report_id_to_sitting_date: dict[int, datetime],
     limit: int,
     offset: int,
     session: Session,
@@ -1259,7 +1301,11 @@ def _get_phrase_walk_match_ids(
                 else _PHRASE_WALK_BATCH_REPORT_COUNT
             )
             checked_report_ids = ranked_report_ids[
-                position : position + batch_report_count
+                position : _get_batch_end(
+                    ranked_report_ids,
+                    report_id_to_sitting_date,
+                    position + batch_report_count,
+                )
             ]
             confirmed_report_ids = set(
                 CRUDReportSearch(
@@ -1289,7 +1335,7 @@ def _get_phrase_walk_match_ids(
         )
         position += len(checked_report_ids)
     return ReportMatchIds(
-        report_ids=matching_report_ids[offset : offset + limit],
+        report_ids=matching_report_ids,
         match_count=min(len(matching_report_ids), count_cap + 1),
         count_cap=count_cap,
     )
@@ -1312,23 +1358,42 @@ def _get_phrase_rank_first_match_ids(
 ) -> Optional[ReportMatchIds]:
     if not _is_phrase_alone(report_search_groups, membership_ids):
         return None
-    ranked_report_ids = _get_report_words_match_ids(
-        tuple(
-            replace(group, is_required_wording_check_skipped=True)
-            for group in report_search_groups
-        ),
-        parliament_number,
-        date_from,
-        date_to,
-        report_type,
-        membership_ids,
-        excluded_report_ids,
-        report_ids,
-        sort,
-        _MAX_CANDIDATE_REPORT_COUNT,
-        0,
-        session,
-    ).report_ids
+    ranking_groups = tuple(
+        replace(group, is_required_wording_check_skipped=True)
+        for group in report_search_groups
+    )
+    report_id_to_sitting_date: dict[int, datetime] = {}
+    if sort == SearchSort.RELEVANCE:
+        ranked_report_ids = _get_report_words_match_ids(
+            ranking_groups,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            excluded_report_ids,
+            report_ids,
+            sort,
+            _MAX_CANDIDATE_REPORT_COUNT,
+            0,
+            session,
+        ).report_ids
+    else:
+        report_id_to_sitting_date = CRUDReportSearch(
+            session
+        ).get_report_id_to_sitting_date_by_report_search_groups_filtered(
+            ranking_groups,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            excluded_report_ids,
+            report_ids,
+            _REPORT_MATCH_MAX_PREFILTER_COMBINATION_COUNT,
+            sort,
+        )
+        ranked_report_ids = list(report_id_to_sitting_date)
     few_paragraph_report_ids = None
     if len(ranked_report_ids) > _MAX_COUNTED_MATCHES:
         few_paragraph_report_ids = CRUDReportSearch(
@@ -1350,23 +1415,11 @@ def _get_phrase_rank_first_match_ids(
                 report_ids,
             ),
         )
-        if few_paragraph_report_ids is None:
-            return _get_phrase_walk_match_ids(
-                report_search_groups,
-                parliament_number,
-                date_from,
-                date_to,
-                report_type,
-                membership_ids,
-                excluded_report_ids,
-                report_ids,
-                ranked_report_ids,
-                limit,
-                offset,
-                session,
-            )
-    if few_paragraph_report_ids is None:
-        confirmed_report_ids = _get_phrase_confirmed_report_ids(
+    if (
+        len(ranked_report_ids) > _MAX_COUNTED_MATCHES
+        and few_paragraph_report_ids is None
+    ):
+        matched = _get_phrase_walk_match_ids(
             report_search_groups,
             parliament_number,
             date_from,
@@ -1376,18 +1429,48 @@ def _get_phrase_rank_first_match_ids(
             excluded_report_ids,
             report_ids,
             ranked_report_ids,
+            report_id_to_sitting_date,
+            limit,
+            offset,
             session,
         )
     else:
-        confirmed_report_ids = set(few_paragraph_report_ids)
-    matching_report_ids = [
-        report_id
-        for report_id in ranked_report_ids
-        if report_id in confirmed_report_ids
-    ]
-    return ReportMatchIds(
-        report_ids=matching_report_ids[offset : offset + limit],
-        match_count=min(len(matching_report_ids), _MAX_COUNTED_MATCHES + 1),
+        if few_paragraph_report_ids is None:
+            confirmed_report_ids = _get_phrase_confirmed_report_ids(
+                report_search_groups,
+                parliament_number,
+                date_from,
+                date_to,
+                report_type,
+                membership_ids,
+                excluded_report_ids,
+                report_ids,
+                ranked_report_ids,
+                session,
+            )
+        else:
+            confirmed_report_ids = set(few_paragraph_report_ids)
+        matching_report_ids = [
+            report_id
+            for report_id in ranked_report_ids
+            if report_id in confirmed_report_ids
+        ]
+        matched = ReportMatchIds(
+            report_ids=matching_report_ids,
+            match_count=min(len(matching_report_ids), _MAX_COUNTED_MATCHES + 1),
+        )
+    if sort == SearchSort.RELEVANCE:
+        return replace(matched, report_ids=matched.report_ids[offset : offset + limit])
+    return replace(
+        matched,
+        report_ids=_get_date_sorted_page(
+            matched.report_ids,
+            report_id_to_sitting_date,
+            sort,
+            limit,
+            offset,
+            session,
+        ),
     )
 
 
