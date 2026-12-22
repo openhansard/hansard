@@ -12,10 +12,12 @@ from sqlalchemy import (
     Text,
     and_,
     cast,
+    extract,
     func,
     literal,
     or_,
 )
+from sqlalchemy.dialects.postgresql import array
 from sqlalchemy.orm import aliased, defer
 from sqlmodel import Session, col, select
 
@@ -62,7 +64,8 @@ from utils.whole_sentence_headline import (
 _BEFORE_FIRST_SITTING = datetime(1900, 1, 1)
 _AFTER_LAST_SITTING = datetime(2100, 1, 1)
 _NO_SPEAKER_LABEL = ""
-_NARROW_SPAN_DAYS = 7 * 366
+_MAX_SITTING_YEARS = 40
+_FIRST_PARLIAMENT_YEAR = 1965
 
 
 def _get_report_filters(
@@ -118,6 +121,12 @@ def _get_parliament_sitting_date_filters(
         Speech.sitting_date >= first_sitting_date.scalar_subquery(),
         Speech.sitting_date <= last_sitting_date.scalar_subquery(),
     ]
+
+
+def _get_sitting_year_filter(first_year: int, last_year: int) -> ColumnElement:
+    # NOTE: written as ix_speech_transcript_tsv_rum declares its third column, or the index cannot take it as a condition
+    sitting_year = cast(extract("year", col(Speech.sitting_date)), Integer)
+    return array([sitting_year]).overlap(list(range(first_year, last_year + 1)))
 
 
 def _get_location_name_filters(
@@ -457,28 +466,11 @@ class CRUDSpeech:
             and membership_ids is None
             and report_ids is None
         )
-        query_filters = _get_query_filters(
-            query,
-            parliament_number,
-            date_from,
-            date_to,
-            report_type,
-            membership_ids,
-            location_name,
-            excluded_speaker_patterns,
-            excluded_report_ids,
-            report_ids,
-        )
-        # NOTE: only a date-index order gets the Parliament's date range, because the rum index reads a range but not a Parliament, and the range made a relevance search read 25 times the buffers
-        if parliament_number is not None and is_date_index_ordered:
-            query_filters.extend(
-                _get_parliament_sitting_date_filters(parliament_number)
-            )
         # NOTE: a search inside a report list (a Ministry, an Act, an asker or one report) is ranked after filtering too, unless it has a non-ASCII character or a quote or punctuation inside a word, because the rum index walks every match of a broad word in rank order to keep the few inside the list, 127,000 buffers for minister under Health against 22,000 ranked after filtering; the exception keeps the index's order for covid-19 and 5,000, which differs from their <=> distance; Python counts ½, ² and ₂ as word characters while Postgres splits a word at them into a phrase, so minister OR 3½years changed page 1 under Health until any non-ASCII search kept the index's order
         # NOTE: a report type with a hyphenated word is ranked after filtering too, because Postgres reads the word as a phrase and the rum index returns a phrase's matches in an order that disagrees with their <=> distance, so without it the page would depend on the plan; other punctuation that Postgres also reads as a phrase (a comma in a number such as "5,000", an en dash, U+2011, "o'clock", "3.30pm") is not covered, and those pages keep the plan's order
         # NOTE: a quoted OR search is always ranked after filtering, because otherwise Postgres can scan the rum index with the whole query as its condition and the ranking query as its order, and for a quoted OR search rum 1.3.15 drops rows from that scan: "prime minister" OR "deputy prime minister" lost one from page 1
         # NOTE: a distance connector or a wildcard word is always ranked after filtering, because the rum index returns phrase and prefix matches in an order that disagrees with their <=> distance; for govern /3 polici page 1 from the index shared no id with page 1 ranked after filtering
-        # NOTE: a date range on plain words ranks from the index, because the range is a column of ix_speech_transcript_tsv_sitting_date_rum, so the planner can read a short range from that index and rank only its matches, or walk ix_speech_transcript_tsv_rum in rank order for a long one; on the desktop copy government from 1965 to 2026 read 420 buffers instead of 111,051 with the same page 1; quotes or punctuation inside a word keep ranking after filtering, because Postgres can read either as a phrase, and covid-19 and 5,000 came back from the index in a different order
+        # NOTE: a date range on plain words ranks from the index, because the range is a column of ix_speech_transcript_tsv_sitting_date_rum, so the planner can read a short range from that index and rank only its matches, or walk ix_speech_transcript_tsv_rum in rank order, through the range's years only, for a long one; on the desktop copy government from 1965 to 2026 read 420 buffers instead of 111,051 with the same page 1; quotes or punctuation inside a word keep ranking after filtering, because Postgres can read either as a phrase, and covid-19 and 5,000 came back from the index in a different order
         is_date_ranged = date_from is not None or date_to is not None
         is_ranked_after_filtering = (
             (is_date_ranged and is_quote_or_punctuated_word_in_query(query))
@@ -493,35 +485,68 @@ class CRUDSpeech:
             or is_wildcard_word_in_query(query)
             or (report_type is not None and is_hyphenated_word_in_query(query))
         )
-        # NOTE: a relevance search of plain ASCII words over a Parliament of seven years or less is ranked after filtering too, with the Parliament's first and last sitting dates as literal midnight timestamps, because the planner walked the rum index in rank order and probed report for each match to check the Parliament, dropping most of them: 54,000 pages for minister in the 14th Parliament against 23,000 here, and 51,000 against 6,100 in the 15th; Parliaments never overlap in date and speech.sitting_date is its report's, so the dates keep the same speeches; a member, a report list, a non-ASCII character or a quote or punctuation inside a word keep today's statement, because covid-19, 5,000 and minister OR 3½years came back from the index in a different order; the Legislative Assembly (Parliament 0) spans more than seven years and keeps today's statement, and a date range does too, because the same rule there tripled the pages for minister from 2019 to 2026 and for government in the 1959 Assembly term
-        if (
+        # NOTE: a relevance search of plain ASCII words filters the years inside ix_speech_transcript_tsv_rum, which otherwise walked every match of a word in rank order to keep the few inside the dates; a non-ASCII character or a quote or punctuation inside a word keeps today's statement, because covid-19, 5,000 and minister OR 3½years came back from the index in a different order
+        is_plain_word_relevance = (
             sort == SearchSort.RELEVANCE
-            and parliament_number is not None
-            and membership_ids is None
-            and report_ids is None
+            and not is_ranked_after_filtering
             and query.isascii()
             and not is_quote_or_punctuated_word_in_query(query)
-        ):
-            first_day, last_day = self.session.exec(
+        )
+        filtered_parliament_number = parliament_number
+        first_day, last_day = date_from, date_to
+        sitting_date_filters = []
+        # NOTE: such a search also filters a Parliament by its first and last sitting dates, as literal midnight timestamps, instead of joining report: Parliaments never overlap in date and speech.sitting_date is its report's, so the dates keep the same speeches, and the join probed report for each match, 17,000 pages against 8,800 for minister in the 14th Parliament
+        if is_plain_word_relevance and parliament_number is not None:
+            first_sitting_date, last_sitting_date = self.session.exec(
                 select(
                     func.min(Report.sitting_date), func.max(Report.sitting_date)
                 ).where(Report.parliament_number == parliament_number)
             ).one()
-            if (
-                first_day is not None
-                and last_day is not None
-                and (last_day - first_day).days <= _NARROW_SPAN_DAYS
-            ):
-                query_filters.append(col(Speech.sitting_date) >= first_day)
-                query_filters.append(col(Speech.sitting_date) <= last_day)
-                is_ranked_after_filtering = True
+            if first_sitting_date is not None and last_sitting_date is not None:
+                filtered_parliament_number = None
+                sitting_date_filters = [
+                    col(Speech.sitting_date) >= first_sitting_date,
+                    col(Speech.sitting_date) <= last_sitting_date,
+                ]
+                first_day = max(first_day or date.min, first_sitting_date.date())
+                last_day = min(last_day or date.max, last_sitting_date.date())
+        # NOTE: no year filter past 40 years, because the index reads a list for each year: from 1965 to 2026 housing read 4,400 pages with it and 3,800 without, while from 1990 to 2026 government read 6,400 with it and 9,000 without
+        # NOTE: nor inside one calendar year or from before 1965, because Postgres multiplies the year's selectivity by the dates' as if they were independent and then misjudges the plan: minister in 2024 read 6,219 pages with it and 5,386 without, and in the 1959 Assembly term 18,766 and 12,684
+        if (
+            is_plain_word_relevance
+            and first_day is not None
+            and last_day is not None
+            and first_day.year >= _FIRST_PARLIAMENT_YEAR
+            and 0 < last_day.year - first_day.year < _MAX_SITTING_YEARS
+        ):
+            sitting_date_filters.append(
+                _get_sitting_year_filter(first_day.year, last_day.year)
+            )
+        query_filters = _get_query_filters(
+            query,
+            filtered_parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            location_name,
+            excluded_speaker_patterns,
+            excluded_report_ids,
+            report_ids,
+        )
+        query_filters.extend(sitting_date_filters)
+        # NOTE: only a date-index order gets the Parliament's date range from a subquery, because the rum index reads a range but not a Parliament, and the range made a relevance search read 25 times the buffers
+        if parliament_number is not None and is_date_index_ordered:
+            query_filters.extend(
+                _get_parliament_sitting_date_filters(parliament_number)
+            )
         speech_ordering = _get_speech_ordering(
             sort, rank_tsquery, is_ranked_after_filtering, is_date_index_ordered
         )
         statement = (
             _get_with_report_required(
                 select(Speech),
-                parliament_number is not None,
+                filtered_parliament_number is not None,
             )
             .where(*query_filters)
             .order_by(*speech_ordering)
