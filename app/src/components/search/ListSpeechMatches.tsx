@@ -7,19 +7,21 @@ import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { ListSpeechMatchesInReport } from '@/components/search/ListSpeechMatchesInReport'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
 import { TextSearchResultLinks } from '@/components/search/TextSearchResultLinks'
+import { AnalyticsEvent } from '@/constants/analytics/enums'
 import { VISITED_LINK_CLASS_NAME } from '@/constants/constants'
 import {
   EMPTY_FILTERS_DESCRIPTION,
   EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION,
   EMPTY_SPEECH_WORDS_DESCRIPTION,
 } from '@/constants/search/constants'
+import { countEvent } from '@/lib/analytics'
 import { formatParliament, formatSittingDate } from '@/lib/format'
 import { hasSearchOperatorWord } from '@/lib/searchQuery'
 import { buildSpeechAnchorId } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 
 const EMPTY_WORDS_TITLE = 'No speech matches'
 const EMPTY_FILTERS_TITLE = 'No speeches'
@@ -69,6 +71,14 @@ export function ListSpeechMatches({
   )
   const hasOperatorWord =
     highlightWords !== undefined && hasSearchOperatorWord(highlightWords)
+  const isEmptyWordsList = hasWords && reportGroups.length === 0
+
+  useEffect(
+    function countEmptySpeechList() {
+      if (isEmptyWordsList) countEvent(AnalyticsEvent.SEARCH_SPEECHES_EMPTY)
+    },
+    [isEmptyWordsList]
+  )
 
   return (
     <div className="space-y-4">

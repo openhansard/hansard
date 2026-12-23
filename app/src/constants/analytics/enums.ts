@@ -8,5 +8,6 @@ export enum AnalyticsEvent {
   SEARCH_NOTE_LINK = 'search-note-link',
   SEARCH_REPORT_MATCHES_LINK = 'search-report-matches-link',
   SEARCH_RESULT_CLICK = 'search-result-click',
+  SEARCH_SPEECHES_EMPTY = 'search-speeches-empty',
   RETURNING_VISIT = 'returning-visit',
 }
