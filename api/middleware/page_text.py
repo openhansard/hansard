@@ -124,6 +124,7 @@ from services import report as report_service
 from services import search as search_service
 from services import sitting as sitting_service
 from settings import settings
+from utils.bill_reading_label import get_bill_reading_label
 from utils.effective_date import get_effective_date
 from utils.law_name import get_law_name
 from utils.other_names import get_other_names_line
@@ -588,16 +589,8 @@ _ACT_PATH = re.compile(r"^/acts/([^/]+)$")
 _ACT_SOURCE_NAME = "Singapore Statutes Online"
 _ACT_SEARCH_LINK_TEXT = "Search the reports on this Act"
 _NO_ACT_HISTORY_NOTE = "No history is listed for this Act."
-_FIRST_READING_LABEL = "First reading"
-_SECOND_READING_LABEL = "Second reading"
-_THIRD_READING_LABEL = "Third reading"
-_SECOND_READING_CONTINUED_LABEL = "Second reading continued"
-_THIRD_READING_CONTINUED_LABEL = "Third reading continued"
 _SELECT_COMMITTEE_REPORT_LABEL = "Select Committee report"
 _BILL_TEXT_LABEL = "Bill text as introduced"
-_DEBATE_LABEL = "Debate"
-_APPENDIX_LABEL = "Appendix"
-_APPENDIX_TITLE_PATTERN = re.compile(r"^appendix\b", re.IGNORECASE)
 _IN_FORCE_LABEL = "In force"
 _BACKDATED_LABEL = "backdated"
 _LAPSED_LABEL = "Lapsed"
@@ -2439,54 +2432,6 @@ def _get_act_entry_reports_oldest_first(
     return sorted(entry.bill.reports, key=lambda report: report.sitting_date)
 
 
-def _get_act_reading_label(
-    report: ActEntryReportData, earlier_reports: list[ActEntryReportData]
-) -> str:
-    earlier_stages = {
-        stage for earlier_report in earlier_reports for stage in earlier_report.stages
-    }
-    is_continued = (
-        BillStage.SECOND_READING_ORDER in earlier_stages
-        and BillStage.SECOND_READING_AGREED not in earlier_stages
-    )
-    is_third_reading_continued = (
-        BillStage.THIRD_READING_ORDER in earlier_stages
-        and BillStage.THIRD_READING not in earlier_stages
-    )
-    unnamed_label = _SECOND_READING_CONTINUED_LABEL if is_continued else _DEBATE_LABEL
-    second_reading_label = (
-        _SECOND_READING_CONTINUED_LABEL if is_continued else _SECOND_READING_LABEL
-    )
-    third_reading_label = (
-        _THIRD_READING_CONTINUED_LABEL
-        if is_third_reading_continued
-        else _THIRD_READING_LABEL
-    )
-    is_second_reading_order = BillStage.SECOND_READING_ORDER in report.stages
-    is_second_reading_agreed = BillStage.SECOND_READING_AGREED in report.stages
-    is_third_reading = (
-        BillStage.THIRD_READING_ORDER in report.stages
-        or BillStage.THIRD_READING in report.stages
-    )
-    labelled_conditions = [
-        (BillStage.FIRST_READING in report.stages, _FIRST_READING_LABEL),
-        (is_second_reading_order, _SECOND_READING_LABEL),
-        (
-            not is_second_reading_order and is_second_reading_agreed,
-            second_reading_label,
-        ),
-        (is_third_reading, third_reading_label),
-    ]
-    labels = [label for is_present, label in labelled_conditions if is_present]
-    if labels == []:
-        if _APPENDIX_TITLE_PATTERN.match(report.title) is not None:
-            return _APPENDIX_LABEL
-        if is_third_reading_continued:
-            return _THIRD_READING_CONTINUED_LABEL
-        return unnamed_label
-    return ", ".join(labels)
-
-
 def _get_act_entry_date_text(entries_up_to_entry: list[ActEntryData]) -> str:
     for entry in reversed(entries_up_to_entry):
         if entry.commencement_date is not None:
@@ -2510,7 +2455,15 @@ def _get_act_bill_events_oldest_first(
         _ActReadingEvent(
             bill=bill,
             report=report,
-            label=_get_act_reading_label(report, reports[:index]),
+            label=get_bill_reading_label(
+                report.stages,
+                report.title,
+                {
+                    stage
+                    for earlier_report in reports[:index]
+                    for stage in earlier_report.stages
+                },
+            ),
             sort_date=report.sitting_date.isoformat(),
             is_newest_reading=not is_lapsed and index == len(reports) - 1,
             is_lapsed_bill_newest=False,
