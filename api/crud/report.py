@@ -637,6 +637,14 @@ class CRUDReport:
         )
         return self.session.exec(statement).one()
 
+    def get_max_sitting_date_by_parliament_number(
+        self, parliament_number: int
+    ) -> Optional[datetime]:
+        statement = select(func.max(Report.sitting_date)).where(
+            Report.parliament_number == parliament_number
+        )
+        return self.session.exec(statement).one()
+
     def get_count(self) -> int:
         statement = select(func.count()).select_from(Report)
         return self.session.exec(statement).one()

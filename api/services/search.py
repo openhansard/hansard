@@ -1010,6 +1010,31 @@ def _is_phrase_alone(
     )
 
 
+# NOTE: a quoted phrase sorted by relevance in a Parliament is read with that Parliament's first and last sitting dates too, because the rum index holds the date and reads only that span, where it walked every match of the phrase's words in rank order to keep the Parliament's; the dates cut no speech, because Parliaments never overlap in date and a speech carries its report's sitting date
+def _get_speech_date_range(
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    sort: SearchSort,
+    is_phrase_alone: bool,
+    session: Session,
+) -> _DateRange:
+    if parliament_number is None or not is_phrase_alone or sort != SearchSort.RELEVANCE:
+        return _DateRange(date_from, date_to)
+    first_sitting_date = CRUDReport(session).get_min_sitting_date_by_parliament_number(
+        parliament_number
+    )
+    last_sitting_date = CRUDReport(session).get_max_sitting_date_by_parliament_number(
+        parliament_number
+    )
+    if first_sitting_date is None or last_sitting_date is None:
+        return _DateRange(date_from, date_to)
+    return _DateRange(
+        max(date_from or date.min, first_sitting_date.date()),
+        min(date_to or date.max, last_sitting_date.date()),
+    )
+
+
 # NOTE: a quoted phrase with nothing else in the search, as Report matches reads one; the words are looked up only when the query holds a quote
 def _is_speech_phrase_alone(
     query: str,
@@ -1059,12 +1084,15 @@ def search_speeches(
         is_phrase_alone = _is_speech_phrase_alone(
             query, membership_ids, report_ids, session
         )
+        speech_date_range = _get_speech_date_range(
+            parliament_number, date_from, date_to, sort, is_phrase_alone, session
+        )
         if matches_per_report is None:
             speech_page = _get_speech_page(
                 query,
                 parliament_number,
-                date_from,
-                date_to,
+                speech_date_range.date_from,
+                speech_date_range.date_to,
                 report_type,
                 membership_ids,
                 constituency,
@@ -1080,8 +1108,8 @@ def search_speeches(
             speech_page = _get_speech_page_grouped_by_report(
                 query,
                 parliament_number,
-                date_from,
-                date_to,
+                speech_date_range.date_from,
+                speech_date_range.date_to,
                 report_type,
                 membership_ids,
                 constituency,
