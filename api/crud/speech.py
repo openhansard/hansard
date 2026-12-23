@@ -902,22 +902,26 @@ class CRUDSpeech:
         sort: SearchSort,
         limit: int,
     ) -> list[Speech]:
+        query_filters = _get_query_filters(
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            None,
+            None,
+            (),
+            excluded_report_ids,
+            None,
+        )
+        # NOTE: the Parliament's date range too, as the count has it, so the rum index on transcript_tsv and sitting_date reads only that span
+        if parliament_number is not None:
+            query_filters.extend(
+                _get_parliament_sitting_date_filters(parliament_number)
+            )
         limited_speech_ids = (
             _get_with_report_required(select(Speech.id), parliament_number is not None)
-            .where(
-                *_get_query_filters(
-                    query,
-                    parliament_number,
-                    date_from,
-                    date_to,
-                    report_type,
-                    None,
-                    None,
-                    (),
-                    excluded_report_ids,
-                    None,
-                )
-            )
+            .where(*query_filters)
             .limit(limit)
             .subquery()
         )
