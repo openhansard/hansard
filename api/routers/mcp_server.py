@@ -128,7 +128,7 @@ _SEARCH_REPORT_MATCHES_DESCRIPTION = (
     "Quoted phrases, hyphenated words, wildcards, and conditions joined by connectors are checked within one paragraph or the title. "
     "Words joined by a typed AND must all be found. A minus sign or NOT before a word leaves out every report that holds it. "
     "At least one word or one filter is required. With no words, it lists every report the filters keep. "
-    "By default, reports come first by the number of words found, then by a score that gives titles more weight and accounts for length. "
+    "By default, reports are ordered by a score that gives titles more weight, accounts for length, and grows with the share of the search words a report holds. "
     "With person_id, only that person's own paragraphs count towards a match, taken together within each report. "
     "Each result is one report with speech_ordinal identifying the paragraph holding the most of the found words. "
     "It is null when no words were given or when only the title holds the found words. "

@@ -12,6 +12,7 @@ from sqlalchemy import (
     Boolean,
     ColumnElement,
     CompoundSelect,
+    Float,
     Integer,
     Select,
     Subquery,
@@ -78,6 +79,7 @@ _FOUND_MENTIONS_KIND = "mentions"
 _FOUND_PLAIN_KIND = "plain"
 _FOUND_VECTOR_COLUMN = "found"
 _IDF_SMOOTHING = 0.5
+_FULL_SHARE = 1.0
 _LISTED_REPORT_ALIAS = "listed_report"
 _WILDCARD_MARKS = "!*?"
 
@@ -1300,6 +1302,15 @@ def _get_group_report_ids(
     )
 
 
+# NOTE: a report's score is scaled by the share of the counted words it holds, so a short answer holding the rare words of a long search can rank above a long debate holding more of its common ones
+def _get_found_unit_share(
+    group: ReportSearchGroup, found_unit_count: ColumnElement
+) -> ColumnElement:
+    if group.counted_units == ():
+        return literal(_FULL_SHARE)
+    return cast(found_unit_count, Float) / len(group.counted_units)
+
+
 def _get_scored_group_report_ids(
     group: ReportSearchGroup,
     membership_ids: Optional[list[int]],
@@ -1329,22 +1340,27 @@ def _get_scored_group_report_ids(
     return select(
         candidates.c.report_id,
         candidates.c.sitting_date,
-        _get_found_unit_count(
-            group,
-            candidates,
-            membership_ids,
-            speech_report_filters,
-            is_word_row_read,
-        ).label("found_unit_count"),
-        _get_group_score(
-            group,
-            candidates,
-            report_search_figures,
-            term_frequency_saturation,
-            length_normalization,
-            title_mention_bonus,
-            max_character_count,
-            is_word_row_read,
+        (
+            _get_group_score(
+                group,
+                candidates,
+                report_search_figures,
+                term_frequency_saturation,
+                length_normalization,
+                title_mention_bonus,
+                max_character_count,
+                is_word_row_read,
+            )
+            * _get_found_unit_share(
+                group,
+                _get_found_unit_count(
+                    group,
+                    candidates,
+                    membership_ids,
+                    speech_report_filters,
+                    is_word_row_read,
+                ),
+            )
         ).label("score"),
     ).where(
         *_get_match_filters(
@@ -1499,19 +1515,13 @@ class CRUDReportSearch:
             select(
                 matches.c.report_id,
                 matches.c.sitting_date,
-                matches.c.found_unit_count,
                 matches.c.score,
             )
             .distinct(matches.c.report_id)
-            .order_by(
-                matches.c.report_id,
-                matches.c.found_unit_count.desc(),
-                matches.c.score.desc(),
-            )
+            .order_by(matches.c.report_id, matches.c.score.desc())
             .subquery()
         )
         ordering = (
-            best_matches.c.found_unit_count.desc(),
             best_matches.c.score.desc(),
             best_matches.c.sitting_date.desc(),
             best_matches.c.report_id,
