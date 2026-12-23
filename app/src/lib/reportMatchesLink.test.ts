@@ -1,4 +1,7 @@
-import { canOfferReportMatchesLink } from '@/lib/reportMatchesLink'
+import {
+  canOfferReportMatchesLink,
+  canOpenReportMatchesForEmptySpeechList,
+} from '@/lib/reportMatchesLink'
 import { describe, expect, it } from 'vitest'
 
 describe('canOfferReportMatchesLink', () => {
@@ -28,5 +31,78 @@ describe('canOfferReportMatchesLink', () => {
 
   it('does not offer the link with a seat filter', () => {
     expect(canOfferReportMatchesLink('hawker rent', true)).toBe(false)
+  })
+})
+
+describe('canOpenReportMatchesForEmptySpeechList', () => {
+  const emptyFirstSearch = {
+    words: 'East-West Line axle bearing',
+    hasConstituency: false,
+    hasTab: false,
+    hasSort: false,
+    canSearchReports: true,
+    isSpeechListEmpty: true,
+    hasReportMatchRows: true,
+  }
+
+  it('opens Report matches when the first speech list is empty', () => {
+    expect(canOpenReportMatchesForEmptySpeechList(emptyFirstSearch)).toBe(true)
+  })
+
+  it('keeps Speech matches while it has rows', () => {
+    expect(
+      canOpenReportMatchesForEmptySpeechList({
+        ...emptyFirstSearch,
+        isSpeechListEmpty: false,
+      })
+    ).toBe(false)
+  })
+
+  it('keeps the empty speech list when Report matches has no rows', () => {
+    expect(
+      canOpenReportMatchesForEmptySpeechList({
+        ...emptyFirstSearch,
+        hasReportMatchRows: false,
+      })
+    ).toBe(false)
+  })
+
+  it('keeps the tab or sort the reader chose', () => {
+    expect(
+      canOpenReportMatchesForEmptySpeechList({
+        ...emptyFirstSearch,
+        hasTab: true,
+      })
+    ).toBe(false)
+    expect(
+      canOpenReportMatchesForEmptySpeechList({
+        ...emptyFirstSearch,
+        hasSort: true,
+      })
+    ).toBe(false)
+  })
+
+  it('follows the link rule on words and seats', () => {
+    expect(
+      canOpenReportMatchesForEmptySpeechList({
+        ...emptyFirstSearch,
+        words: 'hawker',
+      })
+    ).toBe(false)
+    expect(
+      canOpenReportMatchesForEmptySpeechList({
+        ...emptyFirstSearch,
+        hasConstituency: true,
+      })
+    ).toBe(false)
+  })
+
+  it('needs the Report matches tab', () => {
+    expect(
+      canOpenReportMatchesForEmptySpeechList({
+        ...emptyFirstSearch,
+        canSearchReports: false,
+      })
+    ).toBe(false)
   })
 })

@@ -12,3 +12,33 @@ export function canOfferReportMatchesLink(
     countHighlightableWords(words) >= MIN_REPORT_MATCH_WORD_COUNT
   )
 }
+
+interface EmptySpeechListSearch {
+  words: string
+  hasConstituency: boolean
+  hasTab: boolean
+  hasSort: boolean
+  canSearchReports: boolean
+  isSpeechListEmpty: boolean
+  hasReportMatchRows: boolean
+}
+
+// NOTE: the same words rule as the link, so the page opens the list the link would have opened
+export function canOpenReportMatchesForEmptySpeechList({
+  words,
+  hasConstituency,
+  hasTab,
+  hasSort,
+  canSearchReports,
+  isSpeechListEmpty,
+  hasReportMatchRows,
+}: EmptySpeechListSearch): boolean {
+  return (
+    !hasTab &&
+    !hasSort &&
+    canSearchReports &&
+    canOfferReportMatchesLink(words, hasConstituency) &&
+    isSpeechListEmpty &&
+    hasReportMatchRows
+  )
+}

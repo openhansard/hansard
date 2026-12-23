@@ -46,6 +46,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { AnalyticsEvent } from '@/constants/analytics/enums'
 import {
   FILTER_ALL,
   NUMBER_LOCALE,
@@ -69,10 +70,13 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePersonMatches } from '@/hooks/usePersonMatches'
 import { getNamedAct } from '@/lib/actName'
-import { countSearchResultClick } from '@/lib/analytics'
+import { countEvent, countSearchResultClick } from '@/lib/analytics'
 import { getToday } from '@/lib/format'
 import { getNamedPerson } from '@/lib/personName'
-import { canOfferReportMatchesLink } from '@/lib/reportMatchesLink'
+import {
+  canOfferReportMatchesLink,
+  canOpenReportMatchesForEmptySpeechList,
+} from '@/lib/reportMatchesLink'
 import {
   getSingleUnquotedWord,
   getTrailingYear,
@@ -102,6 +106,7 @@ import {
   removeConstituencySuffix,
 } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useEffect, useRef } from 'react'
 import { z } from 'zod'
 
 function getSpeechesHeading(
@@ -206,21 +211,14 @@ export const Route = createFileRoute('/search')({
     const canSearchReports =
       canSearch && !hasConstituency && !hasAct && (hasWords || !hasPerson)
     // NOTE: tab=titles is the address the Titles tab had, so an old link opens Report matches where that tab is offered
-    const isReportMatchesTab =
+    const isReportMatchesChosen =
       tab === SearchTab.REPORTS ||
       (tab === SearchTab.TITLES && canSearchReports)
-    // NOTE: the Reports panel opens at relevance while paragraph results stay newest first
-    const defaultSort = isReportMatchesTab
-      ? SearchSort.RELEVANCE
-      : SearchSort.DATE
-    const resultSort = hasWords
-      ? (sort ?? defaultSort)
-      : getSortWithoutWords(sort)
     const listedSort = hasWords
       ? (sort ?? SearchSort.DATE)
       : getSortWithoutWords(sort)
     // NOTE: with the paragraph tab open the request is there for its tab's count, which no sort changes, so a new paragraph sort asks for no new count
-    const chosenReportMatchesSort = isReportMatchesTab ? sort : undefined
+    const chosenReportMatchesSort = isReportMatchesChosen ? sort : undefined
     const reportMatchesSort = hasWords
       ? (chosenReportMatchesSort ?? SearchSort.RELEVANCE)
       : getSortWithoutWords(chosenReportMatchesSort)
@@ -271,9 +269,10 @@ export const Route = createFileRoute('/search')({
     )
     // NOTE: the two lists share one database processor and slow each other down, so with the paragraph tab open Report matches waits until the paragraphs arrive or fail
     const isReportMatchesWaiting =
-      !isReportMatchesTab && (speeches.isLoading || speeches.isPlaceholderData)
+      !isReportMatchesChosen &&
+      (speeches.isLoading || speeches.isPlaceholderData)
     const reportMatches = useGetSearchReportMatches(
-      canSearchReports || (isReportMatchesTab && canSearch)
+      canSearchReports || (isReportMatchesChosen && canSearch)
         ? {
             q: words,
             parliament_number: parliament,
@@ -291,7 +290,65 @@ export const Route = createFileRoute('/search')({
     )
     // NOTE: beside the paragraphs, a count kept from an earlier search would read as this search's count
     const isReportMatchesCountFromEarlierSearch =
-      !isReportMatchesTab && reportMatches.isPlaceholderData
+      !isReportMatchesChosen && reportMatches.isPlaceholderData
+    // NOTE: a list kept from an earlier search decides until this search's lists arrive, so a page that opened Report matches does not show the empty speech list in between
+    const isSpeechListEmpty =
+      hasWords && speeches.data?.pages[0].results.length === 0
+    const isReportMatchesPending =
+      reportMatches.isPending || reportMatches.isPlaceholderData
+    const hasReportMatchRows =
+      !isReportMatchesPending &&
+      !reportMatches.isLoadingError &&
+      (reportMatches.data?.pages[0].results.length ?? 0) > 0
+    const emptySpeechListSearch = {
+      words,
+      hasConstituency,
+      hasTab: tab !== undefined,
+      hasSort: sort !== undefined,
+      canSearchReports,
+      isSpeechListEmpty,
+    }
+    const isReportMatchesOpenedForEmptySpeechList =
+      canOpenReportMatchesForEmptySpeechList({
+        ...emptySpeechListSearch,
+        hasReportMatchRows,
+      })
+    // NOTE: Report matches opens only once its rows arrive, so until then the speech list keeps its skeleton and the tab moves once at most
+    // NOTE: a failed try ends the wait, because the retries take seconds and the empty list with its link is ready meanwhile
+    const isSpeechListHeld =
+      isReportMatchesPending &&
+      reportMatches.failureCount === 0 &&
+      canOpenReportMatchesForEmptySpeechList({
+        ...emptySpeechListSearch,
+        hasReportMatchRows: true,
+      })
+    const isReportMatchesTab =
+      isReportMatchesChosen || isReportMatchesOpenedForEmptySpeechList
+    // NOTE: the Reports panel opens at relevance while paragraph results stay newest first
+    const defaultSort = isReportMatchesTab
+      ? SearchSort.RELEVANCE
+      : SearchSort.DATE
+    const resultSort = hasWords
+      ? (sort ?? defaultSort)
+      : getSortWithoutWords(sort)
+    // NOTE: a sort chosen on the list Report matches opened for applies to that list, so the address keeps it open
+    const sortedTab = isReportMatchesOpenedForEmptySpeechList
+      ? SearchTab.REPORTS
+      : tab
+    const isEmptySpeechListCounted =
+      isSpeechListEmpty && !speeches.isPlaceholderData && !isReportMatchesChosen
+    const speechesRequestKey = JSON.stringify(speechesRequest)
+    const countedEmptySpeechListKey = useRef<string | undefined>(undefined)
+
+    useEffect(
+      function countEmptySpeechList() {
+        if (!isEmptySpeechListCounted) return
+        if (countedEmptySpeechListKey.current === speechesRequestKey) return
+        countedEmptySpeechListKey.current = speechesRequestKey
+        countEvent(AnalyticsEvent.SEARCH_SPEECHES_EMPTY)
+      },
+      [isEmptySpeechListCounted, speechesRequestKey]
+    )
 
     function retryParliaments() {
       void parliaments.refetch()
@@ -322,7 +379,7 @@ export const Route = createFileRoute('/search')({
           act,
           ministry: mapFilterToSearchValue(values.ministry),
           sort: values.sort === (sort ?? defaultSort) ? sort : values.sort,
-          tab,
+          tab: values.sort === (sort ?? defaultSort) ? tab : sortedTab,
         },
       })
     }
@@ -352,8 +409,7 @@ export const Route = createFileRoute('/search')({
         to: '/search',
         search: (previous) => ({
           ...previous,
-          tab:
-            nextTab === SearchTab.SPEECHES ? undefined : (nextTab as SearchTab),
+          tab: nextTab as SearchTab,
         }),
         resetScroll: false,
       })
@@ -362,7 +418,11 @@ export const Route = createFileRoute('/search')({
     function changeSort(nextSort: string) {
       void navigate({
         to: '/search',
-        search: (previous) => ({ ...previous, sort: nextSort as SearchSort }),
+        search: (previous) => ({
+          ...previous,
+          sort: nextSort as SearchSort,
+          tab: sortedTab,
+        }),
         resetScroll: false,
       })
     }
@@ -486,7 +546,7 @@ export const Route = createFileRoute('/search')({
     }
 
     function renderSpeeches() {
-      if (speeches.isLoading || isLoadingPersonMatches)
+      if (speeches.isLoading || isLoadingPersonMatches || isSpeechListHeld)
         return (
           <SkeletonSearchResults
             rowCount={SEARCH_SKELETON_ROW_COUNT}

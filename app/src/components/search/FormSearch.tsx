@@ -72,7 +72,7 @@ import { getSortWithoutWords } from '@/lib/utils'
 import type { MembershipFilters } from '@/types/search/interfaces'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleHelp, Info } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   Controller,
   type FieldErrors,
@@ -167,13 +167,29 @@ export function FormSearch({
     setValue,
     getValues,
     resetField,
+    reset,
     handleSubmit,
     formState: { errors },
   } = useForm<FormSearchValues>({
     resolver: zodResolver(formSchema),
     defaultValues,
     values: defaultValues,
+    // NOTE: the default sort follows the list on screen, which can change when a search's lists arrive, so words typed meanwhile are kept
+    resetOptions: { keepDirtyValues: true },
   })
+  const searchKey = JSON.stringify({ ...defaultValues, sort: undefined })
+
+  const showSearch = useEffectEvent(() =>
+    reset(defaultValues, { keepDirtyValues: false, keepFieldsRef: true })
+  )
+
+  // NOTE: what was typed belongs to one search, so a new one, by Back, a link or a removed chip, puts its own values in every field
+  useEffect(
+    function clearTypedValuesOnNewSearch() {
+      showSearch()
+    },
+    [searchKey]
+  )
 
   const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
   const [isFiltersOpen, setIsFiltersOpen] = useState<boolean>(false)
