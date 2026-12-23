@@ -838,6 +838,58 @@ class CRUDSpeech:
         rows = self.session.exec(statement).all()
         return {report_id: speech_count for report_id, speech_count in rows}
 
+    def get_all_first_per_report_by_query_filtered(
+        self,
+        query: str,
+        parliament_number: Optional[int],
+        date_from: Optional[date],
+        date_to: Optional[date],
+        report_type: Optional[SearchReportType],
+        membership_ids: Optional[list[int]],
+        location_name: Optional[str],
+        excluded_speaker_patterns: tuple[str, ...],
+        excluded_report_ids: list[int],
+        report_ids: list[int],
+        sort: SearchSort,
+        speeches_per_report: int,
+    ) -> list[Speech]:
+        # NOTE: the matches of these reports are sorted directly, with no index order to follow, so a relevance search sorts on the distance itself
+        speech_ordering = _get_speech_ordering(
+            sort, get_rank_tsquery(query), True, False
+        )
+        position = (
+            func.row_number()
+            .over(partition_by=col(Speech.report_id), order_by=speech_ordering)
+            .label("position")
+        )
+        first_speeches = (
+            _get_with_report_required(
+                select(Speech.id, position), parliament_number is not None
+            )
+            .where(
+                *_get_query_filters(
+                    query,
+                    parliament_number,
+                    date_from,
+                    date_to,
+                    report_type,
+                    membership_ids,
+                    location_name,
+                    excluded_speaker_patterns,
+                    excluded_report_ids,
+                    report_ids,
+                )
+            )
+            .subquery()
+        )
+        statement = (
+            select(Speech)
+            .join(first_speeches, first_speeches.c.id == Speech.id)
+            .where(first_speeches.c.position <= speeches_per_report)
+            .order_by(first_speeches.c.position, col(Speech.report_id))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_report_id_to_speech_count_filtered(
         self,
         parliament_number: Optional[int],

@@ -783,6 +783,42 @@ def _get_first_speech_matches(
     return _SpeechMatches(speeches, len(speeches))
 
 
+# NOTE: the first speeches of each report come from their own read, so a report keeps its first matches however few of the counted matches it holds
+def _get_report_first_speech_groups(
+    query: str,
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[SearchReportType],
+    membership_ids: Optional[list[int]],
+    constituency: Optional[str],
+    excluded_report_ids: list[int],
+    page_report_ids: list[Optional[int]],
+    sort: SearchSort,
+    matches_per_report: int,
+    session: Session,
+) -> list[list[Speech]]:
+    report_id_to_speeches: dict[Optional[int], list[Speech]] = {
+        report_id: [] for report_id in page_report_ids
+    }
+    for speech in CRUDSpeech(session).get_all_first_per_report_by_query_filtered(
+        query,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        membership_ids,
+        constituency,
+        _get_excluded_speaker_patterns(constituency),
+        excluded_report_ids,
+        [report_id for report_id in page_report_ids if report_id is not None],
+        sort,
+        matches_per_report,
+    ):
+        report_id_to_speeches[speech.report_id].append(speech)
+    return list(report_id_to_speeches.values())
+
+
 def _get_speech_page_grouped_by_report(
     query: str,
     parliament_number: Optional[int],
@@ -823,12 +859,30 @@ def _get_speech_page_grouped_by_report(
             report_speeches.append(speech)
     report_speech_groups = list(report_id_to_speeches.values())
     page_start = (page - 1) * page_size
+    page_report_ids = list(report_id_to_speeches)[page_start : page_start + page_size]
+    if is_phrase_alone:
+        page_report_speech_groups = _get_report_first_speech_groups(
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            constituency,
+            excluded_report_ids,
+            page_report_ids,
+            sort,
+            matches_per_report,
+            session,
+        )
+    else:
+        page_report_speech_groups = report_speech_groups[
+            page_start : page_start + page_size
+        ]
     return _SpeechPage(
         [
             speech
-            for report_speeches in report_speech_groups[
-                page_start : page_start + page_size
-            ]
+            for report_speeches in page_report_speech_groups
             for speech in report_speeches
         ],
         first_speech_matches.match_count,
