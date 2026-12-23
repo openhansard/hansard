@@ -85,3 +85,7 @@ The lines above that say a failed database read leaves `#root` empty (reports, s
 ## Amendment, 20 December 2026
 
 Royce added two links to the home page text on 20 December 2026, to `/about/ai-assistants` and `/api/docs`, with the labels About uses. The AI citation rerun that day found that About's server text named the API but the home page's and Coverage's did not, and an assistant reads the home page first. The React home page shows neither link.
+
+## Amendment, 23 December 2026
+
+Royce extended server text to `/acts` and added three links to the home page text, to `/acts`, `/ministries` and `/organisations`. A report ChatGPT wrote about the site described the home page's server text as the home page and never mentioned Ministries or Organisations, which that text did not link. `/acts` was an empty page to a reader that runs no JavaScript. It now lists every Act as a link in the page's own two groups, Current and Repealed, with the code beside a title that two Acts share. The cost is reading the whole Acts list on every request. The React pages are unchanged.

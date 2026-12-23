@@ -1,5 +1,6 @@
 import json
 import re
+from collections import Counter
 from dataclasses import dataclass, replace
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -53,6 +54,7 @@ from schemas.act import (
     ActEntryData,
     ActEntryLinkedBillData,
     ActEntryReportData,
+    ActSummaryData,
     GetActResponse,
 )
 from schemas.coverage import GetCoverageResponse
@@ -577,6 +579,11 @@ _LATEST_MEMBERSHIP_PARLIAMENT_NUMBER = 15
 _SITTING_MEMBER_MARK = " (Sitting MP)"
 _PEOPLE_LINK_TEXT = "Members of Parliament"
 _PERSON_PATH = re.compile(r"^/people/(\d+)(?:-[^/]*)?$")
+_ACTS_PATH = "/acts"
+_ACTS_TITLE = "Acts"
+_CURRENT_ACTS_HEADING = "Current"
+_REPEALED_ACTS_HEADING = "Repealed"
+_ACT_CODE_PREFIX = "Code "
 _ACT_PATH = re.compile(r"^/acts/([^/]+)$")
 _ACT_SOURCE_NAME = "Singapore Statutes Online"
 _ACT_SEARCH_LINK_TEXT = "Search the reports on this Act"
@@ -1435,6 +1442,9 @@ def _get_home_html(
             f"<p>Search: {escape(search_example_url)}</p>",
             _SEARCH_FORM_HTML,
             f'<p><a href="{_PEOPLE_PATH}">{_PEOPLE_LINK_TEXT}</a></p>',
+            f'<p><a href="{_ACTS_PATH}">{_ACTS_TITLE}</a></p>',
+            f'<p><a href="{_MINISTRIES_PATH}">{_MINISTRIES_TITLE}</a></p>',
+            f'<p><a href="{_ORGANISATIONS_PATH}">{_ORGANISATIONS_TITLE}</a></p>',
             f'<p><a href="{_AI_ASSISTANTS_PATH}">{_AI_ASSISTANTS_LABEL}</a></p>',
             f'<p><a href="{_API_DOCS_PATH}">{_API_DOCS_LABEL}</a></p>',
             f"<h2>{_PARLIAMENTS_HEADING}</h2>",
@@ -3261,6 +3271,59 @@ def _get_person_page_text_html(person_id: int) -> str:
         return _NO_PAGE_TEXT
 
 
+def _get_shared_act_titles(acts: list[ActSummaryData]) -> set[str]:
+    title_to_count = Counter(act.title for act in acts)
+    return {title for title, count in title_to_count.items() if count > 1}
+
+
+def _get_act_item_html(act: ActSummaryData, shared_titles: set[str]) -> str:
+    link = _get_link_html(f"{_ACTS_PATH}/{act.sso_code}", act.title)
+    if act.title not in shared_titles:
+        return f"<li>{link}</li>"
+    return f"<li>{link}<br>{_ACT_CODE_PREFIX}{escape(act.sso_code)}</li>"
+
+
+def _get_act_group_lines(
+    heading: str, acts: list[ActSummaryData], shared_titles: set[str]
+) -> list[str]:
+    return [
+        f"<h2>{escape(heading)} ({len(acts):,})</h2>",
+        "<ul>",
+        *[_get_act_item_html(act, shared_titles) for act in acts],
+        "</ul>",
+    ]
+
+
+# NOTE: the two groups and the code beside a shared title are the tabs and rows of app/src/routes/acts.index.tsx
+def _get_acts_html(acts: list[ActSummaryData]) -> str:
+    shared_titles = _get_shared_act_titles(acts)
+    return _LINE_SEPARATOR.join(
+        [
+            _PAGE_TEXT_START,
+            f"<h1>{_ACTS_TITLE}</h1>",
+            *_get_act_group_lines(
+                _CURRENT_ACTS_HEADING,
+                [act for act in acts if act.repeal_status is None],
+                shared_titles,
+            ),
+            *_get_act_group_lines(
+                _REPEALED_ACTS_HEADING,
+                [act for act in acts if act.repeal_status is not None],
+                shared_titles,
+            ),
+            "</main>",
+        ]
+    )
+
+
+def _get_acts_page_text_html() -> str:
+    try:
+        with Session(engine) as session:
+            return _get_acts_html(act_service.get_all_acts(session).acts)
+    except DataError:
+        return _NO_PAGE_TEXT
+
+
 def _get_act_page_text_html(sso_code: str) -> str:
     try:
         with Session(engine) as session:
@@ -4351,6 +4414,8 @@ def get_page_text_html(
     person_match = _PERSON_PATH.match(path)
     if person_match is not None and preview.is_found:
         return _get_person_page_text_html(int(person_match.group(1)))
+    if path == _ACTS_PATH:
+        return _get_acts_page_text_html()
     act_match = _ACT_PATH.match(path)
     if act_match is not None and preview.is_found:
         return _get_act_page_text_html(act_match.group(1))
