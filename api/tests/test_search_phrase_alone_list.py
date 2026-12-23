@@ -11,7 +11,7 @@ from utils.search_query import SearchQueryTerm
 _PAGE_SIZE = 20
 _SPEECHES_PER_REPORT = 3
 _FIRST_MATCH_COUNT = 101
-# NOTE: reports 1 to 15 hold six matches each, so the first 101 matches reach report 22 and hold only one match of report 20
+# NOTE: reports 1 to 15 hold six matches each, so the first 100 matches reach report 21 and hold only one match of report 20, and report 22 holds only the 101st match, the one past the cap
 _REPORT_ID_PER_MATCH = (
     [report_id for report_id in range(1, 16) for _ in range(6)]
     + [16, 16, 17, 17, 18, 18, 19, 19, 20, 21, 22]
@@ -103,7 +103,7 @@ def test_a_capped_phrase_keeps_the_speeches_per_report_of_its_default_view(
     assert page.match_count == _FIRST_MATCH_COUNT
 
 
-def test_a_capped_phrase_reads_on_until_load_more_reaches_the_last_report(
+def test_a_capped_phrase_lists_the_reports_of_its_first_100_matches_and_no_others(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     speech_table = _FakeSpeechTable(_REPORT_ID_PER_MATCH)
@@ -111,9 +111,11 @@ def test_a_capped_phrase_reads_on_until_load_more_reaches_the_last_report(
     first_page = _get_page(monkeypatch, speech_table, 1)
     second_page = _get_page(monkeypatch, speech_table, 2)
 
+    assert {speech.report_id for speech in first_page.speeches} == set(range(1, 21))
     assert first_page.is_next_page_available
-    assert {speech.report_id for speech in second_page.speeches} == set(range(21, 31))
+    assert {speech.report_id for speech in second_page.speeches} == {21}
     assert not second_page.is_next_page_available
+    assert speech_table.match_limits == [_FIRST_MATCH_COUNT] * 2
 
 
 def test_a_phrase_with_fewer_matches_than_the_first_read_is_counted_exactly(
