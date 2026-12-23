@@ -914,8 +914,8 @@ class CRUDSpeech:
             excluded_report_ids,
             None,
         )
-        # NOTE: the Parliament's date range too, as the count has it, so the rum index on transcript_tsv and sitting_date reads only that span
-        if parliament_number is not None:
+        # NOTE: the Parliament's date range too, as the count has it, so the rum index on transcript_tsv and sitting_date reads only that span; not by relevance, where that index cannot test the phrase and read 18,484 pages for minister is the minister in the 14th Parliament against 1,376 for the whole record
+        if parliament_number is not None and sort != SearchSort.RELEVANCE:
             query_filters.extend(
                 _get_parliament_sitting_date_filters(parliament_number)
             )
