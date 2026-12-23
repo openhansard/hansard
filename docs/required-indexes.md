@@ -56,6 +56,7 @@ The superseded October plans, timings, and per-table local plans live in the [la
 | `ix_report_search_word_lexeme` | `report_search_word` | `UNIQUE (lexeme)` | `d4a91c7e5b28`, `f8a4c2e19b37` | `GET /search/report-matches` candidate lookup and mention counts for every search except a wildcard group without plain words beside it or a person search, document frequency, and concurrent refresh. |
 | `ix_report_search_fact_report_id` | `report_search_fact` | `UNIQUE (report_id)` | `a7c3e5f1b92d`, `b6e1d9a4c0f2` | `GET /search/report-matches` fact rows (length, date, title, Parliament number, report type) of a word search: one scan of the view, cut by the filters in a CTE or joined on `report_id + 0` when unfiltered, the phrase check's lookup of listed reports' lengths and titles (`report_id = ANY`), and concurrent refresh. |
 | `ix_report_search_wildcard_word_word` | `report_search_wildcard_word` | `UNIQUE (word)` | `b3d7e1f90a26` | `GET /search/report-matches` wildcard words: a range of words by their first letters, and concurrent refresh. |
+| `report_search_word_mask_pkey` | `report_search_word_mask` | `PRIMARY KEY (lexeme)` | `d7e2a9c4f1b6` | `GET /search/report-matches` phrase masks: one row of the arrays for each word of a quoted phrase, found by the lexeme's stem. |
 
 ### Report links, leave, seats, bills, Acts, offices, attached files, divisions, and minutes
 
