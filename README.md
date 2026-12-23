@@ -3,7 +3,7 @@
   <img alt="Open Hansard" src="docs/images/banner-light.svg">
 </picture>
 
-Open Hansard is a free, independent, and unofficial website for searching and exploring Singapore's parliamentary record since 1955.
+Open Hansard is a free, unofficial website for searching and exploring Singapore's parliamentary record since 1955.
 
 This repository holds the website and its read-only API. A separate project, [hansard-scraper](https://github.com/openhansard/hansard-scraper), collects and processes the records.
 
