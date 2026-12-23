@@ -37,6 +37,7 @@ _EXCLUDED_PREFIX = "-"
 _HYPHEN = "-"
 _WEBSEARCH_OR = " OR "
 _WORD_SEPARATOR = " "
+_NO_CITATIONS: frozenset[str] = frozenset()
 _TOKEN = re.compile(r'(-?)"([^"]*)"?|[^\s"]+')
 _HYPHEN_BETWEEN_LETTERS = re.compile(r"(?<=[^\W\d_])-(?=[^\W\d_])")
 _WORD_EDGE = re.compile(r"^[\W_]+|[\W_]+$")
@@ -375,10 +376,12 @@ def _is_inside_quotes(text: str, position: int) -> bool:
     return text.count(_QUOTE, 0, position) % 2 == 1
 
 
+def _get_spelled_out_citation_words(citation: re.Match[str]) -> str:
+    return _get_provision_word(citation.group(1)) + _WORD_SEPARATOR + citation.group(2)
+
+
 def _get_spelled_out_provision_citation(citation: re.Match[str]) -> str:
-    spelled_out_citation = (
-        _get_provision_word(citation.group(1)) + _WORD_SEPARATOR + citation.group(2)
-    )
+    spelled_out_citation = _get_spelled_out_citation_words(citation)
     # NOTE: Hansard prints "section 33B" where a lawyer writes "s 33B", and "s" is a stop word, so the citation is spelled out; outside quotes it becomes a phrase of its own, or it would match 33B anywhere in the paragraph
     if _is_inside_quotes(citation.string, citation.start()):
         return spelled_out_citation
@@ -419,15 +422,19 @@ def _get_split_slash_joined_word(slash_joined_word: re.Match[str]) -> str:
     return _QUOTE + split_word + _QUOTE
 
 
+def _get_query_with_exact_words_quoted(query: str) -> str:
+    return _A_STAR_NAME.sub(
+        _get_exact_a_star_name,
+        _EXACT_WORD_MARK.sub(_get_exact_word, _CURLY_QUOTES.sub(_QUOTE, query)),
+    )
+
+
 def _get_query_to_parse(query: str) -> str:
     return _SLASH_JOINED_WORD.sub(
         _get_split_slash_joined_word,
         _PROVISION_CITATION.sub(
             _get_spelled_out_provision_citation,
-            _A_STAR_NAME.sub(
-                _get_exact_a_star_name,
-                _EXACT_WORD_MARK.sub(_get_exact_word, _CURLY_QUOTES.sub(_QUOTE, query)),
-            ),
+            _get_query_with_exact_words_quoted(query),
         ),
     )
 
@@ -1531,8 +1538,22 @@ def _get_left_out_unit(excluded_unit: SearchQueryExcludedUnit) -> ReportSearchUn
     )
 
 
-def _is_required_term(term: SearchQueryTerm) -> bool:
-    return term.is_quoted or term.is_wildcard or term.is_required
+def _get_spelled_out_citations(query: str) -> frozenset[str]:
+    query_with_exact_words_quoted = _get_query_with_exact_words_quoted(query)
+    return frozenset(
+        _get_spelled_out_citation_words(citation).lower()
+        for citation in _PROVISION_CITATION.finditer(query_with_exact_words_quoted)
+        if not _is_inside_quotes(query_with_exact_words_quoted, citation.start())
+    )
+
+
+def _is_required_term(term: SearchQueryTerm, counted_citations: frozenset[str]) -> bool:
+    if term.is_wildcard or term.is_required:
+        return True
+    return (
+        term.is_quoted
+        and _WORD_SEPARATOR.join(term.words).lower() not in counted_citations
+    )
 
 
 # NOTE: "most of the words" is more than half of the counted words: 1 of 1, 2 of 2, 2 of 3, 3 of 4
@@ -1543,7 +1564,9 @@ def _get_min_counted_unit_count(counted_unit_count: int) -> int:
 
 
 def _get_report_search_group(
-    group: SearchQueryGroup, websearch_query_to_tsquery_text: dict[str, str]
+    group: SearchQueryGroup,
+    websearch_query_to_tsquery_text: dict[str, str],
+    spelled_out_citations: frozenset[str],
 ) -> Optional[ReportSearchGroup]:
     proximity_terms = frozenset(
         term
@@ -1557,16 +1580,25 @@ def _get_report_search_group(
         for unit in (_get_term_unit(term, websearch_query_to_tsquery_text),)
         if unit is not None
     ]
+    # NOTE: a citation the search spelled out ("s 9A" read as "section 9A") counts as one of the words when a plain word stands beside it, because a debate on a Bill need not print the section it amends; alone it stays a phrase alone, which finds the same reports by the faster path
+    counted_citations = (
+        spelled_out_citations
+        if any(
+            not term.is_excluded and not _is_required_term(term, _NO_CITATIONS)
+            for term, _unit in term_units
+        )
+        else _NO_CITATIONS
+    )
     counted_units = tuple(
         unit
         for term, unit in term_units
-        if not term.is_excluded and not _is_required_term(term)
+        if not term.is_excluded and not _is_required_term(term, counted_citations)
     )
     required_units = (
         *(
             unit
             for term, unit in term_units
-            if not term.is_excluded and _is_required_term(term)
+            if not term.is_excluded and _is_required_term(term, counted_citations)
         ),
         *(
             _get_connector_unit(
@@ -1616,11 +1648,14 @@ def get_report_search_groups(
 ) -> tuple[ReportSearchGroup, ...]:
     if query.strip() == "":
         return (_ALL_REPORTS_GROUP,)
+    spelled_out_citations = _get_spelled_out_citations(query)
     return tuple(
         report_search_group
         for group in get_search_query_groups(query)
         for report_search_group in (
-            _get_report_search_group(group, websearch_query_to_tsquery_text),
+            _get_report_search_group(
+                group, websearch_query_to_tsquery_text, spelled_out_citations
+            ),
         )
         if report_search_group is not None
     )
