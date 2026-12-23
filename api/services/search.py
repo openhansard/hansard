@@ -744,6 +744,7 @@ def _get_first_speech_matches(
     report_ids: Optional[list[int]],
     sort: SearchSort,
     page_end_report_count: int,
+    match_limit: int,
     is_phrase_alone: bool,
     session: Session,
 ) -> _SpeechMatches:
@@ -758,7 +759,7 @@ def _get_first_speech_matches(
             constituency,
             excluded_report_ids,
             report_ids,
-            _MAX_COUNTED_MATCHES + 1,
+            match_limit,
             0,
             page_end_report_count,
             is_phrase_alone,
@@ -775,12 +776,70 @@ def _get_first_speech_matches(
         excluded_report_ids,
         report_ids,
         sort,
-        _MAX_COUNTED_MATCHES + 1,
+        match_limit,
         0,
         is_phrase_alone,
         session,
     )
     return _SpeechMatches(speeches, len(speeches))
+
+
+# NOTE: a quoted phrase alone reads its first 101 matches, which fill the page with their reports for a common phrase, and reads on to the 1,001 a page is cut from only when they do not; the page's last report and one more tell whether there is a next page
+def _get_first_speech_matches_filling_page(
+    query: str,
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[SearchReportType],
+    membership_ids: Optional[list[int]],
+    constituency: Optional[str],
+    excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
+    sort: SearchSort,
+    page_end_report_count: int,
+    is_phrase_alone: bool,
+    session: Session,
+) -> _SpeechMatches:
+    if is_phrase_alone:
+        first_match_limit = _PHRASE_ALONE_MAX_COUNTED_MATCHES + 1
+        first_speech_matches = _get_first_speech_matches(
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            constituency,
+            excluded_report_ids,
+            report_ids,
+            sort,
+            page_end_report_count,
+            first_match_limit,
+            is_phrase_alone,
+            session,
+        )
+        if (
+            len(first_speech_matches.speeches) < first_match_limit
+            or len({speech.report_id for speech in first_speech_matches.speeches})
+            > page_end_report_count
+        ):
+            return first_speech_matches
+    return _get_first_speech_matches(
+        query,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        membership_ids,
+        constituency,
+        excluded_report_ids,
+        report_ids,
+        sort,
+        page_end_report_count,
+        _MAX_COUNTED_MATCHES + 1,
+        is_phrase_alone,
+        session,
+    )
 
 
 # NOTE: the first speeches of each report come from their own read, so a report keeps its first matches however few of the counted matches it holds
@@ -836,7 +895,7 @@ def _get_speech_page_grouped_by_report(
     is_phrase_alone: bool,
     session: Session,
 ) -> _SpeechPage:
-    first_speech_matches = _get_first_speech_matches(
+    first_speech_matches = _get_first_speech_matches_filling_page(
         query,
         parliament_number,
         date_from,
