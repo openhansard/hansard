@@ -85,12 +85,10 @@ _CACHE_TTL_SECONDS = 60 * 60
 _CACHE_MAX_ENTRIES = 500
 _EMPTY_ANCHOR = ""
 _EMPTY_LABEL = ""
-_NOT_OFFICIAL = "This is not an official Parliament site."
-_UNOFFICIAL_TRANSCRIPT = "Unofficial transcript"
 _DEFAULT_TITLE = "Open Hansard"
 _DEFAULT_DESCRIPTION = (
     "A free, unofficial archive of Singapore's Hansard since 1955. "
-    "Search by MP, constituency, or date. Not an official Parliament site."
+    "Search by MP, constituency, or date."
 )
 _HOME_TITLE = "Open Hansard: search Singapore Parliament debates since 1955"
 _PERSON_TITLE_SUFFIX = "speeches in Parliament"
@@ -875,8 +873,8 @@ def _get_speech_preview(
         }
     )
     return PreviewData(
-        title=f"{_UNOFFICIAL_TRANSCRIPT}: {_get_speech_title(linked_speech, report)}",
-        description=f"{get_transcript_quote(linked_speech.transcript)} {_NOT_OFFICIAL}",
+        title=_get_speech_title(linked_speech, report),
+        description=get_transcript_quote(linked_speech.transcript),
         preview_type=PreviewType.ARTICLE,
         path=f"{_get_report_path(report.report_id)}?{query}",
         is_found=True,
