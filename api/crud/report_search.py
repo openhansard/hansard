@@ -303,6 +303,21 @@ def _get_report_vector_filters(
     ]
 
 
+# NOTE: a report's vector joins its title and all its paragraphs, so it holds every word of the member's paragraphs, which the match filters check; it is still needed for a word left out of the whole report, and with a Ministry, Act or asked-by list, which is checked on each report the vector lets through
+def _get_member_report_vector_filters(
+    group: ReportSearchGroup,
+    report_ids: Optional[list[int]],
+    max_prefilter_combination_count: int,
+) -> list[ColumnElement]:
+    if (
+        report_ids is not None
+        or group.is_required_wording_check_skipped
+        or any(not unit.is_paragraph_scoped for unit in group.excluded_units)
+    ):
+        return _get_report_vector_filters(group, max_prefilter_combination_count)
+    return []
+
+
 # NOTE: with a person the words count only in that member's own paragraphs, pooled within each report, and the report's length is the length of those paragraphs
 def _get_member_paragraphs(
     group: ReportSearchGroup, membership_ids: list[int]
@@ -844,8 +859,8 @@ def _get_candidates(
 ) -> Subquery:
     # NOTE: OFFSET 0 keeps the subquery whole, so word counts or found vectors are built once per report rather than in every check that reads them
     if membership_ids is not None:
-        report_vector_filters = _get_report_vector_filters(
-            group, max_prefilter_combination_count
+        report_vector_filters = _get_member_report_vector_filters(
+            group, report_ids, max_prefilter_combination_count
         )
         member_paragraphs = _get_member_paragraphs(group, membership_ids)
         statement = (
@@ -1483,10 +1498,11 @@ class CRUDReportSearch:
             _is_group_word_read(group, membership_ids, is_word_row_read)
             for group in groups_with_routing
         ]
-        has_window_count = all(group_word_reads)
+        is_every_group_word_read = all(group_word_reads)
         report_search_figures = _get_report_search_figures(
-            max_character_count, has_window_count
+            max_character_count, is_every_group_word_read
         )
+        has_window_count = is_every_group_word_read or membership_ids is not None
         matches = union_all(
             *[
                 _get_scored_group_report_ids(
@@ -1536,7 +1552,7 @@ class CRUDReportSearch:
             return ReportMatchIds(
                 report_ids=list(self.session.exec(statement).all()), match_count=None
             )
-        # NOTE: the window count is taken over every matched report before the limit, so a search read from the word rows needs no separate count statement
+        # NOTE: the window count is taken over every matched report before the limit, so a search read from the word rows needs no separate count statement, and a person's search no second pass that pools the member's paragraphs again
         counted_statement = (
             select(
                 best_matches.c.report_id,
