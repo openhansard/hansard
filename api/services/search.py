@@ -13,6 +13,7 @@ from crud.person import CRUDPerson
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.report_search import CRUDReportSearch, ReportMatchIds
+from crud.report_search_word_mask import CRUDReportSearchWordMask
 from crud.speech import CRUDSpeech
 from database.person import Person
 from database.report import Report
@@ -48,6 +49,7 @@ from schemas.search import (
 )
 from utils.markdown_text import strip_markdown
 from utils.person_slug import get_person_slug
+from utils.phrase_masks import get_phrase_word_masks, is_phrase_masked
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.search_query import (
     ReportSearchGroup,
@@ -1569,6 +1571,26 @@ def _get_phrase_walk_match_ids(
     )
 
 
+# NOTE: a report whose bits for a word of the phrase lack what the phrase puts beside that word cannot hold the phrase, so it is dropped before any paragraph is read; the bits are kept in report_search_word_mask for the lexemes of 3,000 reports or more, and only for a phrase of plain ASCII words
+def _get_report_ids_that_may_hold_phrase(
+    unit_words: tuple[str, ...], ranked_report_ids: list[int], session: Session
+) -> list[int]:
+    if not is_phrase_masked(unit_words):
+        return ranked_report_ids
+    report_ids_without_phrase = set(
+        CRUDReportSearchWordMask(
+            session
+        ).get_all_report_ids_by_report_ids_and_phrase_word_masks_not_matching(
+            ranked_report_ids, get_phrase_word_masks(unit_words)
+        )
+    )
+    return [
+        report_id
+        for report_id in ranked_report_ids
+        if report_id not in report_ids_without_phrase
+    ]
+
+
 # NOTE: a phrase alone scores the same whether or not its wording is checked, so the reports are ranked first and the wording is checked after; a phrase in 1,000 reports or fewer, or in 500 paragraphs or fewer where that is asked, is checked in full and counted exactly, and any other is walked down the ranking only as far as the page and the count need; None sends a search that is not one phrase to the full check
 def _get_phrase_rank_first_match_ids(
     report_search_groups: tuple[ReportSearchGroup, ...],
@@ -1623,6 +1645,14 @@ def _get_phrase_rank_first_match_ids(
         )
         ranked_report_ids = list(report_id_to_sitting_date)
     unit = report_search_groups[0].required_units[0]
+    ranked_report_ids = _get_report_ids_that_may_hold_phrase(
+        unit.terms[0].words, ranked_report_ids, session
+    )
+    report_id_to_sitting_date = {
+        report_id: report_id_to_sitting_date[report_id]
+        for report_id in ranked_report_ids
+        if report_id in report_id_to_sitting_date
+    }
     confirmed_report_ids = None
     if len(ranked_report_ids) <= _MAX_COUNTED_MATCHES:
         confirmed_report_ids = CRUDReportSearch(

@@ -26,6 +26,7 @@ _WEBSEARCH_QUERY_TO_TSQUERY_TEXT = {
     '"prime minister"': "'prime' <-> 'minist'",
     '"that the minister"': "'minist'",
     '"finance minister"': "'financ' <-> 'minist'",
+    '"café minister"': "'café' <-> 'minist'",
     "tax": "'tax'",
     "prime": "'prime'",
     "minister": "'minist'",
@@ -155,6 +156,21 @@ class _FakeReportSearch:
         ]
 
 
+class _FakeReportSearchWordMask:
+    # NOTE: stands in for the mask table, with the reports whose bits lack what the phrase needs
+    report_ids_without_phrase: list[int] = []
+    read_report_id_counts: list[int] = []
+
+    def __init__(self, session: Session):
+        self.session = session
+
+    def get_all_report_ids_by_report_ids_and_phrase_word_masks_not_matching(
+        self, report_ids: list[int], phrase_word_masks: object
+    ) -> list[int]:
+        self.read_report_id_counts.append(len(report_ids))
+        return self.report_ids_without_phrase
+
+
 def _route(
     monkeypatch: pytest.MonkeyPatch,
     candidate_count: int,
@@ -167,7 +183,15 @@ def _route(
     report_ids: Optional[list[int]] = None,
     few_paragraph_report_ids: Optional[list[int]] = None,
     query: str = '"prime minister"',
+    report_ids_without_phrase: Optional[list[int]] = None,
 ) -> search_service.ReportMatchIds:
+    _FakeReportSearchWordMask.report_ids_without_phrase = (
+        report_ids_without_phrase or []
+    )
+    _FakeReportSearchWordMask.read_report_id_counts = []
+    monkeypatch.setattr(
+        search_service, "CRUDReportSearchWordMask", _FakeReportSearchWordMask
+    )
     _FakeReportSearch.few_paragraph_report_ids = few_paragraph_report_ids
     _FakeReportSearch.paragraph_filters = []
     _FakeReportSearch.paragraph_limits = []
@@ -278,6 +302,54 @@ def test_a_list_that_runs_out_before_the_goal_gives_the_exact_count(
         500,
         100,
     ]
+
+
+def test_a_report_the_masks_drop_is_never_checked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dropped = [
+        report_id for report_id in range(1, _CANDIDATE_COUNT + 1) if report_id % 2
+    ]
+    confirmed = {
+        report_id for report_id in range(1, _CANDIDATE_COUNT + 1) if not report_id % 2
+    }
+
+    matched = _route(
+        monkeypatch, _CANDIDATE_COUNT, confirmed, report_ids_without_phrase=dropped
+    )
+
+    assert matched.report_ids == _get_expected_page(confirmed, _CANDIDATE_COUNT)
+    assert _FakeReportSearchWordMask.read_report_id_counts == [_CANDIDATE_COUNT]
+    assert not set(dropped) & {
+        report_id
+        for report_ids in _FakeReportSearch.checked_report_ids
+        for report_id in report_ids
+    }
+
+
+def test_the_masks_leave_a_list_of_1000_or_fewer_survivors_counted_exactly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    survivors = set(range(1, 801))
+    dropped = list(range(801, _CANDIDATE_COUNT + 1))
+
+    matched = _route(
+        monkeypatch, _CANDIDATE_COUNT, survivors, report_ids_without_phrase=dropped
+    )
+
+    assert matched.match_count == len(survivors)
+    assert matched.count_cap is None
+    assert _FakeReportSearch.checked_report_ids == [list(range(1, 801))]
+
+
+def test_a_phrase_with_a_letter_outside_ascii_never_reads_the_masks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    confirmed = set(range(1, 51))
+
+    _route(monkeypatch, 60, confirmed, query='"café minister"')
+
+    assert _FakeReportSearchWordMask.read_report_id_counts == []
 
 
 def test_1000_or_fewer_candidates_are_checked_once_over_the_live_match(
@@ -521,6 +593,9 @@ def test_the_ranking_gets_the_search_own_filters(
         )
 
     monkeypatch.setattr(search_service, "CRUDReportSearch", _FakeReportSearch)
+    monkeypatch.setattr(
+        search_service, "CRUDReportSearchWordMask", _FakeReportSearchWordMask
+    )
     monkeypatch.setattr(search_service, "_get_report_words_match_ids", rank)
     filters = (
         14,
