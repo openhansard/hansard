@@ -890,6 +890,44 @@ class CRUDSpeech:
         )
         return list(self.session.exec(statement).all())
 
+    # NOTE: the first `limit` matches the plan finds, which it finds as it did before the ordered read, and only those sorted into the page's order, so a phrase with `limit` matches or fewer is read once and comes back whole, and one with more shows it by returning `limit` of them
+    def get_all_limited_before_ordering_by_query_filtered(
+        self,
+        query: str,
+        parliament_number: Optional[int],
+        date_from: Optional[date],
+        date_to: Optional[date],
+        report_type: Optional[SearchReportType],
+        excluded_report_ids: list[int],
+        sort: SearchSort,
+        limit: int,
+    ) -> list[Speech]:
+        limited_speech_ids = (
+            _get_with_report_required(select(Speech.id), parliament_number is not None)
+            .where(
+                *_get_query_filters(
+                    query,
+                    parliament_number,
+                    date_from,
+                    date_to,
+                    report_type,
+                    None,
+                    None,
+                    (),
+                    excluded_report_ids,
+                    None,
+                )
+            )
+            .limit(limit)
+            .subquery()
+        )
+        statement = (
+            select(Speech)
+            .join(limited_speech_ids, limited_speech_ids.c.id == Speech.id)
+            .order_by(*_get_speech_ordering(sort, get_rank_tsquery(query), True, False))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_report_id_to_speech_count_filtered(
         self,
         parliament_number: Optional[int],

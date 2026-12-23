@@ -6,6 +6,7 @@ from sqlmodel import Session
 from database.speech import Speech
 from enums import ReportType, SearchSort
 from services import search as search_service
+from utils.search_query import SearchQueryTerm
 
 _PAGE_SIZE = 20
 _SPEECHES_PER_REPORT = 3
@@ -82,6 +83,7 @@ def _get_page(
         page,
         _PAGE_SIZE,
         _SPEECHES_PER_REPORT,
+        None,
         True,
         Session(),
     )
@@ -127,12 +129,101 @@ def test_a_phrase_with_fewer_matches_than_the_first_read_is_counted_exactly(
 
 
 def test_a_search_with_a_report_list_is_not_a_phrase_alone() -> None:
-    assert not search_service._is_speech_phrase_alone(
-        '"prime minister"', None, [1], Session()
+    assert (
+        search_service._get_speech_phrase_alone_term(
+            '"prime minister"', None, [1], Session()
+        )
+        is None
     )
 
 
 def test_a_search_with_no_quote_is_not_a_phrase_alone() -> None:
-    assert not search_service._is_speech_phrase_alone(
-        "prime minister", None, None, Session()
+    assert (
+        search_service._get_speech_phrase_alone_term(
+            "prime minister", None, None, Session()
+        )
+        is None
     )
+
+
+_TWO_WORD_PHRASE = SearchQueryTerm(
+    words=("minister", "minister"), is_quoted=True, is_excluded=False
+)
+_ONE_WORD_PHRASE = SearchQueryTerm(
+    words=("is", "the", "minister"), is_quoted=True, is_excluded=False
+)
+
+
+def _get_rare_speeches(
+    monkeypatch: pytest.MonkeyPatch,
+    report_id_per_match: list[int],
+    phrase_alone_term: SearchQueryTerm | None,
+) -> list[Speech] | None:
+    speech_table = _FakeSpeechTable(report_id_per_match)
+    monkeypatch.setattr(search_service, "CRUDSpeech", speech_table)
+    speech_table.get_all_limited_before_ordering_by_query_filtered = (  # pyright: ignore[reportAttributeAccessIssue]
+        lambda *args: speech_table.speeches[: args[-1]]
+    )
+    return search_service._get_rare_phrase_speeches(
+        phrase_alone_term,
+        '"minister is the minister"',
+        None,
+        None,
+        None,
+        None,
+        [],
+        SearchSort.DATE,
+        Session(),
+    )
+
+
+def test_a_phrase_of_100_matches_or_fewer_is_answered_from_its_first_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rare_speeches = _get_rare_speeches(monkeypatch, [1] * 100, _TWO_WORD_PHRASE)
+
+    assert rare_speeches is not None
+    assert len(rare_speeches) == 100
+
+
+def test_a_phrase_of_more_than_100_matches_is_left_to_the_walk(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert _get_rare_speeches(monkeypatch, [1] * 300, _TWO_WORD_PHRASE) is None
+
+
+def test_a_phrase_of_one_indexed_word_is_not_read_ahead_of_the_walk(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert _get_rare_speeches(monkeypatch, [1] * 10, _ONE_WORD_PHRASE) is None
+
+
+def test_a_rare_phrase_keeps_its_exact_count_and_its_page_of_reports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    speech_table = _FakeSpeechTable([report_id for report_id in range(1, 31)] * 3)
+    monkeypatch.setattr(search_service, "CRUDSpeech", speech_table)
+
+    page = search_service._get_speech_page_grouped_by_report(
+        '"minister is the minister"',
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        [],
+        None,
+        SearchSort.OLDEST,
+        2,
+        _PAGE_SIZE,
+        _SPEECHES_PER_REPORT,
+        speech_table.speeches[:90],
+        False,
+        Session(),
+    )
+
+    assert speech_table.match_limits == []
+    assert page.match_count == 90
+    assert {speech.report_id for speech in page.speeches} == set(range(21, 31))
+    assert not page.is_next_page_available

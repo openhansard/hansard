@@ -51,6 +51,7 @@ from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.search_query import (
     ReportSearchGroup,
+    SearchQueryTerm,
     get_indexed_word_count,
     get_report_search_groups,
     get_report_search_websearch_queries,
@@ -669,9 +670,18 @@ def _get_speech_page(
     sort: SearchSort,
     page: int,
     page_size: int,
+    rare_phrase_speeches: Optional[list[Speech]],
     is_phrase_alone: bool,
     session: Session,
 ) -> _SpeechPage:
+    if rare_phrase_speeches is not None:
+        page_start = (page - 1) * page_size
+        speeches = rare_phrase_speeches[page_start : page_start + page_size + 1]
+        return _SpeechPage(
+            speeches[:page_size],
+            len(rare_phrase_speeches),
+            len(speeches) > page_size and page < MAX_SEARCH_PAGE,
+        )
     if sort == SearchSort.DATE and not _is_query_without_search_words(query):
         newest_first_speech_matches = _get_newest_first_speech_matches(
             query,
@@ -892,23 +902,28 @@ def _get_speech_page_grouped_by_report(
     page: int,
     page_size: int,
     matches_per_report: int,
+    rare_phrase_speeches: Optional[list[Speech]],
     is_phrase_alone: bool,
     session: Session,
 ) -> _SpeechPage:
-    first_speech_matches = _get_first_speech_matches_filling_page(
-        query,
-        parliament_number,
-        date_from,
-        date_to,
-        report_type,
-        membership_ids,
-        constituency,
-        excluded_report_ids,
-        report_ids,
-        sort,
-        page * page_size,
-        is_phrase_alone,
-        session,
+    first_speech_matches = (
+        _SpeechMatches(rare_phrase_speeches, len(rare_phrase_speeches))
+        if rare_phrase_speeches is not None
+        else _get_first_speech_matches_filling_page(
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            constituency,
+            excluded_report_ids,
+            report_ids,
+            sort,
+            page * page_size,
+            is_phrase_alone,
+            session,
+        )
     )
     report_id_to_speeches: dict[Optional[int], list[Speech]] = {}
     # NOTE: the reports come from the first 1,000 matches, the number total_count stops at, so the last page ends where "Showing the first 1,000" says it does
@@ -1035,21 +1050,52 @@ def _get_speech_date_range(
     )
 
 
-# NOTE: a quoted phrase with nothing else in the search, as Report matches reads one; the words are looked up only when the query holds a quote
-def _is_speech_phrase_alone(
+# NOTE: the quoted phrase of a search with nothing else in it, as Report matches reads one; the words are looked up only when the query holds a quote
+def _get_speech_phrase_alone_term(
     query: str,
     membership_ids: Optional[list[int]],
     report_ids: Optional[list[int]],
     session: Session,
-) -> bool:
+) -> Optional[SearchQueryTerm]:
     if report_ids is not None or not is_quote_in_query(query):
-        return False
-    return _is_phrase_alone(
-        get_report_search_groups(
-            query, _get_websearch_query_to_tsquery_text(query, session)
-        ),
-        membership_ids,
+        return None
+    report_search_groups = get_report_search_groups(
+        query, _get_websearch_query_to_tsquery_text(query, session)
     )
+    if not _is_phrase_alone(report_search_groups, membership_ids):
+        return None
+    return report_search_groups[0].required_units[0].terms[0]
+
+
+# NOTE: a phrase of two indexed words or more is read once, up to 101 matches with the plan's own scans and sorted, and answers from that read when it holds 100 or fewer, so a rare phrase of common words keeps the read it had, where the walk of the rum index took 6.2 s for minister is the minister, 7 matches, oldest first, against 0.2 s, by reading every speech holding minister; the index narrows such a phrase, and cannot narrow a phrase of one indexed word, which Report matches walks without asking and which a read before the walk would only read twice. None sends the search to the walk, or to the read it had
+def _get_rare_phrase_speeches(
+    phrase_alone_term: Optional[SearchQueryTerm],
+    query: str,
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[SearchReportType],
+    excluded_report_ids: list[int],
+    sort: SearchSort,
+    session: Session,
+) -> Optional[list[Speech]]:
+    if phrase_alone_term is None or get_indexed_word_count(phrase_alone_term) <= 1:
+        return None
+    first_speeches = CRUDSpeech(
+        session
+    ).get_all_limited_before_ordering_by_query_filtered(
+        query,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        excluded_report_ids,
+        sort,
+        _PHRASE_ALONE_MAX_COUNTED_MATCHES + 1,
+    )
+    if len(first_speeches) > _PHRASE_ALONE_MAX_COUNTED_MATCHES:
+        return None
+    return first_speeches
 
 
 def search_speeches(
@@ -1081,9 +1127,21 @@ def search_speeches(
             excluded_report_ids,
             session,
         )
-        is_phrase_alone = _is_speech_phrase_alone(
+        phrase_alone_term = _get_speech_phrase_alone_term(
             query, membership_ids, report_ids, session
         )
+        rare_phrase_speeches = _get_rare_phrase_speeches(
+            phrase_alone_term,
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            excluded_report_ids,
+            sort,
+            session,
+        )
+        is_phrase_alone = phrase_alone_term is not None and rare_phrase_speeches is None
         speech_date_range = _get_speech_date_range(
             parliament_number, date_from, date_to, sort, is_phrase_alone, session
         )
@@ -1101,6 +1159,7 @@ def search_speeches(
                 sort,
                 page,
                 page_size,
+                rare_phrase_speeches,
                 is_phrase_alone,
                 session,
             )
@@ -1119,6 +1178,7 @@ def search_speeches(
                 page,
                 page_size,
                 matches_per_report,
+                rare_phrase_speeches,
                 is_phrase_alone,
                 session,
             )
