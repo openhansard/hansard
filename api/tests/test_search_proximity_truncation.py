@@ -175,6 +175,7 @@ def _get_count(session: Session, query: str) -> int:
         report_ids=None,
         limit=_COUNT_LIMIT,
         is_planned_for_every_match=False,
+        is_index_walked=False,
     )
 
 
@@ -193,6 +194,7 @@ def _get_page_speech_ids(session: Session, query: str, sort: SearchSort) -> list
         sort=sort,
         limit=_PAGE_SIZE,
         offset=0,
+        is_index_walked=False,
     )
     return [speech.id for speech in page]
 

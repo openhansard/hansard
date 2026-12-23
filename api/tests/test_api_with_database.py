@@ -147,6 +147,7 @@ def test_a_quoted_search_returns_the_newest_matches() -> None:
             sort=SearchSort.DATE,
             limit=_SEARCH_PAGE_SIZE,
             offset=0,
+            is_index_walked=False,
         )
         # NOTE: index scans are off so the true rows come from a GIN bitmap scan, not from the rum index the search is checked against
         session.execute(text("SET LOCAL enable_indexscan = off"))

@@ -55,6 +55,7 @@ from utils.search_query import (
     get_report_search_groups,
     get_report_search_websearch_queries,
     is_query_only_excluded_words,
+    is_quote_in_query,
     is_stop_word_in_term,
 )
 from utils.sitting_date import ONE_DAY
@@ -319,6 +320,7 @@ def _get_newest_first_speech_matches(
     limit: int,
     offset: int,
     page_end_report_count: Optional[int],
+    is_phrase_alone: bool,
     session: Session,
 ) -> _SpeechMatches:
     # NOTE: newest first is the latest Parliament's matches and then the older ones, so each range is counted up to what is left of the cap to place the page's offset in it, and the walk stops once it holds the page and 1,001 matches, so a common word reads and sorts only the latest Parliament's matches; the cap grows to the page's end when a page size above 20 reaches past the 1,001st match
@@ -353,6 +355,7 @@ def _get_newest_first_speech_matches(
                 SearchSort.DATE,
                 limit - len(speeches),
                 0,
+                is_phrase_alone,
             )
             speeches.extend(range_speeches)
             match_count += len(range_speeches)
@@ -370,6 +373,7 @@ def _get_newest_first_speech_matches(
                 report_ids,
                 match_limit - match_count,
                 is_page_filled,
+                is_phrase_alone,
             )
             range_offset = max(offset - match_count, 0)
             if (
@@ -392,6 +396,7 @@ def _get_newest_first_speech_matches(
                         SearchSort.DATE,
                         limit - len(speeches),
                         range_offset,
+                        is_phrase_alone,
                     )
                 )
             match_count += range_match_count
@@ -413,6 +418,7 @@ def _get_speeches(
     sort: SearchSort,
     limit: int,
     offset: int,
+    is_phrase_alone: bool,
     session: Session,
 ) -> list[Speech]:
     if _is_query_without_search_words(query):
@@ -457,6 +463,7 @@ def _get_speeches(
         sort,
         limit,
         offset,
+        is_phrase_alone,
     )
 
 
@@ -512,6 +519,7 @@ def _get_speech_match_count(
     constituency: Optional[str],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
+    is_phrase_alone: bool,
     session: Session,
 ) -> int:
     if _is_query_without_search_words(query):
@@ -551,6 +559,7 @@ def _get_speech_match_count(
         0,
         0,
         None,
+        is_phrase_alone,
         session,
     ).match_count
 
@@ -653,6 +662,7 @@ def _get_speech_page(
     sort: SearchSort,
     page: int,
     page_size: int,
+    is_phrase_alone: bool,
     session: Session,
 ) -> _SpeechPage:
     if sort == SearchSort.DATE and not _is_query_without_search_words(query):
@@ -669,6 +679,7 @@ def _get_speech_page(
             page_size + 1,
             (page - 1) * page_size,
             None,
+            is_phrase_alone,
             session,
         )
         speeches = newest_first_speech_matches.speeches
@@ -687,6 +698,7 @@ def _get_speech_page(
             sort,
             page_size + 1,
             (page - 1) * page_size,
+            is_phrase_alone,
             session,
         )
         match_count = (
@@ -702,6 +714,7 @@ def _get_speech_page(
                 constituency,
                 excluded_report_ids,
                 report_ids,
+                is_phrase_alone,
                 session,
             )
         )
@@ -724,6 +737,7 @@ def _get_first_speech_matches(
     report_ids: Optional[list[int]],
     sort: SearchSort,
     page_end_report_count: int,
+    is_phrase_alone: bool,
     session: Session,
 ) -> _SpeechMatches:
     if sort == SearchSort.DATE and not _is_query_without_search_words(query):
@@ -740,6 +754,7 @@ def _get_first_speech_matches(
             _MAX_COUNTED_MATCHES + 1,
             0,
             page_end_report_count,
+            is_phrase_alone,
             session,
         )
     speeches = _get_speeches(
@@ -755,6 +770,7 @@ def _get_first_speech_matches(
         sort,
         _MAX_COUNTED_MATCHES + 1,
         0,
+        is_phrase_alone,
         session,
     )
     return _SpeechMatches(speeches, len(speeches))
@@ -774,6 +790,7 @@ def _get_speech_page_grouped_by_report(
     page: int,
     page_size: int,
     matches_per_report: int,
+    is_phrase_alone: bool,
     session: Session,
 ) -> _SpeechPage:
     first_speech_matches = _get_first_speech_matches(
@@ -788,6 +805,7 @@ def _get_speech_page_grouped_by_report(
         report_ids,
         sort,
         page * page_size,
+        is_phrase_alone,
         session,
     )
     report_id_to_speeches: dict[Optional[int], list[Speech]] = {}
@@ -840,6 +858,55 @@ def _get_speech_match_data(
     )
 
 
+def _get_websearch_query_to_tsquery_text(
+    query: str, session: Session
+) -> dict[str, str]:
+    websearch_queries = get_report_search_websearch_queries(query)
+    if websearch_queries == ():
+        return {}
+    return CRUDReportSearch(
+        session
+    ).get_websearch_query_to_tsquery_text_by_websearch_queries(list(websearch_queries))
+
+
+def _is_phrase_alone(
+    report_search_groups: tuple[ReportSearchGroup, ...],
+    membership_ids: Optional[list[int]],
+) -> bool:
+    if membership_ids is not None or len(report_search_groups) != 1:
+        return False
+    group = report_search_groups[0]
+    if group.counted_units != () or group.excluded_units != ():
+        return False
+    if len(group.required_units) != 1:
+        return False
+    unit = group.required_units[0]
+    return (
+        unit.is_paragraph_scoped
+        and unit.proximities == ()
+        and len(unit.terms) == 1
+        and unit.terms[0].is_quoted
+        and not unit.terms[0].is_wildcard
+    )
+
+
+# NOTE: a quoted phrase with nothing else in the search, as Report matches reads one; the words are looked up only when the query holds a quote
+def _is_speech_phrase_alone(
+    query: str,
+    membership_ids: Optional[list[int]],
+    report_ids: Optional[list[int]],
+    session: Session,
+) -> bool:
+    if report_ids is not None or not is_quote_in_query(query):
+        return False
+    return _is_phrase_alone(
+        get_report_search_groups(
+            query, _get_websearch_query_to_tsquery_text(query, session)
+        ),
+        membership_ids,
+    )
+
+
 def search_speeches(
     query: str,
     parliament_number: Optional[int],
@@ -869,6 +936,9 @@ def search_speeches(
             excluded_report_ids,
             session,
         )
+        is_phrase_alone = _is_speech_phrase_alone(
+            query, membership_ids, report_ids, session
+        )
         if matches_per_report is None:
             speech_page = _get_speech_page(
                 query,
@@ -883,6 +953,7 @@ def search_speeches(
                 sort,
                 page,
                 page_size,
+                is_phrase_alone,
                 session,
             )
         else:
@@ -900,6 +971,7 @@ def search_speeches(
                 page,
                 page_size,
                 matches_per_report,
+                is_phrase_alone,
                 session,
             )
         page_speeches = speech_page.speeches
@@ -1074,17 +1146,6 @@ def search_reports(
         )
 
 
-def _get_websearch_query_to_tsquery_text(
-    query: str, session: Session
-) -> dict[str, str]:
-    websearch_queries = get_report_search_websearch_queries(query)
-    if websearch_queries == ():
-        return {}
-    return CRUDReportSearch(
-        session
-    ).get_websearch_query_to_tsquery_text_by_websearch_queries(list(websearch_queries))
-
-
 def _get_report_words_match_ids(
     report_search_groups: tuple[ReportSearchGroup, ...],
     parliament_number: Optional[int],
@@ -1137,27 +1198,6 @@ def _get_report_words_match_ids(
             offset,
         ),
         match_count=None,
-    )
-
-
-def _is_phrase_alone(
-    report_search_groups: tuple[ReportSearchGroup, ...],
-    membership_ids: Optional[list[int]],
-) -> bool:
-    if membership_ids is not None or len(report_search_groups) != 1:
-        return False
-    group = report_search_groups[0]
-    if group.counted_units != () or group.excluded_units != ():
-        return False
-    if len(group.required_units) != 1:
-        return False
-    unit = group.required_units[0]
-    return (
-        unit.is_paragraph_scoped
-        and unit.proximities == ()
-        and len(unit.terms) == 1
-        and unit.terms[0].is_quoted
-        and not unit.terms[0].is_wildcard
     )
 
 

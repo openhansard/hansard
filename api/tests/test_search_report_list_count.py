@@ -28,14 +28,14 @@ class _FakeSpeechTable:
         return self.older_speeches
 
     def get_all_by_query_filtered(self, *args: object) -> list[Speech]:
-        *_, date_from, _, _, _, _, _, _, _, _, limit, offset = args
+        *_, date_from, _, _, _, _, _, _, _, _, limit, offset, _ = args
         assert date_from is None or isinstance(date_from, date)
         assert isinstance(limit, int) and isinstance(offset, int)
         self.reads.append("rows")
         return self._get_range_speeches(date_from)[offset : offset + limit]
 
     def get_count_by_query_filtered(self, *args: object) -> int:
-        *_, date_from, _, _, _, _, _, _, _, limit, is_planned_for_every_match = args
+        *_, date_from, _, _, _, _, _, _, _, limit, is_planned_for_every_match, _ = args
         assert date_from is None or isinstance(date_from, date)
         assert isinstance(limit, int)
         self.reads.append(
@@ -85,6 +85,7 @@ def _get_page(
         page,
         2,
         3,
+        False,
         Session(),
     )
 

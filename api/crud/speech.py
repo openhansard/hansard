@@ -66,6 +66,7 @@ _AFTER_LAST_SITTING = datetime(2100, 1, 1)
 _NO_SPEAKER_LABEL = ""
 _MAX_SITTING_YEARS = 40
 _FIRST_PARLIAMENT_YEAR = 1965
+_SCANS_THAT_IGNORE_INDEX_ORDER = ("enable_bitmapscan", "enable_seqscan")
 
 
 def _get_report_filters(
@@ -299,6 +300,21 @@ class CRUDSpeech:
     def __init__(self, session: Session):
         self.session = session
 
+    def _set_scans_that_ignore_index_order(self, is_allowed: bool) -> None:
+        for scan_setting in _SCANS_THAT_IGNORE_INDEX_ORDER:
+            self.session.exec(
+                select(
+                    func.set_config(scan_setting, "on" if is_allowed else "off", True)
+                )
+            ).one()
+
+    # NOTE: with bitmap and sequential scans off for this statement only, Postgres walks the rum index in the order the page shows and stops once the page is full, where a bitmap scan collects every speech holding the words, reads each one to test the wording, then sorts; set_config's third argument makes the setting last to the end of the transaction, so it is put back right after, and a failed statement rolls it back with the transaction
+    def _get_all_walking_index(self, statement: Select) -> list[Speech]:
+        self._set_scans_that_ignore_index_order(False)
+        speeches = list(self.session.execute(statement).scalars().all())
+        self._set_scans_that_ignore_index_order(True)
+        return speeches
+
     def get_all_by_report_id(self, report_id: int) -> list[Speech]:
         statement = (
             select(Speech).where(Speech.report_id == report_id).order_by(Speech.ordinal)
@@ -482,6 +498,7 @@ class CRUDSpeech:
         sort: SearchSort,
         limit: int,
         offset: int,
+        is_index_walked: bool,
     ) -> list[Speech]:
         rank_tsquery = get_rank_tsquery(query)
         is_date_index_ordered = (
@@ -576,6 +593,8 @@ class CRUDSpeech:
             .limit(limit)
             .offset(offset)
         )
+        if is_index_walked:
+            return self._get_all_walking_index(statement)
         return list(self.session.exec(statement).all())
 
     def get_all_filtered(
@@ -675,6 +694,7 @@ class CRUDSpeech:
         report_ids: Optional[list[int]],
         limit: int,
         is_planned_for_every_match: bool,
+        is_index_walked: bool,
     ) -> int:
         query_filters = _get_query_filters(
             query,
@@ -704,7 +724,12 @@ class CRUDSpeech:
         statement = select(func.count()).select_from(
             matching_ids.limit(limit).subquery()
         )
-        return self.session.exec(statement).one()
+        if not is_index_walked:
+            return self.session.exec(statement).one()
+        self._set_scans_that_ignore_index_order(False)
+        match_count = self.session.exec(statement).one()
+        self._set_scans_that_ignore_index_order(True)
+        return match_count
 
     def get_count_filtered(
         self,
