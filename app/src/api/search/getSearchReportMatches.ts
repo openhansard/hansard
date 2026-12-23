@@ -20,6 +20,7 @@ export interface GetSearchReportMatchesRequest {
 }
 
 export interface ReportTextMatchData extends ReportMatchData {
+  reading_label: string
   speech_ordinal: number | null
 }
 

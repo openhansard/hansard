@@ -5,7 +5,11 @@ from pydantic import BaseModel, Field
 
 from enums import SpeechKind
 from schemas.report_link import ReportLinkLineData
-from utils.api_docs_text import SPEECH_KIND_DESCRIPTION, SPEECH_SNIPPET_DESCRIPTION
+from utils.api_docs_text import (
+    READING_LABEL_DESCRIPTION,
+    SPEECH_KIND_DESCRIPTION,
+    SPEECH_SNIPPET_DESCRIPTION,
+)
 
 
 class SpeechMatchData(BaseModel):
@@ -23,6 +27,8 @@ class SpeechMatchData(BaseModel):
     snippet: str = Field(description=SPEECH_SNIPPET_DESCRIPTION)
     anchor: str
     report_match_count: int
+    division_count: int
+    reading_label: str = Field(description=READING_LABEL_DESCRIPTION)
     report_links: list[ReportLinkLineData]
 
 
@@ -65,6 +71,7 @@ class ReportWordsMatchData(BaseModel):
     is_text_available: bool
     snippet: str
     division_count: int
+    reading_label: str = Field(description=READING_LABEL_DESCRIPTION)
     speech_ordinal: Optional[int]
     report_links: list[ReportLinkLineData]
 

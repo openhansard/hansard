@@ -37,6 +37,8 @@ export interface SpeechMatchData {
   snippet: string
   anchor: string
   report_match_count: number
+  division_count: number
+  reading_label: string
   report_links: ReportLinkLineData[]
 }
 

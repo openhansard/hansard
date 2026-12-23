@@ -7,6 +7,8 @@ from sqlmodel import Session
 
 from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
+from crud.bill_report import CRUDBillReport
+from crud.bill_stage_line import CRUDBillStageLine
 from crud.division import CRUDDivision
 from crud.membership import CRUDMembership
 from crud.person import CRUDPerson
@@ -18,7 +20,14 @@ from crud.speech import CRUDSpeech
 from database.person import Person
 from database.report import Report
 from database.speech import Speech
-from enums import SearchEndpoint, SearchReportType, SearchSort
+from enums import (
+    BillReportRole,
+    BillStage,
+    ReportType,
+    SearchEndpoint,
+    SearchReportType,
+    SearchSort,
+)
 from exceptions.office import OfficeMinistryNotFoundException
 from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportNotFoundException, ReportTakenDownException
@@ -47,6 +56,7 @@ from schemas.search import (
     SearchSpeechesResponse,
     SpeechMatchData,
 )
+from utils.bill_reading_label import get_bill_reading_label
 from utils.markdown_text import strip_markdown
 from utils.person_slug import get_person_slug
 from utils.phrase_masks import get_phrase_word_masks, is_phrase_masked
@@ -910,6 +920,65 @@ def _get_speech_page_grouped_by_report(
     )
 
 
+def _get_sprs_report_id_to_reading_label(
+    reports: list[Report], excluded_report_ids: list[int], session: Session
+) -> dict[str, str]:
+    report_id_to_sprs_report_id = {
+        report.id: report.report_id
+        for report in reports
+        if report.report_type == ReportType.BILL
+    }
+    if report_id_to_sprs_report_id == {}:
+        return {}
+    sprs_report_id_to_bill_id: dict[str, int] = {}
+    for bill_report in sorted(
+        CRUDBillReport(session).get_all_by_sprs_report_ids_excluding_report_ids(
+            list(report_id_to_sprs_report_id.values()), excluded_report_ids
+        ),
+        key=lambda bill_report: bill_report.id,
+    ):
+        sprs_report_id_to_bill_id.setdefault(
+            report_id_to_sprs_report_id[bill_report.report_id], bill_report.bill_id
+        )
+    bill_id_to_visible_bill = get_bill_id_to_visible_bill(
+        sorted(set(sprs_report_id_to_bill_id.values())), excluded_report_ids, session
+    )
+    bill_id_to_reading_reports = {
+        bill_id: [
+            report
+            for report in visible_bill.reports
+            if visible_bill.sprs_report_id_to_role[report.report_id]
+            == BillReportRole.READING
+        ]
+        for bill_id, visible_bill in bill_id_to_visible_bill.items()
+    }
+    sprs_report_id_to_stages: dict[str, list[BillStage]] = {}
+    for stage_line in CRUDBillStageLine(
+        session
+    ).get_all_by_sprs_report_ids_excluding_report_ids(
+        [
+            reading_report.report_id
+            for reading_reports in bill_id_to_reading_reports.values()
+            for reading_report in reading_reports
+        ],
+        excluded_report_ids,
+    ):
+        sprs_report_id_to_stages.setdefault(stage_line.sprs_report_id, []).append(
+            stage_line.stage
+        )
+    sprs_report_id_to_reading_label: dict[str, str] = {}
+    for bill_id, reading_reports in bill_id_to_reading_reports.items():
+        earlier_stages: set[BillStage] = set()
+        for reading_report in reading_reports:
+            stages = sprs_report_id_to_stages.get(reading_report.report_id, [])
+            if sprs_report_id_to_bill_id.get(reading_report.report_id) == bill_id:
+                sprs_report_id_to_reading_label[reading_report.report_id] = (
+                    get_bill_reading_label(stages, reading_report.title, earlier_stages)
+                )
+            earlier_stages.update(stages)
+    return sprs_report_id_to_reading_label
+
+
 def _get_speech_match_data(
     speech: Speech,
     report: Report,
@@ -917,6 +986,8 @@ def _get_speech_match_data(
     snippet: str,
     report_match_count: int,
     report_links: list[ReportLinkLineData],
+    division_count: int,
+    reading_label: str,
 ) -> SpeechMatchData:
     return SpeechMatchData(
         report_slug=get_report_slug(report.report_id),
@@ -935,6 +1006,8 @@ def _get_speech_match_data(
         snippet=snippet,
         anchor=get_speech_anchor(speech.transcript),
         report_match_count=report_match_count,
+        division_count=division_count,
+        reading_label=reading_label,
         report_links=report_links,
     )
 
@@ -1180,6 +1253,14 @@ def search_speeches(
         report_id_to_link_lines = get_report_id_to_link_lines(
             list(report_id_to_report.values()), session
         )
+        sprs_report_id_to_division_count = CRUDDivision(
+            session
+        ).get_sprs_report_id_to_count_by_sprs_report_ids(
+            [report.report_id for report in report_id_to_report.values()]
+        )
+        sprs_report_id_to_reading_label = _get_sprs_report_id_to_reading_label(
+            list(report_id_to_report.values()), excluded_report_ids, session
+        )
         results = [
             _get_speech_match_data(
                 speech,
@@ -1190,6 +1271,12 @@ def search_speeches(
                 report_id_to_link_lines[
                     report_id_to_report[speech.report_id].report_id
                 ],
+                sprs_report_id_to_division_count.get(
+                    report_id_to_report[speech.report_id].report_id, 0
+                ),
+                sprs_report_id_to_reading_label.get(
+                    report_id_to_report[speech.report_id].report_id, ""
+                ),
             )
             for speech in page_speeches
             if speech.report_id in report_id_to_report
@@ -1753,6 +1840,7 @@ def _get_report_words_match_data(
     page_reports: list[Report],
     report_search_groups: tuple[ReportSearchGroup, ...],
     membership_ids: Optional[list[int]],
+    excluded_report_ids: list[int],
     session: Session,
 ) -> list[ReportWordsMatchData]:
     report_ids = sorted(report.id for report in page_reports)
@@ -1784,6 +1872,9 @@ def _get_report_words_match_data(
             report_ids, found_units, membership_ids
         )
     report_id_to_link_lines = get_report_id_to_link_lines(page_reports, session)
+    sprs_report_id_to_reading_label = _get_sprs_report_id_to_reading_label(
+        page_reports, excluded_report_ids, session
+    )
     return [
         ReportWordsMatchData(
             report_slug=get_report_slug(report.report_id),
@@ -1794,6 +1885,7 @@ def _get_report_words_match_data(
             is_text_available=report.id in report_ids_with_text,
             snippet=report_id_to_headline.get(report.id, ""),
             division_count=sprs_report_id_to_division_count.get(report.report_id, 0),
+            reading_label=sprs_report_id_to_reading_label.get(report.report_id, ""),
             speech_ordinal=report_id_to_speech_ordinal.get(report.id),
             report_links=report_id_to_link_lines[report.report_id],
         )
@@ -1899,7 +1991,12 @@ def search_report_matches(
             if report_id in id_to_report
         ]
         results = _get_report_words_match_data(
-            query, page_reports, report_search_groups, membership_ids, session
+            query,
+            page_reports,
+            report_search_groups,
+            membership_ids,
+            excluded_report_ids,
+            session,
         )
         return SearchReportMatchesResponse(
             results=results,

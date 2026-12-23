@@ -3,6 +3,7 @@ import type {
   SpeechMatchData,
 } from '@/api/search/getSearchSpeeches'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
+import { PopoverDivision } from '@/components/reports/PopoverDivision'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { ListSpeechMatchesInReport } from '@/components/search/ListSpeechMatchesInReport'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
@@ -138,6 +139,14 @@ export function ListSpeechMatches({
                     reportType={group.speeches[0].report_type}
                     variant="tag-quiet"
                   />
+                  {group.speeches[0].reading_label !== '' && (
+                    <span>{group.speeches[0].reading_label}</span>
+                  )}
+                  {group.speeches[0].division_count > 0 && (
+                    <PopoverDivision
+                      divisionCount={group.speeches[0].division_count}
+                    />
+                  )}
                 </div>
                 <TextSearchResultLinks links={group.speeches[0].report_links} />
                 <ListSpeechMatchesInReport

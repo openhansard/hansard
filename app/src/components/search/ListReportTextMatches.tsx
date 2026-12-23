@@ -60,7 +60,7 @@ export function ListReportTextMatches({
         <RowReportTitle
           reportSlug={result.report_slug}
           title={result.title}
-          subtitle=""
+          subtitle={result.reading_label}
           reportType={result.report_type}
           sittingDate={result.sitting_date}
           divisionCount={result.division_count}

@@ -165,6 +165,7 @@ from validators.search import (
 _NO_PAGE_TEXT = ""
 _NO_ROOT_ELEMENT = ""
 _NO_SPEAKER_LABEL = ""
+_NO_READING_LABEL = ""
 _NO_SUBTITLE = ""
 _NO_CAPTION = ""
 _NO_OTHER_NAMES = ""
@@ -2764,6 +2765,12 @@ def _get_speech_match_url(speech_match: SpeechMatchData, query: str) -> str:
     )
 
 
+def _get_reading_label_html(reading_label: str) -> str:
+    if reading_label == _NO_READING_LABEL:
+        return ""
+    return f", {escape(reading_label)}"
+
+
 def _get_speech_match_item_html(speech_match: SpeechMatchData, query: str) -> str:
     speaker_html = (
         ""
@@ -2780,6 +2787,7 @@ def _get_speech_match_item_html(speech_match: SpeechMatchData, query: str) -> st
         f"{escape(speech_match.title)}</a>, "
         f'<time datetime="{escape(speech_match.sitting_date.isoformat())}">'
         f"{escape(get_sitting_date_label(speech_match.sitting_date))}</time>"
+        f"{_get_reading_label_html(speech_match.reading_label)}"
         f"{_get_search_result_link_lines_html(speech_match.report_links)}<br>"
         f"{speaker_html}{snippet_html}</li>"
     )
@@ -2810,6 +2818,7 @@ def _get_report_words_match_item_html(
         f'<li><a href="{escape(report_url)}">{escape(report_match.title)}</a>, '
         f'<time datetime="{escape(report_match.sitting_date.isoformat())}">'
         f"{escape(get_sitting_date_label(report_match.sitting_date))}</time>"
+        f"{_get_reading_label_html(report_match.reading_label)}"
         f"{_get_search_result_link_lines_html(report_match.report_links)}</li>"
     )
 

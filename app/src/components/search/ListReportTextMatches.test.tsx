@@ -70,6 +70,7 @@ function buildResult(
     is_text_available: true,
     snippet: '',
     division_count: 0,
+    reading_label: '',
     speech_ordinal: 41,
     report_links: [],
     ...overrides,
