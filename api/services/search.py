@@ -64,6 +64,7 @@ from utils.speech_link import get_speech_anchor
 from utils.transcript_snippet import get_transcript_snippet
 
 _MAX_COUNTED_MATCHES = 1_000
+_PHRASE_ALONE_MAX_COUNTED_MATCHES = 100
 # NOTE: a walk statement reads at most 6,000 reports' paragraphs; a much longer list in one statement changes plan and reads far more
 _PHRASE_WALK_BATCH_REPORT_COUNTS = (100, 500, 2_000, 6_000)
 # NOTE: a batch is at most this many times the reports already checked, so a slow start in the first 100 does not send 2,000 reports to a walk that 500 would have finished
@@ -104,6 +105,12 @@ class _SpeechPage:
     speeches: list[Speech]
     match_count: int
     is_next_page_available: bool
+
+
+def _get_max_counted_matches(is_phrase_alone: bool) -> int:
+    if is_phrase_alone:
+        return _PHRASE_ALONE_MAX_COUNTED_MATCHES
+    return _MAX_COUNTED_MATCHES
 
 
 def _get_membership_ids(
@@ -324,7 +331,7 @@ def _get_newest_first_speech_matches(
     session: Session,
 ) -> _SpeechMatches:
     # NOTE: newest first is the latest Parliament's matches and then the older ones, so each range is counted up to what is left of the cap to place the page's offset in it, and the walk stops once it holds the page and 1,001 matches, so a common word reads and sorts only the latest Parliament's matches; the cap grows to the page's end when a page size above 20 reaches past the 1,001st match
-    match_limit = max(_MAX_COUNTED_MATCHES + 1, offset + limit)
+    match_limit = max(_get_max_counted_matches(is_phrase_alone) + 1, offset + limit)
     # NOTE: from offset 0 with limit covering the cap, the SELECT reads the same filtered rows up to the same cap as the COUNT unless a person is set, because only the COUNT adds a Parliament date range then; for a report list the range cuts none of them, because the scraper copies each report's sitting date onto its speeches and never changes it after (its build_speeches and the speech sitting_date migration), and a report's own date lies inside its Parliament's first and last report dates
     is_counted_from_selected_rows = (
         offset == 0 and limit >= match_limit and membership_ids is None
@@ -1040,13 +1047,14 @@ def search_speeches(
             for speech in page_speeches
             if speech.report_id in report_id_to_report
         ]
+        max_counted_matches = _get_max_counted_matches(is_phrase_alone)
         return SearchSpeechesResponse(
             results=results,
             page=page,
             page_size=page_size,
             has_next_page=speech_page.is_next_page_available,
-            total_count=min(speech_page.match_count, _MAX_COUNTED_MATCHES),
-            is_total_capped=speech_page.match_count > _MAX_COUNTED_MATCHES,
+            total_count=min(speech_page.match_count, max_counted_matches),
+            is_total_capped=speech_page.match_count > max_counted_matches,
         )
 
 
