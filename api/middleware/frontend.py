@@ -20,6 +20,7 @@ from middleware.report_redirect import get_old_report_address_url
 from schemas.preview import PreviewData
 from services import preview as preview_service
 from services import preview_fetch as preview_fetch_service
+from utils.crawler import is_crawler_user_agent
 from utils.preview_bot import get_preview_bot_name
 from utils.preview_tags import (
     get_feed_link_html,
@@ -43,9 +44,10 @@ _DIRECTORY_INDEX_PATH = "."
 _PATH_KEY = "path"
 _SPEECH_ORDINAL_PARAMETER = "s"
 _SPEECH_ANCHOR_PARAMETER = "q"
-_USER_AGENT_HEADER = "user-agent"
+_USER_AGENT_HEADER = "User-Agent"
 _VARY_HEADER = "Vary"
 _FETCH_DESTINATION_HEADER = "Sec-Fetch-Dest"
+_VARY_VALUE = f"{_FETCH_DESTINATION_HEADER}, {_USER_AGENT_HEADER}"
 _DOCUMENT_DESTINATION = "document"
 _NO_PAGE_TEXT = ""
 _NO_STRUCTURED_DATA = ""
@@ -94,12 +96,21 @@ def _get_preview_status(preview: PreviewData) -> int:
     return status.HTTP_404_NOT_FOUND
 
 
-# NOTE: while the database fails, any page's status depends on Sec-Fetch-Dest, and the search page's text depends on it always, so every page tells caches to keep a separate copy per value
+# NOTE: every page's text, and its status while the database fails, depend on whether these two headers say a browser asked, so every page tells caches to keep a separate copy per value
 def _get_index_headers() -> dict[str, str]:
     return {
         _CACHE_CONTROL_HEADER: _INDEX_CACHE_CONTROL,
-        _VARY_HEADER: _FETCH_DESTINATION_HEADER,
+        _VARY_HEADER: _VARY_VALUE,
     }
+
+
+# NOTE: a few crawlers, such as MistralAI-User, send the header a browser sends on a page load, and they run no JavaScript, so the user agent decides for them
+def _is_browser_request(request: Request) -> bool:
+    is_document_request = (
+        request.headers.get(_FETCH_DESTINATION_HEADER) == _DOCUMENT_DESTINATION
+    )
+    user_agent = request.headers.get(_USER_AGENT_HEADER, "")
+    return is_document_request and not is_crawler_user_agent(user_agent)
 
 
 class FrontendFiles(StaticFiles):
@@ -156,18 +167,15 @@ class FrontendFiles(StaticFiles):
             headers=_get_index_headers(),
         )
 
-    # NOTE: a browser keeps the app page with an empty root, because DigitalOcean's edge swaps a 503 for its own bare page and the reader would lose the app, which can still draw what the API's response cache holds; any other request gets the 503 that tells a crawler to come back later
-    def _get_database_failure_response(
-        self,
-        scope: Scope,
-        preview: PreviewData,
-        is_document_request: bool,
-        error: SQLAlchemyError,
+    # NOTE: React draws the page and replaces the text, so a browser gets an empty root and skips the database reads behind the text
+    def _get_browser_response(self, scope: Scope, preview: PreviewData) -> HTMLResponse:
+        return self._get_page_response(
+            scope, preview, _NO_PAGE_TEXT, _get_preview_status(preview)
+        )
+
+    def _get_crawler_failure_response(
+        self, scope: Scope, error: SQLAlchemyError
     ) -> HTMLResponse:
-        if is_document_request:
-            return self._get_page_response(
-                scope, preview, _NO_PAGE_TEXT, _get_preview_status(preview)
-            )
         logger.warning(
             "crawler 503 path=%s error=%s message=%s",
             scope[_PATH_KEY],
@@ -183,9 +191,7 @@ class FrontendFiles(StaticFiles):
 
     async def _get_index_response(self, scope: Scope) -> Response:
         request = Request(scope)
-        is_document_request = (
-            request.headers.get(_FETCH_DESTINATION_HEADER) == _DOCUMENT_DESTINATION
-        )
+        is_browser_request = _is_browser_request(request)
         bot_name = get_preview_bot_name(request.headers.get(_USER_AGENT_HEADER, ""))
         if bot_name is not None:
             preview_fetch_service.count_preview_fetch(bot_name, scope[_PATH_KEY])
@@ -198,9 +204,12 @@ class FrontendFiles(StaticFiles):
                 query_parameters.get(_SPEECH_ANCHOR_PARAMETER),
             )
         except SQLAlchemyError as error:
-            return self._get_database_failure_response(
-                scope, preview_service.get_default_preview(), is_document_request, error
-            )
+            # NOTE: a browser keeps the app page, because DigitalOcean's edge swaps a 503 for its own bare page and the reader would lose the app, which can still draw what the API's response cache holds; any other request gets the 503 that tells a crawler to come back later
+            if is_browser_request:
+                return self._get_browser_response(
+                    scope, preview_service.get_default_preview()
+                )
+            return self._get_crawler_failure_response(scope, error)
         if not preview.is_found:
             old_report_address_url = await run_in_threadpool(
                 get_old_report_address_url, scope[_PATH_KEY], request.url.query
@@ -218,18 +227,17 @@ class FrontendFiles(StaticFiles):
                     old_person_address_url,
                     status_code=status.HTTP_301_MOVED_PERMANENTLY,
                 )
+        if is_browser_request:
+            return self._get_browser_response(scope, preview)
         try:
             page_text_html = await run_in_threadpool(
                 get_page_text_html,
                 scope[_PATH_KEY],
                 query_parameters,
-                is_document_request,
                 preview,
             )
         except SQLAlchemyError as error:
-            return self._get_database_failure_response(
-                scope, preview, is_document_request, error
-            )
+            return self._get_crawler_failure_response(scope, error)
         return self._get_page_response(
             scope, preview, page_text_html, _get_preview_status(preview)
         )

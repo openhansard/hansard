@@ -4308,7 +4308,6 @@ def _get_search_page_text_html(title: str, query_parameters: Mapping[str, str]) 
 def get_page_text_html(
     path: str,
     query_parameters: Mapping[str, str],
-    is_document_request: bool,
     preview: PreviewData,
 ) -> str:
     if path == _HOME_PATH:
@@ -4334,8 +4333,7 @@ def get_page_text_html(
                 preview.title, query_parameters.get(_ASSEMBLY_PARAMETER)
             )
         return _get_parliament_sittings_page_text_html(preview.title, parliament_text)
-    # NOTE: a browser's page load runs the search from React, so writing it here as well would spend a second of the three search slots on every visit
-    if path == _SEARCH_PATH and not is_document_request:
+    if path == _SEARCH_PATH:
         return _get_search_page_text_html(preview.title, query_parameters)
     report_match = _REPORT_PATH.match(path)
     if report_match is not None and preview.sitting_date is not None:

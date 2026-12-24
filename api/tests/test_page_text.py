@@ -85,6 +85,20 @@ _STRUCTURED_DATA = re.compile(r'<script type="application/ld\+json">(.*?)</scrip
 _EMPTY_ROOT = '<div id="root"></div>'
 _BROWSER_HEADERS = {"Sec-Fetch-Dest": "document"}
 _CRAWLER_HEADERS: dict[str, str] = {}
+_BROWSER_USER_AGENTS = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1",
+    "Mozilla/5.0 (Linux; Android 11; CUBOT NOTE 20) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+)
+_CRAWLER_USER_AGENTS = (
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html) Chrome/143.0.0.0 Safari/537.36",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/143.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0; +https://docs.mistral.ai/robots)",
+    "Mozilla/5.0 (compatible; Google-InspectionTool/1.0)",
+)
 _LEGISLATIVE_ASSEMBLY_1955_LABEL = "Legislative Assembly (1955 to 1959)"
 _LEGISLATIVE_ASSEMBLY_1959_LABEL = "Legislative Assembly (1959 to 1963)"
 _LEGISLATIVE_ASSEMBLY_1963_LABEL = "Legislative Assembly (1963 to 1965)"
@@ -204,9 +218,22 @@ def _fail_if_person_is_read(person_id: int, session: Session) -> GetPersonRespon
     raise AssertionError("the person should not be read")
 
 
-@pytest.mark.parametrize("query", ["", "?s=2&q=and+so"])
+@pytest.mark.parametrize(
+    ("query", "headers"),
+    [
+        ("", _CRAWLER_HEADERS),
+        ("?s=2&q=and+so", _CRAWLER_HEADERS),
+        *[
+            ("", {**_BROWSER_HEADERS, "User-Agent": user_agent})
+            for user_agent in _CRAWLER_USER_AGENTS
+        ],
+    ],
+)
 def test_a_report_page_carries_its_title_date_speakers_and_paragraphs(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    query: str,
+    headers: dict[str, str],
 ) -> None:
     report = _get_report(
         "SUPPLY BILL",
@@ -227,7 +254,7 @@ def test_a_report_page_carries_its_title_date_speakers_and_paragraphs(
     )
     client = _get_client(tmp_path, monkeypatch, _get_report_preview())
 
-    response = client.get(f"/reports/bill-818{query}")
+    response = client.get(f"/reports/bill-818{query}", headers=headers)
 
     assert response.status_code == status.HTTP_200_OK
     assert _get_root_contents(response.text).split("\n") == [
@@ -505,26 +532,42 @@ def test_a_report_whose_preview_cannot_be_read_answers_503_to_a_crawler_and_200_
 
 
 @pytest.mark.parametrize(
-    ("path", "preview"),
+    ("path", "preview", "headers"),
     [
-        ("/reports/bill-1", preview_service.get_not_found_preview()),
-        ("/reports/bill-1", preview_service.get_default_preview()),
-        ("/people/1-tan", preview_service.get_not_found_preview()),
-        ("/sittings/2020-01-01", preview_service.get_not_found_preview()),
-        ("/acts/MDA1973", preview_service.get_not_found_preview()),
-        ("/search", preview_service.get_default_preview()),
-        ("/researchers", preview_service.get_default_preview()),
+        ("/reports/bill-1", preview_service.get_not_found_preview(), _CRAWLER_HEADERS),
+        ("/reports/bill-1", preview_service.get_default_preview(), _CRAWLER_HEADERS),
+        ("/people/1-tan", preview_service.get_not_found_preview(), _CRAWLER_HEADERS),
+        (
+            "/sittings/2020-01-01",
+            preview_service.get_not_found_preview(),
+            _CRAWLER_HEADERS,
+        ),
+        ("/acts/MDA1973", preview_service.get_not_found_preview(), _CRAWLER_HEADERS),
+        ("/search", preview_service.get_default_preview(), _CRAWLER_HEADERS),
+        ("/researchers", preview_service.get_default_preview(), _CRAWLER_HEADERS),
+        ("/", preview_service.get_default_preview(), _BROWSER_HEADERS),
+        ("/reports/bill-818", _get_report_preview(), _BROWSER_HEADERS),
+        ("/people/1-tan", preview_service.get_default_preview(), _BROWSER_HEADERS),
+        (
+            "/sittings/2020-01-01",
+            preview_service.get_default_preview(),
+            _BROWSER_HEADERS,
+        ),
     ],
 )
-def test_a_page_that_is_not_a_found_report_or_home_gets_no_text(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, path: str, preview: PreviewData
+def test_a_browser_and_a_page_that_is_not_a_found_report_or_home_get_no_text(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    path: str,
+    preview: PreviewData,
+    headers: dict[str, str],
 ) -> None:
     monkeypatch.setattr(report_service, "get_report", _fail_if_report_is_read)
     monkeypatch.setattr(sitting_service, "get_sitting", _fail_if_sitting_is_read)
     monkeypatch.setattr(person_service, "get_person", _fail_if_person_is_read)
     client = _get_client(tmp_path, monkeypatch, preview)
 
-    response = client.get(path)
+    response = client.get(path, headers=headers)
 
     assert _EMPTY_ROOT in response.text
 
@@ -1672,7 +1715,7 @@ def test_a_search_page_lists_the_first_page_of_speech_matches(
         )
     ]
     assert response.status_code == status.HTTP_200_OK
-    assert response.headers["vary"] == "Sec-Fetch-Dest"
+    assert response.headers["vary"] == "Sec-Fetch-Dest, User-Agent"
     assert _get_root_contents(response.text).split("\n") == [
         "<main data-page-text>",
         "<h1>Search</h1>",
@@ -1757,7 +1800,13 @@ def test_a_search_match_links_its_paragraph_as_the_app_does(
 
 @pytest.mark.parametrize(
     "headers",
-    [{"Sec-Fetch-Dest": "document"}, {"sec-fetch-dest": "document"}],
+    [
+        {"sec-fetch-dest": "document"},
+        *[
+            {**_BROWSER_HEADERS, "User-Agent": user_agent}
+            for user_agent in _BROWSER_USER_AGENTS
+        ],
+    ],
 )
 def test_a_browser_page_load_runs_no_search_and_gets_the_same_page_otherwise(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, headers: dict[str, str]
@@ -1781,7 +1830,7 @@ def test_a_browser_page_load_runs_no_search_and_gets_the_same_page_otherwise(
         "", fetcher_response.text
     )
     assert browser_response.status_code == fetcher_response.status_code
-    assert browser_response.headers["vary"] == "Sec-Fetch-Dest"
+    assert browser_response.headers["vary"] == "Sec-Fetch-Dest, User-Agent"
     assert browser_response.headers["cache-control"] == "no-cache"
 
 
@@ -2039,7 +2088,7 @@ def test_a_report_matches_search_lists_the_first_page_of_report_matches(
         )
     ]
     assert response.status_code == status.HTTP_200_OK
-    assert response.headers["vary"] == "Sec-Fetch-Dest"
+    assert response.headers["vary"] == "Sec-Fetch-Dest, User-Agent"
     assert _get_root_contents(response.text).split("\n") == [
         "<main data-page-text>",
         "<h1>Search</h1>",
