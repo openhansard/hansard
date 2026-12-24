@@ -16,6 +16,8 @@ RUN pnpm build
 FROM python:3.15-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.0 /uv /usr/local/bin/uv
 ENV UV_PYTHON_DOWNLOADS=never
+# Two malloc pools instead of up to eight per CPU, so memory freed after concurrent requests is reused and the 512 MB instance keeps its headroom
+ENV MALLOC_ARENA_MAX=2
 WORKDIR /api
 COPY api/pyproject.toml api/uv.lock api/.python-version ./
 RUN uv sync --frozen --no-dev
