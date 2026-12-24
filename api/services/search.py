@@ -86,8 +86,6 @@ _PHRASE_WALK_MAX_BATCH_GROWTH = 5
 _PHRASE_COUNT_STEP = 100
 _PHRASE_WALK_MAX_REPORT_COUNT = 5_000
 _PHRASE_MAX_PARAGRAPH_COUNT = 500
-# NOTE: above the 1,001 reports a full count needs, so a phrase that few reports hold is settled in one batch
-_EXCLUDED_PHRASE_BATCH_REPORT_COUNT = 1_500
 _PHRASE_MAX_FILTERED_CANDIDATE_COUNT = 8_000
 _MAX_CANDIDATE_REPORT_COUNT = 1_000_000
 MAX_SEARCH_PAGE = 50
@@ -1661,6 +1659,13 @@ def _get_ranked_page(
     )
 
 
+def _get_phrase_count_cap(limit: int, offset: int) -> int:
+    return min(
+        ceil((offset + limit - 1) / _PHRASE_COUNT_STEP) * _PHRASE_COUNT_STEP,
+        _MAX_COUNTED_MATCHES,
+    )
+
+
 # NOTE: walks the ranked list in batches until the page is full and the count reaches the first hundred at or above the page's last report, plus one; a list that runs out first gives the exact count. When the paragraph index holds every word of the phrase, one check over every paragraph is quick, so the walk goes 100 at a time and hands the rest to that check once the reports checked so far, scaled up to the number wanted, pass _PHRASE_WALK_MAX_REPORT_COUNT; with a stop word in the phrase that check can outlast the statement timeout, so the batches grow instead
 def _get_phrase_walk_match_ids(
     report_search_groups: tuple[ReportSearchGroup, ...],
@@ -1677,10 +1682,7 @@ def _get_phrase_walk_match_ids(
     offset: int,
     session: Session,
 ) -> ReportMatchIds:
-    count_cap = min(
-        ceil((offset + limit - 1) / _PHRASE_COUNT_STEP) * _PHRASE_COUNT_STEP,
-        _MAX_COUNTED_MATCHES,
-    )
+    count_cap = _get_phrase_count_cap(limit, offset)
     wanted_count = max(offset + limit, count_cap + 1)
     unit = report_search_groups[0].required_units[0]
     is_every_word_indexed = not is_stop_word_in_term(unit.terms[0])
@@ -1894,7 +1896,41 @@ def _get_report_ids_without_phrases(
     return report_ids
 
 
-# NOTE: the paragraph index leaves stop words out, so a full check for a left-out phrase such as "the minister" reads the text of every paragraph that holds "minister" and outlasts the statement timeout; the reports are ranked without the phrase instead, and checked for it from the top down only as far as the page and the count need
+def _get_excluded_phrase_walk_match_ids(
+    phrase_units: list[ReportSearchUnit],
+    ranked_reports: _RankedReports,
+    limit: int,
+    offset: int,
+    session: Session,
+) -> ReportMatchIds:
+    count_cap = _get_phrase_count_cap(limit, offset)
+    wanted_count = max(offset + limit, count_cap + 1)
+    ranked_report_ids = ranked_reports.report_ids
+    matching_report_ids: list[int] = []
+    position = 0
+    while len(matching_report_ids) < wanted_count and position < len(ranked_report_ids):
+        batch_report_count = _get_growing_batch_report_count(
+            wanted_count, len(matching_report_ids), position
+        )
+        batch_report_ids = ranked_report_ids[
+            position : _get_batch_end(
+                ranked_report_ids,
+                ranked_reports.report_id_to_sitting_date,
+                position + batch_report_count,
+            )
+        ]
+        position += len(batch_report_ids)
+        matching_report_ids.extend(
+            _get_report_ids_without_phrases(phrase_units, batch_report_ids, session)
+        )
+    return ReportMatchIds(
+        report_ids=matching_report_ids,
+        match_count=min(len(matching_report_ids), count_cap + 1),
+        count_cap=count_cap,
+    )
+
+
+# NOTE: the paragraph index leaves stop words out, so a full check for a left-out phrase such as "the minister" reads the text of every paragraph that holds "minister" and outlasts the statement timeout; the reports are ranked without the phrase instead, and checked for it after; 1,000 reports or fewer are checked in full and counted exactly, and a longer list is walked down only as far as the page and the count need
 def _get_excluded_phrase_rank_first_match_ids(
     report_search_groups: tuple[ReportSearchGroup, ...],
     parliament_number: Optional[int],
@@ -1939,28 +1975,19 @@ def _get_excluded_phrase_rank_first_match_ids(
         sort,
         session,
     )
-    wanted_count = max(offset + limit, _MAX_COUNTED_MATCHES + 1)
-    matching_report_ids: list[int] = []
-    position = 0
-    while len(matching_report_ids) < wanted_count and position < len(
-        ranked_reports.report_ids
-    ):
-        batch_report_ids = ranked_reports.report_ids[
-            position : _get_batch_end(
-                ranked_reports.report_ids,
-                ranked_reports.report_id_to_sitting_date,
-                position + _EXCLUDED_PHRASE_BATCH_REPORT_COUNT,
-            )
-        ]
-        position += len(batch_report_ids)
-        matching_report_ids.extend(
-            _get_report_ids_without_phrases(phrase_units, batch_report_ids, session)
+    if len(ranked_reports.report_ids) <= _MAX_COUNTED_MATCHES:
+        matching_report_ids = _get_report_ids_without_phrases(
+            phrase_units, ranked_reports.report_ids, session
+        )
+        matched = ReportMatchIds(
+            report_ids=matching_report_ids, match_count=len(matching_report_ids)
+        )
+    else:
+        matched = _get_excluded_phrase_walk_match_ids(
+            phrase_units, ranked_reports, limit, offset, session
         )
     return _get_ranked_page(
-        ReportMatchIds(
-            report_ids=matching_report_ids,
-            match_count=min(len(matching_report_ids), _MAX_COUNTED_MATCHES + 1),
-        ),
+        matched,
         ranked_reports.report_id_to_sitting_date,
         sort,
         limit,
