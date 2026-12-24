@@ -108,7 +108,10 @@ _GET_REPORT_DESCRIPTION = (
     + _RECORD_NOTE
 )
 _SEARCH_SPEECHES_DESCRIPTION = (
-    "Searches the paragraphs of the record. Words are matched after stemming. "
+    "Searches the paragraphs of the record. "
+    "Use it to find the exact paragraph where something was said; use search_report_matches to find whole reports on a topic, "
+    "and search_reports to search titles only. "
+    "Words are matched after stemming. "
     "A quoted phrase matches as written, a capital OR joins alternatives, a minus sign before a word leaves it out, "
     "and a connector such as /3 matches words within 3 of each other. "
     "Each result is one paragraph with a snippet, its report and its speaker label. "
@@ -118,12 +121,15 @@ _SEARCH_SPEECHES_DESCRIPTION = (
 _SEARCH_REPORTS_DESCRIPTION = (
     "Searches the titles of reports, with the same word rules as search_speeches. It holds titles only, not the text of a report, "
     "so a title with no match does not mean no report holds the words. "
+    "Use it to find a report by its title; to search the text, use search_report_matches or search_speeches. "
     "Each result is one report. At least one word or one filter is required. "
     "With no words and date_from equal to date_to, it lists the reports of the sitting on that date. "
     "Results come a page at a time." + _RECORD_NOTE
 )
 _SEARCH_REPORT_MATCHES_DESCRIPTION = (
     "Searches report text and titles for most of the search words, with the same word rules as search_speeches. "
+    "Use it to find whole reports on a topic; use search_speeches to find the exact paragraph where something was said, "
+    "and search_reports to search titles only. "
     "Words can occur in different paragraphs. "
     "Quoted phrases, hyphenated words, wildcards, and conditions joined by connectors are checked within one paragraph or the title. "
     "Words joined by a typed AND must all be found. A minus sign or NOT before a word leaves out every report that holds it. "
