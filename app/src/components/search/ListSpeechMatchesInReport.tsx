@@ -3,30 +3,20 @@ import type {
   SpeechMatchData,
 } from '@/api/search/getSearchSpeeches'
 import { useGetSearchSpeechesByReport } from '@/api/search/getSearchSpeechesByReport'
-import { SnippetHighlighted } from '@/components/search/SnippetHighlighted'
+import { RowSpeechMatch } from '@/components/search/RowSpeechMatch'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { NUMBER_LOCALE, SMALL_LINK_CLASS_NAME } from '@/constants/constants'
 import {
-  SNIPPET_MARK_END,
-  SNIPPET_MARK_START,
+  SPEECH_MATCHES_LIST_CLASS_NAME,
   VISIBLE_SPEECH_MATCHES_PER_REPORT,
 } from '@/constants/search/constants'
-import { buildSpeechAnchorId, cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { RotateCw, TriangleAlert } from 'lucide-react'
 import { useId, useState } from 'react'
 
 const LOADING_ROW_COUNT = 2
-
-function getSnippetText(snippet: string): string {
-  return snippet
-    .split(SNIPPET_MARK_START)
-    .join('')
-    .split(SNIPPET_MARK_END)
-    .join('')
-}
 
 interface ListSpeechMatchesInReportProps {
   reportSlug: string
@@ -123,48 +113,19 @@ export function ListSpeechMatchesInReport({
     )
   }
 
-  // NOTE: the snippet sits outside the link, because its lost-character buttons can't nest inside one. The link stretches over the card instead.
-  function renderSpeechMatch(speech: SpeechMatchData) {
-    const hasSpeakerLabel = speech.speaker_label !== ''
-    const link = (
-      <Link
-        to="/reports/$reportSlug"
-        params={{ reportSlug: speech.report_slug }}
-        search={{ hl: highlightWords }}
-        hash={buildSpeechAnchorId(speech.ordinal)}
-        hashScrollIntoView={false}
-        aria-label={`${speech.speaker_label} ${getSnippetText(speech.snippet)}`.trim()}
-        className={cn(
-          'outline-hidden',
-          hasSpeakerLabel
-            ? 'after:absolute after:inset-0'
-            : 'focus-visible:outline-ring absolute inset-0 rounded-sm focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid'
-        )}
-      >
-        {speech.speaker_label}
-      </Link>
-    )
-    return (
-      <li key={speech.ordinal} className="group relative flex flex-col gap-1">
-        {hasSpeakerLabel ? (
-          <p className="text-link has-focus-visible:decoration-ring font-semibold group-hover:underline has-focus-visible:underline">
-            {link}
-          </p>
-        ) : (
-          link
-        )}
-        <SnippetHighlighted snippet={speech.snippet} />
-      </li>
-    )
-  }
-
   return (
     <>
-      <ul
-        id={listId}
-        className="border-separator ml-1 space-y-4 border-l-2 pl-4"
-      >
-        {shownSpeeches.map(renderSpeechMatch)}
+      <ul id={listId} className={SPEECH_MATCHES_LIST_CLASS_NAME}>
+        {shownSpeeches.map((speech) => (
+          <RowSpeechMatch
+            key={speech.ordinal}
+            reportSlug={speech.report_slug}
+            ordinal={speech.ordinal}
+            speakerLabel={speech.speaker_label}
+            snippet={speech.snippet}
+            highlightWords={highlightWords}
+          />
+        ))}
         {renderExpandedState()}
       </ul>
       {hiddenCount > 0 && (

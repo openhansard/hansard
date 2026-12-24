@@ -3,21 +3,15 @@ import type {
   SpeechMatchData,
 } from '@/api/search/getSearchSpeeches'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
-import { PopoverDivision } from '@/components/reports/PopoverDivision'
-import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { ListSpeechMatchesInReport } from '@/components/search/ListSpeechMatchesInReport'
+import { RowReportWithSpeeches } from '@/components/search/RowReportWithSpeeches'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
-import { TextSearchResultLinks } from '@/components/search/TextSearchResultLinks'
-import { VISITED_LINK_CLASS_NAME } from '@/constants/constants'
 import {
   EMPTY_FILTERS_DESCRIPTION,
   EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION,
   EMPTY_SPEECH_WORDS_DESCRIPTION,
 } from '@/constants/search/constants'
-import { formatParliament, formatSittingDate } from '@/lib/format'
 import { hasSearchOperatorWord } from '@/lib/searchQuery'
-import { buildSpeechAnchorId } from '@/lib/utils'
-import { Link } from '@tanstack/react-router'
 import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useMemo } from 'react'
@@ -102,50 +96,19 @@ export function ListSpeechMatches({
           />
           <ol>
             {reportGroups.map((group) => (
-              <li
+              <RowReportWithSpeeches
                 key={group.reportSlug}
-                className="border-separator space-y-2 border-b py-4 last:border-b-0"
+                report={group.speeches[0]}
+                speechOrdinal={group.speeches[0].ordinal}
+                highlightWords={highlightWords}
               >
-                <h3 className="font-serif text-base font-semibold break-words lg:text-lg">
-                  <Link
-                    to="/reports/$reportSlug"
-                    params={{ reportSlug: group.reportSlug }}
-                    search={{ hl: highlightWords }}
-                    hash={buildSpeechAnchorId(group.speeches[0].ordinal)}
-                    hashScrollIntoView={false}
-                    className={VISITED_LINK_CLASS_NAME}
-                  >
-                    {group.speeches[0].title}
-                  </Link>
-                </h3>
-                <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                  <span>
-                    {formatSittingDate(group.speeches[0].sitting_date)}
-                  </span>
-                  <span>
-                    {formatParliament(group.speeches[0].parliament_number)}
-                  </span>
-                  <PopoverReportType
-                    reportType={group.speeches[0].report_type}
-                    variant="tag-quiet"
-                  />
-                  {group.speeches[0].reading_label !== '' && (
-                    <span>{group.speeches[0].reading_label}</span>
-                  )}
-                  {group.speeches[0].division_count > 0 && (
-                    <PopoverDivision
-                      divisionCount={group.speeches[0].division_count}
-                    />
-                  )}
-                </div>
-                <TextSearchResultLinks links={group.speeches[0].report_links} />
                 <ListSpeechMatchesInReport
                   reportSlug={group.reportSlug}
                   speeches={group.speeches}
                   searchRequest={searchRequest}
                   highlightWords={highlightWords}
                 />
-              </li>
+              </RowReportWithSpeeches>
             ))}
           </ol>
         </>

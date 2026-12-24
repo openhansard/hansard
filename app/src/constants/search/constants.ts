@@ -214,6 +214,9 @@ export const EMPTY_FILTERS_DESCRIPTION =
 
 export const VISIBLE_SPEECH_MATCHES_PER_REPORT = 3
 
+export const SPEECH_MATCHES_LIST_CLASS_NAME =
+  'border-separator ml-1 space-y-4 border-l-2 pl-4'
+
 export const SEARCH_WORDS_INPUT_ID = 'search-q'
 
 export const CLEAR_FILTERS_LABEL = 'Clear filters'
