@@ -18,10 +18,12 @@ _NO_PARALLEL_WORKERS_OPTION = "-c max_parallel_workers_per_gather=0"
 _SEARCH_WORK_MEM_OPTION = "-c work_mem=8MB"
 # NOTE: no JIT, because on the 3 December restore JIT changed no search's plan and made none faster, and the statements it compiled, report matches with a question part, ran up to about 0.5 s slower for the compile
 _NO_JIT_OPTION = "-c jit=off"
+# NOTE: 64 pages asked from the disk at once in a bitmap scan, where the server asks for 4, because a first search waits mostly for paragraphs that are not in memory; on the live database a page took about 0.14 ms at 64 and 0.21 ms at 4; the setting changes how a plan reads and never which plan is chosen
+_READ_AHEAD_OPTION = "-c effective_io_concurrency=64"
 _SEARCH_CONNECTION_OPTIONS = (
     f"{_READ_ONLY_OPTION} -c statement_timeout={_SEARCH_STATEMENT_TIMEOUT_MILLISECONDS}"
     f" {_UNSYNCHRONIZED_SEQUENTIAL_SCANS_OPTION} {_NO_PARALLEL_WORKERS_OPTION}"
-    f" {_SEARCH_WORK_MEM_OPTION} {_NO_JIT_OPTION}"
+    f" {_SEARCH_WORK_MEM_OPTION} {_NO_JIT_OPTION} {_READ_AHEAD_OPTION}"
 )
 _POOL_SIZE = 5
 _MAX_OVERFLOW = 5
