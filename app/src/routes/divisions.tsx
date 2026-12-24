@@ -21,10 +21,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import {
-  FILTER_ALL,
-  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
-} from '@/constants/constants'
+import { FILTER_ALL } from '@/constants/constants'
 import { DivisionCountFilter } from '@/constants/divisions/enums'
 import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
@@ -97,21 +94,14 @@ function isMatchingDivision(
 
 function getParliamentsWithDivisions(
   parliaments: ParliamentData[],
-  divisions: DivisionData[],
-  selectedParliament: number | undefined
+  divisions: DivisionData[]
 ): ParliamentData[] {
   const parliamentNumbers = new Set(
     divisions.map((division) => division.parliament_number)
   )
-  return parliaments
-    .filter(
-      (parliament) =>
-        parliamentNumbers.has(parliament.parliament_number) &&
-        (parliament.parliament_number !==
-          LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
-          selectedParliament === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER)
-    )
-    .sort((first, second) => second.parliament_number - first.parliament_number)
+  return parliaments.filter((parliament) =>
+    parliamentNumbers.has(parliament.parliament_number)
+  )
 }
 
 function getParliamentFilterValue(
@@ -136,11 +126,9 @@ function getLegislativeAssembliesWithDivisions(
         )?.election_year
     )
   )
-  return legislativeAssemblies
-    .filter((legislativeAssembly) =>
-      electionYears.has(legislativeAssembly.election_year)
-    )
-    .sort((first, second) => second.election_year - first.election_year)
+  return legislativeAssemblies.filter((legislativeAssembly) =>
+    electionYears.has(legislativeAssembly.election_year)
+  )
 }
 
 function getReportTypesWithDivisions(divisions: DivisionData[]): ReportType[] {
@@ -284,8 +272,7 @@ export const Route = createFileRoute('/divisions')({
             }}
             parliaments={getParliamentsWithDivisions(
               parliaments.data?.parliaments ?? [],
-              loadedDivisions,
-              parliament
+              loadedDivisions
             )}
             legislativeAssemblies={getLegislativeAssembliesWithDivisions(
               legislativeAssemblies,
