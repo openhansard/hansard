@@ -1,0 +1,62 @@
+export const BUDGET_TITLE_TEMPLATE = 'Budget {year}'
+export const BUDGET_PERIOD_TEMPLATE = 'Financial year {period}'
+export const BUDGET_YEAR_COVERED_TEMPLATE =
+  'The record names {year} as the year covered.'
+export const BUDGET_PAPER_TEMPLATE = '{estimates} in Paper {paper}'
+export const BUDGET_STATEMENT_HEADING = 'Budget Statement'
+export const BUDGET_COMMITTEE_HEADING = 'Committee of Supply'
+export const BUDGET_COMMITTEE_DEFINITION =
+  "Parliament or the Legislative Assembly sits as the Committee of Supply to debate and vote on each request for funds, such as a ministry's budget. Each request is called a head."
+export const BUDGET_VOTE_ON_ACCOUNT_LABEL = 'Vote on account'
+export const BUDGET_VOTE_ON_ACCOUNT_DEFINITION =
+  "A vote to approve funds for part of a year before the year's spending law passes."
+export const BUDGET_STATEMENT_IN_BILL_TEMPLATE =
+  'The Budget speech was made in a {reading}.'
+export const BUDGET_STATEMENT_IN_BILL_LINK_TEXT =
+  'reading of the Appropriation Bill'
+export const BUDGET_HEAD_TEMPLATE = 'Head {heads}'
+export const BUDGET_HEADS_TEMPLATE = 'Heads {heads}'
+export const BUDGET_WITHOUT_DEBATE_TEMPLATE = 'Voted without debate, {date}'
+export const BUDGET_TOTALS_HEADING = 'Totals voted'
+export const BUDGET_NO_TOTALS_LINE =
+  "Parliament's online record has no text for the last Committee of Supply debate on 9 March 2006. The totals are usually printed there."
+export const BUDGET_APPROPRIATION_BILL_HEADING = 'Appropriation Bill'
+export const BUDGET_SUPPLY_BILL_HEADING = 'Supply Bill'
+// NOTE: the record prints the Bill's title as APPROPRIATION BILL for every Budget to 1963 and as SUPPLY BILL or Supply Bill from 1964
+export const BUDGET_FIRST_SUPPLY_BILL_YEAR = 1964
+export const BUDGET_ESTIMATES_LABEL = 'Estimates'
+export const BUDGET_MAIN_ESTIMATES_LABEL = 'Main Estimates'
+export const BUDGET_DEVELOPMENT_ESTIMATES_LABEL = 'Development Estimates'
+export const BUDGET_MAIN_ESTIMATES_DEFINITION =
+  "Voted spending for public services from the Consolidated Fund. The Consolidated Fund receives Singapore's revenues not set aside by law for a specific purpose."
+export const BUDGET_DEVELOPMENT_ESTIMATES_DEFINITION =
+  'Spending met from the Development Fund. Purposes set by law include buildings and works, land, and capital assets such as vehicles and equipment. They also include preparatory research, along with grants and loans to public authorities, corporations, or other bodies for those purposes.'
+export const PREVIOUS_BUDGET_LABEL = 'Previous year'
+export const NEXT_BUDGET_LABEL = 'Next year'
+export const NOTICE_ERROR_BUDGET_TITLE = "Couldn't load the page"
+export const NOTICE_ERROR_BUDGET_DESCRIPTION = 'Try again in a moment.'
+export const NOTICE_NOT_FOUND_BUDGET_TITLE = 'Page not found'
+export const NOTICE_NOT_FOUND_BUDGET_DESCRIPTION = 'No page has this address.'
+
+export const BUDGET_YEAR_SLOT = '{year}'
+export const BUDGET_PERIOD_SLOT = '{period}'
+export const BUDGET_ESTIMATES_SLOT = '{estimates}'
+export const BUDGET_PAPER_SLOT = '{paper}'
+export const BUDGET_HEADS_SLOT = '{heads}'
+export const BUDGET_READING_SLOT = '{reading}'
+export const BUDGET_DATE_SLOT = '{date}'
+
+export const BUDGET_NOT_FOUND_ERROR_CODE = 'budget.not_found'
+
+// NOTE: Parliament's copy of this year has no text for the last debate, so it prints no total. A year still sitting has none either and takes no line, and no field tells the two apart.
+export const BUDGET_YEAR_WITHOUT_TOTAL_TEXT = 2006
+
+export const BUDGET_HEADING_CLASS_NAME = 'font-serif text-lg lg:text-xl'
+
+export const BUDGET_STATEMENT_HEADING_ID = 'budget-statement'
+export const BUDGET_COMMITTEE_HEADING_IDS = [
+  'committee-of-supply',
+  'committee-of-supply-development',
+]
+export const BUDGET_TOTALS_HEADING_ID = 'totals-voted'
+export const BUDGET_BILL_HEADING_ID = 'bill'

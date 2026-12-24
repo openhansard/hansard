@@ -30,6 +30,7 @@ import {
   getAvailableActEventKinds,
   parseActEventTab,
 } from '@/lib/actTimeline'
+import { formatBudgetTitle, getSupplyActBudgetYear } from '@/lib/budget'
 import { cn, isActNotFoundError } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
@@ -68,6 +69,7 @@ export const Route = createFileRoute('/acts/$ssoCode')({
     }
 
     const { data } = act
+    const budgetYear = getSupplyActBudgetYear(data.sso_code)
     const billsWithoutEntry = data.bill === null ? data.bills : [data.bill]
     const events = getActEventsNewestFirst(data.entries, billsWithoutEntry)
     const eventCounts = countActEventsByKind(events)
@@ -110,6 +112,15 @@ export const Route = createFileRoute('/acts/$ssoCode')({
           belowDescription={
             <p className="print-source text-muted-foreground flex flex-wrap gap-x-5 gap-y-1 text-sm">
               <LinkExternal href={data.sso_url}>Source</LinkExternal>
+              {budgetYear !== undefined && (
+                <Link
+                  to="/budgets/$year"
+                  params={{ year: budgetYear }}
+                  className={cn(UNDERLINED_LINK_CLASS_NAME, 'print:hidden')}
+                >
+                  {formatBudgetTitle(budgetYear)}
+                </Link>
+              )}
               {hasSearchLink && (
                 <Link
                   to="/search"

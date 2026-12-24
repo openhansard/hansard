@@ -294,7 +294,7 @@ const apiErrorBodySchema = z.object({
   detail: z.object({ error_code: z.string() }),
 })
 
-function hasApiErrorCode(body: unknown, errorCode: string): boolean {
+export function hasApiErrorCode(body: unknown, errorCode: string): boolean {
   const parsed = apiErrorBodySchema.safeParse(body)
   return parsed.success && parsed.data.detail.error_code === errorCode
 }

@@ -6,6 +6,8 @@ import {
   CONTACT_EMAIL,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
+import { formatBudgetTitle, getSupplyActBudgetYear } from '@/lib/budget'
+import { cn } from '@/lib/utils'
 
 const EVENT_ROW_COUNT = 8
 
@@ -17,6 +19,8 @@ interface SkeletonActProps {
 }
 
 export function SkeletonAct({ ssoCode }: SkeletonActProps) {
+  const budgetYear = getSupplyActBudgetYear(ssoCode)
+
   return (
     <div className="space-y-8">
       <SkeletonPageHeader
@@ -29,6 +33,11 @@ export function SkeletonAct({ ssoCode }: SkeletonActProps) {
         belowDescription={
           <p className="print-source text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
             <span className={UNDERLINED_LINK_CLASS_NAME}>Source</span>
+            {budgetYear !== undefined && (
+              <span className={cn(UNDERLINED_LINK_CLASS_NAME, 'print:hidden')}>
+                {formatBudgetTitle(budgetYear)}
+              </span>
+            )}
             <Skeleton className="h-4 w-56 sm:hidden" />
           </p>
         }
