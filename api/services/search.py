@@ -1952,7 +1952,7 @@ def _get_excluded_phrase_rank_first_match_ids(
         if _is_stop_word_phrase(unit)
         and all(unit in group.excluded_units for group in report_search_groups)
     ]
-    if membership_ids is not None or phrase_units == []:
+    if phrase_units == []:
         return None
     ranking_groups = tuple(
         replace(
