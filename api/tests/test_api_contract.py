@@ -52,6 +52,7 @@ _MINISTRY_REPORTS_INTERFACES_FILE = "src/api/offices/getMinistryReports.ts"
 _ALL_DIVISIONS_INTERFACES_FILE = "src/api/divisions/getAllDivisions.ts"
 _DIVISION_INTERFACES_FILE = "src/api/divisions/getDivision.ts"
 _ALL_MINUTES_INTERFACES_FILE = "src/api/minutes/getAllMinutes.ts"
+_BUDGET_INTERFACES_FILE = "src/api/budgets/getBudget.ts"
 
 _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ("GetCoverageResponse", f"{_COVERAGE_INTERFACES_FILE}::GetCoverageResponse"),
@@ -373,6 +374,15 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_ALL_MINUTES_INTERFACES_FILE}::GetAllMinutesResponse",
     ),
     ("MinutesData", f"{_ALL_MINUTES_INTERFACES_FILE}::MinutesData"),
+    ("GetBudgetResponse", f"{_BUDGET_INTERFACES_FILE}::GetBudgetResponse"),
+    ("BudgetStatementData", f"{_BUDGET_INTERFACES_FILE}::BudgetStatementData"),
+    ("BudgetVoteOnAccountData", f"{_BUDGET_INTERFACES_FILE}::BudgetVoteOnAccountData"),
+    ("BudgetDebateData", f"{_BUDGET_INTERFACES_FILE}::BudgetDebateData"),
+    ("BudgetHeadData", f"{_BUDGET_INTERFACES_FILE}::BudgetHeadData"),
+    ("BudgetUnnamedHeadsData", f"{_BUDGET_INTERFACES_FILE}::BudgetUnnamedHeadsData"),
+    ("BudgetHeadSectionData", f"{_BUDGET_INTERFACES_FILE}::BudgetHeadSectionData"),
+    ("BudgetTotalData", f"{_BUDGET_INTERFACES_FILE}::BudgetTotalData"),
+    ("BudgetSupplyBillData", f"{_BUDGET_INTERFACES_FILE}::BudgetSupplyBillData"),
 )
 
 # NOTE: the frontend never calls /search-counts, so these have no interface.

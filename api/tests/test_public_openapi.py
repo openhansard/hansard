@@ -26,6 +26,7 @@ _HEADING_ORDER = (
     "sittings",
     "parliaments",
     "acts",
+    "budgets",
     "divisions",
     "minutes",
     "offices",
@@ -33,7 +34,7 @@ _HEADING_ORDER = (
     "archive",
     "updates",
 )
-_RELEASED_OPERATION_COUNT = 32
+_RELEASED_OPERATION_COUNT = 33
 _HELD_FEATURE_STRINGS = (
     "seat.",
     "endpoint.not_found",

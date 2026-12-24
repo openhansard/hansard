@@ -15,6 +15,8 @@ from database.bill_key import BillKey
 from database.bill_report import BillReport
 from database.bill_report_speaker import BillReportSpeaker
 from database.bill_stage_line import BillStageLine
+from database.budget_line import BudgetLine
+from database.budget_report import BudgetReport
 from database.division import Division
 from database.division_party_count import DivisionPartyCount
 from database.division_vote import DivisionVote
@@ -74,6 +76,8 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         BillReport,
         BillReportSpeaker,
         BillStageLine,
+        BudgetLine,
+        BudgetReport,
         Division,
         DivisionPartyCount,
         DivisionVote,

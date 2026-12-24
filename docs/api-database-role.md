@@ -2,7 +2,7 @@
 
 [ADR 0001](adr/0001-read-only-api.md) requires the API to connect through a Postgres role that can only `SELECT`. Without it, the API's only guard is `default_transaction_read_only=on` in `api/database/engine.py`, which any statement can switch off. Run every SQL statement below by hand on the remote database with the owner role; the build never runs them.
 
-Every grant in this file is in place on production as of 11 December 2026. On a fresh database, follow this setup order: create the role, run the additional table grants, check the role, then point the API at it.
+Every grant in this file is in place on production as of 11 December 2026, and the Budget pages grant as of 24 December 2026. On a fresh database, follow this setup order: create the role, run the additional table grants, check the role, then point the API at it.
 
 ## Create the role
 
@@ -145,6 +145,13 @@ Requires migration `c9e3a7d5f2b8`. In place on production as of 11 December 2026
 GRANT SELECT ON report_asker_repeat TO hansard_api;
 ```
 Check as `hansard_api`: `SELECT count(*) FROM report_asker_repeat;` returns one row. `hansard_refresh` needs its own `SELECT` and `INSERT` grants (see the scraper's `docs/refresh.md`).
+
+### Budget pages
+Requires the scraper's migration `1537cdb1440d` and `scripts/apply_budget_reports.py`. Only `GET /budgets/{financial_year}` reads these tables, and a database without them or this grant fails that call. In place on production as of 24 December 2026.
+```sql
+GRANT SELECT ON budget_report, budget_line TO hansard_api;
+```
+Check as `hansard_api`: `SELECT count(*) FROM budget_report;` returns a row.
 
 ## Check the role
 

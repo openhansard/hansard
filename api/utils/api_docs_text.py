@@ -71,4 +71,5 @@ GET_DIVISION_DESCRIPTION = "A division is a counted vote. The latest stored is 4
 PARAMETER_DIVISION_NUMBER_DESCRIPTION = "Division number within the report, from 1 in printed order. The `division_number` on `GET /divisions` rows."
 LIST_MINUTES_DESCRIPTION = "Files Parliament lists online, from 12 January 2005. `printed_label` keeps Parliament's index label as printed at the time. Any file type or size it names may differ from the file now at `file_url`. No file text is returned."
 PARAMETER_MINUTES_STATUS_DESCRIPTION = "`NOT_YET_LISTED`: no file listed yet for the sitting. `LISTED`: file listed, text not yet stored. `TEXT_STORED`: text stored. `FILE_NOT_FOUND`: no file found at the listed address. `NEEDS_REVIEW`: file could not be read, or is a Word file."
+GET_BUDGET_DESCRIPTION = "`financial_year` is the year the financial year starts in. Head numbers, sums and Command paper numbers are as the record prints them, and no sums are added up."
 MINUTES_HEADING_DESCRIPTION = "File addresses for Parliament's record of what the House did at each sitting, including divisions, with one row per sitting day."

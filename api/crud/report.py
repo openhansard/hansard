@@ -202,6 +202,16 @@ class CRUDReport:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_report_ids_by_report_ids_with_content_matching(
+        self, report_ids: list[str], content_pattern: str
+    ) -> list[str]:
+        statement = (
+            select(Report.report_id)
+            .where(col(Report.report_id).in_(report_ids))
+            .where(col(Report.content).regexp_match(content_pattern, flags="i"))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_all_ids_by_ids_in_sitting_date_order(
         self, report_ids: list[int], is_oldest_first: bool
     ) -> list[int]:

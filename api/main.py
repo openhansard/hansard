@@ -14,6 +14,7 @@ from middleware.response_cache import ResponseCacheMiddleware
 from routers import (
     act,
     attached_file,
+    budget,
     coverage,
     division,
     embed,
@@ -99,6 +100,7 @@ app.include_router(organisation.router)
 app.include_router(attached_file.router)
 app.include_router(division.router)
 app.include_router(minutes.router)
+app.include_router(budget.router)
 app.routes.append(Route(MCP_PATH, mcp_endpoint, methods=_MCP_METHODS))
 
 if settings.is_public_mode:

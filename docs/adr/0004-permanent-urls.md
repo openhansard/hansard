@@ -8,6 +8,7 @@ As this decision stands today, after the amendments below:
 - **Speeches** use `/reports/{slug}?s={ordinal}&q={anchor}` (checked against the paragraph's first 8 words); `#s{ordinal}` still works best-effort.
 - **Ministries, portfolios, and offices** use `/ministries/<slug>` (name-based, no id; folded names resolve to their chain head).
 - **Acts** use `/acts/{sso_code}`, staying permanent after repeal.
+- **Budgets** use `/budgets/{year}`, and one head of a Budget `/budgets/{year}/head-{letter or number}`. The year is the one the financial year starts in. Head addresses are not live yet.
 - **Feeds** use `/people/{person_id}/feed.xml`, `/sittings/feed.xml` and `/ministries/{slug}/feed.xml`; addresses never move, merged person ids and folded ministry names 301-redirect, and withdrawn feeds answer 410 Gone.
 - **Trailing slashes** on any path other than `/` 301-redirect to the path without one, keeping the query string.
 
@@ -97,3 +98,9 @@ Each ministry page with questions put to it has an Atom feed of the newest 100 o
 The slug is name-based, like the ministry page's own. A folded former name's slug answers 301 to its chain head's feed, as it answers the head's page. The address answers for all 23 ministry pages with questions, 16 held today and 7 former, while only the 16 held today show the feed icon, because a former ministry's list no longer grows. The address still answers for a former ministry, so a ministry dissolved later keeps its feed address.
 
 One gap stays open. After a future rename, the old slug's feed gets no new items until the scraper's hand-written lineage row for that rename lands.
+
+## Amendment, 24 Dec 2026
+
+One Budget year has a page at `/budgets/{year}`, and one head of it will have `/budgets/{year}/head-{letter or number}`. Royce ruled both addresses. The year is the one the financial year starts in, as the record names it, so `/budgets/1967` holds the debates of December 1966. Head addresses go live in a later stage, where their letter case is settled.
+
+A head number points to one body within a year. On 24 December 2026, 18 pairs of year and head number had more than one printed spelling of the body, and each was one body, such as "VERTERINARY" and "VETERINARY" for Head 43 of 1956.

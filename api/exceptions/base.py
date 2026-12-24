@@ -34,6 +34,7 @@ class ErrorCode(StrEnum):
     ENDPOINT_NOT_FOUND = "endpoint.not_found"
     OFFICE_MINISTRY_NOT_FOUND = "office.ministry_not_found"
     DIVISION_NOT_FOUND = "division.not_found"
+    BUDGET_NOT_FOUND = "budget.not_found"
     LEGISLATIVE_ASSEMBLY_NOT_FOUND = "legislative_assembly.not_found"
     LEGISLATIVE_ASSEMBLY_SITTING_OUTSIDE_TERMS = (
         "legislative_assembly.sitting_outside_terms"
@@ -175,6 +176,11 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
         status.HTTP_404_NOT_FOUND,
         "Division not found.",
         "Division or report not found.",
+    ),
+    ErrorCode.BUDGET_NOT_FOUND: ErrorSpec(
+        status.HTTP_404_NOT_FOUND,
+        "Budget not found.",
+        "Budget not found.",
     ),
     ErrorCode.LEGISLATIVE_ASSEMBLY_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND,

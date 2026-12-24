@@ -11,4 +11,16 @@ Researchers cite this archive, so links must be reproducible. Research in Novemb
 
 A rule makes a link only when it finds exactly one target. Certain rules ship first; a looser rule ships only after samples drawn by decade and report type show no wrong links. Although a similarity score gives the same answer each time, nobody can say why 0.85 passes a pair and 0.84 fails it, whereas an entry on a hand-kept list can be read and argued with. AI may check links under ADR 0009 and flag problems, but may never create a link or clear a flag. The two lists of kind 4 are the only exception. An AI model read both records of every pair on them and wrote the entry, a second AI model checked each pair separately, and no person read them one by one. Royce allowed this on 21 December 2026 for these two lists only. Hand-kept lists change only the matching key, so the site still shows what the record prints (ADR 0006).
 
+The Budget year page links a year's reports to each other by four fixed rules, which the scraper applies and stores in `budget_report` and `budget_line` (24 December 2026):
+
+- **Year.** The financial year a report prints, else the one year the other Budget reports of its sitting day print, else its sitting date, counting October onward as the next year.
+- **Head.** The head letter in the title, else the one head its heading and cut motions name, else the only head it votes. "0", a lower-case letter and a form such as "I 303" never count.
+- **A debate with no head number.** The number another report of the same year prints for exactly the same body, ignoring case and punctuation, when only one number matches.
+- **Five hand-kept kinds.** The scraper's `data/hand_kept_budget_kinds.json` gives what each of five reports is where its title misleads, with the reason.
+
+The API groups the debates that share a head number within one year, and joins nothing by name. It makes two more links by fixed rules of its own:
+
+- **The list a head with no voted line belongs to.** Where Main and Development Estimates number their heads apart, as from 1965 to 1972, it is the list whose head numbers are as long as this one's. A Main number has four digits and a Development number two or three. Five heads rely on this, one in 1967 and four in 1971. Where Development Estimates were voted before the year's first Budget statement, as in 1963, their head numbers repeat the Main ones, so each head debate's own voted lines decide its list and its number does not.
+- **The Bill reading that holds a Budget speech.** In a year with no statement report, it is the Supply Bill reading that holds the words "be now read a Second time" and has a printed stage, but not the stage that agrees to the second reading. This picks one reading in each year from 1956 to 1959 and none in any other year.
+
 The cost is that a link a fuzzy matcher would have found stays missing until someone adds a rule or list entry, and the lists require upkeep. Eight Act links made by the similarity score on 5 November 2026 stay until they move to the hand-kept list.
