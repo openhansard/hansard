@@ -2,10 +2,14 @@ import type { ReportLinkLineData } from '@/api/reports/getReportLinks'
 import { PopoverDivision } from '@/components/reports/PopoverDivision'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
 import { TextSearchResultLinks } from '@/components/search/TextSearchResultLinks'
-import { VISITED_LINK_CLASS_NAME } from '@/constants/constants'
+import { Badge } from '@/components/ui/badge'
+import {
+  TEXT_NOT_IN_ARCHIVE_LABEL,
+  VISITED_LINK_CLASS_NAME,
+} from '@/constants/constants'
 import type { ReportType } from '@/constants/reports/enums'
 import { formatParliament, formatSittingDate } from '@/lib/format'
-import { buildSpeechAnchorId } from '@/lib/utils'
+import { buildSpeechAnchorId, isTextPublished } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
@@ -20,6 +24,7 @@ interface RowReportWithSpeechesProps {
     division_count: number
     report_links: ReportLinkLineData[]
   }
+  isTextAvailable?: boolean
   speechOrdinal: number | null
   highlightWords: string | undefined
   children: ReactNode
@@ -27,6 +32,7 @@ interface RowReportWithSpeechesProps {
 
 export function RowReportWithSpeeches({
   report,
+  isTextAvailable,
   speechOrdinal,
   highlightWords,
   children,
@@ -57,6 +63,10 @@ export function RowReportWithSpeeches({
           variant="tag-quiet"
         />
         {report.reading_label !== '' && <span>{report.reading_label}</span>}
+        {isTextAvailable === false &&
+          isTextPublished(report.report_type, report.sitting_date) && (
+            <Badge variant="outline">{TEXT_NOT_IN_ARCHIVE_LABEL}</Badge>
+          )}
         {report.division_count > 0 && (
           <PopoverDivision divisionCount={report.division_count} />
         )}

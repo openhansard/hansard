@@ -18,7 +18,6 @@ interface RowReportTitleProps {
   divisionCount: number
   isTextAvailable?: boolean
   hash?: string
-  highlightWords?: string
   markers?: ReactNode
 }
 
@@ -31,7 +30,6 @@ export function RowReportTitle({
   divisionCount,
   isTextAvailable,
   hash,
-  highlightWords,
   markers,
 }: RowReportTitleProps) {
   return (
@@ -39,7 +37,6 @@ export function RowReportTitle({
       <Link
         to="/reports/$reportSlug"
         params={{ reportSlug }}
-        search={{ hl: highlightWords }}
         hash={hash}
         hashScrollIntoView={false}
         className={VISITED_LINK_CLASS_NAME}

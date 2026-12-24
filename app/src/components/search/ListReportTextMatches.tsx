@@ -3,12 +3,14 @@ import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
 import { ListReportsBySitting } from '@/components/reports/ListReportsBySitting'
 import { RowReportTitle } from '@/components/reports/RowReportTitle'
-import { SkeletonReportTextMatches } from '@/components/search/SkeletonReportTextMatches'
+import { RowReportWithSpeeches } from '@/components/search/RowReportWithSpeeches'
+import { RowSpeechMatch } from '@/components/search/RowSpeechMatch'
+import { SkeletonSearchResults } from '@/components/search/SkeletonSearchResults'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
 import { TextSearchResultLinks } from '@/components/search/TextSearchResultLinks'
-import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
 import {
   EMPTY_FILTERS_DESCRIPTION,
+  NEXT_PAGE_SKELETON_ROW_COUNT,
   REPORT_MATCHES_EMPTY_TITLE,
   REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION,
   REPORT_MATCHES_PLURAL_NOUN,
@@ -16,16 +18,13 @@ import {
   REPORT_SINGULAR_NOUN,
   REPORTS_EMPTY_TITLE,
   REPORTS_PLURAL_NOUN,
+  SPEECH_MATCHES_LIST_CLASS_NAME,
 } from '@/constants/search/constants'
-import { SearchSort } from '@/constants/search/enums'
-import { formatSittingDate } from '@/lib/format'
-import { buildSpeechAnchorId } from '@/lib/utils'
 import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 interface ListReportTextMatchesProps {
   results: ReportTextMatchData[]
-  sort: SearchSort
   hasWords: boolean
   exactWord: string | undefined
   highlightWords: string | undefined
@@ -40,7 +39,6 @@ interface ListReportTextMatchesProps {
 
 export function ListReportTextMatches({
   results,
-  sort,
   hasWords,
   exactWord,
   highlightWords,
@@ -52,7 +50,29 @@ export function ListReportTextMatches({
   isFetchNextPageError,
   onLoadMore,
 }: ListReportTextMatchesProps) {
-  const isRelevanceOrder = sort === SearchSort.RELEVANCE
+  function renderReportWithSpeech(result: ReportTextMatchData) {
+    return (
+      <RowReportWithSpeeches
+        key={result.report_slug}
+        report={result}
+        isTextAvailable={result.is_text_available}
+        speechOrdinal={result.speech_ordinal}
+        highlightWords={highlightWords}
+      >
+        {result.speech_ordinal !== null && (
+          <ul className={SPEECH_MATCHES_LIST_CLASS_NAME}>
+            <RowSpeechMatch
+              reportSlug={result.report_slug}
+              ordinal={result.speech_ordinal}
+              speakerLabel={result.speaker_label}
+              snippet={result.speech_snippet}
+              highlightWords={highlightWords}
+            />
+          </ul>
+        )}
+      </RowReportWithSpeeches>
+    )
+  }
 
   function renderLine(result: ReportTextMatchData) {
     return (
@@ -65,24 +85,6 @@ export function ListReportTextMatches({
           sittingDate={result.sitting_date}
           divisionCount={result.division_count}
           isTextAvailable={result.is_text_available}
-          hash={
-            result.speech_ordinal === null
-              ? undefined
-              : buildSpeechAnchorId(result.speech_ordinal)
-          }
-          highlightWords={highlightWords}
-          markers={
-            isRelevanceOrder && (
-              <>
-                <span className="text-muted-foreground ml-3">
-                  {formatSittingDate(result.sitting_date)}
-                </span>
-                <span className="text-muted-foreground ml-3">
-                  {REPORT_TYPE_LABELS[result.report_type]}
-                </span>
-              </>
-            )
-          }
         />
         <TextSearchResultLinks links={result.report_links} />
       </>
@@ -120,21 +122,18 @@ export function ListReportTextMatches({
         exactWord={exactWord}
         sortControl={sortControl}
       />
-      {isRelevanceOrder ? (
+      {hasWords ? (
         <div className="space-y-4">
-          <ol className="list-disc space-y-2 pl-5 text-sm">
-            {results.map((result) => (
-              <li key={result.report_slug}>{renderLine(result)}</li>
-            ))}
-          </ol>
+          <ol>{results.map(renderReportWithSpeech)}</ol>
           <PaginationInfiniteScroll
             hasNextPage={hasNextPage}
             isFetchingNextPage={isFetchingNextPage}
             isFetchNextPageError={isFetchNextPageError}
             onLoadMore={onLoadMore}
             loadingRows={
-              <SkeletonReportTextMatches
-                sort={sort}
+              <SkeletonSearchResults
+                rowCount={NEXT_PAGE_SKELETON_ROW_COUNT}
+                snippetCount={1}
                 hasCountLine={false}
                 hasWordFormsNote={false}
                 exactWord={undefined}

@@ -3,8 +3,8 @@ import type { ReportTextMatchData } from '@/api/search/getSearchReportMatches'
 import { ListReportTextMatches } from '@/components/search/ListReportTextMatches'
 import { ListSpeechMatches } from '@/components/search/ListSpeechMatches'
 import { TextReportMatchesLink } from '@/components/search/TextReportMatchesLink'
+import { TEXT_NOT_IN_ARCHIVE_LABEL } from '@/constants/constants'
 import { ReportType } from '@/constants/reports/enums'
-import { SearchSort } from '@/constants/search/enums'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -72,17 +72,19 @@ function buildResult(
     division_count: 0,
     reading_label: '',
     speech_ordinal: 41,
+    speaker_label: 'Mr Lee Hsien Loong',
+    speech_snippet:
+      'The <mark>elected</mark> <mark>Presidency</mark> has two roles.',
     report_links: [],
     ...overrides,
   }
 }
 
-function renderList(results: ReportTextMatchData[]) {
+function renderList(results: ReportTextMatchData[], hasWords = true) {
   return renderInRouter(
     <ListReportTextMatches
       results={results}
-      sort={SearchSort.RELEVANCE}
-      hasWords
+      hasWords={hasWords}
       exactWord={undefined}
       highlightWords="elected presidency"
       totalCount={results.length}
@@ -107,10 +109,58 @@ describe('ListReportTextMatches', () => {
     expect(link?.getAttribute('href')).toContain('#s41')
   })
 
-  it('opens the report when no paragraph is named', async () => {
-    await renderList([buildResult({ speech_ordinal: null })])
+  it('quotes the paragraph under its speaker, with the words marked', async () => {
+    await renderList([buildResult({})])
+    const quotes = container.querySelectorAll('ul > li')
+    expect(quotes).toHaveLength(1)
+    expect(quotes[0].textContent).toBe(
+      'Mr Lee Hsien LoongThe elected Presidency has two roles.'
+    )
+    expect(
+      Array.from(quotes[0].querySelectorAll('mark'), (mark) => mark.textContent)
+    ).toEqual(['elected', 'Presidency'])
+    expect(quotes[0].querySelector('a')?.getAttribute('href')).toContain('#s41')
+  })
+
+  it('opens the report and quotes nothing when only the title matched', async () => {
+    await renderList([
+      buildResult({
+        speech_ordinal: null,
+        speaker_label: '',
+        speech_snippet: '',
+      }),
+    ])
     expect(container.querySelector('a')?.getAttribute('href')).not.toContain(
       '#'
+    )
+    expect(container.querySelector('ul')).toBeNull()
+  })
+
+  it('says when the archive lacks the text of a report found by its title', async () => {
+    await renderList([
+      buildResult({
+        is_text_available: false,
+        speech_ordinal: null,
+        speaker_label: '',
+        speech_snippet: '',
+      }),
+    ])
+    expect(container.textContent).toContain(TEXT_NOT_IN_ARCHIVE_LABEL)
+  })
+
+  it('groups the reports by sitting when no words were searched', async () => {
+    await renderList(
+      [
+        buildResult({
+          speech_ordinal: null,
+          speaker_label: '',
+          speech_snippet: '',
+        }),
+      ],
+      false
+    )
+    expect(container.querySelector('h3')?.textContent).toContain(
+      '2 August 2022'
     )
   })
 })

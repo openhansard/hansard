@@ -22,6 +22,8 @@ export interface GetSearchReportMatchesRequest {
 export interface ReportTextMatchData extends ReportMatchData {
   reading_label: string
   speech_ordinal: number | null
+  speaker_label: string
+  speech_snippet: string
 }
 
 export interface GetSearchReportMatchesResponse {

@@ -54,12 +54,12 @@ import {
 } from '@/constants/constants'
 import { ReportType, ReportTypeGroup } from '@/constants/reports/enums'
 import {
+  NEXT_PAGE_SKELETON_ROW_COUNT,
   NO_PERSON_ID,
   REPORT_MATCHES_HEADING,
   REPORT_MATCHES_OPENED_NOTE,
   REPORT_MATCHES_PLURAL_NOUN,
   REPORTS_HEADING,
-  REPORTS_PLURAL_NOUN,
   SEARCH_WORDS_INPUT_ID,
   SEARCH_WORDS_MAX_LENGTH,
   SEARCH_WORDS_TOO_LONG_NOTICE,
@@ -153,7 +153,7 @@ const searchSearchSchema = z.object({
 
 const SEARCH_SKELETON_ROW_COUNT = 5
 
-const NEXT_PAGE_SKELETON_ROW_COUNT = 3
+const SPEECH_SKELETON_SNIPPET_COUNT = 2
 
 export const Route = createFileRoute('/search')({
   validateSearch: searchSearchSchema,
@@ -552,6 +552,7 @@ export const Route = createFileRoute('/search')({
         return (
           <SkeletonSearchResults
             rowCount={SEARCH_SKELETON_ROW_COUNT}
+            snippetCount={SPEECH_SKELETON_SNIPPET_COUNT}
             hasCountLine
             hasWordFormsNote={hasWords}
             exactWord={exactWord}
@@ -630,6 +631,7 @@ export const Route = createFileRoute('/search')({
             loadingRows={
               <SkeletonSearchResults
                 rowCount={NEXT_PAGE_SKELETON_ROW_COUNT}
+                snippetCount={SPEECH_SKELETON_SNIPPET_COUNT}
                 hasCountLine={false}
                 hasWordFormsNote={false}
                 exactWord={undefined}
@@ -646,17 +648,18 @@ export const Route = createFileRoute('/search')({
 
     function renderReportMatches() {
       if (reportMatches.isLoading || isLoadingPersonMatches)
-        return (
-          <SkeletonReportTextMatches
-            sort={reportMatchesSort}
+        return hasWords ? (
+          <SkeletonSearchResults
+            rowCount={SEARCH_SKELETON_ROW_COUNT}
+            snippetCount={1}
             hasCountLine
-            hasWordFormsNote={hasWords}
+            hasWordFormsNote
             exactWord={exactWord}
-            pluralNoun={
-              hasWords ? REPORT_MATCHES_PLURAL_NOUN : REPORTS_PLURAL_NOUN
-            }
+            pluralNoun={REPORT_MATCHES_PLURAL_NOUN}
             sortControl={renderSortControl()}
           />
+        ) : (
+          <SkeletonReportTextMatches sortControl={renderSortControl()} />
         )
       if (reportMatches.isLoadingError || !reportMatches.data) {
         if (isSearchMinistryNotFoundError(reportMatches.error))
@@ -709,7 +712,6 @@ export const Route = createFileRoute('/search')({
       return (
         <ListReportTextMatches
           results={results}
-          sort={reportMatchesSort}
           hasWords={hasWords}
           exactWord={exactWord}
           highlightWords={hasWords ? words : undefined}

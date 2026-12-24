@@ -1,13 +1,13 @@
 import { SkeletonSearchCountLine } from '@/components/search/SkeletonSearchCountLine'
 import { Skeleton } from '@/components/ui/skeleton'
+import { SPEECH_MATCHES_LIST_CLASS_NAME } from '@/constants/search/constants'
 import type { ReactNode } from 'react'
-
-const SPEECH_SNIPPET_COUNT = 2
 
 const RESULT_META_BARS = ['h-5 w-28', 'h-5 w-24', 'h-5.5 w-16']
 
 interface SkeletonSearchResultsProps {
   rowCount: number
+  snippetCount: number
   hasCountLine: boolean
   hasWordFormsNote: boolean
   exactWord: string | undefined
@@ -17,6 +17,7 @@ interface SkeletonSearchResultsProps {
 
 export function SkeletonSearchResults({
   rowCount,
+  snippetCount,
   hasCountLine,
   hasWordFormsNote,
   exactWord,
@@ -36,8 +37,8 @@ export function SkeletonSearchResults({
               <Skeleton key={metaIndex} className={metaBar} />
             ))}
           </div>
-          <ul className="border-separator ml-1 space-y-4 border-l-2 pl-4">
-            {Array.from({ length: SPEECH_SNIPPET_COUNT }, (_, snippetIndex) => (
+          <ul className={SPEECH_MATCHES_LIST_CLASS_NAME}>
+            {Array.from({ length: snippetCount }, (_, snippetIndex) => (
               <li key={snippetIndex} className="space-y-1">
                 <Skeleton className="h-6 w-48" />
                 <div>
