@@ -1,10 +1,24 @@
 import { PersonPutForwardFilter } from '@/constants/people/enums'
-import { ReportType } from '@/constants/reports/enums'
+import { ReportType, ReportTypeGroup } from '@/constants/reports/enums'
 import { SearchTab } from '@/constants/search/enums'
 import type { SiteChange } from '@/types/changes/interfaces'
 import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
+  {
+    date: '2026-12-24',
+    heading: 'Search across related report types',
+    body: 'The "Type" menu on Search now has four groups. Choose a group, such as "All statements", to include every report type listed under it.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/search',
+          search: { type: ReportTypeGroup.STATEMENT },
+        }),
+      },
+    ],
+  },
   {
     date: '2026-12-21',
     heading: 'See what a Member put forward',

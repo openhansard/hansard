@@ -62,7 +62,7 @@ PARAMETER_REPORT_QUERY_DESCRIPTION = (
 )
 PARAMETER_ACT_DESCRIPTION = "Act `sso_code` from `GET /acts`."
 PARAMETER_MINISTRY_DESCRIPTION = "Ministry `slug` from `GET /offices/ministries`."
-PARAMETER_REPORT_TYPE_DESCRIPTION = "A stored report type such as `bill`, or `question` for oral answers, written answers and written answers to oral questions together."
+PARAMETER_REPORT_TYPE_DESCRIPTION = "A stored report type such as `bill`, or a group of types: `question` for oral answers, written answers and written answers to oral questions, `bills-and-budget` for Bills, Bill introductions, assents to Bills passed and the Budget, `statement` for every kind of statement, clarification and personal explanation, or `proceeding` for the rest."
 PARAMETER_ASKED_BY_DESCRIPTION = "Person `person_id` from `GET /people`. Keeps the question reports this person asked, the ones `GET /people/{person_id}/reports?filter=asked` lists. Every paragraph in them matches, the answer included; add `person_id` to keep one person's own."
 PARAMETER_MATCHES_PER_REPORT_DESCRIPTION = (
     "Max matching paragraphs returned per report."

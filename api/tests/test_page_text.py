@@ -745,7 +745,7 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         '<h3 id="people">People</h3>',
         '<h3 id="acts">Acts</h3>',
         '<h3 id="questions">Questions</h3>',
-        '<h3 id="bills-and-money">Bills and money</h3>',
+        '<h3 id="bills-and-money">Bills and Budget</h3>',
         '<h3 id="statements">Statements</h3>',
         '<h3 id="proceedings">Proceedings and occasions</h3>',
     ]

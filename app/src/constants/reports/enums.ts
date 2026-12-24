@@ -26,6 +26,9 @@ export enum ReportType {
 
 export enum ReportTypeGroup {
   QUESTION = 'question',
+  BILLS_AND_BUDGET = 'bills-and-budget',
+  STATEMENT = 'statement',
+  PROCEEDING = 'proceeding',
 }
 
 export enum TranscriptSegmentKind {

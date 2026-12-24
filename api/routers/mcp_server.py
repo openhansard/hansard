@@ -221,7 +221,7 @@ ReportTypeParameter = Annotated[
 SearchReportTypeParameter = Annotated[
     Optional[SearchReportType],
     Field(
-        description="Keeps one kind of report, or question for oral answers, written answers and written answers to oral questions together. written-answer-na is a written answer to a question put down for oral answer, matter-adj is an adjournment motion and atbp is assent to Bills passed."
+        description="Keeps one kind of report, or one group of kinds: question for oral answers, written answers and written answers to oral questions, bills-and-budget for Bills, Bill introductions, assents to Bills passed and the Budget, statement for every kind of statement, clarification and personal explanation, or proceeding for the rest. written-answer-na is a written answer to a question put down for oral answer, matter-adj is an adjournment motion and atbp is assent to Bills passed."
     ),
 ]
 PersonFilterParameter = Annotated[

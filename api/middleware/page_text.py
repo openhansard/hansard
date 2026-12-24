@@ -26,6 +26,7 @@ from enums import (
     PictureKind,
     ReportLinkRelation,
     ReportType,
+    ReportTypeGroup,
     SearchReportType,
     SearchSort,
 )
@@ -130,6 +131,7 @@ from utils.law_name import get_law_name
 from utils.other_names import get_other_names_line
 from utils.page_address import get_report_path
 from utils.report_link import is_parliamentary_question
+from utils.report_type_group import get_report_types_in_group
 from utils.report_type_label import get_report_type_label
 from utils.search_query import (
     MIN_WILDCARD_ROOT_LETTER_COUNT,
@@ -524,55 +526,12 @@ _COVERAGE_RECORD_TERM_GROUPS = (
         ),
     ),
 )
-# NOTE: the same as REPORT_TYPE_GROUPS in app/src/constants/reports/constants.ts
+# NOTE: the ids and headings of REPORT_TYPE_GROUPS in app/src/constants/reports/constants.ts; the Bills and Budget id stays bills-and-money, so older links to it still work
 _COVERAGE_REPORT_TYPE_GROUPS = (
-    (
-        "questions",
-        "Questions",
-        (
-            ReportType.ORAL_ANSWER,
-            ReportType.WRITTEN_ANSWER,
-            ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
-        ),
-    ),
-    (
-        "bills-and-money",
-        "Bills and money",
-        (
-            ReportType.BILL,
-            ReportType.BILL_INTRODUCTION,
-            ReportType.ASSENT_TO_BILLS_PASSED,
-            ReportType.BUDGET,
-        ),
-    ),
-    (
-        "statements",
-        "Statements",
-        (
-            ReportType.MINISTERIAL_STATEMENT,
-            ReportType.CLARIFICATION,
-            ReportType.WRITTEN_STATEMENT,
-            ReportType.PERSONAL_EXPLANATION,
-            ReportType.SPEAKER,
-            ReportType.DEPUTY_SPEAKER,
-        ),
-    ),
-    (
-        "proceedings",
-        "Proceedings and occasions",
-        (
-            ReportType.MOTION,
-            ReportType.ADJOURNMENT_MATTER,
-            ReportType.POINT_OF_ORDER,
-            ReportType.PETITION,
-            ReportType.PRESIDENT_ADDRESS,
-            ReportType.YANG_DI_MESSAGE,
-            ReportType.ADMIN_OATHS,
-            ReportType.TRIBUTE,
-            ReportType.OBITUARY_SPEECH,
-            ReportType.MISCELLANEOUS,
-        ),
-    ),
+    ("questions", "Questions", ReportTypeGroup.QUESTION),
+    ("bills-and-money", "Bills and Budget", ReportTypeGroup.BILLS_AND_BUDGET),
+    ("statements", "Statements", ReportTypeGroup.STATEMENT),
+    ("proceedings", "Proceedings and occasions", ReportTypeGroup.PROCEEDING),
 )
 _SUPPORT_PATH = "/support"
 _SUPPORT_LINK_TEXT = "Support the site"
@@ -2135,7 +2094,7 @@ def _get_coverage_record_term_group_lines(
 
 
 def _get_coverage_report_type_group_lines(
-    group_id: str, heading: str, report_types: tuple[ReportType, ...]
+    group_id: str, heading: str, report_type_group: ReportTypeGroup
 ) -> list[str]:
     return [
         _get_coverage_subsection_heading_html(group_id, heading),
@@ -2146,7 +2105,7 @@ def _get_coverage_report_type_group_lines(
                     get_report_type_label(report_type),
                     escape(_get_report_type_description(report_type)),
                 )
-                for report_type in report_types
+                for report_type in get_report_types_in_group(report_type_group)
             )
         ),
     ]
@@ -2166,9 +2125,9 @@ def _get_coverage_terms_lines() -> list[str]:
         ],
         *[
             line
-            for group_id, heading, report_types in _COVERAGE_REPORT_TYPE_GROUPS
+            for group_id, heading, report_type_group in _COVERAGE_REPORT_TYPE_GROUPS
             for line in _get_coverage_report_type_group_lines(
-                group_id, heading, report_types
+                group_id, heading, report_type_group
             )
         ],
     ]

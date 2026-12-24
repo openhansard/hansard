@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -38,8 +39,8 @@ import {
   POPOVER_FILTER_LABEL_CLASS_NAME,
 } from '@/constants/constants'
 import {
-  QUESTION_GROUP_LABEL,
-  REPORT_TYPE_DROPDOWN_OPTIONS,
+  REPORT_TYPE_GROUPS,
+  SEARCH_REPORT_TYPE_LABELS,
 } from '@/constants/reports/constants'
 import { ReportType, ReportTypeGroup } from '@/constants/reports/enums'
 import {
@@ -541,13 +542,21 @@ export function FormSearch({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={FILTER_ALL}>All types</SelectItem>
-              <SelectItem value={ReportTypeGroup.QUESTION}>
-                {QUESTION_GROUP_LABEL}
-              </SelectItem>
-              {REPORT_TYPE_DROPDOWN_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
+              {REPORT_TYPE_GROUPS.map(({ group, heading, reportTypes }) => (
+                <SelectGroup key={group} aria-label={heading}>
+                  <SelectItem value={group}>
+                    {SEARCH_REPORT_TYPE_LABELS[group]}
+                  </SelectItem>
+                  {reportTypes.map((reportType) => (
+                    <SelectItem
+                      key={reportType}
+                      value={reportType}
+                      className="pl-6"
+                    >
+                      {SEARCH_REPORT_TYPE_LABELS[reportType]}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               ))}
             </SelectContent>
           </Select>

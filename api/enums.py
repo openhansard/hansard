@@ -29,6 +29,9 @@ class ReportType(StrEnum):
 
 class ReportTypeGroup(StrEnum):
     QUESTION = "question"
+    BILLS_AND_BUDGET = "bills-and-budget"
+    STATEMENT = "statement"
+    PROCEEDING = "proceeding"
 
 
 SearchReportType = ReportType | ReportTypeGroup

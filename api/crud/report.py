@@ -21,6 +21,7 @@ from database.report_put_to import ReportPutTo
 from database.speaker import Speaker
 from database.speech import Speech
 from enums import ReportType, ReportTypeGroup, SearchReportType, SearchSort
+from utils.report_type_group import get_report_types_in_group
 from utils.search_query import get_quoted_terms, get_search_query_groups
 from utils.sitting_date import ONE_DAY
 from utils.text_search import (
@@ -38,11 +39,6 @@ from utils.whole_sentence_headline import (
 )
 
 _NO_DURATION = timedelta(0)
-_QUESTION_REPORT_TYPES = (
-    ReportType.ORAL_ANSWER,
-    ReportType.WRITTEN_ANSWER,
-    ReportType.WRITTEN_ANSWER_TO_ORAL_QUESTION,
-)
 _TEXT_ENCODING = "UTF8"
 _HASH_ENCODING = "hex"
 _COLUMNS_WITHOUT_REPORT_TEXT = tuple(
@@ -55,8 +51,8 @@ _COLUMNS_WITHOUT_REPORT_TEXT = tuple(
 def get_report_type_filter(
     report_type_column: Mapped[str], report_type: SearchReportType
 ) -> ColumnElement:
-    if report_type == ReportTypeGroup.QUESTION:
-        return report_type_column.in_(_QUESTION_REPORT_TYPES)
+    if isinstance(report_type, ReportTypeGroup):
+        return report_type_column.in_(get_report_types_in_group(report_type))
     return report_type_column == report_type
 
 

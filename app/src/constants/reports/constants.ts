@@ -31,14 +31,15 @@ export const REPORT_TYPE_LABELS: Record<ReportType, string> = {
   [ReportType.ATBP]: 'Assent to Bills passed',
 }
 
-export const QUESTION_GROUP_LABEL = 'All questions'
-
 export const SEARCH_REPORT_TYPE_LABELS: Record<
   ReportType | ReportTypeGroup,
   string
 > = {
   ...REPORT_TYPE_LABELS,
-  [ReportTypeGroup.QUESTION]: QUESTION_GROUP_LABEL,
+  [ReportTypeGroup.QUESTION]: 'All questions',
+  [ReportTypeGroup.BILLS_AND_BUDGET]: 'All Bills and Budget',
+  [ReportTypeGroup.STATEMENT]: 'All statements',
+  [ReportTypeGroup.PROCEEDING]: 'All proceedings and occasions',
 }
 
 export const REPORT_TYPE_DESCRIPTIONS: Record<ReportType, string> = {
@@ -86,14 +87,17 @@ export const REPORT_TYPE_DESCRIPTIONS: Record<ReportType, string> = {
     "The record that Singapore's head of state approved Bills Parliament had passed.",
 }
 
+// NOTE: the Bills and Budget id stays bills-and-money, so older links to it still work
 export const REPORT_TYPE_GROUPS: {
   id: string
   heading: string
+  group: ReportTypeGroup
   reportTypes: ReportType[]
 }[] = [
   {
     id: 'questions',
     heading: 'Questions',
+    group: ReportTypeGroup.QUESTION,
     reportTypes: [
       ReportType.ORAL_ANSWER,
       ReportType.WRITTEN_ANSWER,
@@ -102,7 +106,8 @@ export const REPORT_TYPE_GROUPS: {
   },
   {
     id: 'bills-and-money',
-    heading: 'Bills and money',
+    heading: 'Bills and Budget',
+    group: ReportTypeGroup.BILLS_AND_BUDGET,
     reportTypes: [
       ReportType.BILL,
       ReportType.BILL_INTRO,
@@ -113,6 +118,7 @@ export const REPORT_TYPE_GROUPS: {
   {
     id: 'statements',
     heading: 'Statements',
+    group: ReportTypeGroup.STATEMENT,
     reportTypes: [
       ReportType.MINISTERIAL_STATEMENT,
       ReportType.CLARIFICATION,
@@ -125,6 +131,7 @@ export const REPORT_TYPE_GROUPS: {
   {
     id: 'proceedings',
     heading: 'Proceedings and occasions',
+    group: ReportTypeGroup.PROCEEDING,
     reportTypes: [
       ReportType.MOTION,
       ReportType.MATTER_ADJ,
@@ -147,10 +154,6 @@ export const TEXTLESS_ASSENT_FIRST_SITTING = '2012-09-10'
 export const REPORT_TYPES_LINK_LABEL = 'What the types mean'
 
 export const QUESTION_CREDIT_LINK_LABEL = 'How questions are credited'
-
-export const REPORT_TYPE_DROPDOWN_OPTIONS = Object.values(ReportType).map(
-  (value) => ({ value, label: REPORT_TYPE_LABELS[value] })
-)
 
 export const HIGHLIGHT_STOP_WORDS: ReadonlySet<string> = new Set([
   'i',
