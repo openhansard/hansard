@@ -130,8 +130,9 @@ _SEARCH_REPORT_MATCHES_DESCRIPTION = (
     "At least one word or one filter is required. With no words, it lists every report the filters keep. "
     "By default, reports are ordered by a score that gives titles more weight, accounts for length, and grows with the share of the search words a report holds. "
     "With person_id, only that person's own paragraphs count towards a match, taken together within each report. "
-    "Each result is one report with speech_ordinal identifying the paragraph holding the most of the found words. "
-    "It is null when no words were given or when only the title holds the found words. "
+    "Each result is one report with speech_ordinal identifying the paragraph holding the most of the found words, "
+    "speaker_label its speaker label and speech_snippet a sentence of it. "
+    "speech_ordinal is null, and the other two empty, when no words were given or when only the title holds the found words. "
     "Results come a page at a time, and the total is a capped count; a quoted phrase alone found in many paragraphs stops at the first hundred at or above the page's last result."
     + _RECORD_NOTE
 )

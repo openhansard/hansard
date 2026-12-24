@@ -7,6 +7,8 @@ from enums import SpeechKind
 from schemas.report_link import ReportLinkLineData
 from utils.api_docs_text import (
     READING_LABEL_DESCRIPTION,
+    REPORT_MATCH_SPEAKER_LABEL_DESCRIPTION,
+    REPORT_MATCH_SPEECH_SNIPPET_DESCRIPTION,
     SPEECH_KIND_DESCRIPTION,
     SPEECH_SNIPPET_DESCRIPTION,
 )
@@ -73,6 +75,8 @@ class ReportWordsMatchData(BaseModel):
     division_count: int
     reading_label: str = Field(description=READING_LABEL_DESCRIPTION)
     speech_ordinal: Optional[int]
+    speaker_label: str = Field(description=REPORT_MATCH_SPEAKER_LABEL_DESCRIPTION)
+    speech_snippet: str = Field(description=REPORT_MATCH_SPEECH_SNIPPET_DESCRIPTION)
     report_links: list[ReportLinkLineData]
 
 

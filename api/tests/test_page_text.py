@@ -1966,6 +1966,8 @@ def _get_report_words_match(
         division_count=0,
         reading_label="",
         speech_ordinal=speech_ordinal,
+        speaker_label="",
+        speech_snippet="",
         report_links=[],
     )
 

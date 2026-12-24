@@ -1,6 +1,15 @@
 from functools import reduce
 
-from sqlalchemy import ColumnElement, and_, false, func, literal_column, not_, or_
+from sqlalchemy import (
+    ColumnElement,
+    and_,
+    case,
+    false,
+    func,
+    literal_column,
+    not_,
+    or_,
+)
 
 from utils.postgres_regexp import CASE_INSENSITIVE_FLAG
 from utils.search_query import (
@@ -433,28 +442,54 @@ def _get_text_without_split_marks(headline: ColumnElement) -> ColumnElement:
     return func.replace(headline, _SPLIT_MARK, _NO_TEXT)
 
 
-def get_headline(query: str, text_column: ColumnElement, options: str) -> ColumnElement:
+def _get_marked_text(
+    text_column: ColumnElement, tsquery: ColumnElement, options: str
+) -> ColumnElement:
     return _get_text_without_split_marks(
         func.ts_headline(
-            TEXT_SEARCH_CONFIGURATION,
-            _get_split_text(text_column),
-            _get_headline_tsquery(query, get_search_query_groups(query)),
-            options,
+            TEXT_SEARCH_CONFIGURATION, _get_split_text(text_column), tsquery, options
         )
+    )
+
+
+def get_headline(query: str, text_column: ColumnElement, options: str) -> ColumnElement:
+    return _get_marked_text(
+        text_column,
+        _get_headline_tsquery(query, get_search_query_groups(query)),
+        options,
+    )
+
+
+def _get_any_term_tsquery(terms: tuple[SearchQueryTerm, ...]) -> ColumnElement:
+    return reduce(
+        lambda left, right: left.op("||")(right),
+        [_get_term_tsquery(term) for term in terms],
+    )
+
+
+# NOTE: a report is found by words that can sit in different paragraphs, and ts_headline given every word returns the opening words of a paragraph that lacks one, so such a paragraph is read for any of the words; one that holds them all is read for all of them, as Speech matches reads it, so both lists quote it alike
+def get_any_word_headline(
+    query: str, tsv_column: ColumnElement, text_column: ColumnElement, options: str
+) -> ColumnElement:
+    search_query_groups = get_search_query_groups(query)
+    headline_tsquery = _get_headline_tsquery(query, search_query_groups)
+    unquoted_terms = get_unquoted_terms(search_query_groups)
+    if unquoted_terms == ():
+        return _get_marked_text(text_column, headline_tsquery, options)
+    return _get_marked_text(
+        text_column,
+        case(
+            (func.ts_match_vq(tsv_column, headline_tsquery), headline_tsquery),
+            else_=_get_any_term_tsquery(unquoted_terms),
+        ),
+        options,
     )
 
 
 def get_all_matches_marked_text(
     text_column: ColumnElement, tsquery: ColumnElement
 ) -> ColumnElement:
-    return _get_text_without_split_marks(
-        func.ts_headline(
-            TEXT_SEARCH_CONFIGURATION,
-            _get_split_text(text_column),
-            tsquery,
-            HIGHLIGHT_ALL_OPTIONS,
-        )
-    )
+    return _get_marked_text(text_column, tsquery, HIGHLIGHT_ALL_OPTIONS)
 
 
 # NOTE: a wildcard word marks what its prefilter matches, so a stem prefix wider than the root over-marks (employe! marks employer); the report page is exact, because its words come from the text check
@@ -465,11 +500,7 @@ def get_unquoted_words_marked_text(
     if unquoted_terms == ():
         return text_column
     return get_all_matches_marked_text(
-        text_column,
-        reduce(
-            lambda left, right: left.op("||")(right),
-            [_get_term_tsquery(term) for term in unquoted_terms],
-        ),
+        text_column, _get_any_term_tsquery(unquoted_terms)
     )
 
 

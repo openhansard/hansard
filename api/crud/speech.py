@@ -46,6 +46,7 @@ from utils.text_search import (
     TEXT_SEARCH_CONFIGURATION,
     get_all_matches_marked_text,
     get_any_exact_form_filter,
+    get_any_word_headline,
     get_excluded_words_filters,
     get_headline,
     get_match_filter,
@@ -428,12 +429,12 @@ class CRUDSpeech:
         rows = self.session.exec(statement).all()
         return {report_id: ordinal for report_id, ordinal in rows}
 
-    def get_report_id_to_most_found_speech_ordinal_by_report_ids_and_report_search_units_filtered(
+    def get_all_most_found_by_report_ids_and_report_search_units_filtered(
         self,
         report_ids: list[int],
         report_search_units: tuple[ReportSearchUnit, ...],
         membership_ids: Optional[list[int]],
-    ) -> dict[Optional[int], int]:
+    ) -> list[Speech]:
         filters = [
             col(Speech.report_id).in_(report_ids),
             # NOTE: the function, not the operator, so the planner reads the page's reports by id rather than a common word's whole entry in the full-text index
@@ -461,7 +462,8 @@ class CRUDSpeech:
             ],
         )
         statement = (
-            select(Speech.report_id, Speech.ordinal)
+            select(Speech, found_unit_count)
+            .options(defer(Speech.transcript))  # pyright: ignore[reportArgumentType]
             .where(*filters)
             .distinct(col(Speech.report_id))
             .order_by(
@@ -469,7 +471,8 @@ class CRUDSpeech:
             )
         )
         rows = self.session.exec(statement).all()
-        return {report_id: ordinal for report_id, ordinal in rows}
+        # NOTE: the filter reads a phrase or wildcard by its stems, so a report whose title alone holds it can have a paragraph with the stems and not the words; that paragraph found nothing
+        return [speech for speech, speech_unit_count in rows if speech_unit_count > 0]
 
     def get_count(self) -> int:
         statement = select(func.count()).select_from(Speech)
@@ -1000,8 +1003,8 @@ class CRUDSpeech:
         rows = self.session.exec(statement).all()
         return {report_id: speech_count for report_id, speech_count in rows}
 
-    def get_id_to_headline_by_ids(
-        self, speech_ids: list[int], query: str
+    def _get_id_to_headline(
+        self, speech_ids: list[int], query: str, headline: ColumnElement
     ) -> dict[int, str]:
         quoted_terms = get_quoted_terms(get_search_query_groups(query))
         if quoted_terms != ():
@@ -1010,11 +1013,7 @@ class CRUDSpeech:
                     select(
                         Speech.id,
                         Speech.transcript,
-                        get_headline(
-                            query,
-                            Speech.transcript,  # pyright: ignore[reportArgumentType]
-                            HEADLINE_OPTIONS,
-                        ),
+                        headline,
                         get_unquoted_words_marked_text(
                             query,
                             Speech.transcript,  # pyright: ignore[reportArgumentType]
@@ -1023,11 +1022,9 @@ class CRUDSpeech:
                 ).all(),
                 quoted_terms,
             )
-        statement = select(
-            Speech.id,
-            Speech.transcript,
-            get_headline(query, Speech.transcript, HEADLINE_OPTIONS),
-        ).where(Speech.id.in_(speech_ids))
+        statement = select(Speech.id, Speech.transcript, headline).where(
+            col(Speech.id).in_(speech_ids)
+        )
         rows = self.session.exec(statement).all()
         id_to_sentence = get_id_to_first_match_sentence(
             {speech_id: (text, headline) for speech_id, text, headline in rows}
@@ -1043,6 +1040,33 @@ class CRUDSpeech:
             {speech_id: headline for speech_id, _, headline in rows},
             id_to_sentence,
             {speech_id: headline for speech_id, headline in sentence_rows},
+        )
+
+    def get_id_to_headline_by_ids(
+        self, speech_ids: list[int], query: str
+    ) -> dict[int, str]:
+        return self._get_id_to_headline(
+            speech_ids,
+            query,
+            get_headline(
+                query,
+                Speech.transcript,  # pyright: ignore[reportArgumentType]
+                HEADLINE_OPTIONS,
+            ),
+        )
+
+    def get_id_to_any_word_headline_by_ids(
+        self, speech_ids: list[int], query: str
+    ) -> dict[int, str]:
+        return self._get_id_to_headline(
+            speech_ids,
+            query,
+            get_any_word_headline(
+                query,
+                Speech.transcript_tsv,  # pyright: ignore[reportArgumentType]
+                Speech.transcript,  # pyright: ignore[reportArgumentType]
+                HEADLINE_OPTIONS,
+            ),
         )
 
     def get_all_marked_transcripts_by_report_id_and_query(

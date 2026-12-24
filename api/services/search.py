@@ -1835,6 +1835,37 @@ def _get_report_words_match_count(
     )
 
 
+def _get_report_words_match(
+    report: Report,
+    most_found_speech: Optional[Speech],
+    title_headline: str,
+    speech_id_to_headline: dict[int, str],
+    is_text_available: bool,
+    division_count: int,
+    reading_label: str,
+    report_links: list[ReportLinkLineData],
+) -> ReportWordsMatchData:
+    return ReportWordsMatchData(
+        report_slug=get_report_slug(report.report_id),
+        title=report.title,
+        report_type=report.report_type,
+        sitting_date=report.sitting_date.date(),
+        parliament_number=report.parliament_number,
+        is_text_available=is_text_available,
+        snippet=title_headline,
+        division_count=division_count,
+        reading_label=reading_label,
+        speech_ordinal=None if most_found_speech is None else most_found_speech.ordinal,
+        speaker_label=""
+        if most_found_speech is None
+        else most_found_speech.speaker or "",
+        speech_snippet=""
+        if most_found_speech is None
+        else strip_markdown(speech_id_to_headline[most_found_speech.id]),
+        report_links=report_links,
+    )
+
+
 def _get_report_words_match_data(
     query: str,
     page_reports: list[Report],
@@ -1864,30 +1895,34 @@ def _get_report_words_match_data(
         )
     )
     if found_units == ():
-        report_id_to_speech_ordinal = {}
+        most_found_speeches = []
+        speech_id_to_headline = {}
     else:
-        report_id_to_speech_ordinal = CRUDSpeech(
+        most_found_speeches = CRUDSpeech(
             session
-        ).get_report_id_to_most_found_speech_ordinal_by_report_ids_and_report_search_units_filtered(
+        ).get_all_most_found_by_report_ids_and_report_search_units_filtered(
             report_ids, found_units, membership_ids
         )
+        speech_id_to_headline = CRUDSpeech(session).get_id_to_any_word_headline_by_ids(
+            [speech.id for speech in most_found_speeches], query
+        )
+    report_id_to_most_found_speech = {
+        speech.report_id: speech for speech in most_found_speeches
+    }
     report_id_to_link_lines = get_report_id_to_link_lines(page_reports, session)
     sprs_report_id_to_reading_label = _get_sprs_report_id_to_reading_label(
         page_reports, excluded_report_ids, session
     )
     return [
-        ReportWordsMatchData(
-            report_slug=get_report_slug(report.report_id),
-            title=report.title,
-            report_type=report.report_type,
-            sitting_date=report.sitting_date.date(),
-            parliament_number=report.parliament_number,
-            is_text_available=report.id in report_ids_with_text,
-            snippet=report_id_to_headline.get(report.id, ""),
-            division_count=sprs_report_id_to_division_count.get(report.report_id, 0),
-            reading_label=sprs_report_id_to_reading_label.get(report.report_id, ""),
-            speech_ordinal=report_id_to_speech_ordinal.get(report.id),
-            report_links=report_id_to_link_lines[report.report_id],
+        _get_report_words_match(
+            report,
+            report_id_to_most_found_speech.get(report.id),
+            report_id_to_headline.get(report.id, ""),
+            speech_id_to_headline,
+            report.id in report_ids_with_text,
+            sprs_report_id_to_division_count.get(report.report_id, 0),
+            sprs_report_id_to_reading_label.get(report.report_id, ""),
+            report_id_to_link_lines[report.report_id],
         )
         for report in page_reports
     ]
