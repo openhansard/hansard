@@ -161,50 +161,34 @@ def _get_heads_printed_without_a_debate(
     )
 
 
-# NOTE: Development Estimates voted before the year's Budget speech are a list of their own, as in 1963, where they were voted in January 1962 and repeat head numbers of the June estimates
-def _is_development_debated_before_the_statement(
+def _get_report_ids_of_head_debates_before_the_statement(
     budget_reports: list[BudgetReport],
     sprs_report_id_to_report: dict[str, Report],
-    sprs_report_id_to_lines: dict[str, list[BudgetLine]],
-    head_code_to_sides: dict[str, set[BudgetSide]],
-) -> bool:
+) -> set[str]:
     statement_dates = [
         sprs_report_id_to_report[budget_report.sprs_report_id].sitting_date
         for budget_report in budget_reports
         if budget_report.kind == BudgetReportKind.STATEMENT
     ]
     if not statement_dates:
-        return False
+        return set()
     first_statement_date = min(statement_dates)
-    return any(
-        _get_head_debate_side(
-            None,
-            sprs_report_id_to_lines.get(budget_report.sprs_report_id, []),
-            head_code_to_sides,
-        )
-        == BudgetSide.DEVELOPMENT
+    return {
+        budget_report.sprs_report_id
         for budget_report in budget_reports
         if budget_report.kind == BudgetReportKind.HEAD_DEBATE
         and sprs_report_id_to_report[budget_report.sprs_report_id].sitting_date
         < first_statement_date
-    )
+    }
 
 
 def _get_heads(
-    side: Optional[BudgetSide],
-    budget_reports: list[BudgetReport],
+    head_debates: list[BudgetReport],
     sprs_report_id_to_report: dict[str, Report],
     sprs_report_id_to_lines: dict[str, list[BudgetLine]],
-    sprs_report_id_to_side: dict[str, BudgetSide],
 ) -> list[BudgetHeadData]:
     head_key_to_budget_reports: dict[str, list[BudgetReport]] = {}
-    for budget_report in budget_reports:
-        if budget_report.kind != BudgetReportKind.HEAD_DEBATE:
-            continue
-        if side is not None and side != sprs_report_id_to_side.get(
-            budget_report.sprs_report_id
-        ):
-            continue
+    for budget_report in head_debates:
         # NOTE: a debate with no head number is its own row, so it is keyed by its report
         head_key = budget_report.head_code or budget_report.sprs_report_id
         head_key_to_budget_reports.setdefault(head_key, []).append(budget_report)
@@ -219,14 +203,15 @@ def _get_heads(
 def _get_unnamed_heads(
     side: Optional[BudgetSide],
     budget_reports: list[BudgetReport],
+    head_debates: list[BudgetReport],
     sprs_report_id_to_report: dict[str, Report],
     sprs_report_id_to_lines: dict[str, list[BudgetLine]],
 ) -> list[BudgetUnnamedHeadsData]:
+    # NOTE: only a debate in the same list names a head, so Head 13 of the June 1963 estimates is voted without debate although the Development Estimates debated their own Head 13
     debated_head_codes = {
         budget_report.head_code
-        for budget_report in budget_reports
-        if budget_report.kind == BudgetReportKind.HEAD_DEBATE
-        and budget_report.head_code is not None
+        for budget_report in head_debates
+        if budget_report.head_code is not None
     }
     unnamed_heads = []
     for budget_report in budget_reports:
@@ -267,6 +252,36 @@ def _get_head_debate_report_id_to_side(
     }
 
 
+def _get_head_section(
+    side: Optional[BudgetSide],
+    budget_reports: list[BudgetReport],
+    sprs_report_id_to_report: dict[str, Report],
+    sprs_report_id_to_lines: dict[str, list[BudgetLine]],
+    sprs_report_id_to_side: dict[str, BudgetSide],
+) -> BudgetHeadSectionData:
+    head_debates = [
+        budget_report
+        for budget_report in budget_reports
+        if budget_report.kind == BudgetReportKind.HEAD_DEBATE
+        and (
+            side is None or side == sprs_report_id_to_side[budget_report.sprs_report_id]
+        )
+    ]
+    return BudgetHeadSectionData(
+        side=side,
+        heads=_get_heads(
+            head_debates, sprs_report_id_to_report, sprs_report_id_to_lines
+        ),
+        unnamed=_get_unnamed_heads(
+            side,
+            budget_reports,
+            head_debates,
+            sprs_report_id_to_report,
+            sprs_report_id_to_lines,
+        ),
+    )
+
+
 def _get_head_sections(
     budget_reports: list[BudgetReport],
     sprs_report_id_to_report: dict[str, Report],
@@ -280,30 +295,37 @@ def _get_head_sections(
             if line.kind != BudgetLineKind.TOTAL
         ]
     )
-    is_split_by_date = _is_development_debated_before_the_statement(
-        budget_reports,
-        sprs_report_id_to_report,
-        sprs_report_id_to_lines,
-        head_code_to_sides,
+    early_report_ids = _get_report_ids_of_head_debates_before_the_statement(
+        budget_reports, sprs_report_id_to_report
+    )
+    # NOTE: Development Estimates voted before the year's Budget speech are a list of their own, as in 1963, where they were voted in December 1961 and January 1962 and repeat head numbers of the June estimates
+    is_split_by_date = any(
+        _get_head_debate_side(
+            None, sprs_report_id_to_lines.get(sprs_report_id, []), head_code_to_sides
+        )
+        == BudgetSide.DEVELOPMENT
+        for sprs_report_id in early_report_ids
     )
     sprs_report_id_to_side = _get_head_debate_report_id_to_side(
         budget_reports, sprs_report_id_to_lines, head_code_to_sides, is_split_by_date
     )
+    if is_split_by_date:
+        # NOTE: an early debate with no line is a Development debate by its date, as that on Civil Aviation on 19 December 1961, when the estimates were withdrawn before its head was voted
+        sprs_report_id_to_side.update(
+            dict.fromkeys(
+                early_report_ids - sprs_report_id_to_lines.keys(),
+                BudgetSide.DEVELOPMENT,
+            )
+        )
     is_listed_apart = is_split_by_date or _is_numbered_apart(head_code_to_sides)
     sides = _SECTION_SIDES if is_listed_apart else (None,)
     head_sections = [
-        BudgetHeadSectionData(
-            side=side,
-            heads=_get_heads(
-                side,
-                budget_reports,
-                sprs_report_id_to_report,
-                sprs_report_id_to_lines,
-                sprs_report_id_to_side,
-            ),
-            unnamed=_get_unnamed_heads(
-                side, budget_reports, sprs_report_id_to_report, sprs_report_id_to_lines
-            ),
+        _get_head_section(
+            side,
+            budget_reports,
+            sprs_report_id_to_report,
+            sprs_report_id_to_lines,
+            sprs_report_id_to_side,
         )
         for side in sides
     ]

@@ -353,6 +353,39 @@ def test_a_later_development_debate_of_a_split_year_joins_the_development_list(
     ]
 
 
+def test_a_debate_with_no_line_takes_the_list_its_date_gives(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _World()
+    _add_head_debate(world, "early-8", 1, "8", "D8", BudgetSide.DEVELOPMENT)
+    world.add_report("early-13", BudgetReportKind.HEAD_DEBATE, 1, head_code="13")
+    world.add_report("statement", BudgetReportKind.STATEMENT, 2)
+    world.add_report("same-day-24", BudgetReportKind.HEAD_DEBATE, 2, head_code="24")
+    _add_head_debate(world, "main-8", 3, "8", "8")
+
+    assert _get_listed_debates(_get_budget(world, monkeypatch)) == [
+        (BudgetSide.MAIN, [("24", ["same-day-24"]), ("8", ["main-8"])]),
+        (BudgetSide.DEVELOPMENT, [("D8", ["early-8"]), ("13", ["early-13"])]),
+    ]
+
+
+def test_a_head_debated_in_one_list_is_voted_without_debate_in_the_other(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _World()
+    _add_head_debate(world, "early-13", 1, "13", "D13", BudgetSide.DEVELOPMENT)
+    world.add_report("statement", BudgetReportKind.STATEMENT, 2)
+    world.add_report("block", BudgetReportKind.HEADS_TOGETHER, 3)
+    world.add_line("block", BudgetLineKind.HEAD_IN_BLOCK, "13", "13")
+
+    head_sections = _get_budget(world, monkeypatch).head_sections
+
+    assert [
+        (section.side, [unnamed.heads_printed for unnamed in section.unnamed])
+        for section in head_sections
+    ] == [(BudgetSide.MAIN, [["13"]]), (BudgetSide.DEVELOPMENT, [])]
+
+
 def test_a_development_debate_after_the_statement_does_not_split_the_list(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
