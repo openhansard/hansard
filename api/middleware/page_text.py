@@ -2771,25 +2771,29 @@ def _get_reading_label_html(reading_label: str) -> str:
     return f", {escape(reading_label)}"
 
 
-def _get_speech_match_item_html(speech_match: SpeechMatchData, query: str) -> str:
+def _get_quote_html(speaker_label: str, snippet: str) -> str:
     speaker_html = (
         ""
-        if speech_match.speaker_label == _NO_SPEAKER_LABEL
-        else f"<strong>{escape(speech_match.speaker_label)}</strong>: "
+        if speaker_label == _NO_SPEAKER_LABEL
+        else f"<strong>{escape(speaker_label)}</strong>: "
     )
     snippet_html = (
-        escape(speech_match.snippet)
+        escape(snippet)
         .replace(escape(_SNIPPET_MARK_START), _SNIPPET_MARK_START)
         .replace(escape(_SNIPPET_MARK_END), _SNIPPET_MARK_END)
     )
+    return f"<br>{speaker_html}{snippet_html}"
+
+
+def _get_speech_match_item_html(speech_match: SpeechMatchData, query: str) -> str:
     return (
         f'<li><a href="{escape(_get_speech_match_url(speech_match, query))}">'
         f"{escape(speech_match.title)}</a>, "
         f'<time datetime="{escape(speech_match.sitting_date.isoformat())}">'
         f"{escape(get_sitting_date_label(speech_match.sitting_date))}</time>"
         f"{_get_reading_label_html(speech_match.reading_label)}"
-        f"{_get_search_result_link_lines_html(speech_match.report_links)}<br>"
-        f"{speaker_html}{snippet_html}</li>"
+        f"{_get_search_result_link_lines_html(speech_match.report_links)}"
+        f"{_get_quote_html(speech_match.speaker_label, speech_match.snippet)}</li>"
     )
 
 
@@ -2811,6 +2815,11 @@ def _get_report_words_match_item_html(
         if report_match.speech_ordinal is None
         else f"#s{report_match.speech_ordinal}"
     )
+    quote_html = (
+        ""
+        if report_match.speech_ordinal is None
+        else _get_quote_html(report_match.speaker_label, report_match.speech_snippet)
+    )
     report_url = (
         f"{_get_highlighted_report_url(report_match.report_slug, query)}{anchor}"
     )
@@ -2819,7 +2828,8 @@ def _get_report_words_match_item_html(
         f'<time datetime="{escape(report_match.sitting_date.isoformat())}">'
         f"{escape(get_sitting_date_label(report_match.sitting_date))}</time>"
         f"{_get_reading_label_html(report_match.reading_label)}"
-        f"{_get_search_result_link_lines_html(report_match.report_links)}</li>"
+        f"{_get_search_result_link_lines_html(report_match.report_links)}"
+        f"{quote_html}</li>"
     )
 
 

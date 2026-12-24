@@ -1966,8 +1966,10 @@ def _get_report_words_match(
         division_count=0,
         reading_label="",
         speech_ordinal=speech_ordinal,
-        speaker_label="",
-        speech_snippet="",
+        speaker_label="" if speech_ordinal is None else "Mr Tan",
+        speech_snippet=""
+        if speech_ordinal is None
+        else "a <mark>default</mark> of 1 & 2",
         report_links=[],
     )
 
@@ -2046,7 +2048,8 @@ def test_a_report_matches_search_lists_the_first_page_of_report_matches(
         '<p><a href="/search?q=+default+interest+&amp;type=bill">Speech matches</a></p>',
         "<ol>",
         '<li><a href="/reports/bill-818?hl=default+interest#s3">SUPPLY BILL</a>, '
-        '<time datetime="2020-01-01">1 January 2020</time></li>',
+        '<time datetime="2020-01-01">1 January 2020</time>'
+        "<br><strong>Mr Tan</strong>: a <mark>default</mark> of 1 &amp; 2</li>",
         '<li><a href="/reports/00069110-ZZ_1%23id004-budget?hl=default+interest">'
         "&lt;script&gt;alert(1)&lt;/script&gt;</a>, "
         '<time datetime="2020-01-01">1 January 2020</time></li>',
@@ -2432,7 +2435,8 @@ def test_a_report_search_result_prints_its_correction_lines_under_its_date(
 
     assert (
         '<time datetime="2020-01-01">1 January 2020</time>'
-        '<br>Corrected by: <a href="/reports/clarification-9">Fix</a></li>'
+        '<br>Corrected by: <a href="/reports/clarification-9">Fix</a>'
+        "<br><strong>Mr Tan</strong>: a <mark>default</mark> of 1 &amp; 2</li>"
     ) in root_contents
 
 
