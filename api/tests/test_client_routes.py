@@ -3,10 +3,12 @@ from pathlib import Path
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 from starlette.applications import Starlette
 from starlette.routing import Mount
 
 from middleware import frontend
+from services import preview as preview_service
 
 _ROUTES_PATH = Path(__file__).resolve().parents[2] / "app" / "src" / "routes"
 _ROOT_ROUTE_STEM = "__root"
@@ -59,3 +61,44 @@ def test_an_unknown_path_answers_404(frontend_client: TestClient) -> None:
     assert frontend_client.get("/no-such-page-xyz").status_code == (
         status.HTTP_404_NOT_FOUND
     )
+
+
+class _StubCRUDBudgetReport:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all_financial_years_by_financial_years_excluding_report_ids(
+        self, financial_years: list[int], excluded_report_ids: list[int]
+    ) -> list[int]:
+        return [year for year in financial_years if year == 2026]
+
+
+@pytest.mark.parametrize(
+    ("path", "status_code"),
+    [
+        ("/budgets/2026", status.HTTP_200_OK),
+        ("/budgets/2026/", status.HTTP_200_OK),
+        ("/budgets/1950", status.HTTP_404_NOT_FOUND),
+    ],
+)
+def test_a_budget_address_answers_200_only_for_a_year_with_reports(
+    frontend_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    path: str,
+    status_code: int,
+) -> None:
+    monkeypatch.setattr(preview_service, "CRUDBudgetReport", _StubCRUDBudgetReport)
+    monkeypatch.setattr(preview_service, "_cache_key_to_cached_preview", {})
+
+    assert frontend_client.get(path).status_code == status_code
+
+
+def test_a_budget_page_is_previewed_by_its_year(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(preview_service, "CRUDBudgetReport", _StubCRUDBudgetReport)
+    monkeypatch.setattr(preview_service, "_cache_key_to_cached_preview", {})
+
+    preview = preview_service.get_preview("/budgets/2026", None, None, Session())
+
+    assert (preview.title, preview.path) == ("Budget 2026", "/budgets/2026")

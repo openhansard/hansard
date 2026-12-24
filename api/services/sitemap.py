@@ -6,13 +6,17 @@ from urllib.parse import quote
 from sqlmodel import Session
 
 from crud.act import CRUDAct
+from crud.budget_report import CRUDBudgetReport
 from crud.legislative_assembly import CRUDLegislativeAssembly
 from crud.person import CRUDPerson
 from crud.report import CRUDReport
 from exceptions.sitemap import SitemapNotFoundException
 from middleware.ministry_page import get_ministry_page_reading
 from middleware.repealed_act import get_sso_code_to_repealed_act
-from middleware.takedown import get_taken_down_report_id_candidates
+from middleware.takedown import (
+    get_taken_down_report_id_candidates,
+    get_taken_down_report_ids,
+)
 from settings import settings
 from utils.legislature_key import (
     get_legislative_assembly_key,
@@ -23,6 +27,7 @@ from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
 from utils.site_address import (
     ACT_PATH_PREFIX,
+    BUDGET_PATH_PREFIX,
     MINISTRY_PATH_PREFIX,
     PERSON_PATH_PREFIX,
     REPORT_PATH_PREFIX,
@@ -77,6 +82,7 @@ class _SitemapKind(StrEnum):
     PEOPLE = "people"
     ACTS = "acts"
     MINISTRIES = "ministries"
+    BUDGETS = "budgets"
     REPORTS = "reports"
 
 
@@ -116,6 +122,9 @@ def _get_kind_to_sitemap_urls(
     acts = CRUDAct(session).get_all()
     sso_code_to_repealed_act = get_sso_code_to_repealed_act(session)
     ministry_pages = get_ministry_page_reading(session).ministry_pages
+    financial_years = CRUDBudgetReport(
+        session
+    ).get_all_financial_years_excluding_report_ids(get_taken_down_report_ids(session))
     report_id_to_sitting_date = CRUDReport(
         session
     ).get_report_id_to_sitting_date_with_text_not_in_report_ids(
@@ -161,6 +170,10 @@ def _get_kind_to_sitemap_urls(
                 None,
             )
             for ministry_page in ministry_pages
+        ],
+        _SitemapKind.BUDGETS: [
+            SitemapUrl(f"{site_origin}{BUDGET_PATH_PREFIX}{financial_year}", None)
+            for financial_year in financial_years
         ],
         _SitemapKind.REPORTS: [
             SitemapUrl(

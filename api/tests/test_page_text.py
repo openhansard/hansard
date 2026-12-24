@@ -14,6 +14,8 @@ from starlette.applications import Starlette
 from starlette.routing import Mount
 
 from enums import (
+    BillStage,
+    BudgetSide,
     MinutesStatus,
     PreviewType,
     ReportLinkRelation,
@@ -29,7 +31,19 @@ from exceptions.search import (
     SearchTimedOutException,
 )
 from exceptions.sitting import SittingNotFoundException
-from middleware import frontend
+from middleware import frontend, page_text
+from schemas.act import GetActResponse
+from schemas.budget import (
+    BudgetDebateData,
+    BudgetHeadData,
+    BudgetHeadSectionData,
+    BudgetStatementData,
+    BudgetSupplyBillData,
+    BudgetTotalData,
+    BudgetUnnamedHeadsData,
+    BudgetVoteOnAccountData,
+    GetBudgetResponse,
+)
 from schemas.coverage import GetCoverageResponse
 from schemas.minutes import GetAllMinutesResponse, MinutesData
 from schemas.parliament import (
@@ -69,6 +83,7 @@ from schemas.sitting import (
     SittingReportData,
     SittingReportPeopleData,
 )
+from services import budget as budget_service
 from services import coverage as coverage_service
 from services import minutes as minutes_service
 from services import parliament as parliament_service
@@ -2515,3 +2530,523 @@ def test_a_report_list_result_prints_its_correction_lines_under_its_date(
         '<time datetime="2020-01-01">1 January 2020</time>'
         '<br>Corrects: <a href="/reports/bill-1">An older bill</a></li>'
     ) in root_contents
+
+
+def _get_budget_preview() -> PreviewData:
+    return PreviewData(
+        title="Budget 2000",
+        description="A Budget.",
+        preview_type=PreviewType.WEBSITE,
+        path="/budgets/2000",
+        is_found=True,
+        report_title="",
+        person_name="",
+        ministry_feed_title="",
+        sitting_date=None,
+    )
+
+
+def _get_budget_root_lines(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, budget: GetBudgetResponse
+) -> list[str]:
+    def get_budget(financial_year: int, session: Session) -> GetBudgetResponse:
+        assert financial_year == 2000
+        return budget
+
+    monkeypatch.setattr(budget_service, "get_budget", get_budget)
+    client = _get_client(tmp_path, monkeypatch, _get_budget_preview())
+
+    return _get_root_contents(client.get("/budgets/2000").text).split("\n")
+
+
+def test_a_budget_page_carries_every_row_and_link(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    budget = GetBudgetResponse(
+        financial_year=2000,
+        period_printed="1 April 2000 to 31 March 2001",
+        first_sitting_date=date(1999, 12, 18),
+        previous_financial_year=1999,
+        next_financial_year=None,
+        statements=[
+            BudgetStatementData(
+                title="BUDGET <STATEMENT>",
+                reports=[
+                    BudgetDebateData(
+                        report_slug="budget-1", sitting_date=date(2000, 2, 25)
+                    )
+                ],
+            ),
+            BudgetStatementData(
+                title="DEBATE <ON> STATEMENT",
+                reports=[
+                    BudgetDebateData(
+                        report_slug=report_slug, sitting_date=date(2000, 2, 28)
+                    )
+                    for report_slug in ("budget-8", "budget-9")
+                ],
+            ),
+        ],
+        vote_on_account=BudgetVoteOnAccountData(
+            reports=[
+                BudgetDebateData(
+                    report_slug=report_slug,
+                    sitting_date=date(1999, 12, sitting_day),
+                )
+                for report_slug, sitting_day in (("budget-2", 18), ("budget-10", 19))
+            ]
+        ),
+        head_sections=[
+            BudgetHeadSectionData(
+                side=None,
+                heads=[
+                    BudgetHeadData(
+                        body_printed="LAW",
+                        head_printed="R",
+                        debates=[
+                            BudgetDebateData(
+                                report_slug=report_slug,
+                                sitting_date=date(2000, 3, sitting_day),
+                            )
+                            for report_slug, sitting_day in (
+                                ("budget-3", 1),
+                                ("budget-4", 1),
+                                ("budget-5", 2),
+                            )
+                        ],
+                    ),
+                    BudgetHeadData(
+                        body_printed="AUDIT",
+                        head_printed=None,
+                        debates=[
+                            BudgetDebateData(
+                                report_slug="budget-6", sitting_date=date(2000, 3, 3)
+                            )
+                        ],
+                    ),
+                ],
+                unnamed=[
+                    BudgetUnnamedHeadsData(
+                        report_slug="budget-7",
+                        heads_printed=["B", "C"],
+                        sitting_date=date(2000, 3, 4),
+                    )
+                ],
+            )
+        ],
+        totals=[
+            BudgetTotalData(
+                side=BudgetSide.MAIN,
+                amount_printed="$1,000",
+                paper_printed="Cmd 1 of 2000",
+                report_slug="budget-7",
+                wording_printed="on account",
+            )
+        ],
+        supply_bill=[
+            BudgetSupplyBillData(
+                report_slug="bill-1",
+                title="SUPPLY BILL",
+                stages=[BillStage.FIRST_READING],
+                sitting_date=date(2000, 2, 26),
+            ),
+            BudgetSupplyBillData(
+                report_slug="bill-2",
+                title="SUPPLY BILL",
+                stages=[BillStage.SECOND_READING_AGREED, BillStage.THIRD_READING],
+                sitting_date=date(2000, 3, 5),
+            ),
+            BudgetSupplyBillData(
+                report_slug="bill-3",
+                title="CONSIDERATION OF MORE THAN ONE ITEM OF SUPPLY BILL",
+                stages=[],
+                sitting_date=date(2000, 3, 6),
+            ),
+        ],
+        statement_in_bill_reading=None,
+    )
+
+    assert _get_budget_root_lines(tmp_path, monkeypatch, budget) == [
+        "<main data-page-text>",
+        "<h1>Budget 2000</h1>",
+        "<p>Financial year 1 April 2000 to 31 March 2001</p>",
+        "<p>Estimates in Paper Cmd 1 of 2000</p>",
+        "<h2>Budget Statement</h2>",
+        "<ul>",
+        '<li>BUDGET &lt;STATEMENT&gt;<br><a href="/reports/budget-1">25 February 2000</a></li>',
+        '<li>DEBATE &lt;ON&gt; STATEMENT<br><a href="/reports/budget-8">28 February 2000</a></li>',
+        "</ul>",
+        "<h2>Committee of Supply</h2>",
+        "<ul>",
+        '<li>Vote on account<br><a href="/reports/budget-2">18 December 1999</a> and <a href="/reports/budget-10">19 December 1999</a></li>',
+        '<li>LAW<br>Head R, <a href="/reports/budget-3">1 March 2000</a> and <a href="/reports/budget-5">2 March 2000</a></li>',
+        '<li>AUDIT<br><a href="/reports/budget-6">3 March 2000</a></li>',
+        '<li>Heads B and C<br>Voted without debate, <a href="/reports/budget-7">4 March 2000</a></li>',
+        "</ul>",
+        "<h2>Totals voted</h2>",
+        "<ul>",
+        "<li>Main Estimates, $1,000 on account</li>",
+        "</ul>",
+        "<h2>Supply Bill</h2>",
+        "<ul>",
+        '<li>First reading<br><a href="/reports/bill-1">26 February 2000</a></li>',
+        '<li>Second reading, Third reading<br><a href="/reports/bill-2">5 March 2000</a></li>',
+        '<li>CONSIDERATION OF MORE THAN ONE ITEM OF SUPPLY BILL<br><a href="/reports/bill-3">6 March 2000</a></li>',
+        "</ul>",
+        "<ul>",
+        '<li>Previous year<br><a href="/budgets/1999">Budget 1999</a></li>',
+        "</ul>",
+        "</main>",
+    ]
+
+
+def test_a_budget_row_links_one_report_a_sitting_day(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def get_two_reports_of_one_day(row_name: str) -> list[BudgetDebateData]:
+        return [
+            BudgetDebateData(report_slug=report_slug, sitting_date=date(2000, 3, 1))
+            for report_slug in (f"{row_name}-first", f"{row_name}-second")
+        ]
+
+    budget = GetBudgetResponse(
+        financial_year=2000,
+        period_printed=None,
+        first_sitting_date=date(2000, 3, 1),
+        previous_financial_year=None,
+        next_financial_year=None,
+        statements=[
+            BudgetStatementData(
+                title="STATEMENT", reports=get_two_reports_of_one_day("statement")
+            )
+        ],
+        vote_on_account=BudgetVoteOnAccountData(
+            reports=get_two_reports_of_one_day("account")
+        ),
+        head_sections=[
+            BudgetHeadSectionData(
+                side=None,
+                heads=[
+                    BudgetHeadData(
+                        body_printed="LAW",
+                        head_printed=None,
+                        debates=get_two_reports_of_one_day("head"),
+                    )
+                ],
+                unnamed=[],
+            )
+        ],
+        totals=[],
+        supply_bill=[],
+        statement_in_bill_reading=None,
+    )
+
+    assert [
+        line
+        for line in _get_budget_root_lines(tmp_path, monkeypatch, budget)
+        if line.startswith("<li>")
+    ] == [
+        '<li>STATEMENT<br><a href="/reports/statement-first">1 March 2000</a></li>',
+        '<li>Vote on account<br><a href="/reports/account-first">1 March 2000</a></li>',
+        '<li>LAW<br><a href="/reports/head-first">1 March 2000</a></li>',
+    ]
+
+
+@pytest.mark.parametrize(
+    ("financial_year", "heading"),
+    [(1963, "Appropriation Bill"), (1964, "Supply Bill")],
+)
+def test_a_budget_page_heads_the_bill_by_its_year(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    financial_year: int,
+    heading: str,
+) -> None:
+    budget = GetBudgetResponse(
+        financial_year=financial_year,
+        period_printed=None,
+        first_sitting_date=date(1963, 6, 7),
+        previous_financial_year=None,
+        next_financial_year=None,
+        statements=[],
+        vote_on_account=None,
+        head_sections=[],
+        totals=[],
+        supply_bill=[
+            BudgetSupplyBillData(
+                report_slug="bill-1",
+                title="BILL",
+                stages=[BillStage.FIRST_READING],
+                sitting_date=date(1963, 6, 7),
+            )
+        ],
+        statement_in_bill_reading=None,
+    )
+
+    assert f"<h2>{heading}</h2>" in _get_budget_root_lines(
+        tmp_path, monkeypatch, budget
+    )
+
+
+def test_a_budget_page_lists_two_sides_apart_and_links_the_speech_in_the_bill(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    budget = GetBudgetResponse(
+        financial_year=2000,
+        period_printed=None,
+        first_sitting_date=date(1999, 11, 9),
+        previous_financial_year=None,
+        next_financial_year=None,
+        statements=[],
+        vote_on_account=None,
+        head_sections=[
+            BudgetHeadSectionData(
+                side=side,
+                heads=[
+                    BudgetHeadData(
+                        body_printed=None,
+                        head_printed=head_printed,
+                        debates=[
+                            BudgetDebateData(
+                                report_slug="budget-1", sitting_date=date(2000, 3, 1)
+                            )
+                        ],
+                    )
+                ],
+                unnamed=[],
+            )
+            for side, head_printed in (
+                (BudgetSide.MAIN, "0601"),
+                (BudgetSide.DEVELOPMENT, "D 20"),
+            )
+        ],
+        totals=[],
+        supply_bill=[
+            BudgetSupplyBillData(
+                report_slug="bill-1",
+                title="APPROPRIATION BILL",
+                stages=[BillStage.SECOND_READING_ORDER],
+                sitting_date=date(1999, 11, 9),
+            )
+        ],
+        statement_in_bill_reading=BudgetDebateData(
+            report_slug="bill-1", sitting_date=date(1999, 11, 9)
+        ),
+    )
+
+    assert _get_budget_root_lines(tmp_path, monkeypatch, budget) == [
+        "<main data-page-text>",
+        "<h1>Budget 2000</h1>",
+        "<p>The record names 2000 as the year covered.</p>",
+        "<h2>Budget Statement</h2>",
+        "<ul>",
+        '<li>The Budget speech was made in a <a href="/reports/bill-1">reading of the Appropriation Bill</a>.<br>9 November 1999</li>',
+        "</ul>",
+        "<h2>Committee of Supply, Estimates</h2>",
+        "<ul>",
+        '<li>Head 0601, <a href="/reports/budget-1">1 March 2000</a></li>',
+        "</ul>",
+        "<h2>Committee of Supply, Development Estimates</h2>",
+        "<ul>",
+        '<li>Head D 20, <a href="/reports/budget-1">1 March 2000</a></li>',
+        "</ul>",
+        "<h2>Supply Bill</h2>",
+        "<ul>",
+        '<li>Second reading<br><a href="/reports/bill-1">9 November 1999</a></li>',
+        "</ul>",
+        "</main>",
+    ]
+
+
+def _get_budget_with(**fields: object) -> GetBudgetResponse:
+    return GetBudgetResponse(
+        financial_year=2000,
+        period_printed=None,
+        first_sitting_date=date(2000, 3, 1),
+        previous_financial_year=None,
+        next_financial_year=None,
+        statements=[],
+        vote_on_account=None,
+        head_sections=[],
+        totals=[],
+        supply_bill=[],
+        statement_in_bill_reading=None,
+    ).model_copy(update=fields)
+
+
+def _get_budget_total(side: BudgetSide, paper_printed: str) -> BudgetTotalData:
+    return BudgetTotalData(
+        side=side,
+        amount_printed="$1",
+        paper_printed=paper_printed,
+        report_slug="budget-1",
+        wording_printed=None,
+    )
+
+
+@pytest.mark.parametrize(
+    ("first_print", "second_print"),
+    [
+        ("Cmd 32 of 2025", "Cmd. 32 of 2025"),
+        ("Cmd. 6 of 1982", "Cmd.6 of 1982"),
+    ],
+)
+def test_a_budget_page_shows_a_paper_printed_two_ways_once(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    first_print: str,
+    second_print: str,
+) -> None:
+    budget = _get_budget_with(
+        totals=[
+            _get_budget_total(BudgetSide.MAIN, first_print),
+            _get_budget_total(BudgetSide.DEVELOPMENT, second_print),
+        ]
+    )
+
+    root_lines = _get_budget_root_lines(tmp_path, monkeypatch, budget)
+
+    assert [line for line in root_lines if " in Paper " in line] == [
+        f"<p>Estimates in Paper {first_print}</p>"
+    ]
+
+
+def test_a_budget_page_names_the_paper_of_the_development_estimates_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    budget = _get_budget_with(
+        totals=[
+            _get_budget_total(BudgetSide.MAIN, "Cmd. 26 of 1966"),
+            _get_budget_total(BudgetSide.DEVELOPMENT, "Cmd. 27 of 1966"),
+        ]
+    )
+
+    root_lines = _get_budget_root_lines(tmp_path, monkeypatch, budget)
+
+    assert [line for line in root_lines if " in Paper " in line] == [
+        "<p>Estimates in Paper Cmd. 26 of 1966</p>",
+        "<p>Development Estimates in Paper Cmd. 27 of 1966</p>",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("financial_year", "heading_lines"),
+    [
+        (
+            2006,
+            [
+                "<h2>Totals voted</h2>",
+                "<p>Parliament&#x27;s online record has no text for the last Committee of Supply debate on 9 March 2006. The totals are usually printed there.</p>",
+            ],
+        ),
+        (2005, []),
+    ],
+)
+def test_a_budget_page_says_why_2006_has_no_totals(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    financial_year: int,
+    heading_lines: list[str],
+) -> None:
+    budget = _get_budget_with(
+        financial_year=financial_year,
+        first_sitting_date=date(financial_year, 3, 1),
+    )
+
+    root_lines = _get_budget_root_lines(tmp_path, monkeypatch, budget)
+
+    assert root_lines == [
+        "<main data-page-text>",
+        "<h1>Budget 2000</h1>",
+        *heading_lines,
+        "</main>",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("first_sitting_date", "period_lines"),
+    [
+        (date(1999, 12, 1), ["<p>The record names 2000 as the year covered.</p>"]),
+        (date(2000, 3, 1), []),
+    ],
+)
+def test_a_budget_page_names_its_year_only_where_it_began_the_year_before(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    first_sitting_date: date,
+    period_lines: list[str],
+) -> None:
+    budget = _get_budget_with(first_sitting_date=first_sitting_date)
+
+    root_lines = _get_budget_root_lines(tmp_path, monkeypatch, budget)
+
+    assert root_lines == [
+        "<main data-page-text>",
+        "<h1>Budget 2000</h1>",
+        *period_lines,
+        "</main>",
+    ]
+
+
+def test_a_budget_page_shows_a_vote_on_account_before_any_head_debate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    budget = _get_budget_with(
+        vote_on_account=BudgetVoteOnAccountData(
+            reports=[
+                BudgetDebateData(report_slug="budget-1", sitting_date=date(2000, 3, 1))
+            ]
+        )
+    )
+
+    root_lines = _get_budget_root_lines(tmp_path, monkeypatch, budget)
+
+    assert root_lines[2:-1] == [
+        "<h2>Committee of Supply</h2>",
+        "<ul>",
+        '<li>Vote on account<br><a href="/reports/budget-1">1 March 2000</a></li>',
+        "</ul>",
+    ]
+
+
+def test_a_budget_page_links_the_next_year(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    budget = _get_budget_with(next_financial_year=2001)
+
+    root_lines = _get_budget_root_lines(tmp_path, monkeypatch, budget)
+
+    assert root_lines[2:-1] == [
+        "<ul>",
+        '<li>Next year<br><a href="/budgets/2001">Budget 2001</a></li>',
+        "</ul>",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("sso_code", "budget_lines"),
+    [
+        ("SA2026", ['<p><a href="/budgets/2026">Budget 2026</a></p>']),
+        ("SSA2026", []),
+        ("SA1965-N1", []),
+    ],
+)
+def test_the_text_of_a_main_supply_act_page_links_its_budget(
+    sso_code: str, budget_lines: list[str]
+) -> None:
+    act = GetActResponse(
+        sso_code=sso_code,
+        title="Supply Act",
+        sso_url="https://sso.example/Act",
+        repeal_status=None,
+        repeal_date=None,
+        entries=[],
+        bill=None,
+        bills=[],
+    )
+
+    act_html = page_text._get_act_html(act)
+
+    assert [line for line in act_html.split("\n") if "/budgets/" in line] == (
+        budget_lines
+    )

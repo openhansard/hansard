@@ -147,7 +147,7 @@ GRANT SELECT ON report_asker_repeat TO hansard_api;
 Check as `hansard_api`: `SELECT count(*) FROM report_asker_repeat;` returns one row. `hansard_refresh` needs its own `SELECT` and `INSERT` grants (see the scraper's `docs/refresh.md`).
 
 ### Budget pages
-Requires the scraper's migration `1537cdb1440d` and `scripts/apply_budget_reports.py`. Only `GET /budgets/{financial_year}` reads these tables, and a database without them or this grant fails that call. In place on production as of 24 December 2026.
+Requires the scraper's migration `1537cdb1440d` and `scripts/apply_budget_reports.py`. `GET /budgets/{financial_year}`, the page preview and page text of `/budgets/{year}` and the sitemap read these tables. On a database without them or this grant, the endpoint fails, a crawler gets a 503 for a Budget page, and every sitemap file fails, because they are all built in one pass. In place on production as of 24 December 2026.
 ```sql
 GRANT SELECT ON budget_report, budget_line TO hansard_api;
 ```

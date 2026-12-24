@@ -37,3 +37,15 @@ class CRUDBudgetReport:
             .distinct()
         )
         return list(self.session.exec(statement).all())
+
+    def get_all_financial_years_excluding_report_ids(
+        self, excluded_report_ids: list[int]
+    ) -> list[int]:
+        statement = (
+            select(BudgetReport.financial_year)
+            .join(Report, col(Report.report_id) == col(BudgetReport.sprs_report_id))
+            .where(col(Report.id).not_in(excluded_report_ids))
+            .distinct()
+            .order_by(col(BudgetReport.financial_year))
+        )
+        return list(self.session.exec(statement).all())

@@ -11,6 +11,7 @@ from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
 from crud.attendance import CRUDAttendance
 from crud.bill_stage_line import CRUDBillStageLine
+from crud.budget_report import CRUDBudgetReport
 from crud.legislative_assembly import CRUDLegislativeAssembly
 from crud.membership import CRUDMembership
 from crud.person import CRUDPerson
@@ -50,6 +51,7 @@ from middleware.repealed_act import RepealedAct, get_validated_repealed_act
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.preview import PreviewData
 from utils.bill_opening_line import get_resumed_from_label
+from utils.budget_title import get_budget_title
 from utils.legislature_key import (
     LEGISLATIVE_ASSEMBLY_KEY_PREFIX,
     PARLIAMENT_KEY_PREFIX,
@@ -65,6 +67,7 @@ from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.report_title import get_report_heading
 from utils.site_address import (
     ACT_PATH_PREFIX,
+    BUDGET_PATH_PREFIX,
     MINISTRY_PATH_PREFIX,
     PERSON_PATH_PREFIX,
     REPORT_PATH_PREFIX,
@@ -118,6 +121,8 @@ _REPORT_PATH = re.compile(r"^/reports/([^/]+)$")
 _PERSON_PATH = re.compile(r"^/people/(\d+)(?:-[^/]*)?$")
 _ACT_PATH = re.compile(r"^/acts/([^/]+)$")
 _MINISTRY_PATH = re.compile(r"^/ministries/([^/]+)$")
+_BUDGET_PATH = re.compile(r"^/budgets/(\d{4})$")
+_BUDGET_DESCRIPTION_TEMPLATE = "Singapore's {year} Budget, with the Budget speech, Committee of Supply debates, and Bill readings."
 _SITTING_PATH = re.compile(r"^/sittings/(\d{4}-\d{2}-\d{2})$")
 _PARLIAMENT_SEATS_PATH = re.compile(
     rf"^{SEATS_PATH_PREFIX}{PARLIAMENT_KEY_PREFIX}([1-9]\d*)$"
@@ -1251,6 +1256,27 @@ def _get_ministry_preview(ministry_slug: str, session: Session) -> PreviewData:
     )
 
 
+def _get_budget_preview(financial_year: int, session: Session) -> PreviewData:
+    financial_years = CRUDBudgetReport(
+        session
+    ).get_all_financial_years_by_financial_years_excluding_report_ids(
+        [financial_year], get_taken_down_report_ids(session)
+    )
+    if not financial_years:
+        return get_not_found_preview()
+    return PreviewData(
+        title=get_budget_title(financial_year),
+        description=_BUDGET_DESCRIPTION_TEMPLATE.format(year=financial_year),
+        preview_type=PreviewType.WEBSITE,
+        path=f"{BUDGET_PATH_PREFIX}{financial_year}",
+        is_found=True,
+        report_title=_EMPTY_LABEL,
+        person_name=_EMPTY_LABEL,
+        ministry_feed_title=_EMPTY_LABEL,
+        sitting_date=None,
+    )
+
+
 def _get_seats_preview(
     legislature_name: str, legislature_key: str, opening_date: date
 ) -> PreviewData:
@@ -1355,6 +1381,9 @@ def _get_uncached_preview(
     ministry_match = _MINISTRY_PATH.match(path)
     if ministry_match is not None:
         return _get_ministry_preview(ministry_match.group(1), session)
+    budget_match = _BUDGET_PATH.match(path)
+    if budget_match is not None:
+        return _get_budget_preview(int(budget_match.group(1)), session)
     if path == _SEATS_PATH:
         return _get_latest_seats_preview(session)
     parliament_seats_match = _PARLIAMENT_SEATS_PATH.match(path)
@@ -1378,6 +1407,7 @@ def _is_database_path(path: str) -> bool:
         or path == _SITTINGS_PATH
         or _ACT_PATH.match(path) is not None
         or _MINISTRY_PATH.match(path) is not None
+        or _BUDGET_PATH.match(path) is not None
         or path == _SEATS_PATH
         or _PARLIAMENT_SEATS_PATH.match(path) is not None
         or _LEGISLATIVE_ASSEMBLY_SEATS_PATH.match(path) is not None

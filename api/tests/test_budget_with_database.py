@@ -133,3 +133,14 @@ def test_a_years_reports_come_in_the_order_the_record_prints(
     ).get_all_by_financial_year_excluding_report_ids(2000, [])
 
     assert [budget_report.id for budget_report in budget_reports] == [6, 5, 3, 4, 2, 1]
+
+
+def test_a_year_with_only_taken_down_reports_is_not_listed(session: Session) -> None:
+    _add_budget_report(session, 1, financial_year=1999)
+    _add_budget_report(session, 2, financial_year=2001)
+
+    financial_years = CRUDBudgetReport(
+        session
+    ).get_all_financial_years_excluding_report_ids([2])
+
+    assert financial_years == [1999]

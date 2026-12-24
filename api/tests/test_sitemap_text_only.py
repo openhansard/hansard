@@ -58,6 +58,16 @@ class _StubCRUDAct:
         return [Act(id=1, sso_code="CAMC1999A2007", title="Carriage by Air Act")]
 
 
+class _StubCRUDBudgetReport:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all_financial_years_excluding_report_ids(
+        self, excluded_report_ids: list[int]
+    ) -> list[int]:
+        return [1956, 2026]
+
+
 def _get_stub_sso_code_to_repealed_act(session: Session) -> dict[str, RepealedAct]:
     return {
         "CPCR1955": RepealedAct(
@@ -112,6 +122,7 @@ def test_the_reports_file_lists_only_the_reports_the_crud_returns_as_having_text
     monkeypatch.setattr(sitemap_service, "CRUDReport", _StubCRUDReport)
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
+    monkeypatch.setattr(sitemap_service, "CRUDBudgetReport", _StubCRUDBudgetReport)
     monkeypatch.setattr(
         sitemap_service,
         "get_sso_code_to_repealed_act",
@@ -139,6 +150,7 @@ def test_the_acts_file_lists_each_act_by_its_sso_code_with_no_last_modified_date
     monkeypatch.setattr(sitemap_service, "CRUDReport", _StubCRUDReport)
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
+    monkeypatch.setattr(sitemap_service, "CRUDBudgetReport", _StubCRUDBudgetReport)
     monkeypatch.setattr(
         sitemap_service,
         "get_sso_code_to_repealed_act",
@@ -172,6 +184,7 @@ def test_the_ministries_file_lists_each_page_by_its_slug_with_no_last_modified_d
     monkeypatch.setattr(sitemap_service, "CRUDReport", _StubCRUDReport)
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
+    monkeypatch.setattr(sitemap_service, "CRUDBudgetReport", _StubCRUDBudgetReport)
     monkeypatch.setattr(
         sitemap_service,
         "get_sso_code_to_repealed_act",
@@ -195,12 +208,44 @@ def test_the_ministries_file_lists_each_page_by_its_slug_with_no_last_modified_d
     )
 
 
+def test_the_budgets_file_lists_each_year_with_no_last_modified_date(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sitemap_service, "CRUDReport", _StubCRUDReport)
+    monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
+    monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
+    monkeypatch.setattr(sitemap_service, "CRUDBudgetReport", _StubCRUDBudgetReport)
+    monkeypatch.setattr(
+        sitemap_service,
+        "get_sso_code_to_repealed_act",
+        _get_stub_sso_code_to_repealed_act,
+    )
+    monkeypatch.setattr(
+        sitemap_service, "CRUDLegislativeAssembly", _StubCRUDLegislativeAssembly
+    )
+    monkeypatch.setattr(
+        sitemap_service, "get_ministry_page_reading", _get_stub_ministry_page_reading
+    )
+
+    file_name_to_xml = sitemap_service._get_uncached_file_name_to_xml(
+        _SITE_URL,
+        None,  # type: ignore[arg-type]
+    )
+
+    for financial_year in (1956, 2026):
+        assert (
+            f"<url><loc>{_SITE_URL}/budgets/{financial_year}</loc></url>"
+            in file_name_to_xml["sitemap-budgets-1.xml"]
+        )
+
+
 def test_the_pages_file_lists_each_seats_page_but_not_the_latest_address(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(sitemap_service, "CRUDReport", _StubCRUDReport)
     monkeypatch.setattr(sitemap_service, "CRUDPerson", _StubCRUDPerson)
     monkeypatch.setattr(sitemap_service, "CRUDAct", _StubCRUDAct)
+    monkeypatch.setattr(sitemap_service, "CRUDBudgetReport", _StubCRUDBudgetReport)
     monkeypatch.setattr(
         sitemap_service,
         "get_sso_code_to_repealed_act",

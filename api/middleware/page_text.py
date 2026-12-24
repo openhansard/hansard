@@ -19,6 +19,7 @@ from database.engine import engine, search_engine
 from enums import (
     ActHistoryEntryKind,
     BillStage,
+    BudgetSide,
     ColumnNote,
     MinistrySeeAlsoDirection,
     OfficeMisreadNeighbourSide,
@@ -31,6 +32,7 @@ from enums import (
     SearchSort,
 )
 from exceptions.act import ActNotFoundException
+from exceptions.budget import BudgetNotFoundException
 from exceptions.legislative_assembly import LegislativeAssemblyNotFoundException
 from exceptions.office import OfficeMinistryNotFoundException
 from exceptions.person import PersonNotFoundException
@@ -57,6 +59,13 @@ from schemas.act import (
     ActEntryReportData,
     ActSummaryData,
     GetActResponse,
+)
+from schemas.budget import (
+    BudgetDebateData,
+    BudgetHeadData,
+    BudgetHeadSectionData,
+    BudgetTotalData,
+    GetBudgetResponse,
 )
 from schemas.coverage import GetCoverageResponse
 from schemas.office import (
@@ -114,6 +123,7 @@ from schemas.sitting import (
     SittingReportPeopleData,
 )
 from services import act as act_service
+from services import budget as budget_service
 from services import coverage as coverage_service
 from services import ministry_report as ministry_report_service
 from services import minutes as minutes_service
@@ -126,6 +136,7 @@ from services import search as search_service
 from services import sitting as sitting_service
 from settings import settings
 from utils.bill_reading_label import get_bill_reading_label
+from utils.budget_title import get_budget_title
 from utils.effective_date import get_effective_date
 from utils.law_name import get_law_name
 from utils.other_names import get_other_names_line
@@ -141,6 +152,7 @@ from utils.search_query import (
 )
 from utils.site_address import (
     ACT_PATH_PREFIX,
+    BUDGET_PATH_PREFIX,
     MINISTRY_PATH_PREFIX,
     NO_SAFE_CHARACTERS,
     REPORT_PATH_PREFIX,
@@ -2671,6 +2683,21 @@ def _get_act_repeal_status_lines(act: GetActResponse) -> list[str]:
     return [f"<p>{escape(act.repeal_status)}</p>"]
 
 
+# NOTE: the same as getSupplyActBudgetYear in app/src/lib/budget.ts, where only a main Supply Act has an address of this form
+_SUPPLY_ACT_CODE = re.compile(r"SA(\d{4})")
+
+
+def _get_act_budget_lines(sso_code: str) -> list[str]:
+    supply_act_match = _SUPPLY_ACT_CODE.fullmatch(sso_code)
+    if supply_act_match is None:
+        return []
+    financial_year = int(supply_act_match.group(1))
+    link_html = _get_link_html(
+        f"{BUDGET_PATH_PREFIX}{financial_year}", get_budget_title(financial_year)
+    )
+    return [f"<p>{link_html}</p>"]
+
+
 def _get_act_html(act: GetActResponse) -> str:
     return _LINE_SEPARATOR.join(
         [
@@ -2678,6 +2705,7 @@ def _get_act_html(act: GetActResponse) -> str:
             f"<h1>{escape(act.title)}</h1>",
             *_get_act_repeal_status_lines(act),
             f"<p>Source: {_get_link_html(act.sso_url, _ACT_SOURCE_NAME)}</p>",
+            *_get_act_budget_lines(act.sso_code),
             *_get_act_search_lines(act),
             *_get_act_event_lines(act),
             "</main>",
@@ -3373,7 +3401,7 @@ def _get_template_with_link_html(template: str, link_slot: str, link_html: str) 
     return f"{escape(before_link)}{link_html}{escape(after_link)}"
 
 
-def _get_ministry_date_range_text(first_date: date, last_date: date) -> str:
+def _get_date_range_text(first_date: date, last_date: date) -> str:
     if first_date == last_date:
         return get_sitting_date_label(first_date)
     return f"{get_sitting_date_label(first_date)}{_DATE_RANGE_SEPARATOR}{get_sitting_date_label(last_date)}"
@@ -3394,7 +3422,7 @@ def _get_effective_date_printed_text(effective_date_printed: str) -> str:
     return get_sitting_date_label(effective_date)
 
 
-def _join_ministry_names(names: list[str]) -> str:
+def _join_names(names: list[str]) -> str:
     return "".join(
         f"{_get_name_list_separator(index, len(names))}{name}"
         for index, name in enumerate(names)
@@ -3402,7 +3430,7 @@ def _join_ministry_names(names: list[str]) -> str:
 
 
 def _get_ministry_role_group_line(role: str, names: list[str]) -> str:
-    joined_names = _join_ministry_names(names)
+    joined_names = _join_names(names)
     if not role.startswith(_MINISTRY_ACTING_PREFIX):
         return joined_names
     return f"{joined_names}{_MINISTRY_HOLDER_ROLE_SEPARATOR}{role}"
@@ -3694,7 +3722,7 @@ def _get_ministry_printed_name_item_html(printed_name: MinistryPrintedNameData) 
         [
             "<li>",
             f"<p>{escape(printed_name.name)}</p>",
-            f"<p>{escape(_get_ministry_date_range_text(printed_name.first_sitting_date, printed_name.last_sitting_date))}</p>",
+            f"<p>{escape(_get_date_range_text(printed_name.first_sitting_date, printed_name.last_sitting_date))}</p>",
             *rename_lines,
             "</li>",
         ]
@@ -3760,7 +3788,7 @@ def _get_office_range_note(printed_range: PrintedRangeData) -> str:
 def _get_ministry_range_item_html(printed_range: PrintedRangeData) -> str:
     note = _get_office_range_note(printed_range)
     note_html = "" if note == "" else f"<p>{escape(note)}</p>"
-    period = _get_ministry_date_range_text(
+    period = _get_date_range_text(
         printed_range.first_print.sitting_date, printed_range.last_print.sitting_date
     )
     return "".join(
@@ -4101,6 +4129,321 @@ def _get_ministry_page_text_html(ministry_slug: str) -> str:
         return _NO_PAGE_TEXT
 
 
+_BUDGET_PATH = re.compile(r"^/budgets/(\d{4})$")
+_BUDGET_STATEMENT_HEADING = "Budget Statement"
+_BUDGET_COMMITTEE_HEADING = "Committee of Supply"
+_BUDGET_TOTALS_HEADING = "Totals voted"
+_BUDGET_APPROPRIATION_BILL_HEADING = "Appropriation Bill"
+_BUDGET_SUPPLY_BILL_HEADING = "Supply Bill"
+# NOTE: the record prints the Bill's title as APPROPRIATION BILL for every Budget to 1963 and as SUPPLY BILL or Supply Bill from 1964
+_BUDGET_FIRST_SUPPLY_BILL_YEAR = 1964
+_BUDGET_VOTE_ON_ACCOUNT_LABEL = "Vote on account"
+_BUDGET_READING_SLOT = "{reading}"
+_BUDGET_STATEMENT_IN_BILL_TEMPLATE = "The Budget speech was made in a {reading}."
+_BUDGET_STATEMENT_IN_BILL_LINK_TEXT = "reading of the Appropriation Bill"
+_BUDGET_YEAR_WITHOUT_TOTAL_TEXT = 2006
+_BUDGET_NO_TOTALS_LINE = "Parliament's online record has no text for the last Committee of Supply debate on 9 March 2006. The totals are usually printed there."
+_BUDGET_PERIOD_PREFIX = "Financial year "
+_BUDGET_YEAR_SLOT = "{year}"
+_BUDGET_YEAR_COVERED_TEMPLATE = "The record names {year} as the year covered."
+_BUDGET_PAPER_CONNECTOR = " in Paper "
+_BUDGET_PAPER_IGNORED_CHARACTERS = re.compile(r"[.\s]")
+_BUDGET_PREVIOUS_LABEL = "Previous year"
+_BUDGET_NEXT_LABEL = "Next year"
+_BUDGET_ESTIMATES_LABEL = "Estimates"
+_BUDGET_MAIN_ESTIMATES_LABEL = "Main Estimates"
+_BUDGET_DEVELOPMENT_ESTIMATES_LABEL = "Development Estimates"
+_BUDGET_HEAD_NOUN = "Head"
+_BUDGET_HEADS_NOUN = "Heads"
+_BUDGET_DATE_SLOT = "{date}"
+_BUDGET_WITHOUT_DEBATE_TEMPLATE = "Voted without debate, {date}"
+_BUDGET_PART_SEPARATOR = ", "
+
+
+def _get_budget_report_link_html(report_slug: str, text: str) -> str:
+    return _get_link_html(
+        f"{REPORT_PATH_PREFIX}{quote(report_slug, safe=NO_SAFE_CHARACTERS)}", text
+    )
+
+
+def _get_budget_date_link_html(report_slug: str, sitting_date: date) -> str:
+    return _get_budget_report_link_html(
+        report_slug, get_sitting_date_label(sitting_date)
+    )
+
+
+def _get_budget_row_html(name: str, detail_html: str) -> str:
+    return f"{escape(name)}<br>{detail_html}"
+
+
+def _get_budget_list_lines(heading: str, item_htmls: list[str]) -> list[str]:
+    if not item_htmls:
+        return []
+    return [
+        f"<h2>{escape(heading)}</h2>",
+        "<ul>",
+        *[f"<li>{item_html}</li>" for item_html in item_htmls],
+        "</ul>",
+    ]
+
+
+# NOTE: a row links one report a sitting day, the first in the record's order, as getFirstDebateOfEachDate does in app/src/lib/budget.ts
+def _get_budget_debate_links_html(debates: list[BudgetDebateData]) -> str:
+    sitting_date_to_report_slug: dict[date, str] = {}
+    for debate in debates:
+        sitting_date_to_report_slug.setdefault(debate.sitting_date, debate.report_slug)
+    return _join_names(
+        [
+            _get_budget_date_link_html(report_slug, sitting_date)
+            for sitting_date, report_slug in sitting_date_to_report_slug.items()
+        ]
+    )
+
+
+def _get_budget_statement_item_htmls(budget: GetBudgetResponse) -> list[str]:
+    reading = budget.statement_in_bill_reading
+    if reading is None:
+        return [
+            _get_budget_row_html(
+                statement.title, _get_budget_debate_links_html(statement.reports)
+            )
+            for statement in budget.statements
+        ]
+    sentence_html = _get_template_with_link_html(
+        _BUDGET_STATEMENT_IN_BILL_TEMPLATE,
+        _BUDGET_READING_SLOT,
+        _get_budget_report_link_html(
+            reading.report_slug, _BUDGET_STATEMENT_IN_BILL_LINK_TEXT
+        ),
+    )
+    return [
+        f"{sentence_html}<br>{escape(get_sitting_date_label(reading.sitting_date))}"
+    ]
+
+
+def _get_budget_heads_text(heads_printed: list[str]) -> str:
+    noun = _BUDGET_HEAD_NOUN if len(heads_printed) == 1 else _BUDGET_HEADS_NOUN
+    return f"{noun} {_join_names(heads_printed)}"
+
+
+def _get_budget_head_item_html(head: BudgetHeadData) -> str:
+    date_links_html = _get_budget_debate_links_html(head.debates)
+    detail_html = date_links_html
+    if head.head_printed is not None:
+        head_text = _get_budget_heads_text([head.head_printed])
+        detail_html = f"{escape(head_text)}{_BUDGET_PART_SEPARATOR}{date_links_html}"
+    if head.body_printed is None:
+        return detail_html
+    return _get_budget_row_html(head.body_printed, detail_html)
+
+
+def _get_budget_section_item_htmls(section: BudgetHeadSectionData) -> list[str]:
+    return [
+        *[_get_budget_head_item_html(head) for head in section.heads],
+        *[
+            _get_budget_row_html(
+                _get_budget_heads_text(unnamed.heads_printed),
+                _get_template_with_link_html(
+                    _BUDGET_WITHOUT_DEBATE_TEMPLATE,
+                    _BUDGET_DATE_SLOT,
+                    _get_budget_date_link_html(
+                        unnamed.report_slug, unnamed.sitting_date
+                    ),
+                ),
+            )
+            for unnamed in section.unnamed
+        ],
+    ]
+
+
+# NOTE: the same headings as app/src/components/budgets/ListBudgetHeads.tsx, where a Main list beside a Development list reads "Estimates"
+def _get_budget_committee_heading(
+    side: Optional[BudgetSide], is_numbered_apart: bool
+) -> str:
+    if not is_numbered_apart:
+        return _BUDGET_COMMITTEE_HEADING
+    estimates_label = (
+        _BUDGET_DEVELOPMENT_ESTIMATES_LABEL
+        if side == BudgetSide.DEVELOPMENT
+        else _BUDGET_ESTIMATES_LABEL
+    )
+    return f"{_BUDGET_COMMITTEE_HEADING}{_BUDGET_PART_SEPARATOR}{estimates_label}"
+
+
+def _get_budget_committee_lines(budget: GetBudgetResponse) -> list[str]:
+    vote_on_account_item_htmls = []
+    if budget.vote_on_account is not None:
+        vote_on_account_item_htmls.append(
+            _get_budget_row_html(
+                _BUDGET_VOTE_ON_ACCOUNT_LABEL,
+                _get_budget_debate_links_html(budget.vote_on_account.reports),
+            )
+        )
+    if not budget.head_sections:
+        return _get_budget_list_lines(
+            _BUDGET_COMMITTEE_HEADING, vote_on_account_item_htmls
+        )
+    lines = []
+    for section_index, section in enumerate(budget.head_sections):
+        item_htmls = _get_budget_section_item_htmls(section)
+        if section_index == 0:
+            item_htmls = [*vote_on_account_item_htmls, *item_htmls]
+        lines.extend(
+            _get_budget_list_lines(
+                _get_budget_committee_heading(
+                    section.side, len(budget.head_sections) > 1
+                ),
+                item_htmls,
+            )
+        )
+    return lines
+
+
+def _get_budget_estimates_label(side: Optional[BudgetSide]) -> str:
+    if side == BudgetSide.MAIN:
+        return _BUDGET_MAIN_ESTIMATES_LABEL
+    if side == BudgetSide.DEVELOPMENT:
+        return _BUDGET_DEVELOPMENT_ESTIMATES_LABEL
+    return _BUDGET_ESTIMATES_LABEL
+
+
+def _get_budget_total_item_html(total: BudgetTotalData) -> str:
+    amount_text = total.amount_printed
+    if total.wording_printed is not None:
+        amount_text = f"{total.amount_printed} {total.wording_printed}"
+    return escape(
+        _BUDGET_PART_SEPARATOR.join(
+            [_get_budget_estimates_label(total.side), amount_text]
+        )
+    )
+
+
+def _get_budget_total_lines(budget: GetBudgetResponse) -> list[str]:
+    if budget.totals:
+        return _get_budget_list_lines(
+            _BUDGET_TOTALS_HEADING,
+            [_get_budget_total_item_html(total) for total in budget.totals],
+        )
+    if budget.financial_year != _BUDGET_YEAR_WITHOUT_TOTAL_TEXT:
+        return []
+    return [
+        f"<h2>{escape(_BUDGET_TOTALS_HEADING)}</h2>",
+        f"<p>{escape(_BUDGET_NO_TOTALS_LINE)}</p>",
+    ]
+
+
+# NOTE: the same as formatBudgetPapers in app/src/lib/budget.ts, where a paper that holds only the Development Estimates says so, and two prints that differ only in full stops and spaces are one paper, shown as first printed
+def _get_budget_paper_lines(totals: list[BudgetTotalData]) -> list[str]:
+    paper_key_to_paper_and_sides: dict[str, tuple[str, set[Optional[BudgetSide]]]] = {}
+    for total in totals:
+        if total.paper_printed is None:
+            continue
+        paper_key = _BUDGET_PAPER_IGNORED_CHARACTERS.sub("", total.paper_printed)
+        _, sides = paper_key_to_paper_and_sides.setdefault(
+            paper_key, (total.paper_printed, set())
+        )
+        sides.add(total.side)
+    lines = []
+    for paper, sides in paper_key_to_paper_and_sides.values():
+        estimates_label = (
+            _BUDGET_DEVELOPMENT_ESTIMATES_LABEL
+            if sides == {BudgetSide.DEVELOPMENT}
+            else _BUDGET_ESTIMATES_LABEL
+        )
+        lines.append(
+            f"<p>{escape(f'{estimates_label}{_BUDGET_PAPER_CONNECTOR}{paper}')}</p>"
+        )
+    return lines
+
+
+def _get_budget_bill_lines(budget: GetBudgetResponse) -> list[str]:
+    supply_bill = budget.supply_bill
+    if not supply_bill:
+        return []
+    item_htmls = []
+    for reading_index, reading in enumerate(supply_bill):
+        earlier_stages = {
+            stage
+            for earlier_reading in supply_bill[:reading_index]
+            for stage in earlier_reading.stages
+        }
+        reading_label = reading.title
+        if reading.stages:
+            reading_label = get_bill_reading_label(
+                reading.stages, reading.title, earlier_stages
+            )
+        item_htmls.append(
+            _get_budget_row_html(
+                reading_label,
+                _get_budget_date_link_html(reading.report_slug, reading.sitting_date),
+            )
+        )
+    heading = (
+        _BUDGET_APPROPRIATION_BILL_HEADING
+        if budget.financial_year < _BUDGET_FIRST_SUPPLY_BILL_YEAR
+        else _BUDGET_SUPPLY_BILL_HEADING
+    )
+    return _get_budget_list_lines(heading, item_htmls)
+
+
+def _get_budget_neighbour_lines(budget: GetBudgetResponse) -> list[str]:
+    link_item_htmls = []
+    for label, financial_year in (
+        (_BUDGET_PREVIOUS_LABEL, budget.previous_financial_year),
+        (_BUDGET_NEXT_LABEL, budget.next_financial_year),
+    ):
+        if financial_year is None:
+            continue
+        link_html = _get_link_html(
+            f"{BUDGET_PATH_PREFIX}{financial_year}", get_budget_title(financial_year)
+        )
+        link_item_htmls.append(f"<li>{escape(label)}<br>{link_html}</li>")
+    if not link_item_htmls:
+        return []
+    return ["<ul>", *link_item_htmls, "</ul>"]
+
+
+# NOTE: where the record prints no period and the Budget began the year before, a line says which year it covers
+def _get_budget_period_lines(budget: GetBudgetResponse) -> list[str]:
+    if budget.period_printed is not None:
+        return [f"<p>{escape(f'{_BUDGET_PERIOD_PREFIX}{budget.period_printed}')}</p>"]
+    if budget.first_sitting_date.year >= budget.financial_year:
+        return []
+    year_covered_line = _BUDGET_YEAR_COVERED_TEMPLATE.replace(
+        _BUDGET_YEAR_SLOT, str(budget.financial_year)
+    )
+    return [f"<p>{escape(year_covered_line)}</p>"]
+
+
+def _get_budget_html(title: str, budget: GetBudgetResponse) -> str:
+    return _LINE_SEPARATOR.join(
+        [
+            _PAGE_TEXT_START,
+            f"<h1>{escape(title)}</h1>",
+            *_get_budget_period_lines(budget),
+            *_get_budget_paper_lines(budget.totals),
+            *_get_budget_list_lines(
+                _BUDGET_STATEMENT_HEADING, _get_budget_statement_item_htmls(budget)
+            ),
+            *_get_budget_committee_lines(budget),
+            *_get_budget_total_lines(budget),
+            *_get_budget_bill_lines(budget),
+            *_get_budget_neighbour_lines(budget),
+            "</main>",
+        ]
+    )
+
+
+def _get_budget_page_text_html(title: str, financial_year: int) -> str:
+    try:
+        with Session(engine) as session:
+            return _get_budget_html(
+                title, budget_service.get_budget(financial_year, session)
+            )
+    except BudgetNotFoundException:
+        return _NO_PAGE_TEXT
+
+
 def _get_coverage_page_text_html() -> str:
     try:
         with Session(engine) as session, Session(engine) as refresh_run_session:
@@ -4356,6 +4699,9 @@ def get_page_text_html(
     ministry_match = _MINISTRY_PATH.match(path)
     if ministry_match is not None and preview.is_found:
         return _get_ministry_page_text_html(ministry_match.group(1))
+    budget_match = _BUDGET_PATH.match(path)
+    if budget_match is not None and preview.is_found:
+        return _get_budget_page_text_html(preview.title, int(budget_match.group(1)))
     return _NO_PAGE_TEXT
 
 
