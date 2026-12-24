@@ -341,6 +341,15 @@ export function hasSearchOperator(query: string): boolean {
   return QUOTE_CHARACTERS.test(query) || hasSearchOperatorWord(query)
 }
 
+// NOTE: a report needs more than half of the plain words, but every word in quotes, joined by AND or beside an operator
+export function hasRequiredWord(query: string): boolean {
+  return (
+    hasSearchOperator(query) ||
+    (!isQueryATitleInCapitals(query) &&
+      query.split(/\s+/).includes(AND_OPERATOR))
+  )
+}
+
 export function getTrailingYear(
   query: string,
   currentYear: number

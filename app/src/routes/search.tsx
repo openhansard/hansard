@@ -56,6 +56,7 @@ import { ReportType, ReportTypeGroup } from '@/constants/reports/enums'
 import {
   NO_PERSON_ID,
   REPORT_MATCHES_HEADING,
+  REPORT_MATCHES_OPENED_NOTE,
   REPORT_MATCHES_PLURAL_NOUN,
   REPORTS_HEADING,
   REPORTS_PLURAL_NOUN,
@@ -80,6 +81,7 @@ import {
 import {
   getSingleUnquotedWord,
   getTrailingYear,
+  hasRequiredWord,
   hasSearchOperator,
   hasSearchOperatorWord,
   isQueryOnlyExcludedWords,
@@ -791,8 +793,14 @@ export const Route = createFileRoute('/search')({
             <h2 className="sr-only">{speechesHeading}</h2>
             {renderSpeeches()}
           </TabsContent>
-          <TabsContent value={SearchTab.REPORTS}>
+          <TabsContent value={SearchTab.REPORTS} className="space-y-4">
             <h2 className="sr-only">{reportsHeading}</h2>
+            {isReportMatchesOpenedForEmptySpeechList &&
+              !hasRequiredWord(words) && (
+                <p className="text-muted-foreground text-sm">
+                  {REPORT_MATCHES_OPENED_NOTE}
+                </p>
+              )}
             {renderReportMatches()}
           </TabsContent>
         </Tabs>

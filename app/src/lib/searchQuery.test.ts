@@ -3,6 +3,7 @@ import {
   getSearchQueryTerms,
   getSingleUnquotedWord,
   getTrailingYear,
+  hasRequiredWord,
   hasSearchOperatorWord,
   isQueryOnlyExcludedWords,
 } from '@/lib/searchQuery'
@@ -354,6 +355,25 @@ describe('getSingleUnquotedWord with marks', () => {
   it('is undefined for a wildcard word and a #word', () => {
     expect(getSingleUnquotedWord('crim!')).toBeUndefined()
     expect(getSingleUnquotedWord('#negligence')).toBeUndefined()
+  })
+})
+
+describe('hasRequiredWord', () => {
+  it.each([
+    'race AND riots 1969',
+    '"race riots" 1969',
+    'race riots OR unrest',
+    'crim! 1969',
+  ])('is true for %s', (query) => {
+    expect(hasRequiredWord(query)).toBe(true)
+  })
+
+  it.each([
+    'race riots 1969',
+    'fall-from-height deaths',
+    'LAW AND ORDER IN SINGAPORE',
+  ])('is false for %s', (query) => {
+    expect(hasRequiredWord(query)).toBe(false)
   })
 })
 

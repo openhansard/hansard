@@ -195,6 +195,9 @@ export const REPORT_MATCHES_SINGULAR_NOUN = 'report match'
 
 export const REPORT_MATCHES_PLURAL_NOUN = 'report matches'
 
+export const REPORT_MATCHES_OPENED_NOTE =
+  'No paragraph matched all the words. A report only needs more than half, anywhere in it.'
+
 export const REPORT_MATCHES_EMPTY_TITLE = 'No report matches'
 
 export const REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION =
