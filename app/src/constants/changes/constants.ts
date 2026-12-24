@@ -1,4 +1,3 @@
-import { LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER } from '@/constants/constants'
 import { PersonPutForwardFilter } from '@/constants/people/enums'
 import { ReportType, ReportTypeGroup } from '@/constants/reports/enums'
 import { SearchTab } from '@/constants/search/enums'
@@ -6,20 +5,6 @@ import type { SiteChange } from '@/types/changes/interfaces'
 import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
-  {
-    date: '2026-12-24',
-    heading: 'Filter by the whole Legislative Assembly',
-    body: 'The "Parliament" menu on Search, People, and Divisions now has "Legislative Assembly (1955 to 1965)". Choose this option to include all three terms listed under it. The menu on Search and People now lists the newest Parliament first, as on Divisions.',
-    examples: [
-      {
-        label: 'View example',
-        options: linkOptions({
-          to: '/search',
-          search: { parliament: LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER },
-        }),
-      },
-    ],
-  },
   {
     date: '2026-12-24',
     heading: 'Search across related report types',

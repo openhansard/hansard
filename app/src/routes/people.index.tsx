@@ -17,7 +17,11 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
-import { FILTER_ALL, LINK_CLASS_NAME } from '@/constants/constants'
+import {
+  FILTER_ALL,
+  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+  LINK_CLASS_NAME,
+} from '@/constants/constants'
 import {
   CONSTITUENCY_SUFFIX_WORDS,
   MEMBERSHIP_PARLIAMENT_NUMBERS,
@@ -117,9 +121,10 @@ function getParliamentNumbersWithParty(
   return MEMBERSHIP_PARLIAMENT_NUMBERS.filter(
     (parliamentNumber) =>
       parliamentNumber === parliament ||
-      memberships.some((membership) =>
-        isMatchingMembership(membership, parliamentNumber, party, [])
-      )
+      (parliamentNumber !== LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER &&
+        memberships.some((membership) =>
+          isMatchingMembership(membership, parliamentNumber, party, [])
+        ))
   )
 }
 

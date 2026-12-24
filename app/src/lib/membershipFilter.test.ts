@@ -210,15 +210,6 @@ describe('isMatchingParliament', () => {
     expect(isMatchingParliament(buildMembership(8, []), 0)).toBe(false)
   })
 
-  it('leaves a Parliament 1 membership of an Assembly member out of parliament 0', () => {
-    expect(
-      isMatchingParliament(
-        { ...buildMembership(1, ['Moulmein']), is_legislative_assembly: true },
-        0
-      )
-    ).toBe(false)
-  })
-
   it('matches a numbered Parliament by its number', () => {
     expect(isMatchingParliament(buildMembership(8, []), 8)).toBe(true)
     expect(isMatchingParliament(buildMembership(8, []), 9)).toBe(false)

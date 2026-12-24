@@ -3,7 +3,6 @@ import type {
   ParliamentData,
 } from '@/api/parliaments/getAllParliaments'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
-import { SelectContentParliament } from '@/components/layout/SelectContentParliament'
 import { TextConstituencyHint } from '@/components/people/TextConstituencyHint'
 import { FormSearchSort } from '@/components/search/FormSearchSort'
 import { PopoverConstituencyFilter } from '@/components/search/PopoverConstituencyFilter'
@@ -34,6 +33,7 @@ import {
 } from '@/components/ui/sheet'
 import {
   FILTER_ALL,
+  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   LOWEST_PERSON_ID,
   PHONE_MEDIA_QUERY,
   POPOVER_FILTER_LABEL_CLASS_NAME,
@@ -53,7 +53,11 @@ import {
 } from '@/constants/search/constants'
 import { SearchSort } from '@/constants/search/enums'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { getToday } from '@/lib/format'
+import {
+  formatLegislativeAssembly,
+  formatParliamentOption,
+  getToday,
+} from '@/lib/format'
 import {
   findLegislativeAssembly,
   findLegislativeAssemblyByDateRange,
@@ -216,7 +220,7 @@ export function FormSearch({
       : formatLegislativeAssemblyOption(
           selectedLegislativeAssembly.election_year
         )
-  const listedParliaments =
+  const matchedParliaments =
     persons.data === undefined
       ? parliaments
       : filterParliamentsByMembership(
@@ -224,6 +228,12 @@ export function FormSearch({
           persons.data.persons,
           membershipFilters
         )
+  const listedParliaments = matchedParliaments.filter(
+    (listedParliament) =>
+      listedParliament.parliament_number !==
+        LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
+      parliament === String(LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER)
+  )
   const matchedLegislativeAssemblies =
     persons.data === undefined
       ? legislativeAssemblies
@@ -487,13 +497,27 @@ export function FormSearch({
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContentParliament
-              parliaments={parliaments}
-              parliamentNumbers={listedParliaments.map(
-                (listedParliament) => listedParliament.parliament_number
-              )}
-              legislativeAssemblies={listedLegislativeAssemblies}
-            />
+            <SelectContent>
+              <SelectItem value={FILTER_ALL}>All Parliaments</SelectItem>
+              {listedLegislativeAssemblies.map((legislativeAssembly) => (
+                <SelectItem
+                  key={legislativeAssembly.election_year}
+                  value={formatLegislativeAssemblyOption(
+                    legislativeAssembly.election_year
+                  )}
+                >
+                  {formatLegislativeAssembly(legislativeAssembly)}
+                </SelectItem>
+              ))}
+              {listedParliaments.map((parliament) => (
+                <SelectItem
+                  key={parliament.parliament_number}
+                  value={String(parliament.parliament_number)}
+                >
+                  {formatParliamentOption(parliament)}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         )}
       />

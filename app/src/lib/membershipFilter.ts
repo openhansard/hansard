@@ -3,6 +3,7 @@ import type {
   ParliamentData,
 } from '@/api/parliaments/getAllParliaments'
 import type { MembershipData, PersonData } from '@/api/people/getAllPersons'
+import { LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER } from '@/constants/constants'
 import { SITTING_MPS_FILTER } from '@/constants/people/constants'
 import { isSittingMember, removeConstituencySuffix } from '@/lib/utils'
 import type {
@@ -29,7 +30,9 @@ export function isMatchingParliament(
     return (
       membership.legislative_assembly_election_year === parliament.electionYear
     )
-  return membership.parliament_number === parliament
+  return parliament === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
+    ? membership.is_legislative_assembly
+    : membership.parliament_number === parliament
 }
 
 export function foldConstituencyName(constituency: string): string {

@@ -2,7 +2,6 @@ import type {
   LegislativeAssemblyData,
   ParliamentData,
 } from '@/api/parliaments/getAllParliaments'
-import { SelectContentParliament } from '@/components/layout/SelectContentParliament'
 import { TextConstituencyHint } from '@/components/people/TextConstituencyHint'
 import { PopoverConstituencyFilter } from '@/components/search/PopoverConstituencyFilter'
 import { PopoverFieldHint } from '@/components/search/PopoverFieldHint'
@@ -38,11 +37,31 @@ import {
   SITTING_MPS_LABEL,
 } from '@/constants/people/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
-import { parseLegislativeAssemblyOption } from '@/lib/legislativeAssemblies'
+import {
+  formatLegislativeAssembly,
+  formatParliament,
+  formatParliamentOption,
+} from '@/lib/format'
+import {
+  formatLegislativeAssemblyOption,
+  parseLegislativeAssemblyOption,
+} from '@/lib/legislativeAssemblies'
 import { Link } from '@tanstack/react-router'
 import { Info } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { useState } from 'react'
+
+function getParliamentOptionLabel(
+  parliaments: ParliamentData[],
+  parliamentNumber: number
+): string {
+  const parliament = parliaments.find(
+    (candidate) => candidate.parliament_number === parliamentNumber
+  )
+  return parliament === undefined
+    ? formatParliament(parliamentNumber)
+    : formatParliamentOption(parliament)
+}
 
 function getParliamentNumberFilter(parliament: string): number | undefined {
   if (parliament === FILTER_ALL) return undefined
@@ -159,15 +178,27 @@ export function FormFilterPersons({
         <SelectTrigger id="filter-persons-parliament" className="w-full">
           <SelectValue />
         </SelectTrigger>
-        <SelectContentParliament
-          parliaments={parliaments}
-          parliamentNumbers={parliamentNumbers}
-          legislativeAssemblies={legislativeAssemblies}
-        >
+        <SelectContent>
+          <SelectItem value={FILTER_ALL}>All Parliaments</SelectItem>
           <SelectItem value={SITTING_MPS_FILTER}>
             {SITTING_MPS_LABEL}
           </SelectItem>
-        </SelectContentParliament>
+          {legislativeAssemblies.map((legislativeAssembly) => (
+            <SelectItem
+              key={legislativeAssembly.election_year}
+              value={formatLegislativeAssemblyOption(
+                legislativeAssembly.election_year
+              )}
+            >
+              {formatLegislativeAssembly(legislativeAssembly)}
+            </SelectItem>
+          ))}
+          {parliamentNumbers.map((parliamentNumber) => (
+            <SelectItem key={parliamentNumber} value={String(parliamentNumber)}>
+              {getParliamentOptionLabel(parliaments, parliamentNumber)}
+            </SelectItem>
+          ))}
+        </SelectContent>
       </Select>
     </div>
   )
