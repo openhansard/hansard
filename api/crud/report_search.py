@@ -31,6 +31,7 @@ from sqlalchemy import (
     union,
     union_all,
 )
+from sqlalchemy.orm import aliased
 from sqlmodel import Session, col, select
 
 from crud.report import get_report_type_filter
@@ -1127,6 +1128,32 @@ def _get_excluded_unit_match(
     )
 
 
+# NOTE: an excluded phrase counts whoever spoke it, so without this Postgres reads every paragraph on record that holds its words, and "the minister" alone is in over 100,000; only a report where the member used a searched word, on the Ministry, Act or asked-by list if there is one, can match
+def _get_member_report_filters(
+    group: ReportSearchGroup,
+    membership_ids: Optional[list[int]],
+    report_ids: Optional[list[int]],
+) -> list[ColumnElement]:
+    if membership_ids is None or group.positive_units == ():
+        return []
+    member_speech = aliased(Speech)
+    filters = [
+        col(member_speech.speaker_id).in_(membership_ids),
+        col(member_speech.report_id).is_not(None),
+        member_speech.transcript_tsv.op("@@")(
+            get_report_search_any_unit_tsquery(group.positive_units)
+        ),
+    ]
+    if report_ids is not None:
+        filters.append(
+            col(member_speech.report_id) == any_(literal(report_ids, ARRAY(Integer)))
+        )
+    member_report_ids = (
+        select(member_speech.report_id).distinct().where(*filters).scalar_subquery()
+    )
+    return [col(Speech.report_id) == any_(func.array(member_report_ids))]
+
+
 def _get_match_filters(
     group: ReportSearchGroup,
     candidates: Subquery,
@@ -1151,6 +1178,10 @@ def _get_match_filters(
     if membership_ids is not None and report_ids is not None:
         # NOTE: with a person and a Ministry, Act or asked-by list, Postgres expects a report or two and reads the member's paragraphs again for each one it finds; IS TRUE keeps the check from becoming that join, so the paragraphs are read once
         required_unit_matches = [match.is_(True) for match in required_unit_matches]
+    excluded_paragraph_filters = [
+        *speech_report_filters,
+        *_get_member_report_filters(group, membership_ids, report_ids),
+    ]
     return [
         *required_unit_matches,
         # NOTE: an excluded phrase or connector leaves out a report that holds it in any paragraph or the title, whoever spoke it
@@ -1160,7 +1191,7 @@ def _get_match_filters(
                     unit,
                     candidates,
                     report_ids,
-                    speech_report_filters,
+                    excluded_paragraph_filters,
                     wildcard_units != [] and _is_word_list_wildcard_unit(unit),
                 )
             )
