@@ -183,6 +183,11 @@ export function FormFilterPersons({
           <SelectItem value={SITTING_MPS_FILTER}>
             {SITTING_MPS_LABEL}
           </SelectItem>
+          {parliamentNumbers.map((parliamentNumber) => (
+            <SelectItem key={parliamentNumber} value={String(parliamentNumber)}>
+              {getParliamentOptionLabel(parliaments, parliamentNumber)}
+            </SelectItem>
+          ))}
           {legislativeAssemblies.map((legislativeAssembly) => (
             <SelectItem
               key={legislativeAssembly.election_year}
@@ -191,11 +196,6 @@ export function FormFilterPersons({
               )}
             >
               {formatLegislativeAssembly(legislativeAssembly)}
-            </SelectItem>
-          ))}
-          {parliamentNumbers.map((parliamentNumber) => (
-            <SelectItem key={parliamentNumber} value={String(parliamentNumber)}>
-              {getParliamentOptionLabel(parliaments, parliamentNumber)}
             </SelectItem>
           ))}
         </SelectContent>

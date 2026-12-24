@@ -125,7 +125,7 @@ function getParliamentNumbersWithParty(
         memberships.some((membership) =>
           isMatchingMembership(membership, parliamentNumber, party, [])
         ))
-  )
+  ).sort((first, second) => second - first)
 }
 
 function isSelectedAssembly(
@@ -145,18 +145,20 @@ function getLegislativeAssembliesWithParty(
   party: string | undefined
 ): LegislativeAssemblyData[] {
   const memberships = persons.flatMap((person) => person.memberships)
-  return legislativeAssemblies.filter(
-    (legislativeAssembly) =>
-      isSelectedAssembly(parliament, legislativeAssembly) ||
-      memberships.some((membership) =>
-        isMatchingMembership(
-          membership,
-          { electionYear: legislativeAssembly.election_year },
-          party,
-          []
+  return legislativeAssemblies
+    .filter(
+      (legislativeAssembly) =>
+        isSelectedAssembly(parliament, legislativeAssembly) ||
+        memberships.some((membership) =>
+          isMatchingMembership(
+            membership,
+            { electionYear: legislativeAssembly.election_year },
+            party,
+            []
+          )
         )
-      )
-  )
+    )
+    .sort((first, second) => second.election_year - first.election_year)
 }
 
 function getParliamentFilterValue(parliament: ParliamentFilter): string {

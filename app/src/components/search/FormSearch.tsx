@@ -228,12 +228,14 @@ export function FormSearch({
           persons.data.persons,
           membershipFilters
         )
-  const listedParliaments = matchedParliaments.filter(
-    (listedParliament) =>
-      listedParliament.parliament_number !==
-        LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
-      parliament === String(LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER)
-  )
+  const listedParliaments = matchedParliaments
+    .filter(
+      (listedParliament) =>
+        listedParliament.parliament_number !==
+          LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
+        parliament === String(LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER)
+    )
+    .sort((first, second) => second.parliament_number - first.parliament_number)
   const matchedLegislativeAssemblies =
     persons.data === undefined
       ? legislativeAssemblies
@@ -242,11 +244,13 @@ export function FormSearch({
           persons.data.persons,
           membershipFilters
         )
-  const listedLegislativeAssemblies = legislativeAssemblies.filter(
-    (legislativeAssembly) =>
-      legislativeAssembly === selectedLegislativeAssembly ||
-      matchedLegislativeAssemblies.includes(legislativeAssembly)
-  )
+  const listedLegislativeAssemblies = legislativeAssemblies
+    .filter(
+      (legislativeAssembly) =>
+        legislativeAssembly === selectedLegislativeAssembly ||
+        matchedLegislativeAssemblies.includes(legislativeAssembly)
+    )
+    .sort((first, second) => second.election_year - first.election_year)
 
   function choosePersonInSheet(personId: number | undefined) {
     setValue('person', personId ?? null)
@@ -499,6 +503,14 @@ export function FormSearch({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={FILTER_ALL}>All Parliaments</SelectItem>
+              {listedParliaments.map((parliament) => (
+                <SelectItem
+                  key={parliament.parliament_number}
+                  value={String(parliament.parliament_number)}
+                >
+                  {formatParliamentOption(parliament)}
+                </SelectItem>
+              ))}
               {listedLegislativeAssemblies.map((legislativeAssembly) => (
                 <SelectItem
                   key={legislativeAssembly.election_year}
@@ -507,14 +519,6 @@ export function FormSearch({
                   )}
                 >
                   {formatLegislativeAssembly(legislativeAssembly)}
-                </SelectItem>
-              ))}
-              {listedParliaments.map((parliament) => (
-                <SelectItem
-                  key={parliament.parliament_number}
-                  value={String(parliament.parliament_number)}
-                >
-                  {formatParliamentOption(parliament)}
                 </SelectItem>
               ))}
             </SelectContent>
