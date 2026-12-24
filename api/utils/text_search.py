@@ -4,12 +4,14 @@ from sqlalchemy import (
     ColumnElement,
     and_,
     case,
+    cast,
     false,
     func,
     literal_column,
     not_,
     or_,
 )
+from sqlalchemy.dialects.postgresql import TSQUERY
 
 from utils.postgres_regexp import CASE_INSENSITIVE_FLAG
 from utils.search_query import (
@@ -576,6 +578,17 @@ def get_report_search_unit_paragraph_filters(
     ]
 
 
+# NOTE: the rum guard of _get_index_match_tsquery, because the paragraph index reads these tsqueries beside other words; widening a root to its prefix only widens the match
+def _get_tsquery_with_unit_wildcard_roots_as_prefixes(
+    tsquery: ColumnElement, units: tuple[ReportSearchUnit, ...]
+) -> ColumnElement:
+    return reduce(
+        _get_tsquery_with_wildcard_root_as_prefix,
+        get_wildcard_terms(tuple(SearchQueryGroup(terms=unit.terms) for unit in units)),
+        tsquery,
+    )
+
+
 def get_report_search_any_unit_tsquery(
     units: tuple[ReportSearchUnit, ...],
 ) -> ColumnElement:
@@ -583,9 +596,29 @@ def get_report_search_any_unit_tsquery(
         lambda left, right: left.op("||")(right),
         [get_report_search_unit_plain_tsquery(unit) for unit in units],
     )
-    # NOTE: the rum guard of _get_index_match_tsquery, because the paragraph index reads this beside other words; widening a root to its prefix only widens the match
-    return reduce(
-        _get_tsquery_with_wildcard_root_as_prefix,
-        get_wildcard_terms(tuple(SearchQueryGroup(terms=unit.terms) for unit in units)),
-        any_unit_tsquery,
+    return _get_tsquery_with_unit_wildcard_roots_as_prefixes(any_unit_tsquery, units)
+
+
+def _get_quoted_lexeme(lexeme: str) -> str:
+    escaped_lexeme = lexeme.replace("\\", "\\\\").replace("'", "''")
+    return f"'{escaped_lexeme}'"
+
+
+def get_report_search_any_word_tsquery(
+    units: tuple[ReportSearchUnit, ...],
+) -> ColumnElement:
+    lexemes = sorted({lexeme for unit in units for lexeme in unit.lexemes})
+    any_lexeme_tsquery = cast(
+        _TSQUERY_OR.join(_get_quoted_lexeme(lexeme) for lexeme in lexemes), TSQUERY
     )
+    # NOTE: a wildcard's prefix and a hyphenated word's parts can be words the lexemes lack; any other unit holds only its lexemes and is left out, because Postgres takes a word named twice for twice the paragraphs and picks a slower index
+    unlisted_tsqueries = [
+        get_report_search_unit_plain_tsquery(unit)
+        for unit in units
+        if any(term.is_wildcard or term.split_words != () for term in unit.terms)
+    ]
+    any_word_tsquery = reduce(
+        lambda left, right: left.op("||")(right),
+        [any_lexeme_tsquery, *unlisted_tsqueries],
+    )
+    return _get_tsquery_with_unit_wildcard_roots_as_prefixes(any_word_tsquery, units)

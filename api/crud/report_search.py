@@ -31,7 +31,6 @@ from sqlalchemy import (
     union,
     union_all,
 )
-from sqlalchemy.orm import aliased
 from sqlmodel import Session, col, select
 
 from crud.report import get_report_type_filter
@@ -53,6 +52,7 @@ from utils.sitting_date import ONE_DAY
 from utils.text_search import (
     TEXT_SEARCH_CONFIGURATION,
     get_report_search_any_unit_tsquery,
+    get_report_search_any_word_tsquery,
     get_report_search_unit_paragraph_filters,
     get_report_search_unit_plain_tsquery,
     get_report_search_unit_text_filters,
@@ -318,31 +318,13 @@ def _get_member_report_vector_filters(
     return []
 
 
-# NOTE: with a person the words count only in that member's own paragraphs, pooled within each report, and the report's length is the length of those paragraphs
+# NOTE: with a person the words count only in that member's own paragraphs, pooled within each report; a search with words reads only the paragraphs that hold one, because a member can have thousands that hold none
 def _get_member_paragraphs(
     group: ReportSearchGroup, membership_ids: list[int]
 ) -> Subquery:
-    member_speech = aliased(Speech)
-    filters = [
-        col(Speech.speaker_id).in_(membership_ids),
-        col(Speech.report_id).is_not(None),
-    ]
-    if group.positive_units != ():
-        filters.append(
-            col(Speech.report_id).in_(
-                select(member_speech.report_id)
-                .where(col(member_speech.speaker_id).in_(membership_ids))
-                .where(
-                    member_speech.transcript_tsv.op("@@")(
-                        get_report_search_any_unit_tsquery(group.positive_units)
-                    )
-                )
-            )
-        )
     statement = (
         select(
             Speech.report_id,
-            func.sum(func.char_length(col(Speech.transcript))).label("character_count"),
             func.tsvector_agg(
                 _get_found_vector(
                     Speech.transcript_tsv,  # pyright: ignore[reportArgumentType]
@@ -350,10 +332,55 @@ def _get_member_paragraphs(
                 )
             ).label("found"),
         )
-        .where(*filters)
+        .where(col(Speech.speaker_id).in_(membership_ids))
+        .where(col(Speech.report_id).is_not(None))
         .group_by(col(Speech.report_id))
     )
-    return statement.subquery()
+    if group.positive_units == ():
+        return statement.subquery()
+    # NOTE: a paragraph that holds only part of a unit still adds to the score, so it is read, but a report needs one paragraph that holds a whole unit
+    return (
+        statement.where(
+            Speech.transcript_tsv.op("@@")(
+                get_report_search_any_word_tsquery(group.positive_units)
+            )
+        )
+        .having(
+            func.bool_or(
+                Speech.transcript_tsv.op("@@")(
+                    get_report_search_any_unit_tsquery(group.positive_units)
+                )
+            )
+        )
+        .subquery()
+    )
+
+
+# NOTE: a report's length counts all the member's paragraphs in it, so it is added up only for the reports that match. The array makes Postgres settle those reports first and fetch their paragraphs in one pass
+def _get_member_matches(
+    candidates: Subquery,
+    membership_ids: list[int],
+    match_filters: list[ColumnElement],
+) -> Subquery:
+    matches = select(*candidates.c).where(*match_filters).cte()
+    match_report_ids = func.array(select(matches.c.report_id).scalar_subquery())
+    lengths = (
+        select(
+            Speech.report_id,
+            func.sum(func.char_length(col(Speech.transcript))).label("character_count"),
+        )
+        .where(col(Speech.speaker_id).in_(membership_ids))
+        .where(col(Speech.report_id) == any_(match_report_ids))
+        .group_by(col(Speech.report_id))
+        .subquery()
+    )
+    return (
+        select(  # pyright: ignore[reportCallIssue]
+            *matches.c, lengths.c.character_count
+        )
+        .join(lengths, lengths.c.report_id == matches.c.report_id)
+        .subquery()
+    )
 
 
 def _get_word_column_label(lexemes: tuple[str, ...], kind: str) -> str:
@@ -866,7 +893,6 @@ def _get_candidates(
         statement = (
             select(  # pyright: ignore[reportCallIssue]
                 member_paragraphs.c.report_id,
-                member_paragraphs.c.character_count,
                 Report.title_tsv,
                 Report.title,
                 Report.sitting_date,
@@ -1110,20 +1136,23 @@ def _get_match_filters(
     is_word_row_read: bool,
 ) -> list[ColumnElement]:
     wildcard_units = _get_word_list_wildcard_units(group, membership_ids)
+    # NOTE: a wildcard the word list answered is already what the candidates are, so only the other required words are checked here; a group that skips the check keeps every candidate that holds the words, for the caller to check on the reports it reads
+    required_unit_matches = [
+        _get_unit_match(
+            unit,
+            candidates,
+            membership_ids,
+            speech_report_filters,
+            is_word_row_read,
+        )
+        for unit in group.required_units
+        if unit not in wildcard_units and not group.is_required_wording_check_skipped
+    ]
+    if membership_ids is not None and report_ids is not None:
+        # NOTE: with a person and a Ministry, Act or asked-by list, Postgres expects a report or two and reads the member's paragraphs again for each one it finds; IS TRUE keeps the check from becoming that join, so the paragraphs are read once
+        required_unit_matches = [match.is_(True) for match in required_unit_matches]
     return [
-        # NOTE: a wildcard the word list answered is already what the candidates are, so only the other required words are checked here; a group that skips the check keeps every candidate that holds the words, for the caller to check on the reports it reads
-        *[
-            _get_unit_match(
-                unit,
-                candidates,
-                membership_ids,
-                speech_report_filters,
-                is_word_row_read,
-            )
-            for unit in group.required_units
-            if unit not in wildcard_units
-            and not group.is_required_wording_check_skipped
-        ],
+        *required_unit_matches,
         # NOTE: an excluded phrase or connector leaves out a report that holds it in any paragraph or the title, whoever spoke it
         *[
             not_(
@@ -1352,6 +1381,17 @@ def _get_scored_group_report_ids(
         max_prefilter_combination_count,
         is_word_row_read,
     )
+    match_filters = _get_match_filters(
+        group,
+        candidates,
+        membership_ids,
+        report_ids,
+        speech_report_filters,
+        is_word_row_read,
+    )
+    if membership_ids is not None:
+        candidates = _get_member_matches(candidates, membership_ids, match_filters)
+        match_filters = []
     return select(
         candidates.c.report_id,
         candidates.c.sitting_date,
@@ -1377,16 +1417,7 @@ def _get_scored_group_report_ids(
                 ),
             )
         ).label("score"),
-    ).where(
-        *_get_match_filters(
-            group,
-            candidates,
-            membership_ids,
-            report_ids,
-            speech_report_filters,
-            is_word_row_read,
-        )
-    )
+    ).where(*match_filters)
 
 
 class CRUDReportSearch:
