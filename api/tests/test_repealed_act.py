@@ -149,6 +149,7 @@ def _get_bill_data(bill_key: str, title: str, sitting_date: date) -> ActEntryBil
             ActEntryReportData(
                 report_slug=bill_key,
                 title=title,
+                subtitle="",
                 report_type=ReportType.BILL,
                 sitting_date=sitting_date,
                 stages=[BillStage.THIRD_READING],

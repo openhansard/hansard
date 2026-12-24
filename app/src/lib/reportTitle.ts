@@ -11,7 +11,9 @@ import { BillReportPart, BillStage } from '@/constants/bills/enums'
 import { LEADING_THE_PATTERN } from '@/lib/utils'
 const BILL_WORD_PATTERN = /\bbill\b/i
 
-function getReportHeading(report: GetReportResponse): string {
+export function getReportHeading(
+  report: Pick<GetReportResponse, 'title' | 'subtitle'>
+): string {
   if (report.subtitle === '') return report.title
   return `${report.title} ${report.subtitle}`
 }

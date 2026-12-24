@@ -23,6 +23,7 @@ def _get_report(
     return ActEntryReportData(
         report_slug=report_slug,
         title="MAINTENANCE OF RELIGIOUS HARMONY BILL",
+        subtitle="",
         report_type=ReportType.BILL,
         sitting_date=sitting_date,
         stages=stages,

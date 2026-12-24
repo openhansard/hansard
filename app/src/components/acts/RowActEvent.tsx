@@ -30,6 +30,7 @@ import {
 import type { ActEvent } from '@/lib/actTimeline'
 import { isEntryBackdated } from '@/lib/actTimeline'
 import { formatSittingDate } from '@/lib/format'
+import { getReportHeading } from '@/lib/reportTitle'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -94,6 +95,11 @@ export function LinkProposedBillUnderTitle({
       <LinkProposedBill href={href} />
     </span>
   )
+}
+
+export function TextReportSubtitle({ subtitle }: { subtitle: string }) {
+  if (subtitle === '') return null
+  return <span className="text-muted-foreground">{subtitle}</span>
 }
 
 export function CaptionInForce({ entry }: { entry: ActEntryData }) {
@@ -185,7 +191,7 @@ export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
         <Link
           to="/reports/$reportSlug"
           params={{ reportSlug: event.report.report_slug }}
-          aria-label={`${event.report.title}, ${event.label}, ${readingDate}`}
+          aria-label={`${getReportHeading(event.report)}, ${event.label}, ${readingDate}`}
           className={cn(
             VISITED_EMPHASISED_LINK_CLASS_NAME,
             TIMELINE_TITLE_CLASS_NAME
@@ -193,6 +199,7 @@ export function RowActEvent({ event, actTitle, isOriginal }: RowActEventProps) {
         >
           {event.report.title}
         </Link>
+        <TextReportSubtitle subtitle={event.report.subtitle} />
         {event.isNewestReading && (
           <TooltipOtherActs actCount={event.bill.act_count} />
         )}

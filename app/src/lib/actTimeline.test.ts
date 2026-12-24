@@ -34,6 +34,7 @@ function buildReport(
   return {
     report_slug: slug,
     title,
+    subtitle: '',
     report_type: ReportType.BILL,
     sitting_date: sittingDate,
     stages,

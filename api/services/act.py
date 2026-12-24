@@ -119,6 +119,7 @@ def _get_act_entry_report_data(
     return ActEntryReportData(
         report_slug=get_report_slug(report.report_id),
         title=report.title,
+        subtitle=report.subtitle or "",
         report_type=report.report_type,
         sitting_date=report.sitting_date.date(),
         stages=list(dict.fromkeys(stage_line.stage for stage_line in stage_lines)),

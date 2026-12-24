@@ -7,6 +7,7 @@ import {
   LinkProposedBill,
   LinkProposedBillUnderTitle,
   RowActEvent,
+  TextReportSubtitle,
 } from '@/components/acts/RowActEvent'
 import { TooltipOtherActs } from '@/components/acts/TooltipOtherActs'
 import { LinkExternal } from '@/components/layout/LinkExternal'
@@ -27,6 +28,7 @@ import {
   isReadingNamedByTitle,
 } from '@/lib/actTimeline'
 import { formatSittingDate } from '@/lib/format'
+import { getReportHeading } from '@/lib/reportTitle'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
@@ -87,7 +89,7 @@ function SubRowReading({ reading, billTextUrl }: SubRowReadingProps) {
         <Link
           to="/reports/$reportSlug"
           params={{ reportSlug: reading.report.report_slug }}
-          aria-label={`${reading.report.title}, ${reading.label}, ${readingDate}`}
+          aria-label={`${getReportHeading(reading.report)}, ${reading.label}, ${readingDate}`}
           className={cn(
             VISITED_EMPHASISED_LINK_CLASS_NAME,
             TIMELINE_TITLE_CLASS_NAME
@@ -99,6 +101,9 @@ function SubRowReading({ reading, billTextUrl }: SubRowReadingProps) {
             <TextReadingLabel label={reading.label} />
           )}
         </Link>
+        {isReadingNamedByTitle(reading) && (
+          <TextReportSubtitle subtitle={reading.report.subtitle} />
+        )}
         {reading.isNewestReading && (
           <TooltipOtherActs actCount={reading.bill.act_count} />
         )}

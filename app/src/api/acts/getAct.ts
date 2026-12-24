@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 export interface ActEntryReportData {
   report_slug: string
   title: string
+  subtitle: string
   report_type: ReportType
   sitting_date: string
   stages: BillStage[]

@@ -131,6 +131,7 @@ from utils.law_name import get_law_name
 from utils.other_names import get_other_names_line
 from utils.page_address import get_report_path
 from utils.report_link import is_parliamentary_question
+from utils.report_title import get_report_heading
 from utils.report_type_group import get_report_types_in_group
 from utils.report_type_label import get_report_type_label
 from utils.search_query import (
@@ -2567,7 +2568,7 @@ def _get_act_reading_item_html(event: _ActReadingEvent) -> str:
     return (
         f'<li><a href="{REPORT_PATH_PREFIX}{escape(quote(event.report.report_slug, safe=NO_SAFE_CHARACTERS))}">'
         f"{_get_act_date_html(event.report.sitting_date)}</a>, "
-        f"{escape(event.label)}: {escape(event.report.title)}"
+        f"{escape(event.label)}: {escape(get_report_heading(event.report.title, event.report.subtitle))}"
         f"{_get_other_act_count_html(event)}"
         f"{_get_lapsed_html(event)}"
         f"{_get_bill_text_link_html(event)}</li>"
