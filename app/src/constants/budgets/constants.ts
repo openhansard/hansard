@@ -41,7 +41,10 @@ export const BUDGET_OFFICE_HOLDERS_HEADING = 'Office holders who spoke'
 export const BUDGET_SUM_HEADING = 'Sum voted'
 export const BUDGET_SUMS_HEADING = 'Sums voted'
 export const BUDGET_WRONG_HEAD_TEMPLATE =
-  'The record gives Head {head} for this sum.'
+  'This sum belongs here, though the record gives Head {head} instead.'
+// The record prints a zero for the letter O on some heads, and the two look alike
+export const BUDGET_ZERO_HEAD_PRINTED = '0'
+export const BUDGET_ZERO_HEAD_TEXT = '0 (zero)'
 export const BUDGET_MISPRINTED_FIGURE_NOTE =
   "Parliament's copy gives this figure as shown."
 export const NOTICE_ERROR_BUDGET_TITLE = "Couldn't load the page"

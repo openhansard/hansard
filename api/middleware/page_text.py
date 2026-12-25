@@ -4201,7 +4201,12 @@ _BUDGET_HEAD_SUBJECT_RAISERS_HEADING = "MPs who raised subjects"
 _BUDGET_HEAD_OFFICE_HOLDERS_HEADING = "Office holders who spoke"
 _BUDGET_HEAD_ONE_SUM_HEADING = "Sum voted"
 _BUDGET_HEAD_SUMS_HEADING = "Sums voted"
-_BUDGET_HEAD_PRINTED_HEAD_TEMPLATE = "The record gives Head {head} for this sum."
+_BUDGET_HEAD_PRINTED_HEAD_TEMPLATE = (
+    "This sum belongs here, though the record gives Head {head} instead."
+)
+# NOTE: the record prints a zero for the letter O on some heads, and the two look alike
+_BUDGET_ZERO_HEAD_PRINTED = "0"
+_BUDGET_ZERO_HEAD_TEXT = "0 (zero)"
 _BUDGET_HEAD_MISPRINTED_FIGURE_LINE = "Parliament's copy gives this figure as shown."
 
 
@@ -4519,7 +4524,12 @@ def _get_budget_vote_item_html(vote: BudgetVoteData) -> str:
     if vote.is_figure_misprinted:
         notes.append(_BUDGET_HEAD_MISPRINTED_FIGURE_LINE)
     if vote.head_printed is not None:
-        notes.append(_BUDGET_HEAD_PRINTED_HEAD_TEMPLATE.format(head=vote.head_printed))
+        head_text = (
+            _BUDGET_ZERO_HEAD_TEXT
+            if vote.head_printed == _BUDGET_ZERO_HEAD_PRINTED
+            else vote.head_printed
+        )
+        notes.append(_BUDGET_HEAD_PRINTED_HEAD_TEMPLATE.format(head=head_text))
     return "<br>".join([vote_html, *[escape(note) for note in notes]])
 
 

@@ -3148,7 +3148,7 @@ def test_a_budget_head_page_carries_every_section_and_link(
             BudgetVoteData(
                 side=BudgetSide.DEVELOPMENT,
                 amount_printed="$2",
-                head_printed="Y",
+                head_printed="0",
                 is_figure_misprinted=True,
             ),
         ],
@@ -3184,7 +3184,7 @@ def test_a_budget_head_page_carries_every_section_and_link(
         "<h2>Sums voted</h2>",
         "<ul>",
         "<li>Main Estimates, $1</li>",
-        "<li>Development Estimates, $2<br>Parliament&#x27;s copy gives this figure as shown.<br>The record gives Head Y for this sum.</li>",
+        "<li>Development Estimates, $2<br>Parliament&#x27;s copy gives this figure as shown.<br>This sum belongs here, though the record gives Head 0 (zero) instead.</li>",
         "</ul>",
         "</main>",
     ]

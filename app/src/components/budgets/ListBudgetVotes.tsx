@@ -10,6 +10,8 @@ import {
   BUDGET_SUM_HEADING,
   BUDGET_VOTES_HEADING_ID,
   BUDGET_WRONG_HEAD_TEMPLATE,
+  BUDGET_ZERO_HEAD_PRINTED,
+  BUDGET_ZERO_HEAD_TEXT,
 } from '@/constants/budgets/constants'
 
 interface ListBudgetVotesProps {
@@ -40,7 +42,9 @@ export function ListBudgetVotes({ votes }: ListBudgetVotesProps) {
             <p>
               {BUDGET_WRONG_HEAD_TEMPLATE.replace(
                 BUDGET_HEAD_SLOT,
-                vote.head_printed
+                vote.head_printed === BUDGET_ZERO_HEAD_PRINTED
+                  ? BUDGET_ZERO_HEAD_TEXT
+                  : vote.head_printed
               )}
             </p>
           )}
