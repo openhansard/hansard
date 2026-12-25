@@ -619,7 +619,7 @@ def _get_subject_data(
     )
 
 
-# NOTE: the record prints a side's figure more than once, so each printed amount is listed once for a side, from a print with no flag where there is one. Lines of a list that does not hold the head are left out, so in 1963 a figure cannot cross from one list's Head 13 to the other's
+# NOTE: the record prints a side's figure more than once, so each printed amount is listed once for a side. Lines of a list that does not hold the head are left out, so in 1963 a figure cannot cross from one list's Head 13 to the other's
 def _get_votes(
     head_code: str,
     list_sides: set[BudgetSide],
@@ -630,16 +630,12 @@ def _get_votes(
     for budget_report in budget_reports:
         for line in sprs_report_id_to_lines.get(budget_report.sprs_report_id, []):
             if (
-                line.kind == BudgetLineKind.TOTAL
-                or line.head_code != head_code
+                line.head_code != head_code
                 or line.amount_printed is None
                 or _get_line_side(line) not in list_sides
             ):
                 continue
-            side_and_amount = (line.side, line.amount_printed)
-            kept_line = side_and_amount_to_line.get(side_and_amount)
-            if kept_line is None or (kept_line.flag is not None and line.flag is None):
-                side_and_amount_to_line[side_and_amount] = line
+            side_and_amount_to_line.setdefault((line.side, line.amount_printed), line)
     return [
         BudgetVoteData(
             side=line.side,
