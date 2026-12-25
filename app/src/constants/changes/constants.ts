@@ -9,6 +9,21 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-25',
     tier: SiteChangeTier.MINOR,
+    heading: 'Subject headings in Budget spending debates',
+    body: 'Budget debates on each ministry\'s spending (Committee of Supply debates) now show printed subject headings between the paragraphs for 2012 to 2026. Debates from 2004 to 2011 already did. Search finds the headings too: "Better Public Transport Connection" in quotes matches that heading in the 12 April 2016 debate.',
+    examples: [
+      {
+        label: '12 April 2016 debate',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'budget-730' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-25',
+    tier: SiteChangeTier.MINOR,
     heading: "Follow a year's Budget in order",
     body: "Each year from 1956 to 2026 now has a Budget page. In order, it lists the Statement and debate, spending debates by ministry or other body, totals voted where printed, and Supply or Appropriation Bill readings. Each date opens that day's report. Look for a Budget link at the top of Budget Statements and debates, Supply Bill readings or Supply Act pages.",
     examples: [
