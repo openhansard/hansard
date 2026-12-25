@@ -1,14 +1,20 @@
 import type { BudgetDebateData, BudgetTotalData } from '@/api/budgets/getBudget'
 import { BillStage } from '@/constants/bills/enums'
 import {
+  formatBudgetHeadDocumentTitle,
+  formatBudgetHeadPath,
   formatBudgetHeads,
   formatBudgetPapers,
   getBudgetBillHeading,
+  getBudgetHeadName,
+  getBudgetHeadParams,
   getBudgetPeriodFacts,
   getBudgetReadingLabels,
   getFirstDebateOfEachDate,
   getReportBudgetYear,
   getSupplyActBudgetYear,
+  isBudgetHeadPathInOtherCase,
+  parseBudgetHeadCode,
   parseBudgetYear,
 } from '@/lib/budget'
 import { describe, expect, it } from 'vitest'
@@ -182,4 +188,64 @@ describe('getReportBudgetYear', () => {
   it('gives none for an answer cached without the field', () => {
     expect(getReportBudgetYear({})).toBeUndefined()
   })
+})
+
+describe('parseBudgetHeadCode', () => {
+  it.each([
+    ['v', 'v'],
+    ['V', 'v'],
+    ['LI', 'li'],
+    ['0601', '0601'],
+    ['7', '7'],
+  ])('reads %s as %s', (codeText, code) => {
+    expect(parseBudgetHeadCode(codeText)).toBe(code)
+  })
+
+  it.each(['', 'abc', 'd43', '12345', 'v '])('rejects "%s"', (codeText) => {
+    expect(parseBudgetHeadCode(codeText)).toBeUndefined()
+  })
+})
+
+describe('getBudgetHeadParams', () => {
+  it('gives the lower-case address of a row with a head code', () => {
+    expect(getBudgetHeadParams(2026, 'V')).toEqual({ year: '2026', code: 'v' })
+    expect(formatBudgetHeadPath(2026, 'v')).toBe('/budgets/2026/head-v')
+  })
+
+  it.each([null, undefined])('gives no address when the code is %s', (code) => {
+    expect(getBudgetHeadParams(2026, code)).toBeUndefined()
+  })
+})
+
+describe('getBudgetHeadName', () => {
+  const head = { body_printed: 'Ministry of Health', head_printed: 'O' }
+
+  it('gives the printed body', () => {
+    expect(getBudgetHeadName(head)).toBe('Ministry of Health')
+    expect(
+      formatBudgetHeadDocumentTitle({ ...head, financial_year: 1985 })
+    ).toBe('Ministry of Health, Head O, Budget 1985')
+  })
+
+  it('gives the head where no body is printed', () => {
+    expect(getBudgetHeadName({ ...head, body_printed: null })).toBe('Head O')
+  })
+})
+
+describe('isBudgetHeadPathInOtherCase', () => {
+  const headPath = '/budgets/2026/head-v'
+
+  it.each(['/budgets/2026/head-V', '/budgets/2026/HEAD-V'])(
+    'redirects %s',
+    (pathname) => {
+      expect(isBudgetHeadPathInOtherCase(pathname, headPath)).toBe(true)
+    }
+  )
+
+  it.each([headPath, '/reports/budget-2894', '/budgets/2026'])(
+    'leaves %s alone',
+    (pathname) => {
+      expect(isBudgetHeadPathInOtherCase(pathname, headPath)).toBe(false)
+    }
+  )
 })

@@ -10,6 +10,7 @@ interface ListBudgetEntriesProps {
   headingId: string
   heading: string
   headingContent?: ReactNode
+  listClassName?: string
   children: ReactNode
 }
 
@@ -17,6 +18,7 @@ export function ListBudgetEntries({
   headingId,
   heading,
   headingContent,
+  listClassName = BUDGET_LIST_CLASS_NAME,
   children,
 }: ListBudgetEntriesProps) {
   return (
@@ -28,9 +30,7 @@ export function ListBudgetEntries({
       >
         {headingContent}
       </HeadingSection>
-      <ul className={cn(BUDGET_LIST_CLASS_NAME, 'text-sm leading-6')}>
-        {children}
-      </ul>
+      <ul className={cn(listClassName, 'text-sm leading-6')}>{children}</ul>
     </section>
   )
 }

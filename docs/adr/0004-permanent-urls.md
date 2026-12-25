@@ -8,7 +8,7 @@ As this decision stands today, after the amendments below:
 - **Speeches** use `/reports/{slug}?s={ordinal}&q={anchor}` (checked against the paragraph's first 8 words); `#s{ordinal}` still works best-effort.
 - **Ministries, portfolios, and offices** use `/ministries/<slug>` (name-based, no id; folded names resolve to their chain head).
 - **Acts** use `/acts/{sso_code}`, staying permanent after repeal.
-- **Budgets** use `/budgets/{year}`, and one head of a Budget `/budgets/{year}/head-{letter or number}`. The year is the one the financial year starts in. Head addresses are not live yet. `/budgets` shows the newest Budget.
+- **Budgets** use `/budgets/{year}`, and one head of a Budget `/budgets/{year}/head-{letter or number}`. The year is the one the financial year starts in. The head address is lower case (`head-v`, `head-0601`), and an upper-case one redirects to it. Before a refill of the budget rows is committed, whoever runs it compares the years and head numbers before and after, and each one that would disappear gets a redirect first. The dry run does not list them yet. `/budgets` shows the newest Budget.
 - **Feeds** use `/people/{person_id}/feed.xml`, `/sittings/feed.xml` and `/ministries/{slug}/feed.xml`; addresses never move, merged person ids and folded ministry names 301-redirect, and withdrawn feeds answer 410 Gone.
 - **Trailing slashes** on any path other than `/` 301-redirect to the path without one, keeping the query string.
 
@@ -101,7 +101,7 @@ One gap stays open. After a future rename, the old slug's feed gets no new items
 
 ## Amendment, 24 Dec 2026
 
-One Budget year has a page at `/budgets/{year}`, and one head of it will have `/budgets/{year}/head-{letter or number}`. Royce ruled both addresses. The year is the one the financial year starts in, as the record names it, so `/budgets/1967` holds the debates of December 1966. Head addresses go live in a later stage, where their letter case is settled.
+One Budget year has a page at `/budgets/{year}`, and one head of it has `/budgets/{year}/head-{letter or number}`. Royce ruled both addresses. The year is the one the financial year starts in, as the record names it, so `/budgets/1967` holds the debates of December 1966. A head address is lower case, with a number keeping the zeros the record prints, as in `/budgets/1967/head-0601`. `head-V` redirects to `head-v`, and no other spelling of a number redirects. Before a refill of the budget rows is committed, whoever runs it compares the years and head numbers before and after, and each one that would disappear gets a redirect first. The dry run does not list them yet.
 
 A head number points to one body within a year. On 24 December 2026, 18 pairs of year and head number had more than one printed spelling of the body, and each was one body, such as "VERTERINARY" and "VETERINARY" for Head 43 of 1956.
 

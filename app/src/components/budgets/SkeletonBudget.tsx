@@ -22,16 +22,18 @@ interface SkeletonBudgetProps {
 interface SkeletonBudgetSectionProps {
   heading: ReactNode
   rowCount: number
+  listClassName?: string
 }
 
-function SkeletonBudgetSection({
+export function SkeletonBudgetSection({
   heading,
   rowCount,
+  listClassName = BUDGET_LIST_CLASS_NAME,
 }: SkeletonBudgetSectionProps) {
   return (
     <div className="space-y-2">
       <h2 className={BUDGET_HEADING_CLASS_NAME}>{heading}</h2>
-      <ul className={BUDGET_LIST_CLASS_NAME}>
+      <ul className={listClassName}>
         {Array.from({ length: rowCount }, (_, index) => (
           <li key={index} className="break-inside-avoid pb-2">
             <div className="flex h-6 items-center">

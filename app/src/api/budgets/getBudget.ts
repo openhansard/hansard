@@ -15,6 +15,7 @@ export interface BudgetDebateData {
 }
 
 export interface BudgetHeadData {
+  head_code: string | null
   body_printed: string | null
   head_printed: string | null
   debates: BudgetDebateData[]

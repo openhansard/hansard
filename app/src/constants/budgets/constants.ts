@@ -31,6 +31,19 @@ export const BUDGET_MAIN_ESTIMATES_DEFINITION =
   "Spending on public services that Parliament approves, paid from the Consolidated Fund. That fund holds Singapore's government income that no law sets aside for another purpose."
 export const BUDGET_DEVELOPMENT_ESTIMATES_DEFINITION =
   'Spending from the Development Fund. By law, this fund can pay for buildings and works, land, and lasting assets such as vehicles and equipment, as well as preparatory research and grants or loans to public authorities, corporations, or other bodies for the same work.'
+export const BUDGET_HEAD_DOCUMENT_TITLE_TEMPLATE =
+  '{body}, Head {head}, Budget {year}'
+export const BUDGET_HEAD_DEFINITION =
+  'One request for funds in the Budget, usually for a ministry, department, or other public body. Members often propose a small cut, such as $100, as a way to raise subjects before voting on the sum.'
+export const BUDGET_HEAD_DEBATED_TEMPLATE = 'Debated on {date}'
+export const BUDGET_SUBJECT_RAISERS_HEADING = 'MPs who raised subjects'
+export const BUDGET_OFFICE_HOLDERS_HEADING = 'Office holders who spoke'
+export const BUDGET_SUM_HEADING = 'Sum voted'
+export const BUDGET_SUMS_HEADING = 'Sums voted'
+export const BUDGET_WRONG_HEAD_TEMPLATE =
+  'The record gives Head {head} for this sum.'
+export const BUDGET_MISPRINTED_FIGURE_NOTE =
+  "Parliament's copy gives this figure as shown."
 export const NOTICE_ERROR_BUDGET_TITLE = "Couldn't load the page"
 export const NOTICE_ERROR_BUDGET_DESCRIPTION = 'Try again in a moment.'
 export const NOTICE_NOT_FOUND_BUDGET_TITLE = 'Page not found'
@@ -40,9 +53,14 @@ export const BUDGET_YEAR_SLOT = '{year}'
 export const BUDGET_PERIOD_SLOT = '{period}'
 export const BUDGET_ESTIMATES_SLOT = '{estimates}'
 export const BUDGET_PAPER_SLOT = '{paper}'
+export const BUDGET_HEAD_SLOT = '{head}'
 export const BUDGET_HEADS_SLOT = '{heads}'
 export const BUDGET_READING_SLOT = '{reading}'
 export const BUDGET_DATE_SLOT = '{date}'
+export const BUDGET_BODY_SLOT = '{body}'
+
+// The first Budget year whose head debates print the subjects MPs raised
+export const BUDGET_FIRST_SUBJECTS_YEAR = 2004
 
 export const BUDGET_NOT_FOUND_ERROR_CODE = 'budget.not_found'
 
@@ -51,6 +69,8 @@ export const BUDGET_YEAR_WITHOUT_TOTAL_TEXT = 2006
 
 export const BUDGET_LIST_CLASS_NAME =
   'gap-x-8 sm:columns-2 md:columns-1 lg:columns-2 xl:columns-3'
+// A head page has no year column beside it, as the Ministries index has none
+export const BUDGET_HEAD_LIST_CLASS_NAME = 'gap-x-8 sm:columns-2 lg:columns-3'
 export const BUDGET_HEADING_CLASS_NAME = 'font-serif text-lg lg:text-xl'
 
 export const BUDGET_STATEMENT_HEADING_ID = 'budget-statement'
@@ -60,3 +80,6 @@ export const BUDGET_COMMITTEE_HEADING_IDS = [
 ]
 export const BUDGET_TOTALS_HEADING_ID = 'totals-voted'
 export const BUDGET_BILL_HEADING_ID = 'bill'
+export const BUDGET_SUBJECT_RAISERS_HEADING_ID = 'subjects-raised'
+export const BUDGET_OFFICE_HOLDERS_HEADING_ID = 'office-holders'
+export const BUDGET_VOTES_HEADING_ID = 'voted'

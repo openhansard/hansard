@@ -101,6 +101,7 @@ export function PageBudget({ financialYear }: PageBudgetProps) {
         <ListBudgetHeads
           sections={data.head_sections}
           voteOnAccount={data.vote_on_account}
+          financialYear={data.financial_year}
         />
         <ListBudgetTotals
           totals={data.totals}

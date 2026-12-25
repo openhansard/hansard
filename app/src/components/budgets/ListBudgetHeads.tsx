@@ -21,20 +21,48 @@ import {
   BUDGET_VOTE_ON_ACCOUNT_LABEL,
   BUDGET_WITHOUT_DEBATE_TEMPLATE,
 } from '@/constants/budgets/constants'
-import { formatBudgetHeads } from '@/lib/budget'
+import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
+import { formatBudgetHeads, getBudgetHeadParams } from '@/lib/budget'
+import { Link } from '@tanstack/react-router'
 
 interface ListBudgetHeadsProps {
   sections: BudgetHeadSectionData[]
   voteOnAccount: BudgetVoteOnAccountData | null
+  financialYear: number
 }
 
-function RowBudgetHead({ head }: { head: BudgetHeadData }) {
+function RowBudgetHead({
+  head,
+  financialYear,
+}: {
+  head: BudgetHeadData
+  financialYear: number
+}) {
   const headLabel =
     head.head_printed === null ? null : formatBudgetHeads([head.head_printed])
   const rowName = [head.body_printed, headLabel].filter(Boolean).join(', ')
+  const headName = head.body_printed ?? headLabel
+  const headParams = getBudgetHeadParams(financialYear, head.head_code)
 
   return (
-    <RowBudgetEntry title={<p>{head.body_printed ?? headLabel}</p>}>
+    <RowBudgetEntry
+      title={
+        <p>
+          {headParams === undefined ? (
+            headName
+          ) : (
+            <Link
+              to="/budgets/$year/head-{$code}"
+              params={headParams}
+              aria-label={rowName}
+              className={UNDERLINED_LINK_CLASS_NAME}
+            >
+              {headName}
+            </Link>
+          )}
+        </p>
+      }
+    >
       {head.body_printed !== null && headLabel !== null && `${headLabel}, `}
       <TextBudgetDebateLinks debates={head.debates} rowName={rowName} />
     </RowBudgetEntry>
@@ -70,6 +98,7 @@ function RowVoteOnAccount({
 export function ListBudgetHeads({
   sections,
   voteOnAccount,
+  financialYear,
 }: ListBudgetHeadsProps) {
   // A year still sitting can hold its vote on account before any head debate
   const shownSections: BudgetHeadSectionData[] =
@@ -109,7 +138,11 @@ export function ListBudgetHeads({
           <RowVoteOnAccount voteOnAccount={voteOnAccount} />
         )}
         {section.heads.map((head) => (
-          <RowBudgetHead key={head.debates[0].report_slug} head={head} />
+          <RowBudgetHead
+            key={head.debates[0].report_slug}
+            head={head}
+            financialYear={financialYear}
+          />
         ))}
         {section.unnamed.map((unnamed) => {
           const headsLabel = formatBudgetHeads(unnamed.heads_printed)

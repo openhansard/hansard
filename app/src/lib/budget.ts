@@ -5,10 +5,12 @@ import type {
   BudgetTotalData,
   GetBudgetResponse,
 } from '@/api/budgets/getBudget'
+import type { GetBudgetHeadResponse } from '@/api/budgets/getBudgetHead'
 import { ApiError } from '@/api/client'
 import type { GetReportResponse } from '@/api/reports/getReport'
 import {
   BUDGET_APPROPRIATION_BILL_HEADING,
+  BUDGET_BODY_SLOT,
   BUDGET_DEVELOPMENT_ESTIMATES_DEFINITION,
   BUDGET_DEVELOPMENT_ESTIMATES_LABEL,
   BUDGET_ESTIMATES_LABEL,
@@ -16,6 +18,8 @@ import {
   BUDGET_FIRST_SUPPLY_BILL_YEAR,
   BUDGET_HEADS_SLOT,
   BUDGET_HEADS_TEMPLATE,
+  BUDGET_HEAD_DOCUMENT_TITLE_TEMPLATE,
+  BUDGET_HEAD_SLOT,
   BUDGET_HEAD_TEMPLATE,
   BUDGET_MAIN_ESTIMATES_DEFINITION,
   BUDGET_MAIN_ESTIMATES_LABEL,
@@ -37,12 +41,65 @@ import { hasApiErrorCode } from '@/lib/utils'
 type BudgetSide = BudgetHeadSectionData['side']
 
 const BUDGET_YEAR_PATTERN = /^[1-9]\d{3}$/
+// A head is one or two letters, or a number with the zeros the record prints
+const BUDGET_HEAD_CODE_PATTERN = /^([A-Za-z]{1,2}|\d{1,4})$/
 // NOTE: the record prints one paper with and without a full stop or a space, as "Cmd 32" and "Cmd. 32"
 const BUDGET_PAPER_IGNORED_CHARACTERS_PATTERN = /[.\s]/g
 const SUPPLY_ACT_CODE_PATTERN = /^SA(\d{4})$/
 
 export function parseBudgetYear(yearText: string): number | undefined {
   return BUDGET_YEAR_PATTERN.test(yearText) ? Number(yearText) : undefined
+}
+
+export function parseBudgetHeadCode(codeText: string): string | undefined {
+  return BUDGET_HEAD_CODE_PATTERN.test(codeText)
+    ? codeText.toLowerCase()
+    : undefined
+}
+
+// NOTE: a year answer cached before head pages has no head_code
+export function getBudgetHeadParams(
+  financialYear: number,
+  headCode: string | null | undefined
+): { year: string; code: string } | undefined {
+  if (!headCode) return undefined
+  return { year: String(financialYear), code: headCode.toLowerCase() }
+}
+
+export function formatBudgetHeadPath(
+  financialYear: number,
+  headCode: string
+): string {
+  return `/budgets/${financialYear}/head-${headCode}`
+}
+
+// NOTE: false for any other page's path, because a head page is still mounted while the reader leaves it
+export function isBudgetHeadPathInOtherCase(
+  pathname: string,
+  headPath: string
+): boolean {
+  return pathname !== headPath && pathname.toLowerCase() === headPath
+}
+
+export function getBudgetHeadName({
+  body_printed,
+  head_printed,
+}: Pick<GetBudgetHeadResponse, 'body_printed' | 'head_printed'>): string {
+  return body_printed ?? formatBudgetHeads([head_printed])
+}
+
+export function formatBudgetHeadDocumentTitle(
+  head: Pick<
+    GetBudgetHeadResponse,
+    'body_printed' | 'head_printed' | 'financial_year'
+  >
+): string {
+  return BUDGET_HEAD_DOCUMENT_TITLE_TEMPLATE.replace(
+    BUDGET_BODY_SLOT,
+    getBudgetHeadName(head)
+  )
+    .replace(BUDGET_HEAD_SLOT, head.head_printed)
+    .replace(BUDGET_YEAR_SLOT, String(head.financial_year))
 }
 
 // NOTE: only a main Supply Act has an address of this form, so the address alone names its Budget year. Supplementary and Final Supply Acts have other forms.
