@@ -1,3 +1,4 @@
+import { SkeletonInline } from '@/components/layout/SkeletonInline'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -10,7 +11,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 
 interface BreadcrumbBudgetProps {
-  name: string
+  name: string | undefined
 }
 
 export function BreadcrumbBudget({ name }: BreadcrumbBudgetProps) {
@@ -30,7 +31,9 @@ export function BreadcrumbBudget({ name }: BreadcrumbBudgetProps) {
         </BreadcrumbItem>
         <BreadcrumbSeparator className="max-sm:hidden" />
         <BreadcrumbItem className="max-sm:hidden">
-          <BreadcrumbPage>{name}</BreadcrumbPage>
+          <BreadcrumbPage>
+            {name ?? <SkeletonInline className="h-4 w-24" />}
+          </BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

@@ -8,7 +8,7 @@ As this decision stands today, after the amendments below:
 - **Speeches** use `/reports/{slug}?s={ordinal}&q={anchor}` (checked against the paragraph's first 8 words); `#s{ordinal}` still works best-effort.
 - **Ministries, portfolios, and offices** use `/ministries/<slug>` (name-based, no id; folded names resolve to their chain head).
 - **Acts** use `/acts/{sso_code}`, staying permanent after repeal.
-- **Budgets** use `/budgets/{year}`, and one head of a Budget `/budgets/{year}/head-{letter or number}`. The year is the one the financial year starts in. Head addresses are not live yet.
+- **Budgets** use `/budgets/{year}`, and one head of a Budget `/budgets/{year}/head-{letter or number}`. The year is the one the financial year starts in. Head addresses are not live yet. `/budgets` shows the newest Budget.
 - **Feeds** use `/people/{person_id}/feed.xml`, `/sittings/feed.xml` and `/ministries/{slug}/feed.xml`; addresses never move, merged person ids and folded ministry names 301-redirect, and withdrawn feeds answer 410 Gone.
 - **Trailing slashes** on any path other than `/` 301-redirect to the path without one, keeping the query string.
 
@@ -114,3 +114,7 @@ For a Budget report of a sitting from 2013 on, the check now works like this. If
 In a simulated write on the same copy, 446 of 90,107 old links would have opened another paragraph under the earlier rule, and 10 do under this one, in 9 reports. In each, the new paragraph at the old number starts with the same words, so nothing in the link tells the two apart. Royce accepted these 10 on 25 December 2026.
 
 A link made after the headings are stored counts them, so the server measures from `ordinal` too. Measuring from the counted place as well has a small cost when such a paragraph later moves. With every paragraph of the changed reports moved down one place, 49 of 97,177 links opened another paragraph, against 38 under the earlier rule. With each moved up one place, the figures were 64 and 42.
+
+## Second amendment, 25 Dec 2026
+
+`/budgets` shows the newest Budget, as `/seats` shows the latest Parliament. It names that year's page as its canonical address and does not redirect, because a permanent redirect to `/budgets/2026` would be wrong once the 2027 Budget is in the record. The copy link on it gives the address with the year.

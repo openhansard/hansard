@@ -52,6 +52,7 @@ _MINISTRY_REPORTS_INTERFACES_FILE = "src/api/offices/getMinistryReports.ts"
 _ALL_DIVISIONS_INTERFACES_FILE = "src/api/divisions/getAllDivisions.ts"
 _DIVISION_INTERFACES_FILE = "src/api/divisions/getDivision.ts"
 _ALL_MINUTES_INTERFACES_FILE = "src/api/minutes/getAllMinutes.ts"
+_ALL_BUDGETS_INTERFACES_FILE = "src/api/budgets/getAllBudgets.ts"
 _BUDGET_INTERFACES_FILE = "src/api/budgets/getBudget.ts"
 
 _SCHEMA_NAME_AND_INTERFACE_KEY = (
@@ -374,6 +375,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_ALL_MINUTES_INTERFACES_FILE}::GetAllMinutesResponse",
     ),
     ("MinutesData", f"{_ALL_MINUTES_INTERFACES_FILE}::MinutesData"),
+    (
+        "GetAllBudgetsResponse",
+        f"{_ALL_BUDGETS_INTERFACES_FILE}::GetAllBudgetsResponse",
+    ),
     ("GetBudgetResponse", f"{_BUDGET_INTERFACES_FILE}::GetBudgetResponse"),
     ("BudgetStatementData", f"{_BUDGET_INTERFACES_FILE}::BudgetStatementData"),
     ("BudgetVoteOnAccountData", f"{_BUDGET_INTERFACES_FILE}::BudgetVoteOnAccountData"),

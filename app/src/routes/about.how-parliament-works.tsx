@@ -341,6 +341,13 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             {renderFootnoteMarker(5)}) review the Government&apos;s budget and
             spending.
           </p>
+          <p className="max-w-prose">
+            You can browse{' '}
+            <Link to="/budgets" className={UNDERLINED_LINK_CLASS_NAME}>
+              past Budgets
+            </Link>{' '}
+            on Open Hansard.
+          </p>
         </section>
 
         <section aria-labelledby="account" className="space-y-4">

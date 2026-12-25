@@ -685,6 +685,31 @@ def test_only_the_neighbouring_years_are_linked(
     assert budget.next_financial_year is None
 
 
+def test_every_year_is_listed_newest_first_without_taken_down_reports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _FakeBudgetReport:
+        def __init__(self, session: Session):
+            pass
+
+        def get_all_financial_years_excluding_report_ids(
+            self, excluded_report_ids: list[int]
+        ) -> list[int]:
+            assert excluded_report_ids == [7]
+            return [1956, 1957, 2026]
+
+    monkeypatch.setattr(budget_service, "CRUDBudgetReport", _FakeBudgetReport)
+    monkeypatch.setattr(
+        budget_service, "get_taken_down_report_ids", lambda session: [7]
+    )
+
+    assert budget_service.get_all_budgets(Session()).financial_years == [
+        2026,
+        1957,
+        1956,
+    ]
+
+
 def test_a_year_with_no_rows_is_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(BudgetNotFoundException):
         _get_budget(_World(), monkeypatch)

@@ -122,6 +122,7 @@ _REPORT_PATH = re.compile(r"^/reports/([^/]+)$")
 _PERSON_PATH = re.compile(r"^/people/(\d+)(?:-[^/]*)?$")
 _ACT_PATH = re.compile(r"^/acts/([^/]+)$")
 _MINISTRY_PATH = re.compile(r"^/ministries/([^/]+)$")
+_BUDGETS_PATH = "/budgets"
 _BUDGET_PATH = re.compile(r"^/budgets/(\d{4})$")
 _BUDGET_DESCRIPTION_TEMPLATE = "Singapore's {year} Budget, with the Budget speech, Committee of Supply debates, and Bill readings."
 _SITTING_PATH = re.compile(r"^/sittings/(\d{4}-\d{2}-\d{2})$")
@@ -1281,6 +1282,16 @@ def _get_budget_preview(financial_year: int, session: Session) -> PreviewData:
     )
 
 
+# NOTE: /budgets shows the newest Budget, so its preview and canonical link are that year's page
+def _get_latest_budget_preview(session: Session) -> PreviewData:
+    financial_years = CRUDBudgetReport(
+        session
+    ).get_all_financial_years_excluding_report_ids(get_taken_down_report_ids(session))
+    if not financial_years:
+        return get_not_found_preview()
+    return _get_budget_preview(financial_years[-1], session)
+
+
 def _get_seats_preview(
     legislature_name: str, legislature_key: str, opening_date: date
 ) -> PreviewData:
@@ -1385,6 +1396,8 @@ def _get_uncached_preview(
     ministry_match = _MINISTRY_PATH.match(path)
     if ministry_match is not None:
         return _get_ministry_preview(ministry_match.group(1), session)
+    if path == _BUDGETS_PATH:
+        return _get_latest_budget_preview(session)
     budget_match = _BUDGET_PATH.match(path)
     if budget_match is not None:
         return _get_budget_preview(int(budget_match.group(1)), session)
@@ -1411,6 +1424,7 @@ def _is_database_path(path: str) -> bool:
         or path == _SITTINGS_PATH
         or _ACT_PATH.match(path) is not None
         or _MINISTRY_PATH.match(path) is not None
+        or path == _BUDGETS_PATH
         or _BUDGET_PATH.match(path) is not None
         or path == _SEATS_PATH
         or _PARLIAMENT_SEATS_PATH.match(path) is not None

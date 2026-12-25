@@ -72,10 +72,16 @@ class _StubCRUDBudgetReport:
     ) -> list[int]:
         return [year for year in financial_years if year == 2026]
 
+    def get_all_financial_years_excluding_report_ids(
+        self, excluded_report_ids: list[int]
+    ) -> list[int]:
+        return [2025, 2026]
+
 
 @pytest.mark.parametrize(
     ("path", "status_code"),
     [
+        ("/budgets", status.HTTP_200_OK),
         ("/budgets/2026", status.HTTP_200_OK),
         ("/budgets/2026/", status.HTTP_200_OK),
         ("/budgets/1950", status.HTTP_404_NOT_FOUND),
@@ -93,12 +99,13 @@ def test_a_budget_address_answers_200_only_for_a_year_with_reports(
     assert frontend_client.get(path).status_code == status_code
 
 
+@pytest.mark.parametrize("path", ["/budgets/2026", "/budgets"])
 def test_a_budget_page_is_previewed_by_its_year(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, path: str
 ) -> None:
     monkeypatch.setattr(preview_service, "CRUDBudgetReport", _StubCRUDBudgetReport)
     monkeypatch.setattr(preview_service, "_cache_key_to_cached_preview", {})
 
-    preview = preview_service.get_preview("/budgets/2026", None, None, Session())
+    preview = preview_service.get_preview(path, None, None, Session())
 
     assert (preview.title, preview.path) == ("Budget 2026", "/budgets/2026")

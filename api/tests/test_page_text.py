@@ -42,6 +42,7 @@ from schemas.budget import (
     BudgetTotalData,
     BudgetUnnamedHeadsData,
     BudgetVoteOnAccountData,
+    GetAllBudgetsResponse,
     GetBudgetResponse,
 )
 from schemas.coverage import GetCoverageResponse
@@ -2541,6 +2542,14 @@ def test_a_report_list_result_prints_its_correction_lines_under_its_date(
     ) in root_contents
 
 
+_BUDGET_YEAR_LINES = (
+    "<ul>",
+    '<li><a href="/budgets/2001">Budget 2001</a></li>',
+    '<li><a href="/budgets/2000">Budget 2000</a></li>',
+    "</ul>",
+)
+
+
 def _get_budget_preview() -> PreviewData:
     return PreviewData(
         title="Budget 2000",
@@ -2562,7 +2571,11 @@ def _get_budget_root_lines(
         assert financial_year == 2000
         return budget
 
+    def get_all_budgets(session: Session) -> GetAllBudgetsResponse:
+        return GetAllBudgetsResponse(financial_years=[2001, 2000])
+
     monkeypatch.setattr(budget_service, "get_budget", get_budget)
+    monkeypatch.setattr(budget_service, "get_all_budgets", get_all_budgets)
     client = _get_client(tmp_path, monkeypatch, _get_budget_preview())
 
     return _get_root_contents(client.get("/budgets/2000").text).split("\n")
@@ -2702,9 +2715,7 @@ def test_a_budget_page_carries_every_row_and_link(
         '<li>Second reading, Third reading<br><a href="/reports/bill-2">5 March 2000</a></li>',
         '<li>CONSIDERATION OF MORE THAN ONE ITEM OF SUPPLY BILL<br><a href="/reports/bill-3">6 March 2000</a></li>',
         "</ul>",
-        "<ul>",
-        '<li>Previous year<br><a href="/budgets/1999">Budget 1999</a></li>',
-        "</ul>",
+        *_BUDGET_YEAR_LINES,
         "</main>",
     ]
 
@@ -2758,6 +2769,7 @@ def test_a_budget_row_links_one_report_a_sitting_day(
         '<li>STATEMENT<br><a href="/reports/statement-first">1 March 2000</a></li>',
         '<li>Vote on account<br><a href="/reports/account-first">1 March 2000</a></li>',
         '<li>LAW<br><a href="/reports/head-first">1 March 2000</a></li>',
+        *_BUDGET_YEAR_LINES[1:-1],
     ]
 
 
@@ -2863,6 +2875,7 @@ def test_a_budget_page_lists_two_sides_apart_and_links_the_speech_in_the_bill(
         "<ul>",
         '<li>Second reading<br><a href="/reports/bill-1">9 November 1999</a></li>',
         "</ul>",
+        *_BUDGET_YEAR_LINES,
         "</main>",
     ]
 
@@ -2968,6 +2981,7 @@ def test_a_budget_page_says_why_2006_has_no_totals(
         "<main data-page-text>",
         "<h1>Budget 2000</h1>",
         *heading_lines,
+        *_BUDGET_YEAR_LINES,
         "</main>",
     ]
 
@@ -2993,6 +3007,7 @@ def test_a_budget_page_names_its_year_only_where_it_began_the_year_before(
         "<main data-page-text>",
         "<h1>Budget 2000</h1>",
         *period_lines,
+        *_BUDGET_YEAR_LINES,
         "</main>",
     ]
 
@@ -3015,21 +3030,18 @@ def test_a_budget_page_shows_a_vote_on_account_before_any_head_debate(
         "<ul>",
         '<li>Vote on account<br><a href="/reports/budget-1">1 March 2000</a></li>',
         "</ul>",
+        *_BUDGET_YEAR_LINES,
     ]
 
 
-def test_a_budget_page_links_the_next_year(
+def test_a_budget_page_links_every_year(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    budget = _get_budget_with(next_financial_year=2001)
+    budget = _get_budget_with()
 
     root_lines = _get_budget_root_lines(tmp_path, monkeypatch, budget)
 
-    assert root_lines[2:-1] == [
-        "<ul>",
-        '<li>Next year<br><a href="/budgets/2001">Budget 2001</a></li>',
-        "</ul>",
-    ]
+    assert root_lines[2:-1] == [*_BUDGET_YEAR_LINES]
 
 
 @pytest.mark.parametrize(

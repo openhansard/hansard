@@ -21,6 +21,7 @@ from schemas.budget import (
     BudgetTotalData,
     BudgetUnnamedHeadsData,
     BudgetVoteOnAccountData,
+    GetAllBudgetsResponse,
     GetBudgetResponse,
 )
 from utils.report_slug import get_report_slug
@@ -483,6 +484,13 @@ def _get_statement_in_bill_reading(
         ),
         None,
     )
+
+
+def get_all_budgets(session: Session) -> GetAllBudgetsResponse:
+    financial_years = CRUDBudgetReport(
+        session
+    ).get_all_financial_years_excluding_report_ids(get_taken_down_report_ids(session))
+    return GetAllBudgetsResponse(financial_years=financial_years[::-1])
 
 
 def get_budget(financial_year: int, session: Session) -> GetBudgetResponse:

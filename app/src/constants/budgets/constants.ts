@@ -31,8 +31,6 @@ export const BUDGET_MAIN_ESTIMATES_DEFINITION =
   "Spending on public services that Parliament approves, paid from the Consolidated Fund. That fund holds Singapore's government income that no law sets aside for another purpose."
 export const BUDGET_DEVELOPMENT_ESTIMATES_DEFINITION =
   'Spending from the Development Fund. By law, this fund can pay for buildings and works, land, and lasting assets such as vehicles and equipment, as well as preparatory research and grants or loans to public authorities, corporations, or other bodies for the same work.'
-export const PREVIOUS_BUDGET_LABEL = 'Previous year'
-export const NEXT_BUDGET_LABEL = 'Next year'
 export const NOTICE_ERROR_BUDGET_TITLE = "Couldn't load the page"
 export const NOTICE_ERROR_BUDGET_DESCRIPTION = 'Try again in a moment.'
 export const NOTICE_NOT_FOUND_BUDGET_TITLE = 'Page not found'
@@ -51,6 +49,8 @@ export const BUDGET_NOT_FOUND_ERROR_CODE = 'budget.not_found'
 // NOTE: Parliament's copy of this year has no text for the last debate, so it prints no total. A year still sitting has none either and takes no line, and no field tells the two apart.
 export const BUDGET_YEAR_WITHOUT_TOTAL_TEXT = 2006
 
+export const BUDGET_LIST_CLASS_NAME =
+  'gap-x-8 sm:columns-2 md:columns-1 lg:columns-2 xl:columns-3'
 export const BUDGET_HEADING_CLASS_NAME = 'font-serif text-lg lg:text-xl'
 
 export const BUDGET_STATEMENT_HEADING_ID = 'budget-statement'

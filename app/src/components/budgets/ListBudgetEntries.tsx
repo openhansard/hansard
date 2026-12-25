@@ -1,5 +1,9 @@
 import { HeadingSection } from '@/components/layout/HeadingSection'
-import { BUDGET_HEADING_CLASS_NAME } from '@/constants/budgets/constants'
+import {
+  BUDGET_HEADING_CLASS_NAME,
+  BUDGET_LIST_CLASS_NAME,
+} from '@/constants/budgets/constants'
+import { cn } from '@/lib/utils'
 import type { ReactNode } from 'react'
 
 interface ListBudgetEntriesProps {
@@ -24,7 +28,7 @@ export function ListBudgetEntries({
       >
         {headingContent}
       </HeadingSection>
-      <ul className="gap-x-8 text-sm leading-6 sm:columns-2 lg:columns-3">
+      <ul className={cn(BUDGET_LIST_CLASS_NAME, 'text-sm leading-6')}>
         {children}
       </ul>
     </section>

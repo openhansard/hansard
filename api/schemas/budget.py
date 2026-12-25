@@ -6,6 +6,10 @@ from pydantic import BaseModel
 from enums import BillStage, BudgetSide
 
 
+class GetAllBudgetsResponse(BaseModel):
+    financial_years: list[int]
+
+
 class BudgetDebateData(BaseModel):
     report_slug: str
     sitting_date: date

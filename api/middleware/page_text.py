@@ -663,6 +663,7 @@ _HOW_PARLIAMENT_WORKS_NOTE_MARKER_NAME_SUFFIX = ", footnote"
 _ACTIVE_MOBILITY_QUESTION_PATH = f"{REPORT_PATH_PREFIX}oral-answer-2079"
 _ACTIVE_MOBILITY_STATEMENT_PATH = f"{REPORT_PATH_PREFIX}ministerial-statement-1196"
 _DIVISIONS_PATH = "/divisions"
+_BUDGETS_PATH = "/budgets"
 # NOTE: the copy of app/src/routes/about.how-parliament-works.tsx, word for word; each paragraph and reading is its text with {link} where each of its links goes and {note} where each footnote marker goes, then its links as (address, words) and the number of its first footnote, each further {note} taking the next number
 _HOW_PARLIAMENT_WORKS_PARLIAMENT_PARAGRAPHS = (
     (
@@ -801,6 +802,11 @@ _HOW_PARLIAMENT_WORKS_SPENDING_PARAGRAPHS = (
         "After the Supply Bill passes, two select committees (the Estimates Committee{note} and the Public Accounts Committee{note}) review the Government's budget and spending.",
         (),
         4,
+    ),
+    (
+        "You can browse {link} on Open Hansard.",
+        ((_BUDGETS_PATH, "past Budgets"),),
+        None,
     ),
 )
 _HOW_PARLIAMENT_WORKS_ACCOUNT_PARAGRAPHS = (
@@ -4163,8 +4169,6 @@ _BUDGET_YEAR_SLOT = "{year}"
 _BUDGET_YEAR_COVERED_TEMPLATE = "The record names {year} as the year covered."
 _BUDGET_PAPER_CONNECTOR = " in Paper "
 _BUDGET_PAPER_IGNORED_CHARACTERS = re.compile(r"[.\s]")
-_BUDGET_PREVIOUS_LABEL = "Previous year"
-_BUDGET_NEXT_LABEL = "Next year"
 _BUDGET_ESTIMATES_LABEL = "Estimates"
 _BUDGET_MAIN_ESTIMATES_LABEL = "Main Estimates"
 _BUDGET_DEVELOPMENT_ESTIMATES_LABEL = "Development Estimates"
@@ -4401,21 +4405,15 @@ def _get_budget_bill_lines(budget: GetBudgetResponse) -> list[str]:
     return _get_budget_list_lines(heading, item_htmls)
 
 
-def _get_budget_neighbour_lines(budget: GetBudgetResponse) -> list[str]:
-    link_item_htmls = []
-    for label, financial_year in (
-        (_BUDGET_PREVIOUS_LABEL, budget.previous_financial_year),
-        (_BUDGET_NEXT_LABEL, budget.next_financial_year),
-    ):
-        if financial_year is None:
-            continue
-        link_html = _get_link_html(
-            f"{BUDGET_PATH_PREFIX}{financial_year}", get_budget_title(financial_year)
-        )
-        link_item_htmls.append(f"<li>{escape(label)}<br>{link_html}</li>")
-    if not link_item_htmls:
-        return []
-    return ["<ul>", *link_item_htmls, "</ul>"]
+def _get_budget_year_lines(financial_years: list[int]) -> list[str]:
+    return [
+        "<ul>",
+        *[
+            f"<li>{_get_link_html(f'{BUDGET_PATH_PREFIX}{financial_year}', get_budget_title(financial_year))}</li>"
+            for financial_year in financial_years
+        ],
+        "</ul>",
+    ]
 
 
 # NOTE: where the record prints no period and the Budget began the year before, a line says which year it covers
@@ -4430,7 +4428,9 @@ def _get_budget_period_lines(budget: GetBudgetResponse) -> list[str]:
     return [f"<p>{escape(year_covered_line)}</p>"]
 
 
-def _get_budget_html(title: str, budget: GetBudgetResponse) -> str:
+def _get_budget_html(
+    title: str, budget: GetBudgetResponse, financial_years: list[int]
+) -> str:
     return _LINE_SEPARATOR.join(
         [
             _PAGE_TEXT_START,
@@ -4443,7 +4443,7 @@ def _get_budget_html(title: str, budget: GetBudgetResponse) -> str:
             *_get_budget_committee_lines(budget),
             *_get_budget_total_lines(budget),
             *_get_budget_bill_lines(budget),
-            *_get_budget_neighbour_lines(budget),
+            *_get_budget_year_lines(financial_years),
             "</main>",
         ]
     )
@@ -4453,7 +4453,9 @@ def _get_budget_page_text_html(title: str, financial_year: int) -> str:
     try:
         with Session(engine) as session:
             return _get_budget_html(
-                title, budget_service.get_budget(financial_year, session)
+                title,
+                budget_service.get_budget(financial_year, session),
+                budget_service.get_all_budgets(session).financial_years,
             )
     except BudgetNotFoundException:
         return _NO_PAGE_TEXT
@@ -4714,7 +4716,8 @@ def get_page_text_html(
     ministry_match = _MINISTRY_PATH.match(path)
     if ministry_match is not None and preview.is_found:
         return _get_ministry_page_text_html(ministry_match.group(1))
-    budget_match = _BUDGET_PATH.match(path)
+    # NOTE: /budgets shows the newest Budget, and only its preview names the year
+    budget_match = _BUDGET_PATH.match(preview.path)
     if budget_match is not None and preview.is_found:
         return _get_budget_page_text_html(preview.title, int(budget_match.group(1)))
     return _NO_PAGE_TEXT
