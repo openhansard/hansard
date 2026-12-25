@@ -131,8 +131,9 @@ def test_a_procedural_row_is_not_a_subject() -> None:
         _get_heading(2, "Sitting resumed at 2.30 pm"),
         _get_heading(3, "Sitting suspended"),
         _get_heading(4, "Amendment, by leave, withdrawn"),
-        _get_heading(5, "Headcount"),
-        _get_speech(6, 7),
+        _get_heading(5, "Head T (cont.) – "),
+        _get_heading(6, "Headcount"),
+        _get_speech(7, 7),
     ]
 
     assert _get_speaker_key_to_titles(paragraphs) == {7: ["Headcount"]}

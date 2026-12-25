@@ -10,7 +10,8 @@ from utils.speaker_label import is_chair_speaker_label
 # NOTE: before FY2004 a heading row is a "Head 32 -" line or a sub-heading inside one speech, not a subject a Member raised
 _FIRST_FINANCIAL_YEAR_WITH_SUBJECTS = 2004
 _PROCEDURAL_HEADING = re.compile(
-    r"^(?:head\b|sitting resum|sitting suspended|amendment, by leave)", re.IGNORECASE
+    r"^[\W_]*(?:head\b|sitting resum|sitting suspended|amendment, by leave)",
+    re.IGNORECASE,
 )
 _FULL_MINISTER_LABEL = re.compile(
     r"^The (?:(?:Acting|First|Second|Senior|Deputy Prime|Prime|Coordinating) )*Minister\b(?! of State)"
