@@ -248,6 +248,16 @@ def _get_words(word_count: int) -> str:
             "The <mark>BTO</mark> flats. The <mark>Waiting</mark> <mark>Time</mark> fell.",
         ),
         ("The <mark>BTO</mark> flats.", "Rents rose.", "The <mark>BTO</mark> flats."),
+        (
+            "Stabilise <mark>COE</mark> <mark>premiums</mark>.",
+            "<mark>Premiums</mark> for a <mark>COE</mark> rose.",
+            "Stabilise <mark>COE</mark> <mark>premiums</mark>.",
+        ),
+        (
+            "The <mark>waiting</mark> <mark>times</mark> fell.",
+            "The <mark>wait</mark> <mark>time</mark> was long.",
+            "The <mark>waiting</mark> <mark>times</mark> fell.",
+        ),
         ("The <mark>BTO</mark> flats.", "", "The <mark>BTO</mark> flats."),
         (
             _get_words(MAX_SNIPPET_WORDS - 1),
@@ -261,7 +271,7 @@ def _get_words(word_count: int) -> str:
         ),
     ],
 )
-def test_the_next_sentence_joins_when_it_holds_search_words_and_fits_the_cap(
+def test_the_next_sentence_joins_when_it_adds_a_search_word_and_fits_the_cap(
     sentence_headline: str, next_sentence_headline: str, expected_headline: str
 ) -> None:
     assert get_id_to_matching_sentences_headline(

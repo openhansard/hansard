@@ -32,6 +32,7 @@ _ABBREVIATION_BEFORE_FULL_STOP = re.compile(rf"(?:^|[\s(\[\"'“‘])(?:{_ABBREV
 _INITIAL_BEFORE_FULL_STOP = re.compile(r"(?:^|[\s(\[\"'“‘])[A-Z]$")
 _SENTENCE_END = re.compile(r"[.!?][\"')\]”’*_]*(\s+)(?=\S)")
 _LINE_BREAK = re.compile(r"[ \t]*\n\s*")
+_MARKED_WORD = re.compile(rf"{_MARK_START}(.*?){_MARK_END}")
 
 
 @dataclass(frozen=True)
@@ -172,10 +173,27 @@ def get_id_to_first_match_sentence(
     }
 
 
+def _get_marked_words(marked_text: str) -> set[str]:
+    return {word.casefold() for word in _MARKED_WORD.findall(marked_text)}
+
+
+def _is_same_word_stem(word: str, other_word: str) -> bool:
+    return word.startswith(other_word) or other_word.startswith(word)
+
+
+def _is_adding_marked_word(marked_sentence: str, marked_next_sentence: str) -> bool:
+    marked_words = _get_marked_words(marked_sentence)
+    return any(
+        not any(_is_same_word_stem(next_word, word) for word in marked_words)
+        for next_word in _get_marked_words(marked_next_sentence)
+    )
+
+
+# NOTE: a next sentence that only repeats the words already marked tells the reader nothing new about why the paragraph was found
 def _get_matching_sentences_headline(
     marked_sentence: str, marked_next_sentence: str
 ) -> str:
-    if _MARK_START not in marked_next_sentence:
+    if not _is_adding_marked_word(marked_sentence, marked_next_sentence):
         return marked_sentence
     marked_sentences = f"{marked_sentence}{_WORD_SEPARATOR}{marked_next_sentence}"
     if len(marked_sentences.split()) > MAX_SNIPPET_WORDS:
