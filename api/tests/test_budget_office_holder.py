@@ -74,3 +74,11 @@ def test_a_speakers_first_office_label_is_kept() -> None:
         (7, "Minister for Health"),
         (8, "Prime Minister"),
     ]
+
+
+def test_a_row_that_is_not_speech_names_no_office_holder() -> None:
+    paragraph = BudgetHeadParagraph(
+        1, 1, SpeechKind.PROCEDURAL, "The Prime Minister", 7, "words"
+    )
+
+    assert get_speaker_key_to_office_printed([paragraph]) == {}

@@ -4,7 +4,7 @@ from enums import SpeechKind
 from utils.budget_head_paragraph import BudgetHeadParagraph
 from utils.budget_head_split import get_paragraphs_of_head
 
-_HEAD_CODES = {"I", "K", "M", "33", "41"}
+_HEAD_CODES = {"I", "K", "M", "4", "33", "41"}
 
 
 def _get_row(
@@ -60,6 +60,16 @@ def test_an_unclassified_row_opens_a_head_too() -> None:
 
     assert _get_ordinals("33", paragraphs, "33") == [1]
     assert _get_ordinals("41", paragraphs, "33") == [2, 3]
+
+
+def test_a_cut_for_a_longer_number_does_not_open_a_head() -> None:
+    paragraphs = [
+        _get_motion(1, "33"),
+        _get_row(2, "Head 4 -"),
+        _get_motion(3, "41"),
+    ]
+
+    assert _get_ordinals("33", paragraphs, "33") == [1, 2, 3]
 
 
 @pytest.mark.parametrize(

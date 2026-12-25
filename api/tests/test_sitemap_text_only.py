@@ -78,13 +78,15 @@ class _StubCRUDBudgetReport:
         assert (kind, is_on_account) == (BudgetReportKind.HEAD_DEBATE, False)
         return [
             BudgetReport(
-                id=1,
+                id=row_id,
                 financial_year=2026,
                 kind=kind,
-                head_code="V",
+                head_code=head_code,
                 is_on_account=is_on_account,
-                sprs_report_id="budget-1#",
+                sprs_report_id=f"budget-{row_id}#",
             )
+            for row_id, head_code in ((1, "V"), (2, "S"))
+            if row_id not in excluded_report_ids
         ]
 
 
@@ -246,12 +248,14 @@ def test_the_budgets_file_lists_each_year_and_head_with_no_last_modified_date(
     monkeypatch.setattr(
         sitemap_service, "get_ministry_page_reading", _get_stub_ministry_page_reading
     )
+    monkeypatch.setattr(sitemap_service, "get_taken_down_report_ids", lambda _: [2])
 
     file_name_to_xml = sitemap_service._get_uncached_file_name_to_xml(
         _SITE_URL,
         None,  # type: ignore[arg-type]
     )
 
+    assert "/budgets/2026/head-s" not in file_name_to_xml["sitemap-budgets-1.xml"]
     for budget_path in ("/budgets/1956", "/budgets/2026", "/budgets/2026/head-v"):
         assert (
             f"<url><loc>{_SITE_URL}{budget_path}</loc></url>"

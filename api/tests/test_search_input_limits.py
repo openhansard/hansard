@@ -26,6 +26,8 @@ _NUL_BYTE = "\x00"
         ("/people", {"party": f"a{_NUL_BYTE}"}),
         ("/people", {"constituency": f"a{_NUL_BYTE}"}),
         ("/reports/a%00", {}),
+        ("/budgets/2000/heads/lll", {}),
+        ("/budgets/2000/heads/12345", {}),
         ("/reports/a%00/matched-words", {"q": "housing"}),
         ("/reports/a/matched-words", {"q": f"housing{_NUL_BYTE}"}),
     ],

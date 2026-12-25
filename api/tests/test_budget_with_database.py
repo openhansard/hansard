@@ -193,6 +193,7 @@ def test_each_head_of_a_year_is_read_once_unless_all_its_reports_are_taken_down(
         (4, 1999, "V"),
         (5, 2000, None),
         (6, 2000, "B"),
+        (7, 2000, "W"),
     ):
         _add_budget_report(session, row_id, financial_year=financial_year)
         session.connection().execute(
@@ -201,6 +202,9 @@ def test_each_head_of_a_year_is_read_once_unless_all_its_reports_are_taken_down(
         )
     session.connection().execute(
         text("UPDATE budget_report SET kind = 'HEADS_TOGETHER' WHERE id = 6")
+    )
+    session.connection().execute(
+        text("UPDATE budget_report SET is_on_account = true WHERE id = 7")
     )
 
     budget_reports = CRUDBudgetReport(

@@ -114,6 +114,16 @@ def test_a_junior_office_holder_already_speaking_keeps_no_heading() -> None:
     assert _get_speaker_key_to_titles(paragraphs, {9}) == {}
 
 
+def test_a_member_already_speaking_keeps_their_heading() -> None:
+    paragraphs = [
+        _get_speech(1, 7),
+        _get_heading(2, "Legal aid"),
+        _get_speech(3, 7),
+    ]
+
+    assert _get_speaker_key_to_titles(paragraphs) == {7: ["Legal aid"]}
+
+
 def test_a_speech_in_another_report_does_not_count_as_already_speaking() -> None:
     label = "The Minister of State for Law"
     paragraphs = [
@@ -145,7 +155,8 @@ def test_the_chair_is_looked_past() -> None:
         _get_speech(2, 3, "The Chairman"),
         _get_speech(3, 4, "Mr Deputy Speaker"),
         _get_speech(4, 5, "The temporary Chairman (Mr Lim)"),
-        _get_speech(5, 7),
+        _get_speech(5, "", ""),
+        _get_speech(6, 7),
     ]
 
     assert _get_speaker_key_to_titles(paragraphs) == {7: ["Ageing"]}

@@ -125,14 +125,20 @@ class _StubHeadCRUDBudgetReport:
             return []
         return [
             BudgetReport(
-                id=1,
+                id=row_id,
                 financial_year=financial_year,
-                kind=BudgetReportKind.HEAD_DEBATE,
+                kind=kind,
                 body_printed="LAW",
-                head_code="LI",
-                is_on_account=False,
-                sprs_report_id="budget-1#",
+                head_code=head_code,
+                is_on_account=is_on_account,
+                sprs_report_id=f"budget-{row_id}#",
             )
+            for row_id, kind, head_code, is_on_account in (
+                (1, BudgetReportKind.HEAD_DEBATE, "LI", False),
+                (2, BudgetReportKind.HEADS_TOGETHER, "B", False),
+                (3, BudgetReportKind.HEAD_DEBATE, "C", True),
+            )
+            if row_id not in excluded_report_ids
         ]
 
 
@@ -152,6 +158,8 @@ class _StubCRUDBudgetLine:
         ("/budgets/1964/head-li", status.HTTP_200_OK),
         ("/budgets/1964/head-li/", status.HTTP_200_OK),
         ("/budgets/1964/head-v", status.HTTP_404_NOT_FOUND),
+        ("/budgets/1964/head-b", status.HTTP_404_NOT_FOUND),
+        ("/budgets/1964/head-c", status.HTTP_404_NOT_FOUND),
         ("/budgets/1965/head-li", status.HTTP_404_NOT_FOUND),
         ("/budgets/1964/head-lll", status.HTTP_404_NOT_FOUND),
         ("/budgets/1964/head-", status.HTTP_404_NOT_FOUND),
@@ -169,6 +177,19 @@ def test_a_head_address_answers_200_only_for_a_head_with_a_debate(
     monkeypatch.setattr(preview_service, "_cache_key_to_cached_preview", {})
 
     assert frontend_client.get(path).status_code == status_code
+
+
+def test_a_head_whose_debate_is_taken_down_answers_404(
+    frontend_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(preview_service, "CRUDBudgetReport", _StubHeadCRUDBudgetReport)
+    monkeypatch.setattr(preview_service, "CRUDBudgetLine", _StubCRUDBudgetLine)
+    monkeypatch.setattr(preview_service, "get_taken_down_report_ids", lambda _: [1])
+    monkeypatch.setattr(preview_service, "_cache_key_to_cached_preview", {})
+
+    assert frontend_client.get("/budgets/1964/head-li").status_code == (
+        status.HTTP_404_NOT_FOUND
+    )
 
 
 def test_a_head_page_is_previewed_by_its_body_head_and_year(
