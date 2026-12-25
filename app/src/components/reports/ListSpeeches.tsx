@@ -172,6 +172,7 @@ export function ListSpeeches({
               }
               reportSlug={report.report_slug}
               reportTitle={report.title}
+              reportSubtitle={report.subtitle}
               sittingDate={report.sitting_date}
               volumeNumber={report.volume_number}
               parliamentNumber={report.parliament_number}

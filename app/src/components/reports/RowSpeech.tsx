@@ -36,6 +36,7 @@ interface RowSpeechProps {
   previousSpeechKind: SpeechKind | null
   reportSlug: string
   reportTitle: string
+  reportSubtitle: string
   sittingDate: string
   volumeNumber: number
   parliamentNumber: number
@@ -91,6 +92,7 @@ export function RowSpeech({
   previousSpeechKind,
   reportSlug,
   reportTitle,
+  reportSubtitle,
   sittingDate,
   volumeNumber,
   parliamentNumber,
@@ -128,6 +130,7 @@ export function RowSpeech({
   const speechActionContext = {
     reportSlug,
     reportTitle,
+    reportSubtitle,
     ordinal: speech.ordinal,
     anchor: speech.anchor,
     officialRecordUrl,

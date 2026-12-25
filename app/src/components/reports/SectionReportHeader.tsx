@@ -171,6 +171,7 @@ export function SectionReportHeader({
             report.column_end
           )}
           reportTitle={report.title}
+          reportSubtitle={report.subtitle}
           reportSlug={report.report_slug}
           officialRecordUrl={report.official_record_url}
         />

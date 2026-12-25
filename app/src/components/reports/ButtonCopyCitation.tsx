@@ -7,6 +7,7 @@ import { Quote } from 'lucide-react'
 interface ButtonCopyCitationProps {
   citation: string
   reportTitle: string
+  reportSubtitle: string
   reportSlug: string
   officialRecordUrl: string
 }
@@ -14,6 +15,7 @@ interface ButtonCopyCitationProps {
 export function ButtonCopyCitation({
   citation,
   reportTitle,
+  reportSubtitle,
   reportSlug,
   officialRecordUrl,
 }: ButtonCopyCitationProps) {
@@ -21,7 +23,7 @@ export function ButtonCopyCitation({
     return copyTextWithToast(
       buildReportCite(
         citation,
-        reportTitle,
+        { title: reportTitle, subtitle: reportSubtitle },
         reportSlug,
         officialRecordUrl,
         formatCalendarDate(new Date())

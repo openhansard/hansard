@@ -13,6 +13,7 @@ interface RowReportTitleProps {
   reportSlug: string
   title: string
   subtitle: string
+  readingLabel?: string
   reportType: ReportType
   sittingDate: string
   divisionCount: number
@@ -25,6 +26,7 @@ export function RowReportTitle({
   reportSlug,
   title,
   subtitle,
+  readingLabel = '',
   reportType,
   sittingDate,
   divisionCount,
@@ -46,6 +48,9 @@ export function RowReportTitle({
       {markers}
       {subtitle !== '' && (
         <span className="text-muted-foreground ml-3">{subtitle}</span>
+      )}
+      {readingLabel !== '' && (
+        <span className="text-muted-foreground ml-3">{readingLabel}</span>
       )}
       {isTextAvailable === false &&
         isTextPublished(reportType, sittingDate) && (

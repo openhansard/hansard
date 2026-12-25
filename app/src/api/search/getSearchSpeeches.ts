@@ -25,6 +25,7 @@ export interface GetSearchSpeechesRequest {
 export interface SpeechMatchData {
   report_slug: string
   title: string
+  subtitle: string
   report_type: ReportType
   sitting_date: string
   parliament_number: number

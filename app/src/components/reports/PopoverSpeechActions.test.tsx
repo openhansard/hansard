@@ -39,6 +39,7 @@ function renderMenu() {
       <PopoverSpeechActions
         reportSlug="report"
         reportTitle="Report"
+        reportSubtitle=""
         ordinal={3}
         anchor="s3"
         officialRecordUrl="https://example.com"

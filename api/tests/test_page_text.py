@@ -3,11 +3,12 @@ import logging
 import re
 from datetime import date
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
+from pydantic import BaseModel
 from sqlalchemy.exc import OperationalError
 from sqlmodel import Session
 from starlette.applications import Starlette
@@ -1712,6 +1713,7 @@ def _get_speech_match(
     return SpeechMatchData(
         report_slug=report_slug,
         title=title,
+        subtitle="",
         report_type="bill",
         sitting_date=date(2020, 1, 1),
         parliament_number=14,
@@ -2057,6 +2059,7 @@ def _get_report_match(report_slug: str, title: str) -> ReportMatchData:
     return ReportMatchData(
         report_slug=report_slug,
         title=title,
+        subtitle="",
         report_type="bill",
         sitting_date=date(2020, 1, 1),
         parliament_number=14,
@@ -2086,6 +2089,7 @@ def _get_report_words_match(
     return ReportWordsMatchData(
         report_slug=report_slug,
         title=title,
+        subtitle="",
         report_type="bill",
         sitting_date=date(2020, 1, 1),
         parliament_number=14,
@@ -3275,3 +3279,30 @@ def test_the_coverage_share_rounds_to_the_nearest_five(
     numerator: int, denominator: int, label: str
 ) -> None:
     assert page_text._get_coverage_percent_label(numerator, denominator) == label
+
+
+@pytest.mark.parametrize(
+    ("get_item_html", "result"),
+    [
+        (
+            page_text._get_speech_match_item_html,
+            _get_speech_match("bill-818", "SUPPLY BILL", 3, "", "text"),
+        ),
+        (
+            page_text._get_report_match_item_html,
+            _get_report_match("bill-818", "SUPPLY BILL"),
+        ),
+        (
+            page_text._get_report_words_match_item_html,
+            _get_report_words_match("bill-818", "SUPPLY BILL", None),
+        ),
+    ],
+)
+def test_a_search_result_links_its_title_with_the_printed_subtitle(
+    get_item_html: Callable[..., str], result: BaseModel
+) -> None:
+    item_html = get_item_html(
+        result.model_copy(update={"subtitle": "(Paper Cmd. 1 of 2011) & more"}), "tax"
+    )
+
+    assert ">SUPPLY BILL (Paper Cmd. 1 of 2011) &amp; more</a>" in item_html

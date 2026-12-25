@@ -1,6 +1,7 @@
 import type { ReportLinkLineData } from '@/api/reports/getReportLinks'
 import { PopoverDivision } from '@/components/reports/PopoverDivision'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
+import { TextReportSubtitle } from '@/components/reports/TextReportSubtitle'
 import { TextSearchResultLinks } from '@/components/search/TextSearchResultLinks'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -17,6 +18,7 @@ interface RowReportWithSpeechesProps {
   report: {
     report_slug: string
     title: string
+    subtitle: string
     report_type: ReportType
     sitting_date: string
     parliament_number: number
@@ -39,22 +41,25 @@ export function RowReportWithSpeeches({
 }: RowReportWithSpeechesProps) {
   return (
     <li className="border-separator space-y-2 border-b py-4 last:border-b-0">
-      <h3 className="font-serif text-base font-semibold break-words lg:text-lg">
-        <Link
-          to="/reports/$reportSlug"
-          params={{ reportSlug: report.report_slug }}
-          search={{ hl: highlightWords }}
-          hash={
-            speechOrdinal === null
-              ? undefined
-              : buildSpeechAnchorId(speechOrdinal)
-          }
-          hashScrollIntoView={false}
-          className={VISITED_LINK_CLASS_NAME}
-        >
-          {report.title}
-        </Link>
-      </h3>
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h3 className="min-w-0 font-serif text-base font-semibold break-words lg:text-lg">
+          <Link
+            to="/reports/$reportSlug"
+            params={{ reportSlug: report.report_slug }}
+            search={{ hl: highlightWords }}
+            hash={
+              speechOrdinal === null
+                ? undefined
+                : buildSpeechAnchorId(speechOrdinal)
+            }
+            hashScrollIntoView={false}
+            className={VISITED_LINK_CLASS_NAME}
+          >
+            {report.title}
+          </Link>
+        </h3>
+        <TextReportSubtitle subtitle={report.subtitle} />
+      </div>
       <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span>{formatSittingDate(report.sitting_date)}</span>
         <span>{formatParliament(report.parliament_number)}</span>

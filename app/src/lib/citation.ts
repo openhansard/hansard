@@ -5,6 +5,7 @@ import {
   SPEECH_SEARCH_PARAM,
 } from '@/constants/constants'
 import { formatSittingDate } from '@/lib/format'
+import { getReportHeading, type ReportHeading } from '@/lib/reportTitle'
 import { buildSpeechAnchorId } from '@/lib/utils'
 
 export interface SpeakerAttribution {
@@ -213,26 +214,26 @@ export function buildSpeechCitation(
   return `${volumeCitation}${column} (${attribution})`
 }
 
-function quoteTitle(title: string): string {
-  return `"${title.replace(DOUBLE_QUOTE, "'")}"`
+function quoteHeading(report: ReportHeading): string {
+  return `"${getReportHeading(report).replace(DOUBLE_QUOTE, "'")}"`
 }
 
 export function buildSpeechCite(
   speechCitation: string,
-  reportTitle: string,
+  report: ReportHeading,
   permalink: string,
   officialRecordUrl: string,
   retrievedOn: string
 ): string {
-  return `${quoteTitle(reportTitle)}, ${speechCitation}. ${SITE_NAME}, retrieved from ${permalink} on ${retrievedOn}. Original: ${officialRecordUrl}`
+  return `${quoteHeading(report)}, ${speechCitation}. ${SITE_NAME}, retrieved from ${permalink} on ${retrievedOn}. Original: ${officialRecordUrl}`
 }
 
 export function buildReportCite(
   reportCitation: string,
-  reportTitle: string,
+  report: ReportHeading,
   reportSlug: string,
   officialRecordUrl: string,
   retrievedOn: string
 ): string {
-  return `${quoteTitle(reportTitle)}, ${reportCitation}. ${SITE_NAME}, retrieved from ${buildReportPermalink(reportSlug)} on ${retrievedOn}. Original: ${officialRecordUrl}`
+  return `${quoteHeading(report)}, ${reportCitation}. ${SITE_NAME}, retrieved from ${buildReportPermalink(reportSlug)} on ${retrievedOn}. Original: ${officialRecordUrl}`
 }

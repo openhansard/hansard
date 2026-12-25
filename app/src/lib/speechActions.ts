@@ -8,6 +8,7 @@ import { buildErrorEmailHref, copyTextWithToast } from '@/lib/utils'
 export interface SpeechActionContext {
   reportSlug: string
   reportTitle: string
+  reportSubtitle: string
   ordinal: number
   anchor: string
   officialRecordUrl: string
@@ -20,6 +21,7 @@ export interface SpeechActionContext {
 export function buildSpeechActions({
   reportSlug,
   reportTitle,
+  reportSubtitle,
   ordinal,
   anchor,
   officialRecordUrl,
@@ -41,7 +43,7 @@ export function buildSpeechActions({
     return copyTextWithToast(
       buildSpeechCite(
         citation ?? '',
-        reportTitle,
+        { title: reportTitle, subtitle: reportSubtitle },
         speechPermalink,
         officialRecordUrl,
         formatCalendarDate(new Date())

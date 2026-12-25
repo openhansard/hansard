@@ -1000,6 +1000,7 @@ def _get_speech_match_data(
     return SpeechMatchData(
         report_slug=get_report_slug(report.report_id),
         title=report.title,
+        subtitle=report.subtitle or "",
         report_type=report.report_type,
         sitting_date=report.sitting_date.date(),
         parliament_number=report.parliament_number,
@@ -1374,6 +1375,7 @@ def search_reports(
             ReportMatchData(
                 report_slug=get_report_slug(report.report_id),
                 title=report.title,
+                subtitle=report.subtitle or "",
                 report_type=report.report_type,
                 sitting_date=report.sitting_date.date(),
                 parliament_number=report.parliament_number,
@@ -2034,6 +2036,7 @@ def _get_report_words_match(
     return ReportWordsMatchData(
         report_slug=get_report_slug(report.report_id),
         title=report.title,
+        subtitle=report.subtitle or "",
         report_type=report.report_type,
         sitting_date=report.sitting_date.date(),
         parliament_number=report.parliament_number,

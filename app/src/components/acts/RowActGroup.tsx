@@ -6,11 +6,11 @@ import {
   LinkProposedBill,
   LinkProposedBillUnderTitle,
   RowActEvent,
-  TextReportSubtitle,
 } from '@/components/acts/RowActEvent'
 import { TooltipOtherActs } from '@/components/acts/TooltipOtherActs'
 import { ItemDated } from '@/components/layout/ItemDated'
 import { LinkExternal } from '@/components/layout/LinkExternal'
+import { TextReportSubtitle } from '@/components/reports/TextReportSubtitle'
 import {
   READING_LABEL_SEPARATOR,
   SELECT_COMMITTEE_REPORT_LABEL,

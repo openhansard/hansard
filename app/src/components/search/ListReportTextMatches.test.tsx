@@ -5,6 +5,7 @@ import { ListSpeechMatches } from '@/components/search/ListSpeechMatches'
 import { TextReportMatchesLink } from '@/components/search/TextReportMatchesLink'
 import { TEXT_NOT_IN_ARCHIVE_LABEL } from '@/constants/constants'
 import { ReportType } from '@/constants/reports/enums'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -64,6 +65,7 @@ function buildResult(
   return {
     report_slug: 'constitution-bill-2022',
     title: 'Constitution Bill',
+    subtitle: '',
     report_type: ReportType.BILL,
     sitting_date: '2022-08-02',
     parliament_number: 14,
@@ -149,6 +151,29 @@ describe('ListReportTextMatches', () => {
     expect(container.textContent).toContain(TEXT_NOT_IN_ARCHIVE_LABEL)
   })
 
+  it('shows the printed subtitle beside the title, outside the link', async () => {
+    await renderList([buildResult({ subtitle: '(Deferred)' })])
+    expect(container.querySelector('h3')?.textContent).toBe('Constitution Bill')
+    expect(container.textContent).toContain('(Deferred)')
+  })
+
+  it('shows both the subtitle and the reading when no words were searched', async () => {
+    await renderList(
+      [
+        buildResult({
+          subtitle: '(Deferred)',
+          reading_label: 'Second reading',
+          speech_ordinal: null,
+          speaker_label: '',
+          speech_snippet: '',
+        }),
+      ],
+      false
+    )
+    const text = container.textContent ?? ''
+    expect(text).toContain('Constitution Bill(Deferred)Second reading')
+  })
+
   it('groups the reports by sitting when no words were searched', async () => {
     await renderList(
       [
@@ -208,5 +233,50 @@ describe('ListSpeechMatches empty state', () => {
   it('shows no link when no words were searched', async () => {
     await renderEmpty(false, <TextReportMatchesLink />)
     expect(container.querySelector('a')).toBeNull()
+  })
+})
+
+describe('ListSpeechMatches report row', () => {
+  it('shows the printed subtitle beside the title', async () => {
+    await renderInRouter(
+      <QueryClientProvider client={new QueryClient()}>
+        <ListSpeechMatches
+          results={[
+            {
+              report_slug: 'budget-2914',
+              title: 'Committee of Supply – Head T',
+              subtitle: '(Ministry of National Development)',
+              report_type: ReportType.BUDGET,
+              sitting_date: '2026-03-04',
+              parliament_number: 15,
+              ordinal: 3,
+              speaker_label: 'Mr Lee Hsien Loong',
+              kind: null,
+              person_id: null,
+              person_slug: '',
+              person_name: '',
+              snippet: 'BTO flats.',
+              anchor: '',
+              report_match_count: 1,
+              division_count: 0,
+              reading_label: '',
+              report_links: [],
+            },
+          ]}
+          searchRequest={{ q: 'flats' }}
+          hasWords
+          hasWordFormsNote
+          exactWord={undefined}
+          highlightWords="flats"
+          totalCount={1}
+          isTotalCapped={false}
+          sortControl={undefined}
+        />
+      </QueryClientProvider>,
+      '/search?q=flats'
+    )
+    expect(container.textContent).toContain(
+      '(Ministry of National Development)'
+    )
   })
 })

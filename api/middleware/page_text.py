@@ -2805,9 +2805,10 @@ def _get_quote_html(speaker_label: str, snippet: str) -> str:
 
 
 def _get_speech_match_item_html(speech_match: SpeechMatchData, query: str) -> str:
+    report_heading = get_report_heading(speech_match.title, speech_match.subtitle)
     return (
         f'<li><a href="{escape(_get_speech_match_url(speech_match, query))}">'
-        f"{escape(speech_match.title)}</a>, "
+        f"{escape(report_heading)}</a>, "
         f'<time datetime="{escape(speech_match.sitting_date.isoformat())}">'
         f"{escape(get_sitting_date_label(speech_match.sitting_date))}</time>"
         f"{_get_reading_label_html(speech_match.reading_label)}"
@@ -2818,8 +2819,9 @@ def _get_speech_match_item_html(speech_match: SpeechMatchData, query: str) -> st
 
 def _get_report_match_item_html(report_match: ReportMatchData, query: str) -> str:
     report_url = _get_highlighted_report_url(report_match.report_slug, query)
+    report_heading = get_report_heading(report_match.title, report_match.subtitle)
     return (
-        f'<li><a href="{escape(report_url)}">{escape(report_match.title)}</a>, '
+        f'<li><a href="{escape(report_url)}">{escape(report_heading)}</a>, '
         f'<time datetime="{escape(report_match.sitting_date.isoformat())}">'
         f"{escape(get_sitting_date_label(report_match.sitting_date))}</time>"
         f"{_get_search_result_link_lines_html(report_match.report_links)}</li>"
@@ -2842,8 +2844,9 @@ def _get_report_words_match_item_html(
     report_url = (
         f"{_get_highlighted_report_url(report_match.report_slug, query)}{anchor}"
     )
+    report_heading = get_report_heading(report_match.title, report_match.subtitle)
     return (
-        f'<li><a href="{escape(report_url)}">{escape(report_match.title)}</a>, '
+        f'<li><a href="{escape(report_url)}">{escape(report_heading)}</a>, '
         f'<time datetime="{escape(report_match.sitting_date.isoformat())}">'
         f"{escape(get_sitting_date_label(report_match.sitting_date))}</time>"
         f"{_get_reading_label_html(report_match.reading_label)}"

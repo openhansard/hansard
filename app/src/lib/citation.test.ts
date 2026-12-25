@@ -279,7 +279,7 @@ describe('buildSpeechCite', () => {
     expect(
       buildSpeechCite(
         'CITATION',
-        'Budget Debate',
+        { title: 'Budget Debate', subtitle: '' },
         'https://hansard.example/reports/x#s5',
         'https://sprs.parl.gov.sg/x',
         '1 March 2026'
@@ -292,12 +292,28 @@ describe('buildSpeechCite', () => {
 
 describe('citation titles with double quotes', () => {
   it('uses single quotes inside the wrapping quotes', () => {
-    const title = 'Motion on "Dignity" Bill'
+    const report = { title: 'Motion on "Dignity" Bill', subtitle: '' }
     const expected = `"Motion on 'Dignity' Bill", CITATION.`
-    expect(buildSpeechCite('CITATION', title, 'p', 'o', 'd')).toContain(
+    expect(buildSpeechCite('CITATION', report, 'p', 'o', 'd')).toContain(
       expected
     )
-    expect(buildReportCite('CITATION', title, 'x', 'o', 'd')).toContain(
+    expect(buildReportCite('CITATION', report, 'x', 'o', 'd')).toContain(
+      expected
+    )
+  })
+})
+
+describe('citation titles with a printed subtitle', () => {
+  it('quotes the title and the subtitle together', () => {
+    const report = {
+      title: 'CIVIL SERVANTS',
+      subtitle: '(Dismissal for indebtedness)',
+    }
+    const expected = '"CIVIL SERVANTS (Dismissal for indebtedness)", CITATION.'
+    expect(buildSpeechCite('CITATION', report, 'p', 'o', 'd')).toContain(
+      expected
+    )
+    expect(buildReportCite('CITATION', report, 'x', 'o', 'd')).toContain(
       expected
     )
   })
@@ -308,7 +324,7 @@ describe('buildReportCite', () => {
     expect(
       buildReportCite(
         'CITATION',
-        'Budget Debate',
+        { title: 'Budget Debate', subtitle: '' },
         'x',
         'https://sprs.parl.gov.sg/x',
         '1 March 2026'

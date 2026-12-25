@@ -7,6 +7,7 @@ import {
   DEFINED_TERM_CLASS_NAME,
   PopoverDefinition,
 } from '@/components/layout/PopoverDefinition'
+import { TextReportSubtitle } from '@/components/reports/TextReportSubtitle'
 import { Badge } from '@/components/ui/badge'
 import {
   BACKDATED_LABEL,
@@ -59,11 +60,6 @@ export function LinkProposedBillUnderTitle({
       <LinkProposedBill href={href} />
     </span>
   )
-}
-
-export function TextReportSubtitle({ subtitle }: { subtitle: string }) {
-  if (subtitle === '') return null
-  return <span className="text-muted-foreground">{subtitle}</span>
 }
 
 export function CaptionInForce({ entry }: { entry: ActEntryData }) {

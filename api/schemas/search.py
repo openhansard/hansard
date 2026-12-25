@@ -17,6 +17,7 @@ from utils.api_docs_text import (
 class SpeechMatchData(BaseModel):
     report_slug: str
     title: str
+    subtitle: str
     report_type: str
     sitting_date: date
     parliament_number: int
@@ -46,6 +47,7 @@ class SearchSpeechesResponse(BaseModel):
 class ReportMatchData(BaseModel):
     report_slug: str
     title: str
+    subtitle: str
     report_type: str
     sitting_date: date
     parliament_number: int
@@ -67,6 +69,7 @@ class SearchReportsResponse(BaseModel):
 class ReportWordsMatchData(BaseModel):
     report_slug: str
     title: str
+    subtitle: str
     report_type: str
     sitting_date: date
     parliament_number: int
