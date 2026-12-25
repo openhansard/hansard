@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Optional
 
 import pytest
 from sqlmodel import Session
@@ -379,7 +380,8 @@ class _World:
         monkeypatch.setattr(
             bill_service, "CRUDBillReportSpeaker", _FakeBillReportSpeaker
         )
-        monkeypatch.setattr(act_service, "CRUDBillStageLine", _FakeBillStageLine)
+        for module in (act_service, bill_middleware):
+            monkeypatch.setattr(module, "CRUDBillStageLine", _FakeBillStageLine)
         monkeypatch.setattr(act_service, "CRUDActHistoryEntry", _FakeActHistoryEntry)
         monkeypatch.setattr(act_service, "CRUDAct", _FakeAct)
         monkeypatch.setattr(
@@ -461,6 +463,104 @@ def test_a_stage_line_stays_while_its_report_is_visible(world: _World) -> None:
         BillStage.FIRST_READING,
         BillStage.SECOND_READING_ORDER,
     ]
+
+
+def _set_same_day_reports(
+    world: _World,
+    report_key_to_printed_place: dict[str, Optional[int]],
+    report_key_to_stages: dict[str, list[BillStage]],
+) -> None:
+    for report_key, printed_place in report_key_to_printed_place.items():
+        report = world.report_key_to_report[report_key]
+        report.sitting_date = datetime(2020, 4, 1)
+        report.printed_place = printed_place
+    stage_rows = [
+        (report_key, stage)
+        for report_key, stages in report_key_to_stages.items()
+        for stage in stages
+    ]
+    world.stage_lines = [
+        BillStageLine(
+            id=row_id,
+            stage=stage,
+            printed_text="printed text",
+            ordinal=row_id,
+            sprs_report_id=report_key + "#",
+        )
+        for row_id, (report_key, stage) in enumerate(stage_rows, start=1)
+    ]
+
+
+def _get_act_report_slugs(world: _World) -> list[str]:
+    return [report.report_slug for report in world.get_act_bill().reports]
+
+
+def test_same_day_reports_follow_their_printed_place(world: _World) -> None:
+    _set_same_day_reports(world, {"r1": 3, "r2": 1, "r3": 2}, {})
+
+    assert _get_act_report_slugs(world) == ["r4", "r2", "r3", "r1"]
+
+
+def test_same_day_unplaced_reports_follow_their_stages(world: _World) -> None:
+    _set_same_day_reports(
+        world,
+        {"r1": None, "r2": None, "r3": None, "r4": None},
+        {
+            "r1": [BillStage.THIRD_READING],
+            "r2": [BillStage.THIRD_READING_ORDER],
+            "r4": [BillStage.SECOND_READING_AGREED],
+        },
+    )
+
+    assert _get_act_report_slugs(world) == ["r3", "r4", "r2", "r1"]
+
+
+def test_a_same_day_report_takes_its_earliest_stage(world: _World) -> None:
+    _set_same_day_reports(
+        world,
+        {"r1": None, "r2": None, "r3": None},
+        {
+            "r1": [BillStage.SECOND_READING_AGREED, BillStage.THIRD_READING],
+            "r2": [BillStage.SECOND_READING_ORDER],
+            "r3": [BillStage.FIRST_READING],
+        },
+    )
+
+    assert _get_act_report_slugs(world) == ["r4", "r3", "r2", "r1"]
+
+
+def test_a_same_day_unplaced_report_follows_the_placed_ones(world: _World) -> None:
+    _set_same_day_reports(
+        world,
+        {"r1": None, "r2": 9, "r3": 4},
+        {"r1": [BillStage.FIRST_READING]},
+    )
+
+    assert _get_act_report_slugs(world) == ["r4", "r3", "r2", "r1"]
+
+
+def test_two_unplaced_first_readings_keep_report_id_order(world: _World) -> None:
+    _set_same_day_reports(
+        world,
+        {"r1": None, "r2": None},
+        {"r1": [BillStage.FIRST_READING], "r2": [BillStage.FIRST_READING]},
+    )
+    world.report_key_to_report["r1"].speech_number = 23_137
+    world.report_key_to_report["r2"].speech_number = 33
+
+    assert _get_act_report_slugs(world) == ["r4", "r3", "r1", "r2"]
+
+
+def test_a_persons_bill_reports_keep_the_same_day_order(world: _World) -> None:
+    _set_same_day_reports(world, {"r1": 2, "r2": 1}, {})
+    world.speaker_rows = [
+        _get_speaker_row(1, _MEMBER_A_ID, "r1", 2),
+        _get_speaker_row(2, _MEMBER_A_ID, "r2", 3),
+    ]
+
+    reports = world.get_person_bills(_PERSON_A_ID).bills[0].reports
+
+    assert [report.report_slug for report in reports] == ["r2", "r1"]
 
 
 def _get_member_b_bill(world: _World) -> PersonBillData:

@@ -103,16 +103,6 @@ def get_all_acts(session: Session) -> GetAllActsResponse:
     return GetAllActsResponse(acts=sorted(act_summaries, key=_get_act_summary_sort_key))
 
 
-def _get_act_entry_report_sort_key(
-    act_entry_report: ActEntryReportData,
-) -> tuple[str, str, str]:
-    return (
-        act_entry_report.sitting_date.isoformat(),
-        act_entry_report.report_type,
-        act_entry_report.report_slug,
-    )
-
-
 def _get_act_entry_report_data(
     report: Report, stage_lines: list[BillStageLine]
 ) -> ActEntryReportData:
@@ -151,15 +141,12 @@ def _get_bill_data_without_lapsed_bills(
         is_passed=visible_bill.bill.is_passed,
         bill_text_url=visible_bill.bill.bill_text_url,
         act_count=visible_bill.act_count,
-        reports=sorted(
-            [
-                _get_act_entry_report_data(
-                    report, sprs_report_id_to_stage_lines.get(report.report_id, [])
-                )
-                for report in visible_bill.reports
-            ],
-            key=_get_act_entry_report_sort_key,
-        ),
+        reports=[
+            _get_act_entry_report_data(
+                report, sprs_report_id_to_stage_lines.get(report.report_id, [])
+            )
+            for report in visible_bill.reports
+        ],
         select_committee_reports=select_committee_reports,
     )
 

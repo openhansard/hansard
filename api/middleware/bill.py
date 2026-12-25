@@ -7,15 +7,25 @@ from sqlmodel import Session
 from crud.bill import CRUDBill
 from crud.bill_key import CRUDBillKey
 from crud.bill_report import CRUDBillReport
+from crud.bill_stage_line import CRUDBillStageLine
 from crud.report import CRUDReport
 from crud.speech import CRUDSpeech
 from database.bill import Bill
 from database.bill_report_speaker import BillReportSpeaker
 from database.person import Person
 from database.report import Report
-from enums import BillReportRole, SpeechKind
+from enums import BillReportRole, BillStage, SpeechKind
 from utils.report_slug import get_report_slug
 from utils.speaker_label import is_chair_speaker_label, is_every_speaker_label_chair
+
+_SAME_DAY_STAGE_ORDER = (
+    BillStage.FIRST_READING,
+    BillStage.SECOND_READING_ORDER,
+    None,
+    BillStage.SECOND_READING_AGREED,
+    BillStage.THIRD_READING_ORDER,
+    BillStage.THIRD_READING,
+)
 
 
 @dataclass(frozen=True)
@@ -27,8 +37,19 @@ class VisibleBill:
     sprs_report_id_to_role: dict[str, BillReportRole]
 
 
-def _get_report_sort_key(report: Report) -> tuple[datetime, str]:
-    return (report.sitting_date, report.report_id)
+def _get_report_sort_key(
+    report: Report, stages: list[BillStage]
+) -> tuple[datetime, bool, int, int, str]:
+    return (
+        report.sitting_date,
+        report.printed_place is None,
+        report.printed_place or 0,
+        min(
+            (_SAME_DAY_STAGE_ORDER.index(stage) for stage in stages),
+            default=_SAME_DAY_STAGE_ORDER.index(None),
+        ),
+        report.report_id,
+    )
 
 
 def _get_bill_key(
@@ -61,6 +82,20 @@ def get_bill_id_to_visible_bill(
             [bill_report.report_id for bill_report in bill_reports]
         )
     }
+    sprs_report_id_to_unplaced_stages: dict[str, list[BillStage]] = {}
+    for stage_line in CRUDBillStageLine(
+        session
+    ).get_all_by_sprs_report_ids_excluding_report_ids(
+        [
+            report.report_id
+            for report in report_id_to_report.values()
+            if report.printed_place is None
+        ],
+        excluded_report_ids,
+    ):
+        sprs_report_id_to_unplaced_stages.setdefault(
+            stage_line.sprs_report_id, []
+        ).append(stage_line.stage)
     bill_id_to_reports: dict[int, list[Report]] = {}
     bill_id_to_sprs_report_id_to_role: dict[int, dict[str, BillReportRole]] = {}
     for bill_report in bill_reports:
@@ -77,7 +112,12 @@ def get_bill_id_to_visible_bill(
         reports = bill_id_to_reports.get(bill.id)
         if reports is None:
             continue
-        sorted_reports = sorted(reports, key=_get_report_sort_key)
+        sorted_reports = sorted(
+            reports,
+            key=lambda report: _get_report_sort_key(
+                report, sprs_report_id_to_unplaced_stages.get(report.report_id, [])
+            ),
+        )
         sprs_report_id_to_role = bill_id_to_sprs_report_id_to_role[bill.id]
         bill_id_to_visible_bill[bill.id] = VisibleBill(
             bill=bill,

@@ -32,32 +32,20 @@ def _get_validated_person(person_id: int, session: Session) -> Person:
     return person
 
 
-def _get_person_bill_report_sort_key(
-    person_bill_report: PersonBillReportData,
-) -> tuple[str, str]:
-    return (
-        person_bill_report.sitting_date.isoformat(),
-        person_bill_report.report_slug,
-    )
-
-
 def _get_person_bill_reports(
     speaker_rows: list[BillReportSpeaker], visible_bill: VisibleBill
 ) -> list[PersonBillReportData]:
     sprs_report_ids = {speaker_row.sprs_report_id for speaker_row in speaker_rows}
-    return sorted(
-        [
-            PersonBillReportData(
-                report_slug=get_report_slug(report.report_id),
-                sitting_date=report.sitting_date.date(),
-                parliament_number=report.parliament_number,
-                role=visible_bill.sprs_report_id_to_role[report.report_id],
-            )
-            for report in visible_bill.reports
-            if report.report_id in sprs_report_ids
-        ],
-        key=_get_person_bill_report_sort_key,
-    )
+    return [
+        PersonBillReportData(
+            report_slug=get_report_slug(report.report_id),
+            sitting_date=report.sitting_date.date(),
+            parliament_number=report.parliament_number,
+            role=visible_bill.sprs_report_id_to_role[report.report_id],
+        )
+        for report in visible_bill.reports
+        if report.report_id in sprs_report_ids
+    ]
 
 
 def _get_person_bill_sort_key(person_bill: PersonBillData) -> tuple[int, str]:
