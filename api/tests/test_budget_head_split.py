@@ -119,3 +119,51 @@ def test_printed_amendments_that_are_withdrawn_do_not_make_a_report_run_on() -> 
     assert get_paragraphs_of_head("49", "49", head_codes, paragraphs) == paragraphs
     assert get_paragraphs_of_head("50", "49", head_codes, paragraphs) == []
     assert get_paragraphs_of_head("54", "49", head_codes, paragraphs) == []
+
+
+def _get_stood_part(
+    ordinal: int, kind: SpeechKind = SpeechKind.PROCEDURAL
+) -> BudgetHeadParagraph:
+    return _get_row(
+        ordinal, "The sum of $10 for Head M ordered to stand part.", kind=kind
+    )
+
+
+# NOTE: the shape of 1962, Head 32: its report goes on to Head 44 with no head row, and moves its cut as "Head D44"
+@pytest.mark.parametrize("moved_as", ["K", "D41"])
+def test_a_cut_after_a_head_stands_part_opens_a_head_with_no_head_row(
+    moved_as: str,
+) -> None:
+    paragraphs = [
+        _get_motion(1, "M"),
+        _get_stood_part(2),
+        _get_row(3, "The following amendment stood in the name of Mr Tan -"),
+        _get_motion(4, moved_as),
+    ]
+
+    assert _get_ordinals("M", paragraphs) == [1, 2]
+    assert _get_ordinals(moved_as.removeprefix("D"), paragraphs) == [3, 4]
+
+
+@pytest.mark.parametrize(
+    "paragraphs",
+    [
+        [_get_stood_part(1), _get_motion(2, "M"), _get_motion(3, "K")],
+        [_get_stood_part(1), _get_motion(2, "Z")],
+        [_get_stood_part(1, SpeechKind.SPEECH), _get_motion(2, "K")],
+        [
+            _get_stood_part(1),
+            _get_row(
+                2,
+                "That the sum to be allocated for Head K be reduced by $10.",
+                SpeechKind.DOCUMENT_TEXT,
+            ),
+        ],
+    ],
+)
+def test_a_head_that_stands_part_moves_nothing_without_a_cut_for_another_head(
+    paragraphs: list[BudgetHeadParagraph],
+) -> None:
+    assert _get_ordinals("M", paragraphs) == [
+        paragraph.ordinal for paragraph in paragraphs
+    ]

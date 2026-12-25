@@ -188,16 +188,15 @@ def _patch_world(world: _World, monkeypatch: pytest.MonkeyPatch) -> None:
         def __init__(self, session: Session):
             pass
 
-        def get_all_report_ids_by_report_ids_with_non_speech_transcript_matching(
+        def get_all_report_ids_by_report_ids_with_short_transcript_matching(
             self, report_ids: list[int], max_length: int, transcript_pattern: str
         ) -> list[int]:
             return [
                 speech.report_id
                 for speech in world.speeches
                 if speech.report_id in report_ids
-                and speech.kind != SpeechKind.SPEECH
                 and len(speech.transcript) < max_length
-                and "Head " in speech.transcript
+                and "head " in speech.transcript.lower()
             ]
 
         def get_all_by_report_ids(self, report_ids: list[int]) -> list[Speech]:

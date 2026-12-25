@@ -219,16 +219,19 @@ def test_each_head_of_a_year_is_read_once_unless_all_its_reports_are_taken_down(
     ] == [(1999, "V"), (2000, "V")]
 
 
-def test_only_a_short_row_that_is_not_speech_finds_a_report_that_runs_on(
+def test_only_a_short_row_that_opens_a_head_or_moves_its_cut_finds_a_report(
     session: Session,
 ) -> None:
     for row_id, report_id, kind, transcript in (
         (1, 1, "HEADING", "_Head K – Ministry of Education_"),
         (2, 2, "UNCLASSIFIED", "Head K"),
-        (3, 3, "SPEECH", "Head K"),
+        (3, 3, "SPEECH", "That the sum to be allocated for Head K be reduced."),
         (4, 4, "HEADING", "_Head KA_"),
         (5, 5, "HEADING", "Head K " + "x" * 200),
         (6, 6, "HEADING", "_Head K_"),
+        (7, 7, "SPEECH", "I turn to Head K."),
+        (8, 8, "SPEECH", "That the sum to be allocated for Head D44 be reduced."),
+        (9, 9, "SPEECH", "That the sum to be allocated for Head 441 be reduced."),
     ):
         session.connection().execute(
             text(
@@ -244,10 +247,17 @@ def test_only_a_short_row_that_is_not_speech_finds_a_report_that_runs_on(
             },
         )
 
-    report_ids = CRUDSpeech(
-        session
-    ).get_all_report_ids_by_report_ids_with_non_speech_transcript_matching(
-        [1, 2, 3, 4, 5], 200, _HEAD_ROW_PATTERN_TEMPLATE.format(head_code="K")
-    )
+    head_code_to_report_ids = {
+        head_code: set(
+            CRUDSpeech(
+                session
+            ).get_all_report_ids_by_report_ids_with_short_transcript_matching(
+                [1, 2, 3, 4, 5, 7, 8, 9],
+                200,
+                _HEAD_ROW_PATTERN_TEMPLATE.format(head_code=head_code),
+            )
+        )
+        for head_code in ("K", "44")
+    }
 
-    assert set(report_ids) == {1, 2}
+    assert head_code_to_report_ids == {"K": {1, 2, 3}, "44": {8}}

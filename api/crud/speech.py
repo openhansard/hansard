@@ -331,13 +331,12 @@ class CRUDSpeech:
         )
         return list(self.session.exec(statement).all())
 
-    def get_all_report_ids_by_report_ids_with_non_speech_transcript_matching(
+    def get_all_report_ids_by_report_ids_with_short_transcript_matching(
         self, report_ids: list[int], max_length: int, transcript_pattern: str
     ) -> list[Optional[int]]:
         statement = (
             select(Speech.report_id)
             .where(col(Speech.report_id).in_(report_ids))
-            .where(col(Speech.kind).is_distinct_from(SpeechKind.SPEECH))
             .where(func.char_length(col(Speech.transcript)) < max_length)
             .where(col(Speech.transcript).regexp_match(transcript_pattern, flags="i"))
             .distinct()

@@ -53,9 +53,10 @@ _STATEMENT_KINDS = (BudgetReportKind.STATEMENT, BudgetReportKind.STATEMENT_DEBAT
 _SECTION_SIDES = (BudgetSide.MAIN, BudgetSide.DEVELOPMENT)
 # NOTE: the words that move a Bill's second reading, in the whitespace the stored page wraps them with
 _SECOND_READING_MOTION_PATTERN = r"be\s+now\s+read\s+a\s+second\s+time"
-# NOTE: a row that may open a head, as "_Head K – Ministry of Education_" does; the split reads the cleaned text of the reports this finds
+# NOTE: a short row that may open a head, as "_Head K – Ministry of Education_" does, or that moves a cut in it, where a report runs on with no such row; the split reads the cleaned text of the reports this finds
 _HEAD_ROW_PATTERN_TEMPLATE = (
     r"^[_*#>[:space:]-]*head[_*[:space:]]+{head_code}([^[:alnum:]]|$)"
+    r"|allocated for head[_*[:space:]]+D?{head_code}([^[:alnum:]]|$)"
 )
 
 
@@ -574,7 +575,7 @@ def _get_head_source_reports(
     ]
     report_ids = CRUDSpeech(
         session
-    ).get_all_report_ids_by_report_ids_with_non_speech_transcript_matching(
+    ).get_all_report_ids_by_report_ids_with_short_transcript_matching(
         [
             sprs_report_id_to_report[budget_report.sprs_report_id].id
             for budget_report in other_head_debates

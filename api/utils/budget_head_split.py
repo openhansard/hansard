@@ -7,6 +7,11 @@ from utils.markdown_text import strip_markdown
 
 MAX_HEAD_ROW_LENGTH = 200
 _HEAD_ROW = re.compile(r"Head\s+([A-Z]{1,2}|\d{1,4})\b", re.IGNORECASE)
+_HEAD_STOOD_PART = re.compile(r"\bfor head\b.*\bordered to stand part\b", re.IGNORECASE)
+# NOTE: a Development head is moved as "Head D44", with the D of the list before its number
+_CUT_MOTION = re.compile(
+    r"allocated for head (?:D(?=\d))?([A-Z]{1,2}|\d{1,4})\b", re.IGNORECASE
+)
 
 
 def _get_head_code_opened(
@@ -45,7 +50,26 @@ def _is_cut_moved_before_next_head_row(
     return False
 
 
-# NOTE: a stored report can run on into the next head's debate, as Finance's of 2011 runs into Education's. It takes both a row that opens another head and a cut moved in speech for that head, because a misprinted letter or a "Head I (cont.)" row would trip either alone, and amendments printed and then withdrawn move nothing, as in 1959
+def _get_head_code_of_first_cut(
+    later_paragraphs: list[BudgetHeadParagraph],
+) -> Optional[str]:
+    for paragraph in later_paragraphs:
+        if paragraph.kind != SpeechKind.SPEECH:
+            continue
+        match = _CUT_MOTION.search(strip_markdown(paragraph.transcript))
+        if match is not None:
+            return match.group(1).upper()
+    return None
+
+
+def _is_head_stood_part(paragraph: BudgetHeadParagraph) -> bool:
+    return (
+        paragraph.kind != SpeechKind.SPEECH
+        and _HEAD_STOOD_PART.search(strip_markdown(paragraph.transcript)) is not None
+    )
+
+
+# NOTE: a stored report can run on into the next head's debate, as Finance's of 2011 runs into Education's. Either of two signs moves it on. A row opens another head and a cut is moved in speech for that head: it takes both, because a misprinted letter or a "Head I (cont.)" row would trip either alone, and amendments printed and then withdrawn move nothing, as in 1959. Or a head is ordered to stand part and the next cut moved in speech is for another head, as where 1962's Head 32 runs into 44 with no head row
 def get_paragraphs_of_head(
     head_code: str,
     report_head_code: Optional[str],
@@ -67,4 +91,10 @@ def get_paragraphs_of_head(
             current_head_code = opened_head_code
         if current_head_code == head_code:
             head_paragraphs.append(paragraph)
+        if _is_head_stood_part(paragraph):
+            moved_head_code = _get_head_code_of_first_cut(
+                report_paragraphs[place + 1 :]
+            )
+            if moved_head_code in head_codes:
+                current_head_code = moved_head_code
     return head_paragraphs
