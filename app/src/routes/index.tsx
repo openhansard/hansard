@@ -31,7 +31,7 @@ export const Route = createFileRoute('/')({
     return (
       <div className="space-y-8">
         <PageHeader
-          title="Singapore's parliamentary archive since 1955"
+          title="Singapore's parliamentary archive"
           description="An unofficial archive of debates, questions, votes, and attendance in Parliament and the Legislative Assembly."
         />
         <ul>
