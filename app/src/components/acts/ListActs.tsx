@@ -11,14 +11,24 @@ export interface ActListItem {
 
 interface ListActsProps {
   items: ActListItem[]
+  typedTitle: string
   repealedCount?: number
   note?: string
 }
 
-export function ListActs({ items, repealedCount, note }: ListActsProps) {
+export function ListActs({
+  items,
+  typedTitle,
+  repealedCount,
+  note,
+}: ListActsProps) {
   return (
     <div className="space-y-2">
-      <NoticeCountActs count={items.length} repealedCount={repealedCount} />
+      <NoticeCountActs
+        count={items.length}
+        typedTitle={typedTitle}
+        repealedCount={repealedCount}
+      />
       <ul>
         {items.map(({ act, isCodeMatch, isTitleShared }) => (
           <li

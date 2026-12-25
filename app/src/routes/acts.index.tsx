@@ -128,6 +128,7 @@ export const Route = createFileRoute('/acts/')({
               ) : (
                 <ListActs
                   items={tabItems}
+                  typedTitle={typedTitle}
                   repealedCount={
                     activeTab === ActStatus.CURRENT
                       ? counts?.[ActStatus.REPEALED]

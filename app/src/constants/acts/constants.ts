@@ -24,6 +24,8 @@ export const ALL_EVENTS_LABEL = 'All events'
 
 export const SEARCH_ACT_REPORTS_LABEL = 'Search the reports on this Act'
 
+export const SEARCH_BILLS_LABEL = 'Search Bills for these words'
+
 export const ACT_STATUS_LABELS: Record<ActStatus, string> = {
   [ActStatus.CURRENT]: 'Current',
   [ActStatus.REPEALED]: 'No longer in force',
