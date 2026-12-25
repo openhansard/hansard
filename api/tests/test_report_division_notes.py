@@ -1,13 +1,21 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Optional
 from urllib.parse import quote
 
 import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 
+from database.division import Division
 from database.speech import Speech
-from enums import SpeechKind
+from enums import (
+    DivisionCountSource,
+    DivisionListStatus,
+    DivisionQuestionSource,
+    SpeechKind,
+)
+from middleware import division_question
 from services import report as report_service
 
 _MANUAL_VOTE_REPORT_SLUG = "00000444-XA.00068590-ZZ_1#id015_20020827_S0002_T00021-bill"
@@ -123,6 +131,49 @@ def test_a_list_running_to_the_end_of_the_report_gives_no_quote() -> None:
     )
 
 
+_QUESTION_TEXT = 'Question put, "That the Bill be now read a Second time."'
+
+
+class _FakeCRUDDivision:
+    def __init__(self, session: Session):
+        self.session = session
+
+    def get_all_by_sprs_report_id_and_list_status(
+        self, sprs_report_id: str, list_status: DivisionListStatus
+    ) -> list[Division]:
+        return [
+            Division(
+                id=1,
+                sitting_date=date(2002, 8, 27),
+                parliament_number=10,
+                speech_ordinal=44,
+                count_source=DivisionCountSource.PRINTED_LINE,
+                printed_counts="Ayes, 78",
+                list_status=list_status,
+                sprs_report_id=sprs_report_id,
+                question_text=_QUESTION_TEXT,
+                question_source=DivisionQuestionSource.PUT_LINE,
+            )
+        ]
+
+
+def test_a_note_carries_the_question_the_house_voted_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(report_service, "CRUDDivision", _FakeCRUDDivision)
+    monkeypatch.setattr(
+        division_question.settings, "is_division_question_enabled", True
+    )
+
+    division_notes = report_service._get_division_note_data(
+        "report#",
+        [],
+        None,  # type: ignore[arg-type]
+    )
+
+    assert [note.question_text for note in division_notes] == [_QUESTION_TEXT]
+
+
 @pytest.mark.database
 @pytest.mark.parametrize(
     ("report_slug", "division_notes"),
@@ -134,6 +185,7 @@ def test_a_list_running_to_the_end_of_the_report_gives_no_quote() -> None:
                     "count_line_ordinal": 44,
                     "non_chair_speech_ordinal": 127,
                     "is_list_before_count_line": False,
+                    "question_text": None,
                 }
             ],
         ),
@@ -144,6 +196,7 @@ def test_a_list_running_to_the_end_of_the_report_gives_no_quote() -> None:
                     "count_line_ordinal": 161,
                     "non_chair_speech_ordinal": None,
                     "is_list_before_count_line": False,
+                    "question_text": None,
                 }
             ],
         ),
@@ -154,6 +207,7 @@ def test_a_list_running_to_the_end_of_the_report_gives_no_quote() -> None:
                     "count_line_ordinal": 100,
                     "non_chair_speech_ordinal": None,
                     "is_list_before_count_line": False,
+                    "question_text": None,
                 }
             ],
         ),

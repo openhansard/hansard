@@ -114,6 +114,8 @@ export interface ReportDivisionNoteData {
   count_line_ordinal: number
   non_chair_speech_ordinal: number | null
   is_list_before_count_line: boolean
+  // NOTE: API answers are cached for an hour, so just after a release one can arrive without this field
+  question_text?: string | null
 }
 
 export interface ReportDivisionVoteData {

@@ -19,6 +19,7 @@ from crud.report_asker_repeat import CRUDReportAskerRepeat
 from crud.report_picture import CRUDReportPicture
 from crud.report_recheck import CRUDReportRecheck
 from crud.speech import CRUDSpeech
+from database.division import Division
 from database.division_vote import DivisionVote
 from database.minutes import Minutes
 from database.person import Person
@@ -555,6 +556,13 @@ def _get_non_chair_speech_ordinal_after_division_list(
     return None
 
 
+def _get_question_text(division: Division) -> Optional[str]:
+    question = get_division_question_data(division)
+    if question is None:
+        return None
+    return question.text
+
+
 def _get_division_note_data(
     report_id: str, speeches: list[Speech], session: Session
 ) -> list[ReportDivisionNoteData]:
@@ -572,6 +580,7 @@ def _get_division_note_data(
                 ),
                 is_list_before_count_line=division.count_source
                 == DivisionCountSource.SPOKEN_TOTAL,
+                question_text=_get_question_text(division),
             )
         )
     return division_notes
@@ -719,11 +728,10 @@ def _get_division_without_names_data(
             or division.list_status == DivisionListStatus.COUNTS_DISAGREE
         ):
             continue
-        question = get_division_question_data(division)
         divisions_without_names.append(
             ReportDivisionWithoutNamesData(
                 count_line_ordinal=division.speech_ordinal,
-                question_text=None if question is None else question.text,
+                question_text=_get_question_text(division),
             )
         )
     return divisions_without_names
