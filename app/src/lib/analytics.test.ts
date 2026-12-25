@@ -1,5 +1,7 @@
+import { AnalyticsEvent } from '@/constants/analytics/enums'
 import {
   getCountedPath,
+  getLinkEventPath,
   isReturningVisit,
   isSearchResultPath,
 } from '@/lib/analytics'
@@ -20,6 +22,20 @@ describe('getCountedPath', () => {
 
   it('leaves other paths without a search string', () => {
     expect(getCountedPath('/search', '?q=housing', false)).toBe('/search')
+  })
+})
+
+describe('getLinkEventPath', () => {
+  it('names a list', () => {
+    expect(getLinkEventPath(AnalyticsEvent.MENU_LINK, '/people')).toBe(
+      'menu-link/people'
+    )
+  })
+
+  it('names the section and leaves out the page', () => {
+    expect(
+      getLinkEventPath(AnalyticsEvent.REPORT_HEADER_LINK, '/acts/ACRAA2004')
+    ).toBe('report-header-link/acts')
   })
 })
 

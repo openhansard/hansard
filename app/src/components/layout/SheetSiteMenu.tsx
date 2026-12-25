@@ -10,6 +10,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { NAV_ITEMS } from '@/constants/layout/constants'
+import { countMenuLinkClick } from '@/lib/analytics'
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
@@ -57,7 +58,7 @@ export function SheetSiteMenu() {
             </Button>
           </SheetClose>
         </SheetHeader>
-        <nav aria-label="Main" className="px-2">
+        <nav aria-label="Main" onClick={countMenuLinkClick} className="px-2">
           <ul className="flex flex-col gap-0.5">
             {NAV_ITEMS.map((item) => (
               <li key={item.label}>

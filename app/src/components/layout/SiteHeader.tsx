@@ -3,6 +3,7 @@ import { SheetSiteMenu } from '@/components/layout/SheetSiteMenu'
 import { PHONE_MEDIA_QUERY } from '@/constants/constants'
 import { NAV_ITEMS } from '@/constants/layout/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { countMenuLinkClick } from '@/lib/analytics'
 import { Link } from '@tanstack/react-router'
 
 export function SiteHeader() {
@@ -36,6 +37,7 @@ export function SiteHeader() {
         {wordmark}
         <nav
           aria-label="Main"
+          onClick={countMenuLinkClick}
           className="order-3 w-full lg:order-none lg:w-auto"
         >
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-1">

@@ -102,13 +102,53 @@ export function isSearchResultPath(pathname: string): boolean {
   )
 }
 
-export function countSearchResultClick(event: MouseEvent<HTMLElement>): void {
-  if (!(event.target instanceof Element)) return
+function getClickedPagePath(
+  event: MouseEvent<HTMLElement>
+): string | undefined {
+  if (!(event.target instanceof Element)) return undefined
   const link = event.target.closest('a')
-  if (link === null || link.origin !== window.location.origin) return
-  if (isSearchResultPath(link.pathname)) {
+  if (link === null || link.origin !== window.location.origin) return undefined
+  return link.pathname
+}
+
+export function countSearchResultClick(event: MouseEvent<HTMLElement>): void {
+  const pathname = getClickedPagePath(event)
+  if (pathname !== undefined && isSearchResultPath(pathname)) {
     countEvent(AnalyticsEvent.SEARCH_RESULT_CLICK)
   }
+}
+
+// Names the section a link opens, never the page, so a count says "an Act" and not which one.
+export function getLinkEventPath(
+  name: AnalyticsEvent,
+  pathname: string
+): string {
+  return `${name}/${pathname.split('/')[1]}`
+}
+
+function countLinkClick(
+  name: AnalyticsEvent,
+  event: MouseEvent<HTMLElement>
+): void {
+  const pathname = getClickedPagePath(event)
+  if (pathname === undefined) return
+  sendCount({ path: getLinkEventPath(name, pathname), event: true })
+}
+
+export function countMenuLinkClick(event: MouseEvent<HTMLElement>): void {
+  countLinkClick(AnalyticsEvent.MENU_LINK, event)
+}
+
+export function countListSubpageLinkClick(
+  event: MouseEvent<HTMLElement>
+): void {
+  countLinkClick(AnalyticsEvent.LIST_SUBPAGE_LINK, event)
+}
+
+export function countReportHeaderLinkClick(
+  event: MouseEvent<HTMLElement>
+): void {
+  countLinkClick(AnalyticsEvent.REPORT_HEADER_LINK, event)
 }
 
 export function isReturningVisit(

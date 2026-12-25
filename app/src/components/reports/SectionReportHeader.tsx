@@ -21,6 +21,7 @@ import {
   REPORT_HEADER_MAIN_CLASS_NAME,
 } from '@/constants/reports/constants'
 import { useWhoSpoke } from '@/hooks/useWhoSpoke'
+import { countReportHeaderLinkClick } from '@/lib/analytics'
 import { isTimelineShown } from '@/lib/billTimeline'
 import { formatBudgetTitle, getReportBudgetYear } from '@/lib/budget'
 import { buildReportCitation } from '@/lib/citation'
@@ -50,6 +51,7 @@ export function SectionReportHeader({
   const budgetYear = getReportBudgetYear(report)
   return (
     <div
+      onClick={countReportHeaderLinkClick}
       className={cn(
         REPORT_HEADER_CLASS_NAME,
         // The open Who spoke column fills the right side, so the rule runs over it too
