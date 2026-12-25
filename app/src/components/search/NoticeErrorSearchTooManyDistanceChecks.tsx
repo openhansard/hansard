@@ -13,11 +13,11 @@ export function NoticeErrorSearchTooManyDistanceChecks() {
           className="text-destructive"
         />
         <h2 className="text-foreground text-base font-semibold">
-          Reduce the distance or alternatives
+          Make this search simpler
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          Use smaller numbers in the connectors, fewer alternatives joined by OR
-          beside them, or /p to find words in the same paragraph.
+          Use smaller numbers in shortcuts such as /3, or fewer words joined by
+          OR. You can also use /p to find words in the same paragraph.
         </p>
       </div>
     </div>

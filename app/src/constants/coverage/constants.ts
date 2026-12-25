@@ -1,9 +1,9 @@
 import { SOURCE_CODE_URL } from '@/constants/constants'
 
-export const METHODS_LAST_REVISED = '2026-12-20'
+export const METHODS_LAST_REVISED = '2026-12-25'
 
 export const OFFICE_DATES_DEFINITION =
-  "The first and last sittings whose attendance list prints this office beside the person's name. They are not the dates of appointment or of leaving office."
+  "Office dates are not appointment or leaving dates. They run from the first to the last sitting where the attendance list shows the office beside the person's name."
 
 export const METHODS_TERMS_SECTION_ID = 'terms'
 

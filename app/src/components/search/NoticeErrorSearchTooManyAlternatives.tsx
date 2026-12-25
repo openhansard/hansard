@@ -1,4 +1,3 @@
-import { SEARCH_MAX_ALTERNATIVE_COMBINATIONS } from '@/constants/search/constants'
 import { TriangleAlert } from 'lucide-react'
 
 export function NoticeErrorSearchTooManyAlternatives() {
@@ -14,11 +13,10 @@ export function NoticeErrorSearchTooManyAlternatives() {
           className="text-destructive"
         />
         <h2 className="text-foreground text-base font-semibold">
-          Use fewer alternatives
+          Use fewer words with OR
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          Remove some alternatives joined by OR to bring this search within the
-          limit of {SEARCH_MAX_ALTERNATIVE_COMBINATIONS} combinations.
+          Remove some of the words or phrases joined by OR and search again.
         </p>
       </div>
     </div>

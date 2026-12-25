@@ -1,4 +1,4 @@
-export const HOW_PARLIAMENT_WORKS_LAST_REVISED = '2026-12-07'
+export const HOW_PARLIAMENT_WORKS_LAST_REVISED = '2026-12-25'
 
 export const OFFICIAL_REPORTS_URL =
   'https://www.parliament.gov.sg/parliamentary-business/official-reports'

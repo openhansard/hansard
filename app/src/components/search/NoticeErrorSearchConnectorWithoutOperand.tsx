@@ -13,11 +13,11 @@ export function NoticeErrorSearchConnectorWithoutOperand() {
           className="text-destructive"
         />
         <h2 className="text-foreground text-base font-semibold">
-          Rewrite the linked words
+          Add a word on each side
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          Put a word or phrase on each side of connectors like /3 or /p. To
-          leave out linked words, put NOT, %, or - before the first word only.
+          Put a word or phrase on each side of /3 or /p. To leave out a pair,
+          put NOT, %, or - before the first word only, as in NOT income /3 tax.
         </p>
       </div>
     </div>

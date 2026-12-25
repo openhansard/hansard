@@ -13,11 +13,11 @@ export function NoticeErrorSearchWildcardInNegatedProximity() {
           className="text-destructive"
         />
         <h2 className="text-foreground text-base font-semibold">
-          Write out the wildcard words
+          Type the words in full
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          Use whole words instead of wildcards in linked words with NOT, %, or
-          -.
+          When you leave out words joined by a shortcut such as /3 (using NOT,
+          %, or -), type each word in full without *, !, or ?.
         </p>
       </div>
     </div>

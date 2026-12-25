@@ -8,7 +8,7 @@ export function NoticeNotFoundPerson() {
     <NoticeEmpty
       icon={SearchX}
       title="Person not found"
-      description="No person page has this address. Addresses can change when the archive corrects a person's identity."
+      description="No person page has this address."
       level="h1"
       action={
         <Button variant="outline" asChild>

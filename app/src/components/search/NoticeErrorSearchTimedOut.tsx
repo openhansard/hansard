@@ -24,7 +24,7 @@ export function NoticeErrorSearchTimedOut() {
           The search took too long
         </h2>
         <p className="text-muted-foreground max-w-100 text-sm">
-          Choose a Type or use From and To to search a shorter period.
+          Choose a Type, or set From and To dates to search a shorter period.
         </p>
       </div>
       <div className="flex flex-row flex-wrap items-center justify-center gap-4">

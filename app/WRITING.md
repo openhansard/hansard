@@ -263,8 +263,8 @@ A note is the tooltip that carries our reading beside a printed value or a mark 
 
 - Open with a lead: a word or a few words that say why the note is there, then a colon and a capital letter. The explanation follows.
   > "Stating why we have a tooltip upfront makes things easier for readers to latch on to that idea before we delve into an explanation (ie. users need extra cognitive effort in figuring out why we are explaining this)"
-  - Before: "Parliament's copy gives this column as 123. It breaks the sequence of the surrounding column numbers."
-  - After: "Likely misprint: Parliament's copy gives this column as 123. It breaks the sequence of the surrounding column numbers."
+  - Before: "Parliament's website gives this column as 123. It breaks the sequence of the surrounding column numbers."
+  - After: "Likely misprint: Parliament's website gives this column as 123. It breaks the sequence of the surrounding column numbers."
 - Name the problem in the lead in words the reader already knows. "Letter for digit" became "Likely misprint", because Royce found it vague.
 - A lead must be true for every case the note shows for. "Likely misprint" on a merged office bar was false where every title on the bar is spelt correctly, so it became "Titles differ".
 - Leave the lead off when the mark itself already says why the note is there: the Absent label, "[dead link]", and "+3 Acts".

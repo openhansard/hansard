@@ -174,9 +174,9 @@ export const Route = createFileRoute('/about/how-parliament-works')({
               includes at least one member of a minority community.
             </li>
             <li>
-              Non-Constituency MPs (NCMPs) are drawn from opposition candidates
-              with the highest vote shares among those who did not win their
-              constituencies.
+              Non-Constituency MPs (NCMPs) are opposition candidates who lost at
+              the election. Seats go to the losing opposition candidates with
+              the highest share of votes.
             </li>
             <li>
               Nominated MPs (NMPs) are appointed by the President to bring
@@ -196,8 +196,8 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             , bring their constituents&apos; concerns to Parliament.
           </p>
           <p className="max-w-prose">
-            The Constitution provides for Ministers to be appointed from among
-            MPs, without excluding NCMPs or NMPs.{renderFootnoteMarker(1)}
+            Under the Constitution, Ministers are appointed from among MPs. It
+            does not rule out NCMPs or NMPs.{renderFootnoteMarker(1)}
           </p>
         </section>
 
@@ -284,25 +284,27 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            Parliament decides most questions on the voices: MPs call out
-            &quot;Aye&quot; or &quot;No&quot;. The record does not name who
-            voted which way.
+            Parliament decides most matters by voice vote: MPs call out
+            &quot;Aye&quot; (yes) or &quot;No&quot;. The record does not name
+            who voted which way.
           </p>
           <p className="max-w-prose">
-            An MP may call for a division (recorded vote) with support from at
-            least four other MPs. A division records how each MP voted: Aye, No,
-            or abstained. An MP may also have their dissent recorded by name
-            without a division.
+            If an MP disagrees with the announced result, they can call for a
+            recorded vote (Parliament calls this a division) with the support of
+            at least four other MPs. A recorded vote shows how each MP voted:
+            Aye, No, or abstained (did not vote either way). An MP can also have
+            their disagreement noted by name without calling for a recorded
+            vote.
           </p>
           <p className="max-w-prose">
             Constitutional amendments require a two-thirds majority at both the
             second and third readings. The presiding officer (usually the
-            Speaker) therefore calls a division even if no MP objects.
+            Speaker) therefore calls a recorded vote even if no MP objects.
           </p>
           <p className="max-w-prose">
             You can browse{' '}
             <Link to="/divisions" className={UNDERLINED_LINK_CLASS_NAME}>
-              past parliamentary divisions
+              past recorded votes
             </Link>{' '}
             on Open Hansard.
           </p>

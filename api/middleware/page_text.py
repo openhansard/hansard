@@ -171,7 +171,6 @@ from validators.request_limits import (
     NO_NUL_BYTE_PATTERN,
 )
 from validators.search import (
-    MAX_SEARCH_QUERY_GROUP_COUNT,
     validate_can_search_report_matches,
     validate_can_search_reports,
     validate_can_search_speeches,
@@ -195,7 +194,7 @@ _REPORT_PATH = re.compile(r"^/reports/([^/]+)$")
 _SITTINGS_PATH = "/sittings"
 _SITTING_PATH = re.compile(r"^/sittings/(\d{4}-\d{2}-\d{2})$")
 _SITTING_TITLE_PREFIX = "Sitting of"
-_MINUTES_LINK_TEXT = "Votes and Proceedings"
+_MINUTES_LINK_TEXT = "Minutes (Votes and Proceedings)"
 _SITTING_MINUTES_PAGE_SIZE = 1
 _PEOPLE_PATH = "/people"
 _BEFORE_FIRST_PARAGRAPH_ORDINAL = 0
@@ -218,8 +217,8 @@ _ORIENTATION_CHINESE = "Open Hansard 是一个非官方的档案库，以英语�
 _ORIENTATION_MALAY = "Open Hansard ialah arkib tidak rasmi berbahasa Inggeris sahaja bagi perbahasan Dewan Perundangan dan Parlimen Singapura sejak 22 April 1955. Arkib ini menyalin teks Laporan Rasmi Parlimen, membahagi setiap laporan ketika penutur bertukar, dan memautkan ucapan kepada penuturnya jika dikenal pasti. Ucapan bahasa Melayu, Mandarin atau Tamil dipaparkan dalam terjemahan Inggeris Laporan Rasmi dengan bahasa asal dinyatakan."
 _ORIENTATION_TAMIL = "Open Hansard அதிகாரப்பூர்வமற்ற காப்பகம். இதில் 22 ஏப்ரல் 1955 முதல் சிங்கப்பூர் சட்டசபை, நாடாளுமன்ற விவாதங்கள் ஆங்கிலத்தில் மட்டும் உள்ளன. நாடாளுமன்ற அதிகாரத்துவ அறிக்கையை நகலெடுத்து, ஒவ்வொன்றையும் பேசுபவர் மாறும்போது பிரித்து, அடையாளம் தெரிந்தவருடன் உரையை இணைக்கிறது. மலாய், மாண்டரின், தமிழ் உரைகள் அதன் ஆங்கில மொழிபெயர்ப்பில் மொழிக் குறிப்புடன் உள்ளன."
 _OFFICIAL_RECORD_SEARCH_URL = "https://sprs.parl.gov.sg/search/"
-_ABOUT_CLOSING_PREFIX = "I run the site on my own"
-_ABOUT_CLOSING_EMAIL_PREFIX = "; you can email me at "
+_ABOUT_CLOSING_PREFIX = "I'm Royce, and I run the site on my own."
+_ABOUT_CLOSING_EMAIL_PREFIX = " You can email me at "
 _COVERAGE_PATH = "/about/coverage"
 _COVERAGE_LABEL = "Coverage"
 _HOW_PARLIAMENT_WORKS_PATH = "/about/how-parliament-works"
@@ -231,7 +230,7 @@ _CHANGES_PATH = "/about/changes"
 _CHANGES_LABEL = "What's new"
 _AI_ASSISTANTS_PATH = "/about/ai-assistants"
 _AI_ASSISTANTS_LABEL = "AI assistants"
-_AI_ASSISTANTS_LAST_REVISED_DATE = date(2026, 12, 17)
+_AI_ASSISTANTS_LAST_REVISED_DATE = date(2026, 12, 25)
 _AI_ASSISTANTS_MCP_PATH = "/api/mcp"
 _AI_ASSISTANTS_POLICIES_PRIVACY_PATH = f"{_POLICIES_PATH}#privacy"
 _AI_ASSISTANTS_INTRODUCTION = (
@@ -243,9 +242,6 @@ _AI_ASSISTANTS_INTRODUCTION = (
 _AI_ASSISTANTS_ADDRESS_NOTE = (
     "This connection is free and only reads public records. You do not need an "
     "account or password."
-)
-_AI_ASSISTANTS_CONNECT_INTRODUCTION = (
-    "Choose one of the three assistants below for the steps."
 )
 _AI_ASSISTANTS_CLAUDE_DIRECTORY_URL = (
     "https://claude.ai/directory/31109ae0-034b-432e-bf8e-cebd4c8d9439"
@@ -297,9 +293,7 @@ _AI_ASSISTANTS_DEVELOPER_PREFIX = (
     "the "
 )
 _AI_ASSISTANTS_DEVELOPER_SUFFIX = "."
-_AI_ASSISTANTS_LOOK_UP_INTRODUCTION = (
-    "Once connected, the assistant can do four things with the archive."
-)
+_AI_ASSISTANTS_LOOK_UP_INTRODUCTION = "Once connected, the assistant can:"
 _AI_ASSISTANTS_LOOK_UP_ITEMS = (
     "Search debates: find matching paragraphs, full reports, or report titles by topic, exact wording, date, or speaker.",
     "Read reports: open the printed text of a debate, question and answer, ministerial statement, or Bill reading, with who spoke and a link to Parliament's Official Report.",
@@ -310,9 +304,7 @@ _AI_ASSISTANTS_LIMIT_PARAGRAPHS = (
     "Open Hansard is not an official Parliament site. Before you cite a debate, check Parliament's Official Report.",
     "Open Hansard does not compare political parties, rank members, or judge how a member's views changed.",
 )
-_AI_ASSISTANTS_PROMPTS_INTRODUCTION = (
-    "Paste any of these three prompts into your assistant once it is connected."
-)
+_AI_ASSISTANTS_PROMPTS_INTRODUCTION = "Try one of these."
 _AI_ASSISTANTS_EXAMPLE_PROMPTS = (
     "Using Open Hansard, trace the Personal Data Protection Act 2012. Summarise the Second Reading debate on the Bill that introduced it, with links to the relevant paragraphs and Parliament's Official Report.",
     "Using Open Hansard, search for debates mentioning hawker rent. List the five newest paragraphs with their speakers, dates, and links.",
@@ -322,7 +314,7 @@ _GITHUB_LABEL = "GitHub"
 _API_DOCS_PATH = "/api/docs"
 _API_DOCS_LABEL = "API"
 _POLICIES_TITLE = "Policies"
-_POLICIES_LAST_REVISED_DATE = date(2026, 12, 17)
+_POLICIES_LAST_REVISED_DATE = date(2026, 12, 25)
 _LAST_REVISED_PREFIX = "Last revised "
 # NOTE: the same as CORRECTIONS_LOG_URL in app/src/constants/coverage/constants.ts
 _CORRECTIONS_LOG_URL = f"{_SOURCE_CODE_URL}/blob/master/docs/corrections.md"
@@ -338,11 +330,11 @@ _POLICIES_WHY_PARAGRAPHS = (
 _POLICIES_CONCLUSIONS_PARAGRAPH = "I have political views of my own, and they would inevitably influence any analysis I published. For that reason, the site does not rank MPs, compare political parties, or offer interpretations of the parliamentary record."
 _POLICIES_WHOSE_PARAGRAPHS = (
     "The words belong to the Parliament of Singapore, which publishes them as the Official Report on its website. The archive copies that text. The site's code is open source under the MIT licence, which doesn't cover Parliament's text.",
-    "The archive keeps speech text, report titles, and office titles as Parliament's online copy reads them, faults included. Parliament's printed record numbers its columns of text. I add notes beside two kinds of value I think are wrong: out-of-step or misprinted column numbers on report pages, and misread office titles on a Member's Offices chart and on ministry pages.",
+    "The archive keeps speech text, report titles, and office titles as Parliament's website prints them, mistakes included. Where I think a column number or an office title is wrong, I leave it as printed and add a note beside it on report, Member, and ministry pages.",
 )
 _POLICIES_NAMES_PARAGRAPHS = (
     "The site uses the Elections Department's spellings for elected Members and its names for constituencies. Member pages list other spellings found in the record.",
-    "A Member's party is the one they stood for at the election. Any party change during the term is noted and sourced. Footnotes on Member pages explain when someone left or won a seat partway through a Parliament and link to the source.",
+    "A Member's party is the one they stood for at the election. If I know a Member changed party during the term, I note it with a link. Footnotes on Member pages explain when someone left or won a seat partway through a Parliament and link to the source.",
 )
 # NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN, ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN, SPLIT_SHARE_TO_PARLIAMENT_ELEVEN and SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
 _ERROR_SHARE_TO_PARLIAMENT_ELEVEN = "0.07%"
@@ -356,7 +348,7 @@ _POLICIES_ERRORS_LOG_LABEL = "corrections log"
 _POLICIES_ERRORS_LOG_SUFFIX = " lists every fix to the archive. "
 _POLICIES_ERRORS_COVERAGE_LABEL = "Coverage"
 _POLICIES_ERRORS_COVERAGE_SUFFIX = (
-    " explains how I check the record and the limits of those checks."
+    " shows how often random checks found mistakes and what is known to be missing."
 )
 _POLICIES_ERRORS_REPORT_PREFIX = "To report an error, "
 _POLICIES_ERRORS_REPORT_BUTTON = 'use "Report an error" on the relevant page, '
@@ -387,23 +379,23 @@ _POLICIES_WHO_RUNS_PARAGRAPHS = (
     "I maintain Open Hansard independently.",
     "The source code is public under the MIT licence.",
 )
-_POLICIES_ACCESSIBILITY_PARAGRAPH = "I aim to meet WCAG 2.2 Level AA. The site undergoes automated accessibility checks with every update and has been tested using keyboard navigation and VoiceOver."
+_POLICIES_ACCESSIBILITY_PARAGRAPH = "I aim to meet WCAG 2.2 Level AA, a web accessibility standard. Automated accessibility checks run with every update, and the site has been tested with a keyboard alone and with VoiceOver, the Mac screen reader."
 _POLICIES_ACCESSIBILITY_EMAIL_PREFIX = "To report an accessibility issue, email "
-_POLICIES_PRIVACY_COOKIES_PARAGRAPH = "Open Hansard sets no cookies of its own. Cloudflare sets a 30-minute cookie to distinguish bots from people. Cloudflare and DigitalOcean receive visitors' IP addresses. To limit search traffic, the site's server keeps your IP address only in memory, never on disk or in a log. It forgets the address when it next handles a search after a minute without searches from that address, or when the server restarts."
+_POLICIES_PRIVACY_COOKIES_PARAGRAPH = "Open Hansard sets no cookies of its own. Cloudflare sets a 30-minute cookie to distinguish bots from people. Cloudflare and DigitalOcean receive visitors' IP addresses. To limit search traffic, the site's server keeps your IP address only in memory, never on disk or in a log. After you stop searching for a minute, the server forgets your IP address the next time anyone searches. Restarting the server also clears it."
 _POLICIES_PRIVACY_COUNTING_PREFIX = "The site uses "
 _POLICIES_PRIVACY_COUNTING_LABEL = "GoatCounter"
 _POLICIES_PRIVACY_COUNTING_SUFFIX = " to collect anonymous statistics about visits and site usage. Search terms, copied text, and IP addresses are not stored by GoatCounter."
-_POLICIES_PRIVACY_LAST_VISIT_PARAGRAPH = "Your browser stores the date of your last visit to help count returning visitors. This date is never sent to the site."
+_POLICIES_PRIVACY_LAST_VISIT_PARAGRAPH = "Your browser stores the date of your last visit. If you return on a later day, GoatCounter counts a returning visit, but isn't told when you last visited."
 _COVERAGE_TITLE = "What the archive covers"
 # NOTE: the same words as the summary in app/src/routes/about.coverage.index.tsx
 _COVERAGE_EXCLUDED_COUNCIL_PARAGRAPH = (
-    "The record does not include debates of the Legislative Council (1948 to 1955)."
+    "The archive does not include debates of the Legislative Council (1948 to 1955)."
 )
-_COVERAGE_EXCLUDED_HOUSE_PARAGRAPH = "The record also excludes debates of Malaysia's House of Representatives (1963 to 1965). Fifteen Legislative Assembly members sat there during those years. Their debates there are in Malaysia's Official Report."
+_COVERAGE_EXCLUDED_HOUSE_PARAGRAPH = "It also leaves out debates of Malaysia's House of Representatives (1963 to 1965), where fifteen Legislative Assembly members sat during those years. Those debates are in Malaysia's Official Report."
 _COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report, the written record Parliament publishes on its website."
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
-_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 20)
+_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 25)
 # NOTE: the same as METHODS_ATTRIBUTION_HEADING_ID and METHODS_TERMS_SECTION_ID in app/src/constants/coverage/constants.ts
 _COVERAGE_ATTRIBUTION_SECTION_ID = "attribution"
 _COVERAGE_TERMS_SECTION_ID = "terms"
@@ -419,7 +411,7 @@ _COVERAGE_TEXT_GATHERED_SECTION_ID = "text-gathered"
 _COVERAGE_TEXT_GATHERED_HEADING = "How the archive was made"
 _COVERAGE_TEXT_GATHERED_SOURCE_PREFIX = "The archive copies its text from the "
 _COVERAGE_TEXT_GATHERED_SOURCE_SUFFIX = ". The archive splits the text at each speaker heading so you can search individual speeches."
-_COVERAGE_TEXT_GATHERED_SPEAKERS_PARAGRAPH = 'The archive identifies speakers in two ways. First, it credits named speakers directly. Second, for a role such as "Mr Speaker" or "The Chairman", the archive credits whoever held the role at that time.'
+_COVERAGE_TEXT_GATHERED_SPEAKERS_PARAGRAPH = 'Where the record names the speaker, the archive links the speech to that person. Where it prints only a role such as "Mr Speaker" or "The Chairman", the archive links it to whoever held that role at the time, though the name shown can be wrong if someone else took over the role and the record doesn\'t say so. Where it prints neither a name nor a role, the archive sometimes works out who spoke from the rest of the report.'
 _COVERAGE_HOW_THIS_WAS_BUILT_LABEL = "How this was built"
 _COVERAGE_HOW_THIS_WAS_BUILT_SUFFIX = " explains the tools I used and how the work ran."
 # NOTE: the same as HOW_THIS_WAS_BUILT_URL in app/src/constants/coverage/constants.ts
@@ -465,7 +457,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "division",
                 "Recorded vote",
-                "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A recorded vote is required for changes to the Constitution.",
+                "A vote where each MP's choice is noted by name. If an MP disagrees with the announced result, they can call for a recorded vote with the support of at least four other MPs. A recorded vote is required for changes to the Constitution.",
             ),
             (
                 "question-put-and-agreed-to",
@@ -491,7 +483,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "membership",
                 "Membership",
-                "A member's entry and seat for one Legislative Assembly or Parliament, the term between general elections. Governors, the Yang di-Pertuan Negara, and Presidents have entries without seats to credit their speeches, including those who previously held seats.",
+                "One member's place in one Legislative Assembly or Parliament (the term between general elections). Governors, the Yang di-Pertuan Negara (Singapore's head of state from 1959 to 1965), and Presidents have an entry with no seat for speeches they gave in that role, even if they were members earlier.",
             ),
             (
                 "sitting-mp",
@@ -511,7 +503,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "office-dates",
                 "Office dates",
-                "The first and last sittings whose attendance list prints this office beside the person's name. They are not the dates of appointment or of leaving office.",
+                "Office dates are not appointment or leaving dates. They run from the first to the last sitting where the attendance list shows the office beside the person's name.",
             ),
             (
                 "absent",
@@ -521,7 +513,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "questions-asked",
                 "Questions asked",
-                "The count of question reports naming this person as an asker in each Parliament. A report can hold several questions answered together. Each listed member gets one count for that report. A question printed in more than one report counts only in one of those reports. An absent member keeps the count when another member reads their question. The question's page names the reader. Ministers answer questions. The Speaker and Deputy Speakers run sittings. So members in those roles ask few or none.",
+                "Reports in each Parliament that list this person as asking a question. One report can hold several questions answered together, and it counts once for each member listed. A question printed in more than one report counts only once. If another member reads out an absent member's question, it still counts for the absent member, and the question's page says who read it out. Ministers answer questions, and the Speaker and Deputy Speakers run sittings, so members in those roles ask few or none.",
             ),
         ),
     ),
@@ -604,19 +596,19 @@ _QUESTION_HEADER_LINK_RELATION_GROUPS = (
     (ReportLinkRelation.CORRECTED_BY,),
 )
 _LIKELY_MISPRINT_NOTE = (
-    "Likely misprint: Parliament's copy gives this column as {column_start}. "
+    "Likely misprint: Parliament's website gives this column as {column_start}. "
     "It breaks the sequence of the surrounding column numbers."
 )
 _LIKELY_MISPRINT_SUGGESTED_NOTE = (
-    "Likely misprint: Parliament's copy gives this column as {column_start}. "
+    "Likely misprint: Parliament's website gives this column as {column_start}. "
     "The surrounding column numbers suggest {column_suggested}."
 )
 _SPEAKER_NAMED_IN_COLUMN_BEFORE_NOTE = (
     "Speech starts in next column: This number is one column before the speech text. "
-    "Parliament's copy prints the speaker's name at the end of column {column_start}. "
+    "Parliament's website prints the speaker's name at the end of column {column_start}. "
     "Look in the next column for the speech."
 )
-_PRINTED_WITH_L_FOR_1_NOTE = "Likely misprint: Parliament's copy uses a lower-case L in place of the digit 1 in this column number."
+_PRINTED_WITH_L_FOR_1_NOTE = "Likely misprint: Parliament's website uses a lower-case L in place of the digit 1 in this column number."
 _NAME_LIST_SEPARATOR = ", "
 _NAME_LIST_LAST_SEPARATOR = " and "
 _NAME_LIST_OXFORD_LAST_SEPARATOR = ", and "
@@ -640,7 +632,7 @@ _SNIPPET_MARK_END = "</mark>"
 # NOTE: parseSearchParams in app/src/lib/searchParams.ts reads a quoted JSON string back as the text inside it when that text is itself JSON, so wrapping any value JSON can parse keeps it as typed; the app's own links wrap fewer values, and both forms open the same highlight
 _APP_JSON_VALUE_START = re.compile(r"^(?:\s|[\"\[{\d-]|fa|nu|tr)")
 # NOTE: the same as HOW_PARLIAMENT_WORKS_LAST_REVISED, OFFICIAL_REPORTS_URL, ORDER_PAPER_URL, BILLS_INTRODUCED_URL and LEARNING_RESOURCES_URL in app/src/constants/howParliamentWorks/constants.ts
-_HOW_PARLIAMENT_WORKS_LAST_REVISED_DATE = date(2026, 12, 7)
+_HOW_PARLIAMENT_WORKS_LAST_REVISED_DATE = date(2026, 12, 25)
 _OFFICIAL_REPORTS_URL = (
     "https://www.parliament.gov.sg/parliamentary-business/official-reports"
 )
@@ -683,7 +675,7 @@ _HOW_PARLIAMENT_WORKS_HANSARD_PARAGRAPHS = (
 _HOW_PARLIAMENT_WORKS_MPS_INTRODUCTION = "There are three types of MP:"
 _HOW_PARLIAMENT_WORKS_MP_TYPES = (
     "Elected MPs win seats at a general election or a by-election. Each represents a Single Member Constituency (SMC) or, as part of a team, a Group Representation Constituency (GRC). A GRC team includes at least one member of a minority community.",
-    "Non-Constituency MPs (NCMPs) are drawn from opposition candidates with the highest vote shares among those who did not win their constituencies.",
+    "Non-Constituency MPs (NCMPs) are opposition candidates who lost at the election. Seats go to the losing opposition candidates with the highest share of votes.",
     "Nominated MPs (NMPs) are appointed by the President to bring independent, non-partisan views to Parliament. A committee of Parliament selects the nominees.",
 )
 _HOW_PARLIAMENT_WORKS_MPS_PARAGRAPHS = (
@@ -698,7 +690,7 @@ _HOW_PARLIAMENT_WORKS_MPS_PARAGRAPHS = (
         None,
     ),
     (
-        "The Constitution provides for Ministers to be appointed from among MPs, without excluding NCMPs or NMPs.{note}",
+        "Under the Constitution, Ministers are appointed from among MPs. It does not rule out NCMPs or NMPs.{note}",
         (),
         1,
     ),
@@ -753,23 +745,23 @@ _HOW_PARLIAMENT_WORKS_LAWS_PARAGRAPHS = (
 )
 _HOW_PARLIAMENT_WORKS_VOTING_PARAGRAPHS = (
     (
-        'Parliament decides most questions on the voices: MPs call out "Aye" or "No". The record does not name who voted which way.',
+        'Parliament decides most matters by voice vote: MPs call out "Aye" (yes) or "No". The record does not name who voted which way.',
         (),
         None,
     ),
     (
-        "An MP may call for a division (recorded vote) with support from at least four other MPs. A division records how each MP voted: Aye, No, or abstained. An MP may also have their dissent recorded by name without a division.",
+        "If an MP disagrees with the announced result, they can call for a recorded vote (Parliament calls this a division) with the support of at least four other MPs. A recorded vote shows how each MP voted: Aye, No, or abstained (did not vote either way). An MP can also have their disagreement noted by name without calling for a recorded vote.",
         (),
         None,
     ),
     (
-        "Constitutional amendments require a two-thirds majority at both the second and third readings. The presiding officer (usually the Speaker) therefore calls a division even if no MP objects.",
+        "Constitutional amendments require a two-thirds majority at both the second and third readings. The presiding officer (usually the Speaker) therefore calls a recorded vote even if no MP objects.",
         (),
         None,
     ),
     (
         "You can browse {link} on Open Hansard.",
-        ((_DIVISIONS_PATH, "past parliamentary divisions"),),
+        ((_DIVISIONS_PATH, "past recorded votes"),),
         None,
     ),
 )
@@ -964,34 +956,35 @@ _SEARCH_RATE_LIMITED_NOTE = (
     "this limit. Try again in a minute."
 )
 _SEARCH_TIMED_OUT_NOTE = (
-    "The search took too long. Choose a Type or use From and To to search "
-    "a shorter period."
+    "The search took too long. Choose a Type, or set From and To dates to "
+    "search a shorter period."
 )
 _SEARCH_TOO_MANY_ALTERNATIVES_NOTE = (
-    "Use fewer alternatives. Remove some alternatives joined by OR to bring "
-    f"this search within the limit of {MAX_SEARCH_QUERY_GROUP_COUNT} combinations."
+    "Use fewer words with OR. Remove some of the words or phrases joined by OR "
+    "and search again."
 )
 _SEARCH_CONNECTOR_WITHOUT_OPERAND_NOTE = (
-    "Rewrite the linked words. Put a word or phrase on each side of connectors "
-    "like /3 or /p. To leave out linked words, put NOT, %, or - before the "
-    "first word only."
+    "Add a word on each side. Put a word or phrase on each side of /3 or /p. "
+    "To leave out a pair, put NOT, %, or - before the first word only, as in "
+    "NOT income /3 tax."
 )
 _SEARCH_WILDCARD_ROOT_TOO_SHORT_NOTE = (
     "Type more letters before the wildcard. "
     f"Type at least {MIN_WILDCARD_ROOT_LETTER_COUNT} letters before the wildcard mark."
 )
 _SEARCH_TOO_MANY_DISTANCE_CHECKS_NOTE = (
-    "Reduce the distance or alternatives. Use smaller numbers in the connectors, "
-    "fewer alternatives joined by OR beside them, or /p to find words in the "
-    "same paragraph."
+    "Make this search simpler. Use smaller numbers in shortcuts such as /3, or "
+    "fewer words joined by OR. You can also use /p to find words in the same "
+    "paragraph."
 )
 _SEARCH_WILDCARD_IN_NEGATED_PROXIMITY_NOTE = (
-    "Write out the wildcard words. Use whole words instead of wildcards in "
-    "linked words with NOT, %, or -."
+    "Type the words in full. When you leave out words joined by a shortcut such "
+    "as /3 (using NOT, %, or -), type each word in full without *, !, or ?."
 )
 _SEARCH_EXCLUDED_WORDS_ONLY_NOTE = (
     "Add a word to search for. A minus sign, NOT, or % leaves out a word. "
-    "On Paragraph matches, a person or constituency filter works instead."
+    "On Paragraph matches, you can choose a person or constituency filter "
+    "instead of adding a word."
 )
 _SEARCH_CONSTITUENCY_NOT_FOUND_NOTE_PREFIX = "No constituency called"
 _SEARCH_CONSTITUENCY_NOT_FOUND_NOTE = (
@@ -1556,7 +1549,7 @@ def _get_orientation_lines() -> list[str]:
 
 def _get_about_closing_html(contact_email: Optional[str]) -> str:
     if contact_email is None:
-        return f"<p>{escape(_ABOUT_CLOSING_PREFIX)}.</p>"
+        return f"<p>{escape(_ABOUT_CLOSING_PREFIX)}</p>"
     return (
         f"<p>{escape(_ABOUT_CLOSING_PREFIX)}{escape(_ABOUT_CLOSING_EMAIL_PREFIX)}"
         f"{_get_email_link_html(contact_email)}.</p>"
@@ -1636,7 +1629,6 @@ def _get_ai_assistants_html(site_url: Optional[str]) -> str:
             f"<p><code>{escape(_get_mcp_address(site_url))}</code></p>",
             f"<p>{escape(_AI_ASSISTANTS_ADDRESS_NOTE)}</p>",
             "<h2>Connect an assistant</h2>",
-            f"<p>{escape(_AI_ASSISTANTS_CONNECT_INTRODUCTION)}</p>",
             "<h3>Claude</h3>",
             *_get_ai_assistants_claude_step_lines(),
             f"<p>{escape(_AI_ASSISTANTS_CLAUDE_NOTE)}</p>",
@@ -3384,12 +3376,12 @@ _OFFICE_NOTE_READING_SLOT = "{reading}"
 _OFFICE_NOTE_COUNT_SLOT = "{n}"
 _OFFICE_NOTE_TOTAL_SLOT = "{m}"
 _OFFICE_NOTE_MINUTES_SLOT = "{minutes}"
-_OFFICE_MISREAD_NOTE_BOTH_SIDES = 'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings before and after.'
+_OFFICE_MISREAD_NOTE_BOTH_SIDES = 'Likely misprint: Parliament\'s website lists "{reading}" at the sittings before and after.'
 _OFFICE_MISREAD_NOTE_BEFORE = (
-    'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings before.'
+    'Likely misprint: Parliament\'s website lists "{reading}" at the sittings before.'
 )
 _OFFICE_MISREAD_NOTE_AFTER = (
-    'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings after.'
+    'Likely misprint: Parliament\'s website lists "{reading}" at the sittings after.'
 )
 _OFFICE_MINUTES_NOTE_OPENING = (
     "Title differs in minutes: Parliament's debate record and its sitting minutes disagree on this office title. "

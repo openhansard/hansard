@@ -10,8 +10,6 @@ export const SEARCH_FORM_ID = 'search-form'
 
 export const SEARCH_WORDS_MAX_LENGTH = 256
 
-export const SEARCH_MAX_ALTERNATIVE_COMBINATIONS = 16
-
 export const SEARCH_MIN_WILDCARD_ROOT_LETTER_COUNT = 3
 
 export const SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT = 25
@@ -28,7 +26,8 @@ export const SEARCH_WORDS_TOO_LONG_NOTICE = `Search words are limited to ${SEARC
 export const SEARCH_HELP_EXAMPLES = [
   {
     query: 'hawker rent',
-    meaning: 'All words in one paragraph, or more than half in one report',
+    meaning:
+      'Finds paragraphs with all the words, and reports with more than half of them',
   },
   {
     query: 'hawker AND rent',
@@ -40,7 +39,8 @@ export const SEARCH_HELP_EXAMPLES = [
   },
   {
     query: '"IPOS"',
-    meaning: 'Initials of 2 to 5 letters alone in quotes match capitals only',
+    meaning:
+      'Finds IPOS only, not ipos or IPOs (works for 2 to 5 capitals alone in quotes)',
   },
   {
     query: 'hawker rent OR lease',
@@ -59,7 +59,8 @@ export const SEARCH_HELP_EXAMPLES = [
   },
 ]
 
-export const SEARCH_HELP_LEGAL_SHORTHAND_LABEL = 'Westlaw and Lexis shorthand'
+export const SEARCH_HELP_LEGAL_SHORTHAND_LABEL =
+  'Westlaw and Lexis legal search shortcuts'
 
 export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
   {
@@ -109,7 +110,7 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
   {
     queries: ['trust NOT w/5 charitable'],
     meaning:
-      'A paragraph with trust and no charitable within 5 words of any trust',
+      'A paragraph with "trust", and no "charitable" within 5 words of any "trust"',
   },
   {
     queries: ['tax % income /3 tax', 'tax NOT income /3 tax'],

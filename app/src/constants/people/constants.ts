@@ -56,13 +56,13 @@ export const NOMINATED_MEMBER_PARTY = 'Nominated Member of Parliament'
 export const OFFICE_CHART_MISREAD_NOTE_READING_SLOT = '{reading}'
 
 export const OFFICE_CHART_MISREAD_NOTE_BOTH_SIDES =
-  'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings before and after.'
+  'Likely misprint: Parliament\'s website lists "{reading}" at the sittings before and after.'
 
 export const OFFICE_CHART_MISREAD_NOTE_BEFORE =
-  'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings before.'
+  'Likely misprint: Parliament\'s website lists "{reading}" at the sittings before.'
 
 export const OFFICE_CHART_MISREAD_NOTE_AFTER =
-  'Likely misprint: Parliament\'s copy reads "{reading}" at the sittings after.'
+  'Likely misprint: Parliament\'s website lists "{reading}" at the sittings after.'
 
 export const OFFICE_CHART_MINUTES_NOTE_OPENING =
   "Title differs in minutes: Parliament's debate record and its sitting minutes disagree on this office title. This site shows the debate record's title without correcting either record."
@@ -98,7 +98,7 @@ export const OFFICE_CHART_PRINTING_LINE_SITTINGS_SLOT = '{sittings}'
 export const OFFICE_CHART_PRINTING_LINE = '{dates}, {sittings}'
 
 export const OFFICE_CHART_MERGED_NOTE =
-  "Titles differ: Each one appears as Parliament's copy reads it. This site does not correct misspelt titles."
+  "Titles differ: Each one appears as Parliament's website prints it. This site does not correct misspelt titles."
 
 export const OFFICE_CHART_NOT_A_MEMBER_SUFFIX = ' (not a member)'
 
@@ -115,7 +115,7 @@ export const OFFICE_CHART_ADDRESSES_SLOT = '{addresses}'
 export const OFFICE_CHART_ADDRESSES = 'Addresses: {addresses}'
 
 export const BILL_DEFINITION =
-  'A Bill the member spoke on, at one of its readings or in the Budget debate. Speaking from the chair does not count.'
+  'A Bill the member spoke on, at one of its readings or in the Budget debate. Speaking while running the sitting does not count.'
 
 export const MEMBERSHIP_PARLIAMENT_NUMBERS = Array.from(
   { length: LATEST_MEMBERSHIP_PARLIAMENT_NUMBER + 1 },

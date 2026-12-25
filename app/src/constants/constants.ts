@@ -46,7 +46,7 @@ export const RECORDED_VOTE_LABEL = 'Recorded vote'
 export const RECORDED_VOTE_OFFICIAL_NOTE = 'Parliament calls this a division.'
 
 export const DIVISION_DEFINITION =
-  "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A recorded vote is required for changes to the Constitution."
+  "A vote where each MP's choice is noted by name. If an MP disagrees with the announced result, they can call for a recorded vote with the support of at least four other MPs. A recorded vote is required for changes to the Constitution."
 
 export const QUESTION_PUT_AGREED_LINE = 'Question put, and agreed to.'
 
@@ -63,7 +63,7 @@ export const REVISED_EDITION_DEFINITION =
   'A new copy of an Act with every change made to it up to then written into the text.'
 
 export const QUESTION_DEFINITION =
-  "The count of question reports naming this person as an asker in each Parliament. A report can hold several questions answered together. Each listed member gets one count for that report. A question printed in more than one report counts only in one of those reports. An absent member keeps the count when another member reads their question. The question's page names the reader. Ministers answer questions. The Speaker and Deputy Speakers run sittings. So members in those roles ask few or none."
+  "Reports in each Parliament that list this person as asking a question. One report can hold several questions answered together, and it counts once for each member listed. A question printed in more than one report counts only once. If another member reads out an absent member's question, it still counts for the absent member, and the question's page says who read it out. Ministers answer questions, and the Speaker and Deputy Speakers run sittings, so members in those roles ask few or none."
 
 export const DEFAULT_QUERY_RETRY_COUNT = 3
 

@@ -289,12 +289,12 @@ export const SPEAKER_NOT_RECORDED_LABEL = 'Speaker not recorded'
 
 export const INFERRED_CREDIT_CLOSE_DELAY_MS = 150
 export const INFERRED_CREDIT_METHOD_TEXT =
-  'The archive credits whoever held the role at the time. It uses the dates they held office or the names in the sitting record.'
+  'The archive links this speech to whoever held that role at the time, using their dates in office or the names in the sitting record.'
 export const INFERRED_CREDIT_CAVEAT_TEXT =
-  "If the role changed hands and the record doesn't say so, this credit can be wrong."
+  "If someone else took over the role and the record doesn't say so, the name shown can be wrong."
 export const UNLABELLED_CREDIT_SENTENCES = [
   'The record prints no name here.',
-  "The credit is the archive's reading of the rest of the report.",
+  'The archive worked out who spoke from the rest of the report.',
 ]
 
 export const COLUMN_NOTE_TOOLTIP_DELAY_MS = 500
@@ -324,7 +324,7 @@ export const TEXT_CHANGE_NOTICE_PREFIX =
 export const LOST_CHARACTER = '�'
 
 export const LOST_CHARACTER_DEFINITION =
-  "Parliament's copy of this text lost a character here, often a fraction such as ½ or ¾. The true character isn't known."
+  "A letter or symbol is missing here on Parliament's website, often a fraction such as ½ or ¾. What it should be isn't known."
 
 export const REFERENCED_WRITTEN_ANSWER_LABEL = 'Related written answer'
 export const REFERENCING_ORAL_ANSWER_LABEL = 'Related oral answer'

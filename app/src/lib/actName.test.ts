@@ -55,7 +55,6 @@ describe('getNamedAct', () => {
       act: ACTS[0],
       typedName: 'Employment Act',
       otherWords: '',
-      isBill: false,
     })
   })
 
@@ -64,7 +63,6 @@ describe('getNamedAct', () => {
       act: ACTS[0],
       typedName: 'employment act 1968',
       otherWords: '',
-      isBill: false,
     })
   })
 
@@ -73,7 +71,6 @@ describe('getNamedAct', () => {
       act: ACTS[2],
       typedName: 'Misuse of Drugs Act',
       otherWords: 'section 33B',
-      isBill: false,
     })
   })
 
@@ -82,7 +79,6 @@ describe('getNamedAct', () => {
       act: ACTS[2],
       typedName: 'Misuse of Drugs Act',
       otherWords: '33B',
-      isBill: false,
     })
   })
 
@@ -131,7 +127,6 @@ describe('getNamedAct', () => {
       act: ACTS[2],
       typedName: 'Misuse of Drugs Bill',
       otherWords: '',
-      isBill: true,
     })
     expect(getCode('Employment Bill')).toBe('EmA1968')
   })
@@ -147,7 +142,6 @@ describe('getNamedAct', () => {
       act: ACTS[2],
       typedName: 'Misuse of Drugs (Amendment) Bill',
       otherWords: 'courier assistance',
-      isBill: true,
     })
     expect(getCode('Misuse of Drugs (Amendment No. 2) Bill')).toBe('MDA1973')
     expect(getCode('Misuse of Drugs Amendment Bill')).toBe('MDA1973')
@@ -185,7 +179,6 @@ describe('getNamedAct', () => {
       act: ACTS.find((act) => act.sso_code === 'SA2026'),
       typedName: 'Supply Bill 2026',
       otherWords: '',
-      isBill: true,
     })
   })
 })

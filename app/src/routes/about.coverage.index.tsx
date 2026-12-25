@@ -225,15 +225,14 @@ export const Route = createFileRoute('/about/coverage/')({
         {renderSummary()}
 
         <p className="max-w-prose">
-          The record does not include debates of the Legislative Council (1948
+          The archive does not include debates of the Legislative Council (1948
           to 1955).
         </p>
 
         <p className="max-w-prose">
-          The record also excludes debates of Malaysia&apos;s House of
-          Representatives (1963 to 1965). Fifteen Legislative Assembly members
-          sat there during those years. Their debates there are in
-          Malaysia&apos;s Official Report.
+          It also leaves out debates of Malaysia&apos;s House of Representatives
+          (1963 to 1965), where fifteen Legislative Assembly members sat during
+          those years. Those debates are in Malaysia&apos;s Official Report.
         </p>
 
         {renderHoldings()}
@@ -254,10 +253,13 @@ export const Route = createFileRoute('/about/coverage/')({
             search individual speeches.
           </p>
           <p className="max-w-prose">
-            The archive identifies speakers in two ways. First, it credits named
-            speakers directly. Second, for a role such as &quot;Mr Speaker&quot;
-            or &quot;The Chairman&quot;, the archive credits whoever held the
-            role at that time.
+            Where the record names the speaker, the archive links the speech to
+            that person. Where it prints only a role such as &quot;Mr
+            Speaker&quot; or &quot;The Chairman&quot;, the archive links it to
+            whoever held that role at the time, though the name shown can be
+            wrong if someone else took over the role and the record doesn&apos;t
+            say so. Where it prints neither a name nor a role, the archive
+            sometimes works out who spoke from the rest of the report.
           </p>
           <p className="max-w-prose">
             <LinkExternal href={HOW_THIS_WAS_BUILT_URL}>
@@ -427,11 +429,12 @@ export const Route = createFileRoute('/about/coverage/')({
                   Membership
                 </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
-                  A member&apos;s entry and seat for one Legislative Assembly or
-                  Parliament, the term between general elections. Governors, the
-                  Yang di-Pertuan Negara, and Presidents have entries without
-                  seats to credit their speeches, including those who previously
-                  held seats.
+                  One member&apos;s place in one Legislative Assembly or
+                  Parliament (the term between general elections). Governors,
+                  the Yang di-Pertuan Negara (Singapore&apos;s head of state
+                  from 1959 to 1965), and Presidents have an entry with no seat
+                  for speeches they gave in that role, even if they were members
+                  earlier.
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>

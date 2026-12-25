@@ -785,11 +785,11 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "Parliament from 22 April 1955 to 4 August 2026. It copies text from "
         "Parliament&#x27;s Official Report, the written record Parliament "
         "publishes on its website.</p>",
-        "<p>The record does not include debates of the Legislative Council "
+        "<p>The archive does not include debates of the Legislative Council "
         "(1948 to 1955).</p>",
-        "<p>The record also excludes debates of Malaysia&#x27;s House of "
-        "Representatives (1963 to 1965). Fifteen Legislative Assembly members "
-        "sat there during those years. Their debates there are in "
+        "<p>It also leaves out debates of Malaysia&#x27;s House of "
+        "Representatives (1963 to 1965), where fifteen Legislative Assembly "
+        "members sat during those years. Those debates are in "
         "Malaysia&#x27;s Official Report.</p>",
     ]
     assert [line for line in lines if line.startswith("<h2")] == [
@@ -844,7 +844,7 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "amongst other problems.</p>"
     ) in lines
     assert lines[-4:] == [
-        "<p>Last revised 20 December 2026.</p>",
+        "<p>Last revised 25 December 2026.</p>",
         '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
         'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
         '<p><a href="/support">Support the site</a></p>',
@@ -904,8 +904,8 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
     assert (
         '<p>The <a href="https://github.com/openhansard/hansard/blob/master/docs/'
         'corrections.md">corrections log</a> lists every fix to the archive. '
-        '<a href="/about/coverage#attribution">Coverage</a> explains how I check the '
-        "record and the limits of those checks.</p>"
+        '<a href="/about/coverage#attribution">Coverage</a> shows how often random checks '
+        "found mistakes and what is known to be missing.</p>"
     ) in lines
     assert (
         "<p>To report an error, use &quot;Report an error&quot; on the relevant page, "
@@ -951,10 +951,11 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         "copied text, and IP addresses are not stored by GoatCounter.</p>"
     ) in lines
     assert (
-        "<p>Your browser stores the date of your last visit to help count returning "
-        "visitors. This date is never sent to the site.</p>"
+        "<p>Your browser stores the date of your last visit. If you return on a "
+        "later day, GoatCounter counts a returning visit, but isn&#x27;t told when "
+        "you last visited.</p>"
     ) in lines
-    assert lines[-2] == "<p>Last revised 17 December 2026.</p>"
+    assert lines[-2] == "<p>Last revised 25 December 2026.</p>"
 
 
 def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
@@ -977,10 +978,10 @@ def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
         'new?template=report-an-error.yml">open a public issue on GitHub</a>.</p>'
     ) in lines
     assert any(
-        line.endswith("keyboard navigation and VoiceOver.</p>") for line in lines
+        line.endswith("with VoiceOver, the Mac screen reader.</p>") for line in lines
     )
     assert lines[-3].startswith("<p>Open Hansard sets no cookies of its own.")
-    assert lines[-2] == "<p>Last revised 17 December 2026.</p>"
+    assert lines[-2] == "<p>Last revised 25 December 2026.</p>"
 
 
 def test_the_app_page_has_the_empty_root_the_server_fills() -> None:
@@ -1046,7 +1047,7 @@ def _get_all_minutes_response(
             ["https://example.sg/votes?day=1&kind=minutes"],
             [
                 '<p><a href="https://example.sg/votes?day=1&amp;kind=minutes">'
-                "Votes and Proceedings</a></p>"
+                "Minutes (Votes and Proceedings)</a></p>"
             ],
         ),
         ([None], []),
@@ -1865,8 +1866,8 @@ def test_a_browser_page_load_runs_no_search_and_gets_the_same_page_otherwise(
         ),
         (
             SearchTimedOutException,
-            "The search took too long. Choose a Type or use From and To "
-            "to search a shorter period.",
+            "The search took too long. Choose a Type, or set From and To "
+            "dates to search a shorter period.",
         ),
         (
             SearchConstituencyNotFoundException,
@@ -1907,7 +1908,8 @@ def test_a_search_that_fails_writes_the_line_the_app_shows(
         (
             "?q=-covid",
             "Add a word to search for. A minus sign, NOT, or % leaves out a word. "
-            "On Paragraph matches, a person or constituency filter works instead.",
+            "On Paragraph matches, you can choose a person or constituency "
+            "filter instead of adding a word.",
         ),
         ("?q=default&page=51", "Couldn&#x27;t run the search."),
         ("?q=default&type=no-such-type", "Couldn&#x27;t run the search."),
@@ -2318,8 +2320,8 @@ def test_a_report_list_with_no_reports_says_so(
         ),
         (
             SearchTimedOutException,
-            "The search took too long. Choose a Type or use From and To "
-            "to search a shorter period.",
+            "The search took too long. Choose a Type, or set From and To "
+            "dates to search a shorter period.",
         ),
     ],
 )
@@ -2354,8 +2356,8 @@ def test_a_report_matches_search_that_fails_writes_the_line_the_app_shows(
                     "<h1>Search</h1>",
                     _COVERAGE_LINE,
                     "<p>Add a word to search for. A minus sign, NOT, or % leaves out "
-                    "a word. On Paragraph matches, a person or constituency filter works "
-                    "instead.</p>",
+                    "a word. On Paragraph matches, you can choose a person or "
+                    "constituency filter instead of adding a word.</p>",
                     "</main>",
                 ]
             ),

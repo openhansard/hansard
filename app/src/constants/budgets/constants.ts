@@ -28,9 +28,9 @@ export const BUDGET_ESTIMATES_LABEL = 'Estimates'
 export const BUDGET_MAIN_ESTIMATES_LABEL = 'Main Estimates'
 export const BUDGET_DEVELOPMENT_ESTIMATES_LABEL = 'Development Estimates'
 export const BUDGET_MAIN_ESTIMATES_DEFINITION =
-  "Voted spending for public services from the Consolidated Fund. The Consolidated Fund receives Singapore's revenues not set aside by law for a specific purpose."
+  "Spending on public services that Parliament approves, paid from the Consolidated Fund. That fund holds Singapore's government income that no law sets aside for another purpose."
 export const BUDGET_DEVELOPMENT_ESTIMATES_DEFINITION =
-  'Spending met from the Development Fund. Purposes set by law include buildings and works, land, and capital assets such as vehicles and equipment. They also include preparatory research, along with grants and loans to public authorities, corporations, or other bodies for those purposes.'
+  'Spending from the Development Fund. By law, this fund can pay for buildings and works, land, and lasting assets such as vehicles and equipment, as well as preparatory research and grants or loans to public authorities, corporations, or other bodies for the same work.'
 export const PREVIOUS_BUDGET_LABEL = 'Previous year'
 export const NEXT_BUDGET_LABEL = 'Next year'
 export const NOTICE_ERROR_BUDGET_TITLE = "Couldn't load the page"

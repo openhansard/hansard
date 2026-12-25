@@ -45,9 +45,6 @@ interface TitleRun {
   start: number
   length: number
 }
-interface ActTitleRun extends TitleRun {
-  isBill: boolean
-}
 interface ReducedWords {
   words: string[]
   originalIndexes: number[]
@@ -103,19 +100,19 @@ function findActTitleRun(
   words: string[],
   reduced: ReducedWords,
   act: ActSummaryData
-): ActTitleRun | undefined {
-  const runs: ActTitleRun[] = []
+): TitleRun | undefined {
+  const runs: TitleRun[] = []
   const titles = [act.title, act.title.replace(TRAILING_YEAR_PATTERN, '')]
   for (const title of titles) {
     const run = getTitleMatchWords(title)
     const start = findWordRun(words, run)
     if (start !== -1) {
-      runs.push({ start, length: run.length, isBill: false })
+      runs.push({ start, length: run.length })
       break
     }
   }
   const billRun = findBillTitleRun(reduced, act)
-  if (billRun !== undefined) runs.push({ ...billRun, isBill: true })
+  if (billRun !== undefined) runs.push(billRun)
   return runs.sort((first, second) => second.length - first.length)[0]
 }
 
@@ -127,7 +124,6 @@ export function getNamedAct(
       act: ActSummaryData
       typedName: string
       otherWords: string
-      isBill: boolean
     }
   | undefined {
   const typedWords = splitQueryIntoWords(query)
@@ -154,10 +150,9 @@ export function getNamedAct(
       match.length === longestMatch.length
   )
   if (isTied) return undefined
-  const { act, start, length, isBill } = longestMatch
+  const { act, start, length } = longestMatch
   return {
     act,
-    isBill,
     typedName: typedWords
       .slice(start, start + length)
       .join(WORD_SEPARATOR)

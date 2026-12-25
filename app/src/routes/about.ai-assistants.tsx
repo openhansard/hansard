@@ -144,10 +144,6 @@ export const Route = createFileRoute('/about/ai-assistants')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p className="max-w-prose">
-            Choose one of the three assistants below for the steps.
-          </p>
-
           <div className="max-w-prose space-y-3">
             {renderAssistantSteps(
               'Claude',
@@ -308,9 +304,7 @@ export const Route = createFileRoute('/about/ai-assistants')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p className="max-w-prose">
-            Once connected, the assistant can do four things with the archive.
-          </p>
+          <p className="max-w-prose">Once connected, the assistant can:</p>
           <ul className="max-w-prose space-y-2">
             <li>
               <strong className={UI_LABEL_CLASS_NAME}>Search debates:</strong>{' '}
@@ -355,10 +349,7 @@ export const Route = createFileRoute('/about/ai-assistants')({
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
-          <p className="max-w-prose">
-            Paste any of these three prompts into your assistant once it is
-            connected.
-          </p>
+          <p className="max-w-prose">Try one of these.</p>
           <ul className="max-w-prose space-y-3">
             {EXAMPLE_PROMPTS.map((prompt, index) => (
               <li

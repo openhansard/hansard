@@ -1,4 +1,4 @@
-export const AI_ASSISTANTS_LAST_REVISED = '2026-12-17'
+export const AI_ASSISTANTS_LAST_REVISED = '2026-12-25'
 
 export const MCP_PATH = '/api/mcp'
 

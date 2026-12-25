@@ -1,6 +1,8 @@
-export const POLICIES_LAST_REVISED = '2026-12-17'
+export const POLICIES_LAST_REVISED = '2026-12-25'
 
 export const POLICIES_PRIVACY_SECTION_ID = 'privacy'
+
+export const POLICIES_REMOVAL_SECTION_ID = 'removal'
 
 export const POLICIES_NAMES_SECTION_ID = 'names'
 

@@ -194,12 +194,12 @@ export const Route = createFileRoute('/support')({
             what their MP said, or how a Bill was debated.
           </p>
           <p className="max-w-prose">
-            It won&apos;t buy a say in what the site shows. Speeches are
-            credited by the rules on{' '}
+            Sponsoring gives you no say in what the site shows or how speeches
+            are linked to people.{' '}
             <Link to="/about/coverage" className={UNDERLINED_LINK_CLASS_NAME}>
               Coverage
-            </Link>
-            , whoever pays for the server.
+            </Link>{' '}
+            explains the rules.
           </p>
         </section>
 

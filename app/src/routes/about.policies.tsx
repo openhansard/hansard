@@ -14,6 +14,7 @@ import {
   POLICIES_LAST_REVISED,
   POLICIES_NAMES_SECTION_ID,
   POLICIES_PRIVACY_SECTION_ID,
+  POLICIES_REMOVAL_SECTION_ID,
 } from '@/constants/about/constants'
 import { ANALYTICS_SITE_URL } from '@/constants/analytics/constants'
 import {
@@ -128,11 +129,10 @@ export const Route = createFileRoute('/about/policies')({
           </p>
           <p className="max-w-prose">
             The archive keeps speech text, report titles, and office titles as
-            Parliament&apos;s online copy reads them, faults included.
-            Parliament&apos;s printed record numbers its columns of text. I add
-            notes beside two kinds of value I think are wrong: out-of-step or
-            misprinted column numbers on report pages, and misread office titles
-            on a Member&apos;s Offices chart and on ministry pages.
+            Parliament&apos;s website prints them, mistakes included. Where I
+            think a column number or an office title is wrong, I leave it as
+            printed and add a note beside it on report, Member, and ministry
+            pages.
           </p>
         </section>
 
@@ -152,10 +152,10 @@ export const Route = createFileRoute('/about/policies')({
             spellings found in the record.
           </p>
           <p className="max-w-prose">
-            A Member&apos;s party is the one they stood for at the election. Any
-            party change during the term is noted and sourced. Footnotes on
-            Member pages explain when someone left or won a seat partway through
-            a Parliament and link to the source.
+            A Member&apos;s party is the one they stood for at the election. If
+            I know a Member changed party during the term, I note it with a
+            link. Footnotes on Member pages explain when someone left or won a
+            seat partway through a Parliament and link to the source.
           </p>
         </section>
 
@@ -185,7 +185,8 @@ export const Route = createFileRoute('/about/policies')({
             >
               Coverage
             </Link>{' '}
-            explains how I check the record and the limits of those checks.
+            shows how often random checks found mistakes and what is known to be
+            missing.
           </p>
           <p className="max-w-prose">
             To report an error,{' '}
@@ -241,9 +242,12 @@ export const Route = createFileRoute('/about/policies')({
           </p>
         </section>
 
-        <section aria-labelledby="removal" className="space-y-4">
+        <section
+          aria-labelledby={POLICIES_REMOVAL_SECTION_ID}
+          className="space-y-4"
+        >
           <HeadingSection
-            id="removal"
+            id={POLICIES_REMOVAL_SECTION_ID}
             name="Removing a report"
             className={SECTION_HEADING_ROW_CLASS_NAME}
             headingClassName={SECTION_HEADING_CLASS_NAME}
@@ -316,9 +320,10 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            I aim to meet WCAG 2.2 Level AA. The site undergoes automated
-            accessibility checks with every update and has been tested using
-            keyboard navigation and VoiceOver.
+            I aim to meet WCAG 2.2 Level AA, a web accessibility standard.
+            Automated accessibility checks run with every update, and the site
+            has been tested with a keyboard alone and with VoiceOver, the Mac
+            screen reader.
           </p>
           {CONTACT_EMAIL && (
             <p className="max-w-prose">
@@ -343,9 +348,9 @@ export const Route = createFileRoute('/about/policies')({
             cookie to distinguish bots from people. Cloudflare and DigitalOcean
             receive visitors&apos; IP addresses. To limit search traffic, the
             site&apos;s server keeps your IP address only in memory, never on
-            disk or in a log. It forgets the address when it next handles a
-            search after a minute without searches from that address, or when
-            the server restarts.
+            disk or in a log. After you stop searching for a minute, the server
+            forgets your IP address the next time anyone searches. Restarting
+            the server also clears it.
           </p>
           {ANALYTICS_URL && (
             <>
@@ -359,8 +364,9 @@ export const Route = createFileRoute('/about/policies')({
                 GoatCounter.
               </p>
               <p className="max-w-prose">
-                Your browser stores the date of your last visit to help count
-                returning visitors. This date is never sent to the site.
+                Your browser stores the date of your last visit. If you return
+                on a later day, GoatCounter counts a returning visit, but
+                isn&apos;t told when you last visited.
               </p>
             </>
           )}

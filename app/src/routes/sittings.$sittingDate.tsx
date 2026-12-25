@@ -139,7 +139,7 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
               </LinkExternal>
               {minutesFileUrl && (
                 <LinkExternal href={minutesFileUrl}>
-                  Votes and Proceedings
+                  Minutes (Votes and Proceedings)
                 </LinkExternal>
               )}
             </span>

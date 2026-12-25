@@ -1059,7 +1059,7 @@ describe('getOfficeChartMergedText', () => {
           ],
         },
       ],
-      note: "Titles differ: Each one appears as Parliament's copy reads it. This site does not correct misspelt titles.",
+      note: "Titles differ: Each one appears as Parliament's website prints it. This site does not correct misspelt titles.",
     })
   })
 
@@ -1476,7 +1476,7 @@ describe('formatOfficeChartMisreadNote', () => {
         neighbour_side: OfficeMisreadNeighbourSide.BOTH,
       })
     ).toBe(
-      'Likely misprint: Parliament\'s copy reads "Prime Minister" at the sittings before and after.'
+      'Likely misprint: Parliament\'s website lists "Prime Minister" at the sittings before and after.'
     )
   })
 
@@ -1487,7 +1487,7 @@ describe('formatOfficeChartMisreadNote', () => {
         neighbour_side: OfficeMisreadNeighbourSide.BEFORE,
       })
     ).toBe(
-      'Likely misprint: Parliament\'s copy reads "Minister for National Development" at the sittings before.'
+      'Likely misprint: Parliament\'s website lists "Minister for National Development" at the sittings before.'
     )
   })
 
@@ -1498,7 +1498,7 @@ describe('formatOfficeChartMisreadNote', () => {
         neighbour_side: OfficeMisreadNeighbourSide.AFTER,
       })
     ).toBe(
-      'Likely misprint: Parliament\'s copy reads "Minister for Defence" at the sittings after.'
+      'Likely misprint: Parliament\'s website lists "Minister for Defence" at the sittings after.'
     )
   })
 
@@ -1522,7 +1522,7 @@ describe('formatOfficeChartMisreadNote', () => {
         legislativeAssemblyElectionYear: null,
       }).note
     ).toBe(
-      'Likely misprint: Parliament\'s copy reads "Prime Minister" at the sittings before and after.'
+      'Likely misprint: Parliament\'s website lists "Prime Minister" at the sittings before and after.'
     )
   })
 })
@@ -1534,7 +1534,7 @@ describe('formatOfficeChartNote', () => {
     neighbour_office_printed: 'Prime Minister',
     neighbour_side: OfficeMisreadNeighbourSide.BOTH,
   }
-  const MISREAD_NOTE = `Likely misprint: Parliament's copy reads "Prime Minister" at the sittings before and after.`
+  const MISREAD_NOTE = `Likely misprint: Parliament's website lists "Prime Minister" at the sittings before and after.`
 
   it('gives no note to a range with neither a misread nor a minutes title', () => {
     expect(

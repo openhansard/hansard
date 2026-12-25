@@ -8,8 +8,8 @@ interface TextDivisionNamesProps {
 
 function buildMinutesLabel(minutesSittingDate: string | null): string {
   return minutesSittingDate === null
-    ? 'Votes and Proceedings'
-    : `Votes and Proceedings, ${formatSittingDate(minutesSittingDate)}`
+    ? 'Minutes'
+    : `Minutes, ${formatSittingDate(minutesSittingDate)}`
 }
 
 function renderSource(division: ReportDivisionData) {
