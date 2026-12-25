@@ -8,6 +8,21 @@ import { linkOptions } from '@tanstack/react-router'
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-25',
+    tier: SiteChangeTier.MAJOR,
+    heading: 'Browse each Budget spending debate',
+    body: 'Each Budget spending debate from 1956 to 2026 now has a page. Select a name under Committee of Supply on a Budget page. Each page links to the debate and, where recorded, shows office holders who spoke and sums voted. From 2004, pages with subject headings list MPs and their subjects, each opening that part of the report. Most other pages list members who spoke.',
+    examples: [
+      {
+        label: 'Ministry of Trade and Industry, Budget 2026',
+        options: linkOptions({
+          to: '/budgets/$year/head-{$code}',
+          params: { year: '2026', code: 'v' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-25',
     tier: SiteChangeTier.MINOR,
     heading: 'Subject headings in Budget spending debates',
     body: 'Budget debates on each ministry\'s spending (Committee of Supply debates) now show printed subject headings between the paragraphs for 2012 to 2026. Debates from 2004 to 2011 already did. Search finds the headings too: "Better Public Transport Connection" in quotes matches that heading in the 12 April 2016 debate.',

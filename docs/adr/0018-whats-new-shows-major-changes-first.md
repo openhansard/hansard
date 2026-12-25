@@ -10,7 +10,7 @@ On 25 December 2026 Royce ruled that `/about/changes` opens on the changes that 
 
 **Left off.** Notes on rare cases, layout, rewording, policy text, speed work nobody measured on the live site, tests, and anything only crawlers see. Fixes to the text of the record or to who it credits go in the [corrections log](../corrections.md).
 
-A feature is major only when it is finished. It must work on a phone and a computer, be reachable from the page of its subject, and have nothing it promises left unbuilt. Until then each piece a reader can use is minor. The day the last piece ships, the feature gets one major entry with that date. The Budget pages are minor today because the pages for each ministry's spending are not built.
+A feature is major only when it is finished. It must work on a phone and a computer, be reachable from the page of its subject, and have nothing it promises left unbuilt. Until then each piece a reader can use is minor. The day the last piece ships, the feature gets one major entry with that date. The Budget pages were minor until 25 December 2026, when the pages for each ministry's spending shipped and the feature got its major entry.
 
 When a call is close, ask whether a reader would now do the job differently. If not, it is minor. The usability studies with stand-in readers are the best evidence, and an untested feature needs a stronger case. How long something took to build never counts, and neither does a place in the main menu.
 
