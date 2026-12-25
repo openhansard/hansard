@@ -372,7 +372,7 @@ export const WHO_SPOKE_READING_LINE_PX = 140
 // The share of the screen's height the list in the bar may take, as its max-h says
 export const WHO_SPOKE_BAR_LIST_SHARE = 0.4
 // Where a history entry keeps the scroll position Back returns to
-export const WHO_SPOKE_RETURN_STATE_KEY = 'whoSpokeReturnY'
+export const RETURN_SCROLL_STATE_KEY = 'whoSpokeReturnY'
 
 // The record prints the line in several short forms, some with stray punctuation, so a paragraph matches on its words
 export const QUESTION_PUT_AGREED_WORDINGS = new Set([

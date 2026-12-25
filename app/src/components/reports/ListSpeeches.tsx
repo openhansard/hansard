@@ -110,9 +110,11 @@ export function ListSpeeches({
   )
 
   const voteCountOrdinals = new Set(
-    [...report.divisions, ...report.division_notes].map(
-      (vote) => vote.count_line_ordinal
-    )
+    [
+      ...report.divisions,
+      ...report.division_notes,
+      ...(report.divisions_without_names ?? []),
+    ].map((vote) => vote.count_line_ordinal)
   )
 
   function renderPictures(pictures: ReportPictureData[] | undefined) {

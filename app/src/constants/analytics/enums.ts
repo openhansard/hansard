@@ -5,6 +5,7 @@ export enum AnalyticsEvent {
   MENU_LINK = 'menu-link',
   LIST_SUBPAGE_LINK = 'list-subpage-link',
   REPORT_HEADER_LINK = 'report-header-link',
+  REPORT_VOTE = 'report-vote',
   SEARCH_BUSY = 'search-busy',
   SEARCH_RATE_LIMITED = 'search-rate-limited',
   SEARCH_TIMED_OUT = 'search-timed-out',

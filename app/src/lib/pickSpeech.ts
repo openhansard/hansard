@@ -8,7 +8,7 @@ import type { WhoSpokeEntry } from '@/lib/whoSpoke'
 const SPEECH_GAP_PX = 8
 
 // NOTE: React does not render this attribute, so it stays through re-renders. A CSS animation plays once per element, so a second pick of the same turn rewinds it to show the fade again.
-function markPickedParagraph(paragraph: HTMLElement) {
+export function markPickedParagraph(paragraph: HTMLElement) {
   for (const marked of document.querySelectorAll(
     `[${PICKED_PARAGRAPH_ATTRIBUTE}]`
   )) {

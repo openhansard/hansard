@@ -45,9 +45,11 @@ import {
   placeReportLinks,
 } from '@/lib/reportLinks'
 import { formatReportPageTitle } from '@/lib/reportTitle'
+import { listenForReturnToPlace } from '@/lib/returnToPlace'
 import { isNotFoundError, isTextPublished } from '@/lib/utils'
 import { getWhoSpokeEntries, isWhoSpokeShown } from '@/lib/whoSpoke'
 import { createFileRoute } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { z } from 'zod'
 
 const reportSearchSchema = z.object({
@@ -136,6 +138,7 @@ export const Route = createFileRoute('/reports/$reportSlug')({
     } = useGetReportLinks({ report_slug: reportSlug })
     const { data: attachedFilesResponse, isLoading: isLoadingAttachedFiles } =
       useGetReportAttachedFiles({ report_slug: reportSlug })
+    useEffect(listenForReturnToPlace, [])
     useDocumentTitle(
       data &&
         `${formatReportPageTitle(data)}, ${formatSittingDate(data.sitting_date)}`

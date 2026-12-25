@@ -1,4 +1,4 @@
-import { WHO_SPOKE_RETURN_STATE_KEY } from '@/constants/reports/constants'
+import { RETURN_SCROLL_STATE_KEY } from '@/constants/reports/constants'
 
 export function replaceAddressWithLink(link: string): void {
   const { pathname, search, hash } = new URL(link)
@@ -27,7 +27,7 @@ export function pushAddressWithReturn(
   try {
     History.prototype.replaceState.call(
       history,
-      { ...history.state, [WHO_SPOKE_RETURN_STATE_KEY]: window.scrollY },
+      { ...history.state, [RETURN_SCROLL_STATE_KEY]: window.scrollY },
       '',
       returnAddress
     )
@@ -35,7 +35,7 @@ export function pushAddressWithReturn(
       history,
       {
         ...history.state,
-        [WHO_SPOKE_RETURN_STATE_KEY]: undefined,
+        [RETURN_SCROLL_STATE_KEY]: undefined,
         key: entryKey,
         __TSR_key: entryKey,
         __TSR_index: (history.state?.__TSR_index ?? 0) + 1,

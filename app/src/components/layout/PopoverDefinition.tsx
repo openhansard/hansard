@@ -4,6 +4,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { LINK_CLASS_NAME } from '@/constants/constants'
+import { POPOVER_COLLISION_PADDING } from '@/constants/reports/constants'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -24,6 +25,7 @@ interface PopoverDefinitionProps {
   heading?: DefinitionHeading
   termsLink?: TermsLink
   footer?: ReactNode
+  lead?: ReactNode
   className?: string
 }
 
@@ -36,6 +38,7 @@ export function PopoverDefinition({
   heading,
   termsLink,
   footer,
+  lead,
   className,
 }: PopoverDefinitionProps) {
   return (
@@ -56,8 +59,15 @@ export function PopoverDefinition({
       <PopoverContent
         align="start"
         hideWhenDetached
-        className="w-72 space-y-2 text-sm"
+        collisionPadding={lead ? POPOVER_COLLISION_PADDING : undefined}
+        className={cn(
+          'w-72 space-y-2 text-sm',
+          // A long list of links scrolls inside the panel
+          lead &&
+            'max-h-(--radix-popover-content-available-height) overflow-y-auto'
+        )}
       >
+        {lead}
         {heading && (
           <div>
             <p className="font-medium">{heading.title}</p>

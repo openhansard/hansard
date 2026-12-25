@@ -1,10 +1,7 @@
 import { BarWhoSpoke } from '@/components/reports/BarWhoSpoke'
 import { ColumnWhoSpoke } from '@/components/reports/ColumnWhoSpoke'
 import { IconWhoSpoke } from '@/components/reports/IconWhoSpoke'
-import {
-  WHO_SPOKE_COLUMN_QUERY,
-  WHO_SPOKE_RETURN_STATE_KEY,
-} from '@/constants/reports/constants'
+import { WHO_SPOKE_COLUMN_QUERY } from '@/constants/reports/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useReadingPlace } from '@/hooks/useReadingPlace'
 import { setOpenWhoSpokeList, useWhoSpoke } from '@/hooks/useWhoSpoke'
@@ -13,13 +10,6 @@ import { cn } from '@/lib/utils'
 import type { WhoSpokeEntry } from '@/lib/whoSpoke'
 import { useRouter } from '@tanstack/react-router'
 import { useEffect, type ReactNode } from 'react'
-
-// The router reads nothing new on Back, so the place is restored here, after its own scroll
-function returnToPlace(event: PopStateEvent) {
-  const scrollY = event.state?.[WHO_SPOKE_RETURN_STATE_KEY]
-  if (typeof scrollY !== 'number') return
-  requestAnimationFrame(() => window.scrollTo(0, scrollY))
-}
 
 interface SectionWhoSpokeProps {
   entries: WhoSpokeEntry[]
@@ -42,10 +32,8 @@ export function SectionWhoSpoke({
   )
   const isColumnShown = hasColumn && !isHidden
   const isIconShown = hasColumn && isHidden && isPastActions
-  useEffect(function listenForBack() {
-    window.addEventListener('popstate', returnToPlace)
+  useEffect(function closeListOnLeave() {
     return function leaveReport() {
-      window.removeEventListener('popstate', returnToPlace)
       setOpenWhoSpokeList(null)
     }
   }, [])

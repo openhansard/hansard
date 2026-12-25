@@ -7,6 +7,7 @@ import { ButtonCopyCitation } from '@/components/reports/ButtonCopyCitation'
 import { ButtonWhoSpoke } from '@/components/reports/ButtonWhoSpoke'
 import { ListReportMetadata } from '@/components/reports/ListReportMetadata'
 import { PopoverReportType } from '@/components/reports/PopoverReportType'
+import { PopoverReportVotes } from '@/components/reports/PopoverReportVotes'
 import { PopoverTimeline } from '@/components/reports/PopoverTimeline'
 import { PopoverTimelineDebate } from '@/components/reports/PopoverTimelineDebate'
 import { TextAskedBy } from '@/components/reports/TextAskedBy'
@@ -60,8 +61,9 @@ export function SectionReportHeader({
     >
       <BreadcrumbReport sittingDate={report.sitting_date} />
       <div className={REPORT_HEADER_MAIN_CLASS_NAME}>
-        <div className="mb-0.5 flex">
+        <div className="mb-0.5 flex flex-wrap gap-2">
           <PopoverReportType reportType={report.report_type} />
+          <PopoverReportVotes report={report} />
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <h1 tabIndex={-1} className={PAGE_TITLE_CLASS_NAME}>

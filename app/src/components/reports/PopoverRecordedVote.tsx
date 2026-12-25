@@ -11,11 +11,13 @@ import type { ReactNode } from 'react'
 
 interface PopoverRecordedVoteProps {
   children: ReactNode
+  lead?: ReactNode
   className?: string
 }
 
 export function PopoverRecordedVote({
   children,
+  lead,
   className,
 }: PopoverRecordedVoteProps) {
   return (
@@ -24,6 +26,7 @@ export function PopoverRecordedVote({
         title: RECORDED_VOTE_LABEL,
         note: RECORDED_VOTE_OFFICIAL_NOTE,
       }}
+      lead={lead}
       definition={DIVISION_DEFINITION}
       footer={
         <Link to="/divisions" className={LINK_CLASS_NAME}>
