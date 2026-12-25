@@ -823,6 +823,8 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "<p>In reports from 1955 to 2011, random checks found mistakes in 0.07% of "
         "paragraphs. For 2011 to 2025, the figure was 0.02%.</p>"
     ) in lines
+    division_line = lines.index('<dt id="division">Recorded vote</dt>')
+    assert lines[division_line + 1] == "<dd>Parliament calls this a division.</dd>"
     assert (
         "<p>These are the archive&#x27;s words for its records and its 23 types of "
         "report.</p>"

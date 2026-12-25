@@ -2,7 +2,10 @@ import type { ReportDivisionData } from '@/api/reports/getReport'
 import { TextDivisionQuestion } from '@/components/divisions/TextDivisionQuestion'
 import { RowDivisionVotes } from '@/components/reports/RowDivisionVotes'
 import { TextDivisionNames } from '@/components/reports/TextDivisionNames'
-import { LINK_CLASS_NAME } from '@/constants/constants'
+import {
+  LINK_CLASS_NAME,
+  RECORDED_VOTE_OFFICIAL_NOTE,
+} from '@/constants/constants'
 import { ALL_DIVISIONS_LINK_LABEL } from '@/constants/divisions/constants'
 import { DivisionVoteListSource } from '@/constants/divisions/enums'
 import type { ReportType } from '@/constants/reports/enums'
@@ -59,6 +62,8 @@ export function ChartDivisionVotes({
           )}
           {hasDivisionsLink && (
             <p className="text-muted-foreground mt-3 text-sm leading-5">
+              {RECORDED_VOTE_OFFICIAL_NOTE}
+              <br />
               <Link to="/divisions" className={LINK_CLASS_NAME}>
                 {ALL_DIVISIONS_LINK_LABEL}
               </Link>

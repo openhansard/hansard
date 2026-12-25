@@ -153,7 +153,7 @@ function getReportTypesWithDivisions(divisions: DivisionData[]): ReportType[] {
 export const Route = createFileRoute('/divisions')({
   validateSearch: divisionsSearchSchema,
   component: function PageDivisions() {
-    useDocumentTitle('Divisions')
+    useDocumentTitle('Recorded votes')
     const { title, parliament, from, to, type, noes, abstentions } =
       Route.useSearch()
     const navigate = useNavigate()
@@ -241,12 +241,16 @@ export const Route = createFileRoute('/divisions')({
             {shownDivisions.length === 0 ? (
               <NoticeEmpty
                 icon={Vote}
-                title="No divisions match these filters"
+                title="No votes match these filters"
                 description="Try fewer filters or a different spelling."
               />
             ) : (
               <p className="text-muted-foreground text-sm">
-                {formatCount(shownDivisions.length, 'division', 'divisions')}
+                {formatCount(
+                  shownDivisions.length,
+                  'recorded vote',
+                  'recorded votes'
+                )}
               </p>
             )}
           </div>
@@ -302,7 +306,8 @@ export const Route = createFileRoute('/divisions')({
     return (
       <div className="space-y-8">
         <PageHeader
-          title="Divisions"
+          title="Recorded votes"
+          description="Parliament calls these divisions."
           titleAction={<ButtonCopyLink path="/divisions" />}
           breadcrumb={
             <Breadcrumb>
@@ -314,7 +319,7 @@ export const Route = createFileRoute('/divisions')({
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
-                  <BreadcrumbPage>Divisions</BreadcrumbPage>
+                  <BreadcrumbPage>Recorded votes</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>

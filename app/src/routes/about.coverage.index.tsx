@@ -27,6 +27,8 @@ import {
   QUESTION_DEFINITION,
   QUESTION_PUT_AGREED_DEFINITION,
   QUESTION_PUT_AGREED_LINE,
+  RECORDED_VOTE_LABEL,
+  RECORDED_VOTE_OFFICIAL_NOTE,
   REVISED_EDITION_DEFINITION,
   SECTION_HEADING_CLASS_NAME,
   SECTION_HEADING_ROW_CLASS_NAME,
@@ -367,8 +369,11 @@ export const Route = createFileRoute('/about/coverage/')({
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
                 <dt id="division" className={TERM_CLASS_NAME}>
-                  Division
+                  {RECORDED_VOTE_LABEL}
                 </dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  {RECORDED_VOTE_OFFICIAL_NOTE}
+                </dd>
                 <dd className={DEFINITION_CLASS_NAME}>{DIVISION_DEFINITION}</dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>

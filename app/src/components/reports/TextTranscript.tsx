@@ -3,6 +3,7 @@ import {
   PopoverDefinition,
 } from '@/components/layout/PopoverDefinition'
 import { TextAttachedFileNoteMarkers } from '@/components/layout/TextAttachedFileNoteMarkers'
+import { PopoverRecordedVote } from '@/components/reports/PopoverRecordedVote'
 import { TextHighlightSegments } from '@/components/reports/TextHighlighted'
 import { TRANSCRIPT_APPEARANCE_CLASS_NAME } from '@/constants/appearance/constants'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
@@ -15,6 +16,7 @@ import { useLostCharacterNotes } from '@/hooks/useLostCharacterNotes'
 import type { TranscriptNoteMarker } from '@/lib/attachedFiles'
 import { splitTranscriptByLinksAndNoteMarkers } from '@/lib/attachedFiles'
 import { splitPiecesByHighlight } from '@/lib/highlight'
+import { splitAtRecordedVoteWord } from '@/lib/recordedVoteWord'
 import type { TranscriptLinkRange } from '@/lib/reportLinks'
 import type { TranscriptSegment } from '@/lib/transcript'
 import { parseTranscriptInline } from '@/lib/transcript'
@@ -57,11 +59,16 @@ export function TextTranscript({
     transcriptStyle === TranscriptStyle.QUOTED ||
     transcriptStyle === TranscriptStyle.STAGE_DIRECTION
 
-  const parts = splitTranscriptByLinksAndNoteMarkers(
+  const markedParts = splitTranscriptByLinksAndNoteMarkers(
     segments,
     linkRanges,
     noteMarkers
   )
+  // A paragraph with a definition of its own is one button already, and a button can't hold another
+  const { parts, wordSegment, tailSegment } =
+    definition === undefined
+      ? splitAtRecordedVoteWord(markedParts)
+      : { parts: markedParts }
   const partSegments = parts.flatMap((part) => part.segments)
   const highlightSegments = splitPiecesByHighlight(
     partSegments.map((segment) => segment.text),
@@ -80,7 +87,26 @@ export function TextTranscript({
     ])
   )
 
-  function renderSegment(segment: TranscriptSegment, index: number) {
+  function renderSegment(segment: TranscriptSegment, index: number): ReactNode {
+    // NOTE: drawn with the word before it, so the line can't break between them
+    if (segment === tailSegment) return null
+    if (segment === wordSegment) {
+      return (
+        <span key={index} className="whitespace-nowrap">
+          {/* NOTE: inline-block, because copied text gets a line break on either side of an inline-flex button. */}
+          <PopoverRecordedVote className="inline-block">
+            <span className={DEFINED_TERM_CLASS_NAME}>
+              {styleSegment(segment, index)}
+            </span>
+          </PopoverRecordedVote>
+          {tailSegment && styleSegment(tailSegment, index + 1)}
+        </span>
+      )
+    }
+    return styleSegment(segment, index)
+  }
+
+  function styleSegment(segment: TranscriptSegment, key: number) {
     const text = (
       <TextHighlightSegments
         segments={segmentToHighlightSegments.get(segment) ?? []}
@@ -88,12 +114,12 @@ export function TextTranscript({
       />
     )
     if (segment.kind === TranscriptSegmentKind.BOLD) {
-      return <strong key={index}>{text}</strong>
+      return <strong key={key}>{text}</strong>
     }
     if (segment.kind === TranscriptSegmentKind.ITALIC) {
-      return <em key={index}>{text}</em>
+      return <em key={key}>{text}</em>
     }
-    return <span key={index}>{text}</span>
+    return <span key={key}>{text}</span>
   }
 
   const transcriptText = parts.map((part, partIndex) => {

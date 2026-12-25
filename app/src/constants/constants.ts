@@ -41,8 +41,12 @@ export const TEXT_NOT_IN_ARCHIVE_LABEL = 'Text not in this archive'
 export const ABSENCE_DEFINITION =
   'The attendance list marks the member as absent for a sitting. Leave and official duties are two of many reasons for absence.'
 
+export const RECORDED_VOTE_LABEL = 'Recorded vote'
+
+export const RECORDED_VOTE_OFFICIAL_NOTE = 'Parliament calls this a division.'
+
 export const DIVISION_DEFINITION =
-  "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A division is required for changes to the Constitution."
+  "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A recorded vote is required for changes to the Constitution."
 
 export const QUESTION_PUT_AGREED_LINE = 'Question put, and agreed to.'
 

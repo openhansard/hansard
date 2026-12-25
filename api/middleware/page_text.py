@@ -462,8 +462,8 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             ),
             (
                 "division",
-                "Division",
-                "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A division is required for changes to the Constitution.",
+                "Recorded vote",
+                "A vote in which each MP's vote is recorded by name. An MP can challenge the Chair's view of the result and call for one with support from at least four other MPs. A recorded vote is required for changes to the Constitution.",
             ),
             (
                 "question-put-and-agreed-to",
@@ -756,7 +756,7 @@ _HOW_PARLIAMENT_WORKS_VOTING_PARAGRAPHS = (
         None,
     ),
     (
-        "An MP may call for a division with support from at least four other MPs. A division records how each MP voted: Aye, No, or abstained. An MP may also have their dissent recorded by name without a division.",
+        "An MP may call for a division (recorded vote) with support from at least four other MPs. A division records how each MP voted: Aye, No, or abstained. An MP may also have their dissent recorded by name without a division.",
         (),
         None,
     ),
@@ -2060,6 +2060,10 @@ def _get_coverage_gaps_lines() -> list[str]:
     ]
 
 
+# NOTE: the same as RECORDED_VOTE_OFFICIAL_NOTE in app/src/constants/constants.ts
+_COVERAGE_TERM_ID_TO_NOTE = {"division": "Parliament calls this a division."}
+
+
 def _get_coverage_term_lines(terms: tuple[tuple[str, str, str], ...]) -> list[str]:
     return [
         "<dl>",
@@ -2068,6 +2072,11 @@ def _get_coverage_term_lines(terms: tuple[tuple[str, str, str], ...]) -> list[st
             for term_id, term, definition_html in terms
             for line in (
                 f'<dt id="{escape(term_id)}">{escape(term)}</dt>',
+                *(
+                    [f"<dd>{escape(_COVERAGE_TERM_ID_TO_NOTE[term_id])}</dd>"]
+                    if term_id in _COVERAGE_TERM_ID_TO_NOTE
+                    else []
+                ),
                 f"<dd>{definition_html}</dd>",
             )
         ],

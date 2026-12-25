@@ -2,7 +2,7 @@ import { DivisionVoteChoice } from '@/constants/divisions/enums'
 
 export const UNMATCHED_NAMES_LABEL = 'Names not matched to members'
 
-export const ALL_DIVISIONS_LINK_LABEL = 'All divisions'
+export const ALL_DIVISIONS_LINK_LABEL = 'All recorded votes'
 
 export const UNCERTAIN_PARTY_NOTE =
   "Party uncertain: This row's vote count could be off. The official record doesn't list parties on votes and doesn't always record when a member joined or left a party."

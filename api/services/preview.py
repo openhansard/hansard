@@ -164,7 +164,7 @@ _CHANGES_TITLE = "What's new"
 _AI_ASSISTANTS_TITLE = "AI assistants"
 _MINISTRIES_TITLE = "Ministries"
 _ORGANISATIONS_TITLE = "Organisations"
-_DIVISIONS_TITLE = "Divisions"
+_DIVISIONS_TITLE = "Recorded votes"
 _SEATS_TITLE = "Seats"
 # NOTE: useDocumentTitle in the app joins a Seats page's title parts with the same separator, so the two titles agree
 _TITLE_PART_SEPARATOR = " · "
@@ -229,8 +229,7 @@ _AI_ASSISTANTS_DESCRIPTION = (
     "Connect Open Hansard to an AI assistant such as Claude or ChatGPT."
 )
 _DIVISIONS_DESCRIPTION = (
-    "Every division in the archive, a vote recorded by name, with its counts "
-    "and report."
+    "Every recorded vote in the archive, with its counts and report."
 )
 _SEATS_DESCRIPTION_PREFIX = "Opened: "
 _SPEECH_ORDINAL_PARAMETER = "s"

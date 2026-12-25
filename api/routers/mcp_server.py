@@ -95,14 +95,14 @@ _GET_ACT_DESCRIPTION = (
 )
 _GET_REPORT_DESCRIPTION = (
     "Returns one report by its slug: a debate, an answer, a statement or a Bill reading. "
-    "It holds the paragraphs with their speaker labels as printed, the divisions, pictures and Bill links, "
+    "It holds the paragraphs with their speaker labels as printed, the recorded votes, pictures and Bill links, "
     "and the previous and next report of its sitting. "
     "For a Bill reading, bill also names the Bill that lapsed before it (lapsed_bills) or, on a lapsed Bill's "
     "report, the Bill that passed in its place (passed_bill). A long report runs to hundreds of kilobytes, "
     "so the paragraphs come a page at a time: first_ordinal is the ordinal to start at (ordinals count up from 1) "
     "and paragraph_count the number of paragraphs, 40 by default and 50 at most. "
     "paragraph_total is the report's whole paragraph count and next_first_ordinal is where the next page starts, null on the last page. "
-    "Pictures and divisions are those printed after a paragraph on the page. "
+    "Pictures and recorded votes are those printed after a paragraph on the page. "
     "With speech_ordinal and speech_anchor from a search result, speech_link says whether that paragraph link "
     "still points at the same words; the check covers the whole report, whichever page is returned."
     + _RECORD_NOTE

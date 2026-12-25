@@ -11,7 +11,7 @@ export function NoticeErrorDivisions({
 }: NoticeErrorDivisionsProps) {
   return (
     <NoticeError
-      title="Couldn't load the divisions"
+      title="Couldn't load the recorded votes"
       description="Try again in a moment."
       onRetry={onRetry}
       isRetrying={isRetrying}

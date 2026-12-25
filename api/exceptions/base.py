@@ -174,8 +174,8 @@ ERRORS: Final[Mapping[ErrorCode, ErrorSpec]] = {
     ),
     ErrorCode.DIVISION_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND,
-        "Division not found.",
-        "Division or report not found.",
+        "Recorded vote not found.",
+        "Recorded vote or report not found.",
     ),
     ErrorCode.BUDGET_NOT_FOUND: ErrorSpec(
         status.HTTP_404_NOT_FOUND,

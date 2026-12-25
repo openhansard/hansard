@@ -1,11 +1,6 @@
-import {
-  DEFINED_TERM_CLASS_NAME,
-  PopoverDefinition,
-} from '@/components/layout/PopoverDefinition'
+import { DEFINED_TERM_CLASS_NAME } from '@/components/layout/PopoverDefinition'
 import { BadgeDivision } from '@/components/reports/BadgeDivision'
-import { DIVISION_DEFINITION, LINK_CLASS_NAME } from '@/constants/constants'
-import { ALL_DIVISIONS_LINK_LABEL } from '@/constants/divisions/constants'
-import { Link } from '@tanstack/react-router'
+import { PopoverRecordedVote } from '@/components/reports/PopoverRecordedVote'
 
 interface PopoverDivisionProps {
   divisionCount: number
@@ -13,18 +8,11 @@ interface PopoverDivisionProps {
 
 export function PopoverDivision({ divisionCount }: PopoverDivisionProps) {
   return (
-    <PopoverDefinition
-      definition={DIVISION_DEFINITION}
-      footer={
-        <Link to="/divisions" className={LINK_CLASS_NAME}>
-          {ALL_DIVISIONS_LINK_LABEL}
-        </Link>
-      }
-    >
+    <PopoverRecordedVote>
       <BadgeDivision
         divisionCount={divisionCount}
         className={DEFINED_TERM_CLASS_NAME}
       />
-    </PopoverDefinition>
+    </PopoverRecordedVote>
   )
 }

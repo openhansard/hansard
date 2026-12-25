@@ -13,9 +13,15 @@ interface TermsLink {
   hash: string
 }
 
+interface DefinitionHeading {
+  title: string
+  note: string
+}
+
 interface PopoverDefinitionProps {
   children: ReactNode
   definition: string
+  heading?: DefinitionHeading
   termsLink?: TermsLink
   footer?: ReactNode
   className?: string
@@ -27,6 +33,7 @@ export const DEFINED_TERM_CLASS_NAME =
 export function PopoverDefinition({
   children,
   definition,
+  heading,
   termsLink,
   footer,
   className,
@@ -47,6 +54,12 @@ export function PopoverDefinition({
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 space-y-2 text-sm">
+        {heading && (
+          <div>
+            <p className="font-medium">{heading.title}</p>
+            <p className="text-muted-foreground">{heading.note}</p>
+          </div>
+        )}
         <p>{definition}</p>
         {termsLink && (
           <Link

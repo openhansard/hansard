@@ -182,7 +182,7 @@ export function FormFilterDivisions({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={FILTER_ALL}>All divisions</SelectItem>
+          <SelectItem value={FILTER_ALL}>All recorded votes</SelectItem>
           <SelectItem value={DivisionCountFilter.WITH}>With Noes</SelectItem>
           <SelectItem value={DivisionCountFilter.WITHOUT}>
             Without Noes
@@ -200,7 +200,7 @@ export function FormFilterDivisions({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={FILTER_ALL}>All divisions</SelectItem>
+          <SelectItem value={FILTER_ALL}>All recorded votes</SelectItem>
           <SelectItem value={DivisionCountFilter.WITH}>
             With abstentions
           </SelectItem>
@@ -218,7 +218,7 @@ export function FormFilterDivisions({
   return (
     <div
       role="search"
-      aria-label="Division filters"
+      aria-label="Recorded vote filters"
       className="flex flex-col gap-4"
     >
       {titleField}
