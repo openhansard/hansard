@@ -22,7 +22,7 @@ export function NoticeCountActs({
         <NoticeEmpty
           icon={SearchX}
           title="No current Acts match"
-          description={`${formatCount(repealedCount, 'repealed Act matches', 'repealed Acts match')}.`}
+          description={`${formatCount(repealedCount, 'Act no longer in force matches', 'Acts no longer in force match')}.`}
           action={
             <Button variant="outline" asChild>
               <Link
@@ -33,7 +33,7 @@ export function NoticeCountActs({
                 })}
                 resetScroll={false}
               >
-                Show repealed Acts
+                Show Acts no longer in force
               </Link>
             </Button>
           }

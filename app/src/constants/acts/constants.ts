@@ -26,7 +26,7 @@ export const SEARCH_ACT_REPORTS_LABEL = 'Search the reports on this Act'
 
 export const ACT_STATUS_LABELS: Record<ActStatus, string> = {
   [ActStatus.CURRENT]: 'Current',
-  [ActStatus.REPEALED]: 'Repealed',
+  [ActStatus.REPEALED]: 'No longer in force',
 }
 
 export const ACT_EVENT_KIND_LABELS: Record<ActEventKind, string> = {
