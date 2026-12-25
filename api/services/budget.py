@@ -420,19 +420,23 @@ def _get_totals(
     ]
 
 
+# NOTE: a line's period comes first. A report's is read where no line prints one, as in 2006, whose totals are missing
 def _get_period_printed(
     budget_reports: list[BudgetReport],
     sprs_report_id_to_lines: dict[str, list[BudgetLine]],
 ) -> Optional[str]:
-    return next(
-        (
-            line.period_printed
-            for budget_report in budget_reports
-            for line in sprs_report_id_to_lines.get(budget_report.sprs_report_id, [])
-            if line.period_printed is not None
-        ),
-        None,
-    )
+    periods_printed_by_lines = [
+        line.period_printed
+        for budget_report in budget_reports
+        for line in sprs_report_id_to_lines.get(budget_report.sprs_report_id, [])
+        if line.period_printed is not None
+    ]
+    periods_printed_by_reports = [
+        budget_report.period_printed
+        for budget_report in budget_reports
+        if budget_report.period_printed is not None
+    ]
+    return next(iter(periods_printed_by_lines + periods_printed_by_reports), None)
 
 
 def _get_supply_bill_report_ids(budget_reports: list[BudgetReport]) -> list[str]:

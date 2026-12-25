@@ -48,6 +48,7 @@ class _World:
         financial_year: int = _YEAR,
         is_on_account: bool = False,
         title: Optional[str] = None,
+        period_printed: Optional[str] = None,
     ) -> None:
         row_id = len(self.reports) + 1
         self.reports.append(
@@ -72,6 +73,7 @@ class _World:
                 head_code=head_code,
                 is_on_account=is_on_account,
                 sprs_report_id=report_key + "#",
+                period_printed=period_printed,
             )
         )
 
@@ -1225,3 +1227,33 @@ def test_only_a_misprinted_figure_is_marked(monkeypatch: pytest.MonkeyPatch) -> 
         True,
         False,
     ]
+
+
+@pytest.mark.parametrize(
+    ("line_period_printed", "period_printed"),
+    [("the line's period", "the line's period"), (None, "the report's period")],
+)
+def test_a_reports_period_is_read_only_where_no_line_prints_one(
+    monkeypatch: pytest.MonkeyPatch,
+    line_period_printed: Optional[str],
+    period_printed: str,
+) -> None:
+    world = _World()
+    world.add_report(
+        "estimates",
+        BudgetReportKind.ESTIMATES,
+        1,
+        period_printed="the report's period",
+    )
+    world.add_report("debate", BudgetReportKind.HEAD_DEBATE, 2, head_code="R")
+    world.add_line(
+        "debate",
+        BudgetLineKind.HEAD_VOTE,
+        "R",
+        "R",
+        period_printed=line_period_printed,
+    )
+
+    budget = _get_budget(world, monkeypatch)
+
+    assert budget.period_printed == period_printed

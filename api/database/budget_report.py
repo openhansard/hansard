@@ -18,3 +18,4 @@ class BudgetReport(SQLModel, table=True):
     head_code: Optional[str] = None
     is_on_account: bool
     sprs_report_id: str
+    period_printed: Optional[str] = None

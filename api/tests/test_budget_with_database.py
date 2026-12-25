@@ -21,7 +21,7 @@ _TEMPORARY_TABLE_STATEMENTS = (
     "CREATE TEMPORARY TABLE speech (LIKE public.speech INCLUDING DEFAULTS)",
     "CREATE TEMPORARY TABLE budget_report (id integer, financial_year integer, "
     "kind text, body_printed text, head_code text, is_on_account boolean, "
-    "sprs_report_id text)",
+    "sprs_report_id text, period_printed text)",
     "CREATE TEMPORARY TABLE budget_line (id integer, ordinal integer, "
     "position integer, kind text, side text, head_printed text, head_code text, "
     "amount_printed text, flag text, paper_printed text, period_printed text, "
