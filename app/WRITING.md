@@ -11,9 +11,9 @@ When a rule makes a passage read awkwardly, first rewrite the passage so it keep
 - Keep every fact, figure, date, name, and link target. Don't add a claim that the text you were given doesn't already make. When rule 3 or rule 9 asks for a who, a when, or a scope that the text doesn't state, don't supply it from memory. List the question in your reply instead.
 - Keep Parliament's own words exactly as the record prints them, including any quote from a debate.
 - Keep these words as they are, because each one names something specific: the archive's terms (Person, Membership, Speaker label, Presiding officer, Report, Sitting, Paragraph), the labels in the header and footer, and the names of each era, such as Legislative Assembly and Yang di-Pertuan Negara. A count of paragraphs stays "paragraphs" and never becomes "speeches".
-- Leave the four-language paragraphs on About untouched, the English included. The four paragraphs carry the same facts at about the same length, so changing one means rewriting and measuring all four.
+- The four-language paragraphs on About carry the same facts at about the same length. Changing one means rewriting and measuring all four. Royce opened them to rewriting on 25 Dec 2026.
 - Keep every `{...}` placeholder in the text. Text inside a condition such as `{CONTACT_EMAIL && (...)}` is hidden when the value is empty, so the sentences around it must still read without it.
-- On Home and About, you may cut words but add no new sentence. Royce wants both pages minimal: "I like the minimalism of our current website. This adds more stuff to our front page which I am quite opposed to." (14 Nov 2026)
+- Home and each index page may carry one plain line under the title that says what the page holds. Beyond that line, add no new sentence to Home or About, except the one on About that names Royce (see Voice). Royce allowed the line on 25 Dec 2026. He still wants both pages minimal: "I like the minimalism of our current website. This adds more stuff to our front page which I am quite opposed to." (14 Nov 2026)
 - Keep URLs, section anchors, and layout. You change words only.
 - If you cut a fact from a page, list it in your reply with the page it belongs on, usually Coverage, so it can move there instead of being lost.
 - When a brief or a pass would reorder, cut or merge a sentence Royce wrote, in a ruling's comment or in chat, it names that sentence and holds it for him as an item. The mechanics (Oxford comma, quotes, spelling) still apply to his words, as he ruled on 30 Nov 2026 for the Support refund paragraph. On 3 Dec 2026 a Policies rewrite reordered and cut his 2 Dec text under approved structural advice that never named his sentences.
@@ -115,9 +115,9 @@ Being accurate doesn't earn a detail its place. Keep a detail because it helps t
 
 The same test applies to labels. "Official record, on Parliament's site (opens in a new tab)" became "Official Report", because "Parliament's site is implied" (14 Nov 2026). Keep "(opens in a new tab)" as hidden screen-reader text, because a link that opens a new tab must say so in its accessible name.
 
-### 5. Say how many, then mark each item and the end
+### 5. Show how a section is built when the reader can't see it
 
-When a section covers several kinds of a thing or several ways to do something, say how many before the first one. When paragraphs make up a complete set that the section has announced, open each with "First," "Second," and so on, and give every item its marker. When a page already ends on a summary, open that sentence with a word that says so, such as "In all,". Don't add a summary the page doesn't have.
+This principle is optional. Royce ruled it so on 25 Dec 2026, after five test readers said that counts and markers on every section read like a school essay. Say how many kinds or ways there are when that helps a reader follow what comes next. Don't count a list the reader can already see. Use "First," and "Second," only when two long paragraphs would otherwise read as one point, and then give every item its marker. A closing summary needs no "In all,". Don't add a summary the page doesn't have.
 
 > "Start by declaring that there are 3 types of MPs. This creates a mental model for readers for what will be covered in this section, making the rest easier to read" (14 Nov 2026)
 
@@ -205,12 +205,13 @@ Reversed, the rule reads as a limitation with an excuse attached. An admission t
 
 ### Sentences
 
-- Split a sentence where a second idea is added after a comma, and keep the linking word ("because", "but", "so") when you split. One shape stays whole: an admission and its consequence joined by "and", as in "I have political views of my own, and they would inevitably influence any analysis I published." Split there, the first clause reads as biography and the second as a separate announcement. "So" and "because" still split.
+- Split a sentence when it is hard to read aloud in one breath, or when a reader has to go back to its start. Otherwise leave it whole. A comma is no reason to split. A row of very short sentences is as hard to read as one long one, so join sentences that belong together with "because", "but", "so", or "and". A sentence with no comma can still be too dense: look for clauses packed inside clauses. Royce ruled this on 25 Dec 2026, in place of "short sentences" (2 Dec 2026, round 85).
   > "Shorter sentences. We can do a fullstop here and then continue the explanation" (14 Nov 2026, on a 41-word sentence)
   - Before: "Most MPs are elected at a general election, either alone for a Single Member Constituency (SMC) or, since 1988, as a team for a Group Representation Constituency (GRC), where at least one of the team must come from a minority community."
   - After: "Elected MPs win seats at a general election or a by-election. Each represents a Single Member Constituency (SMC) or, as part of a team, a Group Representation Constituency (GRC). A GRC team includes at least one member of a minority community."
 - In interface text, keep to one idea per sentence. On AutomationHub, on 4 Nov 2026, he called a prompt that chained three clauses "very clunky".
-- Short sentences are the one rule for all site copy, explanatory pages included. Royce ruled it on 2 Dec 2026 (round 85, "short sentences"). No allowance remains for long sentences.
+  - Before: "Ministers answer questions. The Speaker and Deputy Speakers run sittings. So members in those roles ask few or none."
+  - After: "Ministers answer questions, and the Speaker and Deputy Speakers run sittings, so members in those roles ask few or none."
 
 ### Commas and punctuation
 
@@ -221,7 +222,10 @@ Reversed, the rule reads as a limitation with an excuse attached. An admission t
   > "is assents the same thing as gives approval? If so, "or" is the wrong word to use here" (14 Nov 2026)
   - Before: "Once the President assents, or gives approval, a Bill becomes an Act."
   - After: "Once the President approves a Bill, it becomes an Act."
-- House rules, repeated from `app/STYLE.md` so this guide stands alone: no em dashes, and no en dash used as one; straight quotes; sentence case for headings, buttons, and page titles, with no full stop at the end; no "please", "sorry", or exclamation marks.
+- Brackets are fine for a short date or a plain meaning that is quicker to read in place, such as "(as of 13 November 2026)" or "(proposed law)". Keep them to a few words. Royce ruled this on 25 Dec 2026.
+- An em dash is allowed in page prose, rarely, where a comma, a full stop, or brackets would read worse. Interface text has none. Never use an en dash as one. Royce ruled this on 25 Dec 2026.
+- "Please" and "sorry" stay out of interface text. They are fine, used lightly, where one person asks another for something, such as a takedown request, an error report, or the sponsorship rules. Royce ruled this on 25 Dec 2026.
+- House rules, repeated from `app/STYLE.md` so this guide stands alone: straight quotes; sentence case for headings, buttons, and page titles, with no full stop at the end; no exclamation marks.
 
 ### Footnotes
 
@@ -241,7 +245,7 @@ Royce ruled the first three on 14 Nov 2026. The fourth repeats `app/STYLE.md`.
 - Terms on Coverage stays the one glossary of the archive's words.
 - An explanatory page defines a term of Parliament, the law, or the archive the first time it uses it, in that sentence or the next (rule 2). Web words and named services take the lighter treatment rule 2 gives them.
 - Any other page a lay reader sees, such as Home, uses a plain word in place of a term it would have to define.
-- Interface text links a term to Terms on Coverage, or opens its definition on a tap, and never explains it in brackets. A dotted-underlined term always opens its definition in a popover on tap (`PopoverDefinition`), never in a tooltip on hover. A note beside a printed value is not a term and keeps its tooltip. Royce picked this on 2 Dec 2026 (round 85).
+- Interface text links a term to Terms on Coverage, or opens its definition on a tap. A plain meaning of a few words may follow it in brackets instead (see Commas and punctuation). A dotted-underlined term always opens its definition in a popover on tap (`PopoverDefinition`), never in a tooltip on hover. A note beside a printed value is not a term and keeps its tooltip. Royce picked this on 2 Dec 2026 (round 85).
 - Put a new term in the group a reader would look in for it, not at the end of the list. Within a group, define a term before any term whose definition uses it. When a definition has to name a term from a later group, link that name to the term's entry, as Parliamentary question does for the three question types. Keep the report types in their own groups, apart from the archive's other words. Royce ruled this on 5 Dec 2026.
 - (inferred) Describe the thing first, then give its name: "...leaves some details to be filled in later, without passing a new Act. These details are called subsidiary legislation."
 - (inferred) When a plain word does the job and the term isn't needed again, drop the term. "Assents" became "approves".
@@ -283,7 +287,7 @@ A note is the tooltip that carries our reading beside a printed value or a mark 
 
 On explanatory pages:
 
-- Write as "I", with no name. About is the one page that names Royce ("I'm Royce, and I run the site on my own"), because that is where a reader goes to find out who runs the site. No other page introduces him or carries a byline.
+- Write as "I". About names Royce once, in one sentence, because that is where a reader goes to find out who runs the site. No other page introduces him or carries a byline. A page that says who runs the site links to About. Royce ruled "Name myself only once" on 25 Dec 2026.
   > "is it neccesary to mention my name? I don't like plastering my name around my webpage. Feels very vain" (15 Nov 2026)
 - Never write "we", since one person runs the site. Things the software does keep the archive or the site as their subject ("The archive splits each report into speeches").
 - Keep a reason the reader can't work out alone, and cut one the page already makes plain. Royce ruled this on 2 Dec 2026 (round 85). Over-explaining is a fault of toasts, notices, and labels, but on these pages the reason is often the point, so keep the "because" that says why a rule exists or what a figure means. "It is the authoritative text" went from About (14 Nov 2026), because the sentences before it already said the site isn't official and to quote Parliament's Official Report.
@@ -303,7 +307,7 @@ Run this on each page you change, in order, and fix what fails before you move o
 3. Mark every word a newcomer might not know, including short names and marks on the screen. On an explanatory page, is each defined where it first appears? On Home, is it replaced by a plain word? In interface text, does it link to Terms? Is any web word or named service explained more than rule 2 allows?
 4. In page prose, does any sentence leave who, when, or where open? Replace "some", "others", "it", and "the authority" with who they mean when the text you were given says who. Otherwise list the question in your reply.
 5. For each sentence, would the reader miss it, and could they work it out from what the page already says? Cut it if they wouldn't miss it or could work it out. Does each section take space in proportion to how much it matters to the reader?
-6. Before a list of kinds or ways, does a sentence say how many? Does every paragraph in a "First, Second" set have its marker? Does a closing summary open with a word such as "In all,"?
+6. Does any sentence count a list the reader can already see? Are "First,", "Second,", and "In all," there only where the reader would lose the thread without them?
 7. Do sentences, paragraphs, and labels that do the same job start the same way?
 8. Is each example one or two sentences, real, linked to the exact speech or report, and free of any side-taking? Does the link text say what was asked, announced, or decided?
 9. On How Parliament works, does any sentence describe or promote this site?
@@ -311,7 +315,7 @@ Run this on each page you change, in order, and fix what fails before you move o
 11. Does every list of three or more have the Oxford comma?
 12. For each footnote, can the main text carry it instead? If not, is it one exception in two sentences or fewer? Interface text has none.
 13. On a lay page, are rates given as percentages? Does it carry confidence limits or sample sizes, which belong in the check reports?
-14. On an explanatory page, is it "I", never "we", with no name outside About? If a sentence adds a second idea after a comma, split it.
+14. On an explanatory page, is it "I", never "we", with no name outside About? Read each paragraph aloud. Is any sentence hard to say in one breath, and does any run of short sentences sound choppy?
 15. Is every fact, figure, date, name, link target, placeholder, and kept word unchanged? On Home and About, did you add no sentence? List every fact you cut and every question you couldn't answer from the text.
 16. Does any paragraph open with "I" and a limit? If so, do the three tests of principle 10 hold, and does the rule's reason trace to a ruling, an ADR or Royce's own text?
 17. For each note, does it open with a lead and a colon, unless its mark already says why? Is the lead true for every case? If it flags a problem, does it say what the problem could be, why it exists, and what it means for the reader, in that order? Could a newcomer follow it without knowing how the archive works? Does it repeat anything already on screen?
