@@ -95,6 +95,46 @@ def test_a_report_of_another_type_is_no_part_of_a_debate() -> None:
     assert not is_debate_report(ReportType.BILL, "RETUNING THE CPF")
 
 
+@pytest.mark.parametrize(
+    ("report_type", "title"),
+    [
+        (ReportType.MISCELLANEOUS, "GOVERNOR'S ADDRESS"),
+        (ReportType.MISCELLANEOUS, "DEBATE ON GOVERNOR'S ADDRESS"),
+        (ReportType.MISCELLANEOUS, "DEBATE ON THE GOVERNOR'S ADDRESS"),
+        (ReportType.MISCELLANEOUS, "GOVERNOR'S SPEECH"),
+        (ReportType.YANG_DI_MESSAGE, "YANG DI-PERTUAN NEGARA'S SPEECH"),
+        (ReportType.YANG_DI_MESSAGE, "APPENDIX - YANG DI-PERTUAN NEGARA'S SPEECH"),
+        (
+            ReportType.YANG_DI_MESSAGE,
+            "YANG DI-PERTUAN NEGARA'S SPEECH (DEBATE ON THE ADDRESS) (THIRD DAY)",
+        ),
+    ],
+)
+def test_a_report_titled_as_the_speech_that_opened_a_session_may_be_part_of_a_debate(
+    report_type: ReportType, title: str
+) -> None:
+    assert is_debate_report(report_type, title)
+
+
+@pytest.mark.parametrize(
+    ("report_type", "title"),
+    [
+        (ReportType.MISCELLANEOUS, "MESSAGES FROM THE GOVERNOR"),
+        (ReportType.MISCELLANEOUS, "ADJOURNMENT"),
+        (ReportType.MISCELLANEOUS, "ACKNOWLEDGEMENT TO THE CHAIR"),
+        (
+            ReportType.MISCELLANEOUS,
+            "VISIT OF THE HON. SENATOR DATO' CHAN CHOON TAK AND MEMBERS OF THE DEWAN NEGARA MALAYSIA",
+        ),
+        (ReportType.YANG_DI_MESSAGE, "MESSAGE FROM THE YANG DI-PERTUAN NEGARA"),
+    ],
+)
+def test_another_miscellaneous_report_or_message_is_no_part_of_a_debate(
+    report_type: ReportType, title: str
+) -> None:
+    assert not is_debate_report(report_type, title)
+
+
 def _get_report(
     slug: str,
     report_type: ReportType,
@@ -458,3 +498,42 @@ def test_a_debate_day_report_titled_as_the_budget_statement_joins_the_debate(
             "debate",
             "later-part",
         ]
+
+
+def test_a_debate_on_the_speech_that_opened_a_session_has_a_timeline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    yang_di_message = ReportType.YANG_DI_MESSAGE
+    president_address = ReportType.PRESIDENT_ADDRESS
+    title = "YANG DI-PERTUAN NEGARA'S SPEECH"
+    third_day_title = f"{title} (DEBATE ON THE ADDRESS) (THIRD DAY)"
+    reports = [
+        _get_report("speech", yang_di_message, title, "1961-10-31", 5, 1),
+        _get_report("day-1", yang_di_message, title, "1961-12-19", 12, 2),
+        _get_report("day-2", president_address, title, "1961-12-20", 8, 3),
+        _get_report("day-3", yang_di_message, third_day_title, "1961-12-21", 16, 4),
+        _get_report("day-3-later", yang_di_message, title, "1961-12-21", 245, 5),
+        _get_report(
+            "appendix", yang_di_message, f"APPENDIX - {title}", "1961-12-21", 300, 6
+        ),
+        _get_report(
+            "other-business",
+            ReportType.MISCELLANEOUS,
+            "ADJOURNMENT",
+            "1961-12-21",
+            400,
+            7,
+        ),
+    ]
+    links = [
+        _get_continuation("day-2", "day-1"),
+        _get_continuation("day-3", "day-1"),
+        _get_continuation("day-3-later", "day-1"),
+    ]
+    _stub_reads(monkeypatch, reports, links)
+    expected_slugs = ["day-1", "day-2", "day-3", "day-3-later", "appendix"]
+
+    assert _get_debate_slugs(reports[1], reports) == expected_slugs
+    assert _get_debate_slugs(reports[5], reports) == expected_slugs
+    assert _get_debate_slugs(reports[0], reports) is None
+    assert _get_debate_slugs(reports[6], reports) is None

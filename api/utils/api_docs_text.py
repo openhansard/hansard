@@ -8,7 +8,7 @@ ASKER_REPEAT_OF_DESCRIPTION = (
 CONTINUED_REPORTS_DESCRIPTION = (
     "Later reports continuing this report's question exchange."
 )
-DEBATE_REPORTS_DESCRIPTION = 'The reports of the debate this report belongs to, oldest first, when it ran over more than one report: a motion, a ministerial statement, the President\'s Address or the Budget statement. A later day\'s report links to the first day\'s, and a report of a day those links prove joins when its title matches exactly after case, punctuation, "the", "of" and a leading APPENDIX are set aside. Null for any other report.'
+DEBATE_REPORTS_DESCRIPTION = 'The reports of the debate this report belongs to, oldest first, when it ran over more than one report: a motion, a ministerial statement, the President\'s Address, the speech of the Governor or the Yang di-Pertuan Negara, or the Budget statement. A later day\'s report links to the first day\'s, and a report of a day those links prove joins when its title matches exactly after case, punctuation, "the", "of" and a leading APPENDIX are set aside. Null for any other report.'
 TEXT_CHANGE_FOUND_DATE_DESCRIPTION = "The Singapore date this site first found Parliament's copy changed to the text shown. Null when the text shown is the one first copied."
 SPEECH_SNIPPET_DESCRIPTION = "Paragraph excerpt: the matching sentence, and the next one when it adds a search word, up to 60 words; the first 35 words with filters only. Full paragraph in `transcript` at the same `ordinal` in `GET /reports/{report_slug}`."
 REPORT_MATCH_SPEAKER_LABEL_DESCRIPTION = "Printed speaker label of the paragraph at `speech_ordinal`. Empty if it has none or `speech_ordinal` is null."
