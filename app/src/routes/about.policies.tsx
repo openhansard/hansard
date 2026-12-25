@@ -217,8 +217,9 @@ export const Route = createFileRoute('/about/policies')({
             <LinkExternal href={OFFICIAL_RECORD_SEARCH_URL}>
               Official Report
             </LinkExternal>
-            , where one exists. Reports from 10 September 2012 onwards have no
-            column numbers.
+            , where one exists. Reports after 10 March 2011 have no column
+            numbers. From October 2011 to November 2016, the record prints page
+            numbers instead, which this site doesn&apos;t show.
           </p>
         </section>
 

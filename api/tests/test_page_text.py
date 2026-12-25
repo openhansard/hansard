@@ -953,7 +953,9 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
     assert (
         "<p>For court documents, include the column number as printed in the "
         '<a href="https://sprs.parl.gov.sg/search/">Official Report</a>, where one '
-        "exists. Reports from 10 September 2012 onwards have no column numbers.</p>"
+        "exists. Reports after 10 March 2011 have no column numbers. From October "
+        "2011 to November 2016, the record prints page numbers instead, which this "
+        "site doesn&#x27;t show.</p>"
     ) in lines
     assert (
         "<p>Anyone can ask me to remove a report. Email "

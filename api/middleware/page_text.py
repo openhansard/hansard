@@ -359,9 +359,7 @@ _POLICIES_CITING_PARAGRAPH = 'Use "Copy citation" on a paragraph or report to co
 _POLICIES_CITING_COLUMN_PREFIX = (
     "For court documents, include the column number as printed in the "
 )
-_POLICIES_CITING_COLUMN_SUFFIX = (
-    ", where one exists. Reports from 10 September 2012 onwards have no column numbers."
-)
+_POLICIES_CITING_COLUMN_SUFFIX = ", where one exists. Reports after 10 March 2011 have no column numbers. From October 2011 to November 2016, the record prints page numbers instead, which this site doesn't show."
 _POLICIES_LINKING_PARAGRAPHS = (
     "Links to reports and sittings never change.",
     "Paragraph links continue to work if a paragraph moves within a report. If the paragraph can no longer be found, the link opens the report instead.",
