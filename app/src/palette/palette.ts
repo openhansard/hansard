@@ -3,7 +3,6 @@ export interface PhotoSource {
   file: string
   width: number
   height: number
-  thumbnailBox?: SampleBox
   title: string
   author: string
   credit: string
@@ -11,7 +10,6 @@ export interface PhotoSource {
   licenceUrl: string
   url: string
   description: string
-  thumbnailDescription?: string
 }
 
 export interface SpecSource {
@@ -43,9 +41,6 @@ export const SOURCES = {
   'speaker-gown': {
     kind: 'photo',
     file: 'speaker-ceremonial-gown-01.jpg',
-    thumbnailBox: [0.3, 0, 1, 1],
-    thumbnailDescription:
-      "The Speaker's ceremonial gown on a mannequin: black cloth, red satin facing, and gold lace",
     width: 210,
     height: 400,
     title:
@@ -61,8 +56,6 @@ export const SOURCES = {
   'house-2023-01': {
     kind: 'photo',
     file: 'parliament-house-2023-01.jpg',
-    thumbnailBox: [0.45, 0.6, 1, 1],
-    thumbnailDescription: 'Lawn and ixora hedge in front of Parliament House',
     width: 400,
     height: 164,
     title: 'Parliament House, Singapore, 2023 (01)',
@@ -77,9 +70,6 @@ export const SOURCES = {
   'house-2013': {
     kind: 'photo',
     file: 'parliament-house-2013-02-25.jpg',
-    thumbnailBox: [0, 0.62, 0.45, 1],
-    thumbnailDescription:
-      'Lawn and clipped hedges in front of Parliament House',
     width: 400,
     height: 225,
     title: 'Parliament House, Singapore - 20130225',
@@ -94,9 +84,6 @@ export const SOURCES = {
   'house-2010': {
     kind: 'photo',
     file: 'parliament-house-2010-08-03.jpg',
-    thumbnailBox: [0.4, 0.3, 0.75, 0.44],
-    thumbnailDescription:
-      'The clay roofs of Parliament House against the evening sky',
     width: 400,
     height: 107,
     title: 'Parliament House, Singapore - 20100803-01',

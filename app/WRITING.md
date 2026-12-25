@@ -31,7 +31,7 @@ Policies holds the long text that was on About until 14 Nov 2026, so it keeps Ab
 
 Interface text also follows the Copy section of `app/STYLE.md`, and a brief for interface text pastes that section in with this guide. Principles 3, 5, and 7 apply to page prose only. A label such as "Link copied" or "Couldn't load the speeches" needs no named actor.
 
-Royce declined on 2 Dec 2026 (round 85) to name a reader for `/about/palette`, `/design`, or `docs/corrections.md`, or to leave them out of the writing refine. The three stay out of the reader table, and no refine run touches them until he names a reader.
+Royce declined on 2 Dec 2026 (round 85) to name a reader for `/design`, `docs/corrections.md`, or the Palette page, removed on 25 Dec 2026, or to leave them out of the writing refine. The two that remain stay out of the reader table, and no refine run touches them until he names a reader.
 
 ### Explanatory pages
 

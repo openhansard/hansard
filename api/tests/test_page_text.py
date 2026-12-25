@@ -561,7 +561,7 @@ def test_a_report_whose_preview_cannot_be_read_answers_503_to_a_crawler_and_200_
         ),
         ("/acts/MDA1973", preview_service.get_not_found_preview(), _CRAWLER_HEADERS),
         ("/search", preview_service.get_default_preview(), _CRAWLER_HEADERS),
-        ("/about/palette", preview_service.get_default_preview(), _CRAWLER_HEADERS),
+        ("/design", preview_service.get_default_preview(), _CRAWLER_HEADERS),
         ("/", preview_service.get_default_preview(), _BROWSER_HEADERS),
         ("/reports/bill-818", _get_report_preview(), _BROWSER_HEADERS),
         ("/people/1-tan", preview_service.get_default_preview(), _BROWSER_HEADERS),

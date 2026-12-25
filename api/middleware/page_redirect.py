@@ -18,6 +18,7 @@ _METHODS_PATH = "/coverage/methods"
 _ABOUT_METHODS_PATH = "/about/coverage/methods"
 _ABOUT_COVERAGE_PATH = "/about/coverage"
 _PALETTE_PATH = "/palette"
+_ABOUT_PALETTE_PATH = "/about/palette"
 _API_PATH_PREFIX = "/api/"
 _OTHER_HOST_PREFIX = "//"
 _ROOT_PATH_WITHOUT_SLASH = ""
@@ -28,11 +29,11 @@ def _is_methods_page_merged_into_coverage(page_path: str) -> bool:
 
 
 def _is_page_moved_under_about(page_path: str) -> bool:
-    return (
-        page_path == _HOW_PARLIAMENT_WORKS_PATH
-        or page_path == _COVERAGE_PATH
-        or page_path == _PALETTE_PATH
-    )
+    return page_path == _HOW_PARLIAMENT_WORKS_PATH or page_path == _COVERAGE_PATH
+
+
+def _is_removed_palette_page(page_path: str) -> bool:
+    return page_path == _PALETTE_PATH or page_path == _ABOUT_PALETTE_PATH
 
 
 # NOTE: the page text and the page preview match a path without its trailing slash, so /people/ served readers without JavaScript an empty page. A path starting with // would make the redirect leave the site, and the API keeps its own slash handling
@@ -55,6 +56,8 @@ def _get_redirect_url(path: str, query_string: bytes) -> Optional[str]:
     page_path = path.rstrip(URL_SEPARATOR)
     if _is_methods_page_merged_into_coverage(page_path):
         return _get_url_with_query_string(_ABOUT_COVERAGE_PATH, query_string)
+    if _is_removed_palette_page(page_path):
+        return _get_url_with_query_string(_ABOUT_PATH, query_string)
     if _is_page_moved_under_about(page_path):
         return _get_url_with_query_string(_ABOUT_PATH + page_path, query_string)
     if _should_drop_trailing_slash(path, page_path):

@@ -13,7 +13,7 @@ _OTHER_PATH = "other"
 _PATH_ENCODING = "utf-8"
 _SITE_PATH = re.compile(
     r"/"
-    r"|/about/coverage|/about|/about/policies|/search|/design|/about/palette"
+    r"|/about/coverage|/about|/about/policies|/search|/design"
     r"|/about/changes|/about/how-parliament-works|/about/ai-assistants|/support"
     r"|/acts|/acts/[^/]+"
     r"|/ministries|/ministries/[^/]+"

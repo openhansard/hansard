@@ -133,10 +133,7 @@ _LEGISLATIVE_ASSEMBLY_SEATS_PATH = re.compile(
     rf"^{SEATS_PATH_PREFIX}{LEGISLATIVE_ASSEMBLY_KEY_PREFIX}(\d{{4}})$"
 )
 _HOME_PATH = "/"
-_UNTITLED_PAGE_PATHS = (
-    "/design",
-    "/about/palette",
-)
+_UNTITLED_PAGE_PATHS = ("/design",)
 _COVERAGE_PATH = "/about/coverage"
 _ABOUT_PATH = "/about"
 _POLICIES_PATH = "/about/policies"

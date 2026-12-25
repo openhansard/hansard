@@ -118,3 +118,7 @@ A link made after the headings are stored counts them, so the server measures fr
 ## Second amendment, 25 Dec 2026
 
 `/budgets` shows the newest Budget, as `/seats` shows the latest Parliament. It names that year's page as its canonical address and does not redirect, because a permanent redirect to `/budgets/2026` would be wrong once the 2027 Budget is in the record. The copy link on it gives the address with the year.
+
+## Third amendment, 25 Dec 2026
+
+Royce removed the Palette page. `/about/palette` and `/palette` permanently redirect to `/about`, so an old link still opens a page.

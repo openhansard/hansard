@@ -2,7 +2,7 @@
 
 For contributors and reviewers checking where the site's colours and serif font came from, what rules govern derived and party colours, and what contrast limits apply.
 
-Every hex value, source, and derivation lives in `app/src/palette/palette.ts`. `/about/palette` renders every named colour, token, and source credit in both light and dark themes. From `app/`, run:
+Every hex value, source, and derivation lives in `app/src/palette/palette.ts`. From `app/`, run:
 
 ```bash
 pnpm palette    # regenerate app/src/palette.css from app/src/palette/palette.ts
@@ -79,8 +79,6 @@ Eight sources from version 1 still back active tokens (committed photo licences 
 ### Named colours and semantic tokens
 
 Every hex is written once in `app/src/palette/palette.ts` as a named colour describing its source (`panelling`, `table-timber`, `floor-carpet`, `crest-red`, `lawn`, `gold-lace`, `sky-blue`, `orchid-lilac`, `flag-white`). Derived colours append their OKLCH lightness times 100 (`panelling-80`, `table-timber-90`). Semantic tokens point at named colours (for example `--primary: var(--panelling)`). Named colours are never registered in `@theme`, so no `bg-panelling` utility exists and components use semantic tokens only.
-
-`/about/palette` displays each named colour, the tokens that use it, and its attribution. Version 1 photo sources show mark-free cropped thumbnails from `app/public/palette-photos/`; chamber sources link to Parliament's page instead.
 
 ### Light and dark roles
 

@@ -18,7 +18,7 @@ I keep the project's background, runbooks, and architecture decisions here. If y
 | [required-indexes.md](required-indexes.md) | Register of database indexes behind the API's queries, planner traps, production planner settings, and how to reproduce plans with `scripts/bench.py --buffers`. | Anyone changing queries or the database |
 | [database-upgrade.md](database-upgrade.md) | Triggers for upgrading the database plan, and what to try first. | Maintainers |
 | [restore.md](restore.md) | How to restore the production database onto another Postgres server and verify the site, plus a log of drills. | Maintainers |
-| [palette.md](palette.md) | Palette sources, colour-system and party-colour rules, contrast minimums, serif rationale, and identity-mark limits (hex values live in `app/src/palette/palette.ts` and on `/about/palette`). | Anyone working with colours or typography |
+| [palette.md](palette.md) | Palette sources, colour-system and party-colour rules, contrast minimums, serif rationale, and identity-mark limits (hex values live in `app/src/palette/palette.ts`). | Anyone working with colours or typography |
 | [sgds-tokens.md](sgds-tokens.md) | SGDS v3 non-colour token mapping, deliberate departures from SGDS, and the register of overrides to shadcn defaults. | Anyone working on layout, typography, or `components/ui/` |
 | [palette/](palette/) | Historical Track B research in [research.md](palette/research.md) and photo licence attributions in [SOURCES.md](palette/sources/SOURCES.md). Uncommitted chamber and party-colour sources are cited in [palette.md](palette.md). | Anyone tracing colours or asset sources |
 | [images/](images/) | Banner and report screenshots used in the main README. | Anyone updating README images |
