@@ -144,3 +144,14 @@ def test_a_year_with_only_taken_down_reports_is_not_listed(session: Session) -> 
     ).get_all_financial_years_excluding_report_ids([2])
 
     assert financial_years == [1999]
+
+
+def test_a_report_reads_its_own_budget_row(session: Session) -> None:
+    _add_budget_report(session, 1, financial_year=1999)
+    _add_budget_report(session, 2, financial_year=2000)
+
+    budget_report = CRUDBudgetReport(session).get_by_sprs_report_id("budget-2#")
+
+    assert budget_report is not None
+    assert budget_report.financial_year == 2000
+    assert CRUDBudgetReport(session).get_by_sprs_report_id("budget-3#") is None

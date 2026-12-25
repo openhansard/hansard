@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from itertools import dropwhile
 from typing import Optional
@@ -7,6 +8,7 @@ from sqlmodel import Session
 from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
 from crud.attendance import CRUDAttendance
+from crud.budget_report import CRUDBudgetReport
 from crud.division import CRUDDivision
 from crud.division_vote import CRUDDivisionVote
 from crud.minutes import CRUDMinutes
@@ -108,6 +110,11 @@ _ENCODED_FRAGMENT_SEPARATOR = "%23"
 _FRAGMENT_SEPARATOR = "#"
 _ONLY_MATCH_COUNT = 1
 _OLD_ADDRESS_MATCH_LIMIT = 2
+_BILL_REPORT_TYPES = (ReportType.BILL, ReportType.BILL_INTRODUCTION)
+# NOTE: the record titles the Bill APPROPRIATION BILL to 1963 and SUPPLY BILL from 1964
+_SUPPLY_BILL_TITLE_PATTERN = re.compile(
+    r"\b(?:supply|appropriation)\s+bill\b", re.IGNORECASE
+)
 
 
 def _get_validated_report(report_slug: str, session: Session) -> Report:
@@ -736,6 +743,20 @@ def _get_report_picture_data(picture: ReportPicture) -> ReportPictureData:
     )
 
 
+# NOTE: budget_report holds rows for Budget reports and Supply Bill readings only, so no other report pays the query
+def _get_budget_financial_year(report: Report, session: Session) -> Optional[int]:
+    is_supply_bill_reading = (
+        report.report_type in _BILL_REPORT_TYPES
+        and _SUPPLY_BILL_TITLE_PATTERN.search(report.title) is not None
+    )
+    if report.report_type != ReportType.BUDGET and not is_supply_bill_reading:
+        return None
+    budget_report = CRUDBudgetReport(session).get_by_sprs_report_id(report.report_id)
+    if budget_report is None:
+        return None
+    return budget_report.financial_year
+
+
 def get_report(
     report_slug: str,
     speech_ordinal: Optional[int],
@@ -844,6 +865,7 @@ def get_report(
             _get_report_picture_data(picture)
             for picture in CRUDReportPicture(session).get_all_by_report_id(report.id)
         ],
+        budget_financial_year=_get_budget_financial_year(report, session),
     )
 
 

@@ -6,6 +6,7 @@ import type {
   GetBudgetResponse,
 } from '@/api/budgets/getBudget'
 import { ApiError } from '@/api/client'
+import type { GetReportResponse } from '@/api/reports/getReport'
 import {
   BUDGET_APPROPRIATION_BILL_HEADING,
   BUDGET_DEVELOPMENT_ESTIMATES_DEFINITION,
@@ -47,6 +48,12 @@ export function parseBudgetYear(yearText: string): number | undefined {
 // NOTE: only a main Supply Act has an address of this form, so the address alone names its Budget year. Supplementary and Final Supply Acts have other forms.
 export function getSupplyActBudgetYear(ssoCode: string): string | undefined {
   return SUPPLY_ACT_CODE_PATTERN.exec(ssoCode)?.[1]
+}
+
+export function getReportBudgetYear({
+  budget_financial_year,
+}: Pick<GetReportResponse, 'budget_financial_year'>): string | undefined {
+  return budget_financial_year?.toString()
 }
 
 export function formatBudgetTitle(year: number | string): string {

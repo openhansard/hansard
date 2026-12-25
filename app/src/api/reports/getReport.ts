@@ -181,6 +181,8 @@ export interface GetReportResponse {
   division_notes: ReportDivisionNoteData[]
   divisions: ReportDivisionData[]
   pictures: ReportPictureData[]
+  // NOTE: API answers are cached for an hour, so just after a release one can arrive without this field
+  budget_financial_year?: number | null
 }
 
 async function getReportResponse(

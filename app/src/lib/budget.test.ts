@@ -7,6 +7,7 @@ import {
   getBudgetPeriodFacts,
   getBudgetReadingLabels,
   getFirstDebateOfEachDate,
+  getReportBudgetYear,
   getSupplyActBudgetYear,
   parseBudgetYear,
 } from '@/lib/budget'
@@ -166,5 +167,19 @@ describe('getSupplyActBudgetYear', () => {
     expect(getSupplyActBudgetYear('SA2026')).toBe('2026')
     expect(getSupplyActBudgetYear('SSA2026')).toBeUndefined()
     expect(getSupplyActBudgetYear('SA1965-N1')).toBeUndefined()
+  })
+})
+
+describe('getReportBudgetYear', () => {
+  it('gives the year the report belongs to', () => {
+    expect(getReportBudgetYear({ budget_financial_year: 2026 })).toBe('2026')
+  })
+
+  it('gives none for a report of no Budget', () => {
+    expect(getReportBudgetYear({ budget_financial_year: null })).toBeUndefined()
+  })
+
+  it('gives none for an answer cached without the field', () => {
+    expect(getReportBudgetYear({})).toBeUndefined()
   })
 })

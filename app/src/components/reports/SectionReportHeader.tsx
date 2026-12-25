@@ -11,7 +11,10 @@ import { PopoverTimeline } from '@/components/reports/PopoverTimeline'
 import { PopoverTimelineDebate } from '@/components/reports/PopoverTimelineDebate'
 import { TextAskedBy } from '@/components/reports/TextAskedBy'
 import { TextReportLinkLines } from '@/components/reports/TextReportLinkLines'
-import { PAGE_TITLE_CLASS_NAME } from '@/constants/constants'
+import {
+  PAGE_TITLE_CLASS_NAME,
+  UNDERLINED_LINK_CLASS_NAME,
+} from '@/constants/constants'
 import {
   REPORT_HEADER_ACTION_CLASS_NAME,
   REPORT_HEADER_CLASS_NAME,
@@ -19,9 +22,11 @@ import {
 } from '@/constants/reports/constants'
 import { useWhoSpoke } from '@/hooks/useWhoSpoke'
 import { isTimelineShown } from '@/lib/billTimeline'
+import { formatBudgetTitle, getReportBudgetYear } from '@/lib/budget'
 import { buildReportCitation } from '@/lib/citation'
 import { cn } from '@/lib/utils'
 import { getWhoSpokeEntries, isWhoSpokeShown } from '@/lib/whoSpoke'
+import { Link } from '@tanstack/react-router'
 
 interface SectionReportHeaderProps {
   report: GetReportResponse
@@ -42,6 +47,7 @@ export function SectionReportHeader({
   const whoSpokeEntries = getWhoSpokeEntries(report.speeches)
   const hasWhoSpoke = isWhoSpokeShown(report, whoSpokeEntries)
   const { isHidden: isWhoSpokeHidden } = useWhoSpoke()
+  const budgetYear = getReportBudgetYear(report)
   return (
     <div
       className={cn(
@@ -79,6 +85,15 @@ export function SectionReportHeader({
           <ListReportMetadata report={report} />
           {officialRecordUrl !== null && (
             <LinkExternal href={officialRecordUrl}>Source</LinkExternal>
+          )}
+          {budgetYear !== undefined && (
+            <Link
+              to="/budgets/$year"
+              params={{ year: budgetYear }}
+              className={cn(UNDERLINED_LINK_CLASS_NAME, 'print:hidden')}
+            >
+              {formatBudgetTitle(budgetYear)}
+            </Link>
           )}
         </div>
         {(isTimelineAvailable || hasWhoSpoke) && (

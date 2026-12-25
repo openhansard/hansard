@@ -1,3 +1,5 @@
+from typing import Optional
+
 from sqlmodel import Session, col, select
 
 from database.budget_report import BudgetReport
@@ -7,6 +9,12 @@ from database.report import Report
 class CRUDBudgetReport:
     def __init__(self, session: Session):
         self.session = session
+
+    def get_by_sprs_report_id(self, sprs_report_id: str) -> Optional[BudgetReport]:
+        statement = select(BudgetReport).where(
+            col(BudgetReport.sprs_report_id) == sprs_report_id
+        )
+        return self.session.exec(statement).first()
 
     # NOTE: the order the record prints: sitting date, then place within the sitting
     def get_all_by_financial_year_excluding_report_ids(

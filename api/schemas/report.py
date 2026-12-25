@@ -190,6 +190,7 @@ class GetReportResponse(BaseModel):
     division_notes: list[ReportDivisionNoteData]
     divisions: list[ReportDivisionData]
     pictures: list[ReportPictureData]
+    budget_financial_year: Optional[int]
 
 
 class GetReportMatchedWordsResponse(BaseModel):
