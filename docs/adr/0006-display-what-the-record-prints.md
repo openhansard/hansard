@@ -40,7 +40,7 @@ How a title is drawn (face, size, weight, spacing) is the site's choice and need
 
 ## Amendment for Parliament's revisions, 11 Dec 2026
 
-Parliament sometimes changes a report after first publishing it. From December 2026 the scraper's supervised monthly write replaces the stored text with Parliament's revised text, found by its nightly recheck job. The page shows the revised text and never the earlier one. On 11 December 2026 Royce picked a one-line note above the first paragraph, in the style of the shared-link notice: "This site first found a change in Parliament's copy on 10 December 2026." The date is the Singapore date of the first recheck that found the text the page shows (`text_change_found_date` in `GET /reports/{report_slug}`). A report Parliament returns to its first text carries no note.
+Parliament sometimes changes a report after first publishing it. From December 2026 the scraper's supervised monthly write replaces the stored text with Parliament's revised text, found by its nightly recheck job. The page shows the revised text and never the earlier one. On 11 December 2026 Royce picked a one-line note above the first paragraph, in the style of the shared-link notice: "This site first found a change in Parliament's copy on 10 December 2026." The note was reworded on 25 December 2026 to "Parliament changed this report on its website, and the text below shows the updated version. This site first saw the change on 10 December 2026." The date is the Singapore date of the first recheck that found the text the page shows (`text_change_found_date` in `GET /reports/{report_slug}`). A report Parliament returns to its first text carries no note.
 
 ## Amendment for lost characters, 14 Dec 2026
 
