@@ -193,9 +193,10 @@ async function getReportResponse(
   )
 }
 
-export function useGetReport(request: GetReportRequest) {
+export function useGetReport(request: GetReportRequest, isFetchEnabled = true) {
   return useQuery({
     queryKey: ['reports', request.report_slug, request.s, request.q],
     queryFn: () => getReportResponse(request),
+    enabled: isFetchEnabled,
   })
 }

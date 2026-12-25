@@ -20,6 +20,7 @@ import type { TranscriptNoteMarker } from '@/lib/attachedFiles'
 import { buildDivisionNoteText } from '@/lib/divisionNote'
 import { buildHighlightPattern } from '@/lib/highlight'
 import { isLinkedSpeech } from '@/lib/linkedSpeech'
+import { hasPrintedColumns } from '@/lib/printedColumns'
 import type { TranscriptLinkRange } from '@/lib/reportLinks'
 import { placePictures } from '@/lib/reportPictures'
 import { scrollAgainWhenFontsLoad } from '@/lib/scrollAgain'
@@ -102,9 +103,7 @@ export function ListSpeeches({
     highlightWords,
     highlightQuotedTexts
   )
-  const hasColumnMarkers = report.speeches.some(
-    (speech) => typeof speech.column_start === 'number'
-  )
+  const hasColumnMarkers = hasPrintedColumns(report.speeches)
   const picturePlacement = placePictures(report.pictures ?? [], report.speeches)
   const firstDivisionOrdinal = Math.min(
     ...report.divisions.map((division) => division.count_line_ordinal)

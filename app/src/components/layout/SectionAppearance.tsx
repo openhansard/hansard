@@ -1,3 +1,4 @@
+import { useGetReport } from '@/api/reports/getReport'
 import { FieldsetAppearanceChoice } from '@/components/layout/FieldsetAppearanceChoice'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -15,6 +16,7 @@ import {
 } from '@/constants/appearance/enums'
 import { useAppearance } from '@/hooks/useAppearance'
 import { useTheme } from '@/hooks/useTheme'
+import { hasPrintedColumns } from '@/lib/printedColumns'
 import { useMatch } from '@tanstack/react-router'
 import { useId } from 'react'
 
@@ -26,8 +28,20 @@ export function SectionAppearance({ isPhone }: SectionAppearanceProps) {
   const { appearance, changeAppearance } = useAppearance()
   const { colourChoice, setColourChoice } = useTheme()
   const columnNumbersSwitchId = useId()
-  const isReportPage =
-    useMatch({ from: '/reports/$reportSlug', shouldThrow: false }) !== undefined
+  const reportMatch = useMatch({
+    from: '/reports/$reportSlug',
+    shouldThrow: false,
+  })
+  const isReportPage = reportMatch !== undefined
+  // NOTE: the menu reads what the report page has loaded, so opening it never fetches the report
+  const { data: report } = useGetReport(
+    {
+      report_slug: reportMatch?.params.reportSlug ?? '',
+      s: reportMatch?.search.s,
+      q: reportMatch?.search.q,
+    },
+    false
+  )
 
   function chooseTextSize(textSize: string) {
     changeAppearance({ textSize: textSize as TextSize })
@@ -78,7 +92,7 @@ export function SectionAppearance({ isPhone }: SectionAppearanceProps) {
         isSegmented={isPhone}
         onChange={chooseColour}
       />
-      {isReportPage &&
+      {hasPrintedColumns(report?.speeches) &&
         (isPhone ? (
           <div className="flex min-h-11 items-center justify-between">
             <Label
