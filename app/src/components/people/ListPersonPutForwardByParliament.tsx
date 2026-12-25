@@ -2,6 +2,7 @@ import type { LegislativeAssemblyData } from '@/api/parliaments/getAllParliament
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { ListPutForwardRuns } from '@/components/people/ListPutForwardRuns'
+import { TextPutForwardScopeNote } from '@/components/people/TextPutForwardScopeNote'
 import {
   PUT_FORWARD_EMPTY_DESCRIPTION,
   PUT_FORWARD_EMPTY_TITLE,
@@ -24,49 +25,58 @@ export function ListPersonPutForwardByParliament({
   legislativeAssemblies,
   personName,
 }: ListPersonPutForwardByParliamentProps) {
-  if (groups.length === 0) {
+  function renderGroups() {
+    if (groups.length === 0) {
+      return (
+        <NoticeEmpty
+          icon={FileText}
+          title={PUT_FORWARD_EMPTY_TITLE}
+          description={PUT_FORWARD_EMPTY_DESCRIPTION.replace(
+            PUT_FORWARD_NAME_SLOT,
+            personName
+          )}
+          level="h3"
+        />
+      )
+    }
+
     return (
-      <NoticeEmpty
-        icon={FileText}
-        title={PUT_FORWARD_EMPTY_TITLE}
-        description={PUT_FORWARD_EMPTY_DESCRIPTION.replace(
-          PUT_FORWARD_NAME_SLOT,
-          personName
-        )}
-        level="h3"
-      />
+      <div className="space-y-8">
+        {groups.map((group) => (
+          <div
+            key={getOfficeChartColumnKey(
+              group.parliamentNumber,
+              group.legislativeAssemblyElectionYear
+            )}
+            className="space-y-2"
+          >
+            <HeadingSection
+              id={getPutForwardAnchorId(
+                group.parliamentNumber,
+                group.legislativeAssemblyElectionYear
+              )}
+              name={formatMembershipParliament(
+                {
+                  parliament_number: group.parliamentNumber,
+                  legislative_assembly_election_year:
+                    group.legislativeAssemblyElectionYear,
+                },
+                legislativeAssemblies
+              )}
+              headingClassName="font-serif text-lg lg:text-xl"
+              level="h3"
+            />
+            <ListPutForwardRuns runs={group.runs} />
+          </div>
+        ))}
+      </div>
     )
   }
 
   return (
-    <div className="space-y-8">
-      {groups.map((group) => (
-        <div
-          key={getOfficeChartColumnKey(
-            group.parliamentNumber,
-            group.legislativeAssemblyElectionYear
-          )}
-          className="space-y-2"
-        >
-          <HeadingSection
-            id={getPutForwardAnchorId(
-              group.parliamentNumber,
-              group.legislativeAssemblyElectionYear
-            )}
-            name={formatMembershipParliament(
-              {
-                parliament_number: group.parliamentNumber,
-                legislative_assembly_election_year:
-                  group.legislativeAssemblyElectionYear,
-              },
-              legislativeAssemblies
-            )}
-            headingClassName="font-serif text-lg lg:text-xl"
-            level="h3"
-          />
-          <ListPutForwardRuns runs={group.runs} />
-        </div>
-      ))}
+    <div className="space-y-4">
+      <TextPutForwardScopeNote />
+      {renderGroups()}
     </div>
   )
 }

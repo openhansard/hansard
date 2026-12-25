@@ -42,6 +42,9 @@ export const PUT_FORWARD_EXTRACT_OPEN_QUOTE = '\u201c'
 
 export const PUT_FORWARD_EXTRACT_CLOSE_QUOTE = '\u201d'
 
+export const PUT_FORWARD_SCOPE_NOTE =
+  "This list leaves out amendments to Bills and proposals to cut a ministry's budget."
+
 export const PUT_FORWARD_NAME_SLOT = '{name}'
 
 export const PUT_FORWARD_EMPTY_TITLE = 'Nothing found'
