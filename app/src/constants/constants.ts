@@ -6,15 +6,7 @@ export const API_DOCS_URL = '/api/docs'
 
 export const REPORT_ERROR_FORM_URL = `${SOURCE_CODE_URL}/issues/new?template=report-an-error.yml`
 
-export const SCRAPER_SOURCE_CODE_URL =
-  'https://github.com/openhansard/hansard-scraper'
-
-export const SCRAPER_SETUP_URL = `${SCRAPER_SOURCE_CODE_URL}#setup`
-
 export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL ?? ''
-
-export const RESEARCHERS_FORM_URL =
-  import.meta.env.VITE_RESEARCHERS_FORM_URL ?? ''
 
 export const ANALYTICS_URL = import.meta.env.VITE_ANALYTICS_URL ?? ''
 
@@ -176,8 +168,6 @@ export const TAB_KEY = 'Tab'
 export const ARROW_DOWN_KEY = 'ArrowDown'
 
 export const RANGE_SEPARATOR = ' to '
-
-export const RESEARCHERS_FORM_HEADING_ID = 'form'
 
 export const ATTACHED_FILES_HEADING = 'Attached files'
 

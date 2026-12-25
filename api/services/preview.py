@@ -134,7 +134,6 @@ _HOME_PATH = "/"
 _UNTITLED_PAGE_PATHS = (
     "/design",
     "/about/palette",
-    "/researchers",
 )
 _COVERAGE_PATH = "/about/coverage"
 _ABOUT_PATH = "/about"

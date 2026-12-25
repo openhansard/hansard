@@ -50,7 +50,3 @@ To go public:
 To put the site back behind the password, set `BASIC_AUTH_USERNAME` and `BASIC_AUTH_PASSWORD` as GitHub secrets first, then set `PUBLIC_MODE` to `"false"`, commit, and push. Without both secrets, the new deployment fails to start and rolls back.
 
 While `PUBLIC_MODE` is anything other than `true` (in any letter case), every page and API call needs basic auth and every response carries `X-Robots-Tag: noindex`, except `/api/health`. In this mode, the site does not start without `BASIC_AUTH_USERNAME` and `BASIC_AUTH_PASSWORD`. A typo, `1`, or `yes` keeps the password on. `/robots.txt` allows every crawler in both modes. While the password is on, crawlers get 401 and `noindex` everywhere, `/robots.txt` included, so nothing is indexed. A `Disallow` there would block crawlers from seeing the `noindex` header.
-
-## Researchers form
-
-`/researchers` and the link to it on `/about/policies` appear only when `VITE_RESEARCHERS_FORM_URL` (`scope: BUILD_TIME`) in `.do/app.yaml` is set to the form's address, committed, and deployed. While it is unset, `/researchers` redirects visitors to the home page.

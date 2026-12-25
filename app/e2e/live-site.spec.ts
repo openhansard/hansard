@@ -25,7 +25,6 @@ const LIVE_PAGES = [
   { name: 'policies', path: '/about/policies' },
   { name: 'ai assistants', path: '/about/ai-assistants' },
   { name: 'palette', path: '/about/palette' },
-  { name: 'researchers', path: '/researchers' },
   { name: 'support', path: '/support' },
 ]
 

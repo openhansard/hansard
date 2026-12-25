@@ -22,11 +22,10 @@ When a rule makes a passage read awkwardly, first rewrite the passage so it keep
 
 Royce named these readers on 14 Nov 2026.
 
-| Reader                                     | Pages                                                                                                                                                                                                                                   | What they already know                                                                                     |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Someone who knows nothing about Parliament | Home `/`, How Parliament works `/about/how-parliament-works`, About `/about`, Policies `/about/policies`, Coverage `/about/coverage`, AI assistants `/about/ai-assistants`                                                              | Nothing. They don't know what an MP, a Bill, a sitting, or the Hansard is.                                 |
-| A researcher or journalist                 | For researchers `/researchers`                                                                                                                                                                                                          | How Parliament works. They want to know how the archive was made, how far to trust it, and how to cite it. |
-| Anyone at all                              | Interface text on every page: the header, footer, buttons, labels, notices, tooltips, empty and error states, and `aria-label` values. That includes the record pages under `/search`, `/sittings`, `/people`, `/acts`, and `/reports`. | Anything from nothing to everything. Write so a newcomer can follow and an expert isn't slowed down.       |
+| Reader                                     | Pages                                                                                                                                                                                                                                   | What they already know                                                                               |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Someone who knows nothing about Parliament | Home `/`, How Parliament works `/about/how-parliament-works`, About `/about`, Policies `/about/policies`, Coverage `/about/coverage`, AI assistants `/about/ai-assistants`                                                              | Nothing. They don't know what an MP, a Bill, a sitting, or the Hansard is.                           |
+| Anyone at all                              | Interface text on every page: the header, footer, buttons, labels, notices, tooltips, empty and error states, and `aria-label` values. That includes the record pages under `/search`, `/sittings`, `/people`, `/acts`, and `/reports`. | Anything from nothing to everything. Write so a newcomer can follow and an expert isn't slowed down. |
 
 Policies holds the long text that was on About until 14 Nov 2026, so it keeps About's reader. Data quality and methods moved to the lay reader on 14 Nov 2026: "Write for the layman. Someone who has no idea how statistics, law, legislation works, with very limited vocabulary." It merged into Coverage on 2 Dec 2026. AI assistants joined this row on 12 Dec 2026, for lawyers and other readers who are not technical.
 
@@ -36,7 +35,7 @@ Royce declined on 2 Dec 2026 (round 85) to name a reader for `/about/palette`, `
 
 ### Explanatory pages
 
-About, Policies, How Parliament works, Coverage, For researchers, and `docs/corrections.md` are the explanatory pages. They are prose that Royce writes to the reader. Their job is to explain and to make promises a person stands behind, so the rules under Voice apply to them and to no other page. Home is mostly links and counts, so it follows the interface text rules on first person.
+About, Policies, How Parliament works, Coverage, and `docs/corrections.md` are the explanatory pages. They are prose that Royce writes to the reader. Their job is to explain and to make promises a person stands behind, so the rules under Voice apply to them and to no other page. Home is mostly links and counts, so it follows the interface text rules on first person.
 
 ## Principles
 

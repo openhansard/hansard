@@ -21,8 +21,6 @@ import {
   CONTACT_EMAIL,
   OFFICIAL_RECORD_SEARCH_URL,
   REPORT_ERROR_FORM_URL,
-  RESEARCHERS_FORM_HEADING_ID,
-  RESEARCHERS_FORM_URL,
   SECTION_HEADING_CLASS_NAME,
   SECTION_HEADING_ROW_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
@@ -295,15 +293,6 @@ export const Route = createFileRoute('/about/policies')({
             </code>
             .
           </p>
-          {RESEARCHERS_FORM_URL && (
-            <p className="max-w-prose">
-              To ask for more data, use the{' '}
-              <Link to="/researchers" hash={RESEARCHERS_FORM_HEADING_ID}>
-                researchers&apos; form
-              </Link>{' '}
-              to describe what you need and what it is for.
-            </p>
-          )}
         </section>
 
         <section aria-labelledby="who-runs" className="space-y-4">

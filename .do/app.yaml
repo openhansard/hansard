@@ -102,9 +102,6 @@ services:
       - key: CONTACT_EMAIL
         scope: RUN_TIME
         value: contact@openhansard.sg
-      - key: VITE_RESEARCHERS_FORM_URL
-        scope: BUILD_TIME
-        value: ""
       - key: VITE_ANALYTICS_URL
         scope: BUILD_TIME
         value: https://royceinbox.goatcounter.com/count
