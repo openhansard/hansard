@@ -53,7 +53,11 @@ export function PopoverDefinition({
           <span className="sr-only select-none">, what this means</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 space-y-2 text-sm">
+      <PopoverContent
+        align="start"
+        hideWhenDetached
+        className="w-72 space-y-2 text-sm"
+      >
         {heading && (
           <div>
             <p className="font-medium">{heading.title}</p>
