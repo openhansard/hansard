@@ -47,3 +47,4 @@ These architecture decision records (ADRs) record why parts of the site work the
 | [adr/0015-no-analysis-of-the-record.md](adr/0015-no-analysis-of-the-record.md) | Why the site sorts the record and publishes no analysis of it, and the test separating a count within one item from a comparison. |
 | [adr/0016-who-the-organisations-page-lists.md](adr/0016-who-the-organisations-page-lists.md) | Who the Organisations page lists, why 50 reports is the rule, and why a person checks names before adding them. |
 | [adr/0017-quoted-initials-match-capitals.md](adr/0017-quoted-initials-match-capitals.md) | Why quoted initials of two to five letters match capitals, while other searches ignore capitals. |
+| [adr/0018-whats-new-shows-major-changes-first.md](adr/0018-whats-new-shows-major-changes-first.md) | What counts as a major, minor, or patch change on `/about/changes`, what stays off it, and when a feature is finished enough to be major. |
