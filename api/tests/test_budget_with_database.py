@@ -8,6 +8,8 @@ from sqlmodel import Session, text
 
 from crud.budget_line import CRUDBudgetLine
 from crud.budget_report import CRUDBudgetReport
+from crud.speech import CRUDSpeech
+from services.budget import _HEAD_ROW_PATTERN_TEMPLATE
 from settings import settings
 
 pytestmark = pytest.mark.database
@@ -15,6 +17,7 @@ pytestmark = pytest.mark.database
 # NOTE: temporary tables come before the real ones in the search path, so each query reads the rows of its own test alone, on a scratch database with or without the Budget tables, and the rollback drops them
 _TEMPORARY_TABLE_STATEMENTS = (
     "CREATE TEMPORARY TABLE report (LIKE public.report INCLUDING DEFAULTS)",
+    "CREATE TEMPORARY TABLE speech (LIKE public.speech INCLUDING DEFAULTS)",
     "CREATE TEMPORARY TABLE budget_report (id integer, financial_year integer, "
     "kind text, body_printed text, head_code text, is_on_account boolean, "
     "sprs_report_id text)",
@@ -155,3 +158,59 @@ def test_a_report_reads_its_own_budget_row(session: Session) -> None:
     assert budget_report is not None
     assert budget_report.financial_year == 2000
     assert CRUDBudgetReport(session).get_by_sprs_report_id("budget-3#") is None
+
+
+def _add_speech(session: Session, row_id: int, report_id: int, ordinal: int) -> None:
+    session.connection().execute(
+        text(
+            "INSERT INTO speech (id, ordinal, speaker, transcript, kind, "
+            "sitting_date, report_type, report_id) VALUES (:id, :ordinal, '', "
+            "'words', 'SPEECH', '2000-03-01', 'budget', :report_id)"
+        ),
+        {"id": row_id, "ordinal": ordinal, "report_id": report_id},
+    )
+
+
+def test_a_heads_paragraphs_come_by_report_and_place(session: Session) -> None:
+    _add_speech(session, 1, report_id=2, ordinal=1)
+    _add_speech(session, 2, report_id=1, ordinal=2)
+    _add_speech(session, 3, report_id=1, ordinal=1)
+    _add_speech(session, 4, report_id=3, ordinal=1)
+
+    speeches = CRUDSpeech(session).get_all_by_report_ids([1, 2])
+
+    assert [speech.id for speech in speeches] == [3, 2, 1]
+
+
+def test_only_a_short_row_that_is_not_speech_finds_a_report_that_runs_on(
+    session: Session,
+) -> None:
+    for row_id, report_id, kind, transcript in (
+        (1, 1, "HEADING", "_Head K – Ministry of Education_"),
+        (2, 2, "UNCLASSIFIED", "Head K"),
+        (3, 3, "SPEECH", "Head K"),
+        (4, 4, "HEADING", "_Head KA_"),
+        (5, 5, "HEADING", "Head K " + "x" * 200),
+        (6, 6, "HEADING", "_Head K_"),
+    ):
+        session.connection().execute(
+            text(
+                "INSERT INTO speech (id, ordinal, speaker, transcript, kind, "
+                "sitting_date, report_type, report_id) VALUES (:id, 1, '', "
+                ":transcript, :kind, '2000-03-01', 'budget', :report_id)"
+            ),
+            {
+                "id": row_id,
+                "report_id": report_id,
+                "kind": kind,
+                "transcript": transcript,
+            },
+        )
+
+    report_ids = CRUDSpeech(
+        session
+    ).get_all_report_ids_by_report_ids_with_non_speech_transcript_matching(
+        [1, 2, 3, 4, 5], 200, _HEAD_ROW_PATTERN_TEMPLATE.format(head_code="K")
+    )
+
+    assert set(report_ids) == {1, 2}

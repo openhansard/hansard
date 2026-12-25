@@ -2662,6 +2662,7 @@ def test_a_budget_page_carries_every_row_and_link(
                 heads=[
                     BudgetHeadData(
                         body_printed="LAW",
+                        head_code="R",
                         head_printed="R",
                         debates=[
                             BudgetDebateData(
@@ -2677,6 +2678,7 @@ def test_a_budget_page_carries_every_row_and_link(
                     ),
                     BudgetHeadData(
                         body_printed="AUDIT",
+                        head_code=None,
                         head_printed=None,
                         debates=[
                             BudgetDebateData(
@@ -2787,6 +2789,7 @@ def test_a_budget_row_links_one_report_a_sitting_day(
                 heads=[
                     BudgetHeadData(
                         body_printed="LAW",
+                        head_code=None,
                         head_printed=None,
                         debates=get_two_reports_of_one_day("head"),
                     )
@@ -2864,6 +2867,7 @@ def test_a_budget_page_lists_two_sides_apart_and_links_the_speech_in_the_bill(
                 heads=[
                     BudgetHeadData(
                         body_printed=None,
+                        head_code=head_printed,
                         head_printed=head_printed,
                         debates=[
                             BudgetDebateData(

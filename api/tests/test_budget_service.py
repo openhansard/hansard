@@ -7,7 +7,9 @@ from sqlmodel import Session
 from database.bill_stage_line import BillStageLine
 from database.budget_line import BudgetLine
 from database.budget_report import BudgetReport
+from database.person import Person
 from database.report import Report
+from database.speech import Speech
 from enums import (
     BillStage,
     BudgetLineFlag,
@@ -15,9 +17,10 @@ from enums import (
     BudgetReportKind,
     BudgetSide,
     ReportType,
+    SpeechKind,
 )
 from exceptions.budget import BudgetNotFoundException
-from schemas.budget import GetBudgetResponse
+from schemas.budget import GetBudgetHeadResponse, GetBudgetResponse
 from services import budget as budget_service
 
 _YEAR = 2000
@@ -29,6 +32,8 @@ class _World:
         self.budget_reports: list[BudgetReport] = []
         self.budget_lines: list[BudgetLine] = []
         self.bill_stage_lines: list[BillStageLine] = []
+        self.speeches: list[Speech] = []
+        self.membership_id_to_person: dict[int, Person] = {}
         self.moving_report_ids: list[str] = []
         self.taken_down_report_ids: list[int] = []
         self.query_name_to_excluded_report_ids: dict[str, list[int]] = {}
@@ -103,7 +108,7 @@ class _World:
         )
 
 
-def _get_budget(world: _World, monkeypatch: pytest.MonkeyPatch) -> GetBudgetResponse:
+def _patch_world(world: _World, monkeypatch: pytest.MonkeyPatch) -> None:
     class _FakeBudgetReport:
         def __init__(self, session: Session):
             pass
@@ -116,6 +121,7 @@ def _get_budget(world: _World, monkeypatch: pytest.MonkeyPatch) -> GetBudgetResp
                 budget_report
                 for budget_report in world.budget_reports
                 if budget_report.financial_year == financial_year
+                and budget_report.id not in excluded_report_ids
             ]
 
         def get_all_financial_years_by_financial_years_excluding_report_ids(
@@ -178,8 +184,36 @@ def _get_budget(world: _World, monkeypatch: pytest.MonkeyPatch) -> GetBudgetResp
                 if stage_line.sprs_report_id in sprs_report_ids
             ]
 
+    class _FakeSpeech:
+        def __init__(self, session: Session):
+            pass
+
+        def get_all_report_ids_by_report_ids_with_non_speech_transcript_matching(
+            self, report_ids: list[int], max_length: int, transcript_pattern: str
+        ) -> list[int]:
+            return [
+                speech.report_id
+                for speech in world.speeches
+                if speech.report_id in report_ids
+                and speech.kind != SpeechKind.SPEECH
+                and len(speech.transcript) < max_length
+                and "Head " in speech.transcript
+            ]
+
+        def get_all_by_report_ids(self, report_ids: list[int]) -> list[Speech]:
+            return sorted(
+                (speech for speech in world.speeches if speech.report_id in report_ids),
+                key=lambda speech: (speech.report_id, speech.ordinal),
+            )
+
     monkeypatch.setattr(budget_service, "CRUDBudgetReport", _FakeBudgetReport)
     monkeypatch.setattr(budget_service, "CRUDBudgetLine", _FakeBudgetLine)
+    monkeypatch.setattr(budget_service, "CRUDSpeech", _FakeSpeech)
+    monkeypatch.setattr(
+        budget_service,
+        "get_membership_id_to_person",
+        lambda membership_ids, session: world.membership_id_to_person,
+    )
     monkeypatch.setattr(budget_service, "CRUDReport", _FakeReport)
     monkeypatch.setattr(budget_service, "CRUDBillStageLine", _FakeBillStageLine)
     monkeypatch.setattr(
@@ -187,7 +221,48 @@ def _get_budget(world: _World, monkeypatch: pytest.MonkeyPatch) -> GetBudgetResp
         "get_taken_down_report_ids",
         lambda session: world.taken_down_report_ids,
     )
+
+
+def _get_budget(world: _World, monkeypatch: pytest.MonkeyPatch) -> GetBudgetResponse:
+    _patch_world(world, monkeypatch)
     return budget_service.get_budget(_YEAR, Session())
+
+
+def _get_budget_head(
+    world: _World,
+    monkeypatch: pytest.MonkeyPatch,
+    head_code: str,
+    financial_year: int = _YEAR,
+) -> GetBudgetHeadResponse:
+    _patch_world(world, monkeypatch)
+    return budget_service.get_budget_head(financial_year, head_code, Session())
+
+
+def _add_speech(
+    world: _World,
+    report_key: str,
+    ordinal: int,
+    kind: SpeechKind,
+    transcript: str,
+    speaker_label: str = "",
+    membership_id: Optional[int] = None,
+) -> None:
+    report = next(
+        report for report in world.reports if report.report_id == report_key + "#"
+    )
+    world.speeches.append(
+        Speech(
+            id=len(world.speeches) + 1,
+            ordinal=ordinal,
+            speaker=speaker_label,
+            transcript=transcript,
+            kind=kind,
+            sitting_date=report.sitting_date,
+            report_type=ReportType.BUDGET,
+            report_id=report.id,
+            speaker_id=membership_id,
+        )
+    )
 
 
 def test_a_head_is_the_debates_that_share_its_number(
@@ -762,3 +837,378 @@ def test_a_total_with_no_figure_is_left_out(
     totals = _get_budget(world, monkeypatch).totals
 
     assert [total.amount_printed for total in totals] == ["$2"]
+
+
+def test_a_head_page_lists_its_days_subjects_office_holders_and_sums(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _World()
+    world.add_report(
+        "first", BudgetReportKind.HEAD_DEBATE, 1, body_printed="LAW", head_code="R"
+    )
+    world.add_report("second", BudgetReportKind.HEAD_DEBATE, 3, head_code="R")
+    world.add_report("other", BudgetReportKind.HEAD_DEBATE, 2, head_code="S")
+    for side in (BudgetSide.MAIN, BudgetSide.DEVELOPMENT):
+        world.add_line(
+            "second", BudgetLineKind.HEAD_VOTE, "R", "R", side, amount_printed="$10"
+        )
+    world.add_line(
+        "first",
+        BudgetLineKind.HEAD_VOTE,
+        "R",
+        "R",
+        BudgetSide.MAIN,
+        amount_printed="$10",
+    )
+    world.add_line("second", BudgetLineKind.HEAD_VOTE, "S", "S", amount_printed="$99")
+    world.membership_id_to_person = {
+        70: Person(id=7, canonical_name="Tan Ah Kow"),
+        90: Person(id=9, canonical_name="Lim Bee Hua"),
+    }
+    _add_speech(world, "first", 1, SpeechKind.HEADING, "_Legal aid_")
+    _add_speech(world, "first", 2, SpeechKind.SPEECH, "words", "Mr Tan Ah Kow", 70)
+    _add_speech(world, "first", 3, SpeechKind.HEADING, "_Our reply_")
+    _add_speech(world, "first", 4, SpeechKind.SPEECH, "words", "Ms Lim", 90)
+    _add_speech(
+        world,
+        "second",
+        1,
+        SpeechKind.SPEECH,
+        "words",
+        "The Minister for Law (Ms Lim)",
+        90,
+    )
+    _add_speech(world, "second", 2, SpeechKind.HEADING, "_Courts_")
+    _add_speech(world, "second", 3, SpeechKind.SPEECH, "words", "An hon. Member")
+    _add_speech(
+        world,
+        "other",
+        1,
+        SpeechKind.SPEECH,
+        "words",
+        "The Prime Minister",
+    )
+
+    budget_head = _get_budget_head(world, monkeypatch, "r")
+
+    assert budget_head.model_dump(mode="json") == {
+        "financial_year": _YEAR,
+        "head_code": "R",
+        "head_printed": "R",
+        "body_printed": "LAW",
+        "debates": [
+            {"report_slug": "first", "sitting_date": "2000-03-01"},
+            {"report_slug": "second", "sitting_date": "2000-03-03"},
+        ],
+        "subject_raisers": [],
+        "office_holders": [
+            {
+                "person_id": 9,
+                "person_slug": "lim-bee-hua",
+                "name": "Lim Bee Hua",
+                "office_printed": "Minister for Law",
+            }
+        ],
+        "votes": [
+            {
+                "side": "MAIN",
+                "amount_printed": "$10",
+                "head_printed": None,
+                "is_figure_misprinted": False,
+            },
+            {
+                "side": "DEVELOPMENT",
+                "amount_printed": "$10",
+                "head_printed": None,
+                "is_figure_misprinted": False,
+            },
+        ],
+    }
+
+
+def test_a_head_page_links_each_subject_to_its_heading(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _World()
+    world.add_report("debate", BudgetReportKind.HEAD_DEBATE, 1, head_code="R")
+    world.budget_reports[0].financial_year = 2004
+    world.membership_id_to_person = {70: Person(id=7, canonical_name="Tan Ah Kow")}
+    _add_speech(world, "debate", 1, SpeechKind.HEADING, "_Legal aid_")
+    _add_speech(world, "debate", 2, SpeechKind.SPEECH, "words", "Mr Tan", 70)
+    _add_speech(world, "debate", 3, SpeechKind.HEADING, "_Courts_")
+    _add_speech(world, "debate", 4, SpeechKind.SPEECH, "words", "An hon. Member")
+
+    budget_head = _get_budget_head(world, monkeypatch, "R", 2004)
+
+    assert [raiser.model_dump() for raiser in budget_head.subject_raisers] == [
+        {
+            "person_id": 7,
+            "person_slug": "tan-ah-kow",
+            "name": "Tan Ah Kow",
+            "subjects": [
+                {
+                    "title": "Legal aid",
+                    "report_slug": "debate",
+                    "speech_ordinal": 1,
+                    "anchor": "legal aid",
+                }
+            ],
+        },
+        {
+            "person_id": None,
+            "person_slug": "",
+            "name": "An hon. Member",
+            "subjects": [
+                {
+                    "title": "Courts",
+                    "report_slug": "debate",
+                    "speech_ordinal": 3,
+                    "anchor": "courts",
+                }
+            ],
+        },
+    ]
+
+
+def test_a_head_page_keeps_each_lists_figures_apart(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _World()
+    _add_head_debate(world, "early-13", 1, "13", "D13", BudgetSide.DEVELOPMENT)
+    world.add_report("statement", BudgetReportKind.STATEMENT, 2)
+    world.add_report("block", BudgetReportKind.HEADS_TOGETHER, 3)
+    for report_key, head_printed, side, amount_printed in (
+        ("early-13", "D13", BudgetSide.DEVELOPMENT, "$1"),
+        ("block", "13", None, "$2"),
+    ):
+        world.add_line(
+            report_key,
+            BudgetLineKind.HEAD_VOTE,
+            head_printed,
+            "13",
+            side,
+            amount_printed=amount_printed,
+        )
+
+    budget_head = _get_budget_head(world, monkeypatch, "13")
+
+    assert [vote.amount_printed for vote in budget_head.votes] == ["$1"]
+    assert budget_head.head_printed == "D13"
+
+
+def test_a_head_page_has_a_figure_printed_in_another_report(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _World()
+    world.add_report("debate", BudgetReportKind.HEAD_DEBATE, 1, head_code="26")
+    world.add_report("block", BudgetReportKind.HEADS_TOGETHER, 2)
+    world.add_line("block", BudgetLineKind.HEAD_VOTE, "26", "26", amount_printed="$5")
+
+    budget_head = _get_budget_head(world, monkeypatch, "26")
+
+    assert [vote.amount_printed for vote in budget_head.votes] == ["$5"]
+
+
+@pytest.mark.parametrize(
+    ("flag", "head_printed"),
+    [
+        (BudgetLineFlag.WRONG_HEAD, "Y"),
+        (BudgetLineFlag.HEAD_NUMBER_MISPRINTED, "Y"),
+        (BudgetLineFlag.FIGURE_MISPRINTED, None),
+    ],
+)
+def test_a_sum_printed_under_another_head_number_names_it(
+    monkeypatch: pytest.MonkeyPatch,
+    flag: BudgetLineFlag,
+    head_printed: Optional[str],
+) -> None:
+    world = _World()
+    world.add_report("debate", BudgetReportKind.HEAD_DEBATE, 1, head_code="O")
+    world.add_line(
+        "debate",
+        BudgetLineKind.HEAD_VOTE,
+        "Y",
+        "O",
+        amount_printed="$5",
+        flag=flag,
+    )
+
+    budget_head = _get_budget_head(world, monkeypatch, "O")
+
+    assert [vote.head_printed for vote in budget_head.votes] == [head_printed]
+
+
+def test_a_taken_down_report_leaves_the_head_page(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _World()
+    world.add_report("kept", BudgetReportKind.HEAD_DEBATE, 1, head_code="R")
+    world.add_report("taken-down", BudgetReportKind.HEAD_DEBATE, 2, head_code="R")
+    world.taken_down_report_ids = [2]
+
+    budget_head = _get_budget_head(world, monkeypatch, "R")
+
+    assert [debate.report_slug for debate in budget_head.debates] == ["kept"]
+
+
+@pytest.mark.parametrize("head_code", ["B", "V", "Z"])
+def test_a_head_with_no_debate_of_its_own_is_not_found(
+    monkeypatch: pytest.MonkeyPatch, head_code: str
+) -> None:
+    world = _World()
+    world.add_report("block", BudgetReportKind.HEADS_TOGETHER, 1)
+    world.add_line("block", BudgetLineKind.HEAD_IN_BLOCK, "B", "B")
+    world.add_report(
+        "account",
+        BudgetReportKind.HEAD_DEBATE,
+        2,
+        head_code="V",
+        is_on_account=True,
+    )
+
+    with pytest.raises(BudgetNotFoundException):
+        _get_budget_head(world, monkeypatch, head_code)
+
+
+def _get_run_on_world() -> _World:
+    world = _World()
+    world.add_report("environment", BudgetReportKind.HEAD_DEBATE, 1, head_code="L")
+    world.add_report("defence", BudgetReportKind.HEAD_DEBATE, 2, head_code="J")
+    for budget_report in world.budget_reports:
+        budget_report.financial_year = 2008
+    _add_speech(world, "environment", 1, SpeechKind.HEADING, "_Water_")
+    _add_speech(world, "environment", 2, SpeechKind.SPEECH, "words", "Mr Tan")
+    _add_speech(world, "defence", 1, SpeechKind.HEADING, "_Ships_")
+    _add_speech(world, "defence", 2, SpeechKind.SPEECH, "words", "Mr Lim")
+    _add_speech(
+        world,
+        "defence",
+        3,
+        SpeechKind.SPEECH,
+        "words",
+        "The Minister for Defence",
+    )
+    _add_speech(world, "defence", 4, SpeechKind.HEADING, "_Head L - Environment_")
+    _add_speech(
+        world,
+        "defence",
+        5,
+        SpeechKind.SPEECH,
+        "That the total sum to be allocated for Head L be reduced by $100.",
+        "Mr Ong",
+    )
+    _add_speech(world, "defence", 6, SpeechKind.HEADING, "_Parks_")
+    _add_speech(world, "defence", 7, SpeechKind.SPEECH, "words", "Mr Goh")
+    _add_speech(
+        world,
+        "defence",
+        8,
+        SpeechKind.SPEECH,
+        "words",
+        "The Minister of State for the Environment",
+    )
+    return world
+
+
+@pytest.mark.parametrize(
+    ("head_code", "debates", "names", "office_holders"),
+    [
+        (
+            "L",
+            ["environment"],
+            ["Mr Tan", "Mr Goh"],
+            ["The Minister of State for the Environment"],
+        ),
+        ("J", ["defence"], ["Mr Lim"], ["The Minister for Defence"]),
+    ],
+)
+def test_a_report_that_runs_on_gives_its_rows_to_the_head_they_are_about(
+    monkeypatch: pytest.MonkeyPatch,
+    head_code: str,
+    debates: list[str],
+    names: list[str],
+    office_holders: list[str],
+) -> None:
+    budget_head = _get_budget_head(_get_run_on_world(), monkeypatch, head_code, 2008)
+
+    assert [debate.report_slug for debate in budget_head.debates] == debates
+    assert [raiser.name for raiser in budget_head.subject_raisers] == names
+    assert [holder.name for holder in budget_head.office_holders] == office_holders
+    assert budget_head.votes == []
+
+
+def test_a_taken_down_report_that_runs_on_leaves_the_other_heads_page(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _get_run_on_world()
+    world.taken_down_report_ids = [2]
+
+    budget_head = _get_budget_head(world, monkeypatch, "L", 2008)
+
+    assert [raiser.name for raiser in budget_head.subject_raisers] == ["Mr Tan"]
+    assert budget_head.office_holders == []
+
+
+# NOTE: the shape of 1963, Head 8: the Development Estimates were withdrawn on the day of their debate, so only the Main figure is stored
+def test_a_number_in_both_lists_has_only_the_figure_that_is_stored(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _World()
+    world.add_report("statement", BudgetReportKind.STATEMENT, 3)
+    for report_key, sitting_day in (("development", 1), ("main", 4)):
+        world.add_report(
+            report_key, BudgetReportKind.HEAD_DEBATE, sitting_day, head_code="8"
+        )
+    world.add_report("estimates", BudgetReportKind.HEAD_DEBATE, 2, head_code="9")
+    world.add_line(
+        "estimates",
+        BudgetLineKind.HEAD_VOTE,
+        "9",
+        "9",
+        BudgetSide.DEVELOPMENT,
+        amount_printed="$7",
+    )
+    world.add_line(
+        "main",
+        BudgetLineKind.HEAD_VOTE,
+        "8",
+        "8",
+        BudgetSide.MAIN,
+        amount_printed="$586,210",
+    )
+
+    budget_head = _get_budget_head(world, monkeypatch, "8")
+
+    assert [debate.report_slug for debate in budget_head.debates] == [
+        "development",
+        "main",
+    ]
+    assert [(vote.side, vote.amount_printed) for vote in budget_head.votes] == [
+        (BudgetSide.MAIN, "$586,210")
+    ]
+
+
+def test_only_a_misprinted_figure_is_marked(monkeypatch: pytest.MonkeyPatch) -> None:
+    world = _World()
+    world.add_report("debate", BudgetReportKind.HEAD_DEBATE, 1, head_code="R")
+    for amount_printed, flag in (
+        ("$1", None),
+        ("$2.000", BudgetLineFlag.FIGURE_MISPRINTED),
+        ("$3", BudgetLineFlag.NO_DOLLAR_SIGN),
+    ):
+        world.add_line(
+            "debate",
+            BudgetLineKind.HEAD_VOTE,
+            "R",
+            "R",
+            amount_printed=amount_printed,
+            flag=flag,
+        )
+
+    budget_head = _get_budget_head(world, monkeypatch, "R")
+
+    assert [vote.is_figure_misprinted for vote in budget_head.votes] == [
+        False,
+        True,
+        False,
+    ]

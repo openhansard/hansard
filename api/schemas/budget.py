@@ -26,6 +26,7 @@ class BudgetVoteOnAccountData(BaseModel):
 
 class BudgetHeadData(BaseModel):
     body_printed: Optional[str]
+    head_code: Optional[str]
     head_printed: Optional[str]
     debates: list[BudgetDebateData]
 
@@ -69,3 +70,42 @@ class GetBudgetResponse(BaseModel):
     totals: list[BudgetTotalData]
     supply_bill: list[BudgetSupplyBillData]
     statement_in_bill_reading: Optional[BudgetDebateData]
+
+
+class BudgetHeadSpeakerData(BaseModel):
+    person_id: Optional[int]
+    person_slug: str
+    name: str
+
+
+class BudgetSubjectData(BaseModel):
+    title: str
+    report_slug: str
+    speech_ordinal: int
+    anchor: str
+
+
+class BudgetSubjectRaiserData(BudgetHeadSpeakerData):
+    subjects: list[BudgetSubjectData]
+
+
+class BudgetOfficeHolderData(BudgetHeadSpeakerData):
+    office_printed: str
+
+
+class BudgetVoteData(BaseModel):
+    side: Optional[BudgetSide]
+    amount_printed: str
+    head_printed: Optional[str]
+    is_figure_misprinted: bool
+
+
+class GetBudgetHeadResponse(BaseModel):
+    financial_year: int
+    head_code: str
+    head_printed: str
+    body_printed: Optional[str]
+    debates: list[BudgetDebateData]
+    subject_raisers: list[BudgetSubjectRaiserData]
+    office_holders: list[BudgetOfficeHolderData]
+    votes: list[BudgetVoteData]

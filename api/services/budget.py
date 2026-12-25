@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, Union
 
 from sqlmodel import Session
 
@@ -6,31 +6,57 @@ from crud.bill_stage_line import CRUDBillStageLine
 from crud.budget_line import CRUDBudgetLine
 from crud.budget_report import CRUDBudgetReport
 from crud.report import CRUDReport
+from crud.speech import CRUDSpeech
 from database.budget_line import BudgetLine
 from database.budget_report import BudgetReport
+from database.person import Person
 from database.report import Report
-from enums import BillStage, BudgetLineKind, BudgetReportKind, BudgetSide
+from database.speech import Speech
+from enums import (
+    BillStage,
+    BudgetLineFlag,
+    BudgetLineKind,
+    BudgetReportKind,
+    BudgetSide,
+)
 from exceptions.budget import BudgetNotFoundException
+from middleware.membership import get_membership_id_to_person
 from middleware.takedown import get_taken_down_report_ids
 from schemas.budget import (
     BudgetDebateData,
     BudgetHeadData,
     BudgetHeadSectionData,
+    BudgetHeadSpeakerData,
+    BudgetOfficeHolderData,
     BudgetStatementData,
+    BudgetSubjectData,
+    BudgetSubjectRaiserData,
     BudgetSupplyBillData,
     BudgetTotalData,
     BudgetUnnamedHeadsData,
+    BudgetVoteData,
     BudgetVoteOnAccountData,
     GetAllBudgetsResponse,
+    GetBudgetHeadResponse,
     GetBudgetResponse,
 )
+from utils.budget_head_paragraph import BudgetHeadParagraph
+from utils.budget_head_printed import get_head_printed
+from utils.budget_head_split import MAX_HEAD_ROW_LENGTH, get_paragraphs_of_head
+from utils.budget_office_holder import get_speaker_key_to_office_printed
+from utils.budget_subject import BudgetSubject, get_speaker_key_to_subjects
+from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
+from utils.speech_link import get_speech_anchor
 
 _STATEMENT_KINDS = (BudgetReportKind.STATEMENT, BudgetReportKind.STATEMENT_DEBATE)
 _SECTION_SIDES = (BudgetSide.MAIN, BudgetSide.DEVELOPMENT)
-_DEVELOPMENT_HEAD_PREFIX = "D"
 # NOTE: the words that move a Bill's second reading, in the whitespace the stored page wraps them with
 _SECOND_READING_MOTION_PATTERN = r"be\s+now\s+read\s+a\s+second\s+time"
+# NOTE: a row that may open a head, as "_Head K – Ministry of Education_" does; the split reads the cleaned text of the reports this finds
+_HEAD_ROW_PATTERN_TEMPLATE = (
+    r"^[_*#>[:space:]-]*head[_*[:space:]]+{head_code}([^[:alnum:]]|$)"
+)
 
 
 # NOTE: most main votes of 1965 to 1972 name no side, so only a development line says which it is
@@ -88,20 +114,6 @@ def _get_head_debate_side(
     return BudgetSide.MAIN
 
 
-# NOTE: a development vote can print "D 43" for Head 43, and the printed form is kept
-def _get_head_printed(head_code: str, heads_printed: list[str]) -> str:
-    if head_code in heads_printed:
-        return head_code
-    return next(
-        (
-            head_printed
-            for head_printed in heads_printed
-            if head_printed.removeprefix(_DEVELOPMENT_HEAD_PREFIX).lstrip() == head_code
-        ),
-        head_code,
-    )
-
-
 def _get_debate(report: Report) -> BudgetDebateData:
     return BudgetDebateData(
         report_slug=get_report_slug(report.report_id),
@@ -129,7 +141,10 @@ def _get_head_data(
     ]
     if head_code is None:
         return BudgetHeadData(
-            body_printed=body_printed, head_printed=None, debates=debates
+            body_printed=body_printed,
+            head_code=None,
+            head_printed=None,
+            debates=debates,
         )
     heads_printed = [
         line.head_printed
@@ -139,7 +154,8 @@ def _get_head_data(
     ]
     return BudgetHeadData(
         body_printed=body_printed,
-        head_printed=_get_head_printed(head_code, heads_printed),
+        head_code=head_code,
+        head_printed=get_head_printed(head_code, heads_printed),
         debates=debates,
     )
 
@@ -486,6 +502,157 @@ def _get_statement_in_bill_reading(
     )
 
 
+def _get_sprs_report_id_to_report(
+    budget_reports: list[BudgetReport], session: Session
+) -> dict[str, Report]:
+    return {
+        report.report_id: report
+        for report in CRUDReport(session).get_all_by_report_ids(
+            [budget_report.sprs_report_id for budget_report in budget_reports]
+        )
+    }
+
+
+def _get_sprs_report_id_to_lines(
+    budget_reports: list[BudgetReport],
+    excluded_report_ids: list[int],
+    session: Session,
+) -> dict[str, list[BudgetLine]]:
+    sprs_report_id_to_lines: dict[str, list[BudgetLine]] = {}
+    for line in CRUDBudgetLine(session).get_all_by_sprs_report_ids_excluding_report_ids(
+        [budget_report.sprs_report_id for budget_report in budget_reports],
+        excluded_report_ids,
+    ):
+        sprs_report_id_to_lines.setdefault(line.sprs_report_id, []).append(line)
+    return sprs_report_id_to_lines
+
+
+def _get_speaker_key(
+    speaker_id: Optional[int],
+    speaker_label: str,
+    membership_id_to_person: dict[int, Person],
+) -> Union[int, str]:
+    person = membership_id_to_person.get(speaker_id) if speaker_id is not None else None
+    if person is None:
+        return speaker_label
+    return person.id
+
+
+# NOTE: the speeches come ordered by their place in the report
+def _get_report_paragraphs(
+    report_id: int,
+    speeches: list[Speech],
+    membership_id_to_person: dict[int, Person],
+) -> list[BudgetHeadParagraph]:
+    return [
+        BudgetHeadParagraph(
+            report_id=report_id,
+            ordinal=speech.ordinal,
+            kind=speech.kind,
+            speaker_label=speech.speaker or "",
+            speaker_key=_get_speaker_key(
+                speech.speaker_id, speech.speaker or "", membership_id_to_person
+            ),
+            transcript=speech.transcript,
+        )
+        for speech in speeches
+        if speech.report_id == report_id
+    ]
+
+
+# NOTE: the head's own reports first, then those of other heads that may run on into it, so a subject held twice links to the head's own report
+def _get_head_source_reports(
+    head_code: str,
+    head_debates: list[BudgetReport],
+    sprs_report_id_to_report: dict[str, Report],
+    session: Session,
+) -> list[BudgetReport]:
+    other_head_debates = [
+        budget_report
+        for budget_report in head_debates
+        if budget_report.head_code != head_code
+    ]
+    report_ids = CRUDSpeech(
+        session
+    ).get_all_report_ids_by_report_ids_with_non_speech_transcript_matching(
+        [
+            sprs_report_id_to_report[budget_report.sprs_report_id].id
+            for budget_report in other_head_debates
+        ],
+        MAX_HEAD_ROW_LENGTH,
+        _HEAD_ROW_PATTERN_TEMPLATE.format(head_code=head_code),
+    )
+    return [
+        budget_report
+        for budget_report in head_debates
+        if budget_report.head_code == head_code
+    ] + [
+        budget_report
+        for budget_report in other_head_debates
+        if sprs_report_id_to_report[budget_report.sprs_report_id].id in report_ids
+    ]
+
+
+# NOTE: a speaker the archive links to no person is keyed by the printed label, which is shown with no link
+def _get_head_speaker(
+    speaker_key: Union[int, str], person_id_to_person: dict[int, Person]
+) -> BudgetHeadSpeakerData:
+    if isinstance(speaker_key, str):
+        return BudgetHeadSpeakerData(person_id=None, person_slug="", name=speaker_key)
+    person = person_id_to_person[speaker_key]
+    return BudgetHeadSpeakerData(
+        person_id=person.id,
+        person_slug=get_person_slug(person.canonical_name),
+        name=person.canonical_name,
+    )
+
+
+def _get_subject_data(
+    subject: BudgetSubject, report_id_to_report_slug: dict[int, str]
+) -> BudgetSubjectData:
+    return BudgetSubjectData(
+        title=subject.title,
+        report_slug=report_id_to_report_slug[subject.heading.report_id],
+        speech_ordinal=subject.heading.ordinal,
+        anchor=get_speech_anchor(subject.heading.transcript),
+    )
+
+
+# NOTE: the record prints a side's figure more than once, so each printed amount is listed once for a side, from a print with no flag where there is one. Lines of a list that does not hold the head are left out, so in 1963 a figure cannot cross from one list's Head 13 to the other's
+def _get_votes(
+    head_code: str,
+    list_sides: set[BudgetSide],
+    budget_reports: list[BudgetReport],
+    sprs_report_id_to_lines: dict[str, list[BudgetLine]],
+) -> list[BudgetVoteData]:
+    side_and_amount_to_line: dict[tuple[Optional[BudgetSide], str], BudgetLine] = {}
+    for budget_report in budget_reports:
+        for line in sprs_report_id_to_lines.get(budget_report.sprs_report_id, []):
+            if (
+                line.kind == BudgetLineKind.TOTAL
+                or line.head_code != head_code
+                or line.amount_printed is None
+                or _get_line_side(line) not in list_sides
+            ):
+                continue
+            side_and_amount = (line.side, line.amount_printed)
+            kept_line = side_and_amount_to_line.get(side_and_amount)
+            if kept_line is None or (kept_line.flag is not None and line.flag is None):
+                side_and_amount_to_line[side_and_amount] = line
+    return [
+        BudgetVoteData(
+            side=line.side,
+            amount_printed=amount_printed,
+            head_printed=line.head_printed
+            if line.flag == BudgetLineFlag.WRONG_HEAD
+            or line.flag == BudgetLineFlag.HEAD_NUMBER_MISPRINTED
+            else None,
+            is_figure_misprinted=line.flag == BudgetLineFlag.FIGURE_MISPRINTED,
+        )
+        for (_, amount_printed), line in side_and_amount_to_line.items()
+    ]
+
+
 def get_all_budgets(session: Session) -> GetAllBudgetsResponse:
     financial_years = CRUDBudgetReport(
         session
@@ -503,16 +670,10 @@ def get_budget(financial_year: int, session: Session) -> GetBudgetResponse:
     if not budget_reports:
         raise BudgetNotFoundException
 
-    sprs_report_ids = [budget_report.sprs_report_id for budget_report in budget_reports]
-    sprs_report_id_to_report = {
-        report.report_id: report
-        for report in CRUDReport(session).get_all_by_report_ids(sprs_report_ids)
-    }
-    sprs_report_id_to_lines: dict[str, list[BudgetLine]] = {}
-    for line in CRUDBudgetLine(session).get_all_by_sprs_report_ids_excluding_report_ids(
-        sprs_report_ids, excluded_report_ids
-    ):
-        sprs_report_id_to_lines.setdefault(line.sprs_report_id, []).append(line)
+    sprs_report_id_to_report = _get_sprs_report_id_to_report(budget_reports, session)
+    sprs_report_id_to_lines = _get_sprs_report_id_to_lines(
+        budget_reports, excluded_report_ids, session
+    )
     neighbouring_financial_years = CRUDBudgetReport(
         session
     ).get_all_financial_years_by_financial_years_excluding_report_ids(
@@ -559,5 +720,130 @@ def get_budget(financial_year: int, session: Session) -> GetBudgetResponse:
         supply_bill=supply_bill,
         statement_in_bill_reading=_get_statement_in_bill_reading(
             statements, supply_bill, budget_reports, session
+        ),
+    )
+
+
+def get_budget_head(
+    financial_year: int, head_code: str, session: Session
+) -> GetBudgetHeadResponse:
+    excluded_report_ids = get_taken_down_report_ids(session)
+    # NOTE: head numbers changed between a vote on account and its year, so a head's page leaves its reports and figures out
+    budget_reports = [
+        budget_report
+        for budget_report in CRUDBudgetReport(
+            session
+        ).get_all_by_financial_year_excluding_report_ids(
+            financial_year, excluded_report_ids
+        )
+        if not budget_report.is_on_account
+    ]
+    sprs_report_id_to_report = _get_sprs_report_id_to_report(budget_reports, session)
+    sprs_report_id_to_lines = _get_sprs_report_id_to_lines(
+        budget_reports, excluded_report_ids, session
+    )
+    stored_head_code = head_code.upper()
+    # NOTE: the page is the year page's rows for this number, so the two cannot disagree. A year in two lists can hold a row in each
+    list_sides: set[BudgetSide] = set()
+    heads: list[BudgetHeadData] = []
+    for head_section in _get_head_sections(
+        budget_reports, sprs_report_id_to_report, sprs_report_id_to_lines
+    ):
+        for head in head_section.heads:
+            if head.head_code != stored_head_code:
+                continue
+            heads.append(head)
+            list_sides.update(
+                _SECTION_SIDES if head_section.side is None else (head_section.side,)
+            )
+    if not heads:
+        raise BudgetNotFoundException
+
+    head_debates = [
+        budget_report
+        for budget_report in budget_reports
+        if budget_report.kind == BudgetReportKind.HEAD_DEBATE
+    ]
+    source_reports = _get_head_source_reports(
+        stored_head_code, head_debates, sprs_report_id_to_report, session
+    )
+    report_id_to_head_code = {
+        sprs_report_id_to_report[
+            budget_report.sprs_report_id
+        ].id: budget_report.head_code
+        for budget_report in source_reports
+    }
+    speeches = CRUDSpeech(session).get_all_by_report_ids(list(report_id_to_head_code))
+    membership_id_to_person = get_membership_id_to_person(
+        list(
+            {speech.speaker_id for speech in speeches if speech.speaker_id is not None}
+        ),
+        session,
+    )
+    person_id_to_person = {
+        person.id: person for person in membership_id_to_person.values()
+    }
+    head_codes = {
+        budget_report.head_code
+        for budget_report in head_debates
+        if budget_report.head_code is not None
+    }
+    # NOTE: the reports come in the record's order, the head's own first
+    paragraphs = [
+        paragraph
+        for report_id, report_head_code in report_id_to_head_code.items()
+        for paragraph in get_paragraphs_of_head(
+            stored_head_code,
+            report_head_code,
+            head_codes,
+            _get_report_paragraphs(report_id, speeches, membership_id_to_person),
+        )
+    ]
+    speaker_key_to_office_printed = get_speaker_key_to_office_printed(paragraphs)
+    speaker_key_to_subjects = get_speaker_key_to_subjects(
+        financial_year, paragraphs, set(speaker_key_to_office_printed)
+    )
+    report_id_to_report_slug = {
+        sprs_report_id_to_report[budget_report.sprs_report_id].id: get_report_slug(
+            budget_report.sprs_report_id
+        )
+        for budget_report in source_reports
+    }
+
+    return GetBudgetHeadResponse(
+        financial_year=financial_year,
+        head_code=stored_head_code,
+        head_printed=next(
+            (head.head_printed for head in heads if head.head_printed is not None),
+            stored_head_code,
+        ),
+        body_printed=next(
+            (head.body_printed for head in heads if head.body_printed is not None),
+            None,
+        ),
+        debates=[
+            _get_debate(sprs_report_id_to_report[budget_report.sprs_report_id])
+            for budget_report in source_reports
+            if budget_report.head_code == stored_head_code
+        ],
+        subject_raisers=[
+            BudgetSubjectRaiserData(
+                **_get_head_speaker(speaker_key, person_id_to_person).model_dump(),
+                subjects=[
+                    _get_subject_data(subject, report_id_to_report_slug)
+                    for subject in subjects
+                ],
+            )
+            for speaker_key, subjects in speaker_key_to_subjects.items()
+        ],
+        office_holders=[
+            BudgetOfficeHolderData(
+                **_get_head_speaker(speaker_key, person_id_to_person).model_dump(),
+                office_printed=office_printed,
+            )
+            for speaker_key, office_printed in speaker_key_to_office_printed.items()
+        ],
+        votes=_get_votes(
+            stored_head_code, list_sides, budget_reports, sprs_report_id_to_lines
         ),
     )

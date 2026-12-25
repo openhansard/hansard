@@ -14,6 +14,7 @@ EXAMPLE_SEARCH_QUERY = "healthcare"
 EXAMPLE_DIVISION_REPORT_SLUG = "bill-750"
 EXAMPLE_DIVISION_NUMBER = 1
 EXAMPLE_FINANCIAL_YEAR = 2026
+EXAMPLE_HEAD_CODE = "V"
 
 
 def get_example_extra(example: str | int) -> dict[str, str | int]:
