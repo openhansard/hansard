@@ -4,7 +4,7 @@ The [Coverage page](https://openhansard.sg/about/coverage) gives the error rates
 
 ## How accurate it is
 
-Random checks found mistakes in 0.07% of paragraphs in reports from 1955 to 2011, and 0.02% in reports from 2011 to 2025. The checks found none in the paragraphs checked from the current Parliament. They cover only part of the archive, so they can miss mistakes, including in the current Parliament.
+AI models compared random paragraphs with Parliament's text. In reports from 1955 to 2011, 0.07% of paragraphs had words under the wrong name, lost or repeated text, or events in the chamber shown as speech. Another 0.96% were cut in two or had words split or joined. For 2011 to 2025, the figures were 0.02% and 0.03%. The checks found none of these in the current Parliament. They cover only part of the archive, so they can miss mistakes, including in the current Parliament.
 
 Checks against Parliament's text looked for three kinds of mistake: words credited to the wrong person, text lost or repeated, and events in the debating chamber shown as someone's words.
 

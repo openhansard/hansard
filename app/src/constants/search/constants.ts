@@ -65,7 +65,7 @@ export const SEARCH_HELP_LEGAL_SHORTHAND_EXAMPLES = [
   {
     queries: ['hawker rent'],
     meaning:
-      'A space means AND on Speech matches; Report matches needs more than half the words',
+      'A space means AND on Paragraph matches; Report matches needs more than half the words',
   },
   {
     queries: [
@@ -172,9 +172,9 @@ export const SNIPPET_MARK_START = '<mark>'
 
 export const SNIPPET_MARK_END = '</mark>'
 
-export const SPEECH_MATCHES_HEADING = 'Speech matches'
+export const SPEECH_MATCHES_HEADING = 'Paragraph matches'
 
-export const SPEECHES_HEADING = 'Speeches'
+export const SPEECHES_HEADING = 'Paragraphs'
 
 export const REPORT_MATCHES_HEADING = 'Report matches'
 

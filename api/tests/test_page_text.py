@@ -820,8 +820,12 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         "heading so you can search individual speeches.</p>"
     ) in lines
     assert (
-        "<p>In reports from 1955 to 2011, random checks found mistakes in 0.07% of "
-        "paragraphs. For 2011 to 2025, the figure was 0.02%.</p>"
+        "<p>AI models compared random paragraphs with Parliament&#x27;s text. In "
+        "reports from 1955 to 2011, 0.07% of paragraphs had words under the wrong "
+        "name, lost or repeated text, or events in the chamber shown as speech. "
+        "Another 0.96% were cut in two or had words split or joined. For 2011 to "
+        "2025, the figures were 0.02% and 0.03%. The checks found none of these in "
+        "the current Parliament.</p>"
     ) in lines
     division_line = lines.index('<dt id="division">Recorded vote</dt>')
     assert lines[division_line + 1] == "<dd>Parliament calls this a division.</dd>"
@@ -1903,7 +1907,7 @@ def test_a_search_that_fails_writes_the_line_the_app_shows(
         (
             "?q=-covid",
             "Add a word to search for. A minus sign, NOT, or % leaves out a word. "
-            "On Speech matches, a person or constituency filter works instead.",
+            "On Paragraph matches, a person or constituency filter works instead.",
         ),
         ("?q=default&page=51", "Couldn&#x27;t run the search."),
         ("?q=default&type=no-such-type", "Couldn&#x27;t run the search."),
@@ -1935,14 +1939,14 @@ def test_a_search_the_api_would_refuse_writes_a_line_and_runs_no_search(
             "?q=zebrafinch",
             [
                 '<p><a href="/search?q=zebrafinch&amp;tab=reports">Report matches</a></p>',
-                "<p>No speech matches. Every word must appear in the same "
+                "<p>No paragraph matches. Every word must appear in the same "
                 "paragraph. Try using fewer words. Common words like &quot;the&quot; "
                 "are ignored.</p>",
             ],
         ),
         (
             "?person=7",
-            ["<p>No speeches. Try a wider date range or another Parliament.</p>"],
+            ["<p>No paragraphs. Try a wider date range or another Parliament.</p>"],
         ),
     ],
 )
@@ -2112,7 +2116,7 @@ def test_a_report_matches_search_lists_the_first_page_of_report_matches(
         "<h1>Search</h1>",
         _COVERAGE_LINE,
         "<p>more than 1,000 report matches</p>",
-        '<p><a href="/search?q=+default+interest+&amp;type=bill">Speech matches</a></p>',
+        '<p><a href="/search?q=+default+interest+&amp;type=bill">Paragraph matches</a></p>',
         "<ol>",
         '<li><a href="/reports/bill-818?hl=default+interest#s3">SUPPLY BILL</a>, '
         '<time datetime="2020-01-01">1 January 2020</time>'
@@ -2204,7 +2208,7 @@ def test_an_old_titles_address_with_no_words_keeps_listing_reports(
     ]
     assert root_lines[3:5] == [
         "<p>more than 1,000 reports</p>",
-        '<p><a href="/search?type=bill">Speeches</a></p>',
+        '<p><a href="/search?type=bill">Paragraphs</a></p>',
     ]
     assert root_lines[-2] == (
         '<p><a href="/search?type=bill&amp;tab=titles&amp;page=2">Next page</a></p>'
@@ -2248,7 +2252,7 @@ def test_a_titles_address_the_app_does_not_offer_lists_speech_matches(
         (
             "?q=zebrafinch&tab=reports",
             [
-                '<p><a href="/search?q=zebrafinch">Speech matches</a></p>',
+                '<p><a href="/search?q=zebrafinch">Paragraph matches</a></p>',
                 "<p>No report matches. Try using fewer words. Common words like "
                 "&quot;the&quot; are ignored.</p>",
             ],
@@ -2256,7 +2260,7 @@ def test_a_titles_address_the_app_does_not_offer_lists_speech_matches(
         (
             "?type=bill&tab=reports",
             [
-                '<p><a href="/search?type=bill">Speeches</a></p>',
+                '<p><a href="/search?type=bill">Paragraphs</a></p>',
                 "<p>No reports. Try a wider date range or another Parliament.</p>",
             ],
         ),
@@ -2299,7 +2303,7 @@ def test_a_report_list_with_no_reports_says_so(
         "<main data-page-text>",
         "<h1>Search</h1>",
         _COVERAGE_LINE,
-        '<p><a href="/search?type=bill">Speeches</a></p>',
+        '<p><a href="/search?type=bill">Paragraphs</a></p>',
         "<p>No reports. Try a wider date range or another Parliament.</p>",
         "</main>",
     ]
@@ -2350,7 +2354,7 @@ def test_a_report_matches_search_that_fails_writes_the_line_the_app_shows(
                     "<h1>Search</h1>",
                     _COVERAGE_LINE,
                     "<p>Add a word to search for. A minus sign, NOT, or % leaves out "
-                    "a word. On Speech matches, a person or constituency filter works "
+                    "a word. On Paragraph matches, a person or constituency filter works "
                     "instead.</p>",
                     "</main>",
                 ]

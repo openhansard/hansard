@@ -46,6 +46,8 @@ import {
   METHODS_QUESTIONS_ASKED_TERM_ID,
   METHODS_TERMS_SECTION_ID,
   OFFICE_DATES_DEFINITION,
+  SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN,
+  SPLIT_SHARE_TO_PARLIAMENT_ELEVEN,
 } from '@/constants/coverage/constants'
 import {
   REPORT_TYPE_DESCRIPTIONS,
@@ -276,9 +278,15 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            In reports from 1955 to 2011, random checks found mistakes in{' '}
-            {ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs. For 2011 to 2025,
-            the figure was {ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN}.
+            AI models compared random paragraphs with Parliament&apos;s text. In
+            reports from 1955 to 2011, {ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of
+            paragraphs had words under the wrong name, lost or repeated text, or
+            events in the chamber shown as speech. Another{' '}
+            {SPLIT_SHARE_TO_PARLIAMENT_ELEVEN} were cut in two or had words
+            split or joined. For 2011 to 2025, the figures were{' '}
+            {ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} and{' '}
+            {SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN}. The checks found none
+            of these in the current Parliament.
           </p>
         </section>
 

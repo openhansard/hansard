@@ -15,6 +15,10 @@ export const ERROR_SHARE_TO_PARLIAMENT_ELEVEN = '0.07%'
 
 export const ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = '0.02%'
 
+export const SPLIT_SHARE_TO_PARLIAMENT_ELEVEN = '0.96%'
+
+export const SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = '0.03%'
+
 export const HOW_THIS_WAS_BUILT_URL = `${SOURCE_CODE_URL}/blob/master/docs/how-this-was-built.md`
 
 export const CORRECTIONS_LOG_URL = `${SOURCE_CODE_URL}/blob/master/docs/corrections.md`

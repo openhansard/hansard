@@ -16,8 +16,8 @@ import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useMemo } from 'react'
 
-const EMPTY_WORDS_TITLE = 'No speech matches'
-const EMPTY_FILTERS_TITLE = 'No speeches'
+const EMPTY_WORDS_TITLE = 'No paragraph matches'
+const EMPTY_FILTERS_TITLE = 'No paragraphs'
 
 function groupSpeechMatchesByReport(results: SpeechMatchData[]) {
   const reportSlugToSpeeches = new Map<string, SpeechMatchData[]>()

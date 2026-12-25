@@ -162,19 +162,20 @@ export const Route = createFileRoute('/support')({
             to these rules.
           </p>
           <p className="max-w-prose">
-            I&apos;ll cancel any sponsorship that breaks these rules. Since
-            GitHub doesn&apos;t offer refunds, email{' '}
+            I&apos;ll cancel any sponsorship that breaks these rules. GitHub
+            doesn&apos;t offer refunds, so email{' '}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               className={UNDERLINED_LINK_CLASS_NAME}
             >
               {CONTACT_EMAIL}
             </a>{' '}
-            to arrange one. I&apos;ll return the full amount if you&apos;re
-            ineligible to sponsor. If you&apos;ve exceeded the cap, I&apos;ll
-            return just the amount above it. I&apos;ll give any money left
-            unclaimed four months after payment to the Singapore Book Council, a
-            registered charity, when I publish the next financial statement.
+            and I&apos;ll arrange one myself. I&apos;ll return the full amount
+            if you&apos;re ineligible to sponsor. If you&apos;ve exceeded the
+            cap, I&apos;ll return just the amount above it. I&apos;ll give any
+            money left unclaimed four months after payment to the Singapore Book
+            Council, a registered charity, when I publish the next financial
+            statement.
           </p>
         </section>
 

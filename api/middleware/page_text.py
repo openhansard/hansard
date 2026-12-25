@@ -344,9 +344,11 @@ _POLICIES_NAMES_PARAGRAPHS = (
     "The site uses the Elections Department's spellings for elected Members and its names for constituencies. Member pages list other spellings found in the record.",
     "A Member's party is the one they stood for at the election. Any party change during the term is noted and sourced. Footnotes on Member pages explain when someone left or won a seat partway through a Parliament and link to the source.",
 )
-# NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN and ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
+# NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN, ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN, SPLIT_SHARE_TO_PARLIAMENT_ELEVEN and SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
 _ERROR_SHARE_TO_PARLIAMENT_ELEVEN = "0.07%"
 _ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = "0.02%"
+_SPLIT_SHARE_TO_PARLIAMENT_ELEVEN = "0.96%"
+_SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = "0.03%"
 _POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS = 2
 _POLICIES_ERRORS_PARAGRAPH = f"I fix errors anywhere on the site. Within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days of you reporting an error, I'll fix it or hide the affected content until it's fixed. I leave errors in Parliament's own text unchanged."
 _POLICIES_ERRORS_LOG_PREFIX = "The "
@@ -425,7 +427,7 @@ _COVERAGE_HOW_THIS_WAS_BUILT_URL = (
     f"{_SOURCE_CODE_URL}/blob/master/docs/how-this-was-built.md"
 )
 _COVERAGE_ATTRIBUTION_HEADING = "How accurate it is"
-_COVERAGE_ATTRIBUTION_PARAGRAPH = f"In reports from 1955 to 2011, random checks found mistakes in {_ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs. For 2011 to 2025, the figure was {_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN}."
+_COVERAGE_ATTRIBUTION_PARAGRAPH = f"AI models compared random paragraphs with Parliament's text. In reports from 1955 to 2011, {_ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs had words under the wrong name, lost or repeated text, or events in the chamber shown as speech. Another {_SPLIT_SHARE_TO_PARLIAMENT_ELEVEN} were cut in two or had words split or joined. For 2011 to 2025, the figures were {_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} and {_SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN}. The checks found none of these in the current Parliament."
 _COVERAGE_GAPS_SECTION_ID = "gaps"
 _COVERAGE_GAPS_HEADING = "What's missing or could be wrong"
 _COVERAGE_GAPS_LINK_LABEL = "Most gaps and errors"
@@ -468,7 +470,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "question-put-and-agreed-to",
                 "Question put, and agreed to.",
-                "The presiding officer put the question to the House, and it was agreed to by voice vote. No division was called, so there is no recorded vote count or record of how individual MPs voted. This does not necessarily mean that all MPs agreed. An MP may have their dissent recorded by name without calling for a division.",
+                "The person running the sitting asked MPs to decide, and they agreed by voice. There was no recorded vote, so there is no count and no list of how each MP voted. Some MPs may have disagreed. Today, an MP who disagrees can have that noted by name.",
             ),
             (
                 "text-not-in-this-archive",
@@ -938,21 +940,21 @@ _ACT_NOUN = "Act"
 _ACTS_NOUN = "Acts"
 _MORE_THAN_PREFIX = "more than"
 _NO_SPEECH_MATCHES_NOTE = (
-    "No speech matches. Every word must appear in the same paragraph. "
+    "No paragraph matches. Every word must appear in the same paragraph. "
     'Try using fewer words. Common words like "the" are ignored.'
 )
 _NO_SPEECH_MATCHES_OPERATOR_WORDS_NOTE = (
-    'No speech matches. Try using fewer words. Common words like "the" are ignored.'
+    'No paragraph matches. Try using fewer words. Common words like "the" are ignored.'
 )
-_NO_SPEECHES_NOTE = "No speeches. Try a wider date range or another Parliament."
+_NO_SPEECHES_NOTE = "No paragraphs. Try a wider date range or another Parliament."
 _NO_REPORT_MATCHES_NOTE = (
     'No report matches. Try using fewer words. Common words like "the" are ignored.'
 )
 _NO_REPORTS_NOTE = "No reports. Try a wider date range or another Parliament."
 _REPORT_MATCHES_LINK_TEXT = "Report matches"
 _REPORTS_LINK_TEXT = "Reports"
-_SPEECH_MATCHES_LINK_TEXT = "Speech matches"
-_SPEECHES_LINK_TEXT = "Speeches"
+_SPEECH_MATCHES_LINK_TEXT = "Paragraph matches"
+_SPEECHES_LINK_TEXT = "Paragraphs"
 _NEXT_PAGE_LINK_TEXT = "Next page"
 _SEARCH_BUSY_NOTE = (
     "Search is busy. Too many searches are running. Try again in a moment."
@@ -989,7 +991,7 @@ _SEARCH_WILDCARD_IN_NEGATED_PROXIMITY_NOTE = (
 )
 _SEARCH_EXCLUDED_WORDS_ONLY_NOTE = (
     "Add a word to search for. A minus sign, NOT, or % leaves out a word. "
-    "On Speech matches, a person or constituency filter works instead."
+    "On Paragraph matches, a person or constituency filter works instead."
 )
 _SEARCH_CONSTITUENCY_NOT_FOUND_NOTE_PREFIX = "No constituency called"
 _SEARCH_CONSTITUENCY_NOT_FOUND_NOTE = (

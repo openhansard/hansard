@@ -24,6 +24,7 @@ import type { TranscriptLinkRange } from '@/lib/reportLinks'
 import { placePictures } from '@/lib/reportPictures'
 import { scrollAgainWhenFontsLoad } from '@/lib/scrollAgain'
 import { isSameSpeakerAsPrevious } from '@/lib/speakerLabel'
+import { hasQuestionPutNote } from '@/lib/transcript'
 import { buildSpeechAnchorId } from '@/lib/utils'
 import { Fragment, useEffect } from 'react'
 
@@ -109,6 +110,12 @@ export function ListSpeeches({
     ...report.divisions.map((division) => division.count_line_ordinal)
   )
 
+  const voteCountOrdinals = new Set(
+    [...report.divisions, ...report.division_notes].map(
+      (vote) => vote.count_line_ordinal
+    )
+  )
+
   function renderPictures(pictures: ReportPictureData[] | undefined) {
     return pictures?.map((picture) => (
       <RowPicture
@@ -176,6 +183,11 @@ export function ListSpeeches({
                 divisionNote &&
                 buildDivisionNoteText(divisionNote, report.speeches)
               }
+              isQuestionPutNoteShown={hasQuestionPutNote(
+                speech,
+                report.speeches[index - 1]?.ordinal,
+                voteCountOrdinals
+              )}
               linkRanges={linkRangesByOrdinal.get(speech.ordinal)}
               noteMarkers={noteMarkersByOrdinal.get(speech.ordinal)}
             />

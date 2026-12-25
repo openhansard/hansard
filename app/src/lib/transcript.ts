@@ -1,5 +1,6 @@
+import type { SpeechData } from '@/api/reports/getReport'
 import { QUESTION_PUT_AGREED_WORDINGS } from '@/constants/reports/constants'
-import { TranscriptSegmentKind } from '@/constants/reports/enums'
+import { SpeechKind, TranscriptSegmentKind } from '@/constants/reports/enums'
 
 export interface TranscriptSegment {
   kind: TranscriptSegmentKind
@@ -49,4 +50,17 @@ export function isQuestionPutAgreedLine(transcript: string): boolean {
     .replace(/[^a-z]+/g, ' ')
     .trim()
   return QUESTION_PUT_AGREED_WORDINGS.has(words)
+}
+
+// The note says no recorded vote was taken, so it is wrong on the line that directly follows one's count
+export function hasQuestionPutNote(
+  speech: Pick<SpeechData, 'kind' | 'transcript'>,
+  previousOrdinal: number | undefined,
+  voteCountOrdinals: Set<number>
+): boolean {
+  return (
+    speech.kind === SpeechKind.PROCEDURAL &&
+    isQuestionPutAgreedLine(speech.transcript) &&
+    (previousOrdinal === undefined || !voteCountOrdinals.has(previousOrdinal))
+  )
 }

@@ -51,7 +51,7 @@ export const DIVISION_DEFINITION =
 export const QUESTION_PUT_AGREED_LINE = 'Question put, and agreed to.'
 
 export const QUESTION_PUT_AGREED_DEFINITION =
-  'The presiding officer put the question to the House, and it was agreed to by voice vote. No division was called, so there is no recorded vote count or record of how individual MPs voted. This does not necessarily mean that all MPs agreed. An MP may have their dissent recorded by name without calling for a division.'
+  'The person running the sitting asked MPs to decide, and they agreed by voice. There was no recorded vote, so there is no count and no list of how each MP voted. Some MPs may have disagreed. Today, an MP who disagrees can have that noted by name.'
 
 export const SITTING_MP_DEFINITION =
   "A Member of Parliament who currently holds a seat in Singapore's 15th Parliament. This Parliament first met on 5 September 2025."

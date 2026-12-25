@@ -158,7 +158,7 @@ export function ListPersonMatches({
                     })}
                     className={LINK_CLASS_NAME}
                   >
-                    Speeches by {person.canonical_name}
+                    Paragraphs by {person.canonical_name}
                   </Link>
                 </p>
               </li>

@@ -26,7 +26,6 @@ import {
   buildInferredCreditSentences,
   getSpeakerLabelSource,
 } from '@/lib/speakerLabel'
-import { isQuestionPutAgreedLine } from '@/lib/transcript'
 import { buildPersonSlug, buildSpeechAnchorId, cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 
@@ -44,6 +43,7 @@ interface RowSpeechProps {
   hasColumnMarkers: boolean
   highlightPattern?: RegExp
   divisionNoteText?: string
+  isQuestionPutNoteShown: boolean
   linkRanges?: TranscriptLinkRange[]
   noteMarkers?: TranscriptNoteMarker[]
 }
@@ -98,6 +98,7 @@ export function RowSpeech({
   hasColumnMarkers,
   highlightPattern,
   divisionNoteText,
+  isQuestionPutNoteShown,
   linkRanges,
   noteMarkers,
 }: RowSpeechProps) {
@@ -287,8 +288,7 @@ export function RowSpeech({
           trailing={<PopoverSpeechActions {...speechActionContext} />}
           definition={
             divisionNoteText ??
-            (speech.kind === SpeechKind.PROCEDURAL &&
-            isQuestionPutAgreedLine(speech.transcript)
+            (isQuestionPutNoteShown
               ? QUESTION_PUT_AGREED_DEFINITION
               : undefined)
           }

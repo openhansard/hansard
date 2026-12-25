@@ -49,7 +49,7 @@ describe('canOpenReportMatchesForEmptySpeechList', () => {
     expect(canOpenReportMatchesForEmptySpeechList(emptyFirstSearch)).toBe(true)
   })
 
-  it('keeps Speech matches while it has rows', () => {
+  it('keeps Paragraph matches while it has rows', () => {
     expect(
       canOpenReportMatchesForEmptySpeechList({
         ...emptyFirstSearch,

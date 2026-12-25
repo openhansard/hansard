@@ -1,4 +1,5 @@
-import { isQuestionPutAgreedLine } from '@/lib/transcript'
+import { SpeechKind } from '@/constants/reports/enums'
+import { hasQuestionPutNote, isQuestionPutAgreedLine } from '@/lib/transcript'
 import { describe, expect, it } from 'vitest'
 
 describe('isQuestionPutAgreedLine', () => {
@@ -28,5 +29,20 @@ describe('isQuestionPutAgreedLine', () => {
     'Question, "That the words proposed to be left out, be left out", put and agreed to.',
   ])('does not match %j', (transcript) => {
     expect(isQuestionPutAgreedLine(transcript)).toBe(false)
+  })
+})
+
+describe('hasQuestionPutNote', () => {
+  const agreedLine = {
+    kind: SpeechKind.PROCEDURAL,
+    transcript: 'Question put, and agreed to.',
+  }
+
+  it('hides the note on the line that follows a vote count, as in bill-707 paragraph 16', () => {
+    expect(hasQuestionPutNote(agreedLine, 15, new Set([15, 30]))).toBe(false)
+  })
+
+  it('shows the note on an ordinary line', () => {
+    expect(hasQuestionPutNote(agreedLine, 6, new Set([15, 30]))).toBe(true)
   })
 })
