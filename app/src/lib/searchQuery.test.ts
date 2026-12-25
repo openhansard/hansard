@@ -4,6 +4,8 @@ import {
   getSearchQueryTerms,
   getSingleUnquotedWord,
   getTrailingYear,
+  hasOnlyOrOperator,
+  hasPlainWordOutsideQuotes,
   hasRequiredWord,
   hasSearchOperatorWord,
   isQueryOnlyExcludedWords,
@@ -451,4 +453,50 @@ describe('isSearchBeforeSpacedWords', () => {
       )
     }
   )
+})
+
+describe('hasOnlyOrOperator', () => {
+  it.each(['carbon OR tax', 'a b OR c', 'housing OR rental OR resale'])(
+    'is true for %s',
+    (query) => {
+      expect(hasOnlyOrOperator(query)).toBe(true)
+    }
+  )
+
+  it.each([
+    'carbon tax',
+    'carbon or tax',
+    'CARBON OR ELECTRICITY',
+    'carbon OR tax -levy',
+    'carbon OR "goods and services"',
+    'carbon OR tax AND levy',
+    'carbon OR tax NOT levy',
+    'carbon OR tax*',
+    'carbon -tax',
+  ])('is false for %s', (query) => {
+    expect(hasOnlyOrOperator(query)).toBe(false)
+  })
+})
+
+describe('hasPlainWordOutsideQuotes', () => {
+  it.each([
+    'housing',
+    'carbon tax',
+    'carbon OR tax',
+    '"carbon tax" levy',
+    '"carbon tax" OR levy',
+  ])('is true for %s', (query) => {
+    expect(hasPlainWordOutsideQuotes(query)).toBe(true)
+  })
+
+  it.each([
+    '"carbon tax"',
+    '“carbon tax”',
+    '#housing',
+    '"carbon tax" OR "goods and services"',
+    '"carbon tax" -levy',
+    'hous*',
+  ])('is false for %s', (query) => {
+    expect(hasPlainWordOutsideQuotes(query)).toBe(false)
+  })
 })

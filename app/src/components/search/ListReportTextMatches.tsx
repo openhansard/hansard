@@ -10,6 +10,7 @@ import { TextMatchCount } from '@/components/search/TextMatchCount'
 import { TextSearchResultLinks } from '@/components/search/TextSearchResultLinks'
 import {
   EMPTY_FILTERS_DESCRIPTION,
+  EMPTY_OR_WORDS_DESCRIPTION,
   NEXT_PAGE_SKELETON_ROW_COUNT,
   REPORT_MATCHES_EMPTY_TITLE,
   REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION,
@@ -20,12 +21,20 @@ import {
   REPORTS_PLURAL_NOUN,
   SPEECH_MATCHES_LIST_CLASS_NAME,
 } from '@/constants/search/constants'
+import { hasOnlyOrOperator } from '@/lib/searchQuery'
 import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
+
+function getEmptyWordsDescription(words: string | undefined) {
+  return words !== undefined && hasOnlyOrOperator(words)
+    ? EMPTY_OR_WORDS_DESCRIPTION
+    : REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION
+}
 
 interface ListReportTextMatchesProps {
   results: ReportTextMatchData[]
   hasWords: boolean
+  hasWordFormsNote: boolean
   exactWord: string | undefined
   highlightWords: string | undefined
   totalCount: number
@@ -41,6 +50,7 @@ interface ListReportTextMatchesProps {
 export function ListReportTextMatches({
   results,
   hasWords,
+  hasWordFormsNote,
   exactWord,
   highlightWords,
   totalCount,
@@ -101,7 +111,7 @@ export function ListReportTextMatches({
           title={hasWords ? REPORT_MATCHES_EMPTY_TITLE : REPORTS_EMPTY_TITLE}
           description={
             hasWords
-              ? REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION
+              ? getEmptyWordsDescription(highlightWords)
               : EMPTY_FILTERS_DESCRIPTION
           }
           note={emptyNote}
@@ -121,7 +131,7 @@ export function ListReportTextMatches({
           hasWords ? REPORT_MATCHES_SINGULAR_NOUN : REPORT_SINGULAR_NOUN
         }
         pluralNoun={hasWords ? REPORT_MATCHES_PLURAL_NOUN : REPORTS_PLURAL_NOUN}
-        hasWords={hasWords}
+        hasWordFormsNote={hasWordFormsNote}
         exactWord={exactWord}
         sortControl={sortControl}
       />

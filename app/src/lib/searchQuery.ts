@@ -343,6 +343,23 @@ export function hasSearchOperator(query: string): boolean {
   return QUOTE_CHARACTERS.test(query) || hasSearchOperatorWord(query)
 }
 
+export function hasOnlyOrOperator(query: string): boolean {
+  const words = query.split(/\s+/)
+  const otherWords = words.filter((word) => word !== OR_OPERATOR)
+  return (
+    otherWords.length < words.length &&
+    !isQueryATitleInCapitals(query) &&
+    !otherWords.includes(AND_OPERATOR) &&
+    !hasSearchOperator(otherWords.join(' '))
+  )
+}
+
+export function hasPlainWordOutsideQuotes(query: string): boolean {
+  return getSearchQueryTerms(query).some(
+    (term) => !term.isQuoted && !term.isExcluded && !term.isWildcard
+  )
+}
+
 // NOTE: a report needs more than half of the plain words, but every word in quotes, joined by AND or beside an operator
 export function hasRequiredWord(query: string): boolean {
   return (

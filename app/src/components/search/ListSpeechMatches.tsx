@@ -8,10 +8,11 @@ import { RowReportWithSpeeches } from '@/components/search/RowReportWithSpeeches
 import { TextMatchCount } from '@/components/search/TextMatchCount'
 import {
   EMPTY_FILTERS_DESCRIPTION,
+  EMPTY_OR_WORDS_DESCRIPTION,
   EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION,
   EMPTY_SPEECH_WORDS_DESCRIPTION,
 } from '@/constants/search/constants'
-import { hasSearchOperatorWord } from '@/lib/searchQuery'
+import { hasOnlyOrOperator, hasSearchOperatorWord } from '@/lib/searchQuery'
 import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useMemo } from 'react'
@@ -35,10 +36,21 @@ function groupSpeechMatchesByReport(results: SpeechMatchData[]) {
   }))
 }
 
+function getEmptyWordsDescription(words: string | undefined) {
+  if (words !== undefined && hasOnlyOrOperator(words)) {
+    return EMPTY_OR_WORDS_DESCRIPTION
+  }
+  if (words !== undefined && hasSearchOperatorWord(words)) {
+    return EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION
+  }
+  return EMPTY_SPEECH_WORDS_DESCRIPTION
+}
+
 interface ListSpeechMatchesProps {
   results: SpeechMatchData[]
   searchRequest: GetSearchSpeechesRequest
   hasWords: boolean
+  hasWordFormsNote: boolean
   exactWord: string | undefined
   highlightWords: string | undefined
   totalCount: number
@@ -52,6 +64,7 @@ export function ListSpeechMatches({
   results,
   searchRequest,
   hasWords,
+  hasWordFormsNote,
   exactWord,
   highlightWords,
   totalCount,
@@ -64,8 +77,6 @@ export function ListSpeechMatches({
     () => groupSpeechMatchesByReport(results),
     [results]
   )
-  const hasOperatorWord =
-    highlightWords !== undefined && hasSearchOperatorWord(highlightWords)
 
   return (
     <div className="space-y-4">
@@ -76,9 +87,7 @@ export function ListSpeechMatches({
             title={hasWords ? EMPTY_WORDS_TITLE : EMPTY_FILTERS_TITLE}
             description={
               hasWords
-                ? hasOperatorWord
-                  ? EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION
-                  : EMPTY_SPEECH_WORDS_DESCRIPTION
+                ? getEmptyWordsDescription(highlightWords)
                 : EMPTY_FILTERS_DESCRIPTION
             }
             note={emptyNote}
@@ -93,7 +102,7 @@ export function ListSpeechMatches({
             isTotalCapped={isTotalCapped}
             singularNoun={hasWords ? 'paragraph match' : 'paragraph'}
             pluralNoun={hasWords ? 'paragraph matches' : 'paragraphs'}
-            hasWords={hasWords}
+            hasWordFormsNote={hasWordFormsNote}
             exactWord={exactWord}
             sortControl={sortControl}
           />

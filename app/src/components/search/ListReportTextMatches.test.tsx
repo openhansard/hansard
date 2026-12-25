@@ -85,6 +85,7 @@ function renderList(results: ReportTextMatchData[], hasWords = true) {
     <ListReportTextMatches
       results={results}
       hasWords={hasWords}
+      hasWordFormsNote={hasWords}
       exactWord={undefined}
       highlightWords="elected presidency"
       totalCount={results.length}
@@ -187,6 +188,7 @@ describe('ListSpeechMatches empty state', () => {
         results={[]}
         searchRequest={{ q: 'a b' }}
         hasWords={hasWords}
+        hasWordFormsNote={hasWords}
         exactWord={undefined}
         highlightWords={undefined}
         totalCount={0}

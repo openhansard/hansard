@@ -210,6 +210,8 @@ export const EMPTY_SPEECH_WORDS_DESCRIPTION =
 export const EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION =
   'Try using fewer words. Common words like "the" are ignored.'
 
+export const EMPTY_OR_WORDS_DESCRIPTION = 'Common words like "the" are ignored.'
+
 export const EMPTY_FILTERS_DESCRIPTION =
   'Try a wider date range or another Parliament.'
 

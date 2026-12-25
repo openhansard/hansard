@@ -8,7 +8,7 @@ interface TextMatchCountProps {
   isTotalCapped: boolean
   singularNoun: string
   pluralNoun: string
-  hasWords: boolean
+  hasWordFormsNote: boolean
   exactWord: string | undefined
   sortControl: ReactNode
 }
@@ -19,7 +19,7 @@ export function TextMatchCount({
   isTotalCapped,
   singularNoun,
   pluralNoun,
-  hasWords,
+  hasWordFormsNote,
   exactWord,
   sortControl,
 }: TextMatchCountProps) {
@@ -42,7 +42,7 @@ export function TextMatchCount({
         )}
         {sortControl}
       </div>
-      {hasWords && <TextWordFormsNote exactWord={exactWord} />}
+      {hasWordFormsNote && <TextWordFormsNote exactWord={exactWord} />}
     </div>
   )
 }

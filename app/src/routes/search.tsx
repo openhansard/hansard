@@ -85,6 +85,7 @@ import {
   getNamedBudgetYear,
   getSingleUnquotedWord,
   getTrailingYear,
+  hasPlainWordOutsideQuotes,
   hasRequiredWord,
   hasSearchOperator,
   hasSearchOperatorWord,
@@ -190,6 +191,7 @@ export const Route = createFileRoute('/search')({
     const hasWords =
       words !== '' &&
       !(isQueryOnlyExcludedWords(words) && (hasPerson || hasConstituency))
+    const hasWordFormsNote = hasWords && hasPlainWordOutsideQuotes(words)
     const exactWord = hasWords ? getSingleUnquotedWord(words) : undefined
     const chosenParliament = parliaments.data?.parliaments.find(
       (listedParliament) => listedParliament.parliament_number === parliament
@@ -578,7 +580,7 @@ export const Route = createFileRoute('/search')({
             rowCount={SEARCH_SKELETON_ROW_COUNT}
             snippetCount={SPEECH_SKELETON_SNIPPET_COUNT}
             hasCountLine
-            hasWordFormsNote={hasWords}
+            hasWordFormsNote={hasWordFormsNote}
             exactWord={exactWord}
             pluralNoun={hasWords ? 'paragraph matches' : 'paragraphs'}
             sortControl={renderSortControl()}
@@ -640,6 +642,7 @@ export const Route = createFileRoute('/search')({
             results={speeches.data.pages.flatMap((page) => page.results)}
             searchRequest={speechesRequest}
             hasWords={hasWords}
+            hasWordFormsNote={hasWordFormsNote}
             exactWord={exactWord}
             highlightWords={hasWords ? words : undefined}
             totalCount={firstPage.total_count}
@@ -678,7 +681,7 @@ export const Route = createFileRoute('/search')({
             rowCount={SEARCH_SKELETON_ROW_COUNT}
             snippetCount={1}
             hasCountLine
-            hasWordFormsNote
+            hasWordFormsNote={hasWordFormsNote}
             exactWord={exactWord}
             pluralNoun={REPORT_MATCHES_PLURAL_NOUN}
             sortControl={renderSortControl()}
@@ -738,6 +741,7 @@ export const Route = createFileRoute('/search')({
         <ListReportTextMatches
           results={results}
           hasWords={hasWords}
+          hasWordFormsNote={hasWordFormsNote}
           exactWord={exactWord}
           highlightWords={hasWords ? words : undefined}
           totalCount={latestPage.total_count}
