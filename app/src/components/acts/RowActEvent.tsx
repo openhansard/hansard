@@ -1,6 +1,7 @@
 import type { ActEntryData } from '@/api/acts/getAct'
 import { PopoverLapsed } from '@/components/acts/PopoverLapsed'
 import { TooltipOtherActs } from '@/components/acts/TooltipOtherActs'
+import { ItemDated } from '@/components/layout/ItemDated'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import {
   DEFINED_TERM_CLASS_NAME,
@@ -22,8 +23,6 @@ import {
   TIMELINE_DATED_FILLED_MARKER_CLASS_NAME,
   TIMELINE_DATED_GREY_MARKER_CLASS_NAME,
   TIMELINE_DATED_HOLLOW_MARKER_CLASS_NAME,
-  TIMELINE_DATED_ITEM_CLASS_NAME,
-  TIMELINE_LABEL_CLASS_NAME,
   TIMELINE_TITLE_CLASS_NAME,
   VISITED_EMPHASISED_LINK_CLASS_NAME,
 } from '@/constants/constants'
@@ -33,46 +32,11 @@ import { formatSittingDate } from '@/lib/format'
 import { getReportHeading } from '@/lib/reportTitle'
 import { cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
-
-const DATE_CELL_CLASS_NAME = 'sm:col-start-1 sm:row-start-1 sm:text-right'
-
-const CAPTION_CLASS_NAME = cn(TIMELINE_LABEL_CLASS_NAME, 'max-sm:ml-2 sm:block')
-
-const BODY_CELL_CLASS_NAME =
-  'col-start-2 flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 sm:col-start-3 sm:row-start-1'
 
 interface RowActEventProps {
   event: ActEvent
   actTitle: string
   isOriginal: boolean
-}
-
-interface ItemDatedProps {
-  markerClassName: string
-  date: ReactNode
-  caption: ReactNode
-  children: ReactNode
-}
-
-// NOTE: the date and its kind of event sit in a column left of the rail on a wide screen, and on one line above the body on a phone.
-export function ItemDated({
-  markerClassName,
-  date,
-  caption,
-  children,
-}: ItemDatedProps) {
-  return (
-    <li className={cn(TIMELINE_DATED_ITEM_CLASS_NAME, markerClassName)}>
-      <div className={cn(DATE_CELL_CLASS_NAME, 'col-start-2')}>
-        <span className="tabular-nums">{date}</span>
-        <span className={CAPTION_CLASS_NAME}>{caption}</span>
-      </div>
-      <div className={cn(BODY_CELL_CLASS_NAME, 'max-sm:row-start-2')}>
-        {children}
-      </div>
-    </li>
-  )
 }
 
 export function LinkProposedBill({ href }: { href: string }) {

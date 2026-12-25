@@ -3,13 +3,13 @@ import { PopoverLapsed } from '@/components/acts/PopoverLapsed'
 import {
   BodyInForce,
   CaptionInForce,
-  ItemDated,
   LinkProposedBill,
   LinkProposedBillUnderTitle,
   RowActEvent,
   TextReportSubtitle,
 } from '@/components/acts/RowActEvent'
 import { TooltipOtherActs } from '@/components/acts/TooltipOtherActs'
+import { ItemDated } from '@/components/layout/ItemDated'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import {
   READING_LABEL_SEPARATOR,
