@@ -5,12 +5,12 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 const HOME_LINKS = [
   {
     title: 'Search Hansard',
-    description: 'Speech text and reports',
+    description: 'Find words in debates, written answers, and other reports',
     to: '/search',
   },
   {
     title: 'Browse sittings',
-    description: 'Reports and attendance',
+    description: 'Days Parliament met, with reports and attendance',
     to: '/sittings',
   },
   {
@@ -20,7 +20,7 @@ const HOME_LINKS = [
   },
   {
     title: 'Browse Acts',
-    description: 'Each Act and the reports on it',
+    description: "Laws and Parliament's debates on them",
     to: '/acts',
   },
 ] as const
@@ -30,7 +30,10 @@ export const Route = createFileRoute('/')({
     useDocumentTitle()
     return (
       <div className="space-y-8">
-        <PageHeader title="Singapore's parliamentary archive since 1955" />
+        <PageHeader
+          title="Singapore's parliamentary archive since 1955"
+          description="An unofficial archive of debates, questions, votes, and attendance in Parliament and the Legislative Assembly."
+        />
         <ul>
           {HOME_LINKS.map((item) => (
             <li

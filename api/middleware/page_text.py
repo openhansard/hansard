@@ -190,6 +190,8 @@ _ROOT_ELEMENT = '<div id="root"></div>'
 _PAGE_TEXT_START = "<main data-page-text>"
 _LINE_SEPARATOR = "\n"
 _HOME_PATH = "/"
+# NOTE: the same words as the line under the title in app/src/routes/index.tsx
+_HOME_DESCRIPTION = "An unofficial archive of debates, questions, votes, and attendance in Parliament and the Legislative Assembly."
 _REPORT_PATH = re.compile(r"^/reports/([^/]+)$")
 _SITTINGS_PATH = "/sittings"
 _SITTING_PATH = re.compile(r"^/sittings/(\d{4}-\d{2}-\d{2})$")
@@ -1382,7 +1384,6 @@ def _get_parliament_item_htmls(
 
 def _get_home_html(
     title: str,
-    description: str,
     search_example_url: str,
     parliaments: list[ParliamentData],
     legislative_assemblies: list[LegislativeAssemblyData],
@@ -1400,7 +1401,7 @@ def _get_home_html(
         [
             _PAGE_TEXT_START,
             f"<h1>{escape(title)}</h1>",
-            f"<p>{escape(description)}</p>",
+            f"<p>{escape(_HOME_DESCRIPTION)}</p>",
             f"<p>Search: {escape(search_example_url)}</p>",
             _SEARCH_FORM_HTML,
             f'<p><a href="{_PEOPLE_PATH}">{_PEOPLE_LINK_TEXT}</a></p>',
@@ -3101,7 +3102,7 @@ def _get_report_page_text_html(report_slug: str) -> str:
         return _NO_PAGE_TEXT
 
 
-def _get_home_page_text_html(title: str, description: str) -> str:
+def _get_home_page_text_html(title: str) -> str:
     try:
         with Session(engine) as session:
             all_parliaments = parliament_service.get_all_parliaments(session)
@@ -3119,7 +3120,6 @@ def _get_home_page_text_html(title: str, description: str) -> str:
             )[:_RECENT_SITTING_COUNT]
             return _get_home_html(
                 title,
-                description,
                 _get_search_example_url(settings.site_url),
                 parliaments,
                 all_parliaments.legislative_assemblies,
@@ -4660,7 +4660,7 @@ def get_page_text_html(
     preview: PreviewData,
 ) -> str:
     if path == _HOME_PATH:
-        return _get_home_page_text_html(preview.title, preview.description)
+        return _get_home_page_text_html(preview.title)
     if path == _ABOUT_PATH:
         return _get_about_html(settings.contact_email)
     if path == _COVERAGE_PATH:

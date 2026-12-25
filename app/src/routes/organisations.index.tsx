@@ -90,6 +90,7 @@ export const Route = createFileRoute('/organisations/')({
       <div className="space-y-8">
         <PageHeader
           title={ORGANISATIONS_TITLE}
+          description="Public bodies and other organisations named in Parliament, past and present."
           titleAction={<ButtonCopyLink path="/organisations" />}
           breadcrumb={
             <Breadcrumb>

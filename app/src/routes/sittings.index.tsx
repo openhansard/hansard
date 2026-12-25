@@ -267,6 +267,7 @@ export const Route = createFileRoute('/sittings/')({
       <div className="space-y-8">
         <PageHeader
           title="Sittings"
+          description="Days Parliament and the Legislative Assembly met."
           titleAction={
             <>
               <ButtonCopyLink path="/sittings" />

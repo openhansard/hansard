@@ -144,6 +144,7 @@ export const Route = createFileRoute('/acts/')({
       <div className="space-y-8">
         <PageHeader
           title="Acts"
+          description="Laws that have Bills in this archive, with the debates on them."
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>
