@@ -1148,6 +1148,20 @@ def test_a_taken_down_report_that_runs_on_leaves_the_other_heads_page(
     assert budget_head.office_holders == []
 
 
+def test_a_head_that_is_taken_down_keeps_its_rows_off_the_head_that_ran_into_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = _get_run_on_world()
+    world.taken_down_report_ids = [1]
+
+    budget_head = _get_budget_head(world, monkeypatch, "J", 2008)
+
+    assert [raiser.name for raiser in budget_head.subject_raisers] == ["Mr Lim"]
+    assert [holder.name for holder in budget_head.office_holders] == [
+        "The Minister for Defence"
+    ]
+
+
 # NOTE: the shape of 1963, Head 8: the Development Estimates were withdrawn on the day of their debate, so only the Main figure is stored
 def test_a_number_in_both_lists_has_only_the_figure_that_is_stored(
     monkeypatch: pytest.MonkeyPatch,

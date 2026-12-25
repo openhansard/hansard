@@ -784,10 +784,15 @@ def get_budget_head(
     person_id_to_person = {
         person.id: person for person in membership_id_to_person.values()
     }
+    # NOTE: a head whose reports are all taken down still counts here, so another report's rows about it are left out, not read as that report's own head
     head_codes = {
         budget_report.head_code
-        for budget_report in head_debates
-        if budget_report.head_code is not None
+        for budget_report in CRUDBudgetReport(
+            session
+        ).get_all_by_financial_year_excluding_report_ids(financial_year, [])
+        if budget_report.kind == BudgetReportKind.HEAD_DEBATE
+        and not budget_report.is_on_account
+        and budget_report.head_code is not None
     }
     # NOTE: the reports come in the record's order, the head's own first
     paragraphs = [
