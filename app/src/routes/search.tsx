@@ -1,4 +1,5 @@
 import { useGetAllActs } from '@/api/acts/getAllActs'
+import { useGetAllBudgets } from '@/api/budgets/getAllBudgets'
 import { useGetAllMinistries } from '@/api/offices/getAllMinistries'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
@@ -72,6 +73,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { usePersonMatches } from '@/hooks/usePersonMatches'
 import { getNamedAct } from '@/lib/actName'
 import { countEvent, countSearchResultClick } from '@/lib/analytics'
+import { formatBudgetTitle } from '@/lib/budget'
 import { getToday } from '@/lib/format'
 import { getNamedPerson } from '@/lib/personName'
 import {
@@ -79,6 +81,7 @@ import {
   canOpenReportMatchesForEmptySpeechList,
 } from '@/lib/reportMatchesLink'
 import {
+  getNamedBudgetYear,
   getSingleUnquotedWord,
   getTrailingYear,
   hasRequiredWord,
@@ -207,6 +210,14 @@ export const Route = createFileRoute('/search')({
       hasConstituency ||
       hasAct ||
       hasMinistry
+    const typedBudgetYear =
+      hasWords && !hasFilter ? getNamedBudgetYear(words) : undefined
+    const budgets = useGetAllBudgets(
+      typedBudgetYear === undefined ? undefined : {}
+    )
+    const namedBudgetYear = budgets.data?.financial_years.find(
+      (financialYear) => financialYear === typedBudgetYear
+    )
     const isWordsTooLong = words.length > SEARCH_WORDS_MAX_LENGTH
     const canSearch = (hasWords || hasFilter) && !isWordsTooLong
     // NOTE: a report title carries no seat, and the Act page already lists an Act's reports by title, so a seat or Act filter leaves only the speeches
@@ -476,6 +487,16 @@ export const Route = createFileRoute('/search')({
               q: namedPerson.otherWords,
               person: namedPerson.person.person_id,
             }}
+          />
+        )
+      }
+      // NOTE: the year note waits for the Budget years, so it never shows first and then gives way
+      if (budgets.isLoading) return null
+      if (namedBudgetYear !== undefined) {
+        return (
+          <TextSearchNote
+            linkLabel={`See ${formatBudgetTitle(namedBudgetYear)}`}
+            linkBudgetYear={namedBudgetYear}
           />
         )
       }

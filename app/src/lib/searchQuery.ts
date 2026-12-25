@@ -54,6 +54,7 @@ const SECTION_WORD = 'section'
 const PLURAL_SECTION_WORD = 'sections'
 const ARTICLE_WORD = 'article'
 const CLAUSE_WORD = 'clause'
+const BUDGET_WORD = 'budget'
 const FIRST_SITTING_YEAR = Number(FIRST_SITTING_DATE.slice(0, 4))
 const MONTH_NAMES = new Set([
   'january',
@@ -367,6 +368,17 @@ export function getTrailingYear(
     return undefined
   }
   return { otherWords: otherWords.join(' '), year }
+}
+
+export function getNamedBudgetYear(query: string): number | undefined {
+  const words = splitQueryIntoWords(query)
+  if (words.length !== 2 || hasSearchOperator(query)) return undefined
+  const year = words.find((word) => YEAR_PATTERN.test(word))
+  const otherWord = words.find((word) => word !== year)
+  if (year === undefined || otherWord?.toLowerCase() !== BUDGET_WORD) {
+    return undefined
+  }
+  return Number(year)
 }
 
 export function getSearchDateError(

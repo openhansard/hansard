@@ -1,4 +1,5 @@
 import {
+  getNamedBudgetYear,
   getSearchDateError,
   getSearchQueryTerms,
   getSingleUnquotedWord,
@@ -62,6 +63,31 @@ describe('getSingleUnquotedWord', () => {
     expect(getSingleUnquotedWord('OR')).toBeUndefined()
     expect(getSingleUnquotedWord('or')).toBeUndefined()
     expect(getSingleUnquotedWord('!!')).toBeUndefined()
+  })
+})
+
+describe('getNamedBudgetYear', () => {
+  it('reads "budget" and one year, in either order and any case', () => {
+    expect(getNamedBudgetYear('budget 2024')).toBe(2024)
+    expect(getNamedBudgetYear('2024 budget')).toBe(2024)
+    expect(getNamedBudgetYear('Budget 1967')).toBe(1967)
+    expect(getNamedBudgetYear('BUDGET  2006')).toBe(2006)
+  })
+
+  it('is undefined beside any other word, or without a year', () => {
+    expect(getNamedBudgetYear('budget')).toBeUndefined()
+    expect(getNamedBudgetYear('budget airline')).toBeUndefined()
+    expect(getNamedBudgetYear('budget 2024 MOE')).toBeUndefined()
+    expect(getNamedBudgetYear('2024 budget debate')).toBeUndefined()
+    expect(getNamedBudgetYear('budget statement 2024')).toBeUndefined()
+    expect(getNamedBudgetYear('committee of supply 2024')).toBeUndefined()
+    expect(getNamedBudgetYear('budget 24')).toBeUndefined()
+  })
+
+  it('is undefined with quotes or an operator', () => {
+    expect(getNamedBudgetYear('"budget 2024"')).toBeUndefined()
+    expect(getNamedBudgetYear('budget -2024')).toBeUndefined()
+    expect(getNamedBudgetYear('budget* 2024')).toBeUndefined()
   })
 })
 

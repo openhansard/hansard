@@ -9,7 +9,7 @@ function followNoteLink() {
   document.getElementById(SEARCH_WORDS_INPUT_ID)?.focus()
 }
 
-function followNoteActLink() {
+function followNotePageLink() {
   countEvent(AnalyticsEvent.SEARCH_NOTE_LINK)
 }
 
@@ -22,36 +22,57 @@ interface SearchNoteLinkSearch {
 }
 
 type TextSearchNoteProps = { linkLabel: string } & (
-  | { linkSearch: SearchNoteLinkSearch; linkActCode?: never }
-  | { linkActCode: string; linkSearch?: never }
+  | {
+      linkSearch: SearchNoteLinkSearch
+      linkActCode?: never
+      linkBudgetYear?: never
+    }
+  | { linkActCode: string; linkSearch?: never; linkBudgetYear?: never }
+  | { linkBudgetYear: number; linkSearch?: never; linkActCode?: never }
 )
 
 export function TextSearchNote({
   linkLabel,
   linkSearch,
   linkActCode,
+  linkBudgetYear,
 }: TextSearchNoteProps) {
-  return (
-    <p className="text-muted-foreground text-sm">
-      {linkActCode === undefined ? (
-        <Link
-          to="/search"
-          search={(previous) => ({ ...previous, ...linkSearch })}
-          onClick={followNoteLink}
-          className={UNDERLINED_LINK_CLASS_NAME}
-        >
-          {linkLabel}
-        </Link>
-      ) : (
+  function renderLink() {
+    if (linkActCode !== undefined) {
+      return (
         <Link
           to="/acts/$ssoCode"
           params={{ ssoCode: linkActCode }}
-          onClick={followNoteActLink}
+          onClick={followNotePageLink}
           className={UNDERLINED_LINK_CLASS_NAME}
         >
           {linkLabel}
         </Link>
-      )}
-    </p>
-  )
+      )
+    }
+    if (linkBudgetYear !== undefined) {
+      return (
+        <Link
+          to="/budgets/$year"
+          params={{ year: String(linkBudgetYear) }}
+          onClick={followNotePageLink}
+          className={UNDERLINED_LINK_CLASS_NAME}
+        >
+          {linkLabel}
+        </Link>
+      )
+    }
+    return (
+      <Link
+        to="/search"
+        search={(previous) => ({ ...previous, ...linkSearch })}
+        onClick={followNoteLink}
+        className={UNDERLINED_LINK_CLASS_NAME}
+      >
+        {linkLabel}
+      </Link>
+    )
+  }
+
+  return <p className="text-muted-foreground text-sm">{renderLink()}</p>
 }
