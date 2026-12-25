@@ -365,6 +365,8 @@ const NAV_ITEMS = [
 <NavButton to="/design">Design</NavButton>
 ```
 
+A list gets a word in the bar (`NAV_ITEMS`) only when readers start from it. Any other list is linked under the title of the list it belongs to, through `ListSubpageLinks` in `PageHeader`'s `belowDescription`, in the look of the Act page's details line. Sittings links Recorded votes and Budgets, People links Ministries and Seats, and Ministries links Organisations. Put the list readers use most first. Royce's pick of 25 Dec 2026 (inbox round 198, draft 1), with Ministries before Seats because Seats is "honestly not very useful".
+
 ## Named Handlers
 
 Extract event handlers as named functions rather than inlining anonymous functions in JSX. Inline handlers make JSX harder to scan and the logic harder to reuse.

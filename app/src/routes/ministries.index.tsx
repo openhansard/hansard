@@ -1,5 +1,6 @@
 import { useGetAllMinistries } from '@/api/offices/getAllMinistries'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
+import { ListSubpageLinks } from '@/components/layout/ListSubpageLinks'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ListMinistryEntries } from '@/components/ministries/ListMinistryEntries'
 import { ListMinistryNotes } from '@/components/ministries/ListMinistryNotes'
@@ -18,6 +19,7 @@ import {
   FOLD_SUMMARY_CLASS_NAME,
   NUMBER_LOCALE,
 } from '@/constants/constants'
+import { MINISTRIES_SUBPAGE_LINKS } from '@/constants/layout/constants'
 import {
   FORMER_MINISTRIES_HEADING,
   FORMER_OFFICES_HEADING,
@@ -117,6 +119,9 @@ export const Route = createFileRoute('/ministries/')({
         <PageHeader
           title={MINISTRIES_TITLE}
           titleAction={<ButtonCopyLink path="/ministries" />}
+          belowDescription={
+            <ListSubpageLinks links={MINISTRIES_SUBPAGE_LINKS} />
+          }
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>

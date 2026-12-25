@@ -2,10 +2,23 @@ export const NAV_ITEMS = [
   { label: 'Search', to: '/search' },
   { label: 'Sittings', to: '/sittings' },
   { label: 'People', to: '/people' },
-  { label: 'Ministries', to: '/ministries' },
-  { label: 'Organisations', to: '/organisations' },
   { label: 'Acts', to: '/acts' },
   { label: 'About', to: '/about' },
+] as const
+
+// The lists that hang from another list, linked under its page title.
+export const SITTINGS_SUBPAGE_LINKS = [
+  { label: 'Recorded votes', to: '/divisions' },
+  { label: 'Budgets', to: '/budgets' },
+] as const
+
+export const PEOPLE_SUBPAGE_LINKS = [
+  { label: 'Ministries', to: '/ministries' },
+  { label: 'Seats', to: '/seats' },
+] as const
+
+export const MINISTRIES_SUBPAGE_LINKS = [
+  { label: 'Organisations', to: '/organisations' },
 ] as const
 
 export const JUMP_TO_TOP_SCREEN_COUNT = 2

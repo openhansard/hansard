@@ -2,6 +2,7 @@ import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetAllSittingsByYear } from '@/api/sittings/getAllSittingsByYear'
 import { ButtonCopyFeedLink } from '@/components/layout/ButtonCopyFeedLink'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
+import { ListSubpageLinks } from '@/components/layout/ListSubpageLinks'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
 import { FormYearBar } from '@/components/sittings/FormYearBar'
@@ -19,6 +20,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { SITTINGS_SUBPAGE_LINKS } from '@/constants/layout/constants'
 import { SITTINGS_FEED_PATH } from '@/constants/sittings/constants'
 import { useActiveYear } from '@/hooks/useActiveYear'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -268,6 +270,7 @@ export const Route = createFileRoute('/sittings/')({
         <PageHeader
           title="Sittings"
           description="Days Parliament and the Legislative Assembly met."
+          belowDescription={<ListSubpageLinks links={SITTINGS_SUBPAGE_LINKS} />}
           titleAction={
             <>
               <ButtonCopyLink path="/sittings" />

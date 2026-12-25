@@ -3,6 +3,7 @@ import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import type { MembershipData, PersonData } from '@/api/people/getAllPersons'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
+import { ListSubpageLinks } from '@/components/layout/ListSubpageLinks'
 import { PageHeader } from '@/components/layout/PageHeader'
 import type { FormFilterPersonsValues } from '@/components/people/FormFilterPersons'
 import { FormFilterPersons } from '@/components/people/FormFilterPersons'
@@ -22,6 +23,7 @@ import {
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   LINK_CLASS_NAME,
 } from '@/constants/constants'
+import { PEOPLE_SUBPAGE_LINKS } from '@/constants/layout/constants'
 import {
   CONSTITUENCY_SUFFIX_WORDS,
   MEMBERSHIP_PARLIAMENT_NUMBERS,
@@ -331,6 +333,7 @@ export const Route = createFileRoute('/people/')({
         <PageHeader
           title="People"
           titleAction={<ButtonCopyLink path="/people" />}
+          belowDescription={<ListSubpageLinks links={PEOPLE_SUBPAGE_LINKS} />}
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>
