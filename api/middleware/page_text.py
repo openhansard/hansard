@@ -374,7 +374,9 @@ _POLICIES_REMOVAL_TAKEDOWN_PARAGRAPHS = (
     f"If Parliament asks, I'll remove it within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days without asking for a reason. I never remove a report because a Member of Parliament, a political party, an election candidate, or someone acting for them asks. For other requests, I'll weigh the harm the report causes someone named in it against its value as part of the public record. I'll decide each case.",
     "Removing a report here doesn't remove Parliament's copy. Its page will say \"Report removed\". The report will disappear from search and from the pages of the people who spoke in it.",
 )
-_POLICIES_ACCESS_RATE_PREFIX = "Scripts and crawlers may read the site and its API at one request per second or slower. This limit applies to each person or organisation across all their scripts together. Send a User-Agent header identifying who runs the script or crawler and how to contact them, such as "
+_POLICIES_ACCESS_RATE_PREFIX = "Scripts and crawlers may read the site and "
+_POLICIES_ACCESS_RATE_API_LABEL = "its API"
+_POLICIES_ACCESS_RATE_SUFFIX = " at one request per second or slower. This limit applies to each person or organisation across all their scripts together. Send a User-Agent header identifying who runs the script or crawler and how to contact them, such as "
 _POLICIES_ACCESS_RATE_EXAMPLE = "research-bot (+name@example.org)"
 _POLICIES_WHO_RUNS_PARAGRAPHS = (
     "I maintain Open Hansard independently.",
@@ -1767,6 +1769,8 @@ def _get_policies_html(contact_email: Optional[str], is_analytics_enabled: bool)
             *_get_paragraph_lines(_POLICIES_REMOVAL_TAKEDOWN_PARAGRAPHS),
             "<h2>Automated access</h2>",
             f"<p>{escape(_POLICIES_ACCESS_RATE_PREFIX)}"
+            f"{_get_link_html(_API_DOCS_PATH, _POLICIES_ACCESS_RATE_API_LABEL)}"
+            f"{escape(_POLICIES_ACCESS_RATE_SUFFIX)}"
             f"<!--email_off--><code>{escape(_POLICIES_ACCESS_RATE_EXAMPLE)}</code>"
             "<!--/email_off-->.</p>",
             "<h2>Who runs the site</h2>",
