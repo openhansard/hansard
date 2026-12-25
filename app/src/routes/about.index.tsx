@@ -95,11 +95,10 @@ export const Route = createFileRoute('/about/')({
           <p className="min-w-0">
             {SITE_NAME} is an unofficial, English-only archive of debates in
             Singapore&apos;s Legislative Assembly and Parliament since 22 April
-            1955. The archive copies text from Parliament&apos;s Official
-            Report, splits each report where a new speaker begins, and links
-            speeches to a person when it can identify who spoke. Speeches given
-            in Malay, Mandarin, or Tamil appear here in the Official
-            Report&apos;s English translation, marked with the language used.
+            1955. It copies Parliament&apos;s Official Report and links speeches
+            to people where it can tell who spoke. Speeches given in Malay,
+            Mandarin, or Tamil appear here in the English translation from the
+            record, marked with the language used.
           </p>
           {ORIENTATION_PARAGRAPHS.map((paragraph) => (
             <p
