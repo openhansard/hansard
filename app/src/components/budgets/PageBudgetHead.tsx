@@ -76,7 +76,7 @@ export function PageBudgetHead({
 
   function renderHeadBadge() {
     if (head.data === undefined) {
-      return <SkeletonInline className="h-5 w-14" />
+      return <SkeletonInline className="h-5.5 w-14" />
     }
     return (
       <PopoverDefinition definition={BUDGET_HEAD_DEFINITION}>
@@ -103,7 +103,7 @@ export function PageBudgetHead({
   return (
     <div className="space-y-8">
       <PageHeader
-        title={name ?? <SkeletonInline className="h-8 w-64 lg:h-9" />}
+        title={name ?? <SkeletonInline className="h-8 w-64 align-top lg:h-9" />}
         titleAction={
           <ButtonCopyLink
             path={formatBudgetHeadPath(financialYear, headCode)}
