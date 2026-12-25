@@ -28,15 +28,15 @@ export const CHECKS_AND_GAPS_URL = `${SOURCE_CODE_URL}/blob/master/docs/checks-a
 export const ORIENTATION_PARAGRAPHS = [
   {
     language: 'ms',
-    text: 'Open Hansard ialah arkib tidak rasmi berbahasa Inggeris sahaja bagi perbahasan Dewan Perundangan dan Parlimen Singapura sejak 22 April 1955. Arkib ini menyalin teks Laporan Rasmi Parlimen, membahagi setiap laporan ketika penutur bertukar, dan memautkan ucapan kepada penuturnya jika dikenal pasti. Ucapan bahasa Melayu, Mandarin atau Tamil dipaparkan dalam terjemahan Inggeris Laporan Rasmi dengan bahasa asal dinyatakan.',
+    text: 'Open Hansard ialah arkib tidak rasmi dalam bahasa Inggeris sahaja bagi perbahasan Dewan Perundangan dan Parlimen Singapura sejak 22 April 1955. Ia menyalin Laporan Rasmi Parlimen dan memautkan ucapan kepada orang yang berucap jika dikenal pasti. Ucapan bahasa Melayu, Mandarin atau Tamil dipaparkan dalam terjemahan Inggeris daripada laporan itu, dan bahasa asalnya dicatat.',
   },
   {
     language: 'zh',
-    text: 'Open Hansard 是一个非官方的档案库，以英语作为唯一的收录语言，收录自1955年4月22日以来新加坡立法议会及国会的辩论内容。这个档案库从国会的《正式议事记录》复制文字，在每一位新的发言者开始讲话的地方，将每一份议事记录分成不同的发言；如果能够辨认出讲话的人是谁，就将有关发言与作出这段发言的人关联起来。使用马来语、华语或淡米尔语发表的讲话，在这里呈现的是《正式议事记录》所刊载的英语翻译，并标明讲话时所使用的语言。',
+    text: 'Open Hansard 是一个非官方的档案库，收录了新加坡立法议会和国会自1955年4月22日以来的辩论记录，网站只提供英文版。本站的内容抄录自国会的《正式议事记录》；只要能够辨认出是谁发言，就会把这段发言链接到这名发言者，无法辨认的则不链接到任何人。如果发言原本是以马来语、华语或淡米尔语发表的，这里呈现的是《正式议事记录》中的英文译文，并注明发言时所使用的语言。',
   },
   {
     language: 'ta',
-    text: 'Open Hansard அதிகாரப்பூர்வமற்ற காப்பகம். இதில் 22 ஏப்ரல் 1955 முதல் சிங்கப்பூர் சட்டசபை, நாடாளுமன்ற விவாதங்கள் ஆங்கிலத்தில் மட்டும் உள்ளன. நாடாளுமன்ற அதிகாரத்துவ அறிக்கையை நகலெடுத்து, ஒவ்வொன்றையும் பேசுபவர் மாறும்போது பிரித்து, அடையாளம் தெரிந்தவருடன் உரையை இணைக்கிறது. மலாய், மாண்டரின், தமிழ் உரைகள் அதன் ஆங்கில மொழிபெயர்ப்பில் மொழிக் குறிப்புடன் உள்ளன.',
+    text: 'Open Hansard என்பது 1955 ஏப்ரல் 22 முதல் நடந்த சிங்கப்பூர் சட்டசபை, நாடாளுமன்ற விவாதங்களை ஆங்கிலத்தில் மட்டுமே தரும் அதிகாரபூர்வமற்ற காப்பகம். இது நாடாளுமன்ற அதிகாரத்துவ அறிக்கையை நகலெடுத்து, பேசியவர் தெரிந்தால் உரையை அவருடன் இணைக்கிறது. மலாய், மாண்டரின், தமிழ் உரைகள் அறிக்கையின் ஆங்கில மொழிபெயர்ப்பில் பேசிய மொழிக் குறிப்புடன் உள்ளன.',
   },
 ] as const
 
