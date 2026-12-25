@@ -319,7 +319,7 @@ export const SPEECH_LINK_MOVED_NOTICE = 'This paragraph moved after an update.'
 export const SPEECH_LINK_MISSING_NOTICE =
   'The paragraph this link pointed to is no longer in this report.'
 export const TEXT_CHANGE_NOTICE_PREFIX =
-  "This site first found a change in Parliament's copy on"
+  'Parliament changed this report on its website, and the text below shows the updated version. This site first saw the change on'
 
 export const LOST_CHARACTER = '�'
 
