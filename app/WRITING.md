@@ -243,6 +243,11 @@ Royce, 14 Nov 2026: "Footnotes are to be used sparingly. Using footnotes to expl
 Royce ruled the first three on 14 Nov 2026. The fourth repeats `app/STYLE.md`.
 
 - Terms on Coverage stays the one glossary of the archive's words.
+- Where a plain word means the same as Parliament's, the site uses the plain word everywhere, including titles, labels, links and definitions. A division is a "recorded vote". Royce ruled this on 25 Dec 2026: "I would prefer a plain first UI."
+- Parliament's word for it appears once on a page, in a quiet line where the thing is introduced: "Parliament calls these divisions." Under a page title that line is the `PageHeader` description, and it counts as the one line that page may carry. Royce picked this on 25 Dec 2026 (inbox round 192, draft 1).
+- Debate text stays as the record prints it. A tap on Parliament's word there opens the same definition, headed by the plain word. Mark only phrases that always carry the meaning, such as "division bells", because "division" alone can mean an electoral division or a government department.
+- Terms lists every pair, with the plain word as the entry and "Parliament calls this a division." under it.
+- A word of Parliament's with no plain twin, such as Bill, Act or MP, stays and is explained. A plain word that is wrong in some case isn't a twin.
 - An explanatory page defines a term of Parliament, the law, or the archive the first time it uses it, in that sentence or the next (rule 2). Web words and named services take the lighter treatment rule 2 gives them.
 - Any other page a lay reader sees, such as Home, uses a plain word in place of a term it would have to define.
 - Interface text links a term to Terms on Coverage, or opens its definition on a tap. A plain meaning of a few words may follow it in brackets instead (see Commas and punctuation). A dotted-underlined term always opens its definition in a popover on tap (`PopoverDefinition`), never in a tooltip on hover. A note beside a printed value is not a term and keeps its tooltip. Royce picked this on 2 Dec 2026 (round 85).
