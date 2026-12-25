@@ -8,6 +8,7 @@ from utils.whole_sentence_headline import (
     get_first_match_sentence,
     get_headline_cut_to_cap,
     get_id_to_first_match_sentence,
+    get_id_to_matching_sentences_headline,
     get_id_to_whole_sentence_headline,
     get_quoted_term_headline,
     get_sentence_headline_statement,
@@ -99,7 +100,7 @@ def test_the_match_word_index_counts_words_before_the_first_match() -> None:
     first_match_sentence = get_first_match_sentence(_NEHRU_TEXT, _NEHRU_FRAGMENT)
 
     assert first_match_sentence == FirstMatchSentence(
-        text=_NEHRU_SENTENCE, match_word_index=2
+        text=_NEHRU_SENTENCE, next_sentence_text="Next sentence.", match_word_index=2
     )
 
 
@@ -195,7 +196,13 @@ def test_rows_without_a_found_sentence_keep_their_fragment_headline() -> None:
 def test_the_sentence_statement_highlights_every_match_in_the_sentence() -> None:
     statement = get_sentence_headline_statement(
         '"Nehru\'s India"',
-        {1: FirstMatchSentence(text=_NEHRU_SENTENCE, match_word_index=2)},
+        {
+            1: FirstMatchSentence(
+                text=_NEHRU_SENTENCE,
+                next_sentence_text="Next sentence.",
+                match_word_index=2,
+            )
+        },
     )
 
     compiled = str(
@@ -207,6 +214,59 @@ def test_the_sentence_statement_highlights_every_match_in_the_sentence() -> None
     assert "HighlightAll=true" in compiled
     assert "MaxWords" not in compiled
     assert "While Nehru''s India" in compiled
+    assert "Next sentence." in compiled
+
+
+@pytest.mark.parametrize(
+    ("text", "expected_next_sentence_text"),
+    [
+        ("The BTO flats. The Waiting Time fell. Third.", "The Waiting Time fell."),
+        ("The BTO flats.\nThe Waiting Time fell.\nThird.", "The Waiting Time fell."),
+        ("Before. The BTO flats.", ""),
+    ],
+)
+def test_the_sentence_after_the_first_match_sentence_is_kept_apart(
+    text: str, expected_next_sentence_text: str
+) -> None:
+    first_match_sentence = get_first_match_sentence(text, "<mark>BTO</mark> flats")
+
+    assert first_match_sentence is not None
+    assert first_match_sentence.text == "The BTO flats."
+    assert first_match_sentence.next_sentence_text == expected_next_sentence_text
+
+
+def _get_words(word_count: int) -> str:
+    return " ".join(f"w{index}" for index in range(word_count))
+
+
+@pytest.mark.parametrize(
+    ("sentence_headline", "next_sentence_headline", "expected_headline"),
+    [
+        (
+            "The <mark>BTO</mark> flats.",
+            "The <mark>Waiting</mark> <mark>Time</mark> fell.",
+            "The <mark>BTO</mark> flats. The <mark>Waiting</mark> <mark>Time</mark> fell.",
+        ),
+        ("The <mark>BTO</mark> flats.", "Rents rose.", "The <mark>BTO</mark> flats."),
+        ("The <mark>BTO</mark> flats.", "", "The <mark>BTO</mark> flats."),
+        (
+            _get_words(MAX_SNIPPET_WORDS - 1),
+            "<mark>BTO</mark>",
+            f"{_get_words(MAX_SNIPPET_WORDS - 1)} <mark>BTO</mark>",
+        ),
+        (
+            _get_words(MAX_SNIPPET_WORDS - 1),
+            "<mark>BTO</mark> flats.",
+            _get_words(MAX_SNIPPET_WORDS - 1),
+        ),
+    ],
+)
+def test_the_next_sentence_joins_when_it_holds_search_words_and_fits_the_cap(
+    sentence_headline: str, next_sentence_headline: str, expected_headline: str
+) -> None:
+    assert get_id_to_matching_sentences_headline(
+        [(1, sentence_headline, next_sentence_headline)]
+    ) == {1: expected_headline}
 
 
 @pytest.mark.parametrize(

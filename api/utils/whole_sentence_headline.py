@@ -37,6 +37,7 @@ _LINE_BREAK = re.compile(r"[ \t]*\n\s*")
 @dataclass(frozen=True)
 class FirstMatchSentence:
     text: str
+    next_sentence_text: str
     match_word_index: int
 
 
@@ -81,8 +82,10 @@ def get_first_match_sentence(text: str, headline: str) -> FirstMatchSentence | N
     start = max(start for start in sentence_starts if start <= first_match_index)
     next_starts = [start for start in sentence_starts if start > first_match_index]
     end = next_starts[0] if next_starts else len(text)
+    next_end = next_starts[1] if len(next_starts) > 1 else len(text)
     return FirstMatchSentence(
         text=text[start:end].strip(),
+        next_sentence_text=text[end:next_end].strip(),
         match_word_index=_get_match_word_index(text[start:first_match_index].lstrip()),
     )
 
@@ -142,11 +145,20 @@ def get_sentence_headline_statement(
     query: str, id_to_sentence: dict[int, FirstMatchSentence]
 ) -> Select:
     sentence_rows = values(
-        column("id", Integer), column("sentence", Text), name="sentence_row"
-    ).data([(row_id, sentence.text) for row_id, sentence in id_to_sentence.items()])
+        column("id", Integer),
+        column("sentence", Text),
+        column("next_sentence", Text),
+        name="sentence_row",
+    ).data(
+        [
+            (row_id, sentence.text, sentence.next_sentence_text)
+            for row_id, sentence in id_to_sentence.items()
+        ]
+    )
     return select(
         sentence_rows.c.id,
         get_headline(query, sentence_rows.c.sentence, HIGHLIGHT_ALL_OPTIONS),
+        get_headline(query, sentence_rows.c.next_sentence, HIGHLIGHT_ALL_OPTIONS),
     )
 
 
@@ -157,6 +169,26 @@ def get_id_to_first_match_sentence(
         row_id: sentence
         for row_id, (text, headline) in id_to_text_and_headline.items()
         if (sentence := get_first_match_sentence(text, headline)) is not None
+    }
+
+
+def _get_matching_sentences_headline(
+    marked_sentence: str, marked_next_sentence: str
+) -> str:
+    if _MARK_START not in marked_next_sentence:
+        return marked_sentence
+    marked_sentences = f"{marked_sentence}{_WORD_SEPARATOR}{marked_next_sentence}"
+    if len(marked_sentences.split()) > MAX_SNIPPET_WORDS:
+        return marked_sentence
+    return marked_sentences
+
+
+def get_id_to_matching_sentences_headline(
+    rows: Iterable[tuple[int, str, str]],
+) -> dict[int, str]:
+    return {
+        row_id: _get_matching_sentences_headline(headline, next_headline)
+        for row_id, headline, next_headline in rows
     }
 
 

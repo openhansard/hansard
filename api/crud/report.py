@@ -853,7 +853,7 @@ class CRUDReport:
         return get_id_to_whole_sentence_headline(
             {report_id: headline for report_id, _, headline in rows},
             id_to_sentence,
-            {report_id: headline for report_id, headline in sentence_rows},
+            {report_id: headline for report_id, headline, _ in sentence_rows},
         )
 
     def get_all_by_report_id_prefix(

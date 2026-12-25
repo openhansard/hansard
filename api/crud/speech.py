@@ -57,6 +57,7 @@ from utils.text_search import (
 )
 from utils.whole_sentence_headline import (
     get_id_to_first_match_sentence,
+    get_id_to_matching_sentences_headline,
     get_id_to_quoted_term_headline,
     get_id_to_whole_sentence_headline,
     get_sentence_headline_statement,
@@ -1039,7 +1040,7 @@ class CRUDSpeech:
         return get_id_to_whole_sentence_headline(
             {speech_id: headline for speech_id, _, headline in rows},
             id_to_sentence,
-            {speech_id: headline for speech_id, headline in sentence_rows},
+            get_id_to_matching_sentences_headline(sentence_rows),
         )
 
     def get_id_to_headline_by_ids(
