@@ -1,3 +1,4 @@
+import { FormFilterSiteChanges } from '@/components/changes/FormFilterSiteChanges'
 import { RowSiteChange } from '@/components/changes/RowSiteChange'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -9,16 +10,41 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { SITE_CHANGES } from '@/constants/changes/constants'
+import { SiteChangeTierFilterValue } from '@/constants/changes/enums'
 import { CORRECTIONS_LOG_URL } from '@/constants/coverage/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { filterSiteChanges } from '@/lib/siteChanges'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { z } from 'zod'
 
 const PAGE_TITLE = "What's new"
 
+const changesSearchSchema = z.object({
+  tier: z.enum(SiteChangeTierFilterValue).optional().catch(undefined),
+})
+
 export const Route = createFileRoute('/about/changes')({
+  validateSearch: changesSearchSchema,
   component: function PageChanges() {
+    const { tier = SiteChangeTierFilterValue.MAJOR } = Route.useSearch()
+    const navigate = useNavigate()
     useDocumentTitle(PAGE_TITLE)
+
+    function changeTier(nextTier: string) {
+      void navigate({
+        to: '/about/changes',
+        search: {
+          tier:
+            nextTier === SiteChangeTierFilterValue.MAJOR
+              ? undefined
+              : (nextTier as SiteChangeTierFilterValue),
+        },
+        replace: true,
+        resetScroll: false,
+      })
+    }
 
     return (
       <div className="space-y-8">
@@ -57,11 +83,20 @@ export const Route = createFileRoute('/about/changes')({
           .
         </p>
 
-        <ol>
-          {SITE_CHANGES.map((change) => (
-            <RowSiteChange key={change.heading} change={change} />
-          ))}
-        </ol>
+        <Tabs value={tier} onValueChange={changeTier} className="gap-4">
+          <FormFilterSiteChanges />
+          <TabsContent value={tier}>
+            <ol>
+              {filterSiteChanges(SITE_CHANGES, tier).map((change) => (
+                <RowSiteChange
+                  key={change.heading}
+                  change={change}
+                  isTierShown={tier === SiteChangeTierFilterValue.ALL}
+                />
+              ))}
+            </ol>
+          </TabsContent>
+        </Tabs>
       </div>
     )
   },
