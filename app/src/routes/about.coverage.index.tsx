@@ -446,6 +446,17 @@ export const Route = createFileRoute('/about/coverage/')({
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
+                <dt id="ex-officio-members" className={TERM_CLASS_NAME}>
+                  Ex officio Members
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  Three officials of the colonial government (the Chief
+                  Secretary, the Attorney-General, and the Financial Secretary)
+                  who sat and could vote in the Legislative Assembly because of
+                  the office they held, from 22 April 1955 to 19 March 1959.
+                </dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
                 <dt id="speaker-label" className={TERM_CLASS_NAME}>
                   Speaker label
                 </dt>
@@ -475,6 +486,17 @@ export const Route = createFileRoute('/about/coverage/')({
                   Absent
                 </dt>
                 <dd className={DEFINITION_CLASS_NAME}>{ABSENCE_DEFINITION}</dd>
+              </div>
+              <div className={TERM_ROW_CLASS_NAME}>
+                <dt id="paired" className={TERM_CLASS_NAME}>
+                  Paired
+                </dt>
+                <dd className={DEFINITION_CLASS_NAME}>
+                  Two members agreed that neither would vote, so one could be
+                  away without changing the result. They were counted apart from
+                  Ayes, Noes, Abstentions, and Absent, and the number counts
+                  members, not pairs.
+                </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
                 <dt

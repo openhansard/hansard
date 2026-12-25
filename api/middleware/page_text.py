@@ -493,6 +493,11 @@ _COVERAGE_RECORD_TERM_GROUPS = (
                 "A Member of Parliament who currently holds a seat in Singapore's 15th Parliament. This Parliament first met on 5 September 2025.",
             ),
             (
+                "ex-officio-members",
+                "Ex officio Members",
+                "Three officials of the colonial government (the Chief Secretary, the Attorney-General, and the Financial Secretary) who sat and could vote in the Legislative Assembly because of the office they held, from 22 April 1955 to 19 March 1959.",
+            ),
+            (
                 "speaker-label",
                 "Speaker label",
                 "The name or role Parliament's record prints before a speech to say who spoke.",
@@ -511,6 +516,11 @@ _COVERAGE_RECORD_TERM_GROUPS = (
                 "absent",
                 "Absent",
                 "The attendance list marks the member as absent for a sitting. Leave and official duties are two of many reasons for absence.",
+            ),
+            (
+                "paired",
+                "Paired",
+                "Two members agreed that neither would vote, so one could be away without changing the result. They were counted apart from Ayes, Noes, Abstentions, and Absent, and the number counts members, not pairs.",
             ),
             (
                 "questions-asked",
