@@ -3051,3 +3051,21 @@ def test_the_text_of_a_main_supply_act_page_links_its_budget(
     assert [line for line in act_html.split("\n") if "/budgets/" in line] == (
         budget_lines
     )
+
+
+# NOTE: the same cases as formatRoundedShare in app/src/lib/format.test.ts
+@pytest.mark.parametrize(
+    ("numerator", "denominator", "label"),
+    [
+        (898, 1000, "90%"),
+        (892, 1000, "90%"),
+        (926, 1000, "95%"),
+        (874, 1000, "85%"),
+        (825, 1000, "85%"),
+        (925, 1000, "95%"),
+    ],
+)
+def test_the_coverage_share_rounds_to_the_nearest_five(
+    numerator: int, denominator: int, label: str
+) -> None:
+    assert page_text._get_coverage_percent_label(numerator, denominator) == label

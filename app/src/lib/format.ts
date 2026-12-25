@@ -7,6 +7,7 @@ import type { ParliamentCountData } from '@/api/people/getPerson'
 import {
   LEGISLATIVE_ASSEMBLY_LABEL,
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+  NUMBER_LOCALE,
   RANGE_SEPARATOR,
 } from '@/constants/constants'
 import {
@@ -28,6 +29,19 @@ const NAME_LIST_LAST_SEPARATOR = ' and '
 const NAME_LIST_OXFORD_LAST_SEPARATOR = ', and '
 const OXFORD_COMMA_NAME_COUNT = 3
 const MEMBERSHIP_LIST_SEPARATOR = ', '
+const SHARE_PERCENT_STEP = 5
+const STEPS_IN_WHOLE_SHARE = 100 / SHARE_PERCENT_STEP
+
+// api/middleware/page_text.py rounds the same share for the server's page, so
+// the two change together.
+export function formatRoundedShare(part: number, whole: number): string {
+  const share =
+    Math.round((part * STEPS_IN_WHOLE_SHARE) / whole) / STEPS_IN_WHOLE_SHARE
+  return share.toLocaleString(NUMBER_LOCALE, {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  })
+}
 
 export function getToday(): string {
   return format(new Date(), ISO_DATE_FORMAT)

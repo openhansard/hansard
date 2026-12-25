@@ -412,6 +412,7 @@ _COVERAGE_HOLDINGS_SHARE_PREFIX = " It credits about "
 _COVERAGE_HOLDINGS_SHARE_SUFFIX = " of these paragraphs to a named person."
 _PERCENT_FACTOR = Decimal(100)
 _WHOLE_NUMBER = Decimal(1)
+_SHARE_PERCENT_STEP = Decimal(5)
 _COVERAGE_TEXT_GATHERED_SECTION_ID = "text-gathered"
 _COVERAGE_TEXT_GATHERED_HEADING = "How the archive was made"
 _COVERAGE_TEXT_GATHERED_SOURCE_PREFIX = "The archive copies its text from the "
@@ -1997,8 +1998,10 @@ def _get_coverage_subsection_heading_html(heading_id: str, heading: str) -> str:
 
 
 def _get_coverage_percent_label(numerator: int, denominator: int) -> str:
-    share = Decimal(numerator / denominator) * _PERCENT_FACTOR
-    return f"{share.quantize(_WHOLE_NUMBER, rounding=ROUND_HALF_UP)}%"
+    step_count = (
+        Decimal(numerator) * _PERCENT_FACTOR / _SHARE_PERCENT_STEP / denominator
+    )
+    return f"{step_count.quantize(_WHOLE_NUMBER, rounding=ROUND_HALF_UP) * _SHARE_PERCENT_STEP}%"
 
 
 def _get_coverage_holdings_counts(coverage: GetCoverageResponse) -> str:

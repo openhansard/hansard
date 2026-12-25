@@ -54,7 +54,7 @@ import { ReportType } from '@/constants/reports/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useScrollToLinkedSectionOnLoad } from '@/hooks/useScrollToLinkedSectionOnLoad'
-import { formatSittingDate } from '@/lib/format'
+import { formatRoundedShare, formatSittingDate } from '@/lib/format'
 import { createFileRoute, Link, useLocation } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -158,12 +158,10 @@ export const Route = createFileRoute('/about/coverage/')({
       if (coverage.isLoadingError || !coverage.data) return null
 
       const coverageData = coverage.data
-      const linkedSpeechShare = (
-        coverageData.linked_speech_count / coverageData.speech_count
-      ).toLocaleString(NUMBER_LOCALE, {
-        style: 'percent',
-        maximumFractionDigits: 0,
-      })
+      const linkedSpeechShare = formatRoundedShare(
+        coverageData.linked_speech_count,
+        coverageData.speech_count
+      )
 
       return (
         <section aria-labelledby="counts" className="space-y-4">

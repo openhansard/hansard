@@ -14,6 +14,7 @@ import {
   formatParliamentOption,
   formatParliamentRuns,
   formatPartyAffiliationStart,
+  formatRoundedShare,
   formatSeatEventDate,
   formatSeatEventPeriodDate,
   formatSittingDate,
@@ -333,5 +334,20 @@ describe('formatMembershipSeats', () => {
         constituencies: ['West Coast-Jurong', 'West Coast-Jurong West'],
       })
     ).toBe('West Coast-Jurong, West Coast-Jurong West')
+  })
+})
+
+describe('formatRoundedShare', () => {
+  // The same cases as test_the_coverage_share_rounds_to_the_nearest_five in
+  // api/tests/test_page_text.py.
+  it.each([
+    [898, 1000, '90%'],
+    [892, 1000, '90%'],
+    [926, 1000, '95%'],
+    [874, 1000, '85%'],
+    [825, 1000, '85%'],
+    [925, 1000, '95%'],
+  ])('rounds %i of %i to %s', (part, whole, label) => {
+    expect(formatRoundedShare(part, whole)).toBe(label)
   })
 })
