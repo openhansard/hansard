@@ -13,6 +13,8 @@ _PROCEDURAL_HEADING = re.compile(
     r"^[\W_]*(?:head\b|sitting resum|sitting suspended|amendment, by leave)",
     re.IGNORECASE,
 )
+# NOTE: "An hon. Member" and "Some Members" name nobody
+_NAMELESS_LABEL = re.compile(r"\bMembers?$", re.IGNORECASE)
 _FULL_MINISTER_LABEL = re.compile(
     r"^The (?:(?:Acting|First|Second|Senior|Deputy Prime|Prime|Coordinating) )*Minister\b(?! of State)"
 )
@@ -94,3 +96,18 @@ def get_speaker_key_to_subjects(
         speaker_key: list(title_to_subject.values())
         for speaker_key, title_to_subject in speaker_key_to_title_to_subject.items()
     }
+
+
+def get_member_speaker_keys(
+    paragraphs: list[BudgetHeadParagraph],
+    office_holder_keys: set[Union[int, str]],
+) -> list[Union[int, str]]:
+    return list(
+        dict.fromkeys(
+            paragraph.speaker_key
+            for paragraph in paragraphs
+            if _is_raiser(paragraph)
+            and paragraph.speaker_key not in office_holder_keys
+            and _NAMELESS_LABEL.search(paragraph.speaker_label) is None
+        )
+    )

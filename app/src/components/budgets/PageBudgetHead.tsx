@@ -1,5 +1,6 @@
 import { useGetBudgetHead } from '@/api/budgets/useGetBudgetHead'
 import { BreadcrumbBudget } from '@/components/budgets/BreadcrumbBudget'
+import { ListBudgetMembers } from '@/components/budgets/ListBudgetMembers'
 import { ListBudgetOfficeHolders } from '@/components/budgets/ListBudgetOfficeHolders'
 import { ListBudgetSubjectRaisers } from '@/components/budgets/ListBudgetSubjectRaisers'
 import { ListBudgetVotes } from '@/components/budgets/ListBudgetVotes'
@@ -94,6 +95,7 @@ export function PageBudgetHead({
     return (
       <div className="space-y-8">
         <ListBudgetSubjectRaisers raisers={head.data.subject_raisers} />
+        <ListBudgetMembers members={head.data.members} />
         <ListBudgetOfficeHolders officeHolders={head.data.office_holders} />
         <ListBudgetVotes votes={head.data.votes} />
       </div>

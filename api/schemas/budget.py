@@ -108,4 +108,5 @@ class GetBudgetHeadResponse(BaseModel):
     debates: list[BudgetDebateData]
     subject_raisers: list[BudgetSubjectRaiserData]
     office_holders: list[BudgetOfficeHolderData]
+    members: list[BudgetHeadSpeakerData]
     votes: list[BudgetVoteData]

@@ -36,5 +36,6 @@ export interface GetBudgetHeadResponse {
   debates: BudgetDebateData[]
   subject_raisers: BudgetSubjectRaiserData[]
   office_holders: BudgetOfficeHolderData[]
+  members: BudgetHeadSpeakerData[]
   votes: BudgetVoteData[]
 }

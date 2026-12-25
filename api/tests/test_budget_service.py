@@ -881,6 +881,9 @@ def test_a_head_page_lists_its_days_subjects_office_holders_and_sums(
     )
     _add_speech(world, "second", 2, SpeechKind.HEADING, "_Courts_")
     _add_speech(world, "second", 3, SpeechKind.SPEECH, "words", "An hon. Member")
+    _add_speech(world, "second", 4, SpeechKind.SPEECH, "words", "Mr Deputy Speaker")
+    _add_speech(world, "second", 5, SpeechKind.SPEECH, "words", "Mr Poh")
+    _add_speech(world, "second", 6, SpeechKind.SPEECH, "words", "Mr Tan Ah Kow", 70)
     _add_speech(
         world,
         "other",
@@ -909,6 +912,10 @@ def test_a_head_page_lists_its_days_subjects_office_holders_and_sums(
                 "name": "Lim Bee Hua",
                 "office_printed": "Minister for Law",
             }
+        ],
+        "members": [
+            {"person_id": 7, "person_slug": "tan-ah-kow", "name": "Tan Ah Kow"},
+            {"person_id": None, "person_slug": "", "name": "Mr Poh"},
         ],
         "votes": [
             {
@@ -1135,7 +1142,25 @@ def test_a_report_that_runs_on_gives_its_rows_to_the_head_they_are_about(
     assert [debate.report_slug for debate in budget_head.debates] == debates
     assert [raiser.name for raiser in budget_head.subject_raisers] == names
     assert [holder.name for holder in budget_head.office_holders] == office_holders
+    assert budget_head.members == []
     assert budget_head.votes == []
+
+
+# NOTE: Defence's report is made the earlier one, so the rows it gives Environment come first in the record
+@pytest.mark.parametrize(
+    ("head_code", "members"), [("L", ["Mr Ong", "Mr Goh", "Mr Tan"]), ("J", ["Mr Lim"])]
+)
+def test_a_report_that_runs_on_gives_each_head_its_own_speakers(
+    monkeypatch: pytest.MonkeyPatch, head_code: str, members: list[str]
+) -> None:
+    world = _get_run_on_world()
+    world.budget_reports.reverse()
+    for budget_report in world.budget_reports:
+        budget_report.financial_year = 1971
+
+    budget_head = _get_budget_head(world, monkeypatch, head_code, 1971)
+
+    assert [member.name for member in budget_head.members] == members
 
 
 def test_a_taken_down_report_that_runs_on_leaves_the_other_heads_page(

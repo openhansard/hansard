@@ -4198,6 +4198,7 @@ _BUDGET_HEAD_PATH = re.compile(
 )
 _BUDGET_HEAD_DATES_PREFIX = "Debated on "
 _BUDGET_HEAD_SUBJECT_RAISERS_HEADING = "MPs who raised subjects"
+_BUDGET_HEAD_MEMBERS_HEADING = "Members who spoke"
 _BUDGET_HEAD_OFFICE_HOLDERS_HEADING = "Office holders who spoke"
 _BUDGET_HEAD_ONE_SUM_HEADING = "Sum voted"
 _BUDGET_HEAD_SUMS_HEADING = "Sums voted"
@@ -4569,6 +4570,10 @@ def _get_budget_head_html(budget_head: GetBudgetHeadResponse) -> str:
                     )
                     for raiser in budget_head.subject_raisers
                 ],
+            ),
+            *_get_budget_list_lines(
+                _BUDGET_HEAD_MEMBERS_HEADING,
+                [_get_budget_speaker_html(member) for member in budget_head.members],
             ),
             *_get_budget_list_lines(
                 _BUDGET_HEAD_OFFICE_HOLDERS_HEADING,

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 interface RowBudgetEntryProps {
   title: ReactNode
-  children: ReactNode
+  children?: ReactNode
 }
 
 export function RowBudgetEntry({ title, children }: RowBudgetEntryProps) {

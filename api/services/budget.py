@@ -44,7 +44,11 @@ from utils.budget_head_paragraph import BudgetHeadParagraph
 from utils.budget_head_printed import get_head_printed
 from utils.budget_head_split import MAX_HEAD_ROW_LENGTH, get_paragraphs_of_head
 from utils.budget_office_holder import get_speaker_key_to_office_printed
-from utils.budget_subject import BudgetSubject, get_speaker_key_to_subjects
+from utils.budget_subject import (
+    BudgetSubject,
+    get_member_speaker_keys,
+    get_speaker_key_to_subjects,
+)
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_slug
 from utils.speech_link import get_speech_anchor
@@ -815,6 +819,22 @@ def get_budget_head(
         )
         for budget_report in source_reports
     }
+    report_id_to_place = {
+        sprs_report_id_to_report[budget_report.sprs_report_id].id: place
+        for place, budget_report in enumerate(budget_reports)
+    }
+    # NOTE: a page with no subjects lists who spoke instead, in the record's order, where another head's report can come before this head's own
+    member_speaker_keys = (
+        []
+        if speaker_key_to_subjects
+        else get_member_speaker_keys(
+            sorted(
+                paragraphs,
+                key=lambda paragraph: report_id_to_place[paragraph.report_id],
+            ),
+            set(speaker_key_to_office_printed),
+        )
+    )
 
     return GetBudgetHeadResponse(
         financial_year=financial_year,
@@ -848,6 +868,10 @@ def get_budget_head(
                 office_printed=office_printed,
             )
             for speaker_key, office_printed in speaker_key_to_office_printed.items()
+        ],
+        members=[
+            _get_head_speaker(speaker_key, person_id_to_person)
+            for speaker_key in member_speaker_keys
         ],
         votes=_get_votes(
             stored_head_code, list_sides, budget_reports, sprs_report_id_to_lines

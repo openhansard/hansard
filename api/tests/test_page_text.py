@@ -37,6 +37,7 @@ from schemas.budget import (
     BudgetDebateData,
     BudgetHeadData,
     BudgetHeadSectionData,
+    BudgetHeadSpeakerData,
     BudgetOfficeHolderData,
     BudgetStatementData,
     BudgetSubjectData,
@@ -3138,6 +3139,7 @@ def test_a_budget_head_page_carries_every_section_and_link(
                 office_printed="Minister for Trade",
             )
         ],
+        members=[],
         votes=[
             BudgetVoteData(
                 side=BudgetSide.MAIN,
@@ -3185,6 +3187,34 @@ def test_a_budget_head_page_carries_every_section_and_link(
         "<ul>",
         "<li>Main Estimates, $1</li>",
         "<li>Development Estimates, $2<br>Parliament&#x27;s copy gives this figure as shown.<br>This sum belongs here, though the record gives Head 0 (zero) instead.</li>",
+        "</ul>",
+        "</main>",
+    ]
+
+
+def test_a_head_page_with_no_subjects_lists_who_spoke() -> None:
+    budget_head = GetBudgetHeadResponse(
+        financial_year=1963,
+        head_code="13",
+        head_printed="13",
+        body_printed=None,
+        debates=[],
+        subject_raisers=[],
+        office_holders=[],
+        members=[
+            BudgetHeadSpeakerData(
+                person_id=7, person_slug="tan-ah-kow", name="Tan Ah Kow"
+            ),
+            BudgetHeadSpeakerData(person_id=None, person_slug="", name="Mr <Poh>"),
+        ],
+        votes=[],
+    )
+
+    assert page_text._get_budget_head_html(budget_head).split("\n")[-6:] == [
+        "<h2>Members who spoke</h2>",
+        "<ul>",
+        '<li><a href="/people/7-tan-ah-kow">Tan Ah Kow</a></li>',
+        "<li>Mr &lt;Poh&gt;</li>",
         "</ul>",
         "</main>",
     ]

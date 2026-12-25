@@ -23,12 +23,14 @@ interface SkeletonBudgetSectionProps {
   heading: ReactNode
   rowCount: number
   listClassName?: string
+  hasDetail?: boolean
 }
 
 export function SkeletonBudgetSection({
   heading,
   rowCount,
   listClassName = BUDGET_LIST_CLASS_NAME,
+  hasDetail = true,
 }: SkeletonBudgetSectionProps) {
   return (
     <div className="space-y-2">
@@ -39,9 +41,11 @@ export function SkeletonBudgetSection({
             <div className="flex h-6 items-center">
               <Skeleton className="h-4 w-48 max-w-full" />
             </div>
-            <div className="flex h-4 items-center">
-              <Skeleton className="h-3 w-32" />
-            </div>
+            {hasDetail && (
+              <div className="flex h-4 items-center">
+                <Skeleton className="h-3 w-32" />
+              </div>
+            )}
           </li>
         ))}
       </ul>
