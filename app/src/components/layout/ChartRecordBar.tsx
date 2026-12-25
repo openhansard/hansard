@@ -3,6 +3,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { OFFICE_DATES_NOTE } from '@/constants/constants'
 import { useAdjacentTooltip } from '@/hooks/useAdjacentTooltip'
 import type { OfficeChartPrinting } from '@/lib/officeChart'
 import { cn } from '@/lib/utils'
@@ -15,6 +16,7 @@ interface ChartRecordBarProps {
   lines: string[]
   note: string
   printings?: OfficeChartPrinting[]
+  isOffice?: boolean
 }
 
 export function ChartRecordBar({
@@ -24,6 +26,7 @@ export function ChartRecordBar({
   lines,
   note,
   printings = [],
+  isOffice = false,
 }: ChartRecordBarProps) {
   const { isOpen, openTooltip, setIsOpen, triggerProps, contentProps } =
     useAdjacentTooltip()
@@ -32,6 +35,10 @@ export function ChartRecordBar({
     ...shownLines,
     ...printings.flatMap((printing) => [printing.title, ...printing.lines]),
   ]
+
+  const notes = [note, isOffice ? OFFICE_DATES_NOTE : ''].filter(
+    (shownNote) => shownNote !== ''
+  )
 
   function openOnClick(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
@@ -56,8 +63,12 @@ export function ChartRecordBar({
       <TooltipContent
         {...contentProps}
         hideWhenDetached
-        aria-label={`${spokenLines.join(', ')}${note === '' ? '' : `. ${note}`}`}
-        className="max-w-72 text-left"
+        aria-label={[spokenLines.join(', '), ...notes].join('. ')}
+        // NOTE: the office dates note makes the longest office box too tall for a phone at the usual width, so office boxes are wider
+        className={cn(
+          'max-w-72 text-left',
+          isOffice && 'max-w-[min(21rem,calc(100vw-1rem))]'
+        )}
       >
         <p className="font-medium">{title}</p>
         {shownLines.map((line) => (
@@ -71,7 +82,11 @@ export function ChartRecordBar({
             ))}
           </div>
         ))}
-        {note !== '' && <p className="mt-2 whitespace-pre-line">{note}</p>}
+        {notes.map((shownNote) => (
+          <p key={shownNote} className="mt-2 whitespace-pre-line">
+            {shownNote}
+          </p>
+        ))}
       </TooltipContent>
     </Tooltip>
   )

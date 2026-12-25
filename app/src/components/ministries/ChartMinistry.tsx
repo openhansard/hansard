@@ -277,6 +277,7 @@ export function ChartMinistry({
                         title={row.holder.name}
                         lines={[title, period, parliament, sittings]}
                         note={note}
+                        isOffice
                       />
                     )
                   }
@@ -291,6 +292,7 @@ export function ChartMinistry({
                       lines={[parliaments]}
                       printings={printings}
                       note={note}
+                      isOffice
                     />
                   )
                 }

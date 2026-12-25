@@ -575,6 +575,7 @@ export function ChartPersonRecord({
                         title={title}
                         lines={[period, parliament, sittings]}
                         note={note}
+                        isOffice
                       />
                     )
                   }
@@ -589,6 +590,7 @@ export function ChartPersonRecord({
                       lines={[parliaments]}
                       printings={printings}
                       note={note}
+                      isOffice
                     />
                   )
                 }

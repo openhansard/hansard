@@ -38,6 +38,9 @@ export const ASSEMBLY_OPTION_PREFIX = 'assembly-'
 
 export const TEXT_NOT_IN_ARCHIVE_LABEL = 'Text not in this archive'
 
+export const OFFICE_DATES_NOTE =
+  'Not appointment dates: They run from the first to the last sitting where the attendance list shows the office.'
+
 export const ABSENCE_DEFINITION =
   'The attendance list marks the member as absent for a sitting. Leave and official duties are two of many reasons for absence.'
 
