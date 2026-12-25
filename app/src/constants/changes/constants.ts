@@ -378,7 +378,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-02',
     tier: SiteChangeTier.MINOR,
     heading: 'Browse ministries and their office holders',
-    body: 'Open Ministries from the site navigation to browse the index and see who holds each office today. Each ministry has a page showing its office holders across Parliaments. Where a ministry has changed name, the chart shows its earlier names as printed in the record.',
+    body: 'Open Ministries from the People page to browse the index and see who holds each office today. Each ministry has a page showing its office holders across Parliaments. Where a ministry has changed name, the chart shows its earlier names as printed in the record.',
     examples: [
       {
         label: 'View example',
