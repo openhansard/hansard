@@ -104,7 +104,6 @@ from schemas.person import (
 from schemas.preview import PreviewData
 from schemas.report import (
     GetReportResponse,
-    ReportColumnRangeData,
     ReportPictureData,
     SpeechData,
     TypedTableData,
@@ -141,6 +140,7 @@ from services import sitting as sitting_service
 from settings import settings
 from utils.bill_reading_label import get_bill_reading_label
 from utils.budget_title import get_budget_title
+from utils.column_citation import get_column_citation
 from utils.effective_date import get_effective_date
 from utils.law_name import get_law_name
 from utils.other_names import get_other_names_line
@@ -612,6 +612,7 @@ _PARLIAMENT_CITATION_TITLE = "Singapore Parliamentary Debates, Official Report"
 _LEGISLATIVE_ASSEMBLY_CITATION_TITLE = (
     "Singapore Legislative Assembly Debates, Official Report"
 )
+_NO_COLUMN_CITATION = ""
 _NO_COLUMNS_NOTE = "The record gives no column numbers for this report."
 # NOTE: the same as HEADER_LINK_RELATION_GROUPS and QUESTION_HEADER_LINK_RELATION_GROUPS in app/src/lib/reportLinks.ts, in the same order; a group keeps the links endpoint's order, which puts each correction of a cited report right after that report
 _HEADER_LINK_RELATION_GROUPS = ((ReportLinkRelation.CORRECTED_BY,),)
@@ -1161,9 +1162,7 @@ def _get_paragraph_html(
     )
 
 
-def _get_report_citation_html(
-    report: GetReportResponse, column_range: ReportColumnRangeData
-) -> str:
+def _get_report_citation_html(report: GetReportResponse) -> str:
     citation_title = (
         _LEGISLATIVE_ASSEMBLY_CITATION_TITLE
         if report.parliament_number == _LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER
@@ -1173,14 +1172,10 @@ def _get_report_citation_html(
         f"{citation_title} ({get_sitting_date_label(report.sitting_date)}) "
         f"vol {report.volume_number}"
     )
-    if column_range.column_start is None or column_range.column_end is None:
+    column_citation = get_column_citation(report.column_start, report.column_end)
+    if column_citation == _NO_COLUMN_CITATION:
         return f"<p>{escape(citation)}. {_NO_COLUMNS_NOTE}</p>"
-    if column_range.column_start == column_range.column_end:
-        return f"<p>{escape(citation)} at col {column_range.column_start}</p>"
-    return (
-        f"<p>{escape(citation)} at cols "
-        f"{column_range.column_start} to {column_range.column_end}</p>"
-    )
+    return f"<p>{escape(citation)}{column_citation}</p>"
 
 
 def _get_previous_column_speeches(
@@ -1308,7 +1303,6 @@ def _get_search_result_link_lines_html(report_links: list[ReportLinkLineData]) -
 
 def _get_report_html(
     report: GetReportResponse,
-    column_range: ReportColumnRangeData,
     links: list[ReportLinkData],
 ) -> str:
     previous_speaker_labels = [
@@ -1332,7 +1326,7 @@ def _get_report_html(
             *subtitle_paragraphs,
             f'<p><time datetime="{escape(report.sitting_date.isoformat())}">'
             f"{escape(get_sitting_date_label(report.sitting_date))}</time></p>",
-            _get_report_citation_html(report, column_range),
+            _get_report_citation_html(report),
             *_get_report_header_link_lines(links, report.report_type),
             f'<p>Source: <a href="{escape(report.official_record_url)}">'
             f"{_SOURCE_NAME}, {escape(get_sitting_date_label(report.sitting_date))}"
@@ -3121,7 +3115,6 @@ def _get_report_page_text_html(report_slug: str) -> str:
         with Session(engine) as session:
             return _get_report_html(
                 report_service.get_report(report_slug, None, None, session),
-                report_service.get_report_column_range(report_slug, session),
                 _get_report_links(report_slug, session),
             )
     except ReportNotFoundException:

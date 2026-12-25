@@ -68,7 +68,7 @@ from schemas.person import (
     PersonReportData,
 )
 from schemas.preview import PreviewData
-from schemas.report import GetReportResponse, ReportColumnRangeData, SpeechData
+from schemas.report import GetReportResponse, SpeechData
 from schemas.report_link import (
     GetReportLinksResponse,
     ReportLinkData,
@@ -186,6 +186,8 @@ def _get_report(title: str, speeches: list[SpeechData]) -> GetReportResponse:
         divisions=[],
         pictures=[],
         budget_financial_year=None,
+        column_start=None,
+        column_end=None,
     )
 
 
@@ -271,11 +273,6 @@ def test_a_report_page_carries_its_title_date_speakers_and_paragraphs(
     monkeypatch.setattr(
         report_service, "get_report", lambda slug, ordinal, anchor, session: report
     )
-    monkeypatch.setattr(
-        report_service,
-        "get_report_column_range",
-        lambda slug, session: ReportColumnRangeData(column_start=None, column_end=None),
-    )
     client = _get_client(tmp_path, monkeypatch, _get_report_preview())
 
     response = client.get(f"/reports/bill-818{query}", headers=headers)
@@ -308,11 +305,6 @@ def test_report_text_is_escaped(
     )
     monkeypatch.setattr(
         report_service, "get_report", lambda slug, ordinal, anchor, session: report
-    )
-    monkeypatch.setattr(
-        report_service,
-        "get_report_column_range",
-        lambda slug, session: ReportColumnRangeData(column_start=None, column_end=None),
     )
     client = _get_client(tmp_path, monkeypatch, _get_report_preview())
 
@@ -357,11 +349,6 @@ def _get_report_header_root_lines(
     monkeypatch.setattr(settings, "is_report_link_endpoints_enabled", True)
     monkeypatch.setattr(
         report_service, "get_report", lambda slug, ordinal, anchor, session: report
-    )
-    monkeypatch.setattr(
-        report_service,
-        "get_report_column_range",
-        lambda slug, session: ReportColumnRangeData(column_start=None, column_end=None),
     )
     monkeypatch.setattr(
         report_service,
@@ -424,6 +411,34 @@ def test_a_report_that_is_not_a_question_prints_only_its_correction_line(
     assert "Corrects" not in "".join(root_lines)
 
 
+@pytest.mark.parametrize(
+    ("column_start", "column_end", "columns"),
+    [(22, 78, "cols 22\u201378"), (61, 61, "col 61")],
+)
+def test_a_report_page_cites_its_column_range(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    column_start: int,
+    column_end: int,
+    columns: str,
+) -> None:
+    monkeypatch.setattr(
+        report_service,
+        "get_report",
+        lambda slug, ordinal, anchor, session: _get_report("A REPORT", []).model_copy(
+            update={"column_start": column_start, "column_end": column_end}
+        ),
+    )
+    client = _get_client(tmp_path, monkeypatch, _get_report_preview())
+
+    response = client.get("/reports/bill-818")
+
+    assert (
+        "<p>Singapore Parliamentary Debates, Official Report (1 January 2020) "
+        f"vol 95 at {columns}</p>"
+    ) in _get_root_contents(response.text).split("\n")
+
+
 def test_a_report_page_reads_no_links_while_the_link_endpoints_are_off(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -437,11 +452,6 @@ def test_a_report_page_reads_no_links_while_the_link_endpoints_are_off(
         report_service,
         "get_report",
         lambda slug, ordinal, anchor, session: _get_report("A REPORT", []),
-    )
-    monkeypatch.setattr(
-        report_service,
-        "get_report_column_range",
-        lambda slug, session: ReportColumnRangeData(column_start=None, column_end=None),
     )
     monkeypatch.setattr(report_service, "get_report_links", fail_if_links_are_read)
     client = _get_client(tmp_path, monkeypatch, _get_report_preview())

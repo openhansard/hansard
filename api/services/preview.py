@@ -55,6 +55,7 @@ from schemas.preview import PreviewData
 from utils.bill_opening_line import get_resumed_from_label
 from utils.budget_head_printed import get_head_printed
 from utils.budget_title import get_budget_title
+from utils.column_citation import get_column_citation
 from utils.legislature_key import (
     LEGISLATIVE_ASSEMBLY_KEY_PREFIX,
     PARLIAMENT_KEY_PREFIX,
@@ -461,11 +462,7 @@ def _get_citation_sentence(report: Report, sitting_date_label: str) -> str:
         else _PARLIAMENT_CITATION_TITLE
     )
     citation = f"{citation_title} ({sitting_date_label}) vol {report.volume_number}"
-    if report.column_start is None or report.column_end is None:
-        return f"{citation}."
-    if report.column_start == report.column_end:
-        return f"{citation} at col {report.column_start}."
-    return f"{citation} at cols {report.column_start} to {report.column_end}."
+    return f"{citation}{get_column_citation(report.column_start, report.column_end)}."
 
 
 def _get_person_names(membership_ids: list[int], session: Session) -> list[str]:

@@ -167,6 +167,9 @@ export interface GetReportResponse {
   sitting_date: string
   official_record_url: string
   is_text_available: boolean
+  // NOTE: API answers are cached for an hour, so just after a release one can arrive without the column range
+  column_start?: number | null
+  column_end?: number | null
   speeches: SpeechData[]
   askers: AskerData[]
   continued_reports: ContinuedReportData[]

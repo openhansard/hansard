@@ -114,11 +114,6 @@ class ReportDivisionNoteData(BaseModel):
     is_list_before_count_line: bool
 
 
-class ReportColumnRangeData(BaseModel):
-    column_start: Optional[int]
-    column_end: Optional[int]
-
-
 class TypedTableData(BaseModel):
     caption: str
     header_rows: list[list[str]]
@@ -170,6 +165,8 @@ class GetReportResponse(BaseModel):
     sitting_date: date
     official_record_url: str
     is_text_available: bool
+    column_start: Optional[int]
+    column_end: Optional[int]
     speeches: list[SpeechData]
     askers: list[AskerData]
     continued_reports: list[ContinuedReportData] = Field(

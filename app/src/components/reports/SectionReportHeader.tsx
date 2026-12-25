@@ -166,7 +166,9 @@ export function SectionReportHeader({
           citation={buildReportCitation(
             report.sitting_date,
             report.volume_number,
-            report.parliament_number
+            report.parliament_number,
+            report.column_start,
+            report.column_end
           )}
           reportTitle={report.title}
           reportSlug={report.report_slug}

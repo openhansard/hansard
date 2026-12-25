@@ -69,7 +69,6 @@ from schemas.report import (
     ReportBillActData,
     ReportBillData,
     ReportBillReportData,
-    ReportColumnRangeData,
     ReportDebateReportData,
     ReportDivisionData,
     ReportDivisionNoteData,
@@ -808,6 +807,8 @@ def get_report(
             report.report_id, report.report_version, report.html_file_name
         ),
         is_text_available=len(speeches) > 0,
+        column_start=report.column_start,
+        column_end=report.column_end,
         speeches=[
             _get_speech_data(
                 speech,
@@ -885,15 +886,6 @@ def get_report_picture(
     if picture is None:
         raise ReportPictureNotFoundException
     return picture
-
-
-def get_report_column_range(
-    report_slug: str, session: Session
-) -> ReportColumnRangeData:
-    report = _get_validated_report(report_slug, session)
-    return ReportColumnRangeData(
-        column_start=report.column_start, column_end=report.column_end
-    )
 
 
 def get_report_matched_words(

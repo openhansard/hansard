@@ -143,12 +143,33 @@ function getCitationTitle(parliamentNumber: number): string {
     : PARLIAMENT_CITATION_TITLE
 }
 
-export function buildReportCitation(
+function buildVolumeCitation(
   sittingDate: string,
   volumeNumber: number,
   parliamentNumber: number
 ): string {
   return `${getCitationTitle(parliamentNumber)} (${formatSittingDate(sittingDate)}) vol ${volumeNumber}`
+}
+
+function formatColumnRange(
+  columnStart: number | null | undefined,
+  columnEnd: number | null | undefined
+): string {
+  if (typeof columnStart !== 'number' || typeof columnEnd !== 'number') {
+    return ''
+  }
+  if (columnStart === columnEnd) return ` at col ${columnStart}`
+  return ` at cols ${columnStart}\u2013${columnEnd}`
+}
+
+export function buildReportCitation(
+  sittingDate: string,
+  volumeNumber: number,
+  parliamentNumber: number,
+  columnStart: number | null | undefined,
+  columnEnd: number | null | undefined
+): string {
+  return `${buildVolumeCitation(sittingDate, volumeNumber, parliamentNumber)}${formatColumnRange(columnStart, columnEnd)}`
 }
 
 export function buildReportPermalink(reportSlug: string): string {
@@ -183,13 +204,13 @@ export function buildSpeechCitation(
 ): string {
   const { name, office } = parseSpeakerLabel(speakerLabel, personName)
   const attribution = [name, office].filter((part) => part !== '').join(', ')
-  const reportCitation = buildReportCitation(
+  const volumeCitation = buildVolumeCitation(
     sittingDate,
     volumeNumber,
     parliamentNumber
   )
   const column = columnStart === null ? '' : ` at col ${columnStart}`
-  return `${reportCitation}${column} (${attribution})`
+  return `${volumeCitation}${column} (${attribution})`
 }
 
 function quoteTitle(title: string): string {

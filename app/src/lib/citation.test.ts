@@ -155,19 +155,39 @@ describe('parseSpeakerLabel', () => {
 
 describe('buildReportCitation', () => {
   it('cites a Parliament report with date and volume', () => {
-    expect(buildReportCitation('2023-02-14', 3, 14)).toBe(
+    expect(buildReportCitation('2023-02-14', 3, 14, null, null)).toBe(
       `${PARLIAMENT_TITLE} (14 February 2023) vol 3`
     )
   })
 
   it('cites a Legislative Assembly report with its own title', () => {
-    expect(buildReportCitation('1957-09-12', 7, 0)).toBe(
+    expect(buildReportCitation('1957-09-12', 7, 0, null, null)).toBe(
       `${LEGISLATIVE_ASSEMBLY_TITLE} (12 September 1957) vol 7`
     )
   })
 
   it('uses the Parliament title for every Parliament number above 0', () => {
-    expect(buildReportCitation('1970-01-01', 1, 1)).toContain(PARLIAMENT_TITLE)
+    expect(buildReportCitation('1970-01-01', 1, 1, null, null)).toContain(
+      PARLIAMENT_TITLE
+    )
+  })
+
+  it('ends with the column range, joined by an en dash', () => {
+    expect(buildReportCitation('2009-05-29', 86, 11, 22, 78)).toBe(
+      `${PARLIAMENT_TITLE} (29 May 2009) vol 86 at cols 22\u201378`
+    )
+  })
+
+  it('names one column where the report starts and ends on it', () => {
+    expect(buildReportCitation('2009-05-29', 86, 11, 61, 61)).toBe(
+      `${PARLIAMENT_TITLE} (29 May 2009) vol 86 at col 61`
+    )
+  })
+
+  it('adds no columns when an answer from before the columns omits them', () => {
+    expect(
+      buildReportCitation('2009-05-29', 86, 11, undefined, undefined)
+    ).toBe(`${PARLIAMENT_TITLE} (29 May 2009) vol 86`)
   })
 })
 
