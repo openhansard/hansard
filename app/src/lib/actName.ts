@@ -122,7 +122,6 @@ export function getNamedAct(
 ):
   | {
       act: ActSummaryData
-      typedName: string
       otherWords: string
     }
   | undefined {
@@ -153,10 +152,6 @@ export function getNamedAct(
   const { act, start, length } = longestMatch
   return {
     act,
-    typedName: typedWords
-      .slice(start, start + length)
-      .join(WORD_SEPARATOR)
-      .replace(QUOTE_PATTERN, ''),
     otherWords: getOtherWords([
       ...typedWords.slice(0, start),
       ...typedWords.slice(start + length),

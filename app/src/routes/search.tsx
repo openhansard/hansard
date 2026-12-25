@@ -451,12 +451,10 @@ export const Route = createFileRoute('/search')({
 
     function renderSearchNote() {
       if (namedAct !== undefined) {
-        const { act: matchedAct, typedName, otherWords } = namedAct
-        const note = `This search looks for places where "${typedName}" is written.`
+        const { act: matchedAct, otherWords } = namedAct
         if (otherWords === '') {
           return (
             <TextSearchNote
-              note={note}
               linkLabel={`See the Bills and debates on ${matchedAct.title}`}
               linkActCode={matchedAct.sso_code}
             />
@@ -464,7 +462,6 @@ export const Route = createFileRoute('/search')({
         }
         return (
           <TextSearchNote
-            note={note}
             linkLabel={`Search debates on ${matchedAct.title} for "${otherWords}"`}
             linkSearch={{ q: otherWords, act: matchedAct.sso_code }}
           />
@@ -474,7 +471,6 @@ export const Route = createFileRoute('/search')({
         const name = namedPerson.person.canonical_name
         return (
           <TextSearchNote
-            note={`This search looks for places where "${name}" is written.`}
             linkLabel={`Search ${name}'s speeches for "${namedPerson.otherWords}"`}
             linkSearch={{
               q: namedPerson.otherWords,
@@ -488,7 +484,6 @@ export const Route = createFileRoute('/search')({
         const lastDayOfYear = `${year}-12-31`
         return (
           <TextSearchNote
-            note={`This search looks for places where "${year}" is written.`}
             linkLabel={`Search ${year} sittings for "${otherWords}"`}
             linkSearch={{
               q: otherWords,

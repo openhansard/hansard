@@ -21,20 +21,18 @@ interface SearchNoteLinkSearch {
   act?: string
 }
 
-type TextSearchNoteProps = { note: string; linkLabel: string } & (
+type TextSearchNoteProps = { linkLabel: string } & (
   | { linkSearch: SearchNoteLinkSearch; linkActCode?: never }
   | { linkActCode: string; linkSearch?: never }
 )
 
 export function TextSearchNote({
-  note,
   linkLabel,
   linkSearch,
   linkActCode,
 }: TextSearchNoteProps) {
   return (
     <p className="text-muted-foreground text-sm">
-      {note}{' '}
       {linkActCode === undefined ? (
         <Link
           to="/search"

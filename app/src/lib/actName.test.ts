@@ -53,7 +53,6 @@ describe('getNamedAct', () => {
   it('names an Act typed without its year', () => {
     expect(getNamedAct('Employment Act', ACTS)).toEqual({
       act: ACTS[0],
-      typedName: 'Employment Act',
       otherWords: '',
     })
   })
@@ -61,7 +60,6 @@ describe('getNamedAct', () => {
   it('names an Act typed with its year', () => {
     expect(getNamedAct('employment act 1968', ACTS)).toEqual({
       act: ACTS[0],
-      typedName: 'employment act 1968',
       otherWords: '',
     })
   })
@@ -69,7 +67,6 @@ describe('getNamedAct', () => {
   it('keeps the words typed before and after the name', () => {
     expect(getNamedAct('section Misuse of Drugs Act 33B', ACTS)).toEqual({
       act: ACTS[2],
-      typedName: 'Misuse of Drugs Act',
       otherWords: 'section 33B',
     })
   })
@@ -77,7 +74,6 @@ describe('getNamedAct', () => {
   it('drops the quote marks around the name', () => {
     expect(getNamedAct('"Misuse of Drugs Act" 33B', ACTS)).toEqual({
       act: ACTS[2],
-      typedName: 'Misuse of Drugs Act',
       otherWords: '33B',
     })
   })
@@ -125,7 +121,6 @@ describe('getNamedAct', () => {
   it('names an Act from the name of its Bill', () => {
     expect(getNamedAct('Misuse of Drugs Bill', ACTS)).toEqual({
       act: ACTS[2],
-      typedName: 'Misuse of Drugs Bill',
       otherWords: '',
     })
     expect(getCode('Employment Bill')).toBe('EmA1968')
@@ -140,7 +135,6 @@ describe('getNamedAct', () => {
       getNamedAct('Misuse of Drugs (Amendment) Bill courier assistance', ACTS)
     ).toEqual({
       act: ACTS[2],
-      typedName: 'Misuse of Drugs (Amendment) Bill',
       otherWords: 'courier assistance',
     })
     expect(getCode('Misuse of Drugs (Amendment No. 2) Bill')).toBe('MDA1973')
@@ -177,7 +171,6 @@ describe('getNamedAct', () => {
     expect(getCode('Supply Act 2025')).toBe('SA2025')
     expect(getNamedAct('Supply Bill 2026', ACTS)).toEqual({
       act: ACTS.find((act) => act.sso_code === 'SA2026'),
-      typedName: 'Supply Bill 2026',
       otherWords: '',
     })
   })
