@@ -13,7 +13,6 @@ import {
   getFirstDebateOfEachDate,
   getReportBudgetYear,
   getSupplyActBudgetYear,
-  isBudgetHeadPathInOtherCase,
   parseBudgetHeadCode,
   parseBudgetYear,
 } from '@/lib/budget'
@@ -230,22 +229,4 @@ describe('getBudgetHeadName', () => {
   it('gives the head where no body is printed', () => {
     expect(getBudgetHeadName({ ...head, body_printed: null })).toBe('Head O')
   })
-})
-
-describe('isBudgetHeadPathInOtherCase', () => {
-  const headPath = '/budgets/2026/head-v'
-
-  it.each(['/budgets/2026/head-V', '/budgets/2026/HEAD-V'])(
-    'redirects %s',
-    (pathname) => {
-      expect(isBudgetHeadPathInOtherCase(pathname, headPath)).toBe(true)
-    }
-  )
-
-  it.each([headPath, '/reports/budget-2894', '/budgets/2026'])(
-    'leaves %s alone',
-    (pathname) => {
-      expect(isBudgetHeadPathInOtherCase(pathname, headPath)).toBe(false)
-    }
-  )
 })

@@ -73,14 +73,6 @@ export function formatBudgetHeadPath(
   return `/budgets/${financialYear}/head-${headCode}`
 }
 
-// NOTE: false for any other page's path, because a head page is still mounted while the reader leaves it
-export function isBudgetHeadPathInOtherCase(
-  pathname: string,
-  headPath: string
-): boolean {
-  return pathname !== headPath && pathname.toLowerCase() === headPath
-}
-
 export function getBudgetHeadName({
   body_printed,
   head_printed,
