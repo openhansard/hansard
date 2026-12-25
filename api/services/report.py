@@ -102,6 +102,7 @@ from utils.speech_link import (
     get_linked_speech_ordinal,
     get_ordinal_to_anchor_after_note,
     get_speech_anchor,
+    get_uncounted_heading_ordinals,
 )
 
 _EMPTY_ANCHOR = ""
@@ -278,6 +279,7 @@ def _get_asker_data(
 def _get_speech_link_data(
     ordinal_to_anchor: dict[int, str],
     ordinal_to_anchor_after_note: dict[int, str],
+    uncounted_heading_ordinals: frozenset[int],
     speech_ordinal: Optional[int],
     speech_anchor: Optional[str],
 ) -> Optional[SpeechLinkData]:
@@ -289,6 +291,7 @@ def _get_speech_link_data(
     linked_ordinal = get_linked_speech_ordinal(
         ordinal_to_anchor,
         ordinal_to_anchor_after_note,
+        uncounted_heading_ordinals,
         speech_ordinal,
         requested_anchor,
     )
@@ -828,6 +831,11 @@ def get_report(
             ordinal_to_anchor,
             get_ordinal_to_anchor_after_note(
                 {speech.ordinal: speech.transcript for speech in speeches}
+            ),
+            get_uncounted_heading_ordinals(
+                report.report_type,
+                report.sitting_date,
+                {speech.ordinal: speech.kind for speech in speeches},
             ),
             speech_ordinal,
             speech_anchor,

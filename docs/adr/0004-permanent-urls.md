@@ -104,3 +104,13 @@ One gap stays open. After a future rename, the old slug's feed gets no new items
 One Budget year has a page at `/budgets/{year}`, and one head of it will have `/budgets/{year}/head-{letter or number}`. Royce ruled both addresses. The year is the one the financial year starts in, as the record names it, so `/budgets/1967` holds the debates of December 1966. Head addresses go live in a later stage, where their letter case is settled.
 
 A head number points to one body within a year. On 24 December 2026, 18 pairs of year and head number had more than one printed spelling of the body, and each was one body, such as "VERTERINARY" and "VETERINARY" for Head 43 of 1956.
+
+## Amendment, 25 Dec 2026
+
+The scraper is about to store the Committee of Supply subject headings from 2013 on as paragraphs, about 7,070 of them. Each one moves the paragraphs after it down a number, and a link shared earlier still carries the old number.
+
+For a Budget report of a sitting from 2013 on, the check now works like this. If paragraph `ordinal` starts with `anchor`, the server serves it, as before. If it does not, the server counts on from the top without the headings to find where paragraph `ordinal` used to be. It then picks the paragraph starting with `anchor` that is closest to either that place or `ordinal` itself, and the lower ordinal wins a tie. Every other report picks the one nearest to `ordinal`, as before. Until the headings are stored, every stored paragraph opens where it did (135,831 checked on the 3 December 2026 copy).
+
+In a simulated write on the same copy, 446 of 90,107 old links would have opened another paragraph under the earlier rule, and 10 do under this one, in 9 reports. In each, the new paragraph at the old number starts with the same words, so nothing in the link tells the two apart. Royce accepted these 10 on 25 December 2026.
+
+A link made after the headings are stored counts them, so the server measures from `ordinal` too. Measuring from the counted place as well has a small cost when such a paragraph later moves. With every paragraph of the changed reports moved down one place, 49 of 97,177 links opened another paragraph, against 38 under the earlier rule. With each moved up one place, the figures were 64 and 42.

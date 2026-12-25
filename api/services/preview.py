@@ -81,6 +81,7 @@ from utils.speech_link import (
     get_linked_speech_ordinal,
     get_ordinal_to_anchor_after_note,
     get_speech_anchor,
+    get_uncounted_heading_ordinals,
 )
 from utils.transcript_snippet import get_paragraph_quote, get_transcript_quote
 
@@ -862,6 +863,11 @@ def _get_speech_preview(
         ordinal_to_anchor,
         get_ordinal_to_anchor_after_note(
             {speech.ordinal: speech.transcript for speech in speeches}
+        ),
+        get_uncounted_heading_ordinals(
+            report.report_type,
+            report.sitting_date,
+            {speech.ordinal: speech.kind for speech in speeches},
         ),
         speech_ordinal,
         speech_anchor,
