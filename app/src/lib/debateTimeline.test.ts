@@ -157,13 +157,27 @@ describe('getDebateReportLabels', () => {
     ])
   })
 
-  it("opens the President's Address debate on the address and continues every later report", () => {
+  it("opens the President's Address debate on Debate, not on the name of the address", () => {
     expect(getDebateReportLabels(PRESIDENT_ADDRESS_DEBATE)).toEqual([
-      "President's address",
+      'Debate',
       'Debate continued',
       'Debate continued',
     ])
   })
+
+  it.each([ReportType.MISC, ReportType.YANG_DI_MESSAGE])(
+    'opens a debate on the speech that opened a session, typed %s, on Debate and keeps its appendix',
+    (reportType) => {
+      const title = "YANG DI-PERTUAN NEGARA'S SPEECH"
+      expect(
+        getDebateReportLabels([
+          buildReport('a', '1960-08-03', reportType, title),
+          buildReport('b', '1960-08-04', ReportType.PRESIDENT_ADDRESS, title),
+          buildReport('c', '1960-08-11', reportType, `APPENDIX - ${title}`),
+        ])
+      ).toEqual(['Debate', 'Debate continued', 'Appendix'])
+    }
+  )
 
   it('does not take an appendix for the debate that follows a statement', () => {
     expect(

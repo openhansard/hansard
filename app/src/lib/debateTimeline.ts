@@ -9,7 +9,14 @@ import { ReportType } from '@/constants/reports/enums'
 import { APPENDIX_TITLE_PATTERN } from '@/lib/actTimeline'
 import type { TimelineReading } from '@/lib/billTimeline'
 
-// NOTE: the first row takes the site's name for its report type. A debate that opens on a ministerial statement or the Budget statement has no debate in that row, so the next report that is no appendix is the Debate and every report after it is Debate continued. Any other debate opens on its debate, so every later report is Debate continued.
+// NOTE: a debate on the speech that opened a session is about a speech given on an earlier day, so its first row is the Debate. The record types the ones before 1968 three ways.
+const OPENING_SPEECH_REPORT_TYPES: ReportType[] = [
+  ReportType.PRESIDENT_ADDRESS,
+  ReportType.YANG_DI_MESSAGE,
+  ReportType.MISC,
+]
+
+// NOTE: the first row takes the site's name for its report type, or Debate for the types above. A debate that opens on a ministerial statement or the Budget statement has no debate in that row, so the next report that is no appendix is the Debate and every report after it is Debate continued. Any other debate opens on its debate, so every later report is Debate continued.
 export function getDebateReportLabels(
   reports: Pick<ReportDebateReportData, 'report_type' | 'title'>[]
 ): string[] {
@@ -17,7 +24,11 @@ export function getDebateReportLabels(
     reports[0]?.report_type !== ReportType.MINISTERIAL_STATEMENT &&
     reports[0]?.report_type !== ReportType.BUDGET
   return reports.map((report, index) => {
-    if (index === 0) return REPORT_TYPE_LABELS[report.report_type]
+    if (index === 0) {
+      return OPENING_SPEECH_REPORT_TYPES.includes(report.report_type)
+        ? DEBATE_LABEL
+        : REPORT_TYPE_LABELS[report.report_type]
+    }
     if (APPENDIX_TITLE_PATTERN.test(report.title)) return APPENDIX_LABEL
     if (isDebateOpen) return DEBATE_CONTINUED_LABEL
     isDebateOpen = true
