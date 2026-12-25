@@ -166,6 +166,10 @@ export const LOWEST_PERSON_ID = 1
 
 export const MOUSE_POINTER_TYPE = 'mouse'
 
+export const TOUCH_POINTER_TYPE = 'touch'
+
+export const PEN_POINTER_TYPE = 'pen'
+
 export const HOVER_SELECTOR = ':hover'
 
 export const FOCUS_VISIBLE_SELECTOR = ':focus-visible'

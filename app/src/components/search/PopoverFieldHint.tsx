@@ -12,6 +12,7 @@ import {
   TAB_KEY,
 } from '@/constants/constants'
 import { FIELD_HINT_CLOSE_DELAY_MS } from '@/constants/search/constants'
+import { isFieldHintOpenAfterClick } from '@/lib/fieldHint'
 import { cn } from '@/lib/utils'
 import type { LucideIcon } from 'lucide-react'
 import type {
@@ -42,6 +43,7 @@ export function PopoverFieldHint({
   const buttonRef = useRef<HTMLButtonElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const isSkippingReopenRef = useRef<boolean>(false)
+  const pressPointerTypeRef = useRef<string | undefined>(undefined)
   const hintId = useId()
   const hasAnchor = anchorRef !== undefined
 
@@ -134,10 +136,16 @@ export function PopoverFieldHint({
     focusButtonWithoutReopening()
   }
 
-  function openOnClick(event: MouseEvent<HTMLButtonElement>) {
+  function recordPressPointerType(event: PointerEvent<HTMLButtonElement>) {
+    pressPointerTypeRef.current = event.pointerType
+  }
+
+  function openOrCloseOnClick(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
     cancelClose()
-    setIsOpen(true)
+    setIsOpen(isFieldHintOpenAfterClick(pressPointerTypeRef.current, isOpen))
+    // A click from the keyboard has no press, so the last one must not linger
+    pressPointerTypeRef.current = undefined
   }
 
   function keepFocusOnButton(event: Event) {
@@ -159,7 +167,8 @@ export function PopoverFieldHint({
           onPointerLeave={closeOnMouseLeave}
           onFocus={openOnKeyboardFocus}
           onBlur={closeOnBlur}
-          onClick={openOnClick}
+          onPointerDown={recordPressPointerType}
+          onClick={openOrCloseOnClick}
           onKeyDown={moveFocusIntoHint}
         >
           <Icon aria-hidden="true" />
