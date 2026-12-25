@@ -191,7 +191,9 @@ _PAGE_TEXT_START = "<main data-page-text>"
 _LINE_SEPARATOR = "\n"
 _HOME_PATH = "/"
 # NOTE: the same words as the line under the title in app/src/routes/index.tsx
-_HOME_DESCRIPTION = "An unofficial archive of debates, questions, votes, and attendance in Parliament and the Legislative Assembly."
+_HOME_DESCRIPTION = (
+    "An unofficial archive of debates, questions, votes, and attendance in Parliament."
+)
 _REPORT_PATH = re.compile(r"^/reports/([^/]+)$")
 _SITTINGS_PATH = "/sittings"
 _SITTING_PATH = re.compile(r"^/sittings/(\d{4}-\d{2}-\d{2})$")

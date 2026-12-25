@@ -32,7 +32,7 @@ export const Route = createFileRoute('/')({
       <div className="space-y-8">
         <PageHeader
           title="Singapore's parliamentary archive"
-          description="An unofficial archive of debates, questions, votes, and attendance in Parliament and the Legislative Assembly."
+          description="An unofficial archive of debates, questions, votes, and attendance in Parliament."
         />
         <ul>
           {HOME_LINKS.map((item) => (

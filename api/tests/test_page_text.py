@@ -702,7 +702,7 @@ def test_the_home_page_links_parliaments_people_and_recent_sittings(
         "<main data-page-text>",
         "<h1>Open Hansard</h1>",
         "<p>An unofficial archive of debates, questions, votes, and attendance in "
-        "Parliament and the Legislative Assembly.</p>",
+        "Parliament.</p>",
         f"<p>Search: {search_example_url}</p>",
         '<form method="get" action="/search"><label>Search words '
         '<input type="search" name="q"></label> <button type="submit">Search</button>'
