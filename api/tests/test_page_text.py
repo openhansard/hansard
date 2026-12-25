@@ -32,7 +32,7 @@ from exceptions.search import (
 )
 from exceptions.sitting import SittingNotFoundException
 from middleware import frontend, page_text
-from schemas.act import GetActResponse
+from schemas.act import ActSummaryData, GetActResponse, GetAllActsResponse
 from schemas.budget import (
     BudgetDebateData,
     BudgetHeadData,
@@ -84,6 +84,7 @@ from schemas.sitting import (
     SittingReportData,
     SittingReportPeopleData,
 )
+from services import act as act_service
 from services import budget as budget_service
 from services import coverage as coverage_service
 from services import minutes as minutes_service
@@ -754,6 +755,41 @@ def test_a_database_failure_leaves_the_home_root_empty(
 
     assert response.status_code == status_code
     assert _EMPTY_ROOT in response.text
+
+
+def test_the_acts_page_says_what_the_list_of_acts_no_longer_in_force_lacks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        act_service,
+        "get_all_acts",
+        lambda session: GetAllActsResponse(
+            acts=[
+                ActSummaryData(sso_code="A", title="Current Act", repeal_status=None),
+                ActSummaryData(sso_code="B", title="Old Act", repeal_status="Repealed"),
+            ]
+        ),
+    )
+    client = _get_client(tmp_path, monkeypatch, preview_service.get_default_preview())
+
+    root_contents = _get_root_contents(client.get("/acts").text)
+
+    assert root_contents.split("\n") == [
+        "<main data-page-text>",
+        "<h1>Acts</h1>",
+        "<h2>Current (1)</h2>",
+        "<ul>",
+        '<li><a href="/acts/A">Current Act</a></li>',
+        "</ul>",
+        "<h2>No longer in force (1)</h2>",
+        "<ul>",
+        '<li><a href="/acts/B">Old Act</a></li>',
+        "</ul>",
+        "<p>Some older laws are missing here, mostly because the archive has no "
+        "Bill for them. Laws that stopped being in force after 23 December 2026 "
+        "aren&#x27;t listed.</p>",
+        "</main>",
+    ]
 
 
 def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(

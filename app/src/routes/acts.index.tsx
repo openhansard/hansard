@@ -15,6 +15,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { REPEALED_ACTS_NOTE } from '@/constants/acts/constants'
 import { ActStatus } from '@/constants/acts/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { isActCodeMatch, isEveryWordMatched, splitIntoWords } from '@/lib/utils'
@@ -130,6 +131,11 @@ export const Route = createFileRoute('/acts/')({
                   repealedCount={
                     activeTab === ActStatus.CURRENT
                       ? counts?.[ActStatus.REPEALED]
+                      : undefined
+                  }
+                  note={
+                    activeTab === ActStatus.REPEALED
+                      ? REPEALED_ACTS_NOTE
                       : undefined
                   }
                 />

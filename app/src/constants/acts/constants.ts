@@ -29,6 +29,9 @@ export const ACT_STATUS_LABELS: Record<ActStatus, string> = {
   [ActStatus.REPEALED]: 'No longer in force',
 }
 
+export const REPEALED_ACTS_NOTE =
+  "Some older laws are missing here, mostly because the archive has no Bill for them. Laws that stopped being in force after 23 December 2026 aren't listed."
+
 export const ACT_EVENT_KIND_LABELS: Record<ActEventKind, string> = {
   [ActEventKind.READING]: 'Readings',
   [ActEventKind.IN_FORCE]: IN_FORCE_LABEL,

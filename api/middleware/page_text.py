@@ -563,6 +563,7 @@ _ACTS_PATH = "/acts"
 _ACTS_TITLE = "Acts"
 _CURRENT_ACTS_HEADING = "Current"
 _REPEALED_ACTS_HEADING = "No longer in force"
+_REPEALED_ACTS_NOTE = "Some older laws are missing here, mostly because the archive has no Bill for them. Laws that stopped being in force after 23 December 2026 aren't listed."
 _ACT_CODE_PREFIX = "Code "
 _ACT_PATH = re.compile(r"^/acts/([^/]+)$")
 _ACT_SOURCE_NAME = "Singapore Statutes Online"
@@ -3292,6 +3293,7 @@ def _get_acts_html(acts: list[ActSummaryData]) -> str:
                 [act for act in acts if act.repeal_status is not None],
                 shared_titles,
             ),
+            f"<p>{escape(_REPEALED_ACTS_NOTE)}</p>",
             "</main>",
         ]
     )

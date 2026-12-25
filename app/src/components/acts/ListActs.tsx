@@ -12,9 +12,10 @@ export interface ActListItem {
 interface ListActsProps {
   items: ActListItem[]
   repealedCount?: number
+  note?: string
 }
 
-export function ListActs({ items, repealedCount }: ListActsProps) {
+export function ListActs({ items, repealedCount, note }: ListActsProps) {
   return (
     <div className="space-y-2">
       <NoticeCountActs count={items.length} repealedCount={repealedCount} />
@@ -38,6 +39,11 @@ export function ListActs({ items, repealedCount }: ListActsProps) {
             )}
           </li>
         ))}
+        {note && (
+          <li className="border-separator border-b py-2 last:border-b-0">
+            <p className="text-muted-foreground text-sm">{note}</p>
+          </li>
+        )}
       </ul>
     </div>
   )
