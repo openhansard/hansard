@@ -35,6 +35,7 @@ interface ListReportTextMatchesProps {
   isFetchingNextPage: boolean
   isFetchNextPageError: boolean
   onLoadMore: () => void
+  emptyNote?: string
 }
 
 export function ListReportTextMatches({
@@ -49,6 +50,7 @@ export function ListReportTextMatches({
   isFetchingNextPage,
   isFetchNextPageError,
   onLoadMore,
+  emptyNote,
 }: ListReportTextMatchesProps) {
   function renderReportWithSpeech(result: ReportTextMatchData) {
     return (
@@ -102,6 +104,7 @@ export function ListReportTextMatches({
               ? REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION
               : EMPTY_FILTERS_DESCRIPTION
           }
+          note={emptyNote}
           level="h3"
         />
       </div>

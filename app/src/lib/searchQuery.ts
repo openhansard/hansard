@@ -3,6 +3,7 @@ import {
   SEARCH_DATE_OUT_OF_RANGE_ERROR,
   SEARCH_MAX_CHECKED_DISTANCE_WORD_COUNT,
   SEARCH_MIN_WILDCARD_ROOT_LETTER_COUNT,
+  SPACED_WORDS_FIRST_SITTING,
 } from '@/constants/search/constants'
 import { QUOTE, splitQueryIntoWords, YEAR_PATTERN } from '@/lib/utils'
 
@@ -379,6 +380,16 @@ export function getNamedBudgetYear(query: string): number | undefined {
     return undefined
   }
   return Number(year)
+}
+
+// NOTE: the chosen dates and the chosen Parliament narrow the search together, so either one ending before the cutoff keeps the whole search before it
+export function isSearchBeforeSpacedWords(
+  dateTo: string | undefined,
+  parliamentLastSittingDate: string | undefined
+): boolean {
+  return [dateTo, parliamentLastSittingDate].some(
+    (date) => date !== undefined && date < SPACED_WORDS_FIRST_SITTING
+  )
 }
 
 export function getSearchDateError(

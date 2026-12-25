@@ -55,6 +55,7 @@ import {
 } from '@/constants/constants'
 import { ReportType, ReportTypeGroup } from '@/constants/reports/enums'
 import {
+  JOINED_WORDS_NOTE,
   NEXT_PAGE_SKELETON_ROW_COUNT,
   NO_PERSON_ID,
   REPORT_MATCHES_HEADING,
@@ -88,6 +89,7 @@ import {
   hasSearchOperator,
   hasSearchOperatorWord,
   isQueryOnlyExcludedWords,
+  isSearchBeforeSpacedWords,
 } from '@/lib/searchQuery'
 import {
   getActTitle,
@@ -189,6 +191,14 @@ export const Route = createFileRoute('/search')({
       words !== '' &&
       !(isQueryOnlyExcludedWords(words) && (hasPerson || hasConstituency))
     const exactWord = hasWords ? getSingleUnquotedWord(words) : undefined
+    const chosenParliament = parliaments.data?.parliaments.find(
+      (listedParliament) => listedParliament.parliament_number === parliament
+    )
+    const emptyNote =
+      hasWords &&
+      isSearchBeforeSpacedWords(to, chosenParliament?.last_sitting_date)
+        ? JOINED_WORDS_NOTE
+        : undefined
     const today = getToday()
     const trailingYear =
       hasWords && parliament === undefined && !from && !to
@@ -636,6 +646,7 @@ export const Route = createFileRoute('/search')({
             isTotalCapped={firstPage.is_total_capped}
             sortControl={renderSortControl()}
             emptyAction={renderReportMatchesLink()}
+            emptyNote={emptyNote}
           />
           <PaginationInfiniteScroll
             hasNextPage={speeches.hasNextPage && !speeches.isPlaceholderData}
@@ -738,6 +749,7 @@ export const Route = createFileRoute('/search')({
           isFetchingNextPage={reportMatches.isFetchingNextPage}
           isFetchNextPageError={reportMatches.isFetchNextPageError}
           onLoadMore={loadMoreReportMatches}
+          emptyNote={emptyNote}
         />
       )
     }

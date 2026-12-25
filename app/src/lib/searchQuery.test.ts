@@ -7,6 +7,7 @@ import {
   hasRequiredWord,
   hasSearchOperatorWord,
   isQueryOnlyExcludedWords,
+  isSearchBeforeSpacedWords,
 } from '@/lib/searchQuery'
 import { describe, expect, it } from 'vitest'
 
@@ -420,4 +421,34 @@ describe('hasSearchOperatorWord', () => {
   it('keeps a trailing year with a wildcard word from splitting off', () => {
     expect(getTrailingYear('crim! 1984', 2026)).toBeUndefined()
   })
+})
+
+describe('isSearchBeforeSpacedWords', () => {
+  it.each([
+    ['2004-03-31', undefined],
+    ['2012-09-09', undefined],
+    [undefined, '2011-04-11'],
+    ['2026-12-25', '2011-04-11'],
+    ['2004-03-31', '2015-08-18'],
+  ])(
+    'is true when the dates end %s and the Parliament ends %s',
+    (dateTo, parliamentLastSittingDate) => {
+      expect(isSearchBeforeSpacedWords(dateTo, parliamentLastSittingDate)).toBe(
+        true
+      )
+    }
+  )
+
+  it.each([
+    [undefined, undefined],
+    ['2012-09-10', undefined],
+    [undefined, '2015-08-18'],
+  ])(
+    'is false when the dates end %s and the Parliament ends %s',
+    (dateTo, parliamentLastSittingDate) => {
+      expect(isSearchBeforeSpacedWords(dateTo, parliamentLastSittingDate)).toBe(
+        false
+      )
+    }
+  )
 })

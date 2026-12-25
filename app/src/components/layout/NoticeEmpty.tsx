@@ -6,6 +6,7 @@ interface NoticeEmptyProps {
   icon: LucideIcon
   title: string
   description?: ReactNode
+  note?: string
   action?: ReactNode
   level?: 'h1' | 'h2' | 'h3'
 }
@@ -14,6 +15,7 @@ export function NoticeEmpty({
   icon: Icon,
   title,
   description,
+  note,
   action,
   level,
 }: NoticeEmptyProps) {
@@ -26,6 +28,9 @@ export function NoticeEmpty({
           <p className="text-muted-foreground max-w-100 text-sm">
             {description}
           </p>
+        )}
+        {note && (
+          <p className="text-muted-foreground max-w-100 text-sm">{note}</p>
         )}
       </div>
       {action}

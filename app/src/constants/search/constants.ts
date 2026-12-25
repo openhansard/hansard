@@ -213,6 +213,11 @@ export const EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION =
 export const EMPTY_FILTERS_DESCRIPTION =
   'Try a wider date range or another Parliament.'
 
+export const SPACED_WORDS_FIRST_SITTING = '2012-09-10'
+
+export const JOINED_WORDS_NOTE =
+  'In 149 reports from before 10 September 2012, some words are joined with no space, so a search can miss them.'
+
 export const VISIBLE_SPEECH_MATCHES_PER_REPORT = 3
 
 export const SPEECH_MATCHES_LIST_CLASS_NAME =
