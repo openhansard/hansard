@@ -6,6 +6,20 @@ import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-25',
+    heading: "Follow a year's Budget in order",
+    body: "Each year from 1956 to 2026 now has a Budget page. In order, it lists the Statement and debate, spending debates by ministry or other body, totals voted where printed, and Supply or Appropriation Bill readings. Each date opens that day's report. Step between years at the foot. Look for a Budget link at the top of Budget Statements and debates, Supply Bill readings or Supply Act pages.",
+    examples: [
+      {
+        label: 'See Budget 2026',
+        options: linkOptions({
+          to: '/budgets/$year',
+          params: { year: '2026' },
+        }),
+      },
+    ],
+  },
+  {
     date: '2026-12-24',
     heading: 'Search across related report types',
     body: 'The "Type" menu on Search now has four groups. Choose a group, such as "All statements", to include every report type listed under it.',
