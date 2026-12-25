@@ -25,7 +25,7 @@ Text has four known problems:
 
 Paragraph credits and members' parties have four limits:
 
-- For a role such as "Mr Speaker" or "The Chairman", the archive credits whoever held the role at that time. If the role changed hands without a note in the record, that credit can be wrong.
+- For a role such as "Mr Speaker" or "The Chairman", the archive links the paragraph to whoever held that role at the time. The name shown can be wrong if someone else took over the role and the record doesn't say so.
 - About 9,000 paragraphs say "The Chairman" without a name, so the archive can't credit them to a person.
 - 19 reports have not had the latest update to paragraph breaks and speaker links. Some stay as they are to keep corrections made by hand, and the rest still need fixes or decisions.
 - A member's party change during a Parliament shows only with a note beside the party, under the [party-recording rule](https://openhansard.sg/about/policies#names).
