@@ -185,6 +185,7 @@ def _get_report(title: str, speeches: list[SpeechData]) -> GetReportResponse:
         debate_reports=None,
         division_notes=[],
         divisions=[],
+        divisions_without_names=[],
         pictures=[],
         budget_financial_year=None,
         column_start=None,

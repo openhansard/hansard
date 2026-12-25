@@ -136,6 +136,11 @@ export interface ReportDivisionData {
   votes: ReportDivisionVoteData[]
 }
 
+export interface ReportDivisionWithoutNamesData {
+  count_line_ordinal: number
+  question_text: string | null
+}
+
 export interface TypedTableData {
   caption: string
   header_rows: string[][]
@@ -183,6 +188,8 @@ export interface GetReportResponse {
   debate_reports: ReportDebateReportData[] | null
   division_notes: ReportDivisionNoteData[]
   divisions: ReportDivisionData[]
+  // NOTE: API answers are cached for an hour, so just after a release one can arrive without this field
+  divisions_without_names?: ReportDivisionWithoutNamesData[]
   pictures: ReportPictureData[]
   // NOTE: API answers are cached for an hour, so just after a release one can arrive without this field
   budget_financial_year?: number | null

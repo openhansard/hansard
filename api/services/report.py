@@ -73,6 +73,7 @@ from schemas.report import (
     ReportDivisionData,
     ReportDivisionNoteData,
     ReportDivisionVoteData,
+    ReportDivisionWithoutNamesData,
     ReportLinkedBillData,
     ReportPictureData,
     SpeechData,
@@ -707,6 +708,27 @@ def _get_report_division_data(
     ]
 
 
+def _get_division_without_names_data(
+    report_id: str, named_count_line_ordinals: set[int], session: Session
+) -> list[ReportDivisionWithoutNamesData]:
+    divisions_without_names: list[ReportDivisionWithoutNamesData] = []
+    for division in CRUDDivision(session).get_all_by_sprs_report_id(report_id):
+        if (
+            division.speech_ordinal is None
+            or division.speech_ordinal in named_count_line_ordinals
+            or division.list_status == DivisionListStatus.COUNTS_DISAGREE
+        ):
+            continue
+        question = get_division_question_data(division)
+        divisions_without_names.append(
+            ReportDivisionWithoutNamesData(
+                count_line_ordinal=division.speech_ordinal,
+                question_text=None if question is None else question.text,
+            )
+        )
+    return divisions_without_names
+
+
 def _get_old_address_reports(requested_slug: str, session: Session) -> list[Report]:
     if _ENCODED_FRAGMENT_SEPARATOR in requested_slug:
         return CRUDReport(session).get_all_by_report_ids(
@@ -794,6 +816,9 @@ def get_report(
         report.id
     )
     report_bill = _get_report_bill_data(report, session)
+    divisions = _get_report_division_data(
+        report.report_id, report.sitting_date.date(), session
+    )
     return GetReportResponse(
         report_slug=get_report_slug(report.report_id),
         title=report.title,
@@ -867,8 +892,11 @@ def get_report(
             report, report_bill, sitting_reports, session
         ),
         division_notes=_get_division_note_data(report.report_id, speeches, session),
-        divisions=_get_report_division_data(
-            report.report_id, report.sitting_date.date(), session
+        divisions=divisions,
+        divisions_without_names=_get_division_without_names_data(
+            report.report_id,
+            {division.count_line_ordinal for division in divisions},
+            session,
         ),
         pictures=[
             _get_report_picture_data(picture)

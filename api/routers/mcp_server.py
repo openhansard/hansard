@@ -429,6 +429,17 @@ def _get_report_page(
                     is_last_page,
                 )
             ],
+            "divisions_without_names": [
+                division
+                for division in report.divisions_without_names
+                if _is_placed_on_page(
+                    division.count_line_ordinal,
+                    page_ordinals,
+                    report_ordinals,
+                    is_first_page,
+                    is_last_page,
+                )
+            ],
             "paragraph_total": len(report.speeches),
             "next_first_ordinal": None if is_last_page else next_speeches[0].ordinal,
         }

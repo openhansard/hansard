@@ -18,6 +18,13 @@ from enums import (
     MinutesDivisionPairing,
     MinutesStatus,
 )
+from middleware import division_question
+from routers import mcp_server
+from schemas.report import (
+    GetReportResponse,
+    ReportDivisionWithoutNamesData,
+    SpeechData,
+)
 from services import report as report_service
 
 _REPORT_ID = "report#"
@@ -268,3 +275,128 @@ def test_a_linked_member_missing_from_the_sitting_list_gets_no_seat(
 
     assert linked.person_id == 7
     assert linked.constituency == ""
+
+
+_QUESTION_TEXT = 'Question put, "That the Bill be now read a Second time."'
+_FIRST_ORDINAL = 1
+_LATER_ORDINAL = 2
+
+
+def _get_speech(ordinal: int) -> SpeechData:
+    return SpeechData(
+        ordinal=ordinal,
+        speaker_label="",
+        language_note=None,
+        transcript="There are 73 Ayes",
+        kind=None,
+        person_id=None,
+        person_slug="",
+        person_name="",
+        is_shared_role_credit=False,
+        anchor="",
+        column_start=None,
+        column_note=None,
+        column_suggested=None,
+    )
+
+
+def _get_report_with_votes_without_names(ordinals: list[int]) -> GetReportResponse:
+    return GetReportResponse(
+        report_slug="bill-144",
+        title="Bill",
+        subtitle="",
+        report_type="bill",
+        parliament_number=12,
+        volume_number=93,
+        column_start=None,
+        column_end=None,
+        sitting_number=1,
+        sitting_date=_SITTING_DATE,
+        official_record_url="https://sprs.parl.gov.sg/",
+        is_text_available=True,
+        speeches=[_get_speech(ordinal) for ordinal in ordinals],
+        askers=[],
+        continued_reports=[],
+        speech_link=None,
+        text_change_found_date=None,
+        referenced_written_answer=None,
+        referencing_oral_answer=None,
+        previous_report=None,
+        next_report=None,
+        bill=None,
+        debate_reports=None,
+        division_notes=[],
+        divisions=[],
+        divisions_without_names=[
+            ReportDivisionWithoutNamesData(
+                count_line_ordinal=ordinal, question_text=None
+            )
+            for ordinal in ordinals
+        ],
+        pictures=[],
+        budget_financial_year=None,
+    )
+
+
+class _FakeCRUDDivisionWithoutNames:
+    def __init__(self, session: Session):
+        self.session = session
+
+    def get_all_by_sprs_report_id(self, sprs_report_id: str) -> list[Division]:
+        assert sprs_report_id == _REPORT_ID
+        named = _get_division(_HANSARD_ONLY_DIVISION_ID, _COUNT_LINE_ORDINAL)
+        not_printed = _get_division(_NO_VOTES_DIVISION_ID, _COUNT_LINE_ORDINAL + 10)
+        not_printed.list_status = DivisionListStatus.NOT_PRINTED
+        not_printed.question_text = _QUESTION_TEXT
+        not_printed.question_source = DivisionQuestionSource.PUT_LINE
+        counts_disagree = _get_division(
+            _BOTH_LISTS_DIVISION_ID, _COUNT_LINE_ORDINAL + 20
+        )
+        counts_disagree.list_status = DivisionListStatus.COUNTS_DISAGREE
+        no_ordinal = _get_division(_NO_ORDINAL_DIVISION_ID, None)
+        no_ordinal.list_status = DivisionListStatus.NOT_PRINTED
+        return [named, not_printed, counts_disagree, no_ordinal]
+
+
+def test_a_vote_with_no_names_is_listed_by_its_count_line_and_question(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(report_service, "CRUDDivision", _FakeCRUDDivisionWithoutNames)
+    monkeypatch.setattr(
+        division_question.settings, "is_division_question_enabled", True
+    )
+
+    divisions_without_names = report_service._get_division_without_names_data(
+        _REPORT_ID,
+        {_COUNT_LINE_ORDINAL},
+        None,  # type: ignore[arg-type]
+    )
+
+    assert [division.model_dump() for division in divisions_without_names] == [
+        {
+            "count_line_ordinal": _COUNT_LINE_ORDINAL + 10,
+            "question_text": _QUESTION_TEXT,
+        }
+    ]
+
+
+def test_a_report_page_lists_only_the_votes_with_no_names_on_that_page(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    report = _get_report_with_votes_without_names([_FIRST_ORDINAL, _LATER_ORDINAL])
+    monkeypatch.setattr(
+        mcp_server.report_service, "get_report", lambda *arguments: report
+    )
+
+    report_page = mcp_server._get_report_page(
+        "bill-144",
+        None,
+        None,
+        0,
+        1,
+        None,  # type: ignore[arg-type]
+    )
+
+    assert [
+        division.count_line_ordinal for division in report_page.divisions_without_names
+    ] == [_FIRST_ORDINAL]

@@ -114,6 +114,11 @@ class ReportDivisionNoteData(BaseModel):
     is_list_before_count_line: bool
 
 
+class ReportDivisionWithoutNamesData(BaseModel):
+    count_line_ordinal: int
+    question_text: Optional[str]
+
+
 class TypedTableData(BaseModel):
     caption: str
     header_rows: list[list[str]]
@@ -186,6 +191,7 @@ class GetReportResponse(BaseModel):
     )
     division_notes: list[ReportDivisionNoteData]
     divisions: list[ReportDivisionData]
+    divisions_without_names: list[ReportDivisionWithoutNamesData]
     pictures: list[ReportPictureData]
     budget_financial_year: Optional[int]
 

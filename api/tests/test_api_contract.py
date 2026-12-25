@@ -150,6 +150,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     ),
     ("ReportDivisionData", f"{_REPORT_INTERFACES_FILE}::ReportDivisionData"),
     (
+        "ReportDivisionWithoutNamesData",
+        f"{_REPORT_INTERFACES_FILE}::ReportDivisionWithoutNamesData",
+    ),
+    (
         "ReportDivisionVoteData",
         f"{_REPORT_INTERFACES_FILE}::ReportDivisionVoteData",
     ),
