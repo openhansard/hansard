@@ -19,6 +19,7 @@ import {
 import { ANALYTICS_SITE_URL } from '@/constants/analytics/constants'
 import {
   ANALYTICS_URL,
+  API_DOCS_URL,
   CONTACT_EMAIL,
   OFFICIAL_RECORD_SEARCH_URL,
   REPORT_ERROR_FORM_URL,
@@ -287,8 +288,9 @@ export const Route = createFileRoute('/about/policies')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            Scripts and crawlers may read the site and its API at one request
-            per second or slower. This limit applies to each person or
+            Scripts and crawlers may read the site and{' '}
+            <LinkExternal href={API_DOCS_URL}>its API</LinkExternal> at one
+            request per second or slower. This limit applies to each person or
             organisation across all their scripts together. Send a User-Agent
             header identifying who runs the script or crawler and how to contact
             them, such as{' '}
