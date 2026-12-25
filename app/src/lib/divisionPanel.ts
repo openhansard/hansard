@@ -3,6 +3,7 @@ import { NUMBER_LOCALE } from '@/constants/constants'
 import {
   DIVISION_OTHER_ROWS,
   DIVISION_SQUARES_PER_RUN,
+  UNCERTAIN_PARTY_NOTE,
   UNMATCHED_NAMES_LABEL,
 } from '@/constants/divisions/constants'
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
@@ -23,7 +24,7 @@ export interface DivisionChoiceGroup {
 export interface DivisionRow {
   key: string
   label: string
-  isPartyUncertain: boolean
+  definition: string | null
   groups: DivisionChoiceGroup[]
   countText: string
 }
@@ -152,7 +153,9 @@ function buildPartyRows(votes: ReportDivisionVoteData[]): DivisionRow[] {
     return {
       key: bucket.party ?? UNMATCHED_NAMES_LABEL,
       label: bucket.party ?? UNMATCHED_NAMES_LABEL,
-      isPartyUncertain: bucket.votes.some((vote) => vote.is_party_uncertain),
+      definition: bucket.votes.some((vote) => vote.is_party_uncertain)
+        ? UNCERTAIN_PARTY_NOTE
+        : null,
       groups,
       countText: buildDivisionCountText(groups),
     }
@@ -160,14 +163,14 @@ function buildPartyRows(votes: ReportDivisionVoteData[]): DivisionRow[] {
 }
 
 function buildOtherRows(votes: ReportDivisionVoteData[]): DivisionRow[] {
-  return DIVISION_OTHER_ROWS.flatMap(({ choice, label }) => {
+  return DIVISION_OTHER_ROWS.flatMap(({ choice, label, definition }) => {
     const groups = buildGroups(votes, [choice])
     if (groups.length === 0) return []
     return [
       {
         key: choice,
         label,
-        isPartyUncertain: false,
+        definition,
         groups,
         countText: buildDivisionCountText(groups),
       },

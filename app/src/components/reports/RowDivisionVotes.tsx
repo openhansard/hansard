@@ -3,7 +3,6 @@ import { RowPanel } from '@/components/layout/RowPanel'
 import { TooltipRowDefinition } from '@/components/layout/TooltipRowDefinition'
 import { SwatchDivisionChoice } from '@/components/reports/SwatchDivisionChoice'
 import { TooltipDivisionMember } from '@/components/reports/TooltipDivisionMember'
-import { UNCERTAIN_PARTY_NOTE } from '@/constants/divisions/constants'
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
 import {
   buildDivisionCountText,
@@ -47,13 +46,10 @@ export function RowDivisionVotes({ row, hasRuleAbove }: RowDivisionVotesProps) {
   return (
     <RowPanel
       label={
-        row.isPartyUncertain ? (
-          <TooltipRowDefinition
-            term={row.label}
-            definition={UNCERTAIN_PARTY_NOTE}
-          />
-        ) : (
+        row.definition === null ? (
           row.label
+        ) : (
+          <TooltipRowDefinition term={row.label} definition={row.definition} />
         )
       }
       squares={renderSquares(row)}

@@ -1,8 +1,12 @@
 import { RowPanel } from '@/components/layout/RowPanel'
+import { TooltipRowDefinition } from '@/components/layout/TooltipRowDefinition'
 import { ListSeatsMembers } from '@/components/seats/ListSeatsMembers'
 import { TooltipSeatsMember } from '@/components/seats/TooltipSeatsMember'
 import { NUMBER_LOCALE } from '@/constants/constants'
-import { NOMINATED_MEMBERS_JOINED_LABEL } from '@/constants/seats/constants'
+import {
+  EX_OFFICIO_MEMBERS_DEFINITION,
+  NOMINATED_MEMBERS_JOINED_LABEL,
+} from '@/constants/seats/constants'
 import { ChamberBlockKind, type ChamberRow } from '@/lib/chamberRows'
 import { splitIntoRuns } from '@/lib/divisionPanel'
 import { formatSittingDate } from '@/lib/format'
@@ -30,6 +34,14 @@ function renderSquares(row: ChamberRow) {
 
 // A row of Nominated Members who joined after the opening gives the day they joined under its label, as a report row's meta line sits under its title (ListPersonBills)
 function renderLabel(row: ChamberRow) {
+  if (row.block.kind === ChamberBlockKind.EX_OFFICIO) {
+    return (
+      <TooltipRowDefinition
+        term={row.block.label}
+        definition={EX_OFFICIO_MEMBERS_DEFINITION}
+      />
+    )
+  }
   const joinedDate =
     row.members.find((member) => member.nominatedFrom !== null)
       ?.nominatedFrom ?? null

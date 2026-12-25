@@ -49,12 +49,14 @@ import {
   SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN,
   SPLIT_SHARE_TO_PARLIAMENT_ELEVEN,
 } from '@/constants/coverage/constants'
+import { PAIRED_DEFINITION } from '@/constants/divisions/constants'
 import {
   REPORT_TYPE_DESCRIPTIONS,
   REPORT_TYPE_GROUPS,
   REPORT_TYPE_LABELS,
 } from '@/constants/reports/constants'
 import { ReportType } from '@/constants/reports/enums'
+import { EX_OFFICIO_MEMBERS_DEFINITION } from '@/constants/seats/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useScrollToLinkedSectionOnLoad } from '@/hooks/useScrollToLinkedSectionOnLoad'
@@ -451,10 +453,7 @@ export const Route = createFileRoute('/about/coverage/')({
                   Ex officio Members
                 </dt>
                 <dd className={DEFINITION_CLASS_NAME}>
-                  Three officials of the colonial government (the Chief
-                  Secretary, the Attorney-General, and the Financial Secretary)
-                  who sat and could vote in the Legislative Assembly because of
-                  the office they held, from 22 April 1955 to 19 March 1959.
+                  {EX_OFFICIO_MEMBERS_DEFINITION}
                 </dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
@@ -492,12 +491,7 @@ export const Route = createFileRoute('/about/coverage/')({
                 <dt id="paired" className={TERM_CLASS_NAME}>
                   Paired
                 </dt>
-                <dd className={DEFINITION_CLASS_NAME}>
-                  Two members agreed that neither would vote, so one could be
-                  away without changing the result. They were counted apart from
-                  Ayes, Noes, Abstentions, and Absent, and the number counts
-                  members, not pairs.
-                </dd>
+                <dd className={DEFINITION_CLASS_NAME}>{PAIRED_DEFINITION}</dd>
               </div>
               <div className={TERM_ROW_CLASS_NAME}>
                 <dt

@@ -12,6 +12,10 @@ export const NOMINATED_MEMBERS_LABEL = 'Nominated Members'
 
 export const EX_OFFICIO_MEMBERS_LABEL = 'Ex officio Members'
 
+// NOTE: the same as the Ex officio Members term in api/middleware/page_text.py
+export const EX_OFFICIO_MEMBERS_DEFINITION =
+  'Three officials of the colonial government (the Chief Secretary, the Attorney-General, and the Financial Secretary) who sat and could vote in the Legislative Assembly because of the office they held, from 22 April 1955 to 19 March 1959.'
+
 export const INDEPENDENT_PARTY = 'Independent'
 
 export const NOMINATED_MEMBER_SEAT = 'Nominated Member'

@@ -1,4 +1,5 @@
 import type { ReportDivisionVoteData } from '@/api/reports/getReport'
+import { UNCERTAIN_PARTY_NOTE } from '@/constants/divisions/constants'
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
 import divisionVotes from '@/lib/__fixtures__/divisionVotes.json'
 import { buildDivisionPanelRows } from '@/lib/divisionPanel'
@@ -144,6 +145,6 @@ describe('buildDivisionPanelRows', () => {
       vote,
       { ...vote, printed_name: 'B', is_party_uncertain: true },
     ])
-    expect(partyRows[0].isPartyUncertain).toBe(true)
+    expect(partyRows[0].definition).toBe(UNCERTAIN_PARTY_NOTE)
   })
 })
