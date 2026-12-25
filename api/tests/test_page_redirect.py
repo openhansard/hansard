@@ -84,3 +84,36 @@ def test_the_website_redirects_an_old_page_path(website_client: TestClient) -> N
 
     assert response.status_code == status.HTTP_301_MOVED_PERMANENTLY
     assert response.headers["location"] == "/about/coverage?ref=mail"
+
+
+@pytest.mark.parametrize(
+    ("path", "moved_path"),
+    [
+        ("/budgets/2026/head-V", "/budgets/2026/head-v"),
+        ("/budgets/2026/head-V/", "/budgets/2026/head-v"),
+        ("/budgets/1974/head-Li?ref=Mail", "/budgets/1974/head-li?ref=Mail"),
+        ("/budgets/2026/HEAD-V?ref=Mail", "/budgets/2026/head-v?ref=Mail"),
+    ],
+)
+def test_a_head_address_with_a_capital_letter_moves_to_lower_case(
+    page_client: TestClient, path: str, moved_path: str
+) -> None:
+    response = page_client.get(path)
+
+    assert response.status_code == status.HTTP_301_MOVED_PERMANENTLY
+    assert response.headers["location"] == moved_path
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/budgets/2026/head-v",
+        "/budgets/1967/head-0601",
+        "/budgets/2026/head-VVV",
+        "/budgets/2026/HEAD-",
+    ],
+)
+def test_a_head_address_in_lower_case_is_left_alone(
+    page_client: TestClient, path: str
+) -> None:
+    assert page_client.get(path).status_code == status.HTTP_200_OK

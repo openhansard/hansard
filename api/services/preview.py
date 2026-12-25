@@ -11,6 +11,7 @@ from crud.act import CRUDAct
 from crud.act_history_entry import CRUDActHistoryEntry
 from crud.attendance import CRUDAttendance
 from crud.bill_stage_line import CRUDBillStageLine
+from crud.budget_line import CRUDBudgetLine
 from crud.budget_report import CRUDBudgetReport
 from crud.legislative_assembly import CRUDLegislativeAssembly
 from crud.membership import CRUDMembership
@@ -30,6 +31,7 @@ from database.speech import Speech
 from enums import (
     BillReportPart,
     BillStage,
+    BudgetReportKind,
     ParticipantRole,
     PersonNameSpellingKind,
     PreviewType,
@@ -51,6 +53,7 @@ from middleware.repealed_act import RepealedAct, get_validated_repealed_act
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.preview import PreviewData
 from utils.bill_opening_line import get_resumed_from_label
+from utils.budget_head_printed import get_head_printed
 from utils.budget_title import get_budget_title
 from utils.legislature_key import (
     LEGISLATIVE_ASSEMBLY_KEY_PREFIX,
@@ -60,13 +63,14 @@ from utils.legislature_key import (
     get_seated_parliament_numbers,
 )
 from utils.other_names import get_other_names_line
-from utils.page_address import get_ministry_feed_title
+from utils.page_address import get_budget_head_path, get_ministry_feed_title
 from utils.person_slug import get_person_slug
 from utils.repeal_status import get_repeal_status
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.report_title import get_report_heading
 from utils.site_address import (
     ACT_PATH_PREFIX,
+    BUDGET_HEAD_CODE_PATTERN,
     BUDGET_PATH_PREFIX,
     MINISTRY_PATH_PREFIX,
     PERSON_PATH_PREFIX,
@@ -125,6 +129,12 @@ _MINISTRY_PATH = re.compile(r"^/ministries/([^/]+)$")
 _BUDGETS_PATH = "/budgets"
 _BUDGET_PATH = re.compile(r"^/budgets/(\d{4})$")
 _BUDGET_DESCRIPTION_TEMPLATE = "Singapore's {year} Budget, with the Budget speech, Committee of Supply debates, and Bill readings."
+_BUDGET_HEAD_PATH = re.compile(
+    rf"^/budgets/(\d{{4}})/head-({BUDGET_HEAD_CODE_PATTERN})$"
+)
+_BUDGET_HEAD_TITLE_TEMPLATE = "{body}, Head {head}, Budget {year}"
+_BUDGET_HEAD_DESCRIPTION_TEMPLATE = "Committee of Supply debate on {body} (Head {head}) in Singapore's {year} Budget, linking to the debate in this archive."
+_BUDGET_HEAD_WITHOUT_BODY_TEMPLATE = "Head {head}"
 _SITTING_PATH = re.compile(r"^/sittings/(\d{4}-\d{2}-\d{2})$")
 _PARLIAMENT_SEATS_PATH = re.compile(
     rf"^{SEATS_PATH_PREFIX}{PARLIAMENT_KEY_PREFIX}([1-9]\d*)$"
@@ -1279,6 +1289,61 @@ def _get_budget_preview(financial_year: int, session: Session) -> PreviewData:
     )
 
 
+# NOTE: the head debates of a year's Budget are the ones services/budget.py lists, so a head has a preview exactly where it has a page
+def _get_budget_head_preview(
+    financial_year: int, head_code: str, session: Session
+) -> PreviewData:
+    stored_head_code = head_code.upper()
+    excluded_report_ids = get_taken_down_report_ids(session)
+    head_reports = [
+        budget_report
+        for budget_report in CRUDBudgetReport(
+            session
+        ).get_all_by_financial_year_excluding_report_ids(
+            financial_year, excluded_report_ids
+        )
+        if budget_report.kind == BudgetReportKind.HEAD_DEBATE
+        and not budget_report.is_on_account
+        and budget_report.head_code == stored_head_code
+    ]
+    if not head_reports:
+        return get_not_found_preview()
+    heads_printed = [
+        line.head_printed
+        for line in CRUDBudgetLine(
+            session
+        ).get_all_by_sprs_report_ids_excluding_report_ids(
+            [budget_report.sprs_report_id for budget_report in head_reports],
+            excluded_report_ids,
+        )
+        if line.head_code == stored_head_code and line.head_printed is not None
+    ]
+    head = get_head_printed(stored_head_code, heads_printed)
+    body = next(
+        (
+            budget_report.body_printed
+            for budget_report in head_reports
+            if budget_report.body_printed is not None
+        ),
+        _BUDGET_HEAD_WITHOUT_BODY_TEMPLATE.format(head=head),
+    )
+    return PreviewData(
+        title=_BUDGET_HEAD_TITLE_TEMPLATE.format(
+            body=body, head=head, year=financial_year
+        ),
+        description=_BUDGET_HEAD_DESCRIPTION_TEMPLATE.format(
+            body=body, head=head, year=financial_year
+        ),
+        preview_type=PreviewType.WEBSITE,
+        path=get_budget_head_path(financial_year, stored_head_code),
+        is_found=True,
+        report_title=_EMPTY_LABEL,
+        person_name=_EMPTY_LABEL,
+        ministry_feed_title=_EMPTY_LABEL,
+        sitting_date=None,
+    )
+
+
 # NOTE: /budgets shows the newest Budget, so its preview and canonical link are that year's page
 def _get_latest_budget_preview(session: Session) -> PreviewData:
     financial_years = CRUDBudgetReport(
@@ -1398,6 +1463,11 @@ def _get_uncached_preview(
     budget_match = _BUDGET_PATH.match(path)
     if budget_match is not None:
         return _get_budget_preview(int(budget_match.group(1)), session)
+    budget_head_match = _BUDGET_HEAD_PATH.match(path)
+    if budget_head_match is not None:
+        return _get_budget_head_preview(
+            int(budget_head_match.group(1)), budget_head_match.group(2), session
+        )
     if path == _SEATS_PATH:
         return _get_latest_seats_preview(session)
     parliament_seats_match = _PARLIAMENT_SEATS_PATH.match(path)
@@ -1423,6 +1493,7 @@ def _is_database_path(path: str) -> bool:
         or _MINISTRY_PATH.match(path) is not None
         or path == _BUDGETS_PATH
         or _BUDGET_PATH.match(path) is not None
+        or _BUDGET_HEAD_PATH.match(path) is not None
         or path == _SEATS_PATH
         or _PARLIAMENT_SEATS_PATH.match(path) is not None
         or _LEGISLATIVE_ASSEMBLY_SEATS_PATH.match(path) is not None

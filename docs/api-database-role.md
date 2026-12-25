@@ -147,7 +147,7 @@ GRANT SELECT ON report_asker_repeat TO hansard_api;
 Check as `hansard_api`: `SELECT count(*) FROM report_asker_repeat;` returns one row. `hansard_refresh` needs its own `SELECT` and `INSERT` grants (see the scraper's `docs/refresh.md`).
 
 ### Budget pages
-Requires the scraper's migration `1537cdb1440d` and `scripts/apply_budget_reports.py`. `GET /budgets`, `GET /budgets/{financial_year}`, `GET /budgets/{financial_year}/heads/{head_code}`, the page preview and page text of `/budgets` and `/budgets/{year}`, and the sitemap read these tables, and `GET /reports/{report_slug}` reads `budget_report` for a Budget report or Supply Bill reading. On a database without them or this grant, those three endpoints fail, a crawler gets a 503 for a Budget page, those report pages fail, and every sitemap file fails, because they are all built in one pass. In place on production as of 24 December 2026.
+Requires the scraper's migration `1537cdb1440d` and `scripts/apply_budget_reports.py`. `GET /budgets`, `GET /budgets/{financial_year}`, `GET /budgets/{financial_year}/heads/{head_code}`, the page preview and page text of `/budgets`, `/budgets/{year}` and `/budgets/{year}/head-{code}`, and the sitemap read these tables, and `GET /reports/{report_slug}` reads `budget_report` for a Budget report or Supply Bill reading. On a database without them or this grant, those three endpoints fail, a crawler gets a 503 for a Budget page, those report pages fail, and every sitemap file fails, because they are all built in one pass. In place on production as of 24 December 2026.
 ```sql
 GRANT SELECT ON budget_report, budget_line TO hansard_api;
 ```

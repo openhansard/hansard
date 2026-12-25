@@ -9,6 +9,7 @@ from sqlmodel import Session, text
 from crud.budget_line import CRUDBudgetLine
 from crud.budget_report import CRUDBudgetReport
 from crud.speech import CRUDSpeech
+from enums import BudgetReportKind
 from services.budget import _HEAD_ROW_PATTERN_TEMPLATE
 from settings import settings
 
@@ -180,6 +181,38 @@ def test_a_heads_paragraphs_come_by_report_and_place(session: Session) -> None:
     speeches = CRUDSpeech(session).get_all_by_report_ids([1, 2])
 
     assert [speech.id for speech in speeches] == [3, 2, 1]
+
+
+def test_each_head_of_a_year_is_read_once_unless_all_its_reports_are_taken_down(
+    session: Session,
+) -> None:
+    for row_id, financial_year, head_code in (
+        (1, 2000, "V"),
+        (2, 2000, "V"),
+        (3, 2000, "S"),
+        (4, 1999, "V"),
+        (5, 2000, None),
+        (6, 2000, "B"),
+    ):
+        _add_budget_report(session, row_id, financial_year=financial_year)
+        session.connection().execute(
+            text("UPDATE budget_report SET head_code = :head_code WHERE id = :id"),
+            {"id": row_id, "head_code": head_code},
+        )
+    session.connection().execute(
+        text("UPDATE budget_report SET kind = 'HEADS_TOGETHER' WHERE id = 6")
+    )
+
+    budget_reports = CRUDBudgetReport(
+        session
+    ).get_all_by_kind_and_is_on_account_distinct_on_financial_year_and_head_code_excluding_report_ids(
+        BudgetReportKind.HEAD_DEBATE, False, [3]
+    )
+
+    assert [
+        (budget_report.financial_year, budget_report.head_code)
+        for budget_report in budget_reports
+    ] == [(1999, "V"), (2000, "V")]
 
 
 def test_only_a_short_row_that_is_not_speech_finds_a_report_that_runs_on(

@@ -64,7 +64,11 @@ from schemas.budget import (
     BudgetDebateData,
     BudgetHeadData,
     BudgetHeadSectionData,
+    BudgetHeadSpeakerData,
+    BudgetSubjectData,
     BudgetTotalData,
+    BudgetVoteData,
+    GetBudgetHeadResponse,
     GetBudgetResponse,
 )
 from schemas.coverage import GetCoverageResponse
@@ -140,7 +144,12 @@ from utils.budget_title import get_budget_title
 from utils.effective_date import get_effective_date
 from utils.law_name import get_law_name
 from utils.other_names import get_other_names_line
-from utils.page_address import get_report_path
+from utils.page_address import (
+    get_budget_head_path,
+    get_person_path,
+    get_report_path,
+    get_speech_path,
+)
 from utils.report_link import is_parliamentary_question
 from utils.report_title import get_report_heading
 from utils.report_type_group import get_report_types_in_group
@@ -152,6 +161,7 @@ from utils.search_query import (
 )
 from utils.site_address import (
     ACT_PATH_PREFIX,
+    BUDGET_HEAD_CODE_PATTERN,
     BUDGET_PATH_PREFIX,
     MINISTRY_PATH_PREFIX,
     NO_SAFE_CHARACTERS,
@@ -4183,6 +4193,16 @@ _BUDGET_HEADS_NOUN = "Heads"
 _BUDGET_DATE_SLOT = "{date}"
 _BUDGET_WITHOUT_DEBATE_TEMPLATE = "Voted without debate, {date}"
 _BUDGET_PART_SEPARATOR = ", "
+_BUDGET_HEAD_PATH = re.compile(
+    rf"^/budgets/(\d{{4}})/head-({BUDGET_HEAD_CODE_PATTERN})$"
+)
+_BUDGET_HEAD_DATES_PREFIX = "Debated on "
+_BUDGET_HEAD_SUBJECT_RAISERS_HEADING = "MPs who raised subjects"
+_BUDGET_HEAD_OFFICE_HOLDERS_HEADING = "Office holders who spoke"
+_BUDGET_HEAD_ONE_SUM_HEADING = "Sum voted"
+_BUDGET_HEAD_SUMS_HEADING = "Sums voted"
+_BUDGET_HEAD_PRINTED_HEAD_TEMPLATE = "The record gives Head {head} for this sum."
+_BUDGET_HEAD_MISPRINTED_FIGURE_LINE = "Parliament's copy gives this figure as shown."
 
 
 def _get_budget_report_link_html(report_slug: str, text: str) -> str:
@@ -4251,7 +4271,7 @@ def _get_budget_heads_text(heads_printed: list[str]) -> str:
     return f"{noun} {_join_names(heads_printed)}"
 
 
-def _get_budget_head_item_html(head: BudgetHeadData) -> str:
+def _get_budget_head_item_html(head: BudgetHeadData, financial_year: int) -> str:
     date_links_html = _get_budget_debate_links_html(head.debates)
     detail_html = date_links_html
     if head.head_printed is not None:
@@ -4259,12 +4279,19 @@ def _get_budget_head_item_html(head: BudgetHeadData) -> str:
         detail_html = f"{escape(head_text)}{_BUDGET_PART_SEPARATOR}{date_links_html}"
     if head.body_printed is None:
         return detail_html
-    return _get_budget_row_html(head.body_printed, detail_html)
+    if head.head_code is None:
+        return _get_budget_row_html(head.body_printed, detail_html)
+    head_link_html = _get_link_html(
+        get_budget_head_path(financial_year, head.head_code), head.body_printed
+    )
+    return f"{head_link_html}<br>{detail_html}"
 
 
-def _get_budget_section_item_htmls(section: BudgetHeadSectionData) -> list[str]:
+def _get_budget_section_item_htmls(
+    section: BudgetHeadSectionData, financial_year: int
+) -> list[str]:
     return [
-        *[_get_budget_head_item_html(head) for head in section.heads],
+        *[_get_budget_head_item_html(head, financial_year) for head in section.heads],
         *[
             _get_budget_row_html(
                 _get_budget_heads_text(unnamed.heads_printed),
@@ -4310,7 +4337,7 @@ def _get_budget_committee_lines(budget: GetBudgetResponse) -> list[str]:
         )
     lines = []
     for section_index, section in enumerate(budget.head_sections):
-        item_htmls = _get_budget_section_item_htmls(section)
+        item_htmls = _get_budget_section_item_htmls(section, budget.financial_year)
         if section_index == 0:
             item_htmls = [*vote_on_account_item_htmls, *item_htmls]
         lines.extend(
@@ -4462,6 +4489,95 @@ def _get_budget_page_text_html(title: str, financial_year: int) -> str:
                 title,
                 budget_service.get_budget(financial_year, session),
                 budget_service.get_all_budgets(session).financial_years,
+            )
+    except BudgetNotFoundException:
+        return _NO_PAGE_TEXT
+
+
+def _get_budget_speaker_html(speaker: BudgetHeadSpeakerData) -> str:
+    if speaker.person_id is None:
+        return escape(speaker.name)
+    return _get_link_html(
+        get_person_path(speaker.person_id, speaker.person_slug), speaker.name
+    )
+
+
+def _get_budget_subject_link_html(subject: BudgetSubjectData) -> str:
+    return _get_link_html(
+        get_speech_path(subject.report_slug, subject.speech_ordinal, subject.anchor),
+        subject.title,
+    )
+
+
+def _get_budget_vote_item_html(vote: BudgetVoteData) -> str:
+    vote_html = escape(
+        _BUDGET_PART_SEPARATOR.join(
+            [_get_budget_estimates_label(vote.side), vote.amount_printed]
+        )
+    )
+    notes = []
+    if vote.is_figure_misprinted:
+        notes.append(_BUDGET_HEAD_MISPRINTED_FIGURE_LINE)
+    if vote.head_printed is not None:
+        notes.append(_BUDGET_HEAD_PRINTED_HEAD_TEMPLATE.format(head=vote.head_printed))
+    return "<br>".join([vote_html, *[escape(note) for note in notes]])
+
+
+def _get_budget_head_vote_lines(votes: list[BudgetVoteData]) -> list[str]:
+    heading = (
+        _BUDGET_HEAD_ONE_SUM_HEADING if len(votes) == 1 else _BUDGET_HEAD_SUMS_HEADING
+    )
+    return _get_budget_list_lines(
+        heading, [_get_budget_vote_item_html(vote) for vote in votes]
+    )
+
+
+def _get_budget_head_html(budget_head: GetBudgetHeadResponse) -> str:
+    head_text = _get_budget_heads_text([budget_head.head_printed])
+    year_link_html = _get_link_html(
+        f"{BUDGET_PATH_PREFIX}{budget_head.financial_year}",
+        get_budget_title(budget_head.financial_year),
+    )
+    return _LINE_SEPARATOR.join(
+        [
+            _PAGE_TEXT_START,
+            f"<h1>{escape(budget_head.body_printed or head_text)}</h1>",
+            f"<p>{year_link_html}</p>",
+            f"<p>{escape(head_text)}</p>",
+            f"<p>{_BUDGET_HEAD_DATES_PREFIX}{_get_budget_debate_links_html(budget_head.debates)}</p>",
+            *_get_budget_list_lines(
+                _BUDGET_HEAD_SUBJECT_RAISERS_HEADING,
+                [
+                    "<br>".join(
+                        [
+                            _get_budget_speaker_html(raiser),
+                            *[
+                                _get_budget_subject_link_html(subject)
+                                for subject in raiser.subjects
+                            ],
+                        ]
+                    )
+                    for raiser in budget_head.subject_raisers
+                ],
+            ),
+            *_get_budget_list_lines(
+                _BUDGET_HEAD_OFFICE_HOLDERS_HEADING,
+                [
+                    f"{_get_budget_speaker_html(office_holder)}<br>{escape(office_holder.office_printed)}"
+                    for office_holder in budget_head.office_holders
+                ],
+            ),
+            *_get_budget_head_vote_lines(budget_head.votes),
+            "</main>",
+        ]
+    )
+
+
+def _get_budget_head_page_text_html(financial_year: int, head_code: str) -> str:
+    try:
+        with Session(engine) as session:
+            return _get_budget_head_html(
+                budget_service.get_budget_head(financial_year, head_code, session)
             )
     except BudgetNotFoundException:
         return _NO_PAGE_TEXT
@@ -4726,6 +4842,11 @@ def get_page_text_html(
     budget_match = _BUDGET_PATH.match(preview.path)
     if budget_match is not None and preview.is_found:
         return _get_budget_page_text_html(preview.title, int(budget_match.group(1)))
+    budget_head_match = _BUDGET_HEAD_PATH.match(preview.path)
+    if budget_head_match is not None and preview.is_found:
+        return _get_budget_head_page_text_html(
+            int(budget_head_match.group(1)), budget_head_match.group(2)
+        )
     return _NO_PAGE_TEXT
 
 

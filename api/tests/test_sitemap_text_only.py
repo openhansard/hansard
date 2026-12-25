@@ -5,7 +5,9 @@ import pytest
 from sqlmodel import Session
 
 from database.act import Act
+from database.budget_report import BudgetReport
 from database.legislative_assembly import LegislativeAssembly
+from enums import BudgetReportKind
 from middleware.ministry_page import (
     MinistryPage,
     MinistryPageKind,
@@ -66,6 +68,24 @@ class _StubCRUDBudgetReport:
         self, excluded_report_ids: list[int]
     ) -> list[int]:
         return [1956, 2026]
+
+    def get_all_by_kind_and_is_on_account_distinct_on_financial_year_and_head_code_excluding_report_ids(
+        self,
+        kind: BudgetReportKind,
+        is_on_account: bool,
+        excluded_report_ids: list[int],
+    ) -> list[BudgetReport]:
+        assert (kind, is_on_account) == (BudgetReportKind.HEAD_DEBATE, False)
+        return [
+            BudgetReport(
+                id=1,
+                financial_year=2026,
+                kind=kind,
+                head_code="V",
+                is_on_account=is_on_account,
+                sprs_report_id="budget-1#",
+            )
+        ]
 
 
 def _get_stub_sso_code_to_repealed_act(session: Session) -> dict[str, RepealedAct]:
@@ -208,7 +228,7 @@ def test_the_ministries_file_lists_each_page_by_its_slug_with_no_last_modified_d
     )
 
 
-def test_the_budgets_file_lists_each_year_with_no_last_modified_date(
+def test_the_budgets_file_lists_each_year_and_head_with_no_last_modified_date(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(sitemap_service, "CRUDReport", _StubCRUDReport)
@@ -232,9 +252,9 @@ def test_the_budgets_file_lists_each_year_with_no_last_modified_date(
         None,  # type: ignore[arg-type]
     )
 
-    for financial_year in (1956, 2026):
+    for budget_path in ("/budgets/1956", "/budgets/2026", "/budgets/2026/head-v"):
         assert (
-            f"<url><loc>{_SITE_URL}/budgets/{financial_year}</loc></url>"
+            f"<url><loc>{_SITE_URL}{budget_path}</loc></url>"
             in file_name_to_xml["sitemap-budgets-1.xml"]
         )
 

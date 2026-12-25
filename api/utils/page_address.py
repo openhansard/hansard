@@ -6,6 +6,7 @@ from pydantic import JsonValue
 
 from utils.site_address import (
     ACT_PATH_PREFIX,
+    BUDGET_PATH_PREFIX,
     MINISTRY_PATH_PREFIX,
     NO_SAFE_CHARACTERS,
     PERSON_PATH_PREFIX,
@@ -60,6 +61,10 @@ def get_sitting_path(sitting_date: date) -> str:
 
 def get_sittings_feed_path() -> str:
     return f"{SITTING_PATH_PREFIX}{_FEED_FILE_NAME}"
+
+
+def get_budget_head_path(financial_year: int, head_code: str) -> str:
+    return f"{BUDGET_PATH_PREFIX}{financial_year}/head-{head_code.lower()}"
 
 
 def get_act_path(sso_code: str) -> str:

@@ -4,6 +4,7 @@ from sqlmodel import Session, col, select
 
 from database.budget_report import BudgetReport
 from database.report import Report
+from enums import BudgetReportKind
 
 
 class CRUDBudgetReport:
@@ -31,6 +32,24 @@ class CRUDBudgetReport:
                 col(Report.speech_number),
                 col(Report.id),
             )
+        )
+        return list(self.session.exec(statement).all())
+
+    def get_all_by_kind_and_is_on_account_distinct_on_financial_year_and_head_code_excluding_report_ids(
+        self,
+        kind: BudgetReportKind,
+        is_on_account: bool,
+        excluded_report_ids: list[int],
+    ) -> list[BudgetReport]:
+        statement = (
+            select(BudgetReport)
+            .join(Report, col(Report.report_id) == col(BudgetReport.sprs_report_id))
+            .where(col(BudgetReport.kind) == kind)
+            .where(col(BudgetReport.is_on_account) == is_on_account)
+            .where(col(BudgetReport.head_code).is_not(None))
+            .where(col(Report.id).not_in(excluded_report_ids))
+            .distinct(col(BudgetReport.financial_year), col(BudgetReport.head_code))
+            .order_by(col(BudgetReport.financial_year), col(BudgetReport.head_code))
         )
         return list(self.session.exec(statement).all())
 

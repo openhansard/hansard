@@ -1,3 +1,4 @@
+import re
 from typing import Optional
 from urllib.parse import quote
 
@@ -5,7 +6,11 @@ from fastapi import status
 from starlette.responses import RedirectResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from utils.site_address import QUERY_SEPARATOR, URL_SEPARATOR
+from utils.site_address import (
+    BUDGET_HEAD_CODE_PATTERN,
+    QUERY_SEPARATOR,
+    URL_SEPARATOR,
+)
 
 _HTTP_SCOPE_TYPE = "http"
 _PATH_KEY = "path"
@@ -22,6 +27,9 @@ _ABOUT_PALETTE_PATH = "/about/palette"
 _API_PATH_PREFIX = "/api/"
 _OTHER_HOST_PREFIX = "//"
 _ROOT_PATH_WITHOUT_SLASH = ""
+_BUDGET_HEAD_PATH = re.compile(
+    rf"/budgets/\d{{4}}/head-({BUDGET_HEAD_CODE_PATTERN})", re.IGNORECASE
+)
 
 
 def _is_methods_page_merged_into_coverage(page_path: str) -> bool:
@@ -34,6 +42,13 @@ def _is_page_moved_under_about(page_path: str) -> bool:
 
 def _is_removed_palette_page(page_path: str) -> bool:
     return page_path == _PALETTE_PATH or page_path == _ABOUT_PALETTE_PATH
+
+
+def _is_budget_head_page_with_upper_case(page_path: str) -> bool:
+    return (
+        _BUDGET_HEAD_PATH.fullmatch(page_path) is not None
+        and page_path != page_path.lower()
+    )
 
 
 # NOTE: the page text and the page preview match a path without its trailing slash, so /people/ served readers without JavaScript an empty page. A path starting with // would make the redirect leave the site, and the API keeps its own slash handling
@@ -60,6 +75,8 @@ def _get_redirect_url(path: str, query_string: bytes) -> Optional[str]:
         return _get_url_with_query_string(_ABOUT_PATH, query_string)
     if _is_page_moved_under_about(page_path):
         return _get_url_with_query_string(_ABOUT_PATH + page_path, query_string)
+    if _is_budget_head_page_with_upper_case(page_path):
+        return _get_url_with_query_string(page_path.lower(), query_string)
     if _should_drop_trailing_slash(path, page_path):
         return _get_url_with_query_string(
             quote(page_path, safe=URL_SEPARATOR), query_string

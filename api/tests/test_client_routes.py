@@ -7,6 +7,9 @@ from sqlmodel import Session
 from starlette.applications import Starlette
 from starlette.routing import Mount
 
+from database.budget_line import BudgetLine
+from database.budget_report import BudgetReport
+from enums import BudgetReportKind
 from middleware import frontend
 from services import preview as preview_service
 
@@ -109,3 +112,78 @@ def test_a_budget_page_is_previewed_by_its_year(
     preview = preview_service.get_preview(path, None, None, Session())
 
     assert (preview.title, preview.path) == ("Budget 2026", "/budgets/2026")
+
+
+class _StubHeadCRUDBudgetReport:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all_by_financial_year_excluding_report_ids(
+        self, financial_year: int, excluded_report_ids: list[int]
+    ) -> list[BudgetReport]:
+        if financial_year != 1964:
+            return []
+        return [
+            BudgetReport(
+                id=1,
+                financial_year=financial_year,
+                kind=BudgetReportKind.HEAD_DEBATE,
+                body_printed="LAW",
+                head_code="LI",
+                is_on_account=False,
+                sprs_report_id="budget-1#",
+            )
+        ]
+
+
+class _StubCRUDBudgetLine:
+    def __init__(self, session: Session):
+        pass
+
+    def get_all_by_sprs_report_ids_excluding_report_ids(
+        self, sprs_report_ids: list[str], excluded_report_ids: list[int]
+    ) -> list[BudgetLine]:
+        return []
+
+
+@pytest.mark.parametrize(
+    ("path", "status_code"),
+    [
+        ("/budgets/1964/head-li", status.HTTP_200_OK),
+        ("/budgets/1964/head-li/", status.HTTP_200_OK),
+        ("/budgets/1964/head-v", status.HTTP_404_NOT_FOUND),
+        ("/budgets/1965/head-li", status.HTTP_404_NOT_FOUND),
+        ("/budgets/1964/head-lll", status.HTTP_404_NOT_FOUND),
+        ("/budgets/1964/head-", status.HTTP_404_NOT_FOUND),
+        ("/budgets/1964/head-12345", status.HTTP_404_NOT_FOUND),
+    ],
+)
+def test_a_head_address_answers_200_only_for_a_head_with_a_debate(
+    frontend_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    path: str,
+    status_code: int,
+) -> None:
+    monkeypatch.setattr(preview_service, "CRUDBudgetReport", _StubHeadCRUDBudgetReport)
+    monkeypatch.setattr(preview_service, "CRUDBudgetLine", _StubCRUDBudgetLine)
+    monkeypatch.setattr(preview_service, "_cache_key_to_cached_preview", {})
+
+    assert frontend_client.get(path).status_code == status_code
+
+
+def test_a_head_page_is_previewed_by_its_body_head_and_year(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(preview_service, "CRUDBudgetReport", _StubHeadCRUDBudgetReport)
+    monkeypatch.setattr(preview_service, "CRUDBudgetLine", _StubCRUDBudgetLine)
+    monkeypatch.setattr(preview_service, "_cache_key_to_cached_preview", {})
+
+    preview = preview_service.get_preview(
+        "/budgets/1964/head-li", None, None, Session()
+    )
+
+    assert (preview.title, preview.description, preview.path) == (
+        "LAW, Head LI, Budget 1964",
+        "Committee of Supply debate on LAW (Head LI) in Singapore's 1964 Budget, linking to the debate in this archive.",
+        "/budgets/1964/head-li",
+    )

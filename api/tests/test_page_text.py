@@ -37,12 +37,17 @@ from schemas.budget import (
     BudgetDebateData,
     BudgetHeadData,
     BudgetHeadSectionData,
+    BudgetOfficeHolderData,
     BudgetStatementData,
+    BudgetSubjectData,
+    BudgetSubjectRaiserData,
     BudgetSupplyBillData,
     BudgetTotalData,
     BudgetUnnamedHeadsData,
+    BudgetVoteData,
     BudgetVoteOnAccountData,
     GetAllBudgetsResponse,
+    GetBudgetHeadResponse,
     GetBudgetResponse,
 )
 from schemas.coverage import GetCoverageResponse
@@ -2741,7 +2746,7 @@ def test_a_budget_page_carries_every_row_and_link(
         "<h2>Committee of Supply</h2>",
         "<ul>",
         '<li>Vote on account<br><a href="/reports/budget-2">18 December 1999</a> and <a href="/reports/budget-10">19 December 1999</a></li>',
-        '<li>LAW<br>Head R, <a href="/reports/budget-3">1 March 2000</a> and <a href="/reports/budget-5">2 March 2000</a></li>',
+        '<li><a href="/budgets/2000/head-r">LAW</a><br>Head R, <a href="/reports/budget-3">1 March 2000</a> and <a href="/reports/budget-5">2 March 2000</a></li>',
         '<li>AUDIT<br><a href="/reports/budget-6">3 March 2000</a></li>',
         '<li>Heads B and C<br>Voted without debate, <a href="/reports/budget-7">4 March 2000</a></li>',
         "</ul>",
@@ -3084,6 +3089,105 @@ def test_a_budget_page_links_every_year(
     root_lines = _get_budget_root_lines(tmp_path, monkeypatch, budget)
 
     assert root_lines[2:-1] == [*_BUDGET_YEAR_LINES]
+
+
+def test_a_budget_head_page_carries_every_section_and_link(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    budget_head = GetBudgetHeadResponse(
+        financial_year=2026,
+        head_code="V",
+        head_printed="V",
+        body_printed="MINISTRY OF <TRADE>",
+        debates=[
+            BudgetDebateData(
+                report_slug=report_slug, sitting_date=date(2026, 3, sitting_day)
+            )
+            for report_slug, sitting_day in (
+                ("budget-1", 2),
+                ("budget-2", 2),
+                ("budget-3", 3),
+            )
+        ],
+        subject_raisers=[
+            BudgetSubjectRaiserData(
+                person_id=7,
+                person_slug="tan-ah-kow",
+                name="Tan Ah Kow",
+                subjects=[
+                    BudgetSubjectData(
+                        title="Trade & jobs",
+                        report_slug="budget-1",
+                        speech_ordinal=4,
+                        anchor="trade jobs",
+                    ),
+                    BudgetSubjectData(
+                        title="Ports",
+                        report_slug="budget-3",
+                        speech_ordinal=2,
+                        anchor="ports",
+                    ),
+                ],
+            )
+        ],
+        office_holders=[
+            BudgetOfficeHolderData(
+                person_id=None,
+                person_slug="",
+                name="The Minister for Trade",
+                office_printed="Minister for Trade",
+            )
+        ],
+        votes=[
+            BudgetVoteData(
+                side=BudgetSide.MAIN,
+                amount_printed="$1",
+                head_printed=None,
+                is_figure_misprinted=False,
+            ),
+            BudgetVoteData(
+                side=BudgetSide.DEVELOPMENT,
+                amount_printed="$2",
+                head_printed="Y",
+                is_figure_misprinted=True,
+            ),
+        ],
+    )
+
+    def get_budget_head(
+        financial_year: int, head_code: str, session: Session
+    ) -> GetBudgetHeadResponse:
+        assert (financial_year, head_code) == (2026, "v")
+        return budget_head
+
+    monkeypatch.setattr(budget_service, "get_budget_head", get_budget_head)
+    client = _get_client(
+        tmp_path,
+        monkeypatch,
+        _get_budget_preview().model_copy(update={"path": "/budgets/2026/head-v"}),
+    )
+
+    assert _get_root_contents(client.get("/budgets/2026/head-v").text).split("\n") == [
+        "<main data-page-text>",
+        "<h1>MINISTRY OF &lt;TRADE&gt;</h1>",
+        '<p><a href="/budgets/2026">Budget 2026</a></p>',
+        "<p>Head V</p>",
+        '<p>Debated on <a href="/reports/budget-1">2 March 2026</a> and <a href="/reports/budget-3">3 March 2026</a></p>',
+        "<h2>MPs who raised subjects</h2>",
+        "<ul>",
+        '<li><a href="/people/7-tan-ah-kow">Tan Ah Kow</a><br><a href="/reports/budget-1?s=4&amp;q=trade+jobs">Trade &amp; jobs</a><br><a href="/reports/budget-3?s=2&amp;q=ports">Ports</a></li>',
+        "</ul>",
+        "<h2>Office holders who spoke</h2>",
+        "<ul>",
+        "<li>The Minister for Trade<br>Minister for Trade</li>",
+        "</ul>",
+        "<h2>Sums voted</h2>",
+        "<ul>",
+        "<li>Main Estimates, $1</li>",
+        "<li>Development Estimates, $2<br>Parliament&#x27;s copy gives this figure as shown.<br>The record gives Head Y for this sum.</li>",
+        "</ul>",
+        "</main>",
+    ]
 
 
 @pytest.mark.parametrize(
