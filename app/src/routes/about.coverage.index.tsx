@@ -300,12 +300,13 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
+            Most gaps and errors are in reports from before 10 September 2012.
+            Some have missing text, or words joined with no space so a search
+            can miss them. See the{' '}
             <LinkExternal href={CHECKS_AND_GAPS_URL}>
-              Most gaps and errors
-            </LinkExternal>{' '}
-            affect reports from before 10 September 2012. Some of the reports
-            have missing text or words that run together, amongst other
-            problems.
+              full list of checks and known gaps
+            </LinkExternal>
+            .
           </p>
         </section>
 

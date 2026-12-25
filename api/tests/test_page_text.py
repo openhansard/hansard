@@ -838,11 +838,10 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     assert '<dt id="parliamentary-question">Parliamentary question (PQ)</dt>' in lines
     assert '<dt id="speaker">Presiding officer&#x27;s statement</dt>' in lines
     assert (
-        '<p><a href="https://github.com/openhansard/hansard/blob/master/docs/'
-        'checks-and-gaps.md">Most gaps and errors</a> affect reports from before '
-        "10 September 2012. "
-        "Some of the reports have missing text or words that run together, "
-        "amongst other problems.</p>"
+        "<p>Most gaps and errors are in reports from before 10 September 2012. "
+        "Some have missing text, or words joined with no space so a search can "
+        'miss them. See the <a href="https://github.com/openhansard/hansard/blob/'
+        'master/docs/checks-and-gaps.md">full list of checks and known gaps</a>.</p>'
     ) in lines
     assert lines[-4:] == [
         "<p>Last revised 25 December 2026.</p>",

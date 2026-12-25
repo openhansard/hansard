@@ -424,8 +424,8 @@ _COVERAGE_ATTRIBUTION_HEADING = "How accurate it is"
 _COVERAGE_ATTRIBUTION_PARAGRAPH = f"AI models compared random paragraphs with Parliament's text. In reports from 1955 to 2011, {_ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs had words under the wrong name, lost or repeated text, or events in the chamber shown as speech. Another {_SPLIT_SHARE_TO_PARLIAMENT_ELEVEN} were cut in two or had words split or joined. For 2011 to 2025, the figures were {_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} and {_SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN}. The checks found none of these in the current Parliament."
 _COVERAGE_GAPS_SECTION_ID = "gaps"
 _COVERAGE_GAPS_HEADING = "What's missing or could be wrong"
-_COVERAGE_GAPS_LINK_LABEL = "Most gaps and errors"
-_COVERAGE_GAPS_PARAGRAPH_SUFFIX = " affect reports from before 10 September 2012. Some of the reports have missing text or words that run together, amongst other problems."
+_COVERAGE_GAPS_PARAGRAPH_PREFIX = "Most gaps and errors are in reports from before 10 September 2012. Some have missing text, or words joined with no space so a search can miss them. See the "
+_COVERAGE_GAPS_LINK_LABEL = "full list of checks and known gaps"
 # NOTE: the same as CHECKS_AND_GAPS_URL in app/src/constants/coverage/constants.ts
 _COVERAGE_CHECKS_AND_GAPS_URL = (
     f"{_SOURCE_CODE_URL}/blob/master/docs/checks-and-gaps.md"
@@ -2060,8 +2060,8 @@ def _get_coverage_gaps_lines() -> list[str]:
         _get_coverage_section_heading_html(
             _COVERAGE_GAPS_SECTION_ID, _COVERAGE_GAPS_HEADING
         ),
-        f"<p>{_get_link_html(_COVERAGE_CHECKS_AND_GAPS_URL, _COVERAGE_GAPS_LINK_LABEL)}"
-        f"{escape(_COVERAGE_GAPS_PARAGRAPH_SUFFIX)}</p>",
+        f"<p>{escape(_COVERAGE_GAPS_PARAGRAPH_PREFIX)}"
+        f"{_get_link_html(_COVERAGE_CHECKS_AND_GAPS_URL, _COVERAGE_GAPS_LINK_LABEL)}.</p>",
     ]
 
 
