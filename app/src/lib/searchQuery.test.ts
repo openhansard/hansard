@@ -456,7 +456,7 @@ describe('isSearchBeforeSpacedWords', () => {
 })
 
 describe('hasOnlyOrOperator', () => {
-  it.each(['carbon OR tax', 'a b OR c', 'housing OR rental OR resale'])(
+  it.each(['carbon OR tax', ' carbon  OR tax ', 'housing OR rental OR resale'])(
     'is true for %s',
     (query) => {
       expect(hasOnlyOrOperator(query)).toBe(true)
@@ -466,6 +466,9 @@ describe('hasOnlyOrOperator', () => {
   it.each([
     'carbon tax',
     'carbon or tax',
+    'hawker rent OR lease',
+    'rent OR lease hawker',
+    'carbon OR',
     'CARBON OR ELECTRICITY',
     'carbon OR tax -levy',
     'carbon OR "goods and services"',

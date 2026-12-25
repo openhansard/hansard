@@ -343,14 +343,17 @@ export function hasSearchOperator(query: string): boolean {
   return QUOTE_CHARACTERS.test(query) || hasSearchOperatorWord(query)
 }
 
+// NOTE: true only when OR joins every word, because a word outside the OR is still required
 export function hasOnlyOrOperator(query: string): boolean {
-  const words = query.split(/\s+/)
-  const otherWords = words.filter((word) => word !== OR_OPERATOR)
+  const words = query.trim().split(/\s+/)
+  const alternatives = words.filter((_, index) => index % 2 === 0)
+  const joiners = words.filter((_, index) => index % 2 === 1)
   return (
-    otherWords.length < words.length &&
+    joiners.length > 0 &&
+    joiners.length === alternatives.length - 1 &&
+    joiners.every((word) => word === OR_OPERATOR) &&
     !isQueryATitleInCapitals(query) &&
-    !otherWords.includes(AND_OPERATOR) &&
-    !hasSearchOperator(otherWords.join(' '))
+    !hasSearchOperator(alternatives.join(' '))
   )
 }
 
