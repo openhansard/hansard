@@ -1760,6 +1760,7 @@ def _get_search_speeches_response(
         has_next_page=has_next_page,
         total_count=1_000,
         is_total_capped=True,
+        added_forms=[],
     )
 
 
@@ -2098,6 +2099,7 @@ def _get_search_reports_response(
         has_next_page=has_next_page,
         total_count=1_000,
         is_total_capped=True,
+        added_forms=[],
     )
 
 
@@ -2134,6 +2136,7 @@ def _get_search_report_matches_response(
         has_next_page=has_next_page,
         total_count=1_000,
         is_total_capped=True,
+        added_forms=[],
     )
 
 
@@ -2507,6 +2510,7 @@ def test_a_report_matches_search_counts_report_matches_or_reports(
             has_next_page=False,
             total_count=total_count,
             is_total_capped=is_total_capped,
+            added_forms=[],
         ),
     )
     client = _get_client(tmp_path, monkeypatch, _get_search_preview())

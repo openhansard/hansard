@@ -1,3 +1,4 @@
+from dataclasses import replace
 from functools import reduce
 
 from sqlalchemy import (
@@ -22,10 +23,15 @@ from utils.search_query import (
     SearchQueryTerm,
     get_exact_form_pattern,
     get_excluded_term_groups,
+    get_form_units,
     get_group_websearch_query,
+    get_headline_marked_terms,
+    get_held_words_pattern,
+    get_marking_pattern,
     get_positive_search_query_group,
     get_search_query_groups,
     get_split_phrase_websearch_query,
+    get_term_forms,
     get_unquoted_terms,
     get_unquoted_websearch_query,
     get_websearch_query,
@@ -34,6 +40,7 @@ from utils.search_query import (
     get_wildcard_root,
     get_wildcard_terms,
     is_capitals_term,
+    is_checked_spelling_in_query,
     is_distance_checked_in_query,
     is_quote_in_query,
     is_wildcard_word_beside_another_term,
@@ -106,6 +113,11 @@ def _get_wildcard_match(
 
 
 def _get_term_tsquery(term: SearchQueryTerm) -> ColumnElement:
+    if term.added_terms != ():
+        return reduce(
+            lambda left, right: left.op("||")(right),
+            [_get_term_tsquery(form) for form in get_term_forms(term)],
+        )
     if term.is_wildcard:
         return _get_wildcard_prefilter_tsquery(term)
     if term.split_words != ():
@@ -166,9 +178,13 @@ def _get_excluded_unit_match_tsquery(
 
 def _get_group_tsquery(group: SearchQueryGroup) -> ColumnElement:
     other_websearch_query = get_group_websearch_query(
-        tuple(term for term in group.terms if term.split_words == ())
+        tuple(
+            term
+            for term in group.terms
+            if term.split_words == () and term.added_terms == ()
+        )
     )
-    # NOTE: a hyphenated word matches as typed or as its parts in a phrase, and the choice is grouped as one operand; the tsquery operators build a tree, so the alternative stays inside the group's AND
+    # NOTE: a hyphenated word matches as typed or as its parts in a phrase, and a word with another spelling matches either; each choice is grouped as one operand; the tsquery operators build a tree, so the alternative stays inside the group's AND
     return reduce(
         lambda left, right: left.op("&&")(right),
         [
@@ -184,7 +200,9 @@ def _get_group_tsquery(group: SearchQueryGroup) -> ColumnElement:
             *[
                 _get_term_tsquery(term)
                 for term in group.terms
-                if term.split_words != () or (term.is_wildcard and not term.is_excluded)
+                if term.split_words != ()
+                or term.added_terms != ()
+                or (term.is_wildcard and not term.is_excluded)
             ],
             *[_get_proximity_tsquery(proximity) for proximity in group.proximities],
             *[
@@ -197,7 +215,10 @@ def _get_group_tsquery(group: SearchQueryGroup) -> ColumnElement:
 
 def _is_group_read_by_websearch(group: SearchQueryGroup) -> bool:
     return (
-        all(term.split_words == () and not term.is_wildcard for term in group.terms)
+        all(
+            term.split_words == () and term.added_terms == () and not term.is_wildcard
+            for term in group.terms
+        )
         and group.proximities == ()
         and group.excluded_units == ()
     )
@@ -218,7 +239,34 @@ def get_match_tsquery(query: str) -> ColumnElement:
     )
 
 
+def _get_group_without_checked_spellings(
+    group: SearchQueryGroup,
+) -> SearchQueryGroup:
+    return replace(
+        group,
+        terms=tuple(
+            replace(
+                term,
+                added_terms=tuple(
+                    added_term
+                    for added_term in term.added_terms
+                    if added_term.held_words_pattern == ""
+                ),
+            )
+            for term in group.terms
+        ),
+    )
+
+
 def get_rank_tsquery(query: str) -> ColumnElement:
+    # NOTE: a checked spelling is left out of the rank, because its stem would rank a paragraph by words the search did not mean, such as every "organ" beside one "organisation"; a paragraph found only by that spelling ranks last
+    if is_checked_spelling_in_query(query):
+        return _get_positive_match_tsquery(
+            tuple(
+                _get_group_without_checked_spellings(group)
+                for group in get_search_query_groups(query)
+            )
+        )
     if (
         not is_quote_in_query(query)
         and not is_distance_checked_in_query(query)
@@ -243,11 +291,45 @@ def get_rank_tsquery(query: str) -> ColumnElement:
                 else []
             ),
             *[
+                func.websearch_to_tsquery(
+                    TEXT_SEARCH_CONFIGURATION, _WORD_SEPARATOR.join(added_term.words)
+                )
+                for term in get_unquoted_terms(search_query_groups)
+                for added_term in term.added_terms
+            ],
+            *[
                 _get_wildcard_prefilter_tsquery(term)
                 for term in get_wildcard_terms(search_query_groups)
             ],
         ],
     )
+
+
+# NOTE: another spelling whose stem other words share ("organization" is indexed as "organ") counts only where the text holds one of that spelling's words; the word as typed and its other spellings count by their stems
+def _get_held_words_filters(
+    terms: tuple[SearchQueryTerm, ...],
+    tsv_column: ColumnElement,
+    text_column: ColumnElement,
+) -> list[ColumnElement]:
+    return [
+        or_(
+            *[
+                func.ts_match_vq(tsv_column, _get_term_tsquery(form))
+                for form in get_term_forms(term)
+                if form.held_words_pattern == ""
+            ],
+            *[
+                text_column.regexp_match(
+                    get_held_words_pattern(form), flags=CASE_INSENSITIVE_FLAG
+                )
+                for form in get_term_forms(term)
+                if form.held_words_pattern != ""
+            ],
+        )
+        for term in terms
+        if not term.is_excluded
+        and any(form.held_words_pattern != "" for form in get_term_forms(term))
+    ]
 
 
 def _get_exact_form_filters(
@@ -274,6 +356,7 @@ def _get_exact_form_filters(
             for term in group.terms
             if term.is_wildcard and term.is_excluded
         ],
+        *_get_held_words_filters(group.terms, tsv_column, text_column),
     ]
 
 
@@ -330,7 +413,14 @@ def get_match_filter(
 ) -> ColumnElement:
     search_query_groups = get_search_query_groups(query)
     match = tsv_column.op("@@")(_get_index_match_tsquery(query, search_query_groups))
-    if not is_quote_in_query(query) and not is_wildcard_word_in_query(query):
+    if (
+        not is_quote_in_query(query)
+        and not is_wildcard_word_in_query(query)
+        and not any(
+            _get_held_words_filters(group.terms, tsv_column, text_column)
+            for group in search_query_groups
+        )
+    ):
         return match
     if len(search_query_groups) == 1 and is_wildcard_word_beside_another_term(
         search_query_groups
@@ -498,18 +588,26 @@ def get_all_matches_marked_text(
 def get_unquoted_words_marked_text(
     query: str, text_column: ColumnElement
 ) -> ColumnElement:
-    unquoted_terms = get_unquoted_terms(get_search_query_groups(query))
-    if unquoted_terms == ():
+    marked_terms = get_headline_marked_terms(get_search_query_groups(query))
+    if marked_terms == ():
         return text_column
-    return get_all_matches_marked_text(
-        text_column, _get_any_term_tsquery(unquoted_terms)
+    return get_all_matches_marked_text(text_column, _get_any_term_tsquery(marked_terms))
+
+
+def _get_marked_term_match(
+    term: SearchQueryTerm, text_column: ColumnElement
+) -> ColumnElement:
+    if term.is_quoted:
+        return _get_exact_form_match(term, text_column)
+    return text_column.regexp_match(
+        get_marking_pattern(term), flags=CASE_INSENSITIVE_FLAG
     )
 
 
-def get_any_exact_form_filter(
+def get_any_marked_term_filter(
     terms: tuple[SearchQueryTerm, ...], text_column: ColumnElement
 ) -> ColumnElement:
-    return or_(false(), *[_get_exact_form_match(term, text_column) for term in terms])
+    return or_(false(), *[_get_marked_term_match(term, text_column) for term in terms])
 
 
 def get_report_search_unit_tsquery(unit: ReportSearchUnit) -> ColumnElement:
@@ -523,6 +621,11 @@ def get_report_search_unit_tsquery(unit: ReportSearchUnit) -> ColumnElement:
 
 
 def _get_plain_term_tsquery(term: SearchQueryTerm) -> ColumnElement:
+    if term.added_terms != ():
+        return reduce(
+            lambda left, right: left.op("||")(right),
+            [_get_plain_term_tsquery(form) for form in get_term_forms(term)],
+        )
     if term.is_wildcard:
         return _get_wildcard_prefilter_tsquery(term)
     words = term.words if term.split_words == () else term.split_words
@@ -554,6 +657,12 @@ def get_report_search_unit_text_filters(
     ]
 
 
+def get_report_search_unit_held_words_filters(
+    unit: ReportSearchUnit, tsv_column: ColumnElement, text_column: ColumnElement
+) -> list[ColumnElement]:
+    return _get_held_words_filters(unit.terms, tsv_column, text_column)
+
+
 def get_report_search_unit_paragraph_filters(
     unit: ReportSearchUnit, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> list[ColumnElement]:
@@ -563,6 +672,7 @@ def get_report_search_unit_paragraph_filters(
         return [
             tsv_column.op("@@")(unit_tsquery),
             *get_report_search_unit_text_filters(unit, text_column),
+            *get_report_search_unit_held_words_filters(unit, tsv_column, text_column),
         ]
     # NOTE: the rum guard of _get_index_match_tsquery: the index reads each wildcard root widened to its prefix, and each row is checked against the unit's own tsquery
     return [
@@ -575,6 +685,7 @@ def get_report_search_unit_paragraph_filters(
         ),
         func.ts_match_vq(tsv_column, unit_tsquery),
         *get_report_search_unit_text_filters(unit, text_column),
+        *get_report_search_unit_held_words_filters(unit, tsv_column, text_column),
     ]
 
 
@@ -613,9 +724,10 @@ def get_report_search_any_word_tsquery(
     )
     # NOTE: a wildcard's prefix and a hyphenated word's parts can be words the lexemes lack; any other unit holds only its lexemes and is left out, because Postgres takes a word named twice for twice the paragraphs and picks a slower index
     unlisted_tsqueries = [
-        get_report_search_unit_plain_tsquery(unit)
+        get_report_search_unit_plain_tsquery(form_unit)
         for unit in units
-        if any(term.is_wildcard or term.split_words != () for term in unit.terms)
+        for form_unit in get_form_units(unit)
+        if any(term.is_wildcard or term.split_words != () for term in form_unit.terms)
     ]
     any_word_tsquery = reduce(
         lambda left, right: left.op("||")(right),

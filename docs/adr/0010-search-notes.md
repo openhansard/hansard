@@ -58,3 +58,11 @@ This departs from the 10 December text in two places. The link was ruled a sugge
 ## Amendment, 25 Dec 2026
 
 Each note is now its link alone, as in "Search 2013 sittings for "haze"". Royce read the sentence that came before the link and said "I have no idea what this means or why we show it". The link already says where it goes. This also covers the Act and Bill notes of ADR 0012.
+
+## Amendment, 26 Dec 2026: two spellings of one word
+
+Search now reads a listed word in both its spellings, so `labor` also finds `labour` (Royce, 26 December 2026: "build the spelling matching ... (but we will need to inform users that we have changed their spelling slightly)"). This is a matching rule, like stemming and the hyphen split, so it sits outside this ADR's ladder and gates. It is not the banned spelling correction or synonym search. The typed word is still searched, nothing guesses what the reader meant, and only another spelling or joining of the same word is added.
+
+The list is fixed and kept in the repo (`api/utils/spelling_variants.py`). A direction is listed only where nearly everything it brings holds one of the two spellings, so many pairs work one way. `program` also finds `programme`, never the reverse. A quoted word, a `#word`, a wildcard, an excluded word and a search with a distance connector stay as typed. So does a word whose other spelling the search already holds, and every word of a search with many alternatives or many two-word spellings, which would take too long to run.
+
+The rule changes results, and without a notice nothing on the page would say so. Royce ruled that readers are told. The notice Royce picked names the added spelling only when the reader typed the less common one of the pair, such as `labor`. A reader who types `labour` also gets `labor` results, with only the general line about other forms and spellings. The Recorded votes page shows that general line too, and never names the added spelling. For each word, the search answer names one added form and says whether the record prints it more than the typed word (`added_forms`), and matching does not go live before the page shows the notice.

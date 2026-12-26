@@ -22,6 +22,7 @@ import {
   SPEECH_MATCHES_LIST_CLASS_NAME,
 } from '@/constants/search/constants'
 import { hasOnlyOrOperator } from '@/lib/searchQuery'
+import type { AddedSpellingsNotice } from '@/lib/spellingNotice'
 import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -36,6 +37,7 @@ interface ListReportTextMatchesProps {
   hasWords: boolean
   hasWordFormsNote: boolean
   exactWord: string | undefined
+  addedSpellingsNotice?: AddedSpellingsNotice
   highlightWords: string | undefined
   totalCount: number
   isTotalCapped: boolean
@@ -52,6 +54,7 @@ export function ListReportTextMatches({
   hasWords,
   hasWordFormsNote,
   exactWord,
+  addedSpellingsNotice,
   highlightWords,
   totalCount,
   isTotalCapped,
@@ -134,6 +137,7 @@ export function ListReportTextMatches({
         pluralNoun={hasWords ? REPORT_MATCHES_PLURAL_NOUN : REPORTS_PLURAL_NOUN}
         hasWordFormsNote={hasWordFormsNote}
         exactWord={exactWord}
+        addedSpellingsNotice={addedSpellingsNotice}
         sortControl={sortControl}
       />
       {hasWords ? (

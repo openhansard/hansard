@@ -13,6 +13,7 @@ import {
   EMPTY_SPEECH_WORDS_DESCRIPTION,
 } from '@/constants/search/constants'
 import { hasOnlyOrOperator, hasSearchOperatorWord } from '@/lib/searchQuery'
+import type { AddedSpellingsNotice } from '@/lib/spellingNotice'
 import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useMemo } from 'react'
@@ -52,6 +53,7 @@ interface ListSpeechMatchesProps {
   hasWords: boolean
   hasWordFormsNote: boolean
   exactWord: string | undefined
+  addedSpellingsNotice?: AddedSpellingsNotice
   highlightWords: string | undefined
   totalCount: number
   isTotalCapped: boolean
@@ -66,6 +68,7 @@ export function ListSpeechMatches({
   hasWords,
   hasWordFormsNote,
   exactWord,
+  addedSpellingsNotice,
   highlightWords,
   totalCount,
   isTotalCapped,
@@ -104,6 +107,7 @@ export function ListSpeechMatches({
             pluralNoun={hasWords ? 'paragraph matches' : 'paragraphs'}
             hasWordFormsNote={hasWordFormsNote}
             exactWord={exactWord}
+            addedSpellingsNotice={addedSpellingsNotice}
             sortControl={sortControl}
           />
           <ol>

@@ -1,4 +1,5 @@
 import type { ReportLinkLineData } from '@/api/reports/getReportLinks'
+import type { AddedFormData } from '@/api/search/getSearchSpeeches'
 import type { ReportType } from '@/constants/reports/enums'
 
 export interface ReportMatchData {
@@ -21,4 +22,5 @@ export interface GetSearchReportsResponse {
   has_next_page: boolean
   total_count: number
   is_total_capped: boolean
+  added_forms: AddedFormData[]
 }

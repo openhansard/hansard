@@ -6,12 +6,19 @@ from pydantic import BaseModel, Field
 from enums import SpeechKind
 from schemas.report_link import ReportLinkLineData
 from utils.api_docs_text import (
+    ADDED_FORMS_DESCRIPTION,
     READING_LABEL_DESCRIPTION,
     REPORT_MATCH_SPEAKER_LABEL_DESCRIPTION,
     REPORT_MATCH_SPEECH_SNIPPET_DESCRIPTION,
     SPEECH_KIND_DESCRIPTION,
     SPEECH_SNIPPET_DESCRIPTION,
 )
+
+
+class AddedFormData(BaseModel):
+    typed_word: str
+    added_form: str
+    is_added_form_more_common: bool
 
 
 class SpeechMatchData(BaseModel):
@@ -42,6 +49,7 @@ class SearchSpeechesResponse(BaseModel):
     has_next_page: bool
     total_count: int
     is_total_capped: bool
+    added_forms: list[AddedFormData] = Field(description=ADDED_FORMS_DESCRIPTION)
 
 
 class ReportMatchData(BaseModel):
@@ -64,6 +72,7 @@ class SearchReportsResponse(BaseModel):
     has_next_page: bool
     total_count: int
     is_total_capped: bool
+    added_forms: list[AddedFormData] = Field(description=ADDED_FORMS_DESCRIPTION)
 
 
 class ReportWordsMatchData(BaseModel):
@@ -90,7 +99,9 @@ class SearchReportMatchesResponse(BaseModel):
     has_next_page: bool
     total_count: int
     is_total_capped: bool
+    added_forms: list[AddedFormData] = Field(description=ADDED_FORMS_DESCRIPTION)
 
 
 class SearchDivisionsResponse(BaseModel):
     report_slugs: list[str]
+    added_forms: list[AddedFormData] = Field(description=ADDED_FORMS_DESCRIPTION)

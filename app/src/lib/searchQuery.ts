@@ -294,6 +294,33 @@ export function getSearchQueryTerms(query: string): SearchQueryTerm[] {
   return terms
 }
 
+// Replaces whole words that are searched as typed, so a quoted, wildcard, left-out or # word stays
+export function replaceUnquotedWords(
+  query: string,
+  lowercaseWordToReplacement: Map<string, string>
+): string {
+  return query
+    .replace(CURLY_QUOTES, QUOTE)
+    .replace(
+      SEARCH_TOKEN_PATTERN,
+      (token: string, _excludedPrefix, quotedText: string | undefined) => {
+        if (
+          quotedText !== undefined ||
+          token.startsWith(EXCLUDED_PREFIX) ||
+          token.startsWith(EXACT_WORD_MARK_PREFIX) ||
+          getWildcardWordMatch(token) !== null
+        ) {
+          return token
+        }
+        const word = token.replace(WORD_EDGE, '')
+        const replacement = lowercaseWordToReplacement.get(word.toLowerCase())
+        return replacement === undefined
+          ? token
+          : token.replace(word, replacement)
+      }
+    )
+}
+
 // Port of is_query_only_excluded_words in api/utils/search_query.py. Keep the two in step.
 export function isQueryOnlyExcludedWords(query: string): boolean {
   const terms = getSearchQueryTerms(query)

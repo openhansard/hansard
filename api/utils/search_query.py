@@ -5,6 +5,9 @@ from itertools import product
 from math import prod
 from typing import Optional
 
+from utils.spelling_names import SPELLING_NAMES
+from utils.spelling_variants import SPELLING_VARIANTS, SpellingVariant
+
 _QUOTE = '"'
 _CURLY_QUOTES = re.compile(r"[“”]")
 _OR_OPERATOR = "OR"
@@ -18,6 +21,8 @@ _OPERATOR_WORDS = frozenset(
 )
 _EXCLUDING_SYMBOL = "%"
 _MAX_CHECKED_DISTANCE_WORD_COUNT = 25
+_MAX_SPELLED_GROUP_COUNT = 4
+_MAX_PHRASE_OR_CHECKED_SPELLING_COUNT = 4
 _NEAR_WORD_COUNT = 10
 _SENTENCE_WORD_COUNT = 25
 _SAME_PARAGRAPH_SCOPE = "p"
@@ -73,6 +78,7 @@ _TRUNCATION_MARK = "!"
 _ANY_LETTERS_MARK = "*"
 _ONE_LETTER_MARK = "?"
 _WILDCARD_MARK = re.compile(r"[!*?]")
+_QUERY_WORD = re.compile(r"[\w!*?]+(?:-[\w!*?]+)*")
 _TRAILING_WILDCARD_MARKS = re.compile(r"[!*]+")
 _LEADING_WORD_EDGE = re.compile(r"^[\W_]+")
 # NOTE: a trailing ? is a question mark, because readers type questions, so it is punctuation like a comma; ! and * stay, because they are marks at the end of a word too
@@ -123,6 +129,9 @@ class SearchQueryTerm:
     split_words: tuple[str, ...] = ()
     is_wildcard: bool = False
     is_required: bool = False
+    is_phrase: bool = False
+    held_words_pattern: str = ""
+    added_terms: tuple["SearchQueryTerm", ...] = ()
 
 
 @dataclass(frozen=True)
@@ -325,6 +334,93 @@ def _get_term(
         ),
         is_wildcard=is_wildcard,
     )
+
+
+def _get_added_term(spelling_variant: SpellingVariant) -> SearchQueryTerm:
+    words = tuple(spelling_variant.added_word.split())
+    return replace(
+        _get_term(words, False, False, False),
+        is_phrase=len(words) > 1,
+        held_words_pattern=spelling_variant.held_words_pattern,
+    )
+
+
+def _get_python_wildcard_pattern(term: SearchQueryTerm) -> re.Pattern[str]:
+    return re.compile(
+        get_wildcard_pattern(term)
+        .replace(_POSTGRES_WORD_CHARACTER, _PYTHON_WORD_CHARACTER)
+        .replace(_WILDCARD_ONE_LETTER, _PYTHON_LETTER_CHARACTER),
+        re.IGNORECASE,
+    )
+
+
+def _get_other_spelling(typed_word: str) -> str:
+    return next(
+        spelling_name.other_spelling
+        for spelling_name in SPELLING_NAMES
+        if spelling_name.typed_word == typed_word
+    )
+
+
+# NOTE: the query is read as written, so a word counts whether it is typed, quoted or left out
+def _is_word_in_query(word: str, query: str) -> bool:
+    query_words = _QUERY_WORD.findall(query.lower())
+    unmarked_words = _WORD_SEPARATOR.join(
+        _WILDCARD_MARK.sub("", query_word) for query_word in query_words
+    )
+    if f" {word} " in f" {unmarked_words} ":
+        return True
+    return any(
+        _get_python_wildcard_pattern(
+            _get_term((query_word,), False, False, True)
+        ).fullmatch(word)
+        is not None
+        for query_word in query_words
+        if _WILDCARD_MARK.search(query_word) is not None
+    )
+
+
+def _is_other_spelling_in_query(
+    spelling_variants: tuple[SpellingVariant, ...], query: str
+) -> bool:
+    other_spellings = dict.fromkeys(
+        other_spelling
+        for spelling_variant in spelling_variants
+        for other_spelling in (
+            spelling_variant.added_word,
+            *[
+                _get_other_spelling(typed_word)
+                for typed_word in spelling_variant.typed_words.split()
+            ],
+        )
+    )
+    return any(
+        _is_word_in_query(other_spelling, query) for other_spelling in other_spellings
+    )
+
+
+# NOTE: a quoted word, a wildcard word and a left-out word stay as typed, and so does a word whose other spelling the search already holds, typed or left out
+def _get_term_with_added_terms(term: SearchQueryTerm, query: str) -> SearchQueryTerm:
+    if term.is_quoted or term.is_excluded or term.is_wildcard:
+        return term
+    spelling_variants = tuple(
+        spelling_variant
+        for spelling_variant in SPELLING_VARIANTS
+        if term.words[0].lower() in spelling_variant.typed_words.split()
+    )
+    if _is_other_spelling_in_query(spelling_variants, query):
+        return term
+    return replace(
+        term,
+        added_terms=tuple(
+            _get_added_term(spelling_variant) for spelling_variant in spelling_variants
+        ),
+    )
+
+
+# NOTE: the word as typed, then each other spelling read with it
+def get_term_forms(term: SearchQueryTerm) -> tuple[SearchQueryTerm, ...]:
+    return (replace(term, added_terms=()), *term.added_terms)
 
 
 def _get_required_term(term: SearchQueryTerm) -> SearchQueryTerm:
@@ -965,11 +1061,95 @@ def get_search_query_group_count(query: str) -> int:
     )
 
 
+def _get_all_group_proximities(
+    group: SearchQueryGroup,
+) -> tuple[SearchQueryProximity, ...]:
+    return group.proximities + tuple(
+        proximity
+        for excluded_unit in group.excluded_units
+        for proximity in excluded_unit.proximities
+    )
+
+
+def is_distance_checked_in_query(query: str) -> bool:
+    return any(
+        _get_all_group_proximities(group) != ()
+        for group in _get_all_search_query_groups(query)
+    )
+
+
+# NOTE: a spelling with a shared stem, a hyphen or two words costs a phrase or a row check in the search, and ts_headline would mark it by stem and mark each part wherever it stands ("well" for "well-being"), so it is marked by a pattern, as a quoted word is
+def _is_phrase_or_checked_form(term: SearchQueryTerm) -> bool:
+    return term.held_words_pattern != "" or term.is_phrase or _HYPHEN in term.words[0]
+
+
+def _get_phrase_or_checked_spelling_count(
+    groups: tuple[SearchQueryGroup, ...],
+) -> int:
+    return sum(
+        _is_phrase_or_checked_form(added_term)
+        for group in groups
+        for term in group.terms
+        for added_term in term.added_terms
+    )
+
+
 def get_search_query_groups(query: str) -> tuple[SearchQueryGroup, ...]:
-    return tuple(
+    groups = tuple(
         group
         for group in _get_all_search_query_groups(query)
         if _is_group_searchable(group.terms)
+    )
+    # NOTE: a search with a distance connector keeps every word as typed, because each added spelling would multiply the phrase checks the connector runs; so does one of more than four alternatives, because brackets repeat every spelling in each of them, and on the desktop copy eight alternatives with two-word spellings took 6 s
+    if is_distance_checked_in_query(query) or len(groups) > _MAX_SPELLED_GROUP_COUNT:
+        return groups
+    spelled_groups = tuple(
+        replace(
+            group,
+            terms=tuple(
+                _get_term_with_added_terms(term, query) for term in group.terms
+            ),
+        )
+        for group in groups
+    )
+    # NOTE: each two-word, hyphenated or checked spelling is checked again in every alternative that holds its word; on the desktop copy two took 0.7 to 1.7 s across two alternatives and eight took 4 s
+    if (
+        _get_phrase_or_checked_spelling_count(spelled_groups)
+        > _MAX_PHRASE_OR_CHECKED_SPELLING_COUNT
+    ):
+        return groups
+    return spelled_groups
+
+
+@dataclass(frozen=True)
+class AddedForm:
+    typed_word: str
+    added_form: str
+    is_added_form_more_common: bool
+
+
+def _is_added_form_more_common(typed_word: str) -> bool:
+    return next(
+        spelling_variant.added_paragraph_count > spelling_variant.typed_paragraph_count
+        for spelling_variant in SPELLING_VARIANTS
+        if typed_word in spelling_variant.typed_words.split()
+    )
+
+
+def get_added_forms(query: str) -> tuple[AddedForm, ...]:
+    return tuple(
+        dict.fromkeys(
+            AddedForm(
+                typed_word=term.words[0],
+                added_form=_get_other_spelling(term.words[0].lower()),
+                is_added_form_more_common=_is_added_form_more_common(
+                    term.words[0].lower()
+                ),
+            )
+            for group in get_search_query_groups(query)
+            for term in group.terms
+            if term.added_terms != ()
+        )
     )
 
 
@@ -987,16 +1167,6 @@ def _get_direction_count(proximity: SearchQueryProximity) -> int:
     return _EITHER_ORDER_DIRECTION_COUNT
 
 
-def _get_all_group_proximities(
-    group: SearchQueryGroup,
-) -> tuple[SearchQueryProximity, ...]:
-    return group.proximities + tuple(
-        proximity
-        for excluded_unit in group.excluded_units
-        for proximity in excluded_unit.proximities
-    )
-
-
 # NOTE: each distance k up to the connector's distance is one phrase check per pair of words, in one or both orders, and the checks of every group are run, left-out units included, so the cost is their sum
 def get_search_query_distance_check_count(query: str) -> int:
     return sum(
@@ -1006,13 +1176,6 @@ def get_search_query_distance_check_count(query: str) -> int:
         * _get_direction_count(proximity)
         for group in _get_all_search_query_groups(query)
         for proximity in _get_all_group_proximities(group)
-    )
-
-
-def is_distance_checked_in_query(query: str) -> bool:
-    return any(
-        _get_all_group_proximities(group) != ()
-        for group in _get_all_search_query_groups(query)
     )
 
 
@@ -1145,7 +1308,27 @@ def is_hyphenated_word_in_query(query: str) -> bool:
         for group in get_search_query_groups(query)
         for term in group.terms
         if not term.is_excluded
-        for word in term.words
+        for form in get_term_forms(term)
+        for word in form.words
+    )
+
+
+def is_checked_spelling_in_query(query: str) -> bool:
+    return any(
+        added_term.held_words_pattern != ""
+        for group in get_search_query_groups(query)
+        for term in group.terms
+        for added_term in term.added_terms
+    )
+
+
+def is_phrase_spelling_in_query(query: str) -> bool:
+    return any(
+        form.is_phrase or _HYPHEN in form.words[0]
+        for group in get_search_query_groups(query)
+        for term in group.terms
+        if term.added_terms != ()
+        for form in get_term_forms(term)
     )
 
 
@@ -1155,13 +1338,14 @@ def is_quote_or_punctuated_word_in_query(query: str) -> bool:
         for group in get_search_query_groups(query)
         for term in group.terms
         if not term.is_excluded
-        for word in term.words
+        for form in get_term_forms(term)
+        for word in form.words
     )
 
 
 def _get_websearch_term(term: SearchQueryTerm) -> str:
     words = _WORD_SEPARATOR.join(term.words)
-    if term.is_quoted:
+    if term.is_quoted or term.is_phrase:
         return _QUOTE + words + _QUOTE
     if term.is_excluded:
         return _EXCLUDED_PREFIX + words
@@ -1227,14 +1411,52 @@ def get_exact_form_pattern(words: tuple[str, ...]) -> str:
     )
 
 
+def get_held_words_pattern(term: SearchQueryTerm) -> str:
+    return (
+        _WILDCARD_WORD_START
+        + _NON_CAPTURING_GROUP_START
+        + term.held_words_pattern
+        + _GROUP_END
+        + _WILDCARD_WORD_END
+    )
+
+
+def get_marking_pattern(term: SearchQueryTerm) -> str:
+    if term.held_words_pattern != "":
+        return get_held_words_pattern(term)
+    parts = [
+        part for word in term.words for part in _HYPHEN_BETWEEN_LETTERS.split(word)
+    ]
+    return (
+        _WILDCARD_WORD_START
+        + _EXACT_FORM_WORD_SEPARATOR.join(
+            re.escape(part) for part in [*parts[:-1], parts[-1].removesuffix("s")]
+        )
+        + _WILDCARD_ANY_LETTERS
+    )
+
+
 # NOTE: the Postgres pattern with its character classes in Python's spelling, so marking follows the search's rule
-def get_python_exact_form_pattern(words: tuple[str, ...]) -> re.Pattern[str]:
+def _get_python_pattern(pattern: str, flags: re.RegexFlag) -> re.Pattern[str]:
     return re.compile(
-        get_exact_form_pattern(words)
-        .replace(_POSTGRES_NON_WORD_CHARACTER, _PYTHON_NON_WORD_CHARACTER)
-        .replace(_POSTGRES_WORD_CHARACTER, _PYTHON_WORD_CHARACTER),
+        pattern.replace(
+            _POSTGRES_NON_WORD_CHARACTER, _PYTHON_NON_WORD_CHARACTER
+        ).replace(_POSTGRES_WORD_CHARACTER, _PYTHON_WORD_CHARACTER),
+        flags,
+    )
+
+
+def get_python_exact_form_pattern(words: tuple[str, ...]) -> re.Pattern[str]:
+    return _get_python_pattern(
+        get_exact_form_pattern(words),
         re.NOFLAG if is_capitals_term(words) else re.IGNORECASE,
     )
+
+
+def get_python_marking_pattern(term: SearchQueryTerm) -> re.Pattern[str]:
+    if term.is_quoted:
+        return get_python_exact_form_pattern(term.words)
+    return _get_python_pattern(get_marking_pattern(term), re.IGNORECASE)
 
 
 def get_wildcard_root(term: SearchQueryTerm) -> str:
@@ -1270,12 +1492,7 @@ def get_wildcard_pattern(term: SearchQueryTerm) -> str:
 
 # NOTE: the stop words the word list leaves out are matched here by the wildcard's own pattern, in Python's spelling of its classes; a root such as the! reads a stop word through the paragraph's other words, which a word-by-word list cannot see
 def is_wildcard_matching_stop_word(term: SearchQueryTerm) -> bool:
-    pattern = re.compile(
-        get_wildcard_pattern(term)
-        .replace(_POSTGRES_WORD_CHARACTER, _PYTHON_WORD_CHARACTER)
-        .replace(_WILDCARD_ONE_LETTER, _PYTHON_LETTER_CHARACTER),
-        re.IGNORECASE,
-    )
+    pattern = _get_python_wildcard_pattern(term)
     return any(pattern.search(word) is not None for word in _STOP_WORDS)
 
 
@@ -1306,13 +1523,40 @@ def get_unquoted_terms(
     )
 
 
+def get_headline_marked_terms(
+    groups: tuple[SearchQueryGroup, ...],
+) -> tuple[SearchQueryTerm, ...]:
+    return tuple(
+        dict.fromkeys(
+            form
+            for term in get_unquoted_terms(groups)
+            for form in get_term_forms(term)
+            if term.added_terms == () or not _is_phrase_or_checked_form(form)
+        )
+    )
+
+
+def get_pattern_marked_terms(
+    groups: tuple[SearchQueryGroup, ...],
+) -> tuple[SearchQueryTerm, ...]:
+    return (
+        *get_quoted_terms(groups),
+        *dict.fromkeys(
+            form
+            for term in get_unquoted_terms(groups)
+            if term.added_terms != ()
+            for form in get_term_forms(term)
+            if _is_phrase_or_checked_form(form)
+        ),
+    )
+
+
 def get_stemmed_websearch_query(groups: tuple[SearchQueryGroup, ...]) -> str:
     return _WEBSEARCH_OR.join(
         dict.fromkeys(
             _get_websearch_term(term)
-            for group in groups
-            for term in group.terms
-            if not term.is_quoted and not term.is_excluded and not term.is_wildcard
+            for term in get_headline_marked_terms(groups)
+            if not term.is_wildcard
         )
     )
 
@@ -1383,6 +1627,12 @@ class ReportSearchUnit:
     proximities: tuple[SearchQueryProximity, ...]
     lexemes: tuple[str, ...]
     is_paragraph_scoped: bool
+    form_units: tuple["ReportSearchUnit", ...] = ()
+
+
+# NOTE: a word read in more than one spelling is found by any one of them, so each spelling is a unit of its own inside the word's unit, which counts once
+def get_form_units(unit: ReportSearchUnit) -> tuple[ReportSearchUnit, ...]:
+    return unit.form_units or (unit,)
 
 
 @dataclass(frozen=True)
@@ -1411,7 +1661,7 @@ def _get_positive_term(term: SearchQueryTerm) -> SearchQueryTerm:
 
 
 def _get_term_reading_websearch_query(term: SearchQueryTerm) -> str:
-    if term.is_quoted:
+    if term.is_quoted or term.is_phrase:
         return _QUOTE + _WORD_SEPARATOR.join(term.words) + _QUOTE
     return _WORD_SEPARATOR.join(term.words)
 
@@ -1478,6 +1728,22 @@ def _get_term_unit(
     term: SearchQueryTerm, websearch_query_to_tsquery_text: dict[str, str]
 ) -> Optional[ReportSearchUnit]:
     positive_term = _get_positive_term(term)
+    if positive_term.added_terms != ():
+        form_units = tuple(
+            unit
+            for form in get_term_forms(positive_term)
+            for unit in (_get_term_unit(form, websearch_query_to_tsquery_text),)
+            if unit is not None
+        )
+        return ReportSearchUnit(
+            terms=(positive_term,),
+            proximities=(),
+            lexemes=tuple(
+                sorted({lexeme for unit in form_units for lexeme in unit.lexemes})
+            ),
+            is_paragraph_scoped=any(unit.is_paragraph_scoped for unit in form_units),
+            form_units=form_units,
+        )
     tsquery_text = websearch_query_to_tsquery_text[
         _get_term_reading_websearch_query(positive_term)
     ]
@@ -1491,6 +1757,7 @@ def _get_term_unit(
         # NOTE: the report vector keeps no position past 16,383 and at most 256 a word, so anything checked by position is checked in one paragraph or the title, as paragraph search checks it
         is_paragraph_scoped=positive_term.is_quoted
         or positive_term.is_wildcard
+        or positive_term.held_words_pattern != ""
         or positive_term.split_words != ()
         or _TSQUERY_PHRASE_OPERATOR in tsquery_text,
     )
@@ -1628,7 +1895,7 @@ def _get_report_search_group(
 def get_report_search_websearch_queries(query: str) -> tuple[str, ...]:
     return tuple(
         dict.fromkeys(
-            _get_term_reading_websearch_query(_get_positive_term(term))
+            _get_term_reading_websearch_query(_get_positive_term(form))
             for group in get_search_query_groups(query)
             for term in (
                 *group.terms,
@@ -1638,6 +1905,7 @@ def get_report_search_websearch_queries(query: str) -> tuple[str, ...]:
                     for proximity_term in _get_proximity_terms(proximity)
                 ),
             )
+            for form in get_term_forms(term)
         )
     )
 

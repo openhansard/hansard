@@ -93,7 +93,7 @@ from utils.report_link import is_parliamentary_question
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.report_title import get_whitespace_collapsed_title
 from utils.search_query import (
-    get_quoted_terms,
+    get_pattern_marked_terms,
     get_search_query_groups,
     get_stemmed_websearch_query,
     get_wildcard_words_pattern,
@@ -945,7 +945,7 @@ def get_report_matched_words(
     with hold_search_slot(SearchEndpoint.MATCHED_WORDS):
         report = _get_validated_report(report_slug, session)
         search_query_groups = get_search_query_groups(words)
-        quoted_terms = get_quoted_terms(search_query_groups)
+        marked_terms = get_pattern_marked_terms(search_query_groups)
         stemmed_websearch_query = get_stemmed_websearch_query(search_query_groups)
         wildcard_words_pattern = get_wildcard_words_pattern(search_query_groups)
         marked_words = (
@@ -972,12 +972,12 @@ def get_report_matched_words(
         )
         quoted_texts = (
             []
-            if quoted_terms == ()
+            if marked_terms == ()
             else get_quoted_texts(
-                CRUDSpeech(session).get_all_transcripts_by_report_id_and_quoted_terms(
-                    report.id, quoted_terms
+                CRUDSpeech(session).get_all_transcripts_by_report_id_and_marked_terms(
+                    report.id, marked_terms
                 ),
-                quoted_terms,
+                marked_terms,
             )
         )
         return GetReportMatchedWordsResponse(

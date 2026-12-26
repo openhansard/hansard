@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from functools import reduce
 from itertools import accumulate
 
-from utils.search_query import SearchQueryTerm, get_python_exact_form_pattern
+from utils.search_query import SearchQueryTerm, get_python_marking_pattern
 
 _MARKED_WORD = re.compile(r"<mark>(.+?)</mark>")
 _MARK_TAG = re.compile(r"</?mark>")
@@ -56,7 +56,7 @@ def _get_quoted_term_spans(
     return [
         MarkSpan(match.start(), match.end())
         for term in quoted_terms
-        for match in get_python_exact_form_pattern(term.words).finditer(text)
+        for match in get_python_marking_pattern(term).finditer(text)
     ]
 
 

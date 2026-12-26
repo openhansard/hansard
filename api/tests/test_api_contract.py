@@ -181,6 +181,7 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         "SpeechMatchData",
         f"{_SEARCH_SPEECHES_INTERFACES_FILE}::SpeechMatchData",
     ),
+    ("AddedFormData", f"{_SEARCH_SPEECHES_INTERFACES_FILE}::AddedFormData"),
     (
         "SearchReportsResponse",
         f"{_SEARCH_REPORTS_INTERFACES_FILE}::GetSearchReportsResponse",

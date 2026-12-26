@@ -22,7 +22,7 @@ from database.speaker import Speaker
 from database.speech import Speech
 from enums import ReportType, ReportTypeGroup, SearchReportType, SearchSort
 from utils.report_type_group import get_report_types_in_group
-from utils.search_query import get_quoted_terms, get_search_query_groups
+from utils.search_query import get_pattern_marked_terms, get_search_query_groups
 from utils.sitting_date import ONE_DAY
 from utils.text_search import (
     HEADLINE_OPTIONS,
@@ -814,8 +814,8 @@ class CRUDReport:
     def get_id_to_title_headline_by_ids(
         self, report_ids: list[int], query: str
     ) -> dict[int, str]:
-        quoted_terms = get_quoted_terms(get_search_query_groups(query))
-        if quoted_terms != ():
+        marked_terms = get_pattern_marked_terms(get_search_query_groups(query))
+        if marked_terms != ():
             return get_id_to_quoted_term_headline(
                 self.session.exec(
                     select(
@@ -832,7 +832,7 @@ class CRUDReport:
                         ),
                     ).where(col(Report.id).in_(report_ids))
                 ).all(),
-                quoted_terms,
+                marked_terms,
             )
         statement = select(
             Report.id,

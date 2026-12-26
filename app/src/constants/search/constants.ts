@@ -150,7 +150,13 @@ export const SEARCH_HELP_FILTERS_TEXT =
   'Search reads report text, not who spoke or when. To search by person or date, use the filters.'
 
 export const SEARCH_WORD_FORMS_NOTE =
-  'Words without quotes also match other forms, so housing finds house.'
+  'Words without quotes also match other forms and spellings, so housing finds house and labour finds labor.'
+
+export const ADDED_SPELLINGS_NOTE_START = 'This search also looked for'
+
+export const EXACT_WORD_LINK_LABEL = 'Search for the exact word'
+
+export const EXACT_WORDS_LINK_LABEL = 'Search for the exact words'
 
 export const CONSTITUENCY_HINT_TEXT = 'Boundaries change between elections.'
 

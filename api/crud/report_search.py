@@ -46,6 +46,7 @@ from enums import SearchReportType, SearchSort
 from utils.search_query import (
     ReportSearchGroup,
     ReportSearchUnit,
+    get_form_units,
     get_wildcard_root,
     is_wildcard_matching_stop_word,
 )
@@ -54,6 +55,7 @@ from utils.text_search import (
     TEXT_SEARCH_CONFIGURATION,
     get_report_search_any_unit_tsquery,
     get_report_search_any_word_tsquery,
+    get_report_search_unit_held_words_filters,
     get_report_search_unit_paragraph_filters,
     get_report_search_unit_plain_tsquery,
     get_report_search_unit_text_filters,
@@ -69,6 +71,7 @@ _NO_TITLE_BONUS = 0
 _NO_POSITIONS = 0
 _NO_REPORTS = 0
 _ONE_FOUND_UNIT = 1
+_CHECKED_SPELLING_MENTION_LIMIT = 1
 _WORD_COLUMN_HASH_LENGTH = 12
 _LEXEME_SEPARATOR = "|"
 _PLAIN_TEXT_SEPARATOR = " "
@@ -394,7 +397,10 @@ def _get_word_column_label(lexemes: tuple[str, ...], kind: str) -> str:
 def _get_unit_lexeme_sets(group: ReportSearchGroup) -> list[tuple[str, ...]]:
     return list(
         dict.fromkeys(
-            unit.lexemes for unit in group.positive_units if unit.lexemes != ()
+            form_unit.lexemes
+            for unit in group.positive_units
+            for form_unit in get_form_units(unit)
+            if form_unit.lexemes != ()
         )
     )
 
@@ -462,7 +468,14 @@ def _get_found_words(
                 ]
             )
         )
+    spelling_lexeme_sets = {
+        form_unit.lexemes
+        for unit in group.positive_units
+        for form_unit in unit.form_units
+    }
     for lexemes in lexeme_sets:
+        # NOTE: one spelling among several counts the mentions of its rarest word, so "well-being" adds the reports' mentions of the compound and not of "well"
+        mention_aggregate = func.min if lexemes in spelling_lexeme_sets else func.max
         is_unit_word = col(ReportSearchWord.lexeme) == any_(_get_lexeme_array(lexemes))
         columns.append(
             func.count()
@@ -470,7 +483,7 @@ def _get_found_words(
             .label(_get_word_column_label(lexemes, _FOUND_WORDS_KIND))
         )
         columns.append(
-            func.max(found_word.c.mention_count)
+            mention_aggregate(found_word.c.mention_count)
             .filter(is_unit_word)
             .label(_get_word_column_label(lexemes, _FOUND_MENTIONS_KIND))
         )
@@ -479,7 +492,9 @@ def _get_found_words(
     )
     if is_word_table_prefilter:
         plain_texts_to_unit = {
-            _get_plain_texts(unit): unit for unit in group.positive_units
+            _get_plain_texts(form_unit): form_unit
+            for unit in group.positive_units
+            for form_unit in get_form_units(unit)
         }
         for plain_texts, unit in plain_texts_to_unit.items():
             plain_lexeme_array = _get_plain_lexeme_array(unit)
@@ -508,6 +523,13 @@ def _get_found_words(
 def _get_plain_unit_match(
     unit: ReportSearchUnit, found_words: Subquery
 ) -> ColumnElement:
+    if unit.form_units != ():
+        return or_(
+            *[
+                _get_plain_unit_match(form_unit, found_words)
+                for form_unit in unit.form_units
+            ]
+        )
     plain_lexeme_array = _get_plain_lexeme_array(unit)
     plain_word = func.unnest(plain_lexeme_array).column_valued(_PLAIN_WORD_ALIAS)
     distinct_word_count = select(
@@ -1035,6 +1057,9 @@ def _get_title_match(unit: ReportSearchUnit, candidates: Subquery) -> ColumnElem
     return and_(
         candidates.c.title_tsv.op("@@")(get_report_search_unit_tsquery(unit)),
         *get_report_search_unit_text_filters(unit, candidates.c.title),
+        *get_report_search_unit_held_words_filters(
+            unit, candidates.c.title_tsv, candidates.c.title
+        ),
     )
 
 
@@ -1067,6 +1092,19 @@ def _get_unit_match(
     speech_report_filters: list[ColumnElement],
     is_word_row_read: bool,
 ) -> ColumnElement:
+    if unit.form_units != ():
+        return or_(
+            *[
+                _get_unit_match(
+                    form_unit,
+                    candidates,
+                    membership_ids,
+                    speech_report_filters,
+                    is_word_row_read,
+                )
+                for form_unit in unit.form_units
+            ]
+        )
     if not unit.is_paragraph_scoped:
         if is_word_row_read:
             return func.coalesce(
@@ -1234,12 +1272,72 @@ def _get_report_search_figures(max_character_count: int, is_word_row_read: bool)
     )
 
 
+# NOTE: how often a report holds one spelling: the positions of its rarest word, and none unless it holds them all
+def _get_spelling_position_count(
+    unit: ReportSearchUnit, candidates: Subquery, is_word_row_read: bool
+) -> ColumnElement:
+    if is_word_row_read:
+        is_spelling_found = func.coalesce(
+            candidates.c[_get_word_column_label(unit.lexemes, _FOUND_WORDS_KIND)],
+            _NO_FOUND_WORDS,
+        ) == len(unit.lexemes)
+        return case(
+            (
+                is_spelling_found,
+                candidates.c[
+                    _get_word_column_label(unit.lexemes, _FOUND_MENTIONS_KIND)
+                ],
+            ),
+            else_=_NO_POSITIONS,
+        )
+    found_lexeme = (
+        func.unnest(candidates.c.found)
+        .table_valued("lexeme", "positions", "weights")
+        .alias()
+    )
+    return (
+        select(
+            case(
+                (
+                    func.count() == len(unit.lexemes),
+                    func.min(func.cardinality(found_lexeme.c.positions)),
+                ),
+                else_=_NO_POSITIONS,
+            )
+        )
+        .select_from(found_lexeme)
+        .where(found_lexeme.c.lexeme == any_(_get_lexeme_array(unit.lexemes)))
+        .scalar_subquery()
+    )
+
+
+# NOTE: a checked spelling is stored under a stem other words share, so "organization" would count every organ a report mentions; it counts once, unless the title prints one of its words and so shows what the report is about
+def _get_capped_position_count(
+    unit: ReportSearchUnit, candidates: Subquery, is_word_row_read: bool
+) -> ColumnElement:
+    position_count = _get_spelling_position_count(unit, candidates, is_word_row_read)
+    if unit.terms[0].held_words_pattern == "":
+        return position_count
+    return case(
+        (_get_title_match(unit, candidates), position_count),
+        else_=func.least(position_count, _CHECKED_SPELLING_MENTION_LIMIT),
+    )
+
+
 def _get_position_count(
     unit: ReportSearchUnit,
     candidates: Subquery,
     lexeme_array: ColumnElement,
     is_word_row_read: bool,
 ) -> ColumnElement:
+    if unit.form_units != ():
+        return reduce(
+            lambda left, right: left + right,
+            [
+                _get_capped_position_count(form_unit, candidates, is_word_row_read)
+                for form_unit in unit.form_units
+            ],
+        )
     if not is_word_row_read:
         found_lexeme = (
             func.unnest(candidates.c.found)
@@ -1255,6 +1353,14 @@ def _get_position_count(
     if unit.lexemes == ():
         return literal(None)
     return candidates.c[_get_word_column_label(unit.lexemes, _FOUND_MENTIONS_KIND)]
+
+
+def _get_document_frequency(unit: ReportSearchUnit) -> ColumnElement:
+    return (
+        select(func.coalesce(func.min(ReportSearchWord.report_count), _NO_REPORTS))
+        .where(ReportSearchWord.lexeme == any_(_get_lexeme_array(unit.lexemes)))
+        .scalar_subquery()
+    )
 
 
 def _get_unit_score(
@@ -1276,10 +1382,13 @@ def _get_unit_score(
         (_get_title_match(unit, candidates), title_mention_bonus),
         else_=_NO_TITLE_BONUS,
     )
+    # NOTE: a word with several spellings is taken to be in as many reports as its commonest one
     document_frequency = (
-        select(func.coalesce(func.min(ReportSearchWord.report_count), _NO_REPORTS))
-        .where(ReportSearchWord.lexeme == any_(lexeme_array))
-        .scalar_subquery()
+        func.greatest(
+            *[_get_document_frequency(form_unit) for form_unit in unit.form_units]
+        )
+        if unit.form_units != ()
+        else _get_document_frequency(unit)
     )
     report_count = select(report_search_figures.c.report_count).scalar_subquery()
     mean_character_count = select(

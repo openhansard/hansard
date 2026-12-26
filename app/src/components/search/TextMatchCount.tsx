@@ -1,5 +1,6 @@
 import { TextWordFormsNote } from '@/components/search/TextWordFormsNote'
 import { NUMBER_LOCALE } from '@/constants/constants'
+import type { AddedSpellingsNotice } from '@/lib/spellingNotice'
 import type { ReactNode } from 'react'
 
 interface TextMatchCountProps {
@@ -10,6 +11,7 @@ interface TextMatchCountProps {
   pluralNoun: string
   hasWordFormsNote: boolean
   exactWord: string | undefined
+  addedSpellingsNotice: AddedSpellingsNotice | undefined
   sortControl: ReactNode
 }
 
@@ -21,6 +23,7 @@ export function TextMatchCount({
   pluralNoun,
   hasWordFormsNote,
   exactWord,
+  addedSpellingsNotice,
   sortControl,
 }: TextMatchCountProps) {
   const total = totalCount.toLocaleString(NUMBER_LOCALE)
@@ -42,7 +45,12 @@ export function TextMatchCount({
         )}
         {sortControl}
       </div>
-      {hasWordFormsNote && <TextWordFormsNote exactWord={exactWord} />}
+      {hasWordFormsNote && (
+        <TextWordFormsNote
+          exactWord={exactWord}
+          addedSpellingsNotice={addedSpellingsNotice}
+        />
+      )}
     </div>
   )
 }

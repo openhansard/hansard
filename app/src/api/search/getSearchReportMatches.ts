@@ -1,5 +1,6 @@
 import { apiGet } from '@/api/client'
 import type { ReportMatchData } from '@/api/search/getSearchReports'
+import type { AddedFormData } from '@/api/search/getSearchSpeeches'
 import { FIRST_PAGE, SEARCH_STALE_TIME } from '@/constants/constants'
 import type { SearchSort } from '@/constants/search/enums'
 import { buildQueryString } from '@/lib/utils'
@@ -33,6 +34,7 @@ export interface GetSearchReportMatchesResponse {
   has_next_page: boolean
   total_count: number
   is_total_capped: boolean
+  added_forms: AddedFormData[]
 }
 
 async function getSearchReportMatchesResponse(

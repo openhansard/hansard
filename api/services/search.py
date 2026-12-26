@@ -50,6 +50,7 @@ from middleware.search_slot import hold_search_slot
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.report_link import ReportLinkLineData
 from schemas.search import (
+    AddedFormData,
     ReportMatchData,
     ReportWordsMatchData,
     SearchDivisionsResponse,
@@ -67,6 +68,7 @@ from utils.search_query import (
     ReportSearchGroup,
     ReportSearchUnit,
     SearchQueryTerm,
+    get_added_forms,
     get_indexed_word_count,
     get_report_search_groups,
     get_report_search_websearch_queries,
@@ -1128,6 +1130,17 @@ def _get_rare_phrase_speeches(
     return first_speeches
 
 
+def _get_added_forms(query: str) -> list[AddedFormData]:
+    return [
+        AddedFormData(
+            typed_word=added_form.typed_word,
+            added_form=added_form.added_form,
+            is_added_form_more_common=added_form.is_added_form_more_common,
+        )
+        for added_form in get_added_forms(query)
+    ]
+
+
 def search_speeches(
     query: str,
     parliament_number: Optional[int],
@@ -1300,6 +1313,7 @@ def search_speeches(
             has_next_page=speech_page.is_next_page_available,
             total_count=min(speech_page.match_count, max_counted_matches),
             is_total_capped=speech_page.match_count > max_counted_matches,
+            added_forms=_get_added_forms(query),
         )
 
 
@@ -1397,6 +1411,7 @@ def search_reports(
             has_next_page=len(reports) > page_size and page < MAX_SEARCH_PAGE,
             total_count=min(match_count, _MAX_COUNTED_MATCHES),
             is_total_capped=match_count > _MAX_COUNTED_MATCHES,
+            added_forms=_get_added_forms(query),
         )
 
 
@@ -2219,6 +2234,7 @@ def search_report_matches(
                 has_next_page=False,
                 total_count=0,
                 is_total_capped=False,
+                added_forms=[],
             )
         matched = _get_report_match_ids(
             report_search_groups,
@@ -2279,6 +2295,7 @@ def search_report_matches(
             and page < MAX_SEARCH_PAGE,
             total_count=min(match_count, count_cap),
             is_total_capped=match_count > count_cap,
+            added_forms=_get_added_forms(query),
         )
 
 
@@ -2295,7 +2312,7 @@ def search_divisions(query: str, session: Session) -> SearchDivisionsResponse:
         )
         # NOTE: words that are all stop words leave no group, and find nothing as report search finds nothing
         if report_search_groups == ():
-            return SearchDivisionsResponse(report_slugs=[])
+            return SearchDivisionsResponse(report_slugs=[], added_forms=[])
         matched = _get_report_match_ids(
             report_search_groups,
             None,
@@ -2315,5 +2332,6 @@ def search_divisions(query: str, session: Session) -> SearchDivisionsResponse:
                 get_report_slug(report.report_id)
                 for report in CRUDReport(session).get_by_ids(matched.report_ids)
                 if not is_report_slug_taken_down(report.report_id)
-            ]
+            ],
+            added_forms=_get_added_forms(query),
         )

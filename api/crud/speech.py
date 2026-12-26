@@ -32,10 +32,12 @@ from utils.postgres_regexp import ALL_MATCHES_FLAG, CASE_INSENSITIVE_FLAG
 from utils.search_query import (
     ReportSearchUnit,
     SearchQueryTerm,
-    get_quoted_terms,
+    get_pattern_marked_terms,
     get_search_query_groups,
+    is_checked_spelling_in_query,
     is_distance_checked_in_query,
     is_hyphenated_word_in_query,
+    is_phrase_spelling_in_query,
     is_quote_or_punctuated_word_in_query,
     is_quoted_or_query,
     is_wildcard_word_in_query,
@@ -45,7 +47,7 @@ from utils.text_search import (
     HEADLINE_OPTIONS,
     TEXT_SEARCH_CONFIGURATION,
     get_all_matches_marked_text,
-    get_any_exact_form_filter,
+    get_any_marked_term_filter,
     get_any_word_headline,
     get_excluded_words_filters,
     get_headline,
@@ -544,6 +546,8 @@ class CRUDSpeech:
         # NOTE: a search inside a report list (a Ministry, an Act, an asker or one report) is ranked after filtering too, unless it has a non-ASCII character or a quote or punctuation inside a word, because the rum index walks every match of a broad word in rank order to keep the few inside the list, 127,000 buffers for minister under Health against 22,000 ranked after filtering; the exception keeps the index's order for covid-19 and 5,000, which differs from their <=> distance; Python counts ½, ² and ₂ as word characters while Postgres splits a word at them into a phrase, so minister OR 3½years changed page 1 under Health until any non-ASCII search kept the index's order
         # NOTE: a report type with a hyphenated word is ranked after filtering too, because Postgres reads the word as a phrase and the rum index returns a phrase's matches in an order that disagrees with their <=> distance, so without it the page would depend on the plan; other punctuation that Postgres also reads as a phrase (a comma in a number such as "5,000", an en dash, U+2011, "o'clock", "3.30pm") is not covered, and those pages keep the plan's order
         # NOTE: a quoted OR search is always ranked after filtering, because otherwise Postgres can scan the rum index with the whole query as its condition and the ranking query as its order, and for a quoted OR search rum 1.3.15 drops rows from that scan: "prime minister" OR "deputy prime minister" lost one from page 1
+        # NOTE: a hyphenated or two-word spelling beside another one is an OR with a phrase in it, so it is ranked after filtering for the same two reasons
+        # NOTE: a checked spelling is ranked by another query than it is matched by, which is the case rum drops rows from, so it is ranked after filtering too
         # NOTE: a distance connector or a wildcard word is always ranked after filtering, because the rum index returns phrase and prefix matches in an order that disagrees with their <=> distance; for govern /3 polici page 1 from the index shared no id with page 1 ranked after filtering
         # NOTE: a date range on plain words ranks from the index, because the range is a column of ix_speech_transcript_tsv_sitting_date_rum, so the planner can read a short range from that index and rank only its matches, or walk ix_speech_transcript_tsv_rum in rank order, through the range's years only, for a long one; on the desktop copy government from 1965 to 2026 read 420 buffers instead of 111,051 with the same page 1; quotes or punctuation inside a word keep ranking after filtering, because Postgres can read either as a phrase, and covid-19 and 5,000 came back from the index in a different order
         is_date_ranged = date_from is not None or date_to is not None
@@ -556,6 +560,8 @@ class CRUDSpeech:
                 and not is_quote_or_punctuated_word_in_query(query)
             )
             or is_quoted_or_query(query)
+            or is_phrase_spelling_in_query(query)
+            or is_checked_spelling_in_query(query)
             or is_distance_checked_in_query(query)
             or is_wildcard_word_in_query(query)
             or (report_type is not None and is_hyphenated_word_in_query(query))
@@ -1038,8 +1044,8 @@ class CRUDSpeech:
     def _get_id_to_headline(
         self, speech_ids: list[int], query: str, headline: ColumnElement
     ) -> dict[int, str]:
-        quoted_terms = get_quoted_terms(get_search_query_groups(query))
-        if quoted_terms != ():
+        marked_terms = get_pattern_marked_terms(get_search_query_groups(query))
+        if marked_terms != ():
             return get_id_to_quoted_term_headline(
                 self.session.exec(
                     select(
@@ -1052,7 +1058,7 @@ class CRUDSpeech:
                         ),
                     ).where(col(Speech.id).in_(speech_ids))
                 ).all(),
-                quoted_terms,
+                marked_terms,
             )
         statement = select(Speech.id, Speech.transcript, headline).where(
             col(Speech.id).in_(speech_ids)
@@ -1117,13 +1123,13 @@ class CRUDSpeech:
         ).where(report_speeches.c.transcript_tsv.op("@@")(tsquery))
         return list(self.session.exec(statement).all())
 
-    def get_all_transcripts_by_report_id_and_quoted_terms(
-        self, report_id: int, quoted_terms: tuple[SearchQueryTerm, ...]
+    def get_all_transcripts_by_report_id_and_marked_terms(
+        self, report_id: int, marked_terms: tuple[SearchQueryTerm, ...]
     ) -> list[str]:
         statement = (
             select(Speech.transcript)
             .where(Speech.report_id == report_id)
-            .where(get_any_exact_form_filter(quoted_terms, Speech.transcript))  # pyright: ignore[reportArgumentType]
+            .where(get_any_marked_term_filter(marked_terms, Speech.transcript))  # pyright: ignore[reportArgumentType]
         )
         return list(self.session.exec(statement).all())
 

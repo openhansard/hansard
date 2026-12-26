@@ -92,6 +92,7 @@ import {
   isQueryOnlyExcludedWords,
   isSearchBeforeSpacedWords,
 } from '@/lib/searchQuery'
+import { getAddedSpellingsNotice } from '@/lib/spellingNotice'
 import {
   getActTitle,
   getIsoDateYear,
@@ -644,6 +645,10 @@ export const Route = createFileRoute('/search')({
             hasWords={hasWords}
             hasWordFormsNote={hasWordFormsNote}
             exactWord={exactWord}
+            addedSpellingsNotice={getAddedSpellingsNotice(
+              words,
+              firstPage.added_forms
+            )}
             highlightWords={hasWords ? words : undefined}
             totalCount={firstPage.total_count}
             isTotalCapped={firstPage.is_total_capped}
@@ -743,6 +748,10 @@ export const Route = createFileRoute('/search')({
           hasWords={hasWords}
           hasWordFormsNote={hasWordFormsNote}
           exactWord={exactWord}
+          addedSpellingsNotice={getAddedSpellingsNotice(
+            words,
+            latestPage.added_forms
+          )}
           highlightWords={hasWords ? words : undefined}
           totalCount={latestPage.total_count}
           isTotalCapped={latestPage.is_total_capped}

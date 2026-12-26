@@ -152,6 +152,7 @@ def test_one_date_for_both_ends_and_a_stored_parliament_reach_the_search(
             has_next_page=False,
             total_count=0,
             is_total_capped=False,
+            added_forms=[],
         ),
     )
 

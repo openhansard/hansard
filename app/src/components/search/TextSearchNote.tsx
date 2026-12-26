@@ -1,24 +1,12 @@
+import type { SearchNoteLinkSearch } from '@/components/search/LinkSearchNote'
+import { LinkSearchNote } from '@/components/search/LinkSearchNote'
 import { AnalyticsEvent } from '@/constants/analytics/enums'
 import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
-import { SEARCH_WORDS_INPUT_ID } from '@/constants/search/constants'
 import { countEvent } from '@/lib/analytics'
 import { Link } from '@tanstack/react-router'
 
-function followNoteLink() {
-  countEvent(AnalyticsEvent.SEARCH_NOTE_LINK)
-  document.getElementById(SEARCH_WORDS_INPUT_ID)?.focus()
-}
-
 function followNotePageLink() {
   countEvent(AnalyticsEvent.SEARCH_NOTE_LINK)
-}
-
-interface SearchNoteLinkSearch {
-  q: string
-  from?: string
-  to?: string
-  person?: number
-  act?: string
 }
 
 type TextSearchNoteProps = { linkLabel: string } & (
@@ -62,16 +50,7 @@ export function TextSearchNote({
         </Link>
       )
     }
-    return (
-      <Link
-        to="/search"
-        search={(previous) => ({ ...previous, ...linkSearch })}
-        onClick={followNoteLink}
-        className={UNDERLINED_LINK_CLASS_NAME}
-      >
-        {linkLabel}
-      </Link>
-    )
+    return <LinkSearchNote linkLabel={linkLabel} linkSearch={linkSearch} />
   }
 
   return <p className="text-muted-foreground text-sm">{renderLink()}</p>

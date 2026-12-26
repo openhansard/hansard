@@ -43,6 +43,12 @@ export interface SpeechMatchData {
   report_links: ReportLinkLineData[]
 }
 
+export interface AddedFormData {
+  typed_word: string
+  added_form: string
+  is_added_form_more_common: boolean
+}
+
 export interface GetSearchSpeechesResponse {
   results: SpeechMatchData[]
   page: number
@@ -50,6 +56,7 @@ export interface GetSearchSpeechesResponse {
   has_next_page: boolean
   total_count: number
   is_total_capped: boolean
+  added_forms: AddedFormData[]
 }
 
 async function getSearchSpeechesResponse(

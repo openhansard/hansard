@@ -10,6 +10,7 @@ import {
   hasSearchOperatorWord,
   isQueryOnlyExcludedWords,
   isSearchBeforeSpacedWords,
+  replaceUnquotedWords,
 } from '@/lib/searchQuery'
 import { describe, expect, it } from 'vitest'
 
@@ -502,4 +503,24 @@ describe('hasPlainWordOutsideQuotes', () => {
   ])('is false for %s', (query) => {
     expect(hasPlainWordOutsideQuotes(query)).toBe(false)
   })
+})
+
+describe('replaceUnquotedWords', () => {
+  const replacements = new Map([['center', '"center"']])
+
+  it.each([
+    ['center workers', '"center" workers'],
+    ['Center, workers', '"center", workers'],
+    ['(center OR hall) workers', '("center" OR hall) workers'],
+    ['“community center” center', '"community center" "center"'],
+  ])('replaces the word in %s', (query, replaced) => {
+    expect(replaceUnquotedWords(query, replacements)).toBe(replaced)
+  })
+
+  it.each(['"center"', '-center', '#center', 'centers', 'center*'])(
+    'leaves %s as typed',
+    (query) => {
+      expect(replaceUnquotedWords(query, replacements)).toBe(query)
+    }
+  )
 })
