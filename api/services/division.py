@@ -9,8 +9,10 @@ from crud.attendance import CRUDAttendance
 from crud.division import CRUDDivision
 from crud.division_party_count import CRUDDivisionPartyCount
 from crud.division_vote import CRUDDivisionVote
+from crud.membership import CRUDMembership
 from crud.minutes import CRUDMinutes
 from crud.minutes_division import CRUDMinutesDivision
+from crud.person import CRUDPerson
 from crud.report import CRUDReport
 from crud.speech import CRUDSpeech
 from database.division import Division
@@ -19,6 +21,7 @@ from database.person import Person
 from database.report import Report
 from enums import DivisionListStatus, DivisionVoteChoice, DivisionVoteListSource
 from exceptions.division import DivisionNotFoundException
+from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportTakenDownException
 from middleware.division_question import get_division_question_data
 from middleware.membership import get_membership_id_to_person
@@ -30,6 +33,8 @@ from schemas.division import (
     DivisionVoteData,
     GetAllDivisionsResponse,
     GetDivisionResponse,
+    GetPersonDivisionsResponse,
+    PersonDivisionData,
 )
 from utils.division_label import (
     DIVISION_RESULT_LINE_PATTERN,
@@ -394,4 +399,61 @@ def get_division(
             )
         ],
         minutes=_get_division_minutes_data(division.id, session),
+    )
+
+
+def _get_validated_person(person_id: int, session: Session) -> Person:
+    person = CRUDPerson(session).get(person_id)
+    if person is None:
+        raise PersonNotFoundException
+    return person
+
+
+# NOTE: the list the vote's panel shows, so a name only the minutes link gives no row beside a Hansard list
+def _get_division_id_to_person_vote(
+    person: Person, session: Session
+) -> dict[int, DivisionVote]:
+    person_votes = CRUDDivisionVote(session).get_all_by_membership_ids(
+        [
+            membership.id
+            for membership in CRUDMembership(session).get_all_by_person_id(person.id)
+        ]
+    )
+    division_ids_with_hansard_list = CRUDDivisionVote(
+        session
+    ).get_division_ids_by_division_ids_and_list_source(
+        sorted({vote.division_id for vote in person_votes}),
+        DivisionVoteListSource.HANSARD,
+    )
+    return {
+        vote.division_id: vote
+        for vote in person_votes
+        if vote.list_source == DivisionVoteListSource.HANSARD
+        or vote.division_id not in division_ids_with_hansard_list
+    }
+
+
+def get_person_divisions(
+    person_id: int, session: Session
+) -> GetPersonDivisionsResponse:
+    person = _get_validated_person(person_id, session)
+    division_id_to_vote = _get_division_id_to_person_vote(person, session)
+    divisions = CRUDDivision(session).get_all_by_ids_excluding_report_ids(
+        sorted(division_id_to_vote), get_taken_down_report_ids(session)
+    )
+    report_id_to_report = _get_report_id_to_report(divisions, session)
+    division_id_to_summary = _get_division_id_to_summary(
+        divisions, report_id_to_report, session
+    )
+    return GetPersonDivisionsResponse(
+        divisions=[
+            PersonDivisionData(
+                division=_get_division_data(
+                    division, report_id_to_report, division_id_to_summary[division.id]
+                ),
+                vote_choice=division_id_to_vote[division.id].vote_choice,
+            )
+            for division in divisions
+            if division_id_to_summary[division.id].is_names_listed
+        ]
     )

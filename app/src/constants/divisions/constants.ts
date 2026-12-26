@@ -39,6 +39,25 @@ export const UNCERTAIN_PARTY_NOTE =
 export const PAIRED_DEFINITION =
   'Two members agreed that neither would vote, so one could be away without changing the result. They were counted apart from Ayes, Noes, Abstentions, and Absent, and the number counts members, not pairs.'
 
+export const PERSON_DIVISIONS_NAME_SLOT = '{name}'
+
+export const PERSON_DIVISIONS_EMPTY_TITLE = 'Nothing found'
+
+export const PERSON_DIVISIONS_EMPTY_DESCRIPTION =
+  'The archive has no counted vote that names {name}.'
+
+export const PERSON_DIVISIONS_ERROR_TITLE = "Couldn't load counted votes"
+
+export const PERSON_DIVISIONS_ERROR_DESCRIPTION = 'Try again in a moment.'
+
+export const DIVISION_VOTE_CHOICE_LABELS: Record<DivisionVoteChoice, string> = {
+  [DivisionVoteChoice.AYE]: 'Aye',
+  [DivisionVoteChoice.NO]: 'No',
+  [DivisionVoteChoice.ABSTAIN]: 'Abstention',
+  [DivisionVoteChoice.ABSENT]: 'Absent',
+  [DivisionVoteChoice.PAIRED]: 'Paired',
+}
+
 export const DIVISION_SQUARES_PER_RUN = 10
 
 // Kept at _MAX_PAGE_SIZE in api/routers/division.py, the most one page can hold

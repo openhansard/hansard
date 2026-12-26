@@ -22,6 +22,10 @@ export enum PersonPutForwardFilter {
   PUT_FORWARD = 'put-forward',
 }
 
+export enum PersonDivisionsFilter {
+  VOTES = 'votes',
+}
+
 export enum SeatEventKind {
   VACATED = 'vacated',
   ENTERED = 'entered',

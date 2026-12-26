@@ -92,6 +92,20 @@ class CRUDDivision:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_by_ids_excluding_report_ids(
+        self, division_ids: list[int], excluded_report_ids: list[int]
+    ) -> list[Division]:
+        statement = (
+            select(Division)
+            .outerjoin(Report, col(Report.report_id) == col(Division.sprs_report_id))
+            .where(
+                col(Division.id).in_(division_ids),
+                *_get_division_filters(None, None, None, None, excluded_report_ids),
+            )
+            .order_by(col(Division.sitting_date).desc(), col(Division.id))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_all_report_ids(self) -> list[int]:
         statement = (
             select(Report.id)

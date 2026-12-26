@@ -24,6 +24,7 @@ LIST_PERSON_BILLS_DESCRIPTION = (
     "Bills whose readings or budget debates the person spoke in."
 )
 LIST_PERSON_PUT_FORWARD_DESCRIPTION = "Bills, motions, adjournment matters and petitions the person put before the House, newest first. Includes motions the person was only named on."
+LIST_PERSON_DIVISIONS_DESCRIPTION = "Counted votes naming the person, newest first. `vote_choice` shows how the record lists them, including absent or paired on older lists. This list excludes votes where names are missing or do not add up to the printed counts. It uses Hansard's list when the Votes and Proceedings also names members."
 LIST_SITTINGS_DESCRIPTION = (
     "Set at least one of `parliament_number`, `assembly_election_year`, or `year`."
 )

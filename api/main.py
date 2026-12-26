@@ -28,6 +28,7 @@ from routers import (
     parliament,
     person,
     person_bill,
+    person_division,
     person_office,
     person_put_forward,
     refresh,
@@ -95,6 +96,7 @@ app.include_router(search_count.router)
 app.include_router(person_bill.router)
 app.include_router(person_office.router)
 app.include_router(person_put_forward.router)
+app.include_router(person_division.router)
 app.include_router(act.router)
 app.include_router(office_ministry.router)
 app.include_router(organisation.router)

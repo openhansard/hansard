@@ -7,14 +7,14 @@ import {
 } from '@/constants/divisions/constants'
 import { DivisionVoteListSource } from '@/constants/divisions/enums'
 
-export interface DivisionTableRow {
-  division: DivisionData
+interface DivisionTableRow<TDivision extends DivisionData> {
+  division: TDivision
   label: string
 }
 
-export interface DivisionReportGroup {
+interface DivisionReportGroup<TDivision extends DivisionData> {
   key: string
-  rows: DivisionTableRow[]
+  rows: DivisionTableRow<TDivision>[]
 }
 
 function isSameReport(first: DivisionData, second: DivisionData): boolean {
@@ -26,13 +26,14 @@ function isSameReport(first: DivisionData, second: DivisionData): boolean {
 }
 
 // NOTE: a third reading on which every member voted as on the second takes one row with it. The API compares the names, so a pair with equal counts but different names keeps two rows.
-export function groupDivisionsByReport(
-  divisions: DivisionData[]
-): DivisionReportGroup[] {
-  const groups: DivisionReportGroup[] = []
+export function groupDivisionsByReport<TDivision extends DivisionData>(
+  divisions: TDivision[]
+): DivisionReportGroup<TDivision>[] {
+  const groups: DivisionReportGroup<TDivision>[] = []
   for (const [divisionIndex, division] of divisions.entries()) {
     const row = { division, label: division.label ?? UNNAMED_VOTE_LABEL }
-    const lastGroup: DivisionReportGroup | undefined = groups[groups.length - 1]
+    const lastGroup: DivisionReportGroup<TDivision> | undefined =
+      groups[groups.length - 1]
     const isReportContinued =
       divisionIndex > 0 && isSameReport(divisions[divisionIndex - 1], division)
     if (!isReportContinued) {

@@ -27,7 +27,7 @@ interface VoteTableReport {
 interface VoteTableRow {
   key: number
   label: ReactNode
-  counts: (number | null)[]
+  cells: ReactNode[]
 }
 
 export interface VoteTableGroup {
@@ -35,17 +35,19 @@ export interface VoteTableGroup {
   rows: VoteTableRow[]
 }
 
-interface VoteTableCountHead {
+interface VoteTableColumn {
   label: string
   // Shorter word for a phone, where the whole one stays for screen readers
   narrowLabel?: string
   narrowClassName: string
   wideClassName: string
+  // A column of words lines up on the left, where counts line up on the right
+  className?: string
 }
 
 interface TableVotesProps {
   groups: VoteTableGroup[]
-  countHeads: VoteTableCountHead[]
+  columns: VoteTableColumn[]
 }
 
 const HEAD_CLASS_NAME = 'h-auto py-1.5 pr-3 pl-0'
@@ -72,85 +74,89 @@ function renderTitle(report: VoteTableReport) {
   )
 }
 
-function renderCounts(row: VoteTableRow) {
-  return row.counts.map((count, countIndex) => (
-    <TableCell key={countIndex} className={COUNT_CELL_CLASS_NAME}>
-      {count?.toLocaleString(NUMBER_LOCALE)}
-    </TableCell>
-  ))
-}
-
-function renderNarrowGroup({ report, rows }: VoteTableGroup) {
-  return rows.map((row, rowIndex) => (
-    <TableRow key={row.key}>
-      <TableHead
-        scope="row"
-        className={cn(CELL_CLASS_NAME, 'text-foreground font-normal')}
-      >
-        {rowIndex === 0 && (
-          <>
-            {renderTitle(report)}
-            <span className="text-muted-foreground block">
-              {formatSittingDate(report.sitting_date)}
-            </span>
-          </>
-        )}
-        {row.label}
-      </TableHead>
-      {renderCounts(row)}
-    </TableRow>
-  ))
-}
-
-function renderWideGroup({ report, rows }: VoteTableGroup) {
-  return rows.map((row, rowIndex) => (
-    <TableRow key={row.key}>
-      {rowIndex === 0 && (
-        <>
-          <TableCell
-            rowSpan={rows.length}
-            className={cn(
-              CELL_CLASS_NAME,
-              'text-muted-foreground tabular-nums'
-            )}
-          >
-            {formatSittingDate(report.sitting_date)}
-          </TableCell>
-          <TableHead
-            scope="rowgroup"
-            rowSpan={rows.length}
-            className={cn(CELL_CLASS_NAME, 'h-auto')}
-          >
-            {renderTitle(report)}
-          </TableHead>
-        </>
-      )}
-      <TableCell className={CELL_CLASS_NAME}>{row.label}</TableCell>
-      {renderCounts(row)}
-    </TableRow>
-  ))
-}
-
-export function TableVotes({ groups, countHeads }: TableVotesProps) {
+export function TableVotes({ groups, columns }: TableVotesProps) {
   const { isMatching: isNarrow } = useMediaQuery(NARROW_DIVISIONS_MEDIA_QUERY)
 
-  function renderCountHead(countHead: VoteTableCountHead) {
+  function renderCells(row: VoteTableRow) {
+    return row.cells.map((cell, cellIndex) => (
+      <TableCell
+        key={columns[cellIndex].label}
+        className={cn(COUNT_CELL_CLASS_NAME, columns[cellIndex].className)}
+      >
+        {typeof cell === 'number' ? cell.toLocaleString(NUMBER_LOCALE) : cell}
+      </TableCell>
+    ))
+  }
+
+  function renderNarrowGroup({ report, rows }: VoteTableGroup) {
+    return rows.map((row, rowIndex) => (
+      <TableRow key={row.key}>
+        <TableHead
+          scope="row"
+          className={cn(CELL_CLASS_NAME, 'text-foreground font-normal')}
+        >
+          {rowIndex === 0 && (
+            <>
+              {renderTitle(report)}
+              <span className="text-muted-foreground block">
+                {formatSittingDate(report.sitting_date)}
+              </span>
+            </>
+          )}
+          {row.label}
+        </TableHead>
+        {renderCells(row)}
+      </TableRow>
+    ))
+  }
+
+  function renderWideGroup({ report, rows }: VoteTableGroup) {
+    return rows.map((row, rowIndex) => (
+      <TableRow key={row.key}>
+        {rowIndex === 0 && (
+          <>
+            <TableCell
+              rowSpan={rows.length}
+              className={cn(
+                CELL_CLASS_NAME,
+                'text-muted-foreground tabular-nums'
+              )}
+            >
+              {formatSittingDate(report.sitting_date)}
+            </TableCell>
+            <TableHead
+              scope="rowgroup"
+              rowSpan={rows.length}
+              className={cn(CELL_CLASS_NAME, 'h-auto')}
+            >
+              {renderTitle(report)}
+            </TableHead>
+          </>
+        )}
+        <TableCell className={CELL_CLASS_NAME}>{row.label}</TableCell>
+        {renderCells(row)}
+      </TableRow>
+    ))
+  }
+
+  function renderColumnHead(column: VoteTableColumn) {
     return (
       <TableHead
-        key={countHead.label}
+        key={column.label}
         scope="col"
         className={cn(
           COUNT_HEAD_CLASS_NAME,
-          isNarrow ? countHead.narrowClassName : countHead.wideClassName
+          isNarrow ? column.narrowClassName : column.wideClassName,
+          column.className
         )}
       >
-        {isNarrow && countHead.narrowLabel !== undefined ? (
+        {isNarrow && column.narrowLabel !== undefined ? (
           <>
-            <span aria-hidden="true">{countHead.narrowLabel}</span>
-            <span className="sr-only">{countHead.label}</span>
+            <span aria-hidden="true">{column.narrowLabel}</span>
+            <span className="sr-only">{column.label}</span>
           </>
         ) : (
-          countHead.label
+          column.label
         )}
       </TableHead>
     )
@@ -177,7 +183,7 @@ export function TableVotes({ groups, countHeads }: TableVotesProps) {
               </TableHead>
             </>
           )}
-          {countHeads.map(renderCountHead)}
+          {columns.map(renderColumnHead)}
         </TableRow>
       </TableHeader>
       <TableBody>

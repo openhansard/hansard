@@ -11,7 +11,7 @@ from crud.division_party_count import CRUDDivisionPartyCount
 from crud.division_vote import CRUDDivisionVote
 from crud.minutes import CRUDMinutes
 from crud.minutes_division import CRUDMinutesDivision
-from enums import MinutesStatus
+from enums import DivisionVoteListSource, MinutesStatus
 
 _EXCLUDED_REPORT_IDS = (7, 8)
 _DATE_FROM = date(2020, 1, 1)
@@ -161,6 +161,40 @@ def test_a_division_vote_read_runs_by_list_then_printed_order() -> None:
         "ORDER BY division_vote.list_source, division_vote.ordinal"
         in compiled_statement
     )
+
+
+def test_a_persons_vote_read_takes_every_membership_in_sql() -> None:
+    compiled_statement = _get_compiled_statement(
+        lambda session: CRUDDivisionVote(session).get_all_by_membership_ids([5, 6])
+    )
+
+    assert "division_vote.speaker_id IN (5, 6)" in compiled_statement
+
+
+def test_a_division_id_read_by_list_source_asks_for_one_list() -> None:
+    compiled_statement = _get_compiled_statement(
+        lambda session: CRUDDivisionVote(
+            session
+        ).get_division_ids_by_division_ids_and_list_source(
+            [5, 6], DivisionVoteListSource.HANSARD
+        )
+    )
+
+    assert "SELECT DISTINCT division_vote.division_id" in compiled_statement
+    assert "division_vote.division_id IN (5, 6)" in compiled_statement
+    assert "division_vote.list_source = 'HANSARD'" in compiled_statement
+
+
+def test_a_division_read_by_ids_leaves_out_taken_down_reports_newest_first() -> None:
+    compiled_statement = _get_compiled_statement(
+        lambda session: CRUDDivision(session).get_all_by_ids_excluding_report_ids(
+            [5, 6], list(_EXCLUDED_REPORT_IDS)
+        )
+    )
+
+    assert "division.id IN (5, 6)" in compiled_statement
+    assert "report.id IS NULL OR (report.id NOT IN (7, 8))" in compiled_statement
+    assert "ORDER BY division.sitting_date DESC, division.id" in compiled_statement
 
 
 def test_a_party_count_read_runs_by_list_choice_party_then_id() -> None:

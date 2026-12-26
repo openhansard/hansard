@@ -10,7 +10,7 @@ interface TableDissentsProps {
   dissents: DissentData[]
 }
 
-const COUNT_HEADS = [
+const COLUMNS = [
   { label: 'Dissents', narrowClassName: 'w-18', wideClassName: 'w-18' },
   {
     label: 'Abstentions',
@@ -26,7 +26,7 @@ function groupDissentsByReport(dissents: DissentData[]): VoteTableGroup[] {
     const row = {
       key: dissent.id,
       label: <SheetDissentVotes dissent={dissent} />,
-      counts: [dissent.dissent_count, dissent.abstention_count],
+      cells: [dissent.dissent_count, dissent.abstention_count],
     }
     const lastGroup: VoteTableGroup | undefined = groups[groups.length - 1]
     if (
@@ -44,5 +44,5 @@ function groupDissentsByReport(dissents: DissentData[]): VoteTableGroup[] {
 export function TableDissents({ dissents }: TableDissentsProps) {
   const groups = useMemo(() => groupDissentsByReport(dissents), [dissents])
 
-  return <TableVotes groups={groups} countHeads={COUNT_HEADS} />
+  return <TableVotes groups={groups} columns={COLUMNS} />
 }

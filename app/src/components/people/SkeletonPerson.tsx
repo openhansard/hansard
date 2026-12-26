@@ -3,6 +3,7 @@ import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import { ChartPersonRecord } from '@/components/people/ChartPersonRecord'
 import { SkeletonPersonBills } from '@/components/people/SkeletonPersonBills'
+import { SkeletonPersonDivisions } from '@/components/people/SkeletonPersonDivisions'
 import { SkeletonPersonPutForward } from '@/components/people/SkeletonPersonPutForward'
 import { SkeletonReportsBySitting } from '@/components/reports/SkeletonReportsBySitting'
 import { Button } from '@/components/ui/button'
@@ -20,17 +21,20 @@ import {
   FILTER_ALL,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
+import { COUNTED_VOTES_LABEL } from '@/constants/divisions/constants'
 import {
   SEARCH_QUESTIONS_LINK_LABEL,
   SEARCH_SPEECHES_LINK_LABEL,
 } from '@/constants/people/constants'
 import type {
   PersonBillsFilter,
+  PersonDivisionsFilter,
   PersonPutForwardFilter,
   PersonReportFilter,
 } from '@/constants/people/enums'
 import {
   PersonBillsFilter as BillsFilter,
+  PersonDivisionsFilter as DivisionsFilter,
   PersonPutForwardFilter as PutForwardFilter,
   PersonReportFilter as ReportFilter,
 } from '@/constants/people/enums'
@@ -44,7 +48,11 @@ const PERSON_SUMMARY_LINE_COUNT = 2
 interface SkeletonPersonProps {
   personId: number
   filter:
-    PersonReportFilter | PersonPutForwardFilter | PersonBillsFilter | undefined
+    | PersonReportFilter
+    | PersonPutForwardFilter
+    | PersonBillsFilter
+    | PersonDivisionsFilter
+    | undefined
   type: ReportType | undefined
   onChangeTab: (nextTab: string) => void
   onChangeType: (nextType: string) => void
@@ -125,6 +133,11 @@ export function SkeletonPerson({
                 <span className="max-sm:hidden">Bills spoken on</span>
                 <TextMutedCount count={undefined} isLoading />
               </TabsTrigger>
+              <TabsTrigger value={DivisionsFilter.VOTES}>
+                <span className="sm:hidden">Votes</span>
+                <span className="max-sm:hidden">{COUNTED_VOTES_LABEL}</span>
+                <TextMutedCount count={undefined} isLoading />
+              </TabsTrigger>
             </TabsList>
             {filter === undefined && (
               <Select value={type ?? FILTER_ALL} onValueChange={onChangeType}>
@@ -145,10 +158,10 @@ export function SkeletonPerson({
             {filter === PutForwardFilter.PUT_FORWARD && (
               <SkeletonPersonPutForward />
             )}
-            {filter !== BillsFilter.BILLS &&
-              filter !== PutForwardFilter.PUT_FORWARD && (
-                <SkeletonReportsBySitting />
-              )}
+            {filter === DivisionsFilter.VOTES && <SkeletonPersonDivisions />}
+            {(filter === undefined || filter === ReportFilter.ASKED) && (
+              <SkeletonReportsBySitting />
+            )}
           </TabsContent>
         </Tabs>
       </section>

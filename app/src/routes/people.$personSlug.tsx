@@ -3,6 +3,7 @@ import {
   useGetAllParliaments,
 } from '@/api/parliaments/getAllParliaments'
 import { getPersonQueryOptions, useGetPerson } from '@/api/people/getPerson'
+import { useGetPersonDivisions } from '@/api/people/getPersonDivisions'
 import {
   getPersonPrintedRangesQueryOptions,
   useGetPersonPrintedRanges,
@@ -17,10 +18,12 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import { ListPersonBillsByParliament } from '@/components/people/ListPersonBillsByParliament'
+import { ListPersonDivisionsByParliament } from '@/components/people/ListPersonDivisionsByParliament'
 import { ListPersonPutForwardByParliament } from '@/components/people/ListPersonPutForwardByParliament'
 import { ListPersonReports } from '@/components/people/ListPersonReports'
 import { NoticeErrorPerson } from '@/components/people/NoticeErrorPerson'
 import { NoticeErrorPersonBills } from '@/components/people/NoticeErrorPersonBills'
+import { NoticeErrorPersonDivisions } from '@/components/people/NoticeErrorPersonDivisions'
 import { NoticeErrorPersonPutForward } from '@/components/people/NoticeErrorPersonPutForward'
 import { NoticeErrorPersonReports } from '@/components/people/NoticeErrorPersonReports'
 import { NoticeNotFoundPerson } from '@/components/people/NoticeNotFoundPerson'
@@ -28,6 +31,7 @@ import { PopoverSittingMember } from '@/components/people/PopoverSittingMember'
 import { SectionPersonRecord } from '@/components/people/SectionPersonRecord'
 import { SkeletonPerson } from '@/components/people/SkeletonPerson'
 import { SkeletonPersonBills } from '@/components/people/SkeletonPersonBills'
+import { SkeletonPersonDivisions } from '@/components/people/SkeletonPersonDivisions'
 import { SkeletonPersonPutForward } from '@/components/people/SkeletonPersonPutForward'
 import { TextHandAliasNoteMarker } from '@/components/people/TextHandAliasNoteMarker'
 import { TextPersonSummary } from '@/components/people/TextPersonSummary'
@@ -44,6 +48,7 @@ import {
 } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { FILTER_ALL, LOWEST_PERSON_ID } from '@/constants/constants'
+import { COUNTED_VOTES_LABEL } from '@/constants/divisions/constants'
 import {
   PERSON_ID_TO_HAND_ALIAS_NOTE,
   SEARCH_QUESTIONS_LINK_LABEL,
@@ -52,6 +57,7 @@ import {
 } from '@/constants/people/constants'
 import {
   PersonBillsFilter,
+  PersonDivisionsFilter,
   PersonPutForwardFilter,
   PersonReportFilter,
 } from '@/constants/people/enums'
@@ -91,6 +97,7 @@ const personSearchSchema = z.object({
       z.enum(PersonReportFilter),
       z.enum(PersonPutForwardFilter),
       z.enum(PersonBillsFilter),
+      z.enum(PersonDivisionsFilter),
     ])
     .optional()
     .catch(undefined),
@@ -142,6 +149,7 @@ export const Route = createFileRoute('/people/$personSlug')({
           )
         : undefined
     const putForward = useGetPersonPutForward({ person_id: personId })
+    const divisions = useGetPersonDivisions({ person_id: personId })
     const canonicalSlug = person.data?.person_slug
     useDocumentTitle(
       person.data &&
@@ -186,6 +194,10 @@ export const Route = createFileRoute('/people/$personSlug')({
       void putForward.refetch()
     }
 
+    function retryDivisions() {
+      void divisions.refetch()
+    }
+
     function changeTab(nextTab: string) {
       void navigate({
         to: '/people/$personSlug',
@@ -217,6 +229,9 @@ export const Route = createFileRoute('/people/$personSlug')({
         return PersonPutForwardFilter.PUT_FORWARD
       }
       if (nextTab === PersonBillsFilter.BILLS) return PersonBillsFilter.BILLS
+      if (nextTab === PersonDivisionsFilter.VOTES) {
+        return PersonDivisionsFilter.VOTES
+      }
       return undefined
     }
 
@@ -300,6 +315,24 @@ export const Route = createFileRoute('/people/$personSlug')({
             legislativeAssemblies
           )}
           legislativeAssemblies={legislativeAssemblies}
+          personName={personName}
+        />
+      )
+    }
+
+    function renderDivisions(personName: string) {
+      if (divisions.isLoadingError) {
+        return (
+          <NoticeErrorPersonDivisions
+            onRetry={retryDivisions}
+            isRetrying={divisions.isRefetching}
+          />
+        )
+      }
+      if (divisions.data === undefined) return <SkeletonPersonDivisions />
+      return (
+        <ListPersonDivisionsByParliament
+          personDivisions={divisions.data.divisions}
           personName={personName}
         />
       )
@@ -494,6 +527,14 @@ export const Route = createFileRoute('/people/$personSlug')({
                     }
                   />
                 </TabsTrigger>
+                <TabsTrigger value={PersonDivisionsFilter.VOTES}>
+                  <span className="sm:hidden">Votes</span>
+                  <span className="max-sm:hidden">{COUNTED_VOTES_LABEL}</span>
+                  <TextMutedCount
+                    count={divisions.data?.divisions.length}
+                    isLoading={divisions.isLoading}
+                  />
+                </TabsTrigger>
               </TabsList>
               {filter === undefined && (
                 <Select value={type ?? FILTER_ALL} onValueChange={changeType}>
@@ -533,6 +574,9 @@ export const Route = createFileRoute('/people/$personSlug')({
             </TabsContent>
             <TabsContent value={PersonBillsFilter.BILLS}>
               {renderBills(data.canonical_name)}
+            </TabsContent>
+            <TabsContent value={PersonDivisionsFilter.VOTES}>
+              {renderDivisions(data.canonical_name)}
             </TabsContent>
           </Tabs>
         </section>

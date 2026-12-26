@@ -1,8 +1,13 @@
 import pytest
+from fastapi import status
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 
 from exceptions.base import ERRORS, ErrorCode
+from exceptions.person import PersonNotFoundException
 from main import app
+from schemas.division import GetPersonDivisionsResponse
+from services import division as division_service
 from settings import settings
 
 _DIVISION_SETTING_NAME = "is_division_endpoint_enabled"
@@ -35,3 +40,40 @@ def test_a_query_parameter_cannot_turn_a_division_or_minutes_endpoint_on(
     response = TestClient(app).get(path, params={setting_name: "true"})
 
     assert response.status_code == ERRORS[ErrorCode.ENDPOINT_NOT_FOUND].status_code
+
+
+def _get_no_person_divisions(
+    person_id: int, session: Session
+) -> GetPersonDivisionsResponse:
+    return GetPersonDivisionsResponse(divisions=[])
+
+
+def _raise_person_not_found(
+    person_id: int, session: Session
+) -> GetPersonDivisionsResponse:
+    raise PersonNotFoundException
+
+
+def test_a_persons_recorded_votes_answer_with_the_whole_list(
+    api_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        division_service, "get_person_divisions", _get_no_person_divisions
+    )
+
+    response = api_client.get("/people/1/divisions")
+
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == {"divisions": []}
+
+
+def test_the_recorded_votes_of_an_unknown_person_answer_not_found(
+    api_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        division_service, "get_person_divisions", _raise_person_not_found
+    )
+
+    response = api_client.get("/people/1/divisions")
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND

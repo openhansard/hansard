@@ -115,3 +115,12 @@ class GetDivisionResponse(BaseModel):
     votes: list[DivisionVoteData]
     party_counts: list[DivisionPartyCountData]
     minutes: Optional[DivisionMinutesData]
+
+
+class PersonDivisionData(BaseModel):
+    division: DivisionData
+    vote_choice: DivisionVoteChoice
+
+
+class GetPersonDivisionsResponse(BaseModel):
+    divisions: list[PersonDivisionData]

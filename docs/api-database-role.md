@@ -79,7 +79,7 @@ GRANT SELECT ON attached_file, attached_file_pointer, attached_file_address_chec
 Check as `hansard_api`: `SELECT count(*) FROM attached_file_pointer;`.
 
 ### Votes and minutes
-Requires migrations `7b1f3c9a2e40`, `3e8a6d15c2f7`, `c41b7e2f9a06`, and `5fa92d0e8b13` (re-parented when they land) and the five `apply_*` scripts. Every report page (`GET /reports/{report_slug}`) and `GET /divisions` (released 3 Dec 2026) read these tables; `GET /divisions/{report_slug}/{division_number}` and `GET /minutes` read them too, while `IS_DIVISION_ENDPOINT_ENABLED` and `IS_MINUTES_ENDPOINT_ENABLED` are `"true"`, as in `.do/app.yaml`. In place on production as of 11 December 2026.
+Requires migrations `7b1f3c9a2e40`, `3e8a6d15c2f7`, `c41b7e2f9a06`, and `5fa92d0e8b13` (re-parented when they land) and the five `apply_*` scripts. Every report page (`GET /reports/{report_slug}`), `GET /divisions` (released 3 Dec 2026) and every person's page (`GET /people/{person_id}/divisions`) read these tables; `GET /divisions/{report_slug}/{division_number}` and `GET /minutes` read them too, while `IS_DIVISION_ENDPOINT_ENABLED` and `IS_MINUTES_ENDPOINT_ENABLED` are `"true"`, as in `.do/app.yaml`. In place on production as of 11 December 2026.
 ```sql
 GRANT SELECT ON division, division_vote, division_party_count, minutes_division TO hansard_api;
 GRANT SELECT (id, sitting_date, printed_label, printed_parliament, file_url, archive_timestamp, file_format, status) ON minutes TO hansard_api;

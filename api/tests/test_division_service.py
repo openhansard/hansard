@@ -11,6 +11,7 @@ from database.minutes import Minutes
 from database.minutes_division import MinutesDivision
 from database.person import Person
 from database.report import Report
+from database.speaker import Speaker
 from database.speech import Speech
 from enums import (
     DivisionCountSource,
@@ -23,6 +24,7 @@ from enums import (
     ReportType,
 )
 from exceptions.division import DivisionNotFoundException
+from exceptions.person import PersonNotFoundException
 from exceptions.report import ReportTakenDownException
 from middleware import takedown
 from schemas.division import GetAllDivisionsResponse, GetDivisionResponse
@@ -40,6 +42,7 @@ _UNKNOWN_DIVISION_NUMBER = 99
 _DIVISION_NUMBER = 1
 _LINKED_MEMBERSHIP_ID = 40
 _LINKED_PERSON_ID = 7
+_UNKNOWN_PERSON_ID = 8
 
 
 def _get_report(row_id: int, report_key: str) -> Report:
@@ -193,6 +196,21 @@ class _World:
                     if division.sprs_report_id in sprs_report_ids
                 ]
 
+            def get_all_by_ids_excluding_report_ids(
+                self, division_ids: list[int], excluded_report_ids: list[int]
+            ) -> list[Division]:
+                excluded_sprs_report_ids = [
+                    report.report_id
+                    for report in world.reports.values()
+                    if report.id in excluded_report_ids
+                ]
+                return [
+                    division
+                    for division in world.divisions
+                    if division.id in division_ids
+                    and division.sprs_report_id not in excluded_sprs_report_ids
+                ]
+
             def get_all_filtered(
                 self,
                 parliament_number: Optional[int],
@@ -243,6 +261,49 @@ class _World:
             ) -> list[DivisionVote]:
                 return [
                     vote for vote in world.votes if vote.division_id in division_ids
+                ]
+
+            def get_all_by_membership_ids(
+                self, membership_ids: list[int]
+            ) -> list[DivisionVote]:
+                return [
+                    vote for vote in world.votes if vote.speaker_id in membership_ids
+                ]
+
+            def get_division_ids_by_division_ids_and_list_source(
+                self, division_ids: list[int], list_source: DivisionVoteListSource
+            ) -> set[int]:
+                return {
+                    vote.division_id
+                    for vote in world.votes
+                    if vote.division_id in division_ids
+                    and vote.list_source == list_source
+                }
+
+        class _FakePerson:
+            def __init__(self, session: Session):
+                pass
+
+            def get(self, person_id: int) -> Optional[Person]:
+                if person_id != _LINKED_PERSON_ID:
+                    return None
+                return Person(id=person_id, canonical_name="Linked Member")
+
+        class _FakeMembership:
+            def __init__(self, session: Session):
+                pass
+
+            def get_all_by_person_id(self, person_id: int) -> list[Speaker]:
+                return [
+                    Speaker(
+                        id=_LINKED_MEMBERSHIP_ID,
+                        name="Linked Member",
+                        party="PAP",
+                        parliament_number=1,
+                        is_legislative_assembly=False,
+                        is_member=True,
+                        person_id=person_id,
+                    )
                 ]
 
         class _FakeSpeech:
@@ -314,6 +375,8 @@ class _World:
             ("CRUDReport", _FakeReport),
             ("CRUDDivisionVote", _FakeVote),
             ("CRUDSpeech", _FakeSpeech),
+            ("CRUDPerson", _FakePerson),
+            ("CRUDMembership", _FakeMembership),
             ("CRUDAttendance", _FakeAttendance),
             ("CRUDDivisionPartyCount", _FakePartyCount),
             ("CRUDMinutesDivision", _FakeMinutesDivision),
@@ -488,6 +551,113 @@ def test_a_list_row_without_a_report_has_no_slug_or_title(world: _World) -> None
     assert divisions[2].report_slug is None
     assert divisions[2].report_title is None
     assert divisions[0].report_slug == "visible"
+
+
+def _get_vote(
+    division_id: int,
+    vote_choice: DivisionVoteChoice,
+    list_source: DivisionVoteListSource,
+    membership_id: Optional[int] = _LINKED_MEMBERSHIP_ID,
+) -> DivisionVote:
+    return DivisionVote(
+        id=0,
+        ordinal=1,
+        printed_name="Mr Linked",
+        vote_choice=vote_choice,
+        list_source=list_source,
+        party="PAP",
+        is_party_uncertain=False,
+        division_id=division_id,
+        speaker_id=membership_id,
+    )
+
+
+def _get_person_votes() -> list[tuple[int, DivisionVoteChoice]]:
+    return [
+        (person_division.division.id, person_division.vote_choice)
+        for person_division in division_service.get_person_divisions(
+            _LINKED_PERSON_ID,
+            None,  # type: ignore[arg-type]
+        ).divisions
+    ]
+
+
+def test_a_persons_votes_carry_how_each_list_names_them(world: _World) -> None:
+    world.votes.append(
+        _get_vote(
+            _TAKEN_DOWN_DIVISION_ID,
+            DivisionVoteChoice.ABSENT,
+            DivisionVoteListSource.MINUTES,
+        )
+    )
+
+    assert _get_person_votes() == [
+        (_VISIBLE_DIVISION_ID, DivisionVoteChoice.AYE),
+        (_TAKEN_DOWN_DIVISION_ID, DivisionVoteChoice.ABSENT),
+    ]
+
+
+def test_a_persons_votes_leave_out_a_taken_down_report(world: _World) -> None:
+    world.votes.append(
+        _get_vote(
+            _TAKEN_DOWN_DIVISION_ID,
+            DivisionVoteChoice.NO,
+            DivisionVoteListSource.HANSARD,
+        )
+    )
+    world.take_down("hidden")
+
+    assert _get_person_votes() == [(_VISIBLE_DIVISION_ID, DivisionVoteChoice.AYE)]
+
+
+def test_a_persons_vote_with_two_lists_is_the_one_hansard_prints(
+    world: _World,
+) -> None:
+    world.votes.append(
+        _get_vote(
+            _VISIBLE_DIVISION_ID,
+            DivisionVoteChoice.NO,
+            DivisionVoteListSource.MINUTES,
+        )
+    )
+
+    assert _get_person_votes() == [(_VISIBLE_DIVISION_ID, DivisionVoteChoice.AYE)]
+
+
+def test_a_name_only_the_minutes_link_is_left_out_beside_a_hansard_list(
+    world: _World,
+) -> None:
+    world.votes = [
+        _get_vote(
+            _VISIBLE_DIVISION_ID,
+            DivisionVoteChoice.AYE,
+            DivisionVoteListSource.HANSARD,
+            membership_id=None,
+        ),
+        _get_vote(
+            _VISIBLE_DIVISION_ID,
+            DivisionVoteChoice.AYE,
+            DivisionVoteListSource.MINUTES,
+        ),
+    ]
+
+    assert _get_person_votes() == []
+
+
+def test_a_persons_votes_leave_out_a_list_that_disagrees_with_the_counts(
+    world: _World,
+) -> None:
+    world.divisions[0].list_status = DivisionListStatus.COUNTS_DISAGREE
+
+    assert _get_person_votes() == []
+
+
+def test_votes_of_an_unknown_person_raise_not_found(world: _World) -> None:
+    with pytest.raises(PersonNotFoundException):
+        division_service.get_person_divisions(
+            _UNKNOWN_PERSON_ID,
+            None,  # type: ignore[arg-type]
+        )
 
 
 def test_no_response_model_carries_a_field_the_plan_keeps_back() -> None:
