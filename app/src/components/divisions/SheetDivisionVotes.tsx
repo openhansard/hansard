@@ -94,7 +94,7 @@ export function SheetDivisionVotes({
             {label}, {formatSittingDate(division.sitting_date)}
           </SheetDescription>
         </SheetHeader>
-        <div className="@container overflow-y-auto px-4 pt-4 pb-5">
+        <div className="@container [scrollbar-gutter:stable] overflow-y-auto px-4 pt-4 pb-5">
           {renderVotes()}
         </div>
       </SheetContent>
