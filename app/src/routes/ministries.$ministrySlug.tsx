@@ -5,8 +5,10 @@ import { ButtonCopyFeedLink } from '@/components/layout/ButtonCopyFeedLink'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BreadcrumbMinistry } from '@/components/ministries/BreadcrumbMinistry'
 import { ChartMinistry } from '@/components/ministries/ChartMinistry'
+import { ListMinistryBudgetHeads } from '@/components/ministries/ListMinistryBudgetHeads'
 import { ListMinistryReports } from '@/components/ministries/ListMinistryReports'
 import { ListMinistrySeeAlso } from '@/components/ministries/ListMinistrySeeAlso'
 import { NoticeErrorMinistry } from '@/components/ministries/NoticeErrorMinistry'
@@ -18,12 +20,17 @@ import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { FILTER_ALL } from '@/constants/constants'
 import {
   FORMER_LABEL,
+  MINISTRY_BUDGET_DEBATES_LABEL,
   MINISTRY_QUESTIONS_HEADING,
+  MINISTRY_REPORTS_HEADING,
   MINISTRY_SEARCH_LINK_TEXT,
   MINISTRY_TITLE_SUFFIX,
 } from '@/constants/ministries/constants'
+import { MinistryList } from '@/constants/ministries/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useFeedLink } from '@/hooks/useFeedLink'
 import {
@@ -36,6 +43,7 @@ import { useEffect } from 'react'
 import { z } from 'zod'
 
 const ministrySearchSchema = z.object({
+  list: z.enum(MinistryList).optional().catch(undefined),
   person: z.coerce.number().int().min(1).optional().catch(undefined),
 })
 
@@ -43,7 +51,7 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
   validateSearch: ministrySearchSchema,
   component: function PageMinistry() {
     const { ministrySlug } = Route.useParams()
-    const { person } = Route.useSearch()
+    const { list, person } = Route.useSearch()
     const navigate = useNavigate()
     const ministry = useGetMinistry({ ministrySlug })
     const parliaments = useGetAllParliaments()
@@ -52,6 +60,7 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
         ? { ministrySlug: ministry.data.slug }
         : undefined
     )
+    const questionCount = questions.data?.pages[0].total_count
     const canonicalSlug = ministry.data?.slug
     const feedPath =
       ministry.data?.is_ministry_with_questions && !ministry.data.is_former
@@ -89,15 +98,23 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
       void questions.fetchNextPage()
     }
 
+    function changeTab(nextTab: string) {
+      void navigate({
+        to: '/ministries/$ministrySlug',
+        params: { ministrySlug },
+        search: (previous) => ({
+          ...previous,
+          list:
+            nextTab === MinistryList.BUDGET_DEBATES
+              ? MinistryList.BUDGET_DEBATES
+              : undefined,
+        }),
+        resetScroll: false,
+      })
+    }
+
     function renderQuestions(ministryName: string) {
-      if (questions.isLoading) {
-        return (
-          <>
-            <Skeleton className="h-5 w-24" />
-            <SkeletonReportsBySitting />
-          </>
-        )
-      }
+      if (questions.isLoading) return <SkeletonReportsBySitting />
       if (questions.isLoadingError || !questions.data) {
         return (
           <NoticeErrorMinistryReports
@@ -106,23 +123,25 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
           />
         )
       }
-      const [firstPage] = questions.data.pages
       return (
-        <>
-          {firstPage.total_count > 0 && (
-            <p className="text-muted-foreground text-sm">
-              {formatCount(firstPage.total_count, 'question', 'questions')}
-            </p>
-          )}
-          <ListMinistryReports
-            reports={questions.data.pages.flatMap((page) => page.reports)}
-            ministryName={ministryName}
-            hasNextPage={questions.hasNextPage}
-            isFetchingNextPage={questions.isFetchingNextPage}
-            isFetchNextPageError={questions.isFetchNextPageError}
-            onLoadMore={loadMoreQuestions}
-          />
-        </>
+        <ListMinistryReports
+          reports={questions.data.pages.flatMap((page) => page.reports)}
+          ministryName={ministryName}
+          hasNextPage={questions.hasNextPage}
+          isFetchingNextPage={questions.isFetchingNextPage}
+          isFetchNextPageError={questions.isFetchNextPageError}
+          onLoadMore={loadMoreQuestions}
+        />
+      )
+    }
+
+    function renderQuestionCount() {
+      if (questions.isLoading) return <Skeleton className="h-5 w-24" />
+      if (!questionCount) return null
+      return (
+        <p className="text-muted-foreground text-sm">
+          {formatCount(questionCount, 'question', 'questions')}
+        </p>
       )
     }
 
@@ -145,6 +164,10 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
     }
 
     const { data } = ministry
+    // NOTE: API answers are cached for an hour, so just after a release one can arrive without budget_heads
+    const budgetHeads = data.budget_heads ?? []
+    const hasTabs = budgetHeads.length > 0
+    const isBudgetTab = hasTabs && list === MinistryList.BUDGET_DEBATES
 
     return (
       <div className="space-y-8">
@@ -177,19 +200,59 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
         </div>
         {data.is_ministry_with_questions && (
           <section aria-labelledby="questions" className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
               <HeadingSection
                 id="questions"
-                name={MINISTRY_QUESTIONS_HEADING}
+                name={
+                  hasTabs
+                    ? MINISTRY_REPORTS_HEADING
+                    : MINISTRY_QUESTIONS_HEADING
+                }
                 headingClassName="font-serif text-xl lg:text-2xl"
               />
-              <Button asChild variant="link" size="sm">
-                <Link to="/search" search={{ ministry: data.slug }}>
-                  {MINISTRY_SEARCH_LINK_TEXT}
-                </Link>
-              </Button>
+              {!isBudgetTab && (
+                <Button asChild variant="link" size="sm">
+                  <Link to="/search" search={{ ministry: data.slug }}>
+                    {MINISTRY_SEARCH_LINK_TEXT}
+                  </Link>
+                </Button>
+              )}
             </div>
-            {renderQuestions(data.name)}
+            {hasTabs ? (
+              <Tabs
+                value={list ?? FILTER_ALL}
+                onValueChange={changeTab}
+                className="gap-4"
+              >
+                <TabsList
+                  variant="line"
+                  className="flex-wrap group-data-[orientation=horizontal]/tabs:h-auto"
+                >
+                  <TabsTrigger value={FILTER_ALL}>
+                    {MINISTRY_QUESTIONS_HEADING}
+                    <TextMutedCount
+                      count={questionCount}
+                      isLoading={questions.isLoading}
+                    />
+                  </TabsTrigger>
+                  <TabsTrigger value={MinistryList.BUDGET_DEBATES}>
+                    {MINISTRY_BUDGET_DEBATES_LABEL}
+                    <TextMutedCount count={budgetHeads.length} />
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value={FILTER_ALL}>
+                  {renderQuestions(data.name)}
+                </TabsContent>
+                <TabsContent value={MinistryList.BUDGET_DEBATES}>
+                  <ListMinistryBudgetHeads budgetHeads={budgetHeads} />
+                </TabsContent>
+              </Tabs>
+            ) : (
+              <>
+                {renderQuestionCount()}
+                {renderQuestions(data.name)}
+              </>
+            )}
           </section>
         )}
       </div>

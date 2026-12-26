@@ -75,6 +75,7 @@ from schemas.coverage import GetCoverageResponse
 from schemas.office import (
     GetAllMinistriesResponse,
     GetMinistryResponse,
+    MinistryBudgetHeadData,
     MinistryIndexEntryData,
     MinistryIndexHolderData,
     MinistryIndexRenameData,
@@ -3342,6 +3343,7 @@ _SEE_ALSO_HEADING = "See also"
 _MINISTRY_SEARCH_LINK_TEXT = "Search questions to this ministry"
 _MINISTRY_PARAMETER = "ministry"
 _MINISTRY_REPORTS_HEADING = "Questions"
+_MINISTRY_BUDGET_HEADS_HEADING = "Budget debates"
 _QUESTION_NOUN = "question"
 _QUESTIONS_NOUN = "questions"
 _ALL_MINISTRY_REPORTS_PAGE_SIZE = 1_000_000
@@ -4020,6 +4022,18 @@ def _get_ministry_report_lines(
     ]
 
 
+def _get_ministry_budget_head_item_html(budget_head: MinistryBudgetHeadData) -> str:
+    title = get_budget_title(budget_head.financial_year)
+    date_links_html = _get_budget_debate_links_html(budget_head.debates)
+    if budget_head.head_code is None:
+        return _get_budget_row_html(title, date_links_html)
+    head_link_html = _get_link_html(
+        get_budget_head_path(budget_head.financial_year, budget_head.head_code), title
+    )
+    head_text = _get_budget_heads_text([budget_head.head_code])
+    return f"{head_link_html}<br>{escape(head_text)}{_BUDGET_PART_SEPARATOR}{date_links_html}"
+
+
 def _get_ministry_html(
     response: GetMinistryResponse, reports: list[MinistryReportData]
 ) -> str:
@@ -4032,6 +4046,13 @@ def _get_ministry_html(
             *_get_ministry_lane_lines(response),
             *_get_ministry_see_also_lines(response),
             *_get_ministry_report_lines(response, reports),
+            *_get_budget_list_lines(
+                _MINISTRY_BUDGET_HEADS_HEADING,
+                [
+                    _get_ministry_budget_head_item_html(budget_head)
+                    for budget_head in response.budget_heads
+                ],
+            ),
             "</main>",
         ]
     )

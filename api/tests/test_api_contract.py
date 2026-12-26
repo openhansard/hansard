@@ -320,6 +320,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_MINISTRY_INTERFACES_FILE}::MinistryPageHolderData",
     ),
     (
+        "MinistryBudgetHeadData",
+        f"{_MINISTRY_INTERFACES_FILE}::MinistryBudgetHeadData",
+    ),
+    (
         "GetMinistryReportsResponse",
         f"{_MINISTRY_REPORTS_INTERFACES_FILE}::GetMinistryReportsResponse",
     ),

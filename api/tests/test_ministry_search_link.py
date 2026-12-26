@@ -35,6 +35,7 @@ def _get_ministry_response(is_ministry_with_questions: bool) -> GetMinistryRespo
         see_also=[],
         holders=[],
         is_ministry_with_questions=is_ministry_with_questions,
+        budget_heads=[],
     )
 
 

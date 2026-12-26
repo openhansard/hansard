@@ -1,3 +1,4 @@
+import type { BudgetDebateData } from '@/api/budgets/getBudget'
 import { apiGet } from '@/api/client'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import type { MinistrySeeAlsoDirection } from '@/constants/offices/enums'
@@ -32,6 +33,12 @@ export interface MinistryPageHolderData {
   memberships: PersonPrintedRangesMembershipData[]
 }
 
+export interface MinistryBudgetHeadData {
+  financial_year: number
+  head_code: string | null
+  debates: BudgetDebateData[]
+}
+
 export interface GetMinistryResponse {
   slug: string
   name: string
@@ -40,6 +47,7 @@ export interface GetMinistryResponse {
   see_also: MinistrySeeAlsoData[]
   holders: MinistryPageHolderData[]
   is_ministry_with_questions: boolean
+  budget_heads: MinistryBudgetHeadData[]
 }
 
 export interface GetMinistryRequest {

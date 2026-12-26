@@ -9,6 +9,7 @@ from enums import (
     OfficeClass,
     OfficeMisreadNeighbourSide,
 )
+from schemas.budget import BudgetDebateData
 
 
 class MinistryIndexHolderData(BaseModel):
@@ -119,6 +120,12 @@ class MinistryPageHolderData(BaseModel):
     memberships: list[PersonPrintedRangesMembershipData]
 
 
+class MinistryBudgetHeadData(BaseModel):
+    financial_year: int
+    head_code: Optional[str]
+    debates: list[BudgetDebateData]
+
+
 class GetMinistryResponse(BaseModel):
     slug: str
     name: str
@@ -127,6 +134,7 @@ class GetMinistryResponse(BaseModel):
     see_also: list[MinistrySeeAlsoData]
     holders: list[MinistryPageHolderData]
     is_ministry_with_questions: bool
+    budget_heads: list[MinistryBudgetHeadData]
 
 
 class GetPersonPrintedRangesResponse(BaseModel):

@@ -36,6 +36,7 @@ from exceptions.office import (
 )
 from exceptions.person import PersonNotFoundException
 from middleware.membership import get_membership_id_to_person
+from middleware.ministry_budget import get_ministry_page_slug_to_budget_heads
 from middleware.ministry_page import (
     MinistryPage,
     MinistryPageKind,
@@ -55,6 +56,7 @@ from schemas.office import (
     GetAllMinistriesResponse,
     GetMinistryResponse,
     GetPersonPrintedRangesResponse,
+    MinistryBudgetHeadData,
     MinistryIndexEntryData,
     MinistryIndexHolderData,
     MinistryIndexRenameData,
@@ -1067,6 +1069,7 @@ def _get_uncached_ministry(
     ministry_page: MinistryPage,
     ministry_page_reading: MinistryPageReading,
     ministry_ids_with_questions: set[int],
+    ministry_page_slug_to_budget_heads: dict[str, list[MinistryBudgetHeadData]],
     session: Session,
 ) -> GetMinistryResponse:
     return GetMinistryResponse(
@@ -1083,6 +1086,7 @@ def _get_uncached_ministry(
         is_ministry_with_questions=is_ministry_page_with_questions(
             ministry_page, ministry_page_reading, ministry_ids_with_questions
         ),
+        budget_heads=ministry_page_slug_to_budget_heads.get(ministry_page.slug, []),
     )
 
 
@@ -1091,9 +1095,16 @@ def fill_ministry_caches(session: Session) -> None:
     fill_ministry_page_reading_cache(session)
     ministry_page_reading = get_ministry_page_reading(session)
     ministry_ids_with_questions = get_ministry_ids_with_questions(session)
+    ministry_page_slug_to_budget_heads = get_ministry_page_slug_to_budget_heads(
+        ministry_page_reading, session
+    )
     _cached_ministry_slug_to_ministry_response = {
         ministry_page.slug: _get_uncached_ministry(
-            ministry_page, ministry_page_reading, ministry_ids_with_questions, session
+            ministry_page,
+            ministry_page_reading,
+            ministry_ids_with_questions,
+            ministry_page_slug_to_budget_heads,
+            session,
         )
         for ministry_page in ministry_page_reading.ministry_pages
     }
@@ -1122,6 +1133,7 @@ def get_ministry(ministry_slug: str, session: Session) -> GetMinistryResponse:
         ministry_page,
         ministry_page_reading,
         get_ministry_ids_with_questions(session),
+        get_ministry_page_slug_to_budget_heads(ministry_page_reading, session),
         session,
     )
 
