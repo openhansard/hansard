@@ -21,7 +21,7 @@ from utils.ministry_slug import get_ministry_slug
 from utils.report_slug import get_report_slug
 
 # NOTE: from this year the heading of every ministry's head matches a ministry page. The estimates to 1975 split one ministry over heads named for its departments, so a list of the heads that name it would leave most of its debates out
-_MIN_FINANCIAL_YEAR = 1990
+_MIN_FINANCIAL_YEAR = 1977
 _MINISTRY_PREFIX = re.compile(r"^ministry\s+of\s+(the\s+)?", re.IGNORECASE)
 _NO_TEXT = ""
 

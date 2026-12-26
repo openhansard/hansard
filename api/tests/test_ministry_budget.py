@@ -119,7 +119,7 @@ def _get_slug_to_heads(
         ) -> list[BudgetReport]:
             assert kind == BudgetReportKind.HEAD_DEBATE
             assert is_on_account is False
-            assert min_financial_year == 1990
+            assert min_financial_year == 1977
             assert excluded_report_ids == [_TAKEN_DOWN_REPORT_ID]
             return budget_reports
 
