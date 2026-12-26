@@ -1,4 +1,7 @@
-import type { BudgetDebateData } from '@/api/budgets/getBudget'
+import type {
+  BudgetDebateData,
+  BudgetHeadSectionData,
+} from '@/api/budgets/getBudget'
 import { apiGet } from '@/api/client'
 import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPrintedRanges'
 import type { MinistrySeeAlsoDirection } from '@/constants/offices/enums'
@@ -36,6 +39,9 @@ export interface MinistryPageHolderData {
 export interface MinistryBudgetHeadData {
   financial_year: number
   head_code: string | null
+  body_printed: string | null
+  side: BudgetHeadSectionData['side']
+  joined_ministry_name: string | null
   debates: BudgetDebateData[]
 }
 

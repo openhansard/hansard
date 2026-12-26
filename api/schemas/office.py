@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 from enums import (
     AttendanceOfficeSource,
+    BudgetSide,
     MinistrySeeAlsoDirection,
     OfficeClass,
     OfficeMisreadNeighbourSide,
@@ -123,6 +124,9 @@ class MinistryPageHolderData(BaseModel):
 class MinistryBudgetHeadData(BaseModel):
     financial_year: int
     head_code: Optional[str]
+    body_printed: Optional[str]
+    side: Optional[BudgetSide]
+    joined_ministry_name: Optional[str]
     debates: list[BudgetDebateData]
 
 

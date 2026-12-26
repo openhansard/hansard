@@ -4030,8 +4030,54 @@ def _get_ministry_budget_head_item_html(budget_head: MinistryBudgetHeadData) -> 
     head_link_html = _get_link_html(
         get_budget_head_path(budget_head.financial_year, budget_head.head_code), title
     )
-    head_text = _get_budget_heads_text([budget_head.head_code])
-    return f"{head_link_html}<br>{escape(head_text)}{_BUDGET_PART_SEPARATOR}{date_links_html}"
+    return f"{head_link_html}<br>{date_links_html}"
+
+
+def _get_ministry_budget_year_head_html(budget_head: MinistryBudgetHeadData) -> str:
+    head_name = budget_head.body_printed or ""
+    head_html = escape(head_name)
+    if budget_head.head_code is not None:
+        head_html = _get_link_html(
+            get_budget_head_path(budget_head.financial_year, budget_head.head_code),
+            head_name or _get_budget_heads_text([budget_head.head_code]),
+        )
+    return _BUDGET_PART_SEPARATOR.join(
+        [head_html, _get_budget_debate_links_html(budget_head.debates)]
+    )
+
+
+# NOTE: the same rows as app/src/components/ministries/ListMinistryBudgetHeads.tsx, where a year with one head links its title and a year with several names each head
+def _get_ministry_budget_year_item_html(
+    financial_year: int, budget_heads: list[MinistryBudgetHeadData]
+) -> str:
+    joined_ministry_name = budget_heads[0].joined_ministry_name
+    if len(budget_heads) == 1 and joined_ministry_name is None:
+        return _get_ministry_budget_head_item_html(budget_heads[0])
+    title = get_budget_title(financial_year)
+    if joined_ministry_name is not None:
+        title = f"{title}{_BUDGET_PART_SEPARATOR}{joined_ministry_name}"
+    development_heads = [
+        budget_head
+        for budget_head in budget_heads
+        if budget_head.side == BudgetSide.DEVELOPMENT
+    ]
+    other_heads = [
+        budget_head
+        for budget_head in budget_heads
+        if budget_head.side != BudgetSide.DEVELOPMENT
+    ]
+    lines = [
+        escape(title),
+        *[_get_ministry_budget_year_head_html(head) for head in other_heads],
+    ]
+    if development_heads:
+        lines.append(_BUDGET_DEVELOPMENT_ESTIMATES_LABEL)
+    return "<br>".join(
+        [
+            *lines,
+            *[_get_ministry_budget_year_head_html(head) for head in development_heads],
+        ]
+    )
 
 
 def _get_ministry_html(
@@ -4049,8 +4095,13 @@ def _get_ministry_html(
             *_get_budget_list_lines(
                 _MINISTRY_BUDGET_HEADS_HEADING,
                 [
-                    _get_ministry_budget_head_item_html(budget_head)
-                    for budget_head in response.budget_heads
+                    _get_ministry_budget_year_item_html(
+                        financial_year, list(budget_heads)
+                    )
+                    for financial_year, budget_heads in groupby(
+                        response.budget_heads,
+                        key=lambda budget_head: budget_head.financial_year,
+                    )
                 ],
             ),
             "</main>",
