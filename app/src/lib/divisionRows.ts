@@ -17,12 +17,32 @@ interface DivisionReportGroup<TDivision extends DivisionData> {
   rows: DivisionTableRow<TDivision>[]
 }
 
-function isSameReport(first: DivisionData, second: DivisionData): boolean {
+interface VoteOfReport {
+  sitting_date: string
+  report_slug: string | null
+}
+
+function isSameReport(first: VoteOfReport, second: VoteOfReport): boolean {
   return (
     first.report_slug !== null &&
     first.report_slug === second.report_slug &&
     first.sitting_date === second.sitting_date
   )
+}
+
+export function groupVotesByReport<TVote extends VoteOfReport>(
+  votes: TVote[]
+): TVote[][] {
+  const groups: TVote[][] = []
+  for (const vote of votes) {
+    const lastGroup: TVote[] | undefined = groups[groups.length - 1]
+    if (lastGroup !== undefined && isSameReport(lastGroup[0], vote)) {
+      lastGroup.push(vote)
+    } else {
+      groups.push([vote])
+    }
+  }
+  return groups
 }
 
 // NOTE: a third reading on which every member voted as on the second takes one row with it. The API compares the names, so a pair with equal counts but different names keeps two rows.

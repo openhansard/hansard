@@ -1,3 +1,4 @@
+import type { DissentData } from '@/api/dissents/getAllDissents'
 import type { PersonDivisionData } from '@/api/people/getPersonDivisions'
 import { ListVotesByParliament } from '@/components/divisions/ListVotesByParliament'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
@@ -13,6 +14,8 @@ import { useMemo } from 'react'
 
 interface ListPersonDivisionsByParliamentProps {
   personDivisions: PersonDivisionData[]
+  dissents: DissentData[]
+  personId: number
   personName: string
 }
 
@@ -22,11 +25,13 @@ function renderTable(votes: PersonVote[]) {
 
 export function ListPersonDivisionsByParliament({
   personDivisions,
+  dissents,
+  personId,
   personName,
 }: ListPersonDivisionsByParliamentProps) {
   const votes = useMemo(
-    () => getPersonVotes(personDivisions),
-    [personDivisions]
+    () => getPersonVotes(personDivisions, dissents, personId),
+    [personDivisions, dissents, personId]
   )
 
   if (votes.length === 0) {

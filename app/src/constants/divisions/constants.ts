@@ -5,6 +5,7 @@ import {
 import {
   DissentDecision,
   DivisionVoteChoice,
+  RecordedDissentChoice,
 } from '@/constants/divisions/enums'
 
 export const UNMATCHED_NAMES_LABEL = 'Names not matched to members'
@@ -41,9 +42,9 @@ export const PERSON_DIVISIONS_NAME_SLOT = '{name}'
 export const PERSON_DIVISIONS_EMPTY_TITLE = 'Nothing found'
 
 export const PERSON_DIVISIONS_EMPTY_DESCRIPTION =
-  'The archive has no counted vote that names {name}.'
+  'The archive has no recorded vote that names {name}.'
 
-export const PERSON_DIVISIONS_ERROR_TITLE = "Couldn't load counted votes"
+export const PERSON_DIVISIONS_ERROR_TITLE = "Couldn't load recorded votes"
 
 export const PERSON_DIVISIONS_ERROR_DESCRIPTION = 'Try again in a moment.'
 
@@ -53,6 +54,14 @@ export const DIVISION_VOTE_CHOICE_LABELS: Record<DivisionVoteChoice, string> = {
   [DivisionVoteChoice.ABSTAIN]: 'Abstention',
   [DivisionVoteChoice.ABSENT]: 'Absent',
   [DivisionVoteChoice.PAIRED]: 'Paired',
+}
+
+export const RECORDED_DISSENT_CHOICE_LABELS: Record<
+  RecordedDissentChoice,
+  string
+> = {
+  [RecordedDissentChoice.DISSENT]: 'Dissent',
+  [RecordedDissentChoice.ABSTENTION]: 'Abstention',
 }
 
 export const DIVISION_SQUARES_PER_RUN = 10
@@ -68,6 +77,8 @@ export const DIVISION_OTHER_ROWS = [
     definition: PAIRED_DEFINITION,
   },
 ]
+
+export const RECORDED_VOTES_LABEL = 'Recorded votes'
 
 export const COUNTED_VOTES_LABEL = 'Counted votes'
 

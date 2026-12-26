@@ -1,3 +1,4 @@
+import { useGetAllDissents } from '@/api/dissents/getAllDissents'
 import {
   getAllParliamentsQueryOptions,
   useGetAllParliaments,
@@ -48,7 +49,7 @@ import {
 } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { FILTER_ALL, LOWEST_PERSON_ID } from '@/constants/constants'
-import { COUNTED_VOTES_LABEL } from '@/constants/divisions/constants'
+import { RECORDED_VOTES_LABEL } from '@/constants/divisions/constants'
 import {
   PERSON_ID_TO_HAND_ALIAS_NOTE,
   SEARCH_QUESTIONS_LINK_LABEL,
@@ -74,6 +75,7 @@ import {
   countPersonBills,
   groupPersonBillsByParliament,
 } from '@/lib/personBills'
+import { countPersonVotes } from '@/lib/personDivisions'
 import { formatOtherNames, getNameSpellings } from '@/lib/personName'
 import { groupPutForwardByParliament } from '@/lib/personPutForward'
 import { formatLatestPrintedOffice } from '@/lib/personSummary'
@@ -150,6 +152,15 @@ export const Route = createFileRoute('/people/$personSlug')({
         : undefined
     const putForward = useGetPersonPutForward({ person_id: personId })
     const divisions = useGetPersonDivisions({ person_id: personId })
+    const dissents = useGetAllDissents(personId >= LOWEST_PERSON_ID)
+    const voteCount =
+      divisions.data &&
+      dissents.data &&
+      countPersonVotes(
+        divisions.data.divisions,
+        dissents.data.dissents,
+        personId
+      )
     const canonicalSlug = person.data?.person_slug
     useDocumentTitle(
       person.data &&
@@ -195,7 +206,8 @@ export const Route = createFileRoute('/people/$personSlug')({
     }
 
     function retryDivisions() {
-      void divisions.refetch()
+      if (divisions.isLoadingError) void divisions.refetch()
+      if (dissents.isLoadingError) void dissents.refetch()
     }
 
     function changeTab(nextTab: string) {
@@ -321,18 +333,22 @@ export const Route = createFileRoute('/people/$personSlug')({
     }
 
     function renderDivisions(personName: string) {
-      if (divisions.isLoadingError) {
+      if (divisions.isLoadingError || dissents.isLoadingError) {
         return (
           <NoticeErrorPersonDivisions
             onRetry={retryDivisions}
-            isRetrying={divisions.isRefetching}
+            isRetrying={divisions.isRefetching || dissents.isRefetching}
           />
         )
       }
-      if (divisions.data === undefined) return <SkeletonPersonDivisions />
+      if (divisions.data === undefined || dissents.data === undefined) {
+        return <SkeletonPersonDivisions />
+      }
       return (
         <ListPersonDivisionsByParliament
           personDivisions={divisions.data.divisions}
+          dissents={dissents.data.dissents}
+          personId={personId}
           personName={personName}
         />
       )
@@ -529,10 +545,10 @@ export const Route = createFileRoute('/people/$personSlug')({
                 </TabsTrigger>
                 <TabsTrigger value={PersonDivisionsFilter.VOTES}>
                   <span className="sm:hidden">Votes</span>
-                  <span className="max-sm:hidden">{COUNTED_VOTES_LABEL}</span>
+                  <span className="max-sm:hidden">{RECORDED_VOTES_LABEL}</span>
                   <TextMutedCount
-                    count={divisions.data?.divisions.length}
-                    isLoading={divisions.isLoading}
+                    count={voteCount}
+                    isLoading={divisions.isLoading || dissents.isLoading}
                   />
                 </TabsTrigger>
               </TabsList>

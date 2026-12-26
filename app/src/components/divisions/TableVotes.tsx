@@ -19,7 +19,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { formatSittingDate } from '@/lib/format'
 import { buildSpeechAnchorId, cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import type { Key, ReactNode } from 'react'
 
 interface VoteTableReport {
   sitting_date: string
@@ -29,12 +29,12 @@ interface VoteTableReport {
 }
 
 interface VoteTableRow {
-  key: number
+  key: Key
   label: ReactNode
   cells: ReactNode[]
 }
 
-export interface VoteTableGroup {
+interface VoteTableGroup {
   report: VoteTableReport
   rows: VoteTableRow[]
 }

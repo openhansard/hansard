@@ -1,3 +1,4 @@
+import { SheetDissentVotes } from '@/components/divisions/SheetDissentVotes'
 import { TableVotes } from '@/components/divisions/TableVotes'
 import { TextDivisionLabel } from '@/components/divisions/TextDivisionLabel'
 import {
@@ -7,9 +8,10 @@ import {
 import {
   DIVISION_VOTE_CHOICE_LABELS,
   PAIRED_DEFINITION,
+  RECORDED_DISSENT_CHOICE_LABELS,
 } from '@/constants/divisions/constants'
 import { DivisionVoteChoice } from '@/constants/divisions/enums'
-import { groupDivisionsByReport } from '@/lib/divisionRows'
+import { groupVotesByReport } from '@/lib/divisionRows'
 import type { PersonVote } from '@/lib/personDivisions'
 import { useMemo } from 'react'
 
@@ -26,9 +28,15 @@ const COLUMNS = [
   },
 ]
 
-function renderVoteChoice(voteChoice: DivisionVoteChoice) {
-  const label = DIVISION_VOTE_CHOICE_LABELS[voteChoice]
-  if (voteChoice !== DivisionVoteChoice.PAIRED) return label
+function renderLabel(vote: PersonVote) {
+  if (vote.dissent !== null) return <SheetDissentVotes dissent={vote.dissent} />
+  return <TextDivisionLabel division={vote.division} label={vote.label} />
+}
+
+function renderChoice(vote: PersonVote) {
+  if (vote.dissent !== null) return RECORDED_DISSENT_CHOICE_LABELS[vote.choice]
+  const label = DIVISION_VOTE_CHOICE_LABELS[vote.choice]
+  if (vote.choice !== DivisionVoteChoice.PAIRED) return label
   return (
     <PopoverDefinition
       definition={PAIRED_DEFINITION}
@@ -42,12 +50,12 @@ function renderVoteChoice(voteChoice: DivisionVoteChoice) {
 export function TablePersonDivisions({ votes }: TablePersonDivisionsProps) {
   const groups = useMemo(
     () =>
-      groupDivisionsByReport(votes).map(({ rows }) => ({
-        report: rows[0].division,
-        rows: rows.map(({ division, label }) => ({
-          key: division.id,
-          label: <TextDivisionLabel division={division} label={label} />,
-          cells: [renderVoteChoice(division.vote_choice)],
+      groupVotesByReport(votes).map((reportVotes) => ({
+        report: reportVotes[0],
+        rows: reportVotes.map((vote) => ({
+          key: vote.key,
+          label: renderLabel(vote),
+          cells: [renderChoice(vote)],
         })),
       })),
     [votes]

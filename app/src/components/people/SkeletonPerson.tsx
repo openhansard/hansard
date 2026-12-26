@@ -21,7 +21,7 @@ import {
   FILTER_ALL,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import { COUNTED_VOTES_LABEL } from '@/constants/divisions/constants'
+import { RECORDED_VOTES_LABEL } from '@/constants/divisions/constants'
 import {
   SEARCH_QUESTIONS_LINK_LABEL,
   SEARCH_SPEECHES_LINK_LABEL,
@@ -135,7 +135,7 @@ export function SkeletonPerson({
               </TabsTrigger>
               <TabsTrigger value={DivisionsFilter.VOTES}>
                 <span className="sm:hidden">Votes</span>
-                <span className="max-sm:hidden">{COUNTED_VOTES_LABEL}</span>
+                <span className="max-sm:hidden">{RECORDED_VOTES_LABEL}</span>
                 <TextMutedCount count={undefined} isLoading />
               </TabsTrigger>
             </TabsList>
