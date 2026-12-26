@@ -12,6 +12,7 @@ import { PopoverTimeline } from '@/components/reports/PopoverTimeline'
 import { PopoverTimelineDebate } from '@/components/reports/PopoverTimelineDebate'
 import { TextAskedBy } from '@/components/reports/TextAskedBy'
 import { TextReportLinkLines } from '@/components/reports/TextReportLinkLines'
+import { BUDGET_SUM_HEADING } from '@/constants/budgets/constants'
 import {
   PAGE_TITLE_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
@@ -24,7 +25,11 @@ import {
 import { useWhoSpoke } from '@/hooks/useWhoSpoke'
 import { countReportHeaderLinkClick } from '@/lib/analytics'
 import { isTimelineShown } from '@/lib/billTimeline'
-import { formatBudgetTitle, getReportBudgetYear } from '@/lib/budget'
+import {
+  formatBudgetTitle,
+  getReportBudgetHeadParams,
+  getReportBudgetYear,
+} from '@/lib/budget'
 import { buildReportCitation } from '@/lib/citation'
 import { cn } from '@/lib/utils'
 import { getWhoSpokeEntries, isWhoSpokeShown } from '@/lib/whoSpoke'
@@ -50,6 +55,7 @@ export function SectionReportHeader({
   const hasWhoSpoke = isWhoSpokeShown(report, whoSpokeEntries)
   const { isHidden: isWhoSpokeHidden } = useWhoSpoke()
   const budgetYear = getReportBudgetYear(report)
+  const budgetHeadParams = getReportBudgetHeadParams(report)
   return (
     <div
       onClick={countReportHeaderLinkClick}
@@ -97,6 +103,15 @@ export function SectionReportHeader({
               className={cn(UNDERLINED_LINK_CLASS_NAME, 'print:hidden')}
             >
               {formatBudgetTitle(budgetYear)}
+            </Link>
+          )}
+          {budgetHeadParams !== undefined && (
+            <Link
+              to="/budgets/$year/head-{$code}"
+              params={budgetHeadParams}
+              className={cn(UNDERLINED_LINK_CLASS_NAME, 'print:hidden')}
+            >
+              {BUDGET_SUM_HEADING}
             </Link>
           )}
         </div>

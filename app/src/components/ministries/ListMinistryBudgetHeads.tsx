@@ -1,16 +1,12 @@
 import type { MinistryBudgetHeadData } from '@/api/offices/getMinistry'
+import { LinkBudgetReport } from '@/components/budgets/LinkBudgetReport'
 import { RowBudgetEntry } from '@/components/budgets/RowBudgetEntry'
 import { TextBudgetDebateLinks } from '@/components/budgets/TextBudgetDebateLinks'
 import {
   BUDGET_DEVELOPMENT_ESTIMATES_LABEL,
   BUDGET_HEAD_LIST_CLASS_NAME,
 } from '@/constants/budgets/constants'
-import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
-import {
-  formatBudgetHeads,
-  formatBudgetTitle,
-  getBudgetHeadParams,
-} from '@/lib/budget'
+import { formatBudgetHeads, formatBudgetTitle } from '@/lib/budget'
 import {
   formatMinistryBudgetYearTitle,
   getMinistryBudgetYears,
@@ -19,7 +15,6 @@ import {
   type MinistryBudgetYear,
 } from '@/lib/ministryBudget'
 import { cn } from '@/lib/utils'
-import { Link } from '@tanstack/react-router'
 
 interface ListMinistryBudgetHeadsProps {
   budgetHeads: MinistryBudgetHeadData[]
@@ -31,26 +26,14 @@ function RowMinistryBudgetHead({
   budgetHead: MinistryBudgetHeadData
 }) {
   const title = formatBudgetTitle(budgetHead.financial_year)
-  const headParams = getBudgetHeadParams(
-    budgetHead.financial_year,
-    budgetHead.head_code
-  )
 
   return (
     <RowBudgetEntry
       title={
         <p>
-          {headParams === undefined ? (
-            title
-          ) : (
-            <Link
-              to="/budgets/$year/head-{$code}"
-              params={headParams}
-              className={UNDERLINED_LINK_CLASS_NAME}
-            >
-              {title}
-            </Link>
-          )}
+          <LinkBudgetReport reportSlug={budgetHead.debates[0].report_slug}>
+            {title}
+          </LinkBudgetReport>
         </p>
       }
     >
@@ -71,25 +54,15 @@ function RowNamedBudgetHead({
       : formatBudgetHeads([budgetHead.head_code])
   const headName = budgetHead.body_printed ?? headLabel
   const rowName = [headName, headLabel, title].filter(Boolean).join(', ')
-  const headParams = getBudgetHeadParams(
-    budgetHead.financial_year,
-    budgetHead.head_code
-  )
 
   return (
     <li className="pl-3 -indent-3">
-      {headParams === undefined ? (
-        headName
-      ) : (
-        <Link
-          to="/budgets/$year/head-{$code}"
-          params={headParams}
-          aria-label={rowName}
-          className={UNDERLINED_LINK_CLASS_NAME}
-        >
-          {headName}
-        </Link>
-      )}
+      <LinkBudgetReport
+        reportSlug={budgetHead.debates[0].report_slug}
+        label={rowName}
+      >
+        {headName}
+      </LinkBudgetReport>
       {', '}
       <TextBudgetDebateLinks debates={budgetHead.debates} rowName={rowName} />
     </li>

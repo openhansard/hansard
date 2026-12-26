@@ -335,6 +335,7 @@ def _get_report_with_votes_without_names(ordinals: list[int]) -> GetReportRespon
         ],
         pictures=[],
         budget_financial_year=None,
+        budget_head_code=None,
     )
 
 

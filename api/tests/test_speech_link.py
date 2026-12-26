@@ -415,7 +415,7 @@ def test_the_report_page_counts_without_the_headings(
         "_get_division_note_data": [],
         "_get_report_division_data": [],
         "_get_division_without_names_data": [],
-        "_get_budget_financial_year": None,
+        "_get_budget_report": None,
     }
     for name, result in name_to_result.items():
         monkeypatch.setattr(report_service, name, MagicMock(return_value=result))

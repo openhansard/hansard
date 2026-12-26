@@ -67,11 +67,12 @@ def test_a_budget_report_or_supply_bill_reading_gives_its_budget_year(
 ) -> None:
     read_report_ids = _set_budget_report(_FINANCIAL_YEAR, monkeypatch)
 
-    financial_year = report_service._get_budget_financial_year(
+    budget_report = report_service._get_budget_report(
         _get_report(report_type, title), MagicMock()
     )
 
-    assert financial_year == _FINANCIAL_YEAR
+    assert budget_report is not None
+    assert budget_report.financial_year == _FINANCIAL_YEAR
     assert read_report_ids == [_REPORT_ID]
 
 
@@ -88,11 +89,11 @@ def test_any_other_report_reads_no_budget_row(
 ) -> None:
     read_report_ids = _set_budget_report(_FINANCIAL_YEAR, monkeypatch)
 
-    financial_year = report_service._get_budget_financial_year(
+    budget_report = report_service._get_budget_report(
         _get_report(report_type, title), MagicMock()
     )
 
-    assert financial_year is None
+    assert budget_report is None
     assert read_report_ids == []
 
 
@@ -101,8 +102,35 @@ def test_a_budget_report_with_no_row_has_no_budget_year(
 ) -> None:
     _set_budget_report(None, monkeypatch)
 
-    financial_year = report_service._get_budget_financial_year(
+    budget_report = report_service._get_budget_report(
         _get_report(ReportType.BUDGET, "BUDGET"), MagicMock()
     )
 
-    assert financial_year is None
+    assert budget_report is None
+
+
+@pytest.mark.parametrize(
+    ("kind", "is_on_account", "head_code", "expected_head_code"),
+    [
+        (BudgetReportKind.HEAD_DEBATE, False, "V", "V"),
+        (BudgetReportKind.HEAD_DEBATE, False, None, None),
+        (BudgetReportKind.HEAD_DEBATE, True, "V", None),
+        (BudgetReportKind.SUPPLY_BILL, False, "V", None),
+    ],
+)
+def test_only_a_debate_on_a_named_head_gives_a_head_code(
+    kind: BudgetReportKind,
+    is_on_account: bool,
+    head_code: Optional[str],
+    expected_head_code: Optional[str],
+) -> None:
+    budget_report = BudgetReport(
+        id=1,
+        financial_year=_FINANCIAL_YEAR,
+        kind=kind,
+        head_code=head_code,
+        is_on_account=is_on_account,
+        sprs_report_id=_REPORT_ID,
+    )
+
+    assert report_service._get_budget_head_code(budget_report) == expected_head_code

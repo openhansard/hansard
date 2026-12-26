@@ -188,6 +188,7 @@ def _get_report(title: str, speeches: list[SpeechData]) -> GetReportResponse:
         divisions_without_names=[],
         pictures=[],
         budget_financial_year=None,
+        budget_head_code=None,
         column_start=None,
         column_end=None,
     )
@@ -296,6 +297,22 @@ def test_a_report_page_carries_its_title_date_speakers_and_paragraphs(
         '<p id="s5">(Applause)</p>',
         "</main>",
     ]
+
+
+@pytest.mark.parametrize(
+    ("budget_head_code", "expected_links"),
+    [("V", ['<p><a href="/budgets/2026/head-v">Sum voted</a></p>']), (None, [])],
+)
+def test_a_debate_on_a_budget_head_links_the_sum_voted(
+    budget_head_code: Optional[str], expected_links: list[str]
+) -> None:
+    report = _get_report("MINISTRY OF LAW", []).model_copy(
+        update={"budget_financial_year": 2026, "budget_head_code": budget_head_code}
+    )
+
+    lines = page_text._get_report_html(report, []).split("\n")
+
+    assert [line for line in lines if "/budgets/" in line] == expected_links
 
 
 def test_report_text_is_escaped(
@@ -2762,8 +2779,8 @@ def test_a_budget_page_carries_every_row_and_link(
         "<h2>Committee of Supply</h2>",
         "<ul>",
         '<li>Vote on account<br><a href="/reports/budget-2">18 December 1999</a> and <a href="/reports/budget-10">19 December 1999</a></li>',
-        '<li><a href="/budgets/2000/head-r">LAW</a><br>Head R, <a href="/reports/budget-3">1 March 2000</a> and <a href="/reports/budget-5">2 March 2000</a></li>',
-        '<li>AUDIT<br><a href="/reports/budget-6">3 March 2000</a></li>',
+        '<li><a href="/reports/budget-3">LAW</a><br>Head R, <a href="/reports/budget-3">1 March 2000</a> and <a href="/reports/budget-5">2 March 2000</a></li>',
+        '<li><a href="/reports/budget-6">AUDIT</a><br><a href="/reports/budget-6">3 March 2000</a></li>',
         '<li>Heads B and C<br>Voted without debate, <a href="/reports/budget-7">4 March 2000</a></li>',
         "</ul>",
         "<h2>Totals voted</h2>",
@@ -2830,7 +2847,7 @@ def test_a_budget_row_links_one_report_a_sitting_day(
     ] == [
         '<li>STATEMENT<br><a href="/reports/statement-first">1 March 2000</a></li>',
         '<li>Vote on account<br><a href="/reports/account-first">1 March 2000</a></li>',
-        '<li>LAW<br><a href="/reports/head-first">1 March 2000</a></li>',
+        '<li><a href="/reports/head-first">LAW</a><br><a href="/reports/head-first">1 March 2000</a></li>',
         *_BUDGET_YEAR_LINES[1:-1],
     ]
 

@@ -195,6 +195,7 @@ class GetReportResponse(BaseModel):
     divisions_without_names: list[ReportDivisionWithoutNamesData]
     pictures: list[ReportPictureData]
     budget_financial_year: Optional[int]
+    budget_head_code: Optional[str]
 
 
 class GetReportMatchedWordsResponse(BaseModel):

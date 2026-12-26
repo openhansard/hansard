@@ -195,6 +195,8 @@ export interface GetReportResponse {
   pictures: ReportPictureData[]
   // NOTE: API answers are cached for an hour, so just after a release one can arrive without this field
   budget_financial_year?: number | null
+  // NOTE: API answers are cached for an hour, so just after a release one can arrive without this field
+  budget_head_code?: string | null
 }
 
 async function getReportResponse(

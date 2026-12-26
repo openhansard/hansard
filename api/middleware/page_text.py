@@ -1302,6 +1302,15 @@ def _get_search_result_link_lines_html(report_links: list[ReportLinkLineData]) -
     )
 
 
+def _get_report_budget_head_lines(report: GetReportResponse) -> list[str]:
+    if report.budget_financial_year is None or report.budget_head_code is None:
+        return []
+    budget_head_path = get_budget_head_path(
+        report.budget_financial_year, report.budget_head_code
+    )
+    return [f"<p>{_get_link_html(budget_head_path, _BUDGET_HEAD_ONE_SUM_HEADING)}</p>"]
+
+
 def _get_report_html(
     report: GetReportResponse,
     links: list[ReportLinkData],
@@ -1329,6 +1338,7 @@ def _get_report_html(
             f"{escape(get_sitting_date_label(report.sitting_date))}</time></p>",
             _get_report_citation_html(report),
             *_get_report_header_link_lines(links, report.report_type),
+            *_get_report_budget_head_lines(report),
             f'<p>Source: <a href="{escape(report.official_record_url)}">'
             f"{_SOURCE_NAME}, {escape(get_sitting_date_label(report.sitting_date))}"
             f"</a>. {_NOT_OFFICIAL_NOTE}</p>",
@@ -4023,26 +4033,21 @@ def _get_ministry_report_lines(
 
 
 def _get_ministry_budget_head_item_html(budget_head: MinistryBudgetHeadData) -> str:
-    title = get_budget_title(budget_head.financial_year)
-    date_links_html = _get_budget_debate_links_html(budget_head.debates)
-    if budget_head.head_code is None:
-        return _get_budget_row_html(title, date_links_html)
-    head_link_html = _get_link_html(
-        get_budget_head_path(budget_head.financial_year, budget_head.head_code), title
+    title_link_html = _get_budget_report_link_html(
+        budget_head.debates[0].report_slug, get_budget_title(budget_head.financial_year)
     )
-    return f"{head_link_html}<br>{date_links_html}"
+    return f"{title_link_html}<br>{_get_budget_debate_links_html(budget_head.debates)}"
 
 
 def _get_ministry_budget_year_head_html(budget_head: MinistryBudgetHeadData) -> str:
     head_name = budget_head.body_printed or ""
-    head_html = escape(head_name)
-    if budget_head.head_code is not None:
-        head_html = _get_link_html(
-            get_budget_head_path(budget_head.financial_year, budget_head.head_code),
-            head_name or _get_budget_heads_text([budget_head.head_code]),
-        )
+    if head_name == "" and budget_head.head_code is not None:
+        head_name = _get_budget_heads_text([budget_head.head_code])
     return _BUDGET_PART_SEPARATOR.join(
-        [head_html, _get_budget_debate_links_html(budget_head.debates)]
+        [
+            _get_budget_report_link_html(budget_head.debates[0].report_slug, head_name),
+            _get_budget_debate_links_html(budget_head.debates),
+        ]
     )
 
 
@@ -4345,7 +4350,7 @@ def _get_budget_heads_text(heads_printed: list[str]) -> str:
     return f"{noun} {_join_names(heads_printed)}"
 
 
-def _get_budget_head_item_html(head: BudgetHeadData, financial_year: int) -> str:
+def _get_budget_head_item_html(head: BudgetHeadData) -> str:
     date_links_html = _get_budget_debate_links_html(head.debates)
     detail_html = date_links_html
     if head.head_printed is not None:
@@ -4353,19 +4358,15 @@ def _get_budget_head_item_html(head: BudgetHeadData, financial_year: int) -> str
         detail_html = f"{escape(head_text)}{_BUDGET_PART_SEPARATOR}{date_links_html}"
     if head.body_printed is None:
         return detail_html
-    if head.head_code is None:
-        return _get_budget_row_html(head.body_printed, detail_html)
-    head_link_html = _get_link_html(
-        get_budget_head_path(financial_year, head.head_code), head.body_printed
+    head_link_html = _get_budget_report_link_html(
+        head.debates[0].report_slug, head.body_printed
     )
     return f"{head_link_html}<br>{detail_html}"
 
 
-def _get_budget_section_item_htmls(
-    section: BudgetHeadSectionData, financial_year: int
-) -> list[str]:
+def _get_budget_section_item_htmls(section: BudgetHeadSectionData) -> list[str]:
     return [
-        *[_get_budget_head_item_html(head, financial_year) for head in section.heads],
+        *[_get_budget_head_item_html(head) for head in section.heads],
         *[
             _get_budget_row_html(
                 _get_budget_heads_text(unnamed.heads_printed),
@@ -4411,7 +4412,7 @@ def _get_budget_committee_lines(budget: GetBudgetResponse) -> list[str]:
         )
     lines = []
     for section_index, section in enumerate(budget.head_sections):
-        item_htmls = _get_budget_section_item_htmls(section, budget.financial_year)
+        item_htmls = _get_budget_section_item_htmls(section)
         if section_index == 0:
             item_htmls = [*vote_on_account_item_htmls, *item_htmls]
         lines.extend(

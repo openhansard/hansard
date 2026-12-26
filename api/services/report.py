@@ -19,6 +19,7 @@ from crud.report_asker_repeat import CRUDReportAskerRepeat
 from crud.report_picture import CRUDReportPicture
 from crud.report_recheck import CRUDReportRecheck
 from crud.speech import CRUDSpeech
+from database.budget_report import BudgetReport
 from database.division import Division
 from database.division_vote import DivisionVote
 from database.minutes import Minutes
@@ -28,6 +29,7 @@ from database.report_asker import ReportAsker
 from database.report_picture import ReportPicture
 from database.speech import Speech
 from enums import (
+    BudgetReportKind,
     DivisionCountSource,
     DivisionListStatus,
     DivisionVoteListSource,
@@ -776,17 +778,24 @@ def _get_report_picture_data(picture: ReportPicture) -> ReportPictureData:
 
 
 # NOTE: budget_report holds rows for Budget reports and Supply Bill readings only, so no other report pays the query
-def _get_budget_financial_year(report: Report, session: Session) -> Optional[int]:
+def _get_budget_report(report: Report, session: Session) -> Optional[BudgetReport]:
     is_supply_bill_reading = (
         report.report_type in _BILL_REPORT_TYPES
         and _SUPPLY_BILL_TITLE_PATTERN.search(report.title) is not None
     )
     if report.report_type != ReportType.BUDGET and not is_supply_bill_reading:
         return None
-    budget_report = CRUDBudgetReport(session).get_by_sprs_report_id(report.report_id)
-    if budget_report is None:
+    return CRUDBudgetReport(session).get_by_sprs_report_id(report.report_id)
+
+
+# NOTE: a head has a page only under these conditions, the same as the sitemap's
+def _get_budget_head_code(budget_report: BudgetReport) -> Optional[str]:
+    if (
+        budget_report.kind != BudgetReportKind.HEAD_DEBATE
+        or budget_report.is_on_account
+    ):
         return None
-    return budget_report.financial_year
+    return budget_report.head_code
 
 
 def get_report(
@@ -827,6 +836,7 @@ def get_report(
     divisions = _get_report_division_data(
         report.report_id, report.sitting_date.date(), session
     )
+    budget_report = _get_budget_report(report, session)
     return GetReportResponse(
         report_slug=get_report_slug(report.report_id),
         title=report.title,
@@ -910,7 +920,12 @@ def get_report(
             _get_report_picture_data(picture)
             for picture in CRUDReportPicture(session).get_all_by_report_id(report.id)
         ],
-        budget_financial_year=_get_budget_financial_year(report, session),
+        budget_financial_year=(
+            None if budget_report is None else budget_report.financial_year
+        ),
+        budget_head_code=(
+            None if budget_report is None else _get_budget_head_code(budget_report)
+        ),
     )
 
 

@@ -57,13 +57,16 @@ export function parseBudgetHeadCode(codeText: string): string | undefined {
     : undefined
 }
 
-// NOTE: a year answer cached before head pages has no head_code
-export function getBudgetHeadParams(
-  financialYear: number,
-  headCode: string | null | undefined
-): { year: string; code: string } | undefined {
-  if (!headCode) return undefined
-  return { year: String(financialYear), code: headCode.toLowerCase() }
+export function getReportBudgetHeadParams({
+  budget_financial_year,
+  budget_head_code,
+}: Pick<GetReportResponse, 'budget_financial_year' | 'budget_head_code'>):
+  { year: string; code: string } | undefined {
+  if (!budget_financial_year || !budget_head_code) return undefined
+  return {
+    year: String(budget_financial_year),
+    code: budget_head_code.toLowerCase(),
+  }
 }
 
 export function formatBudgetHeadPath(

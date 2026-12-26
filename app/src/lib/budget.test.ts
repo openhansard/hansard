@@ -7,10 +7,10 @@ import {
   formatBudgetPapers,
   getBudgetBillHeading,
   getBudgetHeadName,
-  getBudgetHeadParams,
   getBudgetPeriodFacts,
   getBudgetReadingLabels,
   getFirstDebateOfEachDate,
+  getReportBudgetHeadParams,
   getReportBudgetYear,
   getSupplyActBudgetYear,
   parseBudgetHeadCode,
@@ -205,14 +205,24 @@ describe('parseBudgetHeadCode', () => {
   })
 })
 
-describe('getBudgetHeadParams', () => {
-  it('gives the lower-case address of a row with a head code', () => {
-    expect(getBudgetHeadParams(2026, 'V')).toEqual({ year: '2026', code: 'v' })
+describe('getReportBudgetHeadParams', () => {
+  it('gives the lower-case address of the head a report debates', () => {
+    expect(
+      getReportBudgetHeadParams({
+        budget_financial_year: 2026,
+        budget_head_code: 'V',
+      })
+    ).toEqual({ year: '2026', code: 'v' })
     expect(formatBudgetHeadPath(2026, 'v')).toBe('/budgets/2026/head-v')
   })
 
   it.each([null, undefined])('gives no address when the code is %s', (code) => {
-    expect(getBudgetHeadParams(2026, code)).toBeUndefined()
+    expect(
+      getReportBudgetHeadParams({
+        budget_financial_year: 2026,
+        budget_head_code: code,
+      })
+    ).toBeUndefined()
   })
 })
 

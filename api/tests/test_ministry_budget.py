@@ -271,7 +271,7 @@ def test_a_ministry_page_text_lists_its_budget_debates() -> None:
 
     assert (
         "<h2>Budget debates</h2>\n<ul>\n"
-        '<li><a href="/budgets/2026/head-w">Budget 2026</a><br>'
+        '<li><a href="/reports/budget-1">Budget 2026</a><br>'
         '<a href="/reports/budget-1">4 March 2026</a></li>\n</ul>'
     ) in page_text._get_ministry_html(response, [])
 
@@ -364,9 +364,9 @@ def test_a_year_of_several_heads_names_each_in_the_page_text() -> None:
 
     assert item_html == (
         "Budget 1965, Labour and Law<br>"
-        '<a href="/budgets/1965/head-1101">MINISTRY OF LAW</a>, '
+        '<a href="/reports/budget-1101">MINISTRY OF LAW</a>, '
         '<a href="/reports/budget-1101">17 November 1964</a><br>'
         "Development Estimates<br>"
-        '<a href="/budgets/1965/head-02">MINISTRY OF LAW</a>, '
+        '<a href="/reports/budget-02">MINISTRY OF LAW</a>, '
         '<a href="/reports/budget-02">17 November 1964</a>'
     )
