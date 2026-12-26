@@ -3,12 +3,11 @@ import type {
   SpeechMatchData,
 } from '@/api/search/getSearchSpeeches'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
-import { LinkSearchNote } from '@/components/search/LinkSearchNote'
 import { ListSpeechMatchesInReport } from '@/components/search/ListSpeechMatchesInReport'
+import { NoticeAbsentWords } from '@/components/search/NoticeAbsentWords'
 import { RowReportWithSpeeches } from '@/components/search/RowReportWithSpeeches'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
 import {
-  ABSENT_WORDS_TITLE_START,
   EMPTY_FILTERS_DESCRIPTION,
   EMPTY_OR_WORDS_DESCRIPTION,
   EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION,
@@ -24,6 +23,7 @@ import type { ReactNode } from 'react'
 import { useMemo } from 'react'
 
 const EMPTY_WORDS_TITLE = 'No paragraph matches'
+const ABSENT_WORDS_TITLE_START = 'No paragraph contains'
 const EMPTY_FILTERS_TITLE = 'No paragraphs'
 
 function groupSpeechMatchesByReport(results: SpeechMatchData[]) {
@@ -88,30 +88,14 @@ export function ListSpeechMatches({
     [results]
   )
 
-  function renderAbsentWordsNotice({
-    absentPhrase,
-    suggestion,
-  }: AbsentWordsNotice) {
-    return (
-      <NoticeEmpty
-        icon={SearchX}
-        title={`${ABSENT_WORDS_TITLE_START} ${absentPhrase}`}
-        description={
-          suggestion && (
-            <LinkSearchNote
-              linkLabel={suggestion.linkLabel}
-              linkSearch={{ q: suggestion.linkWords }}
-            />
-          )
-        }
-        level="h3"
-      />
-    )
-  }
-
   function renderEmptyNotice() {
     if (absentWordsNotice !== undefined) {
-      return renderAbsentWordsNotice(absentWordsNotice)
+      return (
+        <NoticeAbsentWords
+          titleStart={ABSENT_WORDS_TITLE_START}
+          absentWordsNotice={absentWordsNotice}
+        />
+      )
     }
     return (
       <NoticeEmpty

@@ -3,6 +3,7 @@ import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { PaginationInfiniteScroll } from '@/components/layout/PaginationInfiniteScroll'
 import { ListReportsBySitting } from '@/components/reports/ListReportsBySitting'
 import { RowReportTitle } from '@/components/reports/RowReportTitle'
+import { NoticeAbsentWords } from '@/components/search/NoticeAbsentWords'
 import { RowReportWithSpeeches } from '@/components/search/RowReportWithSpeeches'
 import { RowSpeechMatch } from '@/components/search/RowSpeechMatch'
 import { SkeletonSearchResults } from '@/components/search/SkeletonSearchResults'
@@ -22,9 +23,14 @@ import {
   SPEECH_MATCHES_LIST_CLASS_NAME,
 } from '@/constants/search/constants'
 import { hasOnlyOrOperator } from '@/lib/searchQuery'
-import type { AddedSpellingsNotice } from '@/lib/spellingNotice'
+import type {
+  AbsentWordsNotice,
+  AddedSpellingsNotice,
+} from '@/lib/spellingNotice'
 import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
+
+const ABSENT_WORDS_TITLE_START = 'No report contains'
 
 function getEmptyWordsDescription(words: string | undefined) {
   return words !== undefined && hasOnlyOrOperator(words)
@@ -38,6 +44,7 @@ interface ListReportTextMatchesProps {
   hasWordFormsNote: boolean
   exactWord: string | undefined
   addedSpellingsNotice?: AddedSpellingsNotice
+  absentWordsNotice?: AbsentWordsNotice
   highlightWords: string | undefined
   totalCount: number
   isTotalCapped: boolean
@@ -55,6 +62,7 @@ export function ListReportTextMatches({
   hasWordFormsNote,
   exactWord,
   addedSpellingsNotice,
+  absentWordsNotice,
   highlightWords,
   totalCount,
   isTotalCapped,
@@ -107,22 +115,32 @@ export function ListReportTextMatches({
     )
   }
 
-  if (results.length === 0) {
-    return (
-      <div role="status">
-        <NoticeEmpty
-          icon={SearchX}
-          title={hasWords ? REPORT_MATCHES_EMPTY_TITLE : REPORTS_EMPTY_TITLE}
-          description={
-            hasWords
-              ? getEmptyWordsDescription(highlightWords)
-              : EMPTY_FILTERS_DESCRIPTION
-          }
-          note={emptyNote}
-          level="h3"
+  function renderEmptyNotice() {
+    if (absentWordsNotice !== undefined) {
+      return (
+        <NoticeAbsentWords
+          titleStart={ABSENT_WORDS_TITLE_START}
+          absentWordsNotice={absentWordsNotice}
         />
-      </div>
+      )
+    }
+    return (
+      <NoticeEmpty
+        icon={SearchX}
+        title={hasWords ? REPORT_MATCHES_EMPTY_TITLE : REPORTS_EMPTY_TITLE}
+        description={
+          hasWords
+            ? getEmptyWordsDescription(highlightWords)
+            : EMPTY_FILTERS_DESCRIPTION
+        }
+        note={emptyNote}
+        level="h3"
+      />
     )
+  }
+
+  if (results.length === 0) {
+    return <div role="status">{renderEmptyNotice()}</div>
   }
 
   return (

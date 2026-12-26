@@ -5,6 +5,8 @@ import { ListSpeechMatches } from '@/components/search/ListSpeechMatches'
 import { TextReportMatchesLink } from '@/components/search/TextReportMatchesLink'
 import { TEXT_NOT_IN_ARCHIVE_LABEL } from '@/constants/constants'
 import { ReportType } from '@/constants/reports/enums'
+import { REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION } from '@/constants/search/constants'
+import type { AbsentWordsNotice } from '@/lib/spellingNotice'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
@@ -188,6 +190,52 @@ describe('ListReportTextMatches', () => {
     expect(container.querySelector('h3')?.textContent).toContain(
       '2 August 2022'
     )
+  })
+})
+
+describe('ListReportTextMatches empty state', () => {
+  function renderEmpty(absentWordsNotice?: AbsentWordsNotice) {
+    return renderInRouter(
+      <ListReportTextMatches
+        results={[]}
+        hasWords
+        hasWordFormsNote
+        exactWord={undefined}
+        absentWordsNotice={absentWordsNotice}
+        highlightWords="happyness"
+        totalCount={0}
+        isTotalCapped={false}
+        sortControl={undefined}
+        hasNextPage={false}
+        isFetchingNextPage={false}
+        isFetchNextPageError={false}
+        onLoadMore={() => {}}
+      />,
+      '/search?q=happyness&tab=reports'
+    )
+  }
+
+  it('names a word no report holds and links its suggestion on the same tab', async () => {
+    await renderEmpty({
+      absentPhrase: '"happyness"',
+      suggestion: { linkLabel: 'Search "happiness"', linkWords: 'happiness' },
+    })
+    expect(container.textContent).toContain('No report contains "happyness"')
+    expect(container.textContent).not.toContain(
+      REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION
+    )
+    const href = container.querySelector('a')?.getAttribute('href') ?? ''
+    const params = new URL(href, 'http://localhost').searchParams
+    expect(params.get('q')).toBe('happiness')
+    expect(params.get('tab')).toBe('reports')
+  })
+
+  it('keeps its general words when every word is in a report', async () => {
+    await renderEmpty()
+    expect(container.textContent).toContain(
+      REPORT_MATCHES_EMPTY_WORDS_DESCRIPTION
+    )
+    expect(container.querySelector('a')).toBeNull()
   })
 })
 

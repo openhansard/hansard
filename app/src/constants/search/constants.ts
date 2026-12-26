@@ -158,8 +158,6 @@ export const EXACT_WORD_LINK_LABEL = 'Search for the exact word'
 
 export const EXACT_WORDS_LINK_LABEL = 'Search for the exact words'
 
-export const ABSENT_WORDS_TITLE_START = 'No paragraph contains'
-
 export const ABSENT_WORDS_OPENED_NOTE_START =
   'Showing reports instead because no paragraph contains'
 

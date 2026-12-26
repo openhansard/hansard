@@ -69,7 +69,7 @@ The rule changes results, and without a notice nothing on the page would say so.
 
 ## Amendment, 26 Dec 2026: a word that is in no report
 
-When a search finds no paragraph and a typed word is in no report, the page now names the word ("No paragraph contains "happyness"") and, where one spelling fits, links to a search with it. Royce asked for a mockup ("yes to both, build the spelling matching and mock up the suggestion", 26 December 2026), then picked Draft 1 on both inbox cards with no comments and said "ruled, build and push once review passes".
+When a search finds no paragraph and a typed word is in no report, the page now names the word ("No paragraph contains "happyness"", or "No report contains" on an empty Report matches tab) and, where one spelling fits, links to a search with it. Royce asked for a mockup ("yes to both, build the spelling matching and mock up the suggestion", 26 December 2026), then picked Draft 1 on both inbox cards with no comments and said "ruled, build and push once review passes".
 
 The ban on "did you mean" and spelling correction is lifted for this one case only. The search is not changed, and nothing else is searched until the reader clicks.
 
@@ -78,7 +78,7 @@ The gates it departs from:
 - **G3.** The sentence about the word is true. The link guesses what the reader meant, because it offers a different word.
 - **G4.** The suggestion reads how many reports hold each word. That comes from the word list the API already stores and the nightly refresh rebuilds, so nobody has a list to keep up.
 - **G6.** A search can also have a word listed in two spellings, and then both notices show, with a link each.
-- **G7.** It spans the API and the page and adds one request, made only when the speech list is empty. It adds no table, column, index or extension.
+- **G7.** It spans the API and the page and adds one request, made only when the speech list, or the Report matches tab the reader has open, is empty. It adds no table, column, index or extension.
 - **G8.** An independent reader opened the first page behind each link of nine searches. All four suggestion links help. Of the four links to the exact word, `wellbeing` helps, `labor` helps in part, and the two with `center` find nothing, because no paragraph holds all the words in the spelling typed.
 
 The rule. The typed word is all letters and at least 5 long. Neither it, trimmed as search trims words, nor any spelling the matching list adds is in a report's text or title, and the list of printed words lacks it too, because the search index files a web address such as GreenGov.SG whole. A typed word with a full stop in it, such as `nea.gov.sg`, is never named, because the index can't tell whether a report prints it. The offered word is one letter away (one left out, added or changed, or two neighbours swapped), has the same consonants in the same order and is in 20 or more reports. The commonest such word wins. Quoted, wildcard, excluded and operator words are left alone. Where nothing fits, the word is named with no link. The year, Act and name links are held back, because each would repeat the word.

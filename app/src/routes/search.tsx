@@ -324,18 +324,25 @@ export const Route = createFileRoute('/search')({
     // NOTE: a list kept from an earlier search decides until this search's lists arrive, so a page that opened Report matches does not show the empty speech list in between
     const isSpeechListEmpty =
       hasWords && speeches.data?.pages[0].results.length === 0
+    // NOTE: the open Reports tab asks on its own empty list, so its message does not wait for the slower paragraphs
+    const isReportMatchListEmpty =
+      hasWords &&
+      isReportMatchesChosen &&
+      reportMatches.data?.pages[0].results.length === 0
+    const isEitherListEmpty = isSpeechListEmpty || isReportMatchListEmpty
     const absentWords = useGetSearchAbsentWords(
-      isSpeechListEmpty && !speeches.isPlaceholderData
+      (isSpeechListEmpty && !speeches.isPlaceholderData) ||
+        (isReportMatchListEmpty && !reportMatches.isPlaceholderData)
         ? { q: words }
         : undefined
     )
     // NOTE: as with Report matches, a failed try ends the wait, and the empty list shows its general words
     const isAbsentWordsPending =
-      isSpeechListEmpty &&
+      isEitherListEmpty &&
       absentWords.isPending &&
       absentWords.failureCount === 0
     const absentWordsNotice =
-      isSpeechListEmpty && absentWords.data
+      isEitherListEmpty && absentWords.data
         ? getAbsentWordsNotice(words, absentWords.data.absent_words)
         : undefined
     const [answeredWords, setAnsweredWords] = useState<string>('')
@@ -716,7 +723,12 @@ export const Route = createFileRoute('/search')({
     }
 
     function renderReportMatches() {
-      if (reportMatches.isLoading || isLoadingPersonMatches)
+      if (
+        reportMatches.isLoading ||
+        isLoadingPersonMatches ||
+        (isReportMatchListEmpty &&
+          (reportMatches.isPlaceholderData || isAbsentWordsPending))
+      )
         return hasWords ? (
           <SkeletonSearchResults
             rowCount={SEARCH_SKELETON_ROW_COUNT}
@@ -788,6 +800,7 @@ export const Route = createFileRoute('/search')({
             words,
             latestPage.added_forms
           )}
+          absentWordsNotice={absentWordsNotice}
           highlightWords={hasWords ? words : undefined}
           totalCount={latestPage.total_count}
           isTotalCapped={latestPage.is_total_capped}
