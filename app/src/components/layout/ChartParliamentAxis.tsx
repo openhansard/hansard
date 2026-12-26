@@ -18,6 +18,7 @@ interface ChartParliamentAxisProps {
   trackRef: RefObject<HTMLDivElement | null>
   fits: OfficeChartLabelFit[] | undefined
   isLoading?: boolean
+  titleClassName?: string
 }
 
 function getLabelStyle(
@@ -37,10 +38,16 @@ export function ChartParliamentAxis({
   trackRef,
   fits,
   isLoading = false,
+  titleClassName,
 }: ChartParliamentAxisProps) {
   return (
     <div className={CHART_GRID_CLASS_NAME}>
-      <div className="text-muted-foreground col-[1/3] text-[13px] leading-5 @max-[480px]:col-1">
+      <div
+        className={cn(
+          'text-muted-foreground col-[1/3] text-[13px] leading-5 @max-[480px]:col-1',
+          titleClassName
+        )}
+      >
         {title}
       </div>
       <div

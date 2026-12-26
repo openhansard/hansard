@@ -15,10 +15,12 @@ import {
   CHART_LANE_NAME_CLASS_NAME,
   CHART_LANE_ROW_LABEL_CLASS_NAME,
   CHART_TRACK_CLASS_NAME,
+  PHONE_MEDIA_QUERY,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
 import { PRINTED_AS_LANE_LABEL } from '@/constants/ministries/constants'
 import { useFitChartAxisLabels } from '@/hooks/useFitChartAxisLabels'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import {
   formatLegislativeAssembly,
   formatParliament,
@@ -47,15 +49,31 @@ import { scrollAgainWhenFontsLoad } from '@/lib/scrollAgain'
 import { buildPersonSlug, cn } from '@/lib/utils'
 import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
-import { Fragment, useEffect, useMemo, useRef } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
 const NO_AXIS_TITLE = ''
 
 // Rows sit 24 px apart, so a short bar meets WCAG 2.5.8's spacing test
 // against the rows above and below.
 const ROW_TRACK_CLASS_NAME = cn(CHART_TRACK_CLASS_NAME, 'min-h-6')
-const ROW_LABEL_CLASS_NAME = cn(CHART_LANE_ROW_LABEL_CLASS_NAME, 'leading-6')
-const LANE_NAME_CLASS_NAME = cn(CHART_LANE_NAME_CLASS_NAME, 'pt-0.5')
+// On a phone the names stay in view while the bars scroll. They sit above
+// ChartRecordBar's z-10 on a bar with a note.
+const PINNED_CLASS_NAME =
+  '@max-[480px]:bg-background @max-[480px]:sticky @max-[480px]:left-0 @max-[480px]:z-20'
+// Undoes the chart's scroll padding for a name, so reaching one doesn't move
+// the bars.
+const PINNED_SCROLL_CLASS_NAME =
+  '@max-[480px]:-scroll-ml-48 @max-[480px]:scroll-mr-48'
+const ROW_LABEL_CLASS_NAME = cn(
+  CHART_LANE_ROW_LABEL_CLASS_NAME,
+  PINNED_CLASS_NAME,
+  PINNED_SCROLL_CLASS_NAME,
+  'leading-6'
+)
+const LANE_NAME_CLASS_NAME = cn(
+  CHART_LANE_NAME_CLASS_NAME,
+  'pt-0.5 @max-[480px]:sticky @max-[480px]:left-0 @max-[480px]:justify-self-start'
+)
 
 // A linked speech's fading tint, in a search match's shape, pulled back so
 // the names stay lined up.
@@ -172,6 +190,24 @@ export function ChartMinistry({
     [lanes, markedPersonId]
   )
   const firstMarkedRowRef = useRef<HTMLDivElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
+
+  useLayoutEffect(
+    function openAtNewestBarOnPhone() {
+      const scroller = scrollerRef.current
+      if (!isPhone || scroller === null) return
+      // A linked person may have left long ago, so open at their last bar.
+      const markedBar =
+        firstMarkedRowRef.current?.nextElementSibling?.lastElementChild
+      const newestBarRight =
+        markedBar?.getBoundingClientRect().right ??
+        scroller.getBoundingClientRect().left + scroller.scrollWidth
+      scroller.scrollLeft +=
+        newestBarRight - scroller.getBoundingClientRect().right
+    },
+    [isPhone]
+  )
 
   useEffect(function scrollToFirstMarkedRow() {
     const markedRow = firstMarkedRowRef.current
@@ -251,6 +287,7 @@ export function ChartMinistry({
                 }}
                 className={cn(
                   UNDERLINED_LINK_CLASS_NAME,
+                  PINNED_SCROLL_CLASS_NAME,
                   row.holder.person_id === markedPersonId &&
                     MARKED_NAME_CLASS_NAME
                 )}
@@ -305,7 +342,11 @@ export function ChartMinistry({
   }
 
   return (
-    <div className="@container overflow-x-auto">
+    <div
+      ref={scrollerRef}
+      // The padding scrolls a bar the keyboard reaches clear of the pinned names
+      className={cn('@container overflow-x-auto', isPhone && 'scroll-pl-48')}
+    >
       <div
         className="max-w-[calc(23.5rem+var(--column-count)*5rem)] min-w-[min(55rem,calc(23.5rem+var(--column-count)*5rem))] @max-[480px]:max-w-[calc(12rem+var(--column-count)*5rem)] @max-[480px]:min-w-[calc(12rem+var(--column-count)*3.5rem)]"
         style={{ '--column-count': columns.length } as CSSProperties}
@@ -315,8 +356,16 @@ export function ChartMinistry({
             columns={columns}
             className="left-[23.5rem] @max-[480px]:left-[12rem]"
           />
-          <ChartAssemblyHeading columns={columns} />
+          {/* Hides the shades behind the names where a row has gaps */}
+          <div className="pointer-events-none absolute inset-0 -z-10 hidden @max-[480px]:block">
+            <div className="bg-background sticky left-0 h-full w-48" />
+          </div>
+          <ChartAssemblyHeading
+            columns={columns}
+            spacerClassName={PINNED_CLASS_NAME}
+          />
           <ChartParliamentAxis
+            titleClassName={PINNED_CLASS_NAME}
             labels={parliamentLabels}
             accessibleLabels={parliamentAccessibleLabels}
             trackRef={parliamentTrackRef}
@@ -327,6 +376,7 @@ export function ChartMinistry({
           <div className="border-separator border-t">
             <ChartParliamentAxis
               title={NO_AXIS_TITLE}
+              titleClassName={PINNED_CLASS_NAME}
               labels={yearLabels}
               trackRef={yearTrackRef}
               fits={yearFits}
