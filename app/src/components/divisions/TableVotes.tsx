@@ -1,0 +1,188 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import {
+  NUMBER_LOCALE,
+  VISITED_EMPHASISED_LINK_CLASS_NAME,
+} from '@/constants/constants'
+import { NARROW_DIVISIONS_MEDIA_QUERY } from '@/constants/divisions/constants'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { formatSittingDate } from '@/lib/format'
+import { buildSpeechAnchorId, cn } from '@/lib/utils'
+import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+
+interface VoteTableReport {
+  sitting_date: string
+  report_slug: string | null
+  report_title: string | null
+  speech_ordinal: number | null
+}
+
+interface VoteTableRow {
+  key: number
+  label: ReactNode
+  counts: (number | null)[]
+}
+
+export interface VoteTableGroup {
+  report: VoteTableReport
+  rows: VoteTableRow[]
+}
+
+interface VoteTableCountHead {
+  label: string
+  // Shorter word for a phone, where the whole one stays for screen readers
+  narrowLabel?: string
+  narrowClassName: string
+  wideClassName: string
+}
+
+interface TableVotesProps {
+  groups: VoteTableGroup[]
+  countHeads: VoteTableCountHead[]
+}
+
+const HEAD_CLASS_NAME = 'h-auto py-1.5 pr-3 pl-0'
+const COUNT_HEAD_CLASS_NAME = 'h-auto px-0 py-1.5 text-right'
+const CELL_CLASS_NAME = 'py-1.5 pr-3 pl-0 align-top whitespace-normal'
+const COUNT_CELL_CLASS_NAME = 'px-0 py-1.5 text-right align-top tabular-nums'
+
+function renderTitle(report: VoteTableReport) {
+  if (report.report_slug === null) return report.report_title
+  return (
+    <Link
+      to="/reports/$reportSlug"
+      params={{ reportSlug: report.report_slug }}
+      hash={
+        report.speech_ordinal === null
+          ? undefined
+          : buildSpeechAnchorId(report.speech_ordinal)
+      }
+      hashScrollIntoView={false}
+      className={VISITED_EMPHASISED_LINK_CLASS_NAME}
+    >
+      {report.report_title}
+    </Link>
+  )
+}
+
+function renderCounts(row: VoteTableRow) {
+  return row.counts.map((count, countIndex) => (
+    <TableCell key={countIndex} className={COUNT_CELL_CLASS_NAME}>
+      {count?.toLocaleString(NUMBER_LOCALE)}
+    </TableCell>
+  ))
+}
+
+function renderNarrowGroup({ report, rows }: VoteTableGroup) {
+  return rows.map((row, rowIndex) => (
+    <TableRow key={row.key}>
+      <TableHead
+        scope="row"
+        className={cn(CELL_CLASS_NAME, 'text-foreground font-normal')}
+      >
+        {rowIndex === 0 && (
+          <>
+            {renderTitle(report)}
+            <span className="text-muted-foreground block">
+              {formatSittingDate(report.sitting_date)}
+            </span>
+          </>
+        )}
+        {row.label}
+      </TableHead>
+      {renderCounts(row)}
+    </TableRow>
+  ))
+}
+
+function renderWideGroup({ report, rows }: VoteTableGroup) {
+  return rows.map((row, rowIndex) => (
+    <TableRow key={row.key}>
+      {rowIndex === 0 && (
+        <>
+          <TableCell
+            rowSpan={rows.length}
+            className={cn(
+              CELL_CLASS_NAME,
+              'text-muted-foreground tabular-nums'
+            )}
+          >
+            {formatSittingDate(report.sitting_date)}
+          </TableCell>
+          <TableHead
+            scope="rowgroup"
+            rowSpan={rows.length}
+            className={cn(CELL_CLASS_NAME, 'h-auto')}
+          >
+            {renderTitle(report)}
+          </TableHead>
+        </>
+      )}
+      <TableCell className={CELL_CLASS_NAME}>{row.label}</TableCell>
+      {renderCounts(row)}
+    </TableRow>
+  ))
+}
+
+export function TableVotes({ groups, countHeads }: TableVotesProps) {
+  const { isMatching: isNarrow } = useMediaQuery(NARROW_DIVISIONS_MEDIA_QUERY)
+
+  function renderCountHead(countHead: VoteTableCountHead) {
+    return (
+      <TableHead
+        key={countHead.label}
+        scope="col"
+        className={cn(
+          COUNT_HEAD_CLASS_NAME,
+          isNarrow ? countHead.narrowClassName : countHead.wideClassName
+        )}
+      >
+        {isNarrow && countHead.narrowLabel !== undefined ? (
+          <>
+            <span aria-hidden="true">{countHead.narrowLabel}</span>
+            <span className="sr-only">{countHead.label}</span>
+          </>
+        ) : (
+          countHead.label
+        )}
+      </TableHead>
+    )
+  }
+
+  return (
+    <Table className="table-fixed">
+      <TableHeader className="bg-transparent">
+        <TableRow>
+          {isNarrow ? (
+            <TableHead scope="col" className={HEAD_CLASS_NAME}>
+              <span className="sr-only">Report</span>
+            </TableHead>
+          ) : (
+            <>
+              <TableHead scope="col" className={cn(HEAD_CLASS_NAME, 'w-38')}>
+                Date
+              </TableHead>
+              <TableHead scope="col" className={HEAD_CLASS_NAME}>
+                Report
+              </TableHead>
+              <TableHead scope="col" className={cn(HEAD_CLASS_NAME, 'w-48')}>
+                Vote
+              </TableHead>
+            </>
+          )}
+          {countHeads.map(renderCountHead)}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {groups.map(isNarrow ? renderNarrowGroup : renderWideGroup)}
+      </TableBody>
+    </Table>
+  )
+}

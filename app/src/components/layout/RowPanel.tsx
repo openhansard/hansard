@@ -23,6 +23,7 @@ interface RowPanelProps {
   countText: string
   hasRuleAbove: boolean
   hasFullWidthNames: boolean
+  isOpenAtFirst?: boolean
   children: ReactNode
 }
 
@@ -32,9 +33,10 @@ export function RowPanel({
   countText,
   hasRuleAbove,
   hasFullWidthNames,
+  isOpenAtFirst = false,
   children,
 }: RowPanelProps) {
-  const [isOpen, setIsOpen] = useState<boolean>(false)
+  const [isOpen, setIsOpen] = useState<boolean>(isOpenAtFirst)
   const namesRef = useRef<HTMLDivElement>(null)
   const Chevron = isOpen ? ChevronUp : ChevronDown
 

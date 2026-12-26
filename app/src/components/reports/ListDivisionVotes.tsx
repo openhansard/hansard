@@ -38,7 +38,10 @@ export function ListDivisionVotes({
         ))}
       </div>
       {division.list_source === DivisionVoteListSource.MINUTES && (
-        <TextDivisionNames division={division} />
+        <TextDivisionNames
+          minutesSittingDate={division.minutes_sitting_date}
+          minutesFileUrl={division.minutes_file_url}
+        />
       )}
     </>
   )

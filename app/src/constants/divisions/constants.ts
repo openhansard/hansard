@@ -2,7 +2,10 @@ import {
   SECOND_READING_LABEL,
   THIRD_READING_LABEL,
 } from '@/constants/bills/constants'
-import { DivisionVoteChoice } from '@/constants/divisions/enums'
+import {
+  DissentDecision,
+  DivisionVoteChoice,
+} from '@/constants/divisions/enums'
 
 export const UNMATCHED_NAMES_LABEL = 'Names not matched to members'
 
@@ -49,3 +52,17 @@ export const DIVISION_OTHER_ROWS = [
     definition: PAIRED_DEFINITION,
   },
 ]
+
+export const COUNTED_VOTES_LABEL = 'Counted votes'
+
+export const DISSENTS_LABEL = 'Dissents and abstentions'
+
+export const UNNAMED_MEMBERS_NOTE = 'The record names only the MPs listed here.'
+
+export const DISSENT_DECISION_NOTES: Record<DissentDecision, string> = {
+  [DissentDecision.AGREED_TO]: 'Agreed to by the House without a count.',
+  [DissentDecision.NEGATIVED]:
+    'Negatived (rejected) by the House without a count.',
+}
+
+export const UNPRINTED_DECISION_NOTE = 'Decided by the House without a count.'

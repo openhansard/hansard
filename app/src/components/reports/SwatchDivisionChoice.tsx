@@ -1,16 +1,21 @@
-import { DivisionVoteChoice } from '@/constants/divisions/enums'
+import {
+  DivisionVoteChoice,
+  RecordedDissentChoice,
+} from '@/constants/divisions/enums'
+import type { PanelChoice } from '@/lib/divisionPanel'
 import { cn } from '@/lib/utils'
 import type { ComponentProps } from 'react'
 
 interface SwatchDivisionChoiceProps extends ComponentProps<'span'> {
-  choice: DivisionVoteChoice
+  choice: PanelChoice
 }
 
-function getChoiceClassName(choice: DivisionVoteChoice): string {
+function getChoiceClassName(choice: PanelChoice): string {
   switch (choice) {
     case DivisionVoteChoice.AYE:
       return 'bg-chart-bar'
     case DivisionVoteChoice.NO:
+    case RecordedDissentChoice.DISSENT:
       return 'bg-vote-no'
     default:
       return 'bg-card border-muted-foreground border-[1.5px]'

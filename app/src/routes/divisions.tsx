@@ -1,3 +1,5 @@
+import type { DissentData } from '@/api/dissents/getAllDissents'
+import { useGetAllDissents } from '@/api/dissents/getAllDissents'
 import type { DivisionData } from '@/api/divisions/getAllDivisions'
 import { useGetAllDivisions } from '@/api/divisions/getAllDivisions'
 import type {
@@ -8,9 +10,11 @@ import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetSearchDivisions } from '@/api/search/getSearchDivisions'
 import type { FormFilterDivisionsValues } from '@/components/divisions/FormFilterDivisions'
 import { FormFilterDivisions } from '@/components/divisions/FormFilterDivisions'
-import { ListDivisionMatches } from '@/components/divisions/ListDivisionMatches'
+import { ListVoteMatches } from '@/components/divisions/ListVoteMatches'
 import { NoticeErrorDivisions } from '@/components/divisions/NoticeErrorDivisions'
 import { SkeletonDivisions } from '@/components/divisions/SkeletonDivisions'
+import { TableDissents } from '@/components/divisions/TableDissents'
+import { TableDivisions } from '@/components/divisions/TableDivisions'
 import { TextDivisionWordFormsNote } from '@/components/divisions/TextDivisionWordFormsNote'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
@@ -23,15 +27,21 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   FILTER_ALL,
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
 } from '@/constants/constants'
 import {
+  COUNTED_VOTES_LABEL,
   DEBATE_SEARCH_DELAY_MS,
   DEBATE_WORDS_MIN_LENGTH,
+  DISSENTS_LABEL,
 } from '@/constants/divisions/constants'
-import { DivisionCountFilter } from '@/constants/divisions/enums'
+import {
+  DivisionCountFilter,
+  RecordedVotesTab,
+} from '@/constants/divisions/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useSettledText } from '@/hooks/useSettledText'
 import {
@@ -54,10 +64,11 @@ import {
 } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Vote } from 'lucide-react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { z } from 'zod'
 
 const divisionsSearchSchema = z.object({
+  votes: z.enum(RecordedVotesTab).optional().catch(undefined),
   title: z.string().optional(),
   parliament: z.coerce.number().int().min(0).optional(),
   from: z.iso.date().optional().catch(undefined),
@@ -65,11 +76,15 @@ const divisionsSearchSchema = z.object({
   noes: z.enum(DivisionCountFilter).optional().catch(undefined),
 })
 
-interface DivisionFilters {
+type RecordedVote = Pick<
+  DivisionData,
+  'sitting_date' | 'parliament_number' | 'report_slug' | 'report_title'
+>
+
+interface VoteFilters {
   parliament: number | undefined
   from: string | undefined
   to: string | undefined
-  noes: DivisionCountFilter | undefined
 }
 
 function isMatchingCount(
@@ -81,33 +96,47 @@ function isMatchingCount(
   return countFilter === DivisionCountFilter.WITH ? hasCount : !hasCount
 }
 
-function isMatchingDivision(
-  division: DivisionData,
-  filters: DivisionFilters
-): boolean {
+function isMatchingVote(vote: RecordedVote, filters: VoteFilters): boolean {
   return (
     (filters.parliament === undefined ||
-      division.parliament_number === filters.parliament) &&
-    isDateInRange(division.sitting_date, filters.from, filters.to) &&
-    isMatchingCount(division.noes, filters.noes)
+      vote.parliament_number === filters.parliament) &&
+    isDateInRange(vote.sitting_date, filters.from, filters.to)
   )
 }
 
-function getParliamentsWithDivisions(
+function countDivisions(divisions: DivisionData[]): number {
+  return divisions.length
+}
+
+// One row can hold several votes
+function countDissentVotes(dissents: DissentData[]): number {
+  return dissents.reduce(
+    (voteCount, dissent) => voteCount + dissent.question_count,
+    0
+  )
+}
+
+function renderDivisionTable(divisions: DivisionData[]) {
+  return <TableDivisions divisions={divisions} />
+}
+
+function renderDissentTable(dissents: DissentData[]) {
+  return <TableDissents dissents={dissents} />
+}
+
+// The chosen Parliament stays listed on a tab where it has no votes, so the field still names it
+function getParliamentsWithVotes(
   parliaments: ParliamentData[],
-  divisions: DivisionData[],
+  votes: RecordedVote[],
   selectedParliament: number | undefined
 ): ParliamentData[] {
-  const parliamentNumbers = new Set(
-    divisions.map((division) => division.parliament_number)
-  )
+  const parliamentNumbers = new Set(votes.map((vote) => vote.parliament_number))
   return parliaments
     .filter(
-      (parliament) =>
-        parliamentNumbers.has(parliament.parliament_number) &&
-        (parliament.parliament_number !==
-          LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
-          selectedParliament === LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER)
+      ({ parliament_number: parliamentNumber }) =>
+        parliamentNumber === selectedParliament ||
+        (parliamentNumbers.has(parliamentNumber) &&
+          parliamentNumber !== LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER)
     )
     .sort((first, second) => second.parliament_number - first.parliament_number)
 }
@@ -121,22 +150,24 @@ function getParliamentFilterValue(
   return parliament === undefined ? FILTER_ALL : String(parliament)
 }
 
-function getLegislativeAssembliesWithDivisions(
+function getLegislativeAssembliesWithVotes(
   legislativeAssemblies: LegislativeAssemblyData[],
-  divisions: DivisionData[]
+  votes: RecordedVote[],
+  selectedLegislativeAssembly: LegislativeAssemblyData | undefined
 ): LegislativeAssemblyData[] {
   const electionYears = new Set(
-    divisions.map(
-      (division) =>
-        findLegislativeAssemblyByDate(
-          legislativeAssemblies,
-          division.sitting_date
-        )?.election_year
+    votes.map(
+      (vote) =>
+        findLegislativeAssemblyByDate(legislativeAssemblies, vote.sitting_date)
+          ?.election_year
     )
   )
   return legislativeAssemblies
-    .filter((legislativeAssembly) =>
-      electionYears.has(legislativeAssembly.election_year)
+    .filter(
+      (legislativeAssembly) =>
+        legislativeAssembly.election_year ===
+          selectedLegislativeAssembly?.election_year ||
+        electionYears.has(legislativeAssembly.election_year)
     )
     .sort((first, second) => second.election_year - first.election_year)
 }
@@ -145,10 +176,13 @@ export const Route = createFileRoute('/divisions')({
   validateSearch: divisionsSearchSchema,
   component: function PageDivisions() {
     useDocumentTitle('Recorded votes')
-    const { title, parliament, from, to, noes } = Route.useSearch()
+    const { votes: tab, title, parliament, from, to, noes } = Route.useSearch()
+    const isDissentsTab = tab === RecordedVotesTab.DISSENTS
     const navigate = useNavigate()
     const parliaments = useGetAllParliaments()
     const divisions = useGetAllDivisions()
+    const dissents = useGetAllDissents(isDissentsTab)
+    const votes = isDissentsTab ? dissents : divisions
     // The router commits a search change a microtask after navigate, too late
     // for a controlled input, so the typed words live in state and are reset
     // only when the URL words change from elsewhere, such as the Clear link.
@@ -177,14 +211,25 @@ export const Route = createFileRoute('/divisions')({
       from,
       to
     )
-    const isLoading = parliaments.isLoading || divisions.isLoading
-    const isLoadingError =
-      parliaments.isLoadingError || divisions.isLoadingError
-    const isRefetching = parliaments.isRefetching || divisions.isRefetching
+    const isLoading = parliaments.isLoading || votes.isLoading
+    const isLoadingError = parliaments.isLoadingError || votes.isLoadingError
+    const isRefetching = parliaments.isRefetching || votes.isRefetching
 
-    function retryDivisions() {
+    function retryVotes() {
       void parliaments.refetch()
-      void divisions.refetch()
+      void votes.refetch()
+    }
+
+    // Dissents have no Noes, so that filter stays behind
+    function changeTab(value: string) {
+      void navigate({
+        to: '/divisions',
+        search:
+          value === RecordedVotesTab.DISSENTS
+            ? { votes: RecordedVotesTab.DISSENTS, title, parliament, from, to }
+            : { title, parliament, from, to },
+        replace: true,
+      })
     }
 
     function applyFilters(values: FormFilterDivisionsValues) {
@@ -204,6 +249,7 @@ export const Route = createFileRoute('/divisions')({
       void navigate({
         to: '/divisions',
         search: {
+          votes: tab,
           title: values.title.trim() === '' ? undefined : values.title,
           parliament:
             parliamentValue === undefined ? undefined : Number(parliamentValue),
@@ -225,24 +271,26 @@ export const Route = createFileRoute('/divisions')({
       return new Set(debateSearch.data?.report_slugs)
     }
 
-    function renderDivisions() {
-      if (isLoading || !divisions.data) return <SkeletonDivisions />
-      const filteredDivisions = divisions.data.filter((division) =>
-        isMatchingDivision(division, { parliament, from, to, noes })
+    function renderMatches<TVote extends RecordedVote>(
+      loadedVotes: TVote[],
+      countVotes: (votes: TVote[]) => number,
+      renderTable: (votes: TVote[]) => ReactNode
+    ) {
+      const filteredVotes = loadedVotes.filter((vote) =>
+        isMatchingVote(vote, { parliament, from, to })
       )
-      const titleMatches = filteredDivisions.filter((division) =>
+      const titleMatches = filteredVotes.filter((vote) =>
         isEveryWordMatched(
           splitIntoWords(typedTitle),
-          splitIntoWords(division.report_title ?? '')
+          splitIntoWords(vote.report_title ?? '')
         )
       )
       const debateMatchSlugs = getDebateMatchSlugs()
-      const debateMatches = filteredDivisions.filter(
-        (division) =>
-          debateMatchSlugs.has(division.report_slug) &&
-          !titleMatches.includes(division)
+      const debateMatches = filteredVotes.filter(
+        (vote) =>
+          debateMatchSlugs.has(vote.report_slug) && !titleMatches.includes(vote)
       )
-      const shownCount = titleMatches.length + debateMatches.length
+      const shownCount = countVotes(titleMatches) + countVotes(debateMatches)
       const hasDebateSearchFailed =
         canSearchDebates && !isSearchingDebates && debateSearch.isError
       return (
@@ -250,11 +298,9 @@ export const Route = createFileRoute('/divisions')({
           <div className="space-y-2">
             <div role="status" className="text-muted-foreground text-sm">
               {shownCount > 0 && (
-                <p>
-                  {formatCount(shownCount, 'recorded vote', 'recorded votes')}
-                </p>
+                <p>{formatCount(shownCount, 'vote', 'votes')}</p>
               )}
-              {isSearchingDebates && <p>Searching the debates</p>}
+              {isSearchingDebates && <p>Searching the debates…</p>}
               {hasDebateSearchFailed && (
                 <p>
                   Couldn&apos;t search the debates. Results include title
@@ -276,29 +322,46 @@ export const Route = createFileRoute('/divisions')({
                 />
               )}
           </div>
-          <ListDivisionMatches
+          <ListVoteMatches
             titleMatches={titleMatches}
             debateMatches={debateMatches}
+            renderTable={renderTable}
           />
         </>
+      )
+    }
+
+    function renderVotes() {
+      if (isLoading || !votes.data) return <SkeletonDivisions />
+      if (isDissentsTab) {
+        return renderMatches(
+          dissents.data?.dissents ?? [],
+          countDissentVotes,
+          renderDissentTable
+        )
+      }
+      return renderMatches(
+        (divisions.data ?? []).filter((division) =>
+          isMatchingCount(division.noes, noes)
+        ),
+        countDivisions,
+        renderDivisionTable
       )
     }
 
     // The filters stay mounted while the list loads, so a reader who starts
     // typing before it arrives keeps the field and what they typed
     function renderBody() {
-      if (
-        !isLoading &&
-        (isLoadingError || !parliaments.data || !divisions.data)
-      ) {
+      if (!isLoading && (isLoadingError || !parliaments.data || !votes.data)) {
         return (
           <NoticeErrorDivisions
-            onRetry={retryDivisions}
+            onRetry={retryVotes}
             isRetrying={isRefetching}
           />
         )
       }
-      const loadedDivisions = divisions.data ?? []
+      const loadedVotes: RecordedVote[] =
+        (isDissentsTab ? dissents.data?.dissents : divisions.data) ?? []
       return (
         <div className="space-y-6">
           <FormFilterDivisions
@@ -310,18 +373,20 @@ export const Route = createFileRoute('/divisions')({
               ),
               noes: noes ?? FILTER_ALL,
             }}
-            parliaments={getParliamentsWithDivisions(
+            parliaments={getParliamentsWithVotes(
               parliaments.data?.parliaments ?? [],
-              loadedDivisions,
+              loadedVotes,
               parliament
             )}
-            legislativeAssemblies={getLegislativeAssembliesWithDivisions(
+            legislativeAssemblies={getLegislativeAssembliesWithVotes(
               legislativeAssemblies,
-              loadedDivisions
+              loadedVotes,
+              searchedLegislativeAssembly
             )}
+            tab={tab}
             onChange={applyFilters}
           />
-          {renderDivisions()}
+          {renderVotes()}
         </div>
       )
     }
@@ -330,7 +395,7 @@ export const Route = createFileRoute('/divisions')({
       <div className="space-y-8">
         <PageHeader
           title="Recorded votes"
-          description="Parliament calls these divisions."
+          description="Counted votes (Parliament calls them divisions) and votes where only dissents or abstentions were recorded."
           titleAction={<ButtonCopyLink path="/divisions" />}
           breadcrumb={
             <Breadcrumb>
@@ -348,7 +413,22 @@ export const Route = createFileRoute('/divisions')({
             </Breadcrumb>
           }
         />
-        {renderBody()}
+        <Tabs
+          value={tab ?? FILTER_ALL}
+          onValueChange={changeTab}
+          className="gap-4"
+        >
+          <TabsList
+            variant="line"
+            className="flex-wrap group-data-[orientation=horizontal]/tabs:h-auto"
+          >
+            <TabsTrigger value={FILTER_ALL}>{COUNTED_VOTES_LABEL}</TabsTrigger>
+            <TabsTrigger value={RecordedVotesTab.DISSENTS}>
+              {DISSENTS_LABEL}
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value={tab ?? FILTER_ALL}>{renderBody()}</TabsContent>
+        </Tabs>
       </div>
     )
   },

@@ -13,13 +13,13 @@ import {
 interface RowDivisionVotesProps {
   row: DivisionRow
   hasRuleAbove: boolean
+  isOpenAtFirst?: boolean
 }
 
 function hasSquares(group: DivisionChoiceGroup): boolean {
   return (
-    group.choice === DivisionVoteChoice.AYE ||
-    group.choice === DivisionVoteChoice.NO ||
-    group.choice === DivisionVoteChoice.ABSTAIN
+    group.choice !== DivisionVoteChoice.ABSENT &&
+    group.choice !== DivisionVoteChoice.PAIRED
   )
 }
 
@@ -40,7 +40,11 @@ function renderSquares(row: DivisionRow) {
   )
 }
 
-export function RowDivisionVotes({ row, hasRuleAbove }: RowDivisionVotesProps) {
+export function RowDivisionVotes({
+  row,
+  hasRuleAbove,
+  isOpenAtFirst = false,
+}: RowDivisionVotesProps) {
   const isSplit = row.groups.length > 1
 
   return (
@@ -56,6 +60,7 @@ export function RowDivisionVotes({ row, hasRuleAbove }: RowDivisionVotesProps) {
       countText={row.countText}
       hasRuleAbove={hasRuleAbove}
       hasFullWidthNames={false}
+      isOpenAtFirst={isOpenAtFirst}
     >
       {row.groups.map((group) => (
         <div key={group.choice} className="not-first:mt-2">

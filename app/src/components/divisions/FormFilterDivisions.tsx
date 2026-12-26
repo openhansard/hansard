@@ -28,6 +28,7 @@ import {
   PHONE_MEDIA_QUERY,
 } from '@/constants/constants'
 import { DIVISIONS_WORDS_INPUT_ID } from '@/constants/divisions/constants'
+import type { RecordedVotesTab } from '@/constants/divisions/enums'
 import { DivisionCountFilter } from '@/constants/divisions/enums'
 import { SEARCH_WORDS_MAX_LENGTH } from '@/constants/search/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -47,6 +48,7 @@ interface FormFilterDivisionsProps {
   values: FormFilterDivisionsValues
   parliaments: ParliamentData[]
   legislativeAssemblies: LegislativeAssemblyData[]
+  tab: RecordedVotesTab | undefined
   onChange: (values: FormFilterDivisionsValues) => void
 }
 
@@ -75,6 +77,7 @@ export function FormFilterDivisions({
   values,
   parliaments,
   legislativeAssemblies,
+  tab,
   onChange,
 }: FormFilterDivisionsProps) {
   const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
@@ -143,7 +146,8 @@ export function FormFilterDivisions({
     </div>
   )
 
-  const noesField = (
+  // Only a counted vote has Noes
+  const noesField = tab === undefined && (
     <div className="flex w-full flex-col gap-2 sm:w-56">
       <Label htmlFor="filter-divisions-noes">Noes</Label>
       <Select value={values.noes} onValueChange={changeNoes}>
@@ -151,7 +155,7 @@ export function FormFilterDivisions({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={FILTER_ALL}>All recorded votes</SelectItem>
+          <SelectItem value={FILTER_ALL}>All votes</SelectItem>
           <SelectItem value={DivisionCountFilter.WITH}>With Noes</SelectItem>
           <SelectItem value={DivisionCountFilter.WITHOUT}>
             Without Noes
@@ -204,7 +208,9 @@ export function FormFilterDivisions({
             </SheetContent>
           </Sheet>
           <Button variant="outline" className="flex-1" asChild>
-            <Link to="/divisions">Clear filters</Link>
+            <Link to="/divisions" search={{ votes: tab }}>
+              Clear filters
+            </Link>
           </Button>
         </div>
       ) : (
@@ -212,7 +218,9 @@ export function FormFilterDivisions({
           {parliamentField}
           {noesField}
           <Button variant="outline" asChild>
-            <Link to="/divisions">Clear filters</Link>
+            <Link to="/divisions" search={{ votes: tab }}>
+              Clear filters
+            </Link>
           </Button>
         </div>
       )}

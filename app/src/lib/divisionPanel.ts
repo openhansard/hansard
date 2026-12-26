@@ -6,7 +6,10 @@ import {
   UNCERTAIN_PARTY_NOTE,
   UNMATCHED_NAMES_LABEL,
 } from '@/constants/divisions/constants'
-import { DivisionVoteChoice } from '@/constants/divisions/enums'
+import {
+  DivisionVoteChoice,
+  RecordedDissentChoice,
+} from '@/constants/divisions/enums'
 
 export interface PanelMember {
   name: string
@@ -15,8 +18,10 @@ export interface PanelMember {
   seat: string
 }
 
+export type PanelChoice = DivisionVoteChoice | RecordedDissentChoice
+
 export interface DivisionChoiceGroup {
-  choice: DivisionVoteChoice
+  choice: PanelChoice
   members: PanelMember[]
   runs: PanelMember[][]
 }
@@ -39,14 +44,19 @@ const PARTY_CHOICE_ORDER = [
   DivisionVoteChoice.NO,
   DivisionVoteChoice.ABSTAIN,
 ]
-const NAME_COLLATION_LOCALE = 'en'
+export const NAME_COLLATION_LOCALE = 'en'
 
 const AYE_ONLY_RANK = 0
 const SPLIT_RANK = 1
 const NO_ONLY_RANK = 2
 const ABSTAIN_ONLY_RANK = 3
 
-function buildMember(vote: ReportDivisionVoteData): PanelMember {
+type PrintedMember = Pick<
+  ReportDivisionVoteData,
+  'printed_name' | 'person_id' | 'person_slug' | 'person_name' | 'constituency'
+>
+
+function buildMember(vote: PrintedMember): PanelMember {
   const isLinked = vote.person_id !== null && vote.person_slug !== null
   return {
     name: isLinked
@@ -76,7 +86,15 @@ export function splitIntoRuns<TMember extends PanelMember>(
   return runs
 }
 
-function formatChoiceCount(choice: DivisionVoteChoice, count: number): string {
+export function buildChoiceGroup(
+  choice: PanelChoice,
+  printedMembers: PrintedMember[]
+): DivisionChoiceGroup {
+  const members = printedMembers.map(buildMember).sort(compareMembers)
+  return { choice, members, runs: splitIntoRuns(members) }
+}
+
+function formatChoiceCount(choice: PanelChoice, count: number): string {
   const formattedCount = count.toLocaleString(NUMBER_LOCALE)
   const isOne = count === 1
   switch (choice) {
@@ -86,6 +104,10 @@ function formatChoiceCount(choice: DivisionVoteChoice, count: number): string {
       return `${formattedCount} ${isOne ? 'No' : 'Noes'}`
     case DivisionVoteChoice.ABSTAIN:
       return `${formattedCount} ${isOne ? 'Abstention' : 'Abstentions'}`
+    case RecordedDissentChoice.DISSENT:
+      return `${formattedCount} ${isOne ? 'dissent' : 'dissents'}`
+    case RecordedDissentChoice.ABSTENTION:
+      return `${formattedCount} ${isOne ? 'abstention' : 'abstentions'}`
     default:
       return formattedCount
   }
@@ -101,17 +123,14 @@ function buildGroups(
   votes: ReportDivisionVoteData[],
   choiceOrder: DivisionVoteChoice[]
 ): DivisionChoiceGroup[] {
-  const groups: DivisionChoiceGroup[] = []
-  for (const choice of choiceOrder) {
-    const members = votes
-      .filter((vote) => vote.vote_choice === choice)
-      .map(buildMember)
-      .sort(compareMembers)
-    if (members.length > 0) {
-      groups.push({ choice, members, runs: splitIntoRuns(members) })
-    }
-  }
-  return groups
+  return choiceOrder
+    .map((choice) =>
+      buildChoiceGroup(
+        choice,
+        votes.filter((vote) => vote.vote_choice === choice)
+      )
+    )
+    .filter((group) => group.members.length > 0)
 }
 
 function getGroupRank(votes: ReportDivisionVoteData[]): number {

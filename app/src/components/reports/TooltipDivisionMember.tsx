@@ -4,11 +4,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import type { DivisionVoteChoice } from '@/constants/divisions/enums'
 import { useAdjacentTooltip } from '@/hooks/useAdjacentTooltip'
+import type { PanelChoice } from '@/lib/divisionPanel'
 
 interface TooltipDivisionMemberProps {
-  choice: DivisionVoteChoice
+  choice: PanelChoice
   name: string
 }
 

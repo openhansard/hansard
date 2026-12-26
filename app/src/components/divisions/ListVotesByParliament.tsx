@@ -1,45 +1,47 @@
-import type { DivisionData } from '@/api/divisions/getAllDivisions'
-import { TableDivisions } from '@/components/divisions/TableDivisions'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { formatParliament } from '@/lib/format'
-import { useMemo } from 'react'
+import { type ReactNode, useMemo } from 'react'
 
-interface ListDivisionsByParliamentProps {
-  divisions: DivisionData[]
+export interface ParliamentVote {
+  parliament_number: number
+}
+
+interface ListVotesByParliamentProps<TVote extends ParliamentVote> {
+  votes: TVote[]
+  renderTable: (votes: TVote[]) => ReactNode
   sectionId?: string
 }
 
-interface DivisionGroup {
+interface ParliamentVoteGroup<TVote extends ParliamentVote> {
   parliamentNumber: number
-  divisions: DivisionData[]
+  votes: TVote[]
 }
 
-function groupDivisionsByParliament(
-  divisions: DivisionData[]
-): DivisionGroup[] {
-  const groups: DivisionGroup[] = []
-  for (const division of divisions) {
-    const lastGroup: DivisionGroup | undefined = groups[groups.length - 1]
-    if (lastGroup?.parliamentNumber === division.parliament_number) {
-      lastGroup.divisions.push(division)
+function groupVotesByParliament<TVote extends ParliamentVote>(
+  votes: TVote[]
+): ParliamentVoteGroup<TVote>[] {
+  const groups: ParliamentVoteGroup<TVote>[] = []
+  for (const vote of votes) {
+    const lastGroup: ParliamentVoteGroup<TVote> | undefined =
+      groups[groups.length - 1]
+    if (lastGroup?.parliamentNumber === vote.parliament_number) {
+      lastGroup.votes.push(vote)
     } else {
       groups.push({
-        parliamentNumber: division.parliament_number,
-        divisions: [division],
+        parliamentNumber: vote.parliament_number,
+        votes: [vote],
       })
     }
   }
   return groups
 }
 
-export function ListDivisionsByParliament({
-  divisions,
+export function ListVotesByParliament<TVote extends ParliamentVote>({
+  votes,
+  renderTable,
   sectionId,
-}: ListDivisionsByParliamentProps) {
-  const groups = useMemo(
-    () => groupDivisionsByParliament(divisions),
-    [divisions]
-  )
+}: ListVotesByParliamentProps<TVote>) {
+  const groups = useMemo(() => groupVotesByParliament(votes), [votes])
 
   return (
     <div className="space-y-8">
@@ -55,7 +57,7 @@ export function ListDivisionsByParliament({
             level={sectionId === undefined ? 'h2' : 'h3'}
             headingClassName="font-serif text-lg lg:text-xl"
           />
-          <TableDivisions divisions={group.divisions} />
+          {renderTable(group.votes)}
         </div>
       ))}
     </div>
