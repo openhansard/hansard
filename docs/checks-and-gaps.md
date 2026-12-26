@@ -32,7 +32,7 @@ Paragraph credits and members' parties have four limits:
 
 ### Reports and laws
 
-Reports and laws have five limits:
+Reports and laws have six limits:
 
 - Attachments such as planned spending lists sometimes have the type "Presiding officer's statement", for statements by the presiding officer, the person running the sitting.
 - Links from 526 Acts to their Bills use copies of Singapore Statutes Online taken on 13 November 2026. Changes made after that date aren't listed.
@@ -44,3 +44,4 @@ Reports and laws have five limits:
   - Acts passed by Parliament but not yet in force appear in the site's Acts list only once they take effect.
 - As of 30 November 2026, Parliament's online list lacks at least two Select Committee reports (reports from committees of MPs examining a Bill) that the debates show were presented. Bill timelines use that list, so a missing "Select Committee report" row doesn't mean the committee never reported.
 - The site lists attached files only for sittings from 10 September 2012 onwards. Some older reports had attached files that the site doesn't list.
+- The site lists recorded dissents and abstentions only from 23 October 2007 onwards, though MPs had them recorded earlier. The text of Parliament's sitting minutes before 2005 isn't online, and until May 2017 the minutes recorded dissents but not abstentions. Before 18 August 2015, the Official Report mostly printed single requests in an MP's own words rather than as a named list, so the archive doesn't pick them up.
