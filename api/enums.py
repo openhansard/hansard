@@ -52,6 +52,7 @@ class SearchEndpoint(StrEnum):
     REPORTS = "/search/reports"
     REPORT_MATCHES = "/search/report-matches"
     DIVISIONS = "/search/divisions"
+    ABSENT_WORDS = "/search/absent-words"
     MATCHED_WORDS = "/reports/{report_slug}/matched-words"
 
 

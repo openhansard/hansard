@@ -6,12 +6,14 @@ from pydantic import BaseModel, Field
 from enums import SpeechKind
 from schemas.report_link import ReportLinkLineData
 from utils.api_docs_text import (
+    ABSENT_WORDS_DESCRIPTION,
     ADDED_FORMS_DESCRIPTION,
     READING_LABEL_DESCRIPTION,
     REPORT_MATCH_SPEAKER_LABEL_DESCRIPTION,
     REPORT_MATCH_SPEECH_SNIPPET_DESCRIPTION,
     SPEECH_KIND_DESCRIPTION,
     SPEECH_SNIPPET_DESCRIPTION,
+    SUGGESTED_WORD_DESCRIPTION,
 )
 
 
@@ -105,3 +107,12 @@ class SearchReportMatchesResponse(BaseModel):
 class SearchDivisionsResponse(BaseModel):
     report_slugs: list[str]
     added_forms: list[AddedFormData] = Field(description=ADDED_FORMS_DESCRIPTION)
+
+
+class AbsentWordData(BaseModel):
+    typed_word: str
+    suggested_word: Optional[str] = Field(description=SUGGESTED_WORD_DESCRIPTION)
+
+
+class SearchAbsentWordsResponse(BaseModel):
+    absent_words: list[AbsentWordData] = Field(description=ABSENT_WORDS_DESCRIPTION)

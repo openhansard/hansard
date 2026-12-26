@@ -66,3 +66,21 @@ Search now reads a listed word in both its spellings, so `labor` also finds `lab
 The list is fixed and kept in the repo (`api/utils/spelling_variants.py`). A direction is listed only where nearly everything it brings holds one of the two spellings, so many pairs work one way. `program` also finds `programme`, never the reverse. A quoted word, a `#word`, a wildcard, an excluded word and a search with a distance connector stay as typed. So does a word whose other spelling the search already holds, and every word of a search with many alternatives or many two-word spellings, which would take too long to run.
 
 The rule changes results, and without a notice nothing on the page would say so. Royce ruled that readers are told. The notice Royce picked names the added spelling only when the reader typed the less common one of the pair, such as `labor`. A reader who types `labour` also gets `labor` results, with only the general line about other forms and spellings. The Recorded votes page shows that general line too, and never names the added spelling. For each word, the search answer names one added form and says whether the record prints it more than the typed word (`added_forms`), and matching does not go live before the page shows the notice.
+
+## Amendment, 26 Dec 2026: a word that is in no report
+
+When a search finds no paragraph and a typed word is in no report, the page now names the word ("No paragraph contains "happyness"") and, where one spelling fits, links to a search with it. Royce asked for a mockup ("yes to both, build the spelling matching and mock up the suggestion", 26 December 2026), then picked Draft 1 on both inbox cards with no comments and said "ruled, build and push once review passes".
+
+The ban on "did you mean" and spelling correction is lifted for this one case only. The search is not changed, and nothing else is searched until the reader clicks.
+
+The gates it departs from:
+
+- **G3.** The sentence about the word is true. The link guesses what the reader meant, because it offers a different word.
+- **G4.** The suggestion reads how many reports hold each word. That comes from the word list the API already stores and the nightly refresh rebuilds, so nobody has a list to keep up.
+- **G6.** A search can also have a word listed in two spellings, and then both notices show, with a link each.
+- **G7.** It spans the API and the page and adds one request, made only when the speech list is empty. It adds no table, column, index or extension.
+- **G8.** An independent reader opened the first page behind each link of nine searches. All four suggestion links help. Of the four links to the exact word, `wellbeing` helps, `labor` helps in part, and the two with `center` find nothing, because no paragraph holds all the words in the spelling typed.
+
+The rule. The typed word is all letters and at least 5 long. Neither it, trimmed as search trims words, nor any spelling the matching list adds is in a report's text or title, and the list of printed words lacks it too, because the search index files a web address such as GreenGov.SG whole. A typed word with a full stop in it, such as `nea.gov.sg`, is never named, because the index can't tell whether a report prints it. The offered word is one letter away (one left out, added or changed, or two neighbours swapped), has the same consonants in the same order and is in 20 or more reports. The commonest such word wins. Quoted, wildcard, excluded and operator words are left alone. Where nothing fits, the word is named with no link. The year, Act and name links are held back, because each would repeat the word.
+
+The test. These words were drawn after the rule was fixed and run against the endpoint on a copy of the database. Of 96 misspellings that lose results, it gave the right word for 46 and a wrong one for 4 (momento to moment, preceed to proceed, sieze to size, wierd to wired). It offered nothing for any of 600 correct words: 300 rare words from the record, 150 names from the people list and 150 British words the record lacks. To show the check can fail, it was also run on a rule with no consonant test and floors of 3 letters and 5 reports, which gave 58 right and 7 wrong and offered a word for 4 of the British ones.

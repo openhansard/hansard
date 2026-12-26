@@ -1560,6 +1560,31 @@ def _get_scored_group_report_ids(
     ).where(*match_filters)
 
 
+class CRUDReportSearchWord:
+    def __init__(self, session: Session):
+        self.session = session
+
+    def get_all_lexemes_by_lexemes(self, lexemes: tuple[str, ...]) -> list[str]:
+        statement = select(ReportSearchWord.lexeme).where(
+            col(ReportSearchWord.lexeme) == any_(_get_lexeme_array(lexemes))
+        )
+        return list(self.session.exec(statement).all())
+
+
+class CRUDReportSearchWildcardWord:
+    def __init__(self, session: Session):
+        self.session = session
+
+    def get_word_to_report_count_by_words(self, words: list[str]) -> dict[str, int]:
+        report_count = func.coalesce(
+            func.cardinality(col(ReportSearchWildcardWord.clean_ids)), 0
+        ) + func.coalesce(func.cardinality(col(ReportSearchWildcardWord.other_ids)), 0)
+        statement = select(col(ReportSearchWildcardWord.word), report_count).where(
+            col(ReportSearchWildcardWord.word) == any_(literal(words, ARRAY(Text)))
+        )
+        return dict(self.session.exec(statement).all())
+
+
 class CRUDReportSearch:
     def __init__(self, session: Session):
         self.session = session

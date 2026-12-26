@@ -24,6 +24,7 @@ _REPORT_LINKS_INTERFACES_FILE = "src/api/reports/getReportLinks.ts"
 _SEARCH_SPEECHES_INTERFACES_FILE = "src/api/search/getSearchSpeeches.ts"
 _SEARCH_REPORTS_INTERFACES_FILE = "src/api/search/getSearchReports.ts"
 _SEARCH_DIVISIONS_INTERFACES_FILE = "src/api/search/getSearchDivisions.ts"
+_SEARCH_ABSENT_WORDS_INTERFACES_FILE = "src/api/search/getSearchAbsentWords.ts"
 _REPORT_ATTACHED_FILES_INTERFACES_FILE = "src/api/reports/getReportAttachedFiles.ts"
 _SITTING_ATTACHED_FILES_INTERFACES_FILE = "src/api/sittings/getSittingAttachedFiles.ts"
 _SITTING_INTERFACES_FILE = "src/api/sittings/getSitting.ts"
@@ -190,6 +191,11 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         "SearchDivisionsResponse",
         f"{_SEARCH_DIVISIONS_INTERFACES_FILE}::GetSearchDivisionsResponse",
     ),
+    (
+        "SearchAbsentWordsResponse",
+        f"{_SEARCH_ABSENT_WORDS_INTERFACES_FILE}::GetSearchAbsentWordsResponse",
+    ),
+    ("AbsentWordData", f"{_SEARCH_ABSENT_WORDS_INTERFACES_FILE}::AbsentWordData"),
     ("ReportMatchData", f"{_SEARCH_REPORTS_INTERFACES_FILE}::ReportMatchData"),
     (
         "GetReportAttachedFilesResponse",

@@ -3,17 +3,22 @@ import type {
   SpeechMatchData,
 } from '@/api/search/getSearchSpeeches'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
+import { LinkSearchNote } from '@/components/search/LinkSearchNote'
 import { ListSpeechMatchesInReport } from '@/components/search/ListSpeechMatchesInReport'
 import { RowReportWithSpeeches } from '@/components/search/RowReportWithSpeeches'
 import { TextMatchCount } from '@/components/search/TextMatchCount'
 import {
+  ABSENT_WORDS_TITLE_START,
   EMPTY_FILTERS_DESCRIPTION,
   EMPTY_OR_WORDS_DESCRIPTION,
   EMPTY_SPEECH_OPERATOR_WORDS_DESCRIPTION,
   EMPTY_SPEECH_WORDS_DESCRIPTION,
 } from '@/constants/search/constants'
 import { hasOnlyOrOperator, hasSearchOperatorWord } from '@/lib/searchQuery'
-import type { AddedSpellingsNotice } from '@/lib/spellingNotice'
+import type {
+  AbsentWordsNotice,
+  AddedSpellingsNotice,
+} from '@/lib/spellingNotice'
 import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useMemo } from 'react'
@@ -54,6 +59,7 @@ interface ListSpeechMatchesProps {
   hasWordFormsNote: boolean
   exactWord: string | undefined
   addedSpellingsNotice?: AddedSpellingsNotice
+  absentWordsNotice?: AbsentWordsNotice
   highlightWords: string | undefined
   totalCount: number
   isTotalCapped: boolean
@@ -69,6 +75,7 @@ export function ListSpeechMatches({
   hasWordFormsNote,
   exactWord,
   addedSpellingsNotice,
+  absentWordsNotice,
   highlightWords,
   totalCount,
   isTotalCapped,
@@ -81,23 +88,51 @@ export function ListSpeechMatches({
     [results]
   )
 
+  function renderAbsentWordsNotice({
+    absentPhrase,
+    suggestion,
+  }: AbsentWordsNotice) {
+    return (
+      <NoticeEmpty
+        icon={SearchX}
+        title={`${ABSENT_WORDS_TITLE_START} ${absentPhrase}`}
+        description={
+          suggestion && (
+            <LinkSearchNote
+              linkLabel={suggestion.linkLabel}
+              linkSearch={{ q: suggestion.linkWords }}
+            />
+          )
+        }
+        level="h3"
+      />
+    )
+  }
+
+  function renderEmptyNotice() {
+    if (absentWordsNotice !== undefined) {
+      return renderAbsentWordsNotice(absentWordsNotice)
+    }
+    return (
+      <NoticeEmpty
+        icon={SearchX}
+        title={hasWords ? EMPTY_WORDS_TITLE : EMPTY_FILTERS_TITLE}
+        description={
+          hasWords
+            ? getEmptyWordsDescription(highlightWords)
+            : EMPTY_FILTERS_DESCRIPTION
+        }
+        note={emptyNote}
+        action={hasWords ? emptyAction : undefined}
+        level="h3"
+      />
+    )
+  }
+
   return (
     <div className="space-y-4">
       {reportGroups.length === 0 ? (
-        <div role="status">
-          <NoticeEmpty
-            icon={SearchX}
-            title={hasWords ? EMPTY_WORDS_TITLE : EMPTY_FILTERS_TITLE}
-            description={
-              hasWords
-                ? getEmptyWordsDescription(highlightWords)
-                : EMPTY_FILTERS_DESCRIPTION
-            }
-            note={emptyNote}
-            action={hasWords ? emptyAction : undefined}
-            level="h3"
-          />
-        </div>
+        <div role="status">{renderEmptyNotice()}</div>
       ) : (
         <>
           <TextMatchCount

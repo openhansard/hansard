@@ -158,6 +158,15 @@ export const EXACT_WORD_LINK_LABEL = 'Search for the exact word'
 
 export const EXACT_WORDS_LINK_LABEL = 'Search for the exact words'
 
+export const ABSENT_WORDS_TITLE_START = 'No paragraph contains'
+
+export const ABSENT_WORDS_OPENED_NOTE_START =
+  'Showing reports instead because no paragraph contains'
+
+export const SUGGESTED_SEARCH_LINK_LABEL = 'Search'
+
+export const SUGGESTED_SEARCH_WITH_LINK_LABEL = 'Search with'
+
 export const CONSTITUENCY_HINT_TEXT = 'Boundaries change between elections.'
 
 export const NON_PLACE_CONSTITUENCIES = new Set([

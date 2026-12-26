@@ -1713,7 +1713,7 @@ def _get_all_connected_proximities(
     return reduce(_get_connected_proximities_with, proximities, ())
 
 
-def _get_tsquery_lexemes(tsquery_text: str) -> tuple[str, ...]:
+def get_tsquery_lexemes(tsquery_text: str) -> tuple[str, ...]:
     return tuple(
         sorted(
             {
@@ -1753,7 +1753,7 @@ def _get_term_unit(
     return ReportSearchUnit(
         terms=(positive_term,),
         proximities=(),
-        lexemes=_get_tsquery_lexemes(tsquery_text),
+        lexemes=get_tsquery_lexemes(tsquery_text),
         # NOTE: the report vector keeps no position past 16,383 and at most 256 a word, so anything checked by position is checked in one paragraph or the title, as paragraph search checks it
         is_paragraph_scoped=positive_term.is_quoted
         or positive_term.is_wildcard
@@ -1784,7 +1784,7 @@ def _get_connector_unit(
                 {
                     lexeme
                     for term in terms
-                    for lexeme in _get_tsquery_lexemes(
+                    for lexeme in get_tsquery_lexemes(
                         websearch_query_to_tsquery_text[
                             _get_term_reading_websearch_query(term)
                         ]
@@ -1908,6 +1908,37 @@ def get_report_search_websearch_queries(query: str) -> tuple[str, ...]:
             for form in get_term_forms(term)
         )
     )
+
+
+# NOTE: each plain word of the query with the readings that find it, any one of them enough: the word as typed, each other spelling read with it and, for a hyphenated word, its parts written apart. A quoted, wildcard or left-out word is not a plain word
+def get_plain_word_to_websearch_queries(query: str) -> dict[str, tuple[str, ...]]:
+    lowercase_word_to_term = {
+        term.words[0].lower(): term
+        for group in get_search_query_groups(query)
+        for term in (
+            *group.terms,
+            *(
+                proximity_term
+                for proximity in group.proximities
+                for proximity_term in _get_proximity_terms(proximity)
+            ),
+        )
+        if not (term.is_quoted or term.is_excluded or term.is_wildcard)
+    }
+    return {
+        term.words[0]: tuple(
+            dict.fromkeys(
+                websearch_query
+                for form in get_term_forms(term)
+                for websearch_query in (
+                    _get_term_reading_websearch_query(form),
+                    _WORD_SEPARATOR.join(form.split_words),
+                )
+                if websearch_query != ""
+            )
+        )
+        for term in lowercase_word_to_term.values()
+    }
 
 
 # NOTE: no words is no condition, so every report the filters keep is found, as the title search lists them; words that are all stop words find nothing, as paragraph search finds nothing

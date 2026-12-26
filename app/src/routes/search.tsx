@@ -4,6 +4,7 @@ import { useGetAllMinistries } from '@/api/offices/getAllMinistries'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { useGetAllPersons } from '@/api/people/getAllPersons'
 import { useGetPerson } from '@/api/people/getPerson'
+import { useGetSearchAbsentWords } from '@/api/search/getSearchAbsentWords'
 import { useGetSearchReportMatches } from '@/api/search/getSearchReportMatches'
 import type {
   GetSearchSpeechesRequest,
@@ -37,6 +38,7 @@ import { NoticeSearchPersonNotFound } from '@/components/search/NoticeSearchPers
 import { SkeletonReportTextMatches } from '@/components/search/SkeletonReportTextMatches'
 import { SkeletonSearchResults } from '@/components/search/SkeletonSearchResults'
 import { TextReportMatchesLink } from '@/components/search/TextReportMatchesLink'
+import { TextReportMatchesOpenedNote } from '@/components/search/TextReportMatchesOpenedNote'
 import { TextSearchNote } from '@/components/search/TextSearchNote'
 import {
   Breadcrumb,
@@ -59,7 +61,6 @@ import {
   NEXT_PAGE_SKELETON_ROW_COUNT,
   NO_PERSON_ID,
   REPORT_MATCHES_HEADING,
-  REPORT_MATCHES_OPENED_NOTE,
   REPORT_MATCHES_PLURAL_NOUN,
   REPORTS_HEADING,
   SEARCH_WORDS_INPUT_ID,
@@ -92,7 +93,10 @@ import {
   isQueryOnlyExcludedWords,
   isSearchBeforeSpacedWords,
 } from '@/lib/searchQuery'
-import { getAddedSpellingsNotice } from '@/lib/spellingNotice'
+import {
+  getAbsentWordsNotice,
+  getAddedSpellingsNotice,
+} from '@/lib/spellingNotice'
 import {
   getActTitle,
   getIsoDateYear,
@@ -115,7 +119,7 @@ import {
   removeConstituencySuffix,
 } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 
 function getSpeechesHeading(
@@ -320,6 +324,33 @@ export const Route = createFileRoute('/search')({
     // NOTE: a list kept from an earlier search decides until this search's lists arrive, so a page that opened Report matches does not show the empty speech list in between
     const isSpeechListEmpty =
       hasWords && speeches.data?.pages[0].results.length === 0
+    const absentWords = useGetSearchAbsentWords(
+      isSpeechListEmpty && !speeches.isPlaceholderData
+        ? { q: words }
+        : undefined
+    )
+    // NOTE: as with Report matches, a failed try ends the wait, and the empty list shows its general words
+    const isAbsentWordsPending =
+      isSpeechListEmpty &&
+      absentWords.isPending &&
+      absentWords.failureCount === 0
+    const absentWordsNotice =
+      isSpeechListEmpty && absentWords.data
+        ? getAbsentWordsNotice(words, absentWords.data.absent_words)
+        : undefined
+    const [answeredWords, setAnsweredWords] = useState<string>('')
+    if (
+      speeches.data &&
+      !speeches.isPlaceholderData &&
+      answeredWords !== words
+    ) {
+      setAnsweredWords(words)
+    }
+    // NOTE: a note above the results repeats the typed words, so it waits until none of them is known to be absent, rather than show and then go
+    const isSearchNoteWaiting =
+      speeches.isLoading ||
+      (speeches.isPlaceholderData && answeredWords !== words) ||
+      isAbsentWordsPending
     const isReportMatchesPending =
       reportMatches.isPending || reportMatches.isPlaceholderData
     const hasReportMatchRows =
@@ -334,7 +365,9 @@ export const Route = createFileRoute('/search')({
       canSearchReports,
       isSpeechListEmpty,
     }
+    // NOTE: the line above the opened reports names an absent word, so the list opens once that answer is in
     const isReportMatchesOpenedForEmptySpeechList =
+      !isAbsentWordsPending &&
       canOpenReportMatchesForEmptySpeechList({
         ...emptySpeechListSearch,
         hasReportMatchRows,
@@ -342,12 +375,13 @@ export const Route = createFileRoute('/search')({
     // NOTE: Report matches opens only once its rows arrive, so until then the speech list keeps its skeleton and the tab moves once at most
     // NOTE: a failed try ends the wait, because the retries take seconds and the empty list with its link is ready meanwhile
     const isSpeechListHeld =
-      isReportMatchesPending &&
-      reportMatches.failureCount === 0 &&
-      canOpenReportMatchesForEmptySpeechList({
-        ...emptySpeechListSearch,
-        hasReportMatchRows: true,
-      })
+      isAbsentWordsPending ||
+      (isReportMatchesPending &&
+        reportMatches.failureCount === 0 &&
+        canOpenReportMatchesForEmptySpeechList({
+          ...emptySpeechListSearch,
+          hasReportMatchRows: true,
+        }))
     const isReportMatchesTab =
       isReportMatchesChosen || isReportMatchesOpenedForEmptySpeechList
     // NOTE: the Reports panel opens at relevance while paragraph results stay newest first
@@ -474,6 +508,7 @@ export const Route = createFileRoute('/search')({
     }
 
     function renderSearchNote() {
+      if (isSearchNoteWaiting || absentWordsNotice !== undefined) return null
       if (namedAct !== undefined) {
         const { act: matchedAct, otherWords } = namedAct
         if (otherWords === '') {
@@ -649,6 +684,7 @@ export const Route = createFileRoute('/search')({
               words,
               firstPage.added_forms
             )}
+            absentWordsNotice={absentWordsNotice}
             highlightWords={hasWords ? words : undefined}
             totalCount={firstPage.total_count}
             isTotalCapped={firstPage.is_total_capped}
@@ -837,10 +873,10 @@ export const Route = createFileRoute('/search')({
           <TabsContent value={SearchTab.REPORTS} className="space-y-4">
             <h2 className="sr-only">{reportsHeading}</h2>
             {isReportMatchesOpenedForEmptySpeechList &&
-              !hasRequiredWord(words) && (
-                <p className="text-muted-foreground text-sm">
-                  {REPORT_MATCHES_OPENED_NOTE}
-                </p>
+              (absentWordsNotice !== undefined || !hasRequiredWord(words)) && (
+                <TextReportMatchesOpenedNote
+                  absentWordsNotice={absentWordsNotice}
+                />
               )}
             {renderReportMatches()}
           </TabsContent>

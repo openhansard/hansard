@@ -15,7 +15,12 @@ from crud.person import CRUDPerson
 from crud.recorded_dissent import CRUDRecordedDissent
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
-from crud.report_search import CRUDReportSearch, ReportMatchIds
+from crud.report_search import (
+    CRUDReportSearch,
+    CRUDReportSearchWildcardWord,
+    CRUDReportSearchWord,
+    ReportMatchIds,
+)
 from crud.report_search_word_mask import CRUDReportSearchWordMask
 from crud.speech import CRUDSpeech
 from database.person import Person
@@ -50,9 +55,11 @@ from middleware.search_slot import hold_search_slot
 from middleware.takedown import get_taken_down_report_ids, is_report_slug_taken_down
 from schemas.report_link import ReportLinkLineData
 from schemas.search import (
+    AbsentWordData,
     AddedFormData,
     ReportMatchData,
     ReportWordsMatchData,
+    SearchAbsentWordsResponse,
     SearchDivisionsResponse,
     SearchReportMatchesResponse,
     SearchReportsResponse,
@@ -70,8 +77,10 @@ from utils.search_query import (
     SearchQueryTerm,
     get_added_forms,
     get_indexed_word_count,
+    get_plain_word_to_websearch_queries,
     get_report_search_groups,
     get_report_search_websearch_queries,
+    get_tsquery_lexemes,
     is_query_only_excluded_words,
     is_quote_in_query,
     is_stop_word_in_term,
@@ -79,6 +88,7 @@ from utils.search_query import (
 from utils.sitting_date import ONE_DAY
 from utils.speaker_label import CHAIR_SPEAKER_LABEL_PATTERN
 from utils.speech_link import get_speech_anchor
+from utils.spelling_suggestion import get_suggested_word, get_suggestion_candidates
 from utils.transcript_snippet import get_transcript_snippet
 
 _MAX_COUNTED_MATCHES = 1_000
@@ -2334,4 +2344,75 @@ def search_divisions(query: str, session: Session) -> SearchDivisionsResponse:
                 if not is_report_slug_taken_down(report.report_id)
             ],
             added_forms=_get_added_forms(query),
+        )
+
+
+def _is_word_held(
+    websearch_queries: tuple[str, ...],
+    websearch_query_to_tsquery_text: dict[str, str],
+    held_lexemes: set[str],
+) -> bool:
+    return any(
+        held_lexemes.issuperset(
+            get_tsquery_lexemes(websearch_query_to_tsquery_text[websearch_query])
+        )
+        for websearch_query in websearch_queries
+    )
+
+
+def _get_absent_typed_words(query: str, session: Session) -> list[str]:
+    typed_word_to_websearch_queries = get_plain_word_to_websearch_queries(query)
+    websearch_query_to_tsquery_text = CRUDReportSearch(
+        session
+    ).get_websearch_query_to_tsquery_text_by_websearch_queries(
+        [
+            websearch_query
+            for websearch_queries in typed_word_to_websearch_queries.values()
+            for websearch_query in websearch_queries
+        ]
+    )
+    held_lexemes = set(
+        CRUDReportSearchWord(session).get_all_lexemes_by_lexemes(
+            tuple(
+                lexeme
+                for tsquery_text in websearch_query_to_tsquery_text.values()
+                for lexeme in get_tsquery_lexemes(tsquery_text)
+            )
+        )
+    )
+    return [
+        typed_word
+        for typed_word, websearch_queries in typed_word_to_websearch_queries.items()
+        if not _is_word_held(
+            websearch_queries, websearch_query_to_tsquery_text, held_lexemes
+        )
+    ]
+
+
+def search_absent_words(query: str, session: Session) -> SearchAbsentWordsResponse:
+    with hold_search_slot(SearchEndpoint.ABSENT_WORDS):
+        typed_word_to_candidates = {
+            typed_word: get_suggestion_candidates(typed_word)
+            for typed_word in _get_absent_typed_words(query, session)
+        }
+        word_to_report_count = CRUDReportSearchWildcardWord(
+            session
+        ).get_word_to_report_count_by_words(
+            [
+                word
+                for typed_word, candidates in typed_word_to_candidates.items()
+                for word in (typed_word.lower(), *candidates)
+            ]
+        )
+        return SearchAbsentWordsResponse(
+            absent_words=[
+                AbsentWordData(
+                    typed_word=typed_word,
+                    suggested_word=get_suggested_word(candidates, word_to_report_count),
+                )
+                for typed_word, candidates in typed_word_to_candidates.items()
+                # NOTE: the search index files a web address such as GreenGov.SG or www.nea.gov.sg whole, so only the list of printed words knows that a report holds "greengov", and nothing tells whether one holds "nea.gov.sg"
+                if "." not in typed_word
+                and typed_word.lower() not in word_to_report_count
+            ]
         )

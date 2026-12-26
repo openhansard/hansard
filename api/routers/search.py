@@ -8,6 +8,7 @@ from database.engine import get_search_session
 from enums import SearchReportType, SearchSort
 from exceptions.base import ErrorCode
 from schemas.search import (
+    SearchAbsentWordsResponse,
     SearchDivisionsResponse,
     SearchReportMatchesResponse,
     SearchReportsResponse,
@@ -24,6 +25,7 @@ from utils.api_docs_text import (
     PARAMETER_REPORT_QUERY_DESCRIPTION,
     PARAMETER_REPORT_TYPE_DESCRIPTION,
     PARAMETER_SEARCH_CONSTITUENCY_DESCRIPTION,
+    SEARCH_ABSENT_WORDS_DESCRIPTION,
     SEARCH_DIVISIONS_DESCRIPTION,
     SEARCH_REPORT_MATCHES_DESCRIPTION,
     SEARCH_REPORT_MATCHES_SUMMARY,
@@ -43,6 +45,7 @@ from validators.request_limits import (
     NO_NUL_BYTE_PATTERN,
 )
 from validators.search import (
+    validate_can_search_absent_words,
     validate_can_search_divisions,
     validate_can_search_report_matches,
     validate_can_search_reports,
@@ -442,3 +445,33 @@ def search_divisions(
 ) -> SearchDivisionsResponse:
     validate_can_search_divisions(query)
     return search_service.search_divisions(query, session)
+
+
+@router.get(
+    "/absent-words",
+    status_code=200,
+    operation_id="searchAbsentWords",
+    summary="Find the searched words that no report holds",
+    description=SEARCH_ABSENT_WORDS_DESCRIPTION,
+    responses=get_error_responses(
+        ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND,
+        ErrorCode.SEARCH_WILDCARD_ROOT_TOO_SHORT,
+        ErrorCode.SEARCH_TOO_MANY_ALTERNATIVES,
+        ErrorCode.SEARCH_WILDCARD_IN_NEGATED_PROXIMITY,
+        ErrorCode.SEARCH_TOO_MANY_DISTANCE_CHECKS,
+        ErrorCode.SEARCH_RATE_LIMITED,
+        ErrorCode.SEARCH_BUSY,
+        ErrorCode.SEARCH_TIMED_OUT,
+    ),
+)
+def search_absent_words(
+    query: str = Query(
+        alias="q",
+        max_length=MAX_SEARCH_QUERY_LENGTH,
+        pattern=NO_NUL_BYTE_PATTERN,
+        json_schema_extra=get_example_extra(EXAMPLE_SEARCH_QUERY),
+    ),
+    session: Session = Depends(get_search_session),
+) -> SearchAbsentWordsResponse:
+    validate_can_search_absent_words(query)
+    return search_service.search_absent_words(query, session)

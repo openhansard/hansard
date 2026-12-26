@@ -147,6 +147,10 @@ def validate_can_search_divisions(query: str) -> None:
     )
 
 
+def validate_can_search_absent_words(query: str) -> None:
+    validate_can_get_report_matched_words(query)
+
+
 def validate_can_search_date_range(
     date_from: Optional[date], date_to: Optional[date]
 ) -> None:
