@@ -2,7 +2,7 @@
 
 [ADR 0001](adr/0001-read-only-api.md) requires the API to connect through a Postgres role that can only `SELECT`. Without it, the API's only guard is `default_transaction_read_only=on` in `api/database/engine.py`, which any statement can switch off. Run every SQL statement below by hand on the remote database with the owner role; the build never runs them.
 
-Every grant in this file is in place on production as of 11 December 2026, and the Budget pages grant as of 24 December 2026. On a fresh database, follow this setup order: create the role, run the additional table grants, check the role, then point the API at it.
+Every grant in this file is in place on production as of 11 December 2026, the Budget pages grant as of 24 December 2026, and the recorded dissents grant as of 26 December 2026. On a fresh database, follow this setup order: create the role, run the additional table grants, check the role, then point the API at it.
 
 ## Create the role
 
@@ -152,6 +152,13 @@ Requires the scraper's migration `1537cdb1440d` and `scripts/apply_budget_report
 GRANT SELECT ON budget_report, budget_line TO hansard_api;
 ```
 Check as `hansard_api`: `SELECT count(*) FROM budget_report;` returns a row.
+
+### Recorded dissents
+Requires the scraper's migration `e7d2a5c9b314` and the two fills, `scripts/apply_recorded_dissents.py` and `scripts/apply_minutes_recorded_dissents.py`. `GET /dissents` and `GET /search/divisions` read these tables, so without them or this grant the Dissents and abstentions tab and the debate search on `/divisions` both fail. The grant runs before the API change that reads the tables deploys.
+```sql
+GRANT SELECT ON recorded_dissent, recorded_dissent_member, minutes_recorded_dissent TO hansard_api;
+```
+Check as `hansard_api`: `SELECT count(*) FROM recorded_dissent_member;` returns a row.
 
 ## Check the role
 
