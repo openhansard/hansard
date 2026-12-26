@@ -5,9 +5,10 @@ import type {
   ParliamentData,
 } from '@/api/parliaments/getAllParliaments'
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
+import { useGetSearchDivisions } from '@/api/search/getSearchDivisions'
 import type { FormFilterDivisionsValues } from '@/components/divisions/FormFilterDivisions'
 import { FormFilterDivisions } from '@/components/divisions/FormFilterDivisions'
-import { ListDivisionsByParliament } from '@/components/divisions/ListDivisionsByParliament'
+import { ListDivisionMatches } from '@/components/divisions/ListDivisionMatches'
 import { NoticeErrorDivisions } from '@/components/divisions/NoticeErrorDivisions'
 import { SkeletonDivisions } from '@/components/divisions/SkeletonDivisions'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
@@ -25,10 +26,13 @@ import {
   FILTER_ALL,
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
 } from '@/constants/constants'
+import {
+  DEBATE_SEARCH_DELAY_MS,
+  DEBATE_WORDS_MIN_LENGTH,
+} from '@/constants/divisions/constants'
 import { DivisionCountFilter } from '@/constants/divisions/enums'
-import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
-import { ReportType } from '@/constants/reports/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useSettledText } from '@/hooks/useSettledText'
 import {
   findLegislativeAssembly,
   findLegislativeAssemblyByDate,
@@ -53,19 +57,14 @@ const divisionsSearchSchema = z.object({
   parliament: z.coerce.number().int().min(0).optional(),
   from: z.iso.date().optional().catch(undefined),
   to: z.iso.date().optional().catch(undefined),
-  type: z.enum(ReportType).optional().catch(undefined),
   noes: z.enum(DivisionCountFilter).optional().catch(undefined),
-  abstentions: z.enum(DivisionCountFilter).optional().catch(undefined),
 })
 
 interface DivisionFilters {
-  titleWords: string[]
   parliament: number | undefined
   from: string | undefined
   to: string | undefined
-  type: ReportType | undefined
   noes: DivisionCountFilter | undefined
-  abstentions: DivisionCountFilter | undefined
 }
 
 function isMatchingCount(
@@ -82,16 +81,10 @@ function isMatchingDivision(
   filters: DivisionFilters
 ): boolean {
   return (
-    isEveryWordMatched(
-      filters.titleWords,
-      splitIntoWords(division.report_title ?? '')
-    ) &&
     (filters.parliament === undefined ||
       division.parliament_number === filters.parliament) &&
     isDateInRange(division.sitting_date, filters.from, filters.to) &&
-    (filters.type === undefined || division.report_type === filters.type) &&
-    isMatchingCount(division.noes, filters.noes) &&
-    isMatchingCount(division.abstentions, filters.abstentions)
+    isMatchingCount(division.noes, filters.noes)
   )
 }
 
@@ -143,19 +136,11 @@ function getLegislativeAssembliesWithDivisions(
     .sort((first, second) => second.election_year - first.election_year)
 }
 
-function getReportTypesWithDivisions(divisions: DivisionData[]): ReportType[] {
-  const reportTypes = new Set(divisions.map((division) => division.report_type))
-  return (Object.keys(REPORT_TYPE_LABELS) as ReportType[]).filter(
-    (reportType) => reportTypes.has(reportType)
-  )
-}
-
 export const Route = createFileRoute('/divisions')({
   validateSearch: divisionsSearchSchema,
   component: function PageDivisions() {
     useDocumentTitle('Recorded votes')
-    const { title, parliament, from, to, type, noes, abstentions } =
-      Route.useSearch()
+    const { title, parliament, from, to, noes } = Route.useSearch()
     const navigate = useNavigate()
     const parliaments = useGetAllParliaments()
     const divisions = useGetAllDivisions()
@@ -168,6 +153,19 @@ export const Route = createFileRoute('/divisions')({
       setLastUrlTitle(title)
       setTypedTitle(title ?? '')
     }
+    const typedWords = typedTitle.trim()
+    const { settledText: debateWords } = useSettledText(
+      typedWords,
+      DEBATE_SEARCH_DELAY_MS
+    )
+    const canSearchDebates = typedWords.length >= DEBATE_WORDS_MIN_LENGTH
+    const debateSearch = useGetSearchDivisions(
+      debateWords.length >= DEBATE_WORDS_MIN_LENGTH
+        ? { q: debateWords }
+        : undefined
+    )
+    const isSearchingDebates =
+      canSearchDebates && (typedWords !== debateWords || debateSearch.isLoading)
     const legislativeAssemblies = parliaments.data?.legislative_assemblies ?? []
     const searchedLegislativeAssembly = findLegislativeAssemblyByDateRange(
       legislativeAssemblies,
@@ -210,50 +208,65 @@ export const Route = createFileRoute('/divisions')({
           to:
             chosenLegislativeAssembly?.last_sitting_date ??
             (isDateRangeKept ? to : undefined),
-          type: mapFilterToSearchValue(values.type) as ReportType | undefined,
           noes: mapFilterToSearchValue(values.noes) as
-            DivisionCountFilter | undefined,
-          abstentions: mapFilterToSearchValue(values.abstentions) as
             DivisionCountFilter | undefined,
         },
         replace: true,
       })
     }
 
+    function getDebateMatchSlugs(): Set<string | null> {
+      if (!canSearchDebates || isSearchingDebates) return new Set()
+      return new Set(debateSearch.data?.report_slugs)
+    }
+
     function renderDivisions() {
       if (isLoading || !divisions.data) return <SkeletonDivisions />
-      const filters: DivisionFilters = {
-        titleWords: splitIntoWords(typedTitle),
-        parliament,
-        from,
-        to,
-        type,
-        noes,
-        abstentions,
-      }
-      const shownDivisions = divisions.data.filter((division) =>
-        isMatchingDivision(division, filters)
+      const filteredDivisions = divisions.data.filter((division) =>
+        isMatchingDivision(division, { parliament, from, to, noes })
       )
+      const titleMatches = filteredDivisions.filter((division) =>
+        isEveryWordMatched(
+          splitIntoWords(typedTitle),
+          splitIntoWords(division.report_title ?? '')
+        )
+      )
+      const debateMatchSlugs = getDebateMatchSlugs()
+      const debateMatches = filteredDivisions.filter(
+        (division) =>
+          debateMatchSlugs.has(division.report_slug) &&
+          !titleMatches.includes(division)
+      )
+      const shownCount = titleMatches.length + debateMatches.length
+      const hasDebateSearchFailed =
+        canSearchDebates && !isSearchingDebates && debateSearch.isError
       return (
         <>
-          <ListDivisionsByParliament divisions={shownDivisions} />
-          <div role="status">
-            {shownDivisions.length === 0 ? (
-              <NoticeEmpty
-                icon={Vote}
-                title="No votes match these filters"
-                description="Try fewer filters or a different spelling."
-              />
-            ) : (
-              <p className="text-muted-foreground text-sm">
-                {formatCount(
-                  shownDivisions.length,
-                  'recorded vote',
-                  'recorded votes'
-                )}
+          <div role="status" className="text-muted-foreground text-sm">
+            {shownCount > 0 && (
+              <p>
+                {formatCount(shownCount, 'recorded vote', 'recorded votes')}
               </p>
             )}
+            {isSearchingDebates && <p>Searching the debates</p>}
+            {hasDebateSearchFailed && (
+              <p>
+                Couldn&apos;t search the debates. Results include title matches
+                only.
+              </p>
+            )}
+            {shownCount === 0 && !isSearchingDebates && (
+              <NoticeEmpty
+                icon={Vote}
+                title="No matching votes"
+                description="Try fewer filters or different words."
+              />
+            )}
           </div>
+          <ListDivisionMatches
+            titleMatches={titleMatches}
+            debateMatches={debateMatches}
+          />
         </>
       )
     }
@@ -282,9 +295,7 @@ export const Route = createFileRoute('/divisions')({
                 parliament,
                 searchedLegislativeAssembly
               ),
-              type: type ?? FILTER_ALL,
               noes: noes ?? FILTER_ALL,
-              abstentions: abstentions ?? FILTER_ALL,
             }}
             parliaments={getParliamentsWithDivisions(
               parliaments.data?.parliaments ?? [],
@@ -295,7 +306,6 @@ export const Route = createFileRoute('/divisions')({
               legislativeAssemblies,
               loadedDivisions
             )}
-            reportTypes={getReportTypesWithDivisions(loadedDivisions)}
             onChange={applyFilters}
           />
           {renderDivisions()}

@@ -33,6 +33,10 @@ export interface DivisionData {
   paired: number | null
   list_status: DivisionListStatus
   question: DivisionQuestionData | null
+  // NOTE: API answers are cached for an hour, so just after a release one can arrive without these fields
+  label?: string
+  is_names_listed?: boolean
+  is_same_votes_as_second_reading?: boolean
 }
 
 export interface GetAllDivisionsResponse {

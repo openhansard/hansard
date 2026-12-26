@@ -14,6 +14,19 @@ export const SECOND_READING_VOTE_LINK_LABEL = SECOND_READING_LABEL
 
 export const THIRD_READING_VOTE_LINK_LABEL = THIRD_READING_LABEL
 
+export const SECOND_AND_THIRD_READING_LABEL = 'Second and third readings'
+
+// NOTE: the same as _UNNAMED_VOTE_LABEL in api/utils/division_label.py
+export const UNNAMED_VOTE_LABEL = 'Vote'
+
+export const DEBATE_WORDS_MIN_LENGTH = 2
+
+// Long enough that a word typed at a normal pace sends one search, because the API answers 30 a minute
+export const DEBATE_SEARCH_DELAY_MS = 500
+
+// Below this width the six columns leave the title too little room
+export const NARROW_DIVISIONS_MEDIA_QUERY = '(width < 48rem)'
+
 export const UNCERTAIN_PARTY_NOTE =
   "Party uncertain: Some votes in this row could belong to another party. The official record doesn't list parties on votes and doesn't always record when a member joined or left a party."
 

@@ -5,13 +5,7 @@ const REPORT_ROW_COUNT = 5
 
 const REPORT_META_WIDTHS = ['w-28', 'w-24', 'w-16', 'w-24']
 
-interface SkeletonReportRowsProps {
-  hasTypeBadge?: boolean
-}
-
-export function SkeletonReportRows({
-  hasTypeBadge = true,
-}: SkeletonReportRowsProps) {
+export function SkeletonReportRows() {
   return (
     <ol>
       {Array.from({ length: REPORT_ROW_COUNT }, (_, index) => (
@@ -22,10 +16,7 @@ export function SkeletonReportRows({
           <Skeleton className="h-6 w-full max-w-md" />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {REPORT_META_WIDTHS.map((metaWidth, metaIndex) => (
-              <Skeleton
-                key={metaIndex}
-                className={cn(hasTypeBadge ? 'h-5.5' : 'h-5', metaWidth)}
-              />
+              <Skeleton key={metaIndex} className={cn('h-5.5', metaWidth)} />
             ))}
           </div>
         </li>

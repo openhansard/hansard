@@ -1,3 +1,4 @@
+import { apiGet } from '@/api/client'
 import type { DivisionQuestionData } from '@/api/divisions/getAllDivisions'
 import type {
   DivisionCountSource,
@@ -7,6 +8,7 @@ import type {
   MinutesDivisionPairing,
 } from '@/constants/divisions/enums'
 import type { ReportType } from '@/constants/reports/enums'
+import { useQuery } from '@tanstack/react-query'
 
 export interface DivisionVoteData {
   printed_name: string
@@ -16,6 +18,7 @@ export interface DivisionVoteData {
   person_id: number | null
   person_slug: string | null
   person_name: string | null
+  constituency: string
   party: string | null
   is_party_uncertain: boolean
 }
@@ -38,6 +41,11 @@ export interface DivisionMinutesData {
   printed_list: string | null
 }
 
+export interface GetDivisionRequest {
+  report_slug: string
+  division_number: number
+}
+
 export interface GetDivisionResponse {
   id: number
   sitting_date: string
@@ -56,8 +64,36 @@ export interface GetDivisionResponse {
   paired: number | null
   list_status: DivisionListStatus
   question: DivisionQuestionData | null
+  // NOTE: API answers are cached for an hour, so just after a release one can arrive without these fields
+  label?: string
+  is_names_listed?: boolean
+  is_same_votes_as_second_reading?: boolean
   printed_list: string | null
   votes: DivisionVoteData[]
   party_counts: DivisionPartyCountData[]
   minutes: DivisionMinutesData | null
+}
+
+async function getDivisionResponse(
+  request: GetDivisionRequest
+): Promise<GetDivisionResponse> {
+  return apiGet<GetDivisionResponse>(
+    `/divisions/${encodeURIComponent(request.report_slug)}/${request.division_number}`
+  )
+}
+
+export function useGetDivision(
+  request: GetDivisionRequest,
+  isFetchEnabled: boolean
+) {
+  return useQuery({
+    queryKey: [
+      'divisions',
+      'item',
+      request.report_slug,
+      request.division_number,
+    ],
+    queryFn: () => getDivisionResponse(request),
+    enabled: isFetchEnabled,
+  })
 }

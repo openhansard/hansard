@@ -54,7 +54,7 @@ export function ListPanelMembers<TMember extends PanelMember>({
   renderMemberNote,
 }: ListPanelMembersProps<TMember>) {
   return (
-    <ul className="gap-x-6 text-sm leading-6 sm:columns-2">
+    <ul className="gap-x-6 text-sm leading-6 @lg:columns-2">
       {members.map((member, memberIndex) => (
         <li key={memberIndex} className="break-inside-avoid">
           {renderName(member, personCardSitting)}

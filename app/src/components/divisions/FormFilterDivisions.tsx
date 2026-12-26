@@ -28,8 +28,7 @@ import {
   PHONE_MEDIA_QUERY,
 } from '@/constants/constants'
 import { DivisionCountFilter } from '@/constants/divisions/enums'
-import { REPORT_TYPE_LABELS } from '@/constants/reports/constants'
-import type { ReportType } from '@/constants/reports/enums'
+import { SEARCH_WORDS_MAX_LENGTH } from '@/constants/search/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { formatLegislativeAssembly, formatParliamentOption } from '@/lib/format'
 import { formatLegislativeAssemblyOption } from '@/lib/legislativeAssemblies'
@@ -40,16 +39,13 @@ import { useState } from 'react'
 export interface FormFilterDivisionsValues {
   title: string
   parliament: string
-  type: string
   noes: string
-  abstentions: string
 }
 
 interface FormFilterDivisionsProps {
   values: FormFilterDivisionsValues
   parliaments: ParliamentData[]
   legislativeAssemblies: LegislativeAssemblyData[]
-  reportTypes: ReportType[]
   onChange: (values: FormFilterDivisionsValues) => void
 }
 
@@ -69,19 +65,15 @@ function renderParliamentOption(parliament: ParliamentData) {
 }
 
 function countActiveFilters(values: FormFilterDivisionsValues): number {
-  return [
-    values.parliament !== FILTER_ALL,
-    values.type !== FILTER_ALL,
-    values.noes !== FILTER_ALL,
-    values.abstentions !== FILTER_ALL,
-  ].filter(Boolean).length
+  return [values.parliament !== FILTER_ALL, values.noes !== FILTER_ALL].filter(
+    Boolean
+  ).length
 }
 
 export function FormFilterDivisions({
   values,
   parliaments,
   legislativeAssemblies,
-  reportTypes,
   onChange,
 }: FormFilterDivisionsProps) {
   const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
@@ -106,24 +98,19 @@ export function FormFilterDivisions({
     onChange({ ...values, parliament })
   }
 
-  function changeType(type: string) {
-    onChange({ ...values, type })
-  }
-
   function changeNoes(noes: string) {
     onChange({ ...values, noes })
   }
 
-  function changeAbstentions(abstentions: string) {
-    onChange({ ...values, abstentions })
-  }
-
   const titleField = (
     <div className="flex w-full max-w-md flex-col gap-2">
-      <Label htmlFor="filter-divisions-title">Title</Label>
+      <Label htmlFor="filter-divisions-title">
+        Title or words in the debate
+      </Label>
       <Input
         id="filter-divisions-title"
         value={values.title}
+        maxLength={SEARCH_WORDS_MAX_LENGTH}
         onChange={changeTitle}
       />
     </div>
@@ -155,25 +142,6 @@ export function FormFilterDivisions({
     </div>
   )
 
-  const typeField = (
-    <div className="flex w-full flex-col gap-2 sm:w-56">
-      <Label htmlFor="filter-divisions-type">Type</Label>
-      <Select value={values.type} onValueChange={changeType}>
-        <SelectTrigger id="filter-divisions-type" className="w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={FILTER_ALL}>All types</SelectItem>
-          {reportTypes.map((reportType) => (
-            <SelectItem key={reportType} value={reportType}>
-              {REPORT_TYPE_LABELS[reportType]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  )
-
   const noesField = (
     <div className="flex w-full flex-col gap-2 sm:w-56">
       <Label htmlFor="filter-divisions-noes">Noes</Label>
@@ -186,26 +154,6 @@ export function FormFilterDivisions({
           <SelectItem value={DivisionCountFilter.WITH}>With Noes</SelectItem>
           <SelectItem value={DivisionCountFilter.WITHOUT}>
             Without Noes
-          </SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
-  )
-
-  const abstentionsField = (
-    <div className="flex w-full flex-col gap-2 sm:w-56">
-      <Label htmlFor="filter-divisions-abstentions">Abstentions</Label>
-      <Select value={values.abstentions} onValueChange={changeAbstentions}>
-        <SelectTrigger id="filter-divisions-abstentions" className="w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={FILTER_ALL}>All recorded votes</SelectItem>
-          <SelectItem value={DivisionCountFilter.WITH}>
-            With abstentions
-          </SelectItem>
-          <SelectItem value={DivisionCountFilter.WITHOUT}>
-            Without abstentions
           </SelectItem>
         </SelectContent>
       </Select>
@@ -245,9 +193,7 @@ export function FormFilterDivisions({
               </SheetHeader>
               <div className="flex flex-col gap-4 overflow-y-auto px-4">
                 {parliamentField}
-                {typeField}
                 {noesField}
-                {abstentionsField}
               </div>
               <SheetFooter>
                 <Button type="button" onClick={closeFilters}>
@@ -263,9 +209,7 @@ export function FormFilterDivisions({
       ) : (
         <div className="flex flex-wrap items-end gap-4">
           {parliamentField}
-          {typeField}
           {noesField}
-          {abstentionsField}
           <Button variant="outline" asChild>
             <Link to="/divisions">Clear filters</Link>
           </Button>

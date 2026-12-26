@@ -1,11 +1,12 @@
 import type { DivisionData } from '@/api/divisions/getAllDivisions'
-import { ListDivisions } from '@/components/divisions/ListDivisions'
+import { TableDivisions } from '@/components/divisions/TableDivisions'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { formatParliament } from '@/lib/format'
 import { useMemo } from 'react'
 
 interface ListDivisionsByParliamentProps {
   divisions: DivisionData[]
+  sectionId?: string
 }
 
 interface DivisionGroup {
@@ -33,6 +34,7 @@ function groupDivisionsByParliament(
 
 export function ListDivisionsByParliament({
   divisions,
+  sectionId,
 }: ListDivisionsByParliamentProps) {
   const groups = useMemo(
     () => groupDivisionsByParliament(divisions),
@@ -44,11 +46,16 @@ export function ListDivisionsByParliament({
       {groups.map((group) => (
         <div key={group.parliamentNumber} className="space-y-2">
           <HeadingSection
-            id={`parliament-${group.parliamentNumber}`}
+            id={
+              sectionId === undefined
+                ? `parliament-${group.parliamentNumber}`
+                : `${sectionId}-parliament-${group.parliamentNumber}`
+            }
             name={formatParliament(group.parliamentNumber)}
+            level={sectionId === undefined ? 'h2' : 'h3'}
             headingClassName="font-serif text-lg lg:text-xl"
           />
-          <ListDivisions divisions={group.divisions} />
+          <TableDivisions divisions={group.divisions} />
         </div>
       ))}
     </div>
