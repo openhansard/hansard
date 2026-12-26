@@ -1,18 +1,23 @@
+from dataclasses import dataclass
 from datetime import date
+from itertools import pairwise
 from typing import Optional
 
 from sqlmodel import Session
 
+from crud.attendance import CRUDAttendance
 from crud.division import CRUDDivision
 from crud.division_party_count import CRUDDivisionPartyCount
 from crud.division_vote import CRUDDivisionVote
 from crud.minutes import CRUDMinutes
 from crud.minutes_division import CRUDMinutesDivision
 from crud.report import CRUDReport
+from crud.speech import CRUDSpeech
 from database.division import Division
 from database.division_vote import DivisionVote
 from database.person import Person
 from database.report import Report
+from enums import DivisionListStatus, DivisionVoteChoice, DivisionVoteListSource
 from exceptions.division import DivisionNotFoundException
 from exceptions.report import ReportTakenDownException
 from middleware.division_question import get_division_question_data
@@ -26,8 +31,31 @@ from schemas.division import (
     GetAllDivisionsResponse,
     GetDivisionResponse,
 )
+from utils.division_label import (
+    DIVISION_RESULT_LINE_PATTERN,
+    SECOND_READING_LABEL,
+    THIRD_READING_LABEL,
+    get_division_label,
+    is_division_named_by_question,
+)
 from utils.person_slug import get_person_slug
 from utils.report_slug import get_report_id_candidates, get_report_slug
+from utils.sitting_date import get_sitting_date_text
+
+
+@dataclass(frozen=True)
+class _DivisionSummary:
+    label: str
+    is_names_listed: bool
+    is_same_votes_as_second_reading: bool
+
+
+# NOTE: a vote with both lists is shown by the names Hansard prints, as the report page shows it
+def _get_votes_of_one_list(votes: list[DivisionVote]) -> list[DivisionVote]:
+    hansard_votes = [
+        vote for vote in votes if vote.list_source == DivisionVoteListSource.HANSARD
+    ]
+    return hansard_votes or votes
 
 
 def _get_validated_division(
@@ -57,8 +85,145 @@ def _get_report_id_to_report(
     }
 
 
+def _get_division_id_to_result_line(
+    report_divisions: list[Division],
+    report_id_to_report: dict[str, Report],
+    session: Session,
+) -> dict[int, str]:
+    unnamed_divisions = [
+        division
+        for division in report_divisions
+        if not is_division_named_by_question(division.question_text)
+    ]
+    if not unnamed_divisions:
+        return {}
+    result_speeches = CRUDSpeech(
+        session
+    ).get_all_by_report_ids_with_transcript_matching(
+        sorted(
+            {
+                report_id_to_report[division.sprs_report_id].id
+                for division in unnamed_divisions
+                if division.sprs_report_id is not None
+            }
+        ),
+        DIVISION_RESULT_LINE_PATTERN,
+    )
+    division_id_to_result_line: dict[int, str] = {}
+    for division in unnamed_divisions:
+        if division.sprs_report_id is None or division.speech_ordinal is None:
+            continue
+        # NOTE: a result line belongs to the last vote before it, so the search stops at the report's next vote
+        later_ordinals = [
+            other.speech_ordinal
+            for other in report_divisions
+            if other.sprs_report_id == division.sprs_report_id
+            and other.speech_ordinal is not None
+            and other.speech_ordinal > division.speech_ordinal
+        ]
+        result_lines = [
+            speech.transcript
+            for speech in result_speeches
+            if speech.report_id == report_id_to_report[division.sprs_report_id].id
+            and speech.ordinal > division.speech_ordinal
+            and (not later_ordinals or speech.ordinal < min(later_ordinals))
+        ]
+        if result_lines:
+            division_id_to_result_line[division.id] = result_lines[0]
+    return division_id_to_result_line
+
+
+def _get_division_id_to_member_choices(
+    report_divisions: list[Division], session: Session
+) -> dict[int, set[tuple[int | str, DivisionVoteChoice]]]:
+    division_id_to_votes: dict[int, list[DivisionVote]] = {}
+    for vote in CRUDDivisionVote(session).get_all_by_division_ids(
+        [
+            division.id
+            for division in report_divisions
+            if division.list_status != DivisionListStatus.COUNTS_DISAGREE
+        ]
+    ):
+        division_id_to_votes.setdefault(vote.division_id, []).append(vote)
+    return {
+        division_id: {
+            (
+                vote.printed_name if vote.speaker_id is None else vote.speaker_id,
+                vote.vote_choice,
+            )
+            for vote in _get_votes_of_one_list(votes)
+            if vote.vote_choice != DivisionVoteChoice.ABSENT
+            and vote.vote_choice != DivisionVoteChoice.PAIRED
+        }
+        for division_id, votes in division_id_to_votes.items()
+    }
+
+
+def _is_same_votes(
+    division: Division,
+    previous_division: Division,
+    division_id_to_member_choices: dict[int, set[tuple[int | str, DivisionVoteChoice]]],
+) -> bool:
+    member_choices = division_id_to_member_choices.get(division.id)
+    return (
+        member_choices is not None
+        and member_choices == division_id_to_member_choices.get(previous_division.id)
+        and division.ayes == previous_division.ayes
+        and division.noes == previous_division.noes
+        and division.abstentions == previous_division.abstentions
+    )
+
+
+def _get_division_id_to_summary(
+    divisions: list[Division],
+    report_id_to_report: dict[str, Report],
+    session: Session,
+) -> dict[int, _DivisionSummary]:
+    report_divisions = [
+        *CRUDDivision(session).get_all_by_sprs_report_ids(sorted(report_id_to_report)),
+        *[division for division in divisions if division.sprs_report_id is None],
+    ]
+    division_id_to_result_line = _get_division_id_to_result_line(
+        report_divisions, report_id_to_report, session
+    )
+    division_id_to_member_choices = _get_division_id_to_member_choices(
+        report_divisions, session
+    )
+    division_id_to_label = {
+        division.id: get_division_label(
+            division.question_text, division_id_to_result_line.get(division.id)
+        )
+        for division in report_divisions
+    }
+    division_id_to_previous_division = {
+        division.id: previous_division
+        for previous_division, division in pairwise(report_divisions)
+        if previous_division.sprs_report_id == division.sprs_report_id
+    }
+    return {
+        division.id: _DivisionSummary(
+            label=division_id_to_label[division.id],
+            is_names_listed=division.speech_ordinal is not None
+            and division.id in division_id_to_member_choices,
+            is_same_votes_as_second_reading=division_id_to_label[division.id]
+            == THIRD_READING_LABEL
+            and division.id in division_id_to_previous_division
+            and division_id_to_label[division_id_to_previous_division[division.id].id]
+            == SECOND_READING_LABEL
+            and _is_same_votes(
+                division,
+                division_id_to_previous_division[division.id],
+                division_id_to_member_choices,
+            ),
+        )
+        for division in report_divisions
+    }
+
+
 def _get_division_data(
-    division: Division, report_id_to_report: dict[str, Report]
+    division: Division,
+    report_id_to_report: dict[str, Report],
+    summary: _DivisionSummary,
 ) -> DivisionData:
     report: Optional[Report] = (
         None
@@ -83,11 +248,16 @@ def _get_division_data(
         paired=division.paired,
         list_status=division.list_status,
         question=get_division_question_data(division),
+        label=summary.label,
+        is_names_listed=summary.is_names_listed,
+        is_same_votes_as_second_reading=summary.is_same_votes_as_second_reading,
     )
 
 
 def _get_division_vote_data(
-    vote: DivisionVote, membership_id_to_person: dict[int, Person]
+    vote: DivisionVote,
+    membership_id_to_person: dict[int, Person],
+    membership_id_to_location_name: dict[int, str],
 ) -> DivisionVoteData:
     person = (
         None
@@ -102,6 +272,9 @@ def _get_division_vote_data(
         person_id=None if person is None else person.id,
         person_slug=None if person is None else get_person_slug(person.canonical_name),
         person_name=None if person is None else person.canonical_name,
+        constituency=""
+        if vote.speaker_id is None
+        else membership_id_to_location_name.get(vote.speaker_id, ""),
         party=vote.party,
         is_party_uncertain=vote.is_party_uncertain,
     )
@@ -154,9 +327,14 @@ def get_all_divisions(
     )
     page_divisions = divisions[:page_size]
     report_id_to_report = _get_report_id_to_report(page_divisions, session)
+    division_id_to_summary = _get_division_id_to_summary(
+        page_divisions, report_id_to_report, session
+    )
     return GetAllDivisionsResponse(
         divisions=[
-            _get_division_data(division, report_id_to_report)
+            _get_division_data(
+                division, report_id_to_report, division_id_to_summary[division.id]
+            )
             for division in page_divisions
         ],
         page=page,
@@ -176,19 +354,32 @@ def get_division(
     report_slug: str, division_number: int, session: Session
 ) -> GetDivisionResponse:
     division = _get_validated_division(report_slug, division_number, session)
+    report_id_to_report = _get_report_id_to_report([division], session)
     division_data = _get_division_data(
-        division, _get_report_id_to_report([division], session)
+        division,
+        report_id_to_report,
+        _get_division_id_to_summary([division], report_id_to_report, session)[
+            division.id
+        ],
     )
     votes = CRUDDivisionVote(session).get_all_by_division_id(division.id)
     membership_id_to_person = get_membership_id_to_person(
         sorted({vote.speaker_id for vote in votes if vote.speaker_id is not None}),
         session,
     )
+    membership_id_to_location_name = CRUDAttendance(
+        session
+    ).get_membership_id_to_location_name_by_sitting_date(
+        get_sitting_date_text(division.sitting_date)
+    )
     return GetDivisionResponse(
         **division_data.model_dump(),
         printed_list=division.printed_list,
         votes=[
-            _get_division_vote_data(vote, membership_id_to_person) for vote in votes
+            _get_division_vote_data(
+                vote, membership_id_to_person, membership_id_to_location_name
+            )
+            for vote in votes
         ],
         party_counts=[
             DivisionPartyCountData(

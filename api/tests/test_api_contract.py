@@ -23,6 +23,7 @@ _REPORT_INTERFACES_FILE = "src/api/reports/getReport.ts"
 _REPORT_LINKS_INTERFACES_FILE = "src/api/reports/getReportLinks.ts"
 _SEARCH_SPEECHES_INTERFACES_FILE = "src/api/search/getSearchSpeeches.ts"
 _SEARCH_REPORTS_INTERFACES_FILE = "src/api/search/getSearchReports.ts"
+_SEARCH_DIVISIONS_INTERFACES_FILE = "src/api/search/getSearchDivisions.ts"
 _REPORT_ATTACHED_FILES_INTERFACES_FILE = "src/api/reports/getReportAttachedFiles.ts"
 _SITTING_ATTACHED_FILES_INTERFACES_FILE = "src/api/sittings/getSittingAttachedFiles.ts"
 _SITTING_INTERFACES_FILE = "src/api/sittings/getSitting.ts"
@@ -181,6 +182,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
     (
         "SearchReportsResponse",
         f"{_SEARCH_REPORTS_INTERFACES_FILE}::GetSearchReportsResponse",
+    ),
+    (
+        "SearchDivisionsResponse",
+        f"{_SEARCH_DIVISIONS_INTERFACES_FILE}::GetSearchDivisionsResponse",
     ),
     ("ReportMatchData", f"{_SEARCH_REPORTS_INTERFACES_FILE}::ReportMatchData"),
     (

@@ -51,6 +51,7 @@ from schemas.report_link import ReportLinkLineData
 from schemas.search import (
     ReportMatchData,
     ReportWordsMatchData,
+    SearchDivisionsResponse,
     SearchReportMatchesResponse,
     SearchReportsResponse,
     SearchSpeechesResponse,
@@ -2117,6 +2118,68 @@ def _get_report_words_match_data(
     ]
 
 
+def _get_report_match_ids(
+    report_search_groups: tuple[ReportSearchGroup, ...],
+    parliament_number: Optional[int],
+    date_from: Optional[date],
+    date_to: Optional[date],
+    report_type: Optional[SearchReportType],
+    membership_ids: Optional[list[int]],
+    excluded_report_ids: list[int],
+    report_ids: Optional[list[int]],
+    sort: SearchSort,
+    limit: int,
+    offset: int,
+    session: Session,
+) -> ReportMatchIds:
+    phrase_matched = _get_phrase_rank_first_match_ids(
+        report_search_groups,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        membership_ids,
+        excluded_report_ids,
+        report_ids,
+        sort,
+        limit,
+        offset,
+        session,
+    )
+    if phrase_matched is not None:
+        return phrase_matched
+    excluded_phrase_matched = _get_excluded_phrase_rank_first_match_ids(
+        report_search_groups,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        membership_ids,
+        excluded_report_ids,
+        report_ids,
+        sort,
+        limit,
+        offset,
+        session,
+    )
+    if excluded_phrase_matched is not None:
+        return excluded_phrase_matched
+    return _get_report_words_match_ids(
+        report_search_groups,
+        parliament_number,
+        date_from,
+        date_to,
+        report_type,
+        membership_ids,
+        excluded_report_ids,
+        report_ids,
+        sort,
+        limit,
+        offset,
+        session,
+    )
+
+
 def search_report_matches(
     query: str,
     parliament_number: Optional[int],
@@ -2156,7 +2219,7 @@ def search_report_matches(
                 total_count=0,
                 is_total_capped=False,
             )
-        matched = _get_phrase_rank_first_match_ids(
+        matched = _get_report_match_ids(
             report_search_groups,
             parliament_number,
             date_from,
@@ -2170,36 +2233,6 @@ def search_report_matches(
             (page - 1) * page_size,
             session,
         )
-        if matched is None:
-            matched = _get_excluded_phrase_rank_first_match_ids(
-                report_search_groups,
-                parliament_number,
-                date_from,
-                date_to,
-                report_type,
-                membership_ids,
-                excluded_report_ids,
-                report_ids,
-                sort,
-                page_size + 1,
-                (page - 1) * page_size,
-                session,
-            )
-        if matched is None:
-            matched = _get_report_words_match_ids(
-                report_search_groups,
-                parliament_number,
-                date_from,
-                date_to,
-                report_type,
-                membership_ids,
-                excluded_report_ids,
-                report_ids,
-                sort,
-                page_size + 1,
-                (page - 1) * page_size,
-                session,
-            )
         matched_report_ids = matched.report_ids
         count_cap = matched.count_cap or _MAX_COUNTED_MATCHES
         if matched.match_count is not None:
@@ -2245,4 +2278,36 @@ def search_report_matches(
             and page < MAX_SEARCH_PAGE,
             total_count=min(match_count, count_cap),
             is_total_capped=match_count > count_cap,
+        )
+
+
+def search_divisions(query: str, session: Session) -> SearchDivisionsResponse:
+    with hold_search_slot(SearchEndpoint.DIVISIONS):
+        report_ids = CRUDDivision(session).get_all_report_ids()
+        report_search_groups = get_report_search_groups(
+            query, _get_websearch_query_to_tsquery_text(query, session)
+        )
+        # NOTE: words that are all stop words leave no group, and find nothing as report search finds nothing
+        if report_search_groups == ():
+            return SearchDivisionsResponse(report_slugs=[])
+        matched = _get_report_match_ids(
+            report_search_groups,
+            None,
+            None,
+            None,
+            None,
+            None,
+            get_taken_down_report_ids(session),
+            report_ids,
+            SearchSort.DATE,
+            len(report_ids),
+            0,
+            session,
+        )
+        return SearchDivisionsResponse(
+            report_slugs=[
+                get_report_slug(report.report_id)
+                for report in CRUDReport(session).get_by_ids(matched.report_ids)
+                if not is_report_slug_taken_down(report.report_id)
+            ]
         )

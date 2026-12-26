@@ -90,3 +90,7 @@ class SearchReportMatchesResponse(BaseModel):
     has_next_page: bool
     total_count: int
     is_total_capped: bool
+
+
+class SearchDivisionsResponse(BaseModel):
+    report_slugs: list[str]

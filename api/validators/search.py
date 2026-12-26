@@ -141,6 +141,12 @@ def validate_can_search_report_matches(
         raise SearchExcludedWordsOnlyException
 
 
+def validate_can_search_divisions(query: str) -> None:
+    validate_can_search_report_matches(
+        query, None, None, None, None, None, None, None, None
+    )
+
+
 def validate_can_search_date_range(
     date_from: Optional[date], date_to: Optional[date]
 ) -> None:

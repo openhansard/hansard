@@ -343,6 +343,17 @@ class CRUDSpeech:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_by_report_ids_with_transcript_matching(
+        self, report_ids: list[int], transcript_pattern: str
+    ) -> list[Speech]:
+        statement = (
+            select(Speech)
+            .where(col(Speech.report_id).in_(report_ids))
+            .where(col(Speech.transcript).regexp_match(transcript_pattern, flags="i"))
+            .order_by(col(Speech.report_id), col(Speech.ordinal))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_all_by_report_ids_and_membership_ids_and_kind(
         self, report_ids: list[int], membership_ids: list[int], kind: SpeechKind
     ) -> list[Speech]:

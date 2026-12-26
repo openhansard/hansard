@@ -11,6 +11,7 @@ from database.minutes import Minutes
 from database.minutes_division import MinutesDivision
 from database.person import Person
 from database.report import Report
+from database.speech import Speech
 from enums import (
     DivisionCountSource,
     DivisionListStatus,
@@ -183,6 +184,15 @@ class _World:
                         return division
                 return None
 
+            def get_all_by_sprs_report_ids(
+                self, sprs_report_ids: list[str]
+            ) -> list[Division]:
+                return [
+                    division
+                    for division in world.divisions
+                    if division.sprs_report_id in sprs_report_ids
+                ]
+
             def get_all_filtered(
                 self,
                 parliament_number: Optional[int],
@@ -227,6 +237,31 @@ class _World:
 
             def get_all_by_division_id(self, division_id: int) -> list[DivisionVote]:
                 return [vote for vote in world.votes if vote.division_id == division_id]
+
+            def get_all_by_division_ids(
+                self, division_ids: list[int]
+            ) -> list[DivisionVote]:
+                return [
+                    vote for vote in world.votes if vote.division_id in division_ids
+                ]
+
+        class _FakeSpeech:
+            def __init__(self, session: Session):
+                pass
+
+            def get_all_by_report_ids_with_transcript_matching(
+                self, report_ids: list[int], transcript_pattern: str
+            ) -> list[Speech]:
+                return []
+
+        class _FakeAttendance:
+            def __init__(self, session: Session):
+                pass
+
+            def get_membership_id_to_location_name_by_sitting_date(
+                self, sitting_date_text: str
+            ) -> dict[int, str]:
+                return {}
 
         class _FakePartyCount:
             def __init__(self, session: Session):
@@ -278,6 +313,8 @@ class _World:
             ("CRUDDivision", _FakeDivision),
             ("CRUDReport", _FakeReport),
             ("CRUDDivisionVote", _FakeVote),
+            ("CRUDSpeech", _FakeSpeech),
+            ("CRUDAttendance", _FakeAttendance),
             ("CRUDDivisionPartyCount", _FakePartyCount),
             ("CRUDMinutesDivision", _FakeMinutesDivision),
             ("CRUDMinutes", _FakeMinutes),

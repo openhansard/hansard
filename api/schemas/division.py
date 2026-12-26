@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from enums import (
     DivisionCountSource,
@@ -10,6 +10,11 @@ from enums import (
     DivisionVoteChoice,
     DivisionVoteListSource,
     MinutesDivisionPairing,
+)
+from utils.api_docs_text import (
+    DIVISION_IS_NAMES_LISTED_DESCRIPTION,
+    DIVISION_IS_SAME_VOTES_AS_SECOND_READING_DESCRIPTION,
+    DIVISION_LABEL_DESCRIPTION,
 )
 
 
@@ -37,6 +42,11 @@ class DivisionData(BaseModel):
     paired: Optional[int]
     list_status: DivisionListStatus
     question: Optional[DivisionQuestionData]
+    label: str = Field(description=DIVISION_LABEL_DESCRIPTION)
+    is_names_listed: bool = Field(description=DIVISION_IS_NAMES_LISTED_DESCRIPTION)
+    is_same_votes_as_second_reading: bool = Field(
+        description=DIVISION_IS_SAME_VOTES_AS_SECOND_READING_DESCRIPTION
+    )
 
 
 class GetAllDivisionsResponse(BaseModel):
@@ -55,6 +65,7 @@ class DivisionVoteData(BaseModel):
     person_id: Optional[int]
     person_slug: Optional[str]
     person_name: Optional[str]
+    constituency: str
     party: Optional[str]
     is_party_uncertain: bool
 
@@ -95,6 +106,11 @@ class GetDivisionResponse(BaseModel):
     paired: Optional[int]
     list_status: DivisionListStatus
     question: Optional[DivisionQuestionData]
+    label: str = Field(description=DIVISION_LABEL_DESCRIPTION)
+    is_names_listed: bool = Field(description=DIVISION_IS_NAMES_LISTED_DESCRIPTION)
+    is_same_votes_as_second_reading: bool = Field(
+        description=DIVISION_IS_SAME_VOTES_AS_SECOND_READING_DESCRIPTION
+    )
     printed_list: Optional[str]
     votes: list[DivisionVoteData]
     party_counts: list[DivisionPartyCountData]

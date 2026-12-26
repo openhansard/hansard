@@ -8,6 +8,7 @@ from database.engine import get_search_session
 from enums import SearchReportType, SearchSort
 from exceptions.base import ErrorCode
 from schemas.search import (
+    SearchDivisionsResponse,
     SearchReportMatchesResponse,
     SearchReportsResponse,
     SearchSpeechesResponse,
@@ -23,6 +24,7 @@ from utils.api_docs_text import (
     PARAMETER_REPORT_QUERY_DESCRIPTION,
     PARAMETER_REPORT_TYPE_DESCRIPTION,
     PARAMETER_SEARCH_CONSTITUENCY_DESCRIPTION,
+    SEARCH_DIVISIONS_DESCRIPTION,
     SEARCH_REPORT_MATCHES_DESCRIPTION,
     SEARCH_REPORT_MATCHES_SUMMARY,
     SEARCH_REPORTS_DESCRIPTION,
@@ -41,6 +43,7 @@ from validators.request_limits import (
     NO_NUL_BYTE_PATTERN,
 )
 from validators.search import (
+    validate_can_search_divisions,
     validate_can_search_report_matches,
     validate_can_search_reports,
     validate_can_search_speeches,
@@ -407,3 +410,35 @@ def search_report_matches(
         page_size,
         session,
     )
+
+
+@router.get(
+    "/divisions",
+    status_code=200,
+    operation_id="searchDivisions",
+    summary="Search the reports that hold a recorded vote",
+    description=SEARCH_DIVISIONS_DESCRIPTION,
+    responses=get_error_responses(
+        ErrorCode.SEARCH_FILTER_REQUIRED,
+        ErrorCode.SEARCH_CONNECTOR_WITHOUT_OPERAND,
+        ErrorCode.SEARCH_WILDCARD_ROOT_TOO_SHORT,
+        ErrorCode.SEARCH_TOO_MANY_ALTERNATIVES,
+        ErrorCode.SEARCH_WILDCARD_IN_NEGATED_PROXIMITY,
+        ErrorCode.SEARCH_TOO_MANY_DISTANCE_CHECKS,
+        ErrorCode.SEARCH_EXCLUDED_WORDS_ONLY,
+        ErrorCode.SEARCH_RATE_LIMITED,
+        ErrorCode.SEARCH_BUSY,
+        ErrorCode.SEARCH_TIMED_OUT,
+    ),
+)
+def search_divisions(
+    query: str = Query(
+        alias="q",
+        max_length=MAX_SEARCH_QUERY_LENGTH,
+        pattern=NO_NUL_BYTE_PATTERN,
+        json_schema_extra=get_example_extra(EXAMPLE_SEARCH_QUERY),
+    ),
+    session: Session = Depends(get_search_session),
+) -> SearchDivisionsResponse:
+    validate_can_search_divisions(query)
+    return search_service.search_divisions(query, session)
