@@ -61,7 +61,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          'bg-background text-foreground fixed z-50 flex flex-col gap-4 shadow-lg transition-all duration-200 ease-out',
+          'bg-background text-foreground fixed z-50 flex flex-col gap-4 overflow-hidden overscroll-contain shadow-lg transition-all duration-200 ease-out',
           isAnimated &&
             'data-[state=closed]:animate-out data-[state=open]:animate-in',
           side === 'right' &&

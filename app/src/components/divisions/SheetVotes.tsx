@@ -58,7 +58,7 @@ export function SheetVotes({
             {label}, {formatSittingDate(sittingDate)}
           </SheetDescription>
         </SheetHeader>
-        <div className="@container [scrollbar-gutter:stable] overflow-y-auto px-4 pt-4 pb-5">
+        <div className="@container relative [scrollbar-gutter:stable] overflow-y-auto overscroll-contain px-4 pt-4 pb-5">
           {children}
         </div>
       </SheetContent>
