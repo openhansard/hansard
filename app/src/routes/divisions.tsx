@@ -55,6 +55,7 @@ import {
   getSingleUnquotedWord,
   hasPlainWordOutsideQuotes,
 } from '@/lib/searchQuery'
+import { getAddedSpellingsNotice } from '@/lib/spellingNotice'
 import {
   formatCount,
   isDateInRange,
@@ -319,6 +320,10 @@ export const Route = createFileRoute('/divisions')({
               hasPlainWordOutsideQuotes(typedWords) && (
                 <TextDivisionWordFormsNote
                   exactWord={getSingleUnquotedWord(typedWords)}
+                  addedSpellingsNotice={getAddedSpellingsNotice(
+                    typedWords,
+                    debateSearch.data?.added_forms ?? []
+                  )}
                 />
               )}
           </div>
