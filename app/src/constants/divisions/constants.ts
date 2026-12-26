@@ -8,7 +8,6 @@ export const UNMATCHED_NAMES_LABEL = 'Names not matched to members'
 
 export const ALL_DIVISIONS_LINK_LABEL = 'All recorded votes'
 
-// NOTE: stand-ins for the labels of the links to a report's votes, until their wording is written
 export const ONLY_VOTE_LINK_LABEL = 'Go to the vote'
 
 export const SECOND_READING_VOTE_LINK_LABEL = SECOND_READING_LABEL
