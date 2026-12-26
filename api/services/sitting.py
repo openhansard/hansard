@@ -56,6 +56,7 @@ from utils.atom_feed import AtomEntry, get_atom_feed_xml
 from utils.legislative_assembly import get_legislative_assembly_election_year
 from utils.oath import get_oaths, is_oath_of_attendance
 from utils.page_address import get_sitting_path, get_sittings_feed_path
+from utils.party_on_date import get_party_on_date
 from utils.person_slug import get_person_slug
 from utils.preview_tags import get_page_title
 from utils.report_slug import get_report_slug
@@ -835,12 +836,6 @@ def _get_opening_attendance_id_to_offices(
     return attendance_id_to_offices
 
 
-def _get_party_affiliation_sort_key(
-    party_affiliation: PartyAffiliation,
-) -> tuple[date, int]:
-    return (party_affiliation.started_on, party_affiliation.id)
-
-
 def _get_term_party_affiliations(
     party_affiliations: list[PartyAffiliation],
     opening: _Opening,
@@ -856,21 +851,6 @@ def _get_term_party_affiliations(
         for party_affiliation in party_affiliations
         if party_affiliation.started_on >= opening.sitting_date
     ]
-
-
-def _get_party_on_opening_date(
-    membership: Speaker, party_affiliations: list[PartyAffiliation], opening_date: date
-) -> str:
-    if not membership.is_member:
-        return ""
-    started_party_affiliations = [
-        party_affiliation
-        for party_affiliation in party_affiliations
-        if party_affiliation.started_on <= opening_date
-    ]
-    if not started_party_affiliations:
-        return membership.party
-    return max(started_party_affiliations, key=_get_party_affiliation_sort_key).party
 
 
 def _get_opening_sitting_member_data(
@@ -925,7 +905,7 @@ def _get_attendance_party(
 ) -> str:
     if attendance.speaker_id is None:
         return ""
-    return _get_party_on_opening_date(
+    return get_party_on_date(
         membership_id_to_membership[attendance.speaker_id],
         _get_term_party_affiliations(
             membership_id_to_party_affiliations.get(attendance.speaker_id, []),

@@ -28,13 +28,14 @@ _HEADING_ORDER = (
     "acts",
     "budgets",
     "divisions",
+    "dissents",
     "minutes",
     "offices",
     "organisations",
     "archive",
     "updates",
 )
-_RELEASED_OPERATION_COUNT = 36
+_RELEASED_OPERATION_COUNT = 37
 _HELD_FEATURE_STRINGS = (
     "seat.",
     "endpoint.not_found",

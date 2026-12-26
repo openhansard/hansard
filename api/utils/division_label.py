@@ -4,10 +4,10 @@ from typing import Optional
 SECOND_READING_LABEL = "Second reading"
 THIRD_READING_LABEL = "Third reading"
 _ADJOURNMENT_LABEL = "Adjournment"
-_NEW_CLAUSE_LABEL = "New clause"
-_AMENDMENT_LABEL = "Amendment"
-_MOTION_LABEL = "Motion"
-_UNNAMED_VOTE_LABEL = "Vote"
+NEW_CLAUSE_LABEL = "New clause"
+AMENDMENT_LABEL = "Amendment"
+MOTION_LABEL = "Motion"
+UNNAMED_VOTE_LABEL = "Vote"
 
 # NOTE: "the Bill", because a vote that a clause be read a second time is not the Bill's second reading
 _SECOND_READING_QUESTION = re.compile(
@@ -47,7 +47,7 @@ _MOTION_RESULT = re.compile(
 )
 
 
-def _get_label_of_question(printed_question_text: str) -> Optional[str]:
+def get_question_label(printed_question_text: str) -> Optional[str]:
     question_text = " ".join(printed_question_text.split())
     if _SECOND_READING_QUESTION.search(question_text) is not None:
         return SECOND_READING_LABEL
@@ -56,7 +56,7 @@ def _get_label_of_question(printed_question_text: str) -> Optional[str]:
     if _ADJOURNMENT_QUESTION.search(question_text) is not None:
         return _ADJOURNMENT_LABEL
     if _NEW_CLAUSE_QUESTION.search(question_text) is not None:
-        return _NEW_CLAUSE_LABEL
+        return NEW_CLAUSE_LABEL
     clause = _CLAUSE_QUESTION.search(question_text)
     if clause is not None:
         return f"Clause {clause.group(1).upper()}"
@@ -64,9 +64,9 @@ def _get_label_of_question(printed_question_text: str) -> Optional[str]:
     if head is not None:
         return f"Amendment to Head {head.group(1)}"
     if _AMENDMENT_QUESTION.search(question_text) is not None:
-        return _AMENDMENT_LABEL
+        return AMENDMENT_LABEL
     if _MOTION_QUESTION.search(question_text) is not None:
-        return _MOTION_LABEL
+        return MOTION_LABEL
     return None
 
 
@@ -76,24 +76,22 @@ def _get_label_of_result_line(result_line: str) -> str:
     if _THIRD_READING_RESULT.search(result_line) is not None:
         return THIRD_READING_LABEL
     if _AMENDMENT_RESULT.search(result_line) is not None:
-        return _AMENDMENT_LABEL
+        return AMENDMENT_LABEL
     if _MOTION_RESULT.search(result_line) is not None:
-        return _MOTION_LABEL
-    return _UNNAMED_VOTE_LABEL
+        return MOTION_LABEL
+    return UNNAMED_VOTE_LABEL
 
 
 def is_division_named_by_question(question_text: Optional[str]) -> bool:
-    return (
-        question_text is not None and _get_label_of_question(question_text) is not None
-    )
+    return question_text is not None and get_question_label(question_text) is not None
 
 
 def get_division_label(question_text: Optional[str], result_line: Optional[str]) -> str:
     question_label = (
-        None if question_text is None else _get_label_of_question(question_text)
+        None if question_text is None else get_question_label(question_text)
     )
     if question_label is not None:
         return question_label
     if result_line is None:
-        return _UNNAMED_VOTE_LABEL
+        return UNNAMED_VOTE_LABEL
     return _get_label_of_result_line(result_line)

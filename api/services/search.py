@@ -12,6 +12,7 @@ from crud.bill_stage_line import CRUDBillStageLine
 from crud.division import CRUDDivision
 from crud.membership import CRUDMembership
 from crud.person import CRUDPerson
+from crud.recorded_dissent import CRUDRecordedDissent
 from crud.report import CRUDReport
 from crud.report_asker import CRUDReportAsker
 from crud.report_search import CRUDReportSearch, ReportMatchIds
@@ -2283,7 +2284,12 @@ def search_report_matches(
 
 def search_divisions(query: str, session: Session) -> SearchDivisionsResponse:
     with hold_search_slot(SearchEndpoint.DIVISIONS):
-        report_ids = CRUDDivision(session).get_all_report_ids()
+        report_ids = sorted(
+            {
+                *CRUDDivision(session).get_all_report_ids(),
+                *CRUDRecordedDissent(session).get_all_report_ids(),
+            }
+        )
         report_search_groups = get_report_search_groups(
             query, _get_websearch_query_to_tsquery_text(query, session)
         )

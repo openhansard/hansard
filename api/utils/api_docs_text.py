@@ -67,11 +67,21 @@ PARAMETER_ASKED_BY_DESCRIPTION = "Person `person_id` from `GET /people`. Keeps t
 PARAMETER_MATCHES_PER_REPORT_DESCRIPTION = (
     "Max matching paragraphs returned per report."
 )
-GET_DIVISION_DESCRIPTION = "A recorded vote, which Parliament calls a division, is a counted vote. The latest stored is 4 February 2025. Recorded dissents, where a member asks for their dissent to be noted on a voice vote, are not included. Returns the question decided, report type, and counts as printed. Each vote carries the printed name, side, party, and person's `person_id`, `person_slug`, and `person_name`. Includes party counts and the paired Votes and Proceedings entry where there is one. Use the report's slug and the recorded vote's number within it."
+GET_DIVISION_DESCRIPTION = "A recorded vote, which Parliament calls a division, is a counted vote. The latest stored is 4 February 2025. Recorded dissents, where a member asks for their dissent to be noted on a voice vote, are on `GET /dissents`. Returns the question decided, report type, and counts as printed. Each vote carries the printed name, side, party, and person's `person_id`, `person_slug`, and `person_name`. Includes party counts and the paired Votes and Proceedings entry where there is one. Use the report's slug and the recorded vote's number within it."
 DIVISION_LABEL_DESCRIPTION = "Short name of what was voted on, such as `Second reading`, `Amendment` or `Clause 4`, read from the question and, where the record prints only that a question was put, from the line that prints its result. `Vote` where neither names it."
 DIVISION_IS_NAMES_LISTED_DESCRIPTION = "Whether `GET /divisions/{report_slug}/{division_number}` lists the members who voted. False where the record prints no names, or names that do not add up to the printed counts."
 DIVISION_IS_SAME_VOTES_AS_SECOND_READING_DESCRIPTION = "True on a third reading where every member voted as they did on the Bill's second reading in the same report."
-SEARCH_DIVISIONS_DESCRIPTION = "Searches the text and titles of the reports that hold a recorded vote, with the same word rules as `GET /search/report-matches`, and returns every report found. Match `report_slugs` with `report_slug` on `GET /divisions`."
+GET_ALL_DISSENTS_DESCRIPTION = "Votes the House decided without a count, where the record names the members who had a dissent or an abstention recorded. Returns every one stored, newest first, with every name printed. The record does not name the other members or say how they voted. The earliest stored is 23 October 2007."
+DISSENT_LABEL_DESCRIPTION = "Short name of what was voted on, such as `Second reading` or `Clause 5`. A row that holds several votes names them all."
+DISSENT_QUESTION_COUNT_DESCRIPTION = "How many votes the row holds. Votes in a row on one report share a row when the same members gave the same answers and the House decided them the same way."
+DISSENT_DECISION_DESCRIPTION = (
+    "What the House decided. Null where the record does not print it."
+)
+DISSENT_MINUTES_DESCRIPTION = "The minutes that name members the report leaves out. Null where the report prints every name."
+DISSENT_TOTAL_COUNT_DESCRIPTION = (
+    "How many votes the rows hold, which is more than the number of rows."
+)
+SEARCH_DIVISIONS_DESCRIPTION = "Searches the text and titles of the reports that hold a recorded vote or a recorded dissent, with the same word rules as `GET /search/report-matches`, and returns every report found. Match `report_slugs` with `report_slug` on `GET /divisions` and `GET /dissents`."
 PARAMETER_DIVISION_NUMBER_DESCRIPTION = "Number of the recorded vote within the report, from 1 in printed order. The `division_number` on `GET /divisions` rows."
 LIST_MINUTES_DESCRIPTION = "Files Parliament lists online, from 12 January 2005. `printed_label` keeps Parliament's index label as printed at the time. Any file type or size it names may differ from the file now at `file_url`. No file text is returned."
 PARAMETER_MINUTES_STATUS_DESCRIPTION = "`NOT_YET_LISTED`: no file listed yet for the sitting. `LISTED`: file listed, text not yet stored. `TEXT_STORED`: text stored. `FILE_NOT_FOUND`: no file found at the listed address. `NEEDS_REVIEW`: file could not be read, or is a Word file."

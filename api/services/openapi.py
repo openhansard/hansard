@@ -64,6 +64,7 @@ def _get_public_tags(route_contexts: list[RouteContext]) -> list[dict[str, str]]
         "acts",
         "budgets",
         "divisions",
+        "dissents",
         "minutes",
         "offices",
         "organisations",

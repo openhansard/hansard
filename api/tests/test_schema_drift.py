@@ -29,6 +29,7 @@ from database.ministry_see_also import MinistrySeeAlso
 from database.minutes import Minutes
 from database.minutes_attendance_office import MinutesAttendanceOffice
 from database.minutes_division import MinutesDivision
+from database.minutes_recorded_dissent import MinutesRecordedDissent
 from database.office_printed_range import OfficePrintedRange
 from database.office_title_ministry import OfficeTitleMinistry
 from database.party_affiliation import PartyAffiliation
@@ -36,6 +37,8 @@ from database.person import Person
 from database.person_name_spelling import PersonNameSpelling
 from database.person_redirect import PersonRedirect
 from database.put_forward import PutForward
+from database.recorded_dissent import RecordedDissent
+from database.recorded_dissent_member import RecordedDissentMember
 from database.refresh_run import RefreshRun
 from database.repealed_act_entry import RepealedActEntry
 from database.report import Report
@@ -89,6 +92,7 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         Minutes,
         MinutesAttendanceOffice,
         MinutesDivision,
+        MinutesRecordedDissent,
         OfficePrintedRange,
         OfficeTitleMinistry,
         PartyAffiliation,
@@ -96,6 +100,8 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         PersonNameSpelling,
         PersonRedirect,
         PutForward,
+        RecordedDissent,
+        RecordedDissentMember,
         RefreshRun,
         RepealedActEntry,
         Report,

@@ -244,6 +244,25 @@ class CRUDAttendance:
             if membership_id is not None and location_name is not None
         }
 
+    def get_sitting_date_and_membership_id_to_location_name_by_sitting_dates(
+        self, sitting_date_texts: list[str]
+    ) -> dict[tuple[str, int], str]:
+        statement = (
+            select(
+                Sitting.sitting_date, Attendance.speaker_id, Attendance.location_name
+            )
+            .join(Sitting, col(Sitting.id) == col(Attendance.sitting_id))
+            .where(col(Sitting.sitting_date).in_(sitting_date_texts))
+        )
+        rows = self.session.exec(statement).all()
+        return {
+            (sitting_date_text, membership_id): location_name
+            for sitting_date_text, membership_id, location_name in rows
+            if sitting_date_text is not None
+            and membership_id is not None
+            and location_name is not None
+        }
+
     def get_all_membership_ids_at_max_sitting_date(self) -> list[int]:
         sitting_attendance = aliased(Attendance)
         max_sitting_id = (

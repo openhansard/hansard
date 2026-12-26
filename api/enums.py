@@ -310,6 +310,21 @@ class DivisionQuestionSource(StrEnum):
     NOT_READ = "NOT_READ"
 
 
+class RecordedDissentChoice(StrEnum):
+    DISSENT = "DISSENT"
+    ABSTENTION = "ABSTENTION"
+
+
+class RecordedDissentSource(StrEnum):
+    HANSARD = "HANSARD"
+    MINUTES = "MINUTES"
+
+
+class DissentDecision(StrEnum):
+    AGREED_TO = "AGREED_TO"
+    NEGATIVED = "NEGATIVED"
+
+
 class DivisionVoteListSource(StrEnum):
     MINUTES = "MINUTES"
     HANSARD = "HANSARD"

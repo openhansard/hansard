@@ -16,6 +16,7 @@ from routers import (
     attached_file,
     budget,
     coverage,
+    dissent,
     division,
     embed,
     health,
@@ -99,6 +100,7 @@ app.include_router(office_ministry.router)
 app.include_router(organisation.router)
 app.include_router(attached_file.router)
 app.include_router(division.router)
+app.include_router(dissent.router)
 app.include_router(minutes.router)
 app.include_router(budget.router)
 app.routes.append(Route(MCP_PATH, mcp_endpoint, methods=_MCP_METHODS))

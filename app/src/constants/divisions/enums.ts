@@ -31,12 +31,27 @@ export enum DivisionVoteChoice {
   PAIRED = 'PAIRED',
 }
 
+// NOTE: a recorded dissent or abstention on a vote the House decided without a count, never a No or an Abstention counted in a division
+export enum RecordedDissentChoice {
+  DISSENT = 'DISSENT',
+  ABSTENTION = 'ABSTENTION',
+}
+
+export enum DissentDecision {
+  AGREED_TO = 'AGREED_TO',
+  NEGATIVED = 'NEGATIVED',
+}
+
 export enum MinutesDivisionPairing {
   PAIRED = 'PAIRED',
   NO_MATCHING_DIVISION = 'NO_MATCHING_DIVISION',
   UNEQUAL_NUMBER = 'UNEQUAL_NUMBER',
   TIED = 'TIED',
   ABSTENTIONS_DIFFER = 'ABSTENTIONS_DIFFER',
+}
+
+export enum RecordedVotesTab {
+  DISSENTS = 'dissents',
 }
 
 export enum DivisionCountFilter {
