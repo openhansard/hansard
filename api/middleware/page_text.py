@@ -476,7 +476,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "question-put-and-agreed-to",
                 "Question put, and agreed to.",
-                "The person running the sitting asked MPs to decide, and they agreed by voice. There was no recorded vote, so there is no count and no list of how each MP voted. Some MPs may have disagreed. Today, an MP who disagrees can have that noted by name.",
+                "The person running the sitting asked MPs to decide, and they agreed by voice. There was no count, so there is no list of how each MP voted. Some MPs may have disagreed. Today, an MP who disagrees can have that noted by name.",
             ),
             (
                 "text-not-in-this-archive",
@@ -777,7 +777,7 @@ _HOW_PARLIAMENT_WORKS_VOTING_PARAGRAPHS = (
         None,
     ),
     (
-        "If an MP disagrees with the announced result, they can call for a recorded vote (Parliament calls this a division) with the support of at least four other MPs. A recorded vote shows how each MP voted: Aye, No, or abstained (did not vote either way). An MP can also have their disagreement noted by name without calling for a recorded vote.",
+        "If an MP disagrees with the announced result, they can call for a recorded vote (Parliament calls this a division) with the support of at least four other MPs. A recorded vote shows how each MP voted: Aye, No, or abstained (did not vote either way). An MP can also have their disagreement noted by name without calling for a count.",
         (),
         None,
     ),

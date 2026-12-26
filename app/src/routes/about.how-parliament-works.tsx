@@ -293,8 +293,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             recorded vote (Parliament calls this a division) with the support of
             at least four other MPs. A recorded vote shows how each MP voted:
             Aye, No, or abstained (did not vote either way). An MP can also have
-            their disagreement noted by name without calling for a recorded
-            vote.
+            their disagreement noted by name without calling for a count.
           </p>
           <p className="max-w-prose">
             Constitutional amendments require a two-thirds majority at both the

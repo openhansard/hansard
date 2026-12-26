@@ -52,7 +52,7 @@ export function isQuestionPutAgreedLine(transcript: string): boolean {
   return QUESTION_PUT_AGREED_WORDINGS.has(words)
 }
 
-// The note says no recorded vote was taken, so it is wrong on the line that directly follows one's count
+// The note says there was no count, so it is wrong on the line that directly follows one's count
 export function hasQuestionPutNote(
   speech: Pick<SpeechData, 'kind' | 'transcript'>,
   previousOrdinal: number | undefined,

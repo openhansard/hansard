@@ -54,7 +54,7 @@ export const DIVISION_DEFINITION =
 export const QUESTION_PUT_AGREED_LINE = 'Question put, and agreed to.'
 
 export const QUESTION_PUT_AGREED_DEFINITION =
-  'The person running the sitting asked MPs to decide, and they agreed by voice. There was no recorded vote, so there is no count and no list of how each MP voted. Some MPs may have disagreed. Today, an MP who disagrees can have that noted by name.'
+  'The person running the sitting asked MPs to decide, and they agreed by voice. There was no count, so there is no list of how each MP voted. Some MPs may have disagreed. Today, an MP who disagrees can have that noted by name.'
 
 export const SITTING_MP_DEFINITION =
   "A Member of Parliament who currently holds a seat in Singapore's 15th Parliament. This Parliament first met on 5 September 2025."
