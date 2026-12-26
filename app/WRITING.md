@@ -292,7 +292,7 @@ A note is the tooltip that carries our reading beside a printed value or a mark 
 
 On explanatory pages:
 
-- Write as "I". About names Royce once, in one sentence, because that is where a reader goes to find out who runs the site. No other page introduces him or carries a byline. A page that says who runs the site links to About. Royce ruled "Name myself only once" on 25 Dec 2026.
+- Write as "I". About names Royce once, in one sentence, because that is where a reader goes to find out who runs the site. No other page introduces him or carries a byline. A page that says who runs the site links to About. Royce ruled "Name myself only once" on 25 Dec 2026. The name is his first name, linked to fancybinary.sg, and his surname stays off the site (26 Dec 2026).
   > "is it neccesary to mention my name? I don't like plastering my name around my webpage. Feels very vain" (15 Nov 2026)
 - Never write "we", since one person runs the site. Things the software does keep the archive or the site as their subject ("The archive splits each report into speeches").
 - Keep a reason the reader can't work out alone, and cut one the page already makes plain. Royce ruled this on 2 Dec 2026 (round 85). Over-explaining is a fault of toasts, notices, and labels, but on these pages the reason is often the point, so keep the "because" that says why a rule exists or what a figure means. "It is the authoritative text" went from About (14 Nov 2026), because the sentences before it already said the site isn't official and to quote Parliament's Official Report.

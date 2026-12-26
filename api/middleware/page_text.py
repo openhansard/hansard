@@ -231,7 +231,10 @@ _ORIENTATION_CHINESE = "Open Hansard 是一个非官方的档案库，收录了�
 _ORIENTATION_MALAY = "Open Hansard ialah arkib tidak rasmi dalam bahasa Inggeris sahaja bagi perbahasan Dewan Perundangan dan Parlimen Singapura sejak 22 April 1955. Ia menyalin Laporan Rasmi Parlimen dan memautkan ucapan kepada orang yang berucap jika dikenal pasti. Ucapan bahasa Melayu, Mandarin atau Tamil dipaparkan dalam terjemahan Inggeris daripada laporan itu, dan bahasa asalnya dicatat."
 _ORIENTATION_TAMIL = "Open Hansard என்பது 1955 ஏப்ரல் 22 முதல் நடந்த சிங்கப்பூர் சட்டசபை, நாடாளுமன்ற விவாதங்களை ஆங்கிலத்தில் மட்டுமே தரும் அதிகாரபூர்வமற்ற காப்பகம். இது நாடாளுமன்ற அதிகாரத்துவ அறிக்கையை நகலெடுத்து, பேசியவர் தெரிந்தால் உரையை அவருடன் இணைக்கிறது. மலாய், மாண்டரின், தமிழ் உரைகள் அறிக்கையின் ஆங்கில மொழிபெயர்ப்பில் பேசிய மொழிக் குறிப்புடன் உள்ளன."
 _OFFICIAL_RECORD_SEARCH_URL = "https://sprs.parl.gov.sg/search/"
-_ABOUT_CLOSING_PREFIX = "I'm Royce, and I run the site on my own."
+_OWNER_SITE_URL = "https://fancybinary.sg/"
+_ABOUT_CLOSING_GREETING = "I'm "
+_ABOUT_CLOSING_OWNER_NAME = "Royce"
+_ABOUT_CLOSING_STATEMENT = ", and I run the site on my own."
 _ABOUT_CLOSING_EMAIL_PREFIX = " You can email me at "
 _COVERAGE_PATH = "/about/coverage"
 _COVERAGE_LABEL = "Coverage"
@@ -1582,10 +1585,15 @@ def _get_orientation_lines() -> list[str]:
 
 
 def _get_about_closing_html(contact_email: Optional[str]) -> str:
+    owner_sentence_html = (
+        f"{escape(_ABOUT_CLOSING_GREETING)}"
+        f"{_get_link_html(_OWNER_SITE_URL, _ABOUT_CLOSING_OWNER_NAME)}"
+        f"{escape(_ABOUT_CLOSING_STATEMENT)}"
+    )
     if contact_email is None:
-        return f"<p>{escape(_ABOUT_CLOSING_PREFIX)}</p>"
+        return f"<p>{owner_sentence_html}</p>"
     return (
-        f"<p>{escape(_ABOUT_CLOSING_PREFIX)}{escape(_ABOUT_CLOSING_EMAIL_PREFIX)}"
+        f"<p>{owner_sentence_html}{escape(_ABOUT_CLOSING_EMAIL_PREFIX)}"
         f"{_get_email_link_html(contact_email)}.</p>"
     )
 

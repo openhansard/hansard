@@ -1,3 +1,4 @@
+import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
 import {
   Breadcrumb,
@@ -13,6 +14,7 @@ import {
   CONTACT_EMAIL,
   LINK_CLASS_NAME,
   OFFICIAL_RECORD_SEARCH_URL,
+  OWNER_SITE_URL,
   SITE_NAME,
   SOURCE_CODE_URL,
 } from '@/constants/constants'
@@ -161,7 +163,8 @@ export const Route = createFileRoute('/about/')({
         </div>
 
         <p className="border-separator text-muted-foreground border-t pt-4 text-sm">
-          I&apos;m Royce, and I run the site on my own.
+          I&apos;m <LinkExternal href={OWNER_SITE_URL}>Royce</LinkExternal>, and
+          I run the site on my own.
           {CONTACT_EMAIL && (
             <>
               {' '}
