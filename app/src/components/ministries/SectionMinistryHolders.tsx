@@ -5,11 +5,13 @@ import type {
 } from '@/api/parliaments/getAllParliaments'
 import { ChartMinistry } from '@/components/ministries/ChartMinistry'
 import { Button } from '@/components/ui/button'
+import { PHONE_MEDIA_QUERY } from '@/constants/constants'
 import {
   MINISTRY_SHOW_CURRENT_LABEL,
   MINISTRY_SHOW_EVERYONE_TEMPLATE,
   MINISTRY_YEAR_SLOT,
 } from '@/constants/ministries/constants'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import {
   getFirstPrintDate,
   getMinistryWithCurrentHolders,
@@ -45,7 +47,8 @@ export function SectionMinistryHolders({
     hiddenHolders.some((holder) => holder.person_id === markedPersonId)
   )
   const chartId = useId()
-  const hasHiddenHolders = hiddenHolders.length > 0
+  const { isMatching: isPhone } = useMediaQuery(PHONE_MEDIA_QUERY)
+  const canCollapse = !isPhone && hiddenHolders.length > 0
 
   function toggleExpanded() {
     setIsExpanded((previous) => !previous)
@@ -55,15 +58,13 @@ export function SectionMinistryHolders({
     <div className="space-y-2">
       <div id={chartId}>
         <ChartMinistry
-          ministry={
-            isExpanded || !hasHiddenHolders ? ministry : currentMinistry
-          }
+          ministry={isExpanded || !canCollapse ? ministry : currentMinistry}
           parliaments={parliaments}
           legislativeAssemblies={legislativeAssemblies}
           markedPersonId={markedPersonId}
         />
       </div>
-      {hasHiddenHolders && (
+      {canCollapse && (
         <Button
           type="button"
           variant="link"
