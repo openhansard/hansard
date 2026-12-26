@@ -49,7 +49,7 @@ export const RECORDED_VOTE_LABEL = 'Recorded vote'
 export const RECORDED_VOTE_OFFICIAL_NOTE = 'Parliament calls this a division.'
 
 export const DIVISION_DEFINITION =
-  "A vote where each MP's choice is noted by name. If an MP disagrees with the announced result, they can call for a recorded vote with the support of at least four other MPs. A recorded vote is required for changes to the Constitution."
+  "A vote where each MP's choice is noted by name. If an MP disagrees with the announced result, they can call for a counted vote with the support of at least four other MPs. A counted vote is required for changes to the Constitution."
 
 export const QUESTION_PUT_AGREED_LINE = 'Question put, and agreed to.'
 

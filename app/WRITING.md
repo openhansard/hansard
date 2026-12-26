@@ -243,7 +243,7 @@ Royce, 14 Nov 2026: "Footnotes are to be used sparingly. Using footnotes to expl
 Royce ruled the first three on 14 Nov 2026. The fourth repeats `app/STYLE.md`.
 
 - Terms on Coverage stays the one glossary of the archive's words.
-- Where a plain word means the same as Parliament's, the site uses the plain word everywhere, including titles, labels, links and definitions. A division is a "recorded vote". Royce ruled this on 25 Dec 2026: "I would prefer a plain first UI."
+- Where a plain word means the same as Parliament's, the site uses the plain word everywhere, including titles, labels, links and definitions. A division is a "recorded vote". Royce ruled this on 25 Dec 2026: "I would prefer a plain first UI." A sentence that says MPs were counted, or that every MP's choice is shown, says "counted vote", because Recorded votes also lists votes where only dissents or abstentions were recorded (ruled 26 Dec 2026).
 - Parliament's word for it appears once on a page, in a quiet line where the thing is introduced: "Parliament calls these divisions." Under a page title that line is the `PageHeader` description, and it counts as the one line that page may carry. Royce picked this on 25 Dec 2026 (inbox round 192, draft 1).
 - Debate text stays as the record prints it. A tap on Parliament's word there opens the same definition, headed by the plain word. Mark only phrases that always carry the meaning, such as "division bells", because "division" alone can mean an electoral division or a government department.
 - Terms lists every pair, with the plain word as the entry and "Parliament calls this a division." under it.

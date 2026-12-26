@@ -471,7 +471,7 @@ _COVERAGE_RECORD_TERM_GROUPS = (
             (
                 "division",
                 "Recorded vote",
-                "A vote where each MP's choice is noted by name. If an MP disagrees with the announced result, they can call for a recorded vote with the support of at least four other MPs. A recorded vote is required for changes to the Constitution.",
+                "A vote where each MP's choice is noted by name. If an MP disagrees with the announced result, they can call for a counted vote with the support of at least four other MPs. A counted vote is required for changes to the Constitution.",
             ),
             (
                 "question-put-and-agreed-to",
@@ -777,12 +777,12 @@ _HOW_PARLIAMENT_WORKS_VOTING_PARAGRAPHS = (
         None,
     ),
     (
-        "If an MP disagrees with the announced result, they can call for a recorded vote (Parliament calls this a division) with the support of at least four other MPs. A recorded vote shows how each MP voted: Aye, No, or abstained (did not vote either way). An MP can also have their disagreement noted by name without calling for a count.",
+        "If an MP disagrees with the announced result, they can call for a counted vote (Parliament calls this a division) with the support of at least four other MPs. A counted vote shows how each MP voted: Aye, No, or abstained (did not vote either way). An MP can also have their disagreement noted by name without calling for a count.",
         (),
         None,
     ),
     (
-        "Constitutional amendments require a two-thirds majority at both the second and third readings. The presiding officer (usually the Speaker) therefore calls a recorded vote even if no MP objects.",
+        "Constitutional amendments require a two-thirds majority at both the second and third readings. The presiding officer (usually the Speaker) therefore calls a counted vote even if no MP objects.",
         (),
         None,
     ),

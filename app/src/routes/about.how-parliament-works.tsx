@@ -290,15 +290,15 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
           <p className="max-w-prose">
             If an MP disagrees with the announced result, they can call for a
-            recorded vote (Parliament calls this a division) with the support of
-            at least four other MPs. A recorded vote shows how each MP voted:
+            counted vote (Parliament calls this a division) with the support of
+            at least four other MPs. A counted vote shows how each MP voted:
             Aye, No, or abstained (did not vote either way). An MP can also have
             their disagreement noted by name without calling for a count.
           </p>
           <p className="max-w-prose">
             Constitutional amendments require a two-thirds majority at both the
             second and third readings. The presiding officer (usually the
-            Speaker) therefore calls a recorded vote even if no MP objects.
+            Speaker) therefore calls a counted vote even if no MP objects.
           </p>
           <p className="max-w-prose">
             You can browse{' '}
