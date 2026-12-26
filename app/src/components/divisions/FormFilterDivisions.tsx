@@ -27,6 +27,7 @@ import {
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   PHONE_MEDIA_QUERY,
 } from '@/constants/constants'
+import { DIVISIONS_WORDS_INPUT_ID } from '@/constants/divisions/constants'
 import { DivisionCountFilter } from '@/constants/divisions/enums'
 import { SEARCH_WORDS_MAX_LENGTH } from '@/constants/search/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -104,11 +105,11 @@ export function FormFilterDivisions({
 
   const titleField = (
     <div className="flex w-full max-w-md flex-col gap-2">
-      <Label htmlFor="filter-divisions-title">
+      <Label htmlFor={DIVISIONS_WORDS_INPUT_ID}>
         Title or words in the debate
       </Label>
       <Input
-        id="filter-divisions-title"
+        id={DIVISIONS_WORDS_INPUT_ID}
         value={values.title}
         maxLength={SEARCH_WORDS_MAX_LENGTH}
         onChange={changeTitle}

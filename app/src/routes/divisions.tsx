@@ -11,6 +11,7 @@ import { FormFilterDivisions } from '@/components/divisions/FormFilterDivisions'
 import { ListDivisionMatches } from '@/components/divisions/ListDivisionMatches'
 import { NoticeErrorDivisions } from '@/components/divisions/NoticeErrorDivisions'
 import { SkeletonDivisions } from '@/components/divisions/SkeletonDivisions'
+import { TextDivisionWordFormsNote } from '@/components/divisions/TextDivisionWordFormsNote'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { NoticeEmpty } from '@/components/layout/NoticeEmpty'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -40,6 +41,10 @@ import {
   formatLegislativeAssemblyOption,
   parseLegislativeAssemblyOption,
 } from '@/lib/legislativeAssemblies'
+import {
+  getSingleUnquotedWord,
+  hasPlainWordOutsideQuotes,
+} from '@/lib/searchQuery'
 import {
   formatCount,
   isDateInRange,
@@ -242,26 +247,34 @@ export const Route = createFileRoute('/divisions')({
         canSearchDebates && !isSearchingDebates && debateSearch.isError
       return (
         <>
-          <div role="status" className="text-muted-foreground text-sm">
-            {shownCount > 0 && (
-              <p>
-                {formatCount(shownCount, 'recorded vote', 'recorded votes')}
-              </p>
-            )}
-            {isSearchingDebates && <p>Searching the debates</p>}
-            {hasDebateSearchFailed && (
-              <p>
-                Couldn&apos;t search the debates. Results include title matches
-                only.
-              </p>
-            )}
-            {shownCount === 0 && !isSearchingDebates && (
-              <NoticeEmpty
-                icon={Vote}
-                title="No matching votes"
-                description="Try fewer filters or different words."
-              />
-            )}
+          <div className="space-y-2">
+            <div role="status" className="text-muted-foreground text-sm">
+              {shownCount > 0 && (
+                <p>
+                  {formatCount(shownCount, 'recorded vote', 'recorded votes')}
+                </p>
+              )}
+              {isSearchingDebates && <p>Searching the debates</p>}
+              {hasDebateSearchFailed && (
+                <p>
+                  Couldn&apos;t search the debates. Results include title
+                  matches only.
+                </p>
+              )}
+              {shownCount === 0 && !isSearchingDebates && (
+                <NoticeEmpty
+                  icon={Vote}
+                  title="No matching votes"
+                  description="Try fewer filters or different words."
+                />
+              )}
+            </div>
+            {debateMatches.length > 0 &&
+              hasPlainWordOutsideQuotes(typedWords) && (
+                <TextDivisionWordFormsNote
+                  exactWord={getSingleUnquotedWord(typedWords)}
+                />
+              )}
           </div>
           <ListDivisionMatches
             titleMatches={titleMatches}

@@ -19,6 +19,8 @@ export const SECOND_AND_THIRD_READING_LABEL = 'Second and third readings'
 // NOTE: the same as _UNNAMED_VOTE_LABEL in api/utils/division_label.py
 export const UNNAMED_VOTE_LABEL = 'Vote'
 
+export const DIVISIONS_WORDS_INPUT_ID = 'filter-divisions-title'
+
 export const DEBATE_WORDS_MIN_LENGTH = 2
 
 // Long enough that a word typed at a normal pace sends one search, because the API answers 30 a minute
