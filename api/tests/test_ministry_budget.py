@@ -271,7 +271,7 @@ def test_a_ministry_page_text_lists_its_budget_debates() -> None:
 
     assert (
         "<h2>Budget debates</h2>\n<ul>\n"
-        '<li><a href="/reports/budget-1">Budget 2026</a><br>'
+        '<li>Budget 2026<br><a href="/reports/budget-1">Ministry of Transport</a>, '
         '<a href="/reports/budget-1">4 March 2026</a></li>\n</ul>'
     ) in page_text._get_ministry_html(response, [])
 

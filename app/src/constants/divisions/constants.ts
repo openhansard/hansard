@@ -29,9 +29,6 @@ export const DEBATE_WORDS_MIN_LENGTH = 2
 // Long enough that a word typed at a normal pace sends one search, because the API answers 30 a minute
 export const DEBATE_SEARCH_DELAY_MS = 500
 
-// Below this width the six columns leave the title too little room
-export const NARROW_DIVISIONS_MEDIA_QUERY = '(width < 48rem)'
-
 export const UNCERTAIN_PARTY_NOTE =
   "Party uncertain: Some votes in this row could belong to another party. The official record doesn't list parties on votes and doesn't always record when a member joined or left a party."
 

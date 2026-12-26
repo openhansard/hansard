@@ -1,5 +1,4 @@
 import type { MinistryBudgetHeadData } from '@/api/offices/getMinistry'
-import { formatBudgetTitle } from '@/lib/budget'
 
 export interface MinistryBudgetYear {
   financialYear: number
@@ -28,23 +27,23 @@ export function getMinistryBudgetYears(
   return budgetYears
 }
 
-// Before 1977 a year can split one ministry over several heads, or join two
-// ministries under one name. Such a year names each head.
-export function isBudgetYearWithNamedHeads({
-  joinedMinistryName,
-  budgetHeads,
-}: MinistryBudgetYear): boolean {
-  return budgetHeads.length > 1 || joinedMinistryName !== null
-}
-
-export function formatMinistryBudgetYearTitle({
-  financialYear,
-  joinedMinistryName,
-}: MinistryBudgetYear): string {
-  const title = formatBudgetTitle(financialYear)
-  return joinedMinistryName === null ? title : `${title}, ${joinedMinistryName}`
-}
-
 export function isDevelopmentHead({ side }: MinistryBudgetHeadData): boolean {
   return side === 'DEVELOPMENT'
+}
+
+// Before 1977 a year can file two ministries under one joined name. It is
+// named beside the year only where no debate of that year prints it.
+export function getUnprintedJoinedMinistryName({
+  joinedMinistryName,
+  budgetHeads,
+}: MinistryBudgetYear): string | null {
+  if (joinedMinistryName === null) return null
+  const isPrinted = budgetHeads.some(
+    (budgetHead) =>
+      !isDevelopmentHead(budgetHead) &&
+      budgetHead.body_printed
+        ?.toLowerCase()
+        .includes(joinedMinistryName.toLowerCase())
+  )
+  return isPrinted ? null : joinedMinistryName
 }

@@ -10,7 +10,11 @@ import {
   NUMBER_LOCALE,
   VISITED_EMPHASISED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import { NARROW_DIVISIONS_MEDIA_QUERY } from '@/constants/divisions/constants'
+import {
+  NARROW_TABLE_MEDIA_QUERY,
+  TABLE_CELL_CLASS_NAME,
+  TABLE_HEAD_CLASS_NAME,
+} from '@/constants/tables/constants'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { formatSittingDate } from '@/lib/format'
 import { buildSpeechAnchorId, cn } from '@/lib/utils'
@@ -50,9 +54,7 @@ interface TableVotesProps {
   columns: VoteTableColumn[]
 }
 
-const HEAD_CLASS_NAME = 'h-auto py-1.5 pr-3 pl-0'
 const COUNT_HEAD_CLASS_NAME = 'h-auto px-0 py-1.5 text-right'
-const CELL_CLASS_NAME = 'py-1.5 pr-3 pl-0 align-top whitespace-normal'
 const COUNT_CELL_CLASS_NAME = 'px-0 py-1.5 text-right align-top tabular-nums'
 
 function renderTitle(report: VoteTableReport) {
@@ -75,7 +77,7 @@ function renderTitle(report: VoteTableReport) {
 }
 
 export function TableVotes({ groups, columns }: TableVotesProps) {
-  const { isMatching: isNarrow } = useMediaQuery(NARROW_DIVISIONS_MEDIA_QUERY)
+  const { isMatching: isNarrow } = useMediaQuery(NARROW_TABLE_MEDIA_QUERY)
 
   function renderCells(row: VoteTableRow) {
     return row.cells.map((cell, cellIndex) => (
@@ -93,7 +95,7 @@ export function TableVotes({ groups, columns }: TableVotesProps) {
       <TableRow key={row.key}>
         <TableHead
           scope="row"
-          className={cn(CELL_CLASS_NAME, 'text-foreground font-normal')}
+          className={cn(TABLE_CELL_CLASS_NAME, 'text-foreground font-normal')}
         >
           {rowIndex === 0 && (
             <>
@@ -118,7 +120,7 @@ export function TableVotes({ groups, columns }: TableVotesProps) {
             <TableCell
               rowSpan={rows.length}
               className={cn(
-                CELL_CLASS_NAME,
+                TABLE_CELL_CLASS_NAME,
                 'text-muted-foreground tabular-nums'
               )}
             >
@@ -127,13 +129,13 @@ export function TableVotes({ groups, columns }: TableVotesProps) {
             <TableHead
               scope="rowgroup"
               rowSpan={rows.length}
-              className={cn(CELL_CLASS_NAME, 'h-auto')}
+              className={cn(TABLE_CELL_CLASS_NAME, 'h-auto')}
             >
               {renderTitle(report)}
             </TableHead>
           </>
         )}
-        <TableCell className={CELL_CLASS_NAME}>{row.label}</TableCell>
+        <TableCell className={TABLE_CELL_CLASS_NAME}>{row.label}</TableCell>
         {renderCells(row)}
       </TableRow>
     ))
@@ -167,18 +169,24 @@ export function TableVotes({ groups, columns }: TableVotesProps) {
       <TableHeader className="bg-transparent">
         <TableRow>
           {isNarrow ? (
-            <TableHead scope="col" className={HEAD_CLASS_NAME}>
+            <TableHead scope="col" className={TABLE_HEAD_CLASS_NAME}>
               <span className="sr-only">Report</span>
             </TableHead>
           ) : (
             <>
-              <TableHead scope="col" className={cn(HEAD_CLASS_NAME, 'w-38')}>
+              <TableHead
+                scope="col"
+                className={cn(TABLE_HEAD_CLASS_NAME, 'w-38')}
+              >
                 Date
               </TableHead>
-              <TableHead scope="col" className={HEAD_CLASS_NAME}>
+              <TableHead scope="col" className={TABLE_HEAD_CLASS_NAME}>
                 Report
               </TableHead>
-              <TableHead scope="col" className={cn(HEAD_CLASS_NAME, 'w-48')}>
+              <TableHead
+                scope="col"
+                className={cn(TABLE_HEAD_CLASS_NAME, 'w-48')}
+              >
                 Vote
               </TableHead>
             </>

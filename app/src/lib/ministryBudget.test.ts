@@ -1,8 +1,7 @@
 import type { MinistryBudgetHeadData } from '@/api/offices/getMinistry'
 import {
-  formatMinistryBudgetYearTitle,
   getMinistryBudgetYears,
-  isBudgetYearWithNamedHeads,
+  getUnprintedJoinedMinistryName,
 } from '@/lib/ministryBudget'
 import { expect, test } from 'vitest'
 
@@ -42,16 +41,37 @@ test('the heads of one year stand together, newest year first', () => {
     [1977, ['T']],
     [1965, ['1101', '02']],
   ])
-  expect(budgetYears.map(isBudgetYearWithNamedHeads)).toEqual([false, true])
 })
 
-test('a year of a joined ministry names it, even with one head', () => {
-  const [budgetYear] = getMinistryBudgetYears([
-    getBudgetHead(1975, 'S', 'Law and National Development'),
-  ])
+const JOINED_NAME = 'Law and National Development'
 
-  expect(isBudgetYearWithNamedHeads(budgetYear)).toBe(true)
-  expect(formatMinistryBudgetYearTitle(budgetYear)).toBe(
-    'Budget 1975, Law and National Development'
-  )
+function getJoinedName(
+  bodyPrinted: string,
+  side: MinistryBudgetHeadData['side'] = null
+): string | null {
+  const [budgetYear] = getMinistryBudgetYears([
+    {
+      ...getBudgetHead(1975, 'S', JOINED_NAME),
+      body_printed: bodyPrinted,
+      side,
+    },
+  ])
+  return getUnprintedJoinedMinistryName(budgetYear)
+}
+
+test('a year names its joined ministry only when no debate prints the name', () => {
+  expect(getJoinedName('LAND OFFICE')).toBe(JOINED_NAME)
+  expect(getJoinedName('MINISTRY OF LAW AND NATIONAL DEVELOPMENT')).toBeNull()
+})
+
+test('a development head printing the joined name does not hide it', () => {
+  expect(
+    getJoinedName('MINISTRY OF LAW AND NATIONAL DEVELOPMENT', 'DEVELOPMENT')
+  ).toBe(JOINED_NAME)
+})
+
+test('a year of one ministry names no joined ministry', () => {
+  const [budgetYear] = getMinistryBudgetYears([getBudgetHead(1977, 'T')])
+
+  expect(getUnprintedJoinedMinistryName(budgetYear)).toBeNull()
 })

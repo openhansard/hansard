@@ -4040,13 +4040,6 @@ def _get_ministry_report_lines(
     ]
 
 
-def _get_ministry_budget_head_item_html(budget_head: MinistryBudgetHeadData) -> str:
-    title_link_html = _get_budget_report_link_html(
-        budget_head.debates[0].report_slug, get_budget_title(budget_head.financial_year)
-    )
-    return f"{title_link_html}<br>{_get_budget_debate_links_html(budget_head.debates)}"
-
-
 def _get_ministry_budget_year_head_html(budget_head: MinistryBudgetHeadData) -> str:
     head_name = budget_head.body_printed or ""
     if head_name == "" and budget_head.head_code is not None:
@@ -4059,13 +4052,11 @@ def _get_ministry_budget_year_head_html(budget_head: MinistryBudgetHeadData) -> 
     )
 
 
-# NOTE: the same rows as app/src/components/ministries/ListMinistryBudgetHeads.tsx, where a year with one head links its title and a year with several names each head
+# NOTE: the same rows as app/src/components/ministries/TableMinistryBudgetHeads.tsx, which names every head. The app leaves out a joined ministry's name where a debate of the year prints it, and this text always gives it.
 def _get_ministry_budget_year_item_html(
     financial_year: int, budget_heads: list[MinistryBudgetHeadData]
 ) -> str:
     joined_ministry_name = budget_heads[0].joined_ministry_name
-    if len(budget_heads) == 1 and joined_ministry_name is None:
-        return _get_ministry_budget_head_item_html(budget_heads[0])
     title = get_budget_title(financial_year)
     if joined_ministry_name is not None:
         title = f"{title}{_BUDGET_PART_SEPARATOR}{joined_ministry_name}"

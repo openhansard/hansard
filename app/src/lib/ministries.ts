@@ -68,7 +68,7 @@ export interface MinistryChartLane {
   rows: MinistryChartRow[]
 }
 
-function formatYear(isoDate: string): string {
+export function formatYear(isoDate: string): string {
   return format(parseISO(isoDate), YEAR_FORMAT)
 }
 

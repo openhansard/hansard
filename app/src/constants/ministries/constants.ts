@@ -26,6 +26,12 @@ export const MINISTRY_BUDGET_DEBATES_LABEL = 'Budget debates'
 
 export const PRINTED_AS_LANE_LABEL = 'Printed as'
 
+export const MINISTRY_YEAR_SLOT = '{year}'
+
+export const MINISTRY_SHOW_EVERYONE_TEMPLATE = 'Show everyone since {year}'
+
+export const MINISTRY_SHOW_CURRENT_LABEL = 'Show fewer'
+
 export const SEE_ALSO_HEADING = 'See also'
 
 export const MINISTRY_NAME_SLOT = '{name}'

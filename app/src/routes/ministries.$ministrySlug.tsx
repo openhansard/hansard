@@ -8,13 +8,14 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { TextMutedCount } from '@/components/layout/TextMutedCount'
 import { BreadcrumbMinistry } from '@/components/ministries/BreadcrumbMinistry'
 import { ChartMinistry } from '@/components/ministries/ChartMinistry'
-import { ListMinistryBudgetHeads } from '@/components/ministries/ListMinistryBudgetHeads'
 import { ListMinistryReports } from '@/components/ministries/ListMinistryReports'
 import { ListMinistrySeeAlso } from '@/components/ministries/ListMinistrySeeAlso'
 import { NoticeErrorMinistry } from '@/components/ministries/NoticeErrorMinistry'
 import { NoticeErrorMinistryReports } from '@/components/ministries/NoticeErrorMinistryReports'
 import { NoticeNotFoundMinistry } from '@/components/ministries/NoticeNotFoundMinistry'
+import { SectionMinistryHolders } from '@/components/ministries/SectionMinistryHolders'
 import { SkeletonMinistry } from '@/components/ministries/SkeletonMinistry'
+import { TableMinistryBudgetHeads } from '@/components/ministries/TableMinistryBudgetHeads'
 import { SkeletonReportsBySitting } from '@/components/reports/SkeletonReportsBySitting'
 import { TextReportProblem } from '@/components/reports/TextReportProblem'
 import { Badge } from '@/components/ui/badge'
@@ -186,12 +187,22 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
           }
           breadcrumb={<BreadcrumbMinistry name={data.name} />}
         />
-        <ChartMinistry
-          ministry={data}
-          parliaments={parliaments.data.parliaments}
-          legislativeAssemblies={parliaments.data.legislative_assemblies}
-          markedPersonId={person}
-        />
+        {data.is_ministry_with_questions && !data.is_former ? (
+          <SectionMinistryHolders
+            key={`${data.slug}-${person}`}
+            ministry={data}
+            parliaments={parliaments.data.parliaments}
+            legislativeAssemblies={parliaments.data.legislative_assemblies}
+            markedPersonId={person}
+          />
+        ) : (
+          <ChartMinistry
+            ministry={data}
+            parliaments={parliaments.data.parliaments}
+            legislativeAssemblies={parliaments.data.legislative_assemblies}
+            markedPersonId={person}
+          />
+        )}
         {data.see_also.length > 0 && (
           <ListMinistrySeeAlso seeAlsos={data.see_also} />
         )}
@@ -244,7 +255,7 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
                   {renderQuestions(data.name)}
                 </TabsContent>
                 <TabsContent value={MinistryList.BUDGET_DEBATES}>
-                  <ListMinistryBudgetHeads budgetHeads={budgetHeads} />
+                  <TableMinistryBudgetHeads budgetHeads={budgetHeads} />
                 </TabsContent>
               </Tabs>
             ) : (
