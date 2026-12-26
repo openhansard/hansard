@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from services.preview import get_preview
 from utils.preview_tags import get_preview_tags_html
 
-_HOME_TITLE = "Open Hansard: search Singapore Parliament debates since 1955"
+_HOME_TITLE = "Open Hansard: search Singapore Parliament speeches and debates"
 
 
 def _get_title_tag(title: str) -> str:

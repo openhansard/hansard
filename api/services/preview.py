@@ -97,9 +97,9 @@ _EMPTY_LABEL = ""
 _DEFAULT_TITLE = "Open Hansard"
 _DEFAULT_DESCRIPTION = (
     "A free, unofficial archive of Singapore's Hansard since 1955. "
-    "Search by MP, constituency, or date."
+    "Find speeches, questions, and answers by MP, constituency, or date."
 )
-_HOME_TITLE = "Open Hansard: search Singapore Parliament debates since 1955"
+_HOME_TITLE = "Open Hansard: search Singapore Parliament speeches and debates"
 _PERSON_TITLE_SUFFIX = "speeches in Parliament"
 _LEGISLATIVE_ASSEMBLY_PERSON_TITLE_SUFFIX = "speeches in the Legislative Assembly"
 _ACT_TITLE_SUFFIX = "Bills and debates in Parliament"

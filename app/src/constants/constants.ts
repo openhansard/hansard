@@ -76,7 +76,7 @@ export const SEARCH_BUSY_RETRY_COUNT = 1
 
 export const SITE_NAME = 'Open Hansard'
 export const HOME_DOCUMENT_TITLE =
-  'Open Hansard: search Singapore Parliament debates since 1955'
+  'Open Hansard: search Singapore Parliament speeches and debates'
 
 export const DOCUMENT_TITLE_SEPARATOR = ' · '
 
