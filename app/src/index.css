@@ -160,15 +160,16 @@
   }
 }
 
-/* An open Select or Sheet locks page scroll by hiding the scrollbar and adding a
-   right margin of the same width. A browser on a Mac with visible scrollbars can
-   paint a frame with both on closing, so the page jumps sideways by half a
-   scrollbar. Keeping the scrollbar stops the jump, and the lock still blocks
-   wheel and touch scrolling. A Sheet contains its own scroll, so that Page Down
-   and End don't move the page behind it. */
+/* An open Select, Sheet or Dialog locks page scroll by hiding the scrollbar and
+   adding a right margin of the same width. A browser on a Mac with visible
+   scrollbars can paint a frame with both on closing, so the page jumps sideways
+   by half a scrollbar. Keeping the scrollbar stops the jump, and the lock still
+   blocks wheel and touch scrolling. A Sheet and a Dialog contain their own
+   scroll, so that Page Down and End don't move the page behind them. */
 body[data-scroll-locked]:has(
     [data-slot='select-content'],
-    [data-slot='sheet-content']
+    [data-slot='sheet-content'],
+    [data-slot='dialog-content']
   ) {
   overflow: visible !important;
   margin-right: 0 !important;

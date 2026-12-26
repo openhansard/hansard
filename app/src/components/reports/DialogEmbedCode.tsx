@@ -57,7 +57,7 @@ export function DialogEmbedCode({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent
-        className="bg-background flex max-h-[90vh] flex-col gap-6 overflow-y-auto p-6 sm:max-w-xl sm:p-8"
+        className="bg-background flex max-h-[90vh] flex-col gap-6 overflow-y-auto overscroll-contain p-6 sm:max-w-xl sm:p-8"
         onCloseAutoFocus={returnFocusToOpener}
       >
         <DialogHeader>
