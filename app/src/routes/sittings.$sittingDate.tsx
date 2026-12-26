@@ -19,13 +19,17 @@ import { NoticeAttendanceUnavailable } from '@/components/sittings/NoticeAttenda
 import { NoticeErrorSitting } from '@/components/sittings/NoticeErrorSitting'
 import { NoticeNotFoundSitting } from '@/components/sittings/NoticeNotFoundSitting'
 import { SkeletonSitting } from '@/components/sittings/SkeletonSitting'
+import { Button } from '@/components/ui/button'
 import {
   ATTACHED_FILES_HEADING,
   ATTACHED_FILES_HEADING_ID,
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   UNDERLINED_LINK_CLASS_NAME,
 } from '@/constants/constants'
-import { MINUTES_FIRST_SITTING } from '@/constants/sittings/constants'
+import {
+  MINUTES_FIRST_SITTING,
+  SITTING_SEARCH_LINK_TEXT,
+} from '@/constants/sittings/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
   buildSittingAttachedFileNotes,
@@ -177,11 +181,21 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           )}
         </section>
         <section aria-labelledby="reports" className="space-y-2">
-          <HeadingSection
-            id="reports"
-            name="Reports"
-            headingClassName="font-serif text-xl lg:text-2xl"
-          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <HeadingSection
+              id="reports"
+              name="Reports"
+              headingClassName="font-serif text-xl lg:text-2xl"
+            />
+            <Button asChild variant="link" size="sm">
+              <Link
+                to="/search"
+                search={{ from: data.sitting_date, to: data.sitting_date }}
+              >
+                {SITTING_SEARCH_LINK_TEXT}
+              </Link>
+            </Button>
+          </div>
           <ListSittingReports
             reports={data.reports}
             sittingDate={data.sitting_date}

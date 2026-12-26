@@ -87,7 +87,9 @@ export function SkeletonSitting({ canListMinutes }: SkeletonSittingProps) {
         </div>
       </div>
       <div className="space-y-2">
-        <h2 className={SECTION_HEADING_CLASS_NAME}>Reports</h2>
+        <div className="flex min-h-8 items-center">
+          <h2 className={SECTION_HEADING_CLASS_NAME}>Reports</h2>
+        </div>
         <div className="space-y-4">
           {REPORT_RUN_LINE_WIDTHS.map((lineWidths, runIndex) => (
             <div key={runIndex}>

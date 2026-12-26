@@ -23,5 +23,7 @@ export const MINUTES_FIRST_SITTING = '2005-01-12'
 
 export const SITTINGS_FEED_PATH = '/sittings/feed.xml'
 
+export const SITTING_SEARCH_LINK_TEXT = 'Search this sitting'
+
 export const PREVIOUS_SITTING_LABEL = 'Previous sitting'
 export const NEXT_SITTING_LABEL = 'Next sitting'
