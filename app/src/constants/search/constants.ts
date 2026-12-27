@@ -49,8 +49,8 @@ export const SEARCH_HELP_EXAMPLES = [
   { query: 'hawker NOT Covid', meaning: 'Leaves out results with Covid' },
   { query: 'hawker -Covid', meaning: 'Leaves out results with Covid' },
   {
-    query: 'vaping (sale OR import)',
-    meaning: 'Vaping with either sale or import',
+    query: 'school (handicapped OR disabled)',
+    meaning: 'School with either handicapped or disabled',
   },
   { query: 's 33B', meaning: 'Finds "section 33B"' },
   {
