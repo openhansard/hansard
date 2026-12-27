@@ -1,6 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   CHART_GRID_CLASS_NAME,
+  CHART_PINNED_CLASS_NAME,
   CHART_TRACK_CLASS_NAME,
 } from '@/constants/constants'
 import type { OfficeChartLabelFit } from '@/lib/officeChart'
@@ -18,7 +19,6 @@ interface ChartParliamentAxisProps {
   trackRef: RefObject<HTMLDivElement | null>
   fits: OfficeChartLabelFit[] | undefined
   isLoading?: boolean
-  titleClassName?: string
 }
 
 function getLabelStyle(
@@ -38,14 +38,13 @@ export function ChartParliamentAxis({
   trackRef,
   fits,
   isLoading = false,
-  titleClassName,
 }: ChartParliamentAxisProps) {
   return (
     <div className={CHART_GRID_CLASS_NAME}>
       <div
         className={cn(
           'text-muted-foreground col-[1/3] text-[13px] leading-5 @max-[480px]:col-1',
-          titleClassName
+          CHART_PINNED_CLASS_NAME
         )}
       >
         {title}

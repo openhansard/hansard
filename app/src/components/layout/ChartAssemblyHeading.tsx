@@ -1,5 +1,6 @@
 import {
   CHART_GRID_CLASS_NAME,
+  CHART_PINNED_CLASS_NAME,
   CHART_TRACK_CLASS_NAME,
   LEGISLATIVE_ASSEMBLY_LABEL,
 } from '@/constants/constants'
@@ -8,13 +9,9 @@ import { cn } from '@/lib/utils'
 
 interface ChartAssemblyHeadingProps {
   columns: OfficeChartColumn[]
-  spacerClassName?: string
 }
 
-export function ChartAssemblyHeading({
-  columns,
-  spacerClassName,
-}: ChartAssemblyHeadingProps) {
+export function ChartAssemblyHeading({ columns }: ChartAssemblyHeadingProps) {
   const termColumnCount = columns.filter(
     (column) => column.legislativeAssemblyElectionYear !== null
   ).length
@@ -23,7 +20,9 @@ export function ChartAssemblyHeading({
   // before the first Parliament.
   return (
     <div className={CHART_GRID_CLASS_NAME}>
-      <div className={cn('col-[1/3] @max-[480px]:col-1', spacerClassName)} />
+      <div
+        className={cn('col-[1/3] @max-[480px]:col-1', CHART_PINNED_CLASS_NAME)}
+      />
       <div className={cn(CHART_TRACK_CLASS_NAME, 'pt-0.5')}>
         <div
           className="text-muted-foreground border-separator border-b text-center text-[13px] leading-5"

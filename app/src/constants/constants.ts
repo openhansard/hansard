@@ -156,11 +156,30 @@ export const CHART_GRID_CLASS_NAME =
 
 export const CHART_LANE_CLASS_NAME = `${CHART_GRID_CLASS_NAME} border-separator border-t py-0.5`
 
-export const CHART_LANE_NAME_CLASS_NAME =
-  'col-1 row-[1/span_var(--row-count)] pr-2 text-sm leading-5 font-semibold @max-[480px]:col-span-full @max-[480px]:row-auto'
+// On a phone two columns fill the space beside the names, or three where they
+// fit, so the chart opens with no column cut and no count missing a digit.
+export const CHART_FRAME_CLASS_NAME =
+  'max-w-[calc(23.5rem+var(--column-count)*5rem)] min-w-[min(55rem,calc(23.5rem+var(--column-count)*5rem))] @max-[480px]:[--visible-columns:2] @min-[360px]:@max-[480px]:[--visible-columns:3] @max-[480px]:max-w-[calc(12rem+var(--column-count)*5rem)] @max-[480px]:min-w-[calc(12rem+var(--column-count)*(100cqw-12rem)/var(--visible-columns))]'
 
-export const CHART_LANE_ROW_LABEL_CLASS_NAME =
-  'col-2 pr-2 text-[13px] leading-5 @max-[480px]:col-1 @max-[480px]:pr-1.5 @max-[480px]:text-xs'
+// On a phone the names stay in view while the bars scroll. They sit above
+// ChartRecordBar's z-10 on a bar with a note.
+export const CHART_PINNED_CLASS_NAME =
+  '@max-[480px]:bg-background @max-[480px]:sticky @max-[480px]:left-0 @max-[480px]:z-20'
+
+// The padding scrolls a bar the keyboard reaches clear of the pinned names.
+// The margins undo it for the names, so reaching one doesn't move the bars.
+export const CHART_SCROLLER_CLASS_NAME =
+  '@container overflow-x-auto max-[32rem]:scroll-pl-48'
+
+export const CHART_PINNED_SCROLL_CLASS_NAME =
+  '@max-[480px]:-scroll-ml-48 @max-[480px]:scroll-mr-48'
+
+export const CHART_PINNED_CONTROLS_CLASS_NAME =
+  '@max-[480px]:[&_:is(a,button)]:-scroll-ml-48 @max-[480px]:[&_:is(a,button)]:scroll-mr-48'
+
+export const CHART_LANE_NAME_CLASS_NAME = `col-1 row-[1/span_var(--row-count)] pr-2 text-sm leading-5 font-semibold @max-[480px]:sticky @max-[480px]:left-0 @max-[480px]:col-span-full @max-[480px]:row-auto @max-[480px]:justify-self-start ${CHART_PINNED_CONTROLS_CLASS_NAME}`
+
+export const CHART_LANE_ROW_LABEL_CLASS_NAME = `col-2 pr-2 text-[13px] leading-5 @max-[480px]:col-1 @max-[480px]:pr-1.5 @max-[480px]:text-xs ${CHART_PINNED_CLASS_NAME} ${CHART_PINNED_CONTROLS_CLASS_NAME}`
 
 export const CHART_TRACK_CLASS_NAME = 'relative col-3 @max-[480px]:col-2'
 

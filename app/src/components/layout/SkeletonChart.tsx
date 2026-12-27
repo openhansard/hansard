@@ -1,6 +1,7 @@
 import { ChartParliamentAxis } from '@/components/layout/ChartParliamentAxis'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
+  CHART_FRAME_CLASS_NAME,
   CHART_LANE_CLASS_NAME,
   CHART_LANE_NAME_CLASS_NAME,
   CHART_LANE_ROW_LABEL_CLASS_NAME,
@@ -23,7 +24,7 @@ export function SkeletonChartFrame({ children }: SkeletonChartFrameProps) {
   return (
     <div className="@container overflow-x-auto">
       <div
-        className="max-w-[calc(23.5rem+var(--column-count)*5rem)] min-w-[min(55rem,calc(23.5rem+var(--column-count)*5rem))] @max-[480px]:max-w-[calc(12rem+var(--column-count)*5rem)] @max-[480px]:min-w-[calc(12rem+var(--column-count)*3.5rem)]"
+        className={CHART_FRAME_CLASS_NAME}
         style={{ '--column-count': SKELETON_COLUMN_COUNT } as CSSProperties}
       >
         <div className="relative isolate">{children}</div>

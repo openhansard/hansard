@@ -10,6 +10,7 @@ import type { PersonPrintedRangesMembershipData } from '@/api/people/getPersonPr
 import { ChartAssemblyHeading } from '@/components/layout/ChartAssemblyHeading'
 import { ChartColumnShades } from '@/components/layout/ChartColumnShades'
 import { ChartParliamentAxis } from '@/components/layout/ChartParliamentAxis'
+import { ChartPinnedBackdrop } from '@/components/layout/ChartPinnedBackdrop'
 import { ChartRecordBar } from '@/components/layout/ChartRecordBar'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import {
@@ -23,10 +24,15 @@ import { TextSeatNoteMarker } from '@/components/people/TextSeatNoteMarker'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   ABSENCE_DEFINITION,
+  CHART_FRAME_CLASS_NAME,
   CHART_GRID_CLASS_NAME,
   CHART_LANE_CLASS_NAME,
   CHART_LANE_NAME_CLASS_NAME,
   CHART_LANE_ROW_LABEL_CLASS_NAME,
+  CHART_PINNED_CLASS_NAME,
+  CHART_PINNED_CONTROLS_CLASS_NAME,
+  CHART_PINNED_SCROLL_CLASS_NAME,
+  CHART_SCROLLER_CLASS_NAME,
   CHART_TRACK_CLASS_NAME,
   LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
   LINK_CLASS_NAME,
@@ -39,6 +45,7 @@ import {
   RECORD_NOTE_REF_LETTER,
 } from '@/constants/people/constants'
 import { useFitChartAxisLabels } from '@/hooks/useFitChartAxisLabels'
+import { useOpenChartAtNewest } from '@/hooks/useOpenChartAtNewest'
 import { getAssemblyNoteRefLetters, getSeatRowKey } from '@/lib/assemblyNote'
 import { isConstituency } from '@/lib/constituency'
 import { formatLegislativeAssembly } from '@/lib/format'
@@ -66,11 +73,17 @@ import { Link } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
 import { Fragment, useMemo } from 'react'
 
-const ROW_LABEL_CLASS_NAME =
-  'col-[1/3] pr-2 text-sm leading-5 @max-[480px]:col-1'
+const ROW_LABEL_CLASS_NAME = cn(
+  'col-[1/3] pr-2 text-sm leading-5 @max-[480px]:col-1',
+  CHART_PINNED_CLASS_NAME,
+  CHART_PINNED_CONTROLS_CLASS_NAME
+)
 const COUNT_ROW_CLASS_NAME = cn(CHART_GRID_CLASS_NAME, 'py-0.5')
 const FIRST_NUMBERED_PARLIAMENT = LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER + 1
-const HEADING_CLASS_NAME = 'font-serif text-xl lg:text-2xl'
+const HEADING_CLASS_NAME = cn(
+  'font-serif text-xl lg:text-2xl',
+  CHART_PINNED_SCROLL_CLASS_NAME
+)
 // One column while the person loads: 263 of 574 people sat in one Parliament
 const LOADING_COLUMNS: OfficeChartColumn[] = [
   {
@@ -153,6 +166,18 @@ function renderHeading(
         </HeadingSection>
       )}
     </div>
+  )
+}
+
+// On a phone, covers the bars that scroll left of a row with no label.
+function renderPinnedBlank() {
+  return (
+    <div
+      className={cn(
+        CHART_LANE_ROW_LABEL_CLASS_NAME,
+        'hidden @max-[480px]:block'
+      )}
+    />
   )
 }
 
@@ -371,6 +396,7 @@ export function ChartPersonRecord({
     [parliamentLabels, columns, legislativeAssemblies]
   )
   const { trackRef, fits, trackWidth } = useFitChartAxisLabels(parliamentLabels)
+  const { scrollerRef } = useOpenChartAtNewest(columns.length)
 
   function renderCount(countRow: CountRow, column: OfficeChartColumn) {
     const columnKey = getOfficeChartColumnKey(
@@ -468,6 +494,7 @@ export function ChartPersonRecord({
         </div>
         {lane.seatRows.map((row) => (
           <Fragment key={row.constituencies.join()}>
+            {!row.isPrinted && renderPinnedBlank()}
             {row.isPrinted && (
               <div className={CHART_LANE_ROW_LABEL_CLASS_NAME}>
                 {renderConstituencies(row.constituencies)}
@@ -546,6 +573,7 @@ export function ChartPersonRecord({
         </div>
         {lane.rows.map((row, rowIndex) => (
           <Fragment key={row.role}>
+            {row.role === '' && renderPinnedBlank()}
             {row.role !== '' && (
               <div
                 className={cn(
@@ -630,9 +658,9 @@ export function ChartPersonRecord({
   }
 
   return (
-    <div className="@container overflow-x-auto">
+    <div ref={scrollerRef} className={CHART_SCROLLER_CLASS_NAME}>
       <div
-        className="max-w-[calc(23.5rem+var(--column-count)*5rem)] min-w-[min(55rem,calc(23.5rem+var(--column-count)*5rem))] @max-[480px]:max-w-[calc(12rem+var(--column-count)*5rem)] @max-[480px]:min-w-[calc(12rem+var(--column-count)*3.5rem)]"
+        className={CHART_FRAME_CLASS_NAME}
         style={{ '--column-count': columns.length } as CSSProperties}
       >
         {renderHeading(
@@ -648,6 +676,7 @@ export function ChartPersonRecord({
               className="left-[23.5rem] @max-[480px]:left-[12rem]"
             />
           )}
+          <ChartPinnedBackdrop />
           <ChartAssemblyHeading columns={columns} />
           <ChartParliamentAxis
             labels={parliamentLabels}
