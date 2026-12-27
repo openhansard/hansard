@@ -1,16 +1,9 @@
+import { BreadcrumbAbout } from '@/components/about/BreadcrumbAbout'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { LinkFootnoteBack } from '@/components/layout/LinkFootnoteBack'
 import { PageHeader } from '@/components/layout/PageHeader'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import { NUMBERED_LIST_CLASS_NAME } from '@/constants/about/constants'
 import {
   LINK_CLASS_NAME,
@@ -95,27 +88,7 @@ export const Route = createFileRoute('/about/how-parliament-works')({
         <PageHeader
           title={PAGE_TITLE}
           titleAction={<ButtonCopyLink path="/about/how-parliament-works" />}
-          breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/">Home</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/about">About</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{PAGE_TITLE}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          }
+          breadcrumb={<BreadcrumbAbout name={PAGE_TITLE} />}
         />
 
         <section aria-labelledby="parliament" className="space-y-4">

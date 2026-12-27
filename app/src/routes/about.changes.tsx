@@ -1,22 +1,15 @@
+import { BreadcrumbAbout } from '@/components/about/BreadcrumbAbout'
 import { FormFilterSiteChanges } from '@/components/changes/FormFilterSiteChanges'
 import { RowSiteChange } from '@/components/changes/RowSiteChange'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { SITE_CHANGES } from '@/constants/changes/constants'
 import { SiteChangeTierFilterValue } from '@/constants/changes/enums'
 import { CORRECTIONS_LOG_URL } from '@/constants/coverage/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { filterSiteChanges } from '@/lib/siteChanges'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 
 const PAGE_TITLE = "What's new"
@@ -50,27 +43,7 @@ export const Route = createFileRoute('/about/changes')({
       <div className="space-y-8">
         <PageHeader
           title={PAGE_TITLE}
-          breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/">Home</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/about">About</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{PAGE_TITLE}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          }
+          breadcrumb={<BreadcrumbAbout name={PAGE_TITLE} />}
         />
 
         <p className="max-w-prose">

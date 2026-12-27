@@ -1,4 +1,5 @@
 import { useGetCoverage } from '@/api/coverage/getCoverage'
+import { BreadcrumbAbout } from '@/components/about/BreadcrumbAbout'
 import { NoticeErrorCoverage } from '@/components/coverage/NoticeErrorCoverage'
 import { SkeletonCoverageHoldings } from '@/components/coverage/SkeletonCoverageHoldings'
 import { SkeletonCoverageSummary } from '@/components/coverage/SkeletonCoverageSummary'
@@ -8,14 +9,6 @@ import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import {
   ABSENCE_DEFINITION,
   BACKDATED_DEFINITION,
@@ -201,27 +194,7 @@ export const Route = createFileRoute('/about/coverage/')({
         <PageHeader
           title="What the archive covers"
           titleAction={<ButtonCopyLink path="/about/coverage" />}
-          breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/">Home</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/about">About</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>Coverage</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          }
+          breadcrumb={<BreadcrumbAbout name="Coverage" />}
         />
 
         {renderSummary()}

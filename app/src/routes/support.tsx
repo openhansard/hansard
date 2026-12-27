@@ -1,15 +1,8 @@
+import { BreadcrumbAbout } from '@/components/about/BreadcrumbAbout'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { HeadingSection } from '@/components/layout/HeadingSection'
 import { LinkExternal } from '@/components/layout/LinkExternal'
 import { PageHeader } from '@/components/layout/PageHeader'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import {
   Table,
   TableBody,
@@ -35,8 +28,6 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 
 const PAGE_TITLE = 'Support the site'
 
-const BREADCRUMB_LABEL = 'Support'
-
 const AMOUNT_CLASS_NAME = 'text-right tabular-nums'
 
 export const Route = createFileRoute('/support')({
@@ -48,27 +39,7 @@ export const Route = createFileRoute('/support')({
         <PageHeader
           title={PAGE_TITLE}
           titleAction={<ButtonCopyLink path="/support" />}
-          breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/">Home</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/about">About</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{BREADCRUMB_LABEL}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          }
+          breadcrumb={<BreadcrumbAbout name={PAGE_TITLE} />}
         />
 
         <p className="max-w-prose">
