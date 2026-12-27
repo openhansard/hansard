@@ -7,6 +7,21 @@ import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-26',
+    tier: SiteChangeTier.MINOR,
+    heading: 'Search finds other spellings of many words',
+    body: 'On Search and Recorded votes, labour now finds labor too, and wellbeing finds well-being. If you type the rarer spelling, a line below the count names the spelling added. The link on that line puts your word in quotes for an exact match. If no paragraph matches, Search can tell you which of your unquoted words appear in no report. It sometimes suggests a similar word.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/search',
+          search: { q: 'labor shortage', person: 255 },
+        }),
+      },
+    ],
+  },
+  {
     date: '2026-12-25',
     tier: SiteChangeTier.MAJOR,
     heading: 'Browse each Budget spending debate',
