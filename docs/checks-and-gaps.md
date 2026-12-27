@@ -16,10 +16,11 @@ The archive does not include debates of the Legislative Council (1948 to 1955). 
 
 ### Missing or damaged text
 
-Text has four known problems:
+Text has five known problems:
 
 - Report pages leave out text outside speeches, such as headings and lines before the first speaker. This is about 1.2% of the text from before 10 September 2012.
-- In 149 reports from before that date, words run together, so a search for either word can miss the passage.
+- From October 2011 to November 2016, the record prints page numbers, which the site doesn't show. Reports after 10 March 2011 have no column numbers.
+- In 149 reports from before 10 September 2012, words run together, so a search for either word can miss the passage.
 - Parliament's copy of some older reports has missing or damaged text.
 - Parliament's copy of some older reports misreads letters in office titles. These appear in about 70 of 1,519 bars on Member pages, from 1957 to 2006, and also on ministry pages. The attendance list of 27 March 1985, for example, reads "Prime Ministdr" for Lee Kuan Yew; the sittings before and after read "Prime Minister".
 

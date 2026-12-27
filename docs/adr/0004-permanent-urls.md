@@ -65,6 +65,8 @@ Note, 11 December 2026. Parliament sometimes revises a report by adding the note
 
 Note, 20 December 2026. The three gap lists on `/about/coverage` moved to `docs/checks-and-gaps.md` (Royce's pick in inbox round 177), so their anchors `#missing-text`, `#who-spoke` and `#incomplete-details` now open the top of Coverage. `#attribution` and `#gaps` stay.
 
+Note, 27 December 2026. Royce cut "Linking to the site" (`#linking`) on `/about/policies` to one sentence, "Links to reports and sittings never change.", so this ADR is the only place that says how paragraph links behave. "Citing the record" was removed, and its anchor `#citing-and-linking` now opens the top of Policies. The gap in page numbers moved to `docs/checks-and-gaps.md`.
+
 ## Amendment, 3 Dec 2026
 
 A person id removed by a merge now 301-redirects to the kept person instead of leaving an empty old-name page. When scraper stage 9 merges two stored persons, it keeps the lower id, deletes the other row, and writes the old id to `person_redirect` in the same transaction. It rewrites older rows when their target merges again (keeping redirects single-hop) and refuses any run that would split a stored person so splits cannot silently reuse ids.

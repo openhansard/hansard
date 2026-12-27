@@ -924,11 +924,9 @@ _POLICIES_SECTION_HEADINGS = (
     "<h2>Parliament's text</h2>",
     "<h2>Names, constituencies, and parties</h2>",
     "<h2>Errors and corrections</h2>",
-    "<h2>Citing the record</h2>",
     "<h2>Linking to the site</h2>",
     "<h2>Removing a report</h2>",
     "<h2>Automated access</h2>",
-    "<h2>Who runs the site</h2>",
     "<h2>Accessibility</h2>",
     "<h2>Privacy</h2>",
 )
@@ -958,46 +956,21 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         "cared about most.</p>"
     ) in lines
     assert (
-        "<p>I fix errors anywhere on the site. Within 2 working days of you "
-        "reporting an error, I&#x27;ll fix it or hide the affected content "
-        "until it&#x27;s fixed. I leave errors in Parliament&#x27;s own text "
-        "unchanged.</p>"
+        "<p>Within 2 working days of you reporting an error that isn&#x27;t in "
+        "Parliament&#x27;s own copy, I&#x27;ll fix it or hide the affected content "
+        "until it&#x27;s fixed. To report an error, use &quot;Report an error&quot; "
+        f"on the relevant page or email {_POLICIES_EMAIL_LINK}. The "
+        '<a href="https://github.com/openhansard/hansard/blob/master/docs/'
+        'corrections.md">corrections log</a> lists every fix to the archive.</p>'
     ) in lines
+    assert "<p>Links to reports and sittings never change.</p>" in lines
     assert (
-        '<p>The <a href="https://github.com/openhansard/hansard/blob/master/docs/'
-        'corrections.md">corrections log</a> lists every fix to the archive. '
-        '<a href="/about/coverage#attribution">Coverage</a> shows how often random checks '
-        "found mistakes and what is known to be missing.</p>"
-    ) in lines
-    assert (
-        "<p>To report an error, use &quot;Report an error&quot; on the relevant page, "
-        '<a href="https://github.com/openhansard/hansard/issues/new?template=report-an-'
-        'error.yml">open a public issue on GitHub</a>, or email '
-        f"{_POLICIES_EMAIL_LINK}.</p>"
-    ) in lines
-    assert (
-        "<p>For court documents, include the column number as printed in the "
-        '<a href="https://sprs.parl.gov.sg/search/">Official Report</a>, where one '
-        "exists. Reports after 10 March 2011 have no column numbers. From October "
-        "2011 to November 2016, the record prints page numbers instead, which this "
-        "site doesn&#x27;t show.</p>"
-    ) in lines
-    assert (
-        "<p>Anyone can ask me to remove a report. Email "
-        f"{_POLICIES_EMAIL_LINK} with the report&#x27;s address and tell me who you "
-        "are.</p>"
-    ) in lines
-    assert any(
-        "within 2 working days without asking for a reason" in line for line in lines
-    )
-    assert (
-        "<p>Removing a report here doesn&#x27;t remove Parliament&#x27;s copy. Its "
-        "page will say &quot;Report removed&quot;. The report will disappear from "
-        "search and from the pages of the people who spoke in it.</p>"
-    ) in lines
-    assert (
-        "<p>Older links ending in #s12 can open a different paragraph after an "
-        "archive update.</p>"
+        "<p>I never remove a report because a Member of Parliament, a political "
+        "party, an election candidate, or someone acting for them asks. If "
+        "Parliament asks, I remove it within 2 working days without asking for a "
+        "reason. If anyone else asks, I weigh the harm to someone named in the "
+        "report against its value as part of the public record. To ask me to remove "
+        f"a report, email {_POLICIES_EMAIL_LINK}.</p>"
     ) in lines
     assert any(
         line.endswith(
@@ -1010,16 +983,12 @@ def test_the_policies_page_gives_each_section_and_the_lines_that_name_the_addres
         f"<p>To report an accessibility issue, email {_POLICIES_EMAIL_LINK}.</p>"
     ) in lines
     assert (
-        '<p>The site uses <a href="https://www.goatcounter.com/">GoatCounter</a> to '
-        "collect anonymous statistics about visits and site usage. Search terms, "
-        "copied text, and IP addresses are not stored by GoatCounter.</p>"
+        '<p><a href="https://www.goatcounter.com/">GoatCounter</a> collects anonymous '
+        "statistics about visits and stores no search terms or IP addresses. It also "
+        "counts when you come back on a later day, without being told who you are or "
+        "when you last visited.</p>"
     ) in lines
-    assert (
-        "<p>Your browser stores the date of your last visit. If you return on a "
-        "later day, GoatCounter counts a returning visit, but isn&#x27;t told when "
-        "you last visited.</p>"
-    ) in lines
-    assert lines[-2] == "<p>Last revised 25 December 2026.</p>"
+    assert lines[-2] == "<p>Last revised 27 December 2026.</p>"
 
 
 def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
@@ -1036,16 +1005,21 @@ def test_the_policies_page_leaves_out_the_lines_that_need_a_setting(
     )
     assert "mailto:" not in "\n".join(lines)
     assert "GoatCounter" not in "\n".join(lines)
-    assert "<p>Anyone can ask me to remove a report.</p>" in lines
     assert (
-        '<p>To report an error, <a href="https://github.com/openhansard/hansard/issues/'
-        'new?template=report-an-error.yml">open a public issue on GitHub</a>.</p>'
+        "<p>Within 2 working days of you reporting an error that isn&#x27;t in "
+        "Parliament&#x27;s own copy, I&#x27;ll fix it or hide the affected content "
+        "until it&#x27;s fixed. The "
+        '<a href="https://github.com/openhansard/hansard/blob/master/docs/'
+        'corrections.md">corrections log</a> lists every fix to the archive.</p>'
     ) in lines
+    assert any(
+        line.endswith("its value as part of the public record.</p>") for line in lines
+    )
     assert any(
         line.endswith("with VoiceOver, the Mac screen reader.</p>") for line in lines
     )
-    assert lines[-3].startswith("<p>Open Hansard sets no cookies of its own.")
-    assert lines[-2] == "<p>Last revised 25 December 2026.</p>"
+    assert lines[-3].startswith("<p>The site&#x27;s own server holds your IP address")
+    assert lines[-2] == "<p>Last revised 27 December 2026.</p>"
 
 
 def test_the_app_page_has_the_empty_root_the_server_fills() -> None:

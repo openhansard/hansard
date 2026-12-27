@@ -6,7 +6,6 @@ export const OWNER_SITE_URL = 'https://fancybinary.sg/'
 
 export const API_DOCS_URL = '/api/docs'
 
-export const REPORT_ERROR_FORM_URL = `${SOURCE_CODE_URL}/issues/new?template=report-an-error.yml`
 
 export const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL ?? ''
 
