@@ -74,7 +74,7 @@ export const Route = createFileRoute('/about/changes')({
         />
 
         <p className="max-w-prose">
-          New features and improvements to Open Hansard, newest first.
+          New features, improvements, and fixes to Open Hansard, newest first.
           Corrections to the text of the record and to the person credited with
           a speech are listed in the{' '}
           <LinkExternal href={CORRECTIONS_LOG_URL}>
