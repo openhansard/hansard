@@ -21,6 +21,7 @@ export function SkeletonReport() {
         <div className={REPORT_HEADER_CLASS_NAME}>
           <BreadcrumbReport
             sittingDate={undefined}
+            sittingsTarget={undefined}
             loadingDate={<SkeletonInline className="h-4 w-28" />}
           />
           <div className={REPORT_HEADER_MAIN_CLASS_NAME}>

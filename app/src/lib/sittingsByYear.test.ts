@@ -2,6 +2,7 @@ import type { ParliamentData } from '@/api/parliaments/getAllParliaments'
 import type { SittingData } from '@/api/sittings/getAllSittings'
 import { LEGISLATIVE_ASSEMBLIES } from '@/lib/__fixtures__/legislativeAssemblies'
 import {
+  buildSittingsLink,
   getParliamentYearLinks,
   getRunAnchorId,
   getRunAnchorIds,
@@ -281,5 +282,35 @@ describe('groupYearsByDecade', () => {
 
   it('returns nothing for no years', () => {
     expect(groupYearsByDecade([])).toEqual([])
+  })
+})
+
+describe('buildSittingsLink', () => {
+  it("opens a Parliament at the sitting's year", () => {
+    expect(
+      buildSittingsLink({
+        parliamentNumber: 15,
+        legislativeAssemblyElectionYear: null,
+        year: 2026,
+      })
+    ).toEqual({
+      to: '/sittings',
+      search: { parliament: 15 },
+      hash: '2026',
+    })
+  })
+
+  it("opens an Assembly term at its run in the sitting's year", () => {
+    expect(
+      buildSittingsLink({
+        parliamentNumber: 0,
+        legislativeAssemblyElectionYear: 1959,
+        year: 1960,
+      })
+    ).toEqual({
+      to: '/sittings',
+      search: { assembly: 1959 },
+      hash: '1960-a1959',
+    })
   })
 })

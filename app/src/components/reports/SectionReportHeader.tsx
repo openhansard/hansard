@@ -1,3 +1,4 @@
+import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import type { GetReportResponse } from '@/api/reports/getReport'
 import type { ReportLinkData } from '@/api/reports/getReportLinks'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
@@ -31,6 +32,8 @@ import {
   getReportBudgetYear,
 } from '@/lib/budget'
 import { buildReportCitation } from '@/lib/citation'
+import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
+import { getSittingYear } from '@/lib/sittingYears'
 import { cn } from '@/lib/utils'
 import { getWhoSpokeEntries, isWhoSpokeShown } from '@/lib/whoSpoke'
 import { Link } from '@tanstack/react-router'
@@ -54,6 +57,12 @@ export function SectionReportHeader({
   const whoSpokeEntries = getWhoSpokeEntries(report.speeches)
   const hasWhoSpoke = isWhoSpokeShown(report, whoSpokeEntries)
   const { isHidden: isWhoSpokeHidden } = useWhoSpoke()
+  const parliaments = useGetAllParliaments()
+  const legislativeAssemblyElectionYear =
+    findLegislativeAssemblyByDate(
+      parliaments.data?.legislative_assemblies ?? [],
+      report.sitting_date
+    )?.election_year ?? null
   const budgetYear = getReportBudgetYear(report)
   const budgetHeadParams = getReportBudgetHeadParams(report)
   return (
@@ -65,7 +74,14 @@ export function SectionReportHeader({
         hasWhoSpoke && !isWhoSpokeHidden && 'xl:after:max-w-none'
       )}
     >
-      <BreadcrumbReport sittingDate={report.sitting_date} />
+      <BreadcrumbReport
+        sittingDate={report.sitting_date}
+        sittingsTarget={{
+          parliamentNumber: report.parliament_number,
+          legislativeAssemblyElectionYear,
+          year: getSittingYear(report.sitting_date),
+        }}
+      />
       <div className={REPORT_HEADER_MAIN_CLASS_NAME}>
         <div className="mb-0.5 flex flex-wrap gap-2">
           <PopoverReportType reportType={report.report_type} />

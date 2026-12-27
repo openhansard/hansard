@@ -7,6 +7,7 @@ import { LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER } from '@/constants/constants'
 import type { SittingRun } from '@/lib/sittingYears'
 import { getSittingYear } from '@/lib/sittingYears'
 import { sortBySittingDateOldestFirst } from '@/lib/utils'
+import { linkOptions } from '@tanstack/react-router'
 
 export interface YearLink {
   year: number
@@ -29,6 +30,36 @@ export function getRunAnchorId(
   return legislativeAssemblyElectionYear === null
     ? `${year}-p${parliamentNumber}`
     : `${year}-a${legislativeAssemblyElectionYear}`
+}
+
+export interface SittingsLinkTarget {
+  parliamentNumber: number
+  legislativeAssemblyElectionYear: number | null
+  year: number
+}
+
+// The Sittings step of a sitting's or a report's breadcrumb opens the
+// sitting's Parliament or Assembly term and year.
+export function buildSittingsLink({
+  parliamentNumber,
+  legislativeAssemblyElectionYear,
+  year,
+}: SittingsLinkTarget) {
+  return legislativeAssemblyElectionYear === null
+    ? linkOptions({
+        to: '/sittings',
+        search: { parliament: parliamentNumber },
+        hash: String(year),
+      })
+    : linkOptions({
+        to: '/sittings',
+        search: { assembly: legislativeAssemblyElectionYear },
+        hash: getRunAnchorId(
+          year,
+          parliamentNumber,
+          legislativeAssemblyElectionYear
+        ),
+      })
 }
 
 export function isRunAnchorId(hash: string): boolean {
