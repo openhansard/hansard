@@ -33,6 +33,19 @@ Interface text also follows the Copy section of `app/STYLE.md`, and a brief for 
 
 Royce declined on 2 Dec 2026 (round 85) to name a reader for `/design`, `docs/corrections.md`, or the Palette page, removed on 25 Dec 2026, or to leave them out of the writing refine. The two that remain stay out of the reader table, and no refine run touches them until he names a reader.
 
+### What's new entries
+
+What's new `/about/changes` is for someone who has never used the site and knows nothing about computers, Parliament, or the law. Royce set the aim on 27 Dec 2026: "someone who has never used the site can look at the change log and quite immediately understand what changed". In a test that day, 63 of 120 entries made at least one of five new readers stop or reread, so he approved five rules:
+
+1. Give the one change a newcomer would care about. Speak to "you" and name the page it is on.
+2. A Minor or Patch entry is one sentence of about 22 words. A Minor entry may add a short sentence that says where to look. A Major entry is two sentences and about 35 words. Go over only when a shorter claim would be untrue.
+3. Say what is new or fixed, so the entry never reads like a limit or a fault. Link labels use the same words as the entry.
+4. Leave out specialist terms, and leave out a change a newcomer can't use. A Bill is "a proposed law" and an Act is "a law" here, except inside a quoted label from the site.
+5. Keep a shortened claim true in every case, and quote the site's labels exactly.
+
+- Before: "Browse an Act's history, including amendments and when it took effect, and open the debates at each Bill reading. On a Bill debate page, the Timeline button links its first, second, and third readings and names the Act it became or amended. [...]"
+- After: "You can now follow a law's history on its own page, see its changes and when it took effect, and read the debates from when it was proposed."
+
 ### Explanatory pages
 
 About, Policies, How Parliament works, Coverage, and `docs/corrections.md` are the explanatory pages. They are prose that Royce writes to the reader. Their job is to explain and to make promises a person stands behind, so the rules under Voice apply to them and to no other page. Home is mostly links and counts, so it follows the interface text rules on first person.
