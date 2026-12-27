@@ -14,7 +14,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-26',
     tier: SiteChangeTier.MINOR,
     heading: 'Search finds other spellings of many words',
-    body: 'On Search and Recorded votes, labour now finds labor too, and wellbeing finds well-being. If you type the rarer spelling, a line below the count names the spelling added. The link on that line puts your word in quotes for an exact match. If no paragraph matches, Search can tell you which of your unquoted words appear in no report. It sometimes suggests a similar word.',
+    body: 'On Search and Recorded votes, labour now finds labor too, and wellbeing finds well-being. If nothing matches, Search can also point out words that appear in no report and sometimes suggest a similar word.',
     examples: [
       {
         label: 'View example',
@@ -28,8 +28,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-25',
     tier: SiteChangeTier.MAJOR,
-    heading: 'Browse each Budget spending debate',
-    body: 'Each Budget spending debate from 1956 to 2026 now has a page. Select a name under Committee of Supply on a Budget page. Each page links to the debate and, where recorded, shows office holders who spoke and sums voted. From 2004, pages with subject headings list MPs and their subjects, each opening that part of the report. Most other pages list members who spoke.',
+    heading: 'Browse Budget debates by ministry',
+    body: 'From any Budget page, you can now open a page for each debate on what a ministry or other public office plans to spend, going back to 1956. Where recorded, it shows who spoke.',
     examples: [
       {
         label: 'Ministry of Trade and Industry, Budget 2026',
@@ -43,8 +43,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-25',
     tier: SiteChangeTier.MINOR,
-    heading: 'Subject headings in Budget spending debates',
-    body: 'Budget debates on each ministry\'s spending (Committee of Supply debates) now show printed subject headings between the paragraphs for 2012 to 2026. Debates from 2004 to 2011 already did. Search finds the headings too: "Better Public Transport Connection" in quotes matches that heading in the 12 April 2016 debate.',
+    heading: 'Topic headings in Budget debates',
+    body: 'Reports for ministry Budget debates from 2012 to 2026 now show printed topic headings, and you can search for them.',
     examples: [
       {
         label: '12 April 2016 debate',
@@ -59,7 +59,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-25',
     tier: SiteChangeTier.MINOR,
     heading: "Follow a year's Budget in order",
-    body: "Each year from 1956 to 2026 now has a Budget page. In order, it lists the Statement and debate, spending debates by ministry or other body, totals voted where printed, and Supply or Appropriation Bill readings. Each date opens that day's report. Look for a Budget link at the top of Budget Statements and debates, Supply Bill readings or Supply Act pages.",
+    body: 'Each year since 1956 now has a Budget page where you can follow the speech, debates, and amounts voted on where printed.',
     examples: [
       {
         label: 'See Budget 2026',
@@ -88,8 +88,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-24',
     tier: SiteChangeTier.MINOR,
-    heading: 'When Search opens Report matches',
-    body: 'If no paragraph contains all your words but whole reports match, Search opens "Report matches" and explains why. When your words appear in the body of a report, you can see who spoke and read a matching sentence.',
+    heading: 'Whole reports when no paragraph matches',
+    body: 'If no single paragraph has all your words, Search now shows the whole reports that match best and explains why.',
     examples: [
       {
         label: 'View example',
@@ -104,14 +104,14 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-24',
     tier: SiteChangeTier.PATCH,
     heading: 'Searches that timed out',
-    body: 'Searches that used to time out now return results for common phrases in quotes on "Paragraph matches" and "Report matches", and for wildcards or excluded phrases on "Report matches".',
+    body: 'Some searches that used to stop before finishing, including common phrases in quotes, now return results.',
     examples: [],
   },
   {
     date: '2026-12-23',
     tier: SiteChangeTier.MINOR,
-    heading: 'Bill readings and recorded votes in search results',
-    body: 'Search results now show which reading of a Bill each report covers. "Paragraph matches" also marks reports that include a recorded vote.',
+    heading: 'Stages of proposed laws on Search',
+    body: 'On Search, a report on a proposed law now says whether it covers the first, second, or third reading, the three stages of passing a law.',
     examples: [
       {
         label: 'View example',
@@ -126,7 +126,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-23',
     tier: SiteChangeTier.PATCH,
     heading: 'Legal references in longer searches',
-    body: 'In "Report matches", reports containing more of your search words rank higher, and a reference such as `s 9A` counts as one word.',
+    body: 'On Search\'s "Report matches" tab, reports that include more of your words now appear higher in your results.',
     examples: [],
   },
   {
@@ -147,8 +147,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-22',
     tier: SiteChangeTier.MINOR,
-    heading: 'Acts no longer in force',
-    body: 'Choose "No longer in force" on Acts to find older laws and search their debates. Each Act\'s page lists its Bills and, where known, the date the law took effect.',
+    heading: 'Laws no longer in force',
+    body: 'On the Acts page, choose "No longer in force" to find laws that no longer apply and search their debates.',
     examples: [
       {
         label: 'Acts list',
@@ -169,13 +169,6 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-22',
     tier: SiteChangeTier.PATCH,
-    heading: 'Subsidiary legislation before Parliament',
-    body: '"How Parliament works" explains that only some Acts require subsidiary legislation (details of a law filled in later) to go before Parliament.',
-    examples: [],
-  },
-  {
-    date: '2026-12-22',
-    tier: SiteChangeTier.PATCH,
     heading: "Open Hansard's first financial statement",
     body: '"Support the site" now says Open Hansard will publish its first financial statement in January 2028.',
     examples: [],
@@ -183,8 +176,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-21',
     tier: SiteChangeTier.MINOR,
-    heading: 'See what a Member put forward',
-    body: 'The new "Put forward" tab on a Member\'s page lists Bills, motions, adjournment matters, and petitions by Parliament. Separate headings show where another member moved the item or the Member acted for a Minister.',
+    heading: 'See what a Member brought to Parliament',
+    body: 'A Member\'s page now has a "Put forward" tab listing the proposed laws, petitions, and other items they brought to Parliament.',
     examples: [
       {
         label: 'Member page',
@@ -223,8 +216,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-17',
     tier: SiteChangeTier.MAJOR,
-    heading: 'Follow every turn in a report',
-    body: 'Open "Who spoke" to follow the debate turn by turn, including when a Member speaks again. On wide screens, the list starts closed. Choose "move to sidebar" to keep it beside the text and see which turn you\'re reading. On smaller screens, open the list from the bar that appears as you scroll. Select a turn to jump to it, and use your browser\'s Back button to return to your place.',
+    heading: 'Follow every speech in a report',
+    body: 'On reports with three or more speakers, open "Who spoke" to see every speech in order, including when a Member speaks again. Select any name to jump to that speech, and use your browser\'s Back button to return.',
     examples: [
       {
         label: 'Digital Infrastructure Bill',
@@ -238,15 +231,15 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-17',
     tier: SiteChangeTier.MINOR,
-    heading: 'Seats held for part of a term',
-    body: 'If a Member won or left a seat partway through a Parliament, the bar in the chart on their page now starts or ends at that point. A footnote explains the change and gives the source.',
+    heading: 'Members who joined or left partway through a term',
+    body: "On a Member's page, their career timeline now shows you when they joined or left partway through a term.",
     examples: [],
   },
   {
     date: '2026-12-16',
     tier: SiteChangeTier.MINOR,
     heading: 'Browse organisations by ministry',
-    body: "The new Organisations page lists organisations tied to the Government that Parliament has named, past and present. Each sits under the ministry that answers for it. Select a name to search Parliament's records for the names the organisation has used. Select a ministry heading to open its page. Filter the list by name or short form.",
+    body: "On the new Organisations page, you can browse organisations under each ministry and search Parliament's records for them.",
     examples: [
       {
         label: 'Organisations',
@@ -258,21 +251,21 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-16',
     tier: SiteChangeTier.PATCH,
     heading: 'Search for initials in quotes',
-    body: 'A word of two to five capital letters alone in quotes now matches capitals only.',
+    body: 'When you search for initials of two to five letters in quotes, such as `"MOH"`, Search now matches capital letters only.',
     examples: [],
   },
   {
     date: '2026-12-16',
     tier: SiteChangeTier.PATCH,
     heading: 'Empty quotation marks on Search',
-    body: 'Searching for `""` now gives no matches instead of an error.',
+    body: 'Searching for empty quotation marks (`""`) now shows no matches instead of an error.',
     examples: [],
   },
   {
     date: '2026-12-14',
     tier: SiteChangeTier.MINOR,
-    heading: 'Browse and follow questions to ministries',
-    body: 'Ministry pages now list questions put to them, including written answers and questions to their former names. Titles appear under sitting dates and report types, newest sitting first. A Member\'s "All reports" and "Questions asked" tabs use the same layout. Earlier sittings load as you scroll. Current ministries also have a feed icon beside Copy link for their newest 100 questions.',
+    heading: 'Browse questions to ministries',
+    body: 'Ministry pages now list questions asked to each ministry by sitting date, newest first, including written answers and questions under former names.',
     examples: [
       {
         label: 'Health',
@@ -293,24 +286,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-13',
     tier: SiteChangeTier.MINOR,
-    heading: 'A feed of sittings, and a feed icon on Member pages',
-    body: "The Sittings page now has a feed of the newest 20 sittings. A feed icon beside Copy link on the Sittings page and on every Member's page copies the feed's address. Paste it into a feed reader app.",
-    examples: [
-      { label: 'Sittings page', options: linkOptions({ to: '/sittings' }) },
-      {
-        label: 'Member page',
-        options: linkOptions({
-          to: '/people/$personSlug',
-          params: { personSlug: '255-gan-kim-yong' },
-        }),
-      },
-    ],
-  },
-  {
-    date: '2026-12-13',
-    tier: SiteChangeTier.MINOR,
-    heading: "Dates in an Act's history",
-    body: 'An Act\'s page groups a Bill\'s readings under the date the law or amendment took effect. You can narrow the list to "Readings", "In force", or "Revised editions".',
+    heading: "Filter a law's history",
+    body: "On a law's page, you can now narrow its history to its stages in Parliament, the dates it took effect, or its revised editions.",
     examples: [
       {
         label: 'View example',
@@ -339,8 +316,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-12',
     tier: SiteChangeTier.MAJOR,
-    heading: 'Connect Open Hansard to an AI assistant',
-    body: "A new AI assistants page gives the connection address and setup steps for Claude, ChatGPT, and Harvey, along with three example prompts. Once connected, an assistant can search debates, read reports, trace an Act through its Bills, and check a member's record. The connection is free, needs no account or password, and only reads public records.",
+    heading: 'Use Open Hansard with an AI assistant',
+    body: "You can now let an AI tool, such as ChatGPT or Claude, search debates, read reports, follow a law's history, and check a Member's record for you. The new AI assistants page has step-by-step instructions and example questions to get started. It is free, needs no account or password, and only reads public records.",
     examples: [
       {
         label: 'Open AI assistants',
@@ -366,21 +343,6 @@ export const SITE_CHANGES: SiteChange[] = [
         options: linkOptions({
           to: '/reports/$reportSlug',
           params: { reportSlug: 'ministerial-statement-2952' },
-        }),
-      },
-    ],
-  },
-  {
-    date: '2026-12-11',
-    tier: SiteChangeTier.MINOR,
-    heading: "Follow a Member's reports in a feed reader",
-    body: "Paste a Member's page address into a feed reader app to follow their reports without checking the site. The feed lists their newest 100 reports, including written answers. Each item opens at the Member's first paragraph.",
-    examples: [
-      {
-        label: 'View example',
-        options: linkOptions({
-          to: '/people/$personSlug',
-          params: { personSlug: '255-gan-kim-yong' },
         }),
       },
     ],
@@ -434,14 +396,14 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-11',
     tier: SiteChangeTier.PATCH,
     heading: 'Shared links past a language note',
-    body: 'You can follow a shared link straight to a paragraph even when the paragraph begins with a note about the language of the speech.',
+    body: 'A shared link to a paragraph now takes you straight to it even when the paragraph starts with a note saying which language the speech was in.',
     examples: [],
   },
   {
     date: '2026-12-10',
     tier: SiteChangeTier.MAJOR,
     heading: 'Search whole reports',
-    body: 'The "Report matches" tab on Search replaces "Title matches" and searches each report\'s title and full text. It finds a report when the title and paragraphs together hold more than half of your search words, along with every word you join with `AND`. When a speech search finds no matching paragraph, a "Search whole reports" link appears.',
+    body: 'On Search, you can now look through the whole text of a report, not only its title. Choose the "Report matches" tab to see those results.',
     examples: [
       {
         label: 'View example',
@@ -463,7 +425,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-10',
     tier: SiteChangeTier.PATCH,
     heading: 'Who can call for a counted vote',
-    body: '"How Parliament works" now says an MP needs support from at least four other MPs to call for a count, while the presiding officer calls one for constitutional amendments.',
+    body: '"How Parliament works" now explains that an MP needs at least four other MPs to back a call for a counted vote.',
     examples: [],
   },
   {
@@ -476,8 +438,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-09',
     tier: SiteChangeTier.MINOR,
-    heading: 'API guide',
-    body: 'On About, follow "API" to see how to search the record and retrieve reports from your own program.',
+    heading: 'Use the record in your own program',
+    body: "A new guide, linked from the About page, shows how you can search and fetch Parliament's records using your own computer program.",
     examples: [
       {
         label: 'View example',
@@ -502,8 +464,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-08',
     tier: SiteChangeTier.MINOR,
-    heading: 'Seats pages for each Legislative Assembly and Parliament',
-    body: 'Follow the Parliament or Legislative Assembly link on a sitting or report page to open its Seats page. The page shows the Members of that Legislative Assembly or Parliament as they stood at its opening sitting, with a row for each party, a square for each Member, and the names under the squares. Use the row of numbers to pick another Legislative Assembly or Parliament.',
+    heading: 'See the Members at the start of each term',
+    body: 'Each term since 1955 now has a page showing its Members by party at the first meeting. On any sitting or report page, select the term, such as "Parliament 15".',
     examples: [
       {
         label: 'View example',
@@ -518,7 +480,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-07',
     tier: SiteChangeTier.MINOR,
     heading: 'Browse the three Legislative Assembly terms',
-    body: "You can now browse the Legislative Assembly by its three elected terms: 1955 to 1959, 1959 to 1963, and 1963 to 1965. Lee Kuan Yew's page shows a separate column for each of the three terms.",
+    body: "You can now browse the Legislative Assembly, Singapore's law-making body before Parliament, by its three elected terms (1955 to 1959, 1959 to 1963, and 1963 to 1965). Lee Kuan Yew's page shows a separate column for each of those terms.",
     examples: [
       {
         label: 'View example',
@@ -533,7 +495,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-07',
     tier: SiteChangeTier.MINOR,
     heading: 'A guide to Bills, votes, and public spending',
-    body: 'The guide "How Parliament works" explains how a Bill becomes law and how MPs vote by voice or ask for a count. It also explains how the Estimates Committee examines the Budget and how the Public Accounts Committee checks what the Government spent.',
+    body: 'The guide "How Parliament works" explains how a proposed law becomes law, how MPs vote, and how groups of MPs check the Budget and what the Government spent.',
     examples: [
       {
         label: 'View example',
@@ -544,8 +506,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-07',
     tier: SiteChangeTier.MINOR,
-    heading: 'The Bill as introduced',
-    body: 'To read a Bill as introduced, look for "Bill" on an Act\'s page. In a Bill debate, look for "Bill text as introduced" under "Timeline".',
+    heading: 'Read the first version of a proposed law',
+    body: 'You can now read the first version of a proposed law, called a Bill. Look for "Bill" on a law\'s page, or "Bill text as introduced" under "Timeline" in the debate.',
     examples: [
       {
         label: 'Act page',
@@ -566,8 +528,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-07',
     tier: SiteChangeTier.MINOR,
-    heading: 'Voice votes in reports',
-    body: 'Tap the dotted underline on "Question put, and agreed to." to read about the voice vote. The note explains why there is no count and why some MPs could still have disagreed.',
+    heading: 'Why some votes have no count',
+    body: 'When Members decide something by voice, no votes are counted. In reports, you can now tap "Question put, and agreed to." to read why.',
     examples: [
       {
         label: 'Report',
@@ -623,17 +585,10 @@ export const SITE_CHANGES: SiteChange[] = [
     examples: [],
   },
   {
-    date: '2026-12-07',
-    tier: SiteChangeTier.PATCH,
-    heading: 'Opening filters on Search',
-    body: 'On Search, opening the filters no longer makes an explanation pop up, and clicking a filter name such as "Person" or "Constituency" no longer opens its list of choices.',
-    examples: [],
-  },
-  {
     date: '2026-12-06',
     tier: SiteChangeTier.MINOR,
     heading: 'Filter Search by ministry',
-    body: 'Use the Ministry filter on Search to narrow speech and report results to parliamentary questions put to one ministry. The list offers only ministries with questions put to them.',
+    body: 'On Search, you can use the Ministry filter to see only the questions asked to one ministry.',
     examples: [
       {
         label: 'View example',
@@ -647,8 +602,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-06',
     tier: SiteChangeTier.MINOR,
-    heading: 'Links to cited and related reports',
-    body: 'When a report cites another report by title, the quoted title now links to the cited report. Report pages also show lines under the text, such as "Related" and "Corrected by", for continuations and corrections.',
+    heading: 'Links to mentioned and related reports',
+    body: 'When one report mentions another report by title, that title now links straight to it. Report pages also show links below the text, such as "Related" and "Corrected by", for corrections and other reports on the same matter.',
     examples: [
       {
         label: 'View example',
@@ -663,7 +618,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-06',
     tier: SiteChangeTier.MINOR,
     heading: 'Attached files on report and sitting pages',
-    body: 'Report and sitting pages now include an "Attached files" list for sittings from 10 September 2012, showing each file\'s printed title. Superscript numbers in the report text and after report titles on a sitting page link to each file. A file whose address no longer works carries a "[dead link]" mark that opens the date it was checked.',
+    body: 'For sittings from 10 September 2012 onwards, report and sitting pages now list "Attached files" by their printed titles. Small raised numbers in the text and beside report titles link straight to each file.',
     examples: [
       {
         label: 'View example',
@@ -678,7 +633,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-06',
     tier: SiteChangeTier.MINOR,
     heading: 'Permission to be absent on sitting pages',
-    body: "On a sitting page's Attendance, an Absent Member whose record prints permission to be absent for that sitting now has a gold square. Hover or tap the square to see the Member's name and the sentence noting that permission.",
+    body: "In the attendance list on a sitting page, an absent Member now has a gold square if Parliament's record notes they had permission to be absent that day. Hover over or tap the square to see the Member's name and that note.",
     examples: [
       {
         label: 'View example',
@@ -692,8 +647,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-06',
     tier: SiteChangeTier.MINOR,
-    heading: 'The question decided in report divisions',
-    body: 'A division in a report now shows the question it decided, as the record printed it. Where the archive holds the motion the question referred to, that motion appears on a line below it. Divisions in Bill reports leave the question out because the report title already names the reading.',
+    heading: 'What Members were voting on',
+    body: "Reports now show the question Members were voting on in a recorded vote, where Parliament's record prints it, unless the report is about a proposed law.",
     examples: [
       {
         label: 'View example',
@@ -708,14 +663,14 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-06',
     tier: SiteChangeTier.PATCH,
     heading: 'Short bars on office charts',
-    body: 'Office charts now group bars that were too short to point to, so you can tap or hover over the group to read the dates.',
+    body: 'Charts showing government and parliamentary posts now group very short bars together, so you can tap or hover over the group to read the dates.',
     examples: [],
   },
   {
     date: '2026-12-05',
     tier: SiteChangeTier.MINOR,
     heading: 'Attendance and report lists on sitting pages',
-    body: "Sitting pages now show Attendance above the reports as Present and Absent rows of squares, with a name on hover and each row's Members and seats on tap. Tap or hover a name in Attendance or a vote list to open a card showing that Member's party, seat, and office as printed that day. Below Attendance, reports appear as title lines under a heading for each type, in the order the record prints them.",
+    body: 'Each sitting page now shows who was present and absent above the reports. Select any Member to see their party, constituency, and post that day.',
     examples: [
       {
         label: 'View example',
@@ -730,7 +685,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-05',
     tier: SiteChangeTier.MINOR,
     heading: 'Browse every sitting by year',
-    body: 'The Sittings page now lists every sitting by year, newest first, back to 1955. Each day shows its date, separate counts for House and written reports, and its first three House report titles with how many more the sitting holds. Use the year list on larger screens or the year picker on a phone to jump to any year.',
+    body: 'The Sittings page now lists every sitting day back to 1955 by year, newest first, and lets you jump straight to any year. Each day shows its date and its first three report titles, followed by how many more that day holds.',
     examples: [
       {
         label: 'View example',
@@ -741,8 +696,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-05',
     tier: SiteChangeTier.MINOR,
-    heading: 'Seats and links in recorded votes',
-    body: 'Open a party\'s row in a counted vote to see the seat each MP held that day. Below the first vote chart in a report, "All recorded votes" opens the site\'s full list of recorded votes in Parliament.',
+    heading: 'Constituencies and roles in report votes',
+    body: "In a report's vote chart, you can now open a party's row to see each Member's constituency or role that day.",
     examples: [
       {
         label: 'View example',
@@ -758,8 +713,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-05',
     tier: SiteChangeTier.MINOR,
-    heading: "Offices on a Member's page",
-    body: "When Parliament lists an office for a sitting MP, the title from the latest sitting appears under the MP's name. On any Member's page, follow a ministry link under \"Offices\" to see that Member marked among the ministry's office holders.",
+    heading: 'Government and parliamentary titles on Member pages',
+    body: "A current MP's page now shows any post Parliament lists for them, such as Minister. On any Member's page, you can open the page of a ministry they held a post in.",
     examples: [
       {
         label: 'Member page',
@@ -781,13 +736,6 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-05',
     tier: SiteChangeTier.PATCH,
-    heading: 'Gaps in filtered paragraph results',
-    body: 'As you scroll through filtered paragraph matches, grey rows no longer flash up and disappear without any new results.',
-    examples: [],
-  },
-  {
-    date: '2026-12-05',
-    tier: SiteChangeTier.PATCH,
     heading: 'Search links for people without reports',
     body: "A person's page no longer offers to search their speeches when the archive has no reports for them.",
     examples: [],
@@ -796,7 +744,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-04',
     tier: SiteChangeTier.MINOR,
     heading: 'Who spoke in a report',
-    body: 'Use "Who spoke" in the report header to list Members in the order they first spoke and follow a linked name to their first paragraph. The button appears on reports with three or more Members speaking, excluding the presiding officer, but not on written answers.',
+    body: 'Reports with three or more speakers now have a "Who spoke" button at the top. Open it to see Members in the order they first spoke and jump straight to their first paragraph.',
     examples: [
       {
         label: 'View example',
@@ -817,8 +765,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-03',
     tier: SiteChangeTier.MINOR,
-    heading: 'Division tags on report lists',
-    body: 'Report lists on sitting pages, Member pages, and Search mark reports that went to a division with a gold tag. Tap the tag to read its definition. All dotted-underlined terms now open on tap, so you can read their definitions on a phone too.',
+    heading: 'Recorded vote tags on report lists',
+    body: 'Report lists on sitting pages, Member pages, and Search now mark reports that include a recorded vote with a gold "Recorded vote" tag. Tap the tag, or any term with a dotted underline, to read what it means, including on a phone.',
     examples: [
       {
         label: 'View example',
@@ -832,8 +780,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-03',
     tier: SiteChangeTier.MINOR,
-    heading: 'Find sitting MPs on People',
-    body: 'On People, choose "Sitting MPs" under Parliament to see the Members on the latest attendance list, including those marked absent. Names appear under letter headings even when you search by name. Choose "Any constituency" to clear that filter and keep the others.',
+    heading: 'Find current MPs on the People page',
+    body: 'On the People page, you can now filter to show only current MPs by choosing "Sitting MPs" under Parliament. The list follows Parliament\'s latest attendance record, including MPs marked absent.',
     examples: [
       {
         label: 'View example',
@@ -848,7 +796,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-02',
     tier: SiteChangeTier.MAJOR,
     heading: 'Votes by party in reports',
-    body: "Where the archive has a division's list of names, a chart below the count in the report shows how each party voted. Open a row to see the Members' names, with Ayes and Noes listed separately when a party voted both ways.",
+    body: "In a report, a chart under the vote count now shows how each party voted, where names are recorded. You can open a party's row to see the Members' names.",
     examples: [
       {
         label: 'View example',
@@ -864,8 +812,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-02',
     tier: SiteChangeTier.MINOR,
-    heading: 'Browse ministries and their office holders',
-    body: 'Open Ministries from the People page to browse the index and see who holds each office today. Each ministry has a page showing its office holders across Parliaments. Where a ministry has changed name, the chart shows its earlier names as printed in the record.',
+    heading: 'Browse ministries and who held posts in them',
+    body: 'Each ministry now has a page where you can see who has held government posts in it across terms, including under former names. Open Ministries from the People page to browse them.',
     examples: [
       {
         label: 'View example',
@@ -920,7 +868,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-01',
     tier: SiteChangeTier.MINOR,
     heading: 'Parliamentary career timelines',
-    body: "Follow a Member's party affiliations, constituencies, and offices across Parliaments in one chart. For each Parliament, it also shows paragraphs spoken, questions asked, Bills spoken on, and sittings present and absent.",
+    body: "A new chart on each Member's page shows their parties, constituencies, and government or parliamentary posts across each term. It also shows how many paragraphs they spoke, questions they asked, proposed laws they spoke on, and sittings they attended or missed.",
     examples: [
       {
         label: 'View example',
@@ -949,23 +897,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-11-30',
     tier: SiteChangeTier.MINOR,
-    heading: 'Search with wildcards and find nearby words',
-    body: 'Search for alternative spellings with wildcards: `organi?ation` finds organisation and organization. Use `#budget` to match that exact word form. To find words near each other, `law /3 order` matches both words up to three words apart in either order.',
-    examples: [
-      {
-        label: 'View example',
-        options: linkOptions({
-          to: '/search',
-          search: { q: 'organi?ation', person: 255 },
-        }),
-      },
-    ],
-  },
-  {
-    date: '2026-11-30',
-    tier: SiteChangeTier.MINOR,
-    heading: 'Select Committee reports on Bills',
-    body: 'On an Act\'s page or in a Bill\'s "Timeline", follow the date beside "Select Committee report" to read the committee\'s findings.',
+    heading: 'Committee reports on proposed laws',
+    body: 'You can now read what a Select Committee, a group of Members asked to study a proposed law, found. On a law\'s page, follow the date beside "Select Committee report".',
     examples: [
       {
         label: 'View example',
@@ -979,8 +912,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-11-21',
     tier: SiteChangeTier.MINOR,
-    heading: 'Images and transcribed tables',
-    body: 'Report pages include tables, division lists, notes, and charts that the Official Report printed as images. Where the archive has a typed copy, the page shows that copy with a "source" link to the image; otherwise, it shows the image itself.',
+    heading: 'Tables and charts in reports',
+    body: 'Report pages now let you see tables, charts, and vote lists Parliament published as images, with typed copies where available.',
     examples: [
       {
         label: 'View example',
@@ -1008,8 +941,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-11-17',
     tier: SiteChangeTier.MINOR,
-    heading: "Acts in a Bill's timeline",
-    body: 'Open "Timeline" in a Bill debate to see when the law or amendment took effect, where the date is known. Below the main Act, you can expand the list of other Acts the Bill changed.',
+    heading: "Dates and other laws in a debate's timeline",
+    body: 'In a debate on a proposed law, "Timeline" now shows when the law or change took effect, where the date is known. You can also open a list of any other laws it changed.',
     examples: [
       {
         label: 'View example',
@@ -1023,13 +956,6 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-11-17',
     tier: SiteChangeTier.PATCH,
-    heading: 'Bills named after Codes, Charters, and Ordinances',
-    body: 'A Bill\'s "Timeline" now links to the law it amends even when the law\'s title ends in Code, Charter, or Ordinance.',
-    examples: [],
-  },
-  {
-    date: '2026-11-17',
-    tier: SiteChangeTier.PATCH,
     heading: "Return to a sitting's year",
     body: 'The "Sittings" link above a sitting\'s date now takes you back to that year in the list.',
     examples: [],
@@ -1037,18 +963,18 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-11-14',
     tier: SiteChangeTier.MAJOR,
-    heading: 'Trace Acts, Bills, and their debates',
-    body: 'Browse an Act\'s history, including amendments and when it took effect, and open the debates at each Bill reading. On a Bill debate page, the Timeline button links its first, second, and third readings and names the Act it became or amended. You can also narrow a search to debates on one Act. A Member\'s page has a "Bills spoken on" tab listing the Bills they spoke on.',
+    heading: 'Follow a law and its debates',
+    body: "You can now follow a law's history on its own page, see its changes and when it took effect, and read the debates from when it was proposed.",
     examples: [
       {
-        label: 'See an Act',
+        label: 'See a law',
         options: linkOptions({
           to: '/acts/$ssoCode',
           params: { ssoCode: 'CLLTCA2019' },
         }),
       },
       {
-        label: 'See a Bill',
+        label: 'See a proposed law',
         options: linkOptions({
           to: '/reports/$reportSlug',
           params: { reportSlug: 'bill-375' },
@@ -1076,8 +1002,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-11-13',
     tier: SiteChangeTier.MINOR,
-    heading: 'Exclude terms and use legal abbreviations',
-    body: 'Exclude words or phrases from a search with `NOT`, as in `housing NOT HDB`. Search also reads legal abbreviations in full, so `s 33B` finds section 33B.',
+    heading: 'Leave words out of a search',
+    body: 'On Search, you can now leave words out by typing `NOT` before them, such as `housing NOT HDB`.',
     examples: [
       {
         label: 'View example',
@@ -1107,7 +1033,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-11-12',
     tier: SiteChangeTier.PATCH,
     heading: 'Quoted words in hyphenated terms',
-    body: 'A word in quotes no longer matches part of a hyphenated word.',
+    body: 'Searching for a word in quotes, such as `"long"`, no longer matches it inside a hyphenated word like long-term.',
     examples: [],
   },
   {
@@ -1143,7 +1069,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-11-07',
     tier: SiteChangeTier.MINOR,
     heading: 'Suggested filters on Search',
-    body: "If you type a year last, Search can suggest a date filter. If you include a Member's name, it can offer to look for the remaining words in that Member's speeches.",
+    body: "If you type a year at the end of your search, Search can now suggest narrowing results by date. If you include a Member's name, it can offer to search for your other words in that Member's speeches.",
     examples: [
       {
         label: 'View example',
@@ -1185,13 +1111,6 @@ export const SITE_CHANGES: SiteChange[] = [
     ],
   },
   {
-    date: '2026-11-02',
-    tier: SiteChangeTier.PATCH,
-    heading: 'Date filters with quoted alternatives',
-    body: 'When you join quoted phrases with `OR` and set a date range, Search now returns and ranks all matches within those dates.',
-    examples: [],
-  },
-  {
     date: '2026-11-01',
     tier: SiteChangeTier.MINOR,
     heading: 'Translations on About',
@@ -1202,20 +1121,6 @@ export const SITE_CHANGES: SiteChange[] = [
         options: linkOptions({ to: '/about', hash: 'not-official' }),
       },
     ],
-  },
-  {
-    date: '2026-10-30',
-    tier: SiteChangeTier.PATCH,
-    heading: 'Punctuation in searches',
-    body: 'Search now ignores a dash with a space on each side, treats straight and curly apostrophes alike, and finds names and words written with spaces when you type hyphens.',
-    examples: [],
-  },
-  {
-    date: '2026-10-30',
-    tier: SiteChangeTier.PATCH,
-    heading: 'Ranking searches with quotation marks',
-    body: 'When Search sorts results by relevance, every word in a quoted phrase helps decide which matches come first, even `or`.',
-    examples: [],
   },
   {
     date: '2026-10-29',
@@ -1265,8 +1170,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-10-29',
     tier: SiteChangeTier.MINOR,
-    heading: 'Written replies linked to oral answers',
-    body: 'From an oral answer, follow "Related written answer" to read a written reply with the same title from the same sitting.',
+    heading: 'Links from spoken answers to written answers',
+    body: "On a spoken answer's page, you now see a link to a written answer with the same title from that day, if there is one.",
     examples: [],
   },
   {
@@ -1279,53 +1184,9 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-10-26',
     tier: SiteChangeTier.PATCH,
-    heading: "Seat links in a Member's chart",
-    body: "On the chart of a Member's time in Parliament, Nominated MP and Non-Constituency MP now appear as plain text, and only constituency names link to a search for speeches by seat.",
-    examples: [],
-  },
-  {
-    date: '2026-10-26',
-    tier: SiteChangeTier.PATCH,
-    heading: 'Excluded words after OR',
-    body: 'A search for `housing OR -other` now gives the same results as `housing` instead of matching nearly every paragraph.',
-    examples: [],
-  },
-  {
-    date: '2026-10-26',
-    tier: SiteChangeTier.PATCH,
     heading: 'Keyboard focus on a new page',
-    body: 'When you follow a link to the top of a new page, keyboard focus now moves to its heading.',
+    body: 'If you move around the site with the Tab key instead of a mouse, a new page now starts you at its main heading.',
     examples: [],
-  },
-  {
-    date: '2026-10-24',
-    tier: SiteChangeTier.MINOR,
-    heading: 'Column numbers in reports and citations',
-    body: 'Older reports show printed column numbers where the archive has them, and Copy citation includes the column number for a paragraph. On a report page, turn on Column numbers under Appearance to see the numbers beside the text.',
-    examples: [
-      {
-        label: 'View example',
-        options: linkOptions({
-          to: '/reports/$reportSlug',
-          params: { reportSlug: '00004819-WA.00004598-WA_1' },
-        }),
-      },
-    ],
-  },
-  {
-    date: '2026-10-24',
-    tier: SiteChangeTier.MINOR,
-    heading: 'Search with only excluded words',
-    body: 'With a person or constituency filter, you can search for `-housing` to find paragraphs without that word. You no longer need to include a word to search for as well.',
-    examples: [
-      {
-        label: 'View example',
-        options: linkOptions({
-          to: '/search',
-          search: { q: '-housing', person: 255 },
-        }),
-      },
-    ],
   },
   {
     date: '2026-10-24',
@@ -1339,13 +1200,6 @@ export const SITE_CHANGES: SiteChange[] = [
     tier: SiteChangeTier.PATCH,
     heading: 'Hyphens in constituency names',
     body: 'The "Constituency" filter now treats hyphens and spaces alike and tells you when no name matches.',
-    examples: [],
-  },
-  {
-    date: '2026-10-24',
-    tier: SiteChangeTier.PATCH,
-    heading: 'Speeches from the chair',
-    body: 'A search by constituency now leaves out what a Member said while presiding over the sitting.',
     examples: [],
   },
   {
@@ -1367,7 +1221,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-10-23',
     tier: SiteChangeTier.MAJOR,
     heading: 'Find Members and speeches by constituency',
-    body: 'Find Members by constituency on the People page, or search for speeches by whoever represented a constituency on the date of the speech. Both pages have a constituency picker. On Search, choosing a Parliament narrows the people and constituencies you can select.',
+    body: 'You can now find Members by constituency on the People page, or use Search to read speeches they gave while representing a constituency.',
     examples: [
       {
         label: 'View example',
@@ -1456,7 +1310,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-10-22',
     tier: SiteChangeTier.PATCH,
     heading: 'Matching word forms in reports',
-    body: 'Reports now highlight the forms of a word that Search found without marking unrelated words that start with the same letters.',
+    body: 'Reports now highlight only the word you searched for and its related forms, not other words that happen to start with the same letters.',
     examples: [],
   },
   {
@@ -1470,7 +1324,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-10-20',
     tier: SiteChangeTier.MINOR,
     heading: 'Member details beside a speech',
-    body: "Hover over a Member's name in a report to see their party, seat, and office at the time of the sitting.",
+    body: "Hover over a Member's name in a report to see their party, constituency, and post at the time of the sitting, where they had one.",
     examples: [
       {
         label: 'View example',
@@ -1486,8 +1340,8 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-10-20',
     tier: SiteChangeTier.MINOR,
-    heading: 'More matching paragraphs in a report',
-    body: 'When a report has more matching paragraphs than Search shows at first, you can see how many are left and read more without opening the report.',
+    heading: 'Read extra paragraphs on Search',
+    body: 'On Search, you can now see how many more paragraphs match in a report and read them without opening it.',
     examples: [
       {
         label: 'View example',
