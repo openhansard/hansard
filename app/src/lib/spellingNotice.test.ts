@@ -22,7 +22,7 @@ describe('getAddedSpellingsNotice', () => {
       getAddedSpellingsNotice('labor shortage', [addedForm('labor', 'labour')])
     ).toEqual({
       note: 'This search also looked for "labour".',
-      linkLabel: 'Search for the exact word "labor"',
+      linkLabel: 'Search with the exact word "labor"',
       linkWords: '"labor" shortage',
     })
   })
@@ -35,7 +35,7 @@ describe('getAddedSpellingsNotice', () => {
       ])
     ).toEqual({
       note: 'This search also looked for "neighbourhood" and "centre".',
-      linkLabel: 'Search for the exact words "neighborhood" and "center"',
+      linkLabel: 'Search with the exact words "neighborhood" and "center"',
       linkWords: '"neighborhood" "center"',
     })
   })
