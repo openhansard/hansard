@@ -301,9 +301,9 @@ def test_a_report_page_carries_its_title_date_speakers_and_paragraphs(
 
 @pytest.mark.parametrize(
     ("budget_head_code", "expected_links"),
-    [("V", ['<p><a href="/budgets/2026/head-v">Sum voted</a></p>']), (None, [])],
+    [("V", ['<p><a href="/budgets/2026/head-v">Debate overview</a></p>']), (None, [])],
 )
-def test_a_debate_on_a_budget_head_links_the_sum_voted(
+def test_a_debate_on_a_budget_head_links_its_overview(
     budget_head_code: Optional[str], expected_links: list[str]
 ) -> None:
     report = _get_report("MINISTRY OF LAW", []).model_copy(

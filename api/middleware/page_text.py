@@ -1311,7 +1311,7 @@ def _get_report_budget_head_lines(report: GetReportResponse) -> list[str]:
     budget_head_path = get_budget_head_path(
         report.budget_financial_year, report.budget_head_code
     )
-    return [f"<p>{_get_link_html(budget_head_path, _BUDGET_HEAD_ONE_SUM_HEADING)}</p>"]
+    return [f"<p>{_get_link_html(budget_head_path, _BUDGET_HEAD_LINK_LABEL)}</p>"]
 
 
 def _get_report_html(
@@ -4268,6 +4268,7 @@ _BUDGET_PART_SEPARATOR = ", "
 _BUDGET_HEAD_PATH = re.compile(
     rf"^/budgets/(\d{{4}})/head-({BUDGET_HEAD_CODE_PATTERN})$"
 )
+_BUDGET_HEAD_LINK_LABEL = "Debate overview"
 _BUDGET_HEAD_DATES_PREFIX = "Debated on "
 _BUDGET_HEAD_SUBJECT_RAISERS_HEADING = "MPs who raised subjects"
 _BUDGET_HEAD_MEMBERS_HEADING = "Members who spoke"

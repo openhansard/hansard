@@ -13,7 +13,7 @@ import { PopoverTimeline } from '@/components/reports/PopoverTimeline'
 import { PopoverTimelineDebate } from '@/components/reports/PopoverTimelineDebate'
 import { TextAskedBy } from '@/components/reports/TextAskedBy'
 import { TextReportLinkLines } from '@/components/reports/TextReportLinkLines'
-import { BUDGET_SUM_HEADING } from '@/constants/budgets/constants'
+import { BUDGET_HEAD_LINK_LABEL } from '@/constants/budgets/constants'
 import {
   PAGE_TITLE_CLASS_NAME,
   UNDERLINED_LINK_CLASS_NAME,
@@ -127,7 +127,7 @@ export function SectionReportHeader({
               params={budgetHeadParams}
               className={cn(UNDERLINED_LINK_CLASS_NAME, 'print:hidden')}
             >
-              {BUDGET_SUM_HEADING}
+              {BUDGET_HEAD_LINK_LABEL}
             </Link>
           )}
         </div>
