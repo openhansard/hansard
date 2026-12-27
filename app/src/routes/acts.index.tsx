@@ -98,6 +98,7 @@ export const Route = createFileRoute('/acts/')({
           status:
             nextTab === ActStatus.CURRENT ? undefined : (nextTab as ActStatus),
         }),
+        replace: true,
         resetScroll: false,
       })
     }

@@ -478,6 +478,7 @@ export const Route = createFileRoute('/search')({
           ...previous,
           tab: nextTab as SearchTab,
         }),
+        replace: true,
         resetScroll: false,
       })
     }

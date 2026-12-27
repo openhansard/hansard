@@ -219,6 +219,7 @@ export const Route = createFileRoute('/people/$personSlug')({
           filter: getFilterOfTab(nextTab),
           type: undefined,
         }),
+        replace: true,
         resetScroll: false,
       })
     }
@@ -231,6 +232,7 @@ export const Route = createFileRoute('/people/$personSlug')({
           ...previous,
           type: nextType === FILTER_ALL ? undefined : (nextType as ReportType),
         }),
+        replace: true,
         resetScroll: false,
       })
     }

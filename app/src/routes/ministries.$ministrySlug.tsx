@@ -110,6 +110,7 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
               ? MinistryList.BUDGET_DEBATES
               : undefined,
         }),
+        replace: true,
         resetScroll: false,
       })
     }
