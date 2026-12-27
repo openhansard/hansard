@@ -3,7 +3,6 @@ import re
 from collections import Counter
 from dataclasses import dataclass, replace
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
 from html import escape
 from itertools import groupby
@@ -353,11 +352,6 @@ _POLICIES_NAMES_PARAGRAPHS = (
     "The site uses the Elections Department's spellings for elected Members and its names for constituencies. Member pages list other spellings found in the record.",
     "A Member's party is the one they stood for at the election. If I know a Member changed party during the term, I note it with a link. Footnotes on Member pages explain when someone left or won a seat partway through a Parliament and link to the source.",
 )
-# NOTE: the same as ERROR_SHARE_TO_PARLIAMENT_ELEVEN, ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN, SPLIT_SHARE_TO_PARLIAMENT_ELEVEN and SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN in app/src/constants/coverage/constants.ts
-_ERROR_SHARE_TO_PARLIAMENT_ELEVEN = "0.07%"
-_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = "0.02%"
-_SPLIT_SHARE_TO_PARLIAMENT_ELEVEN = "0.96%"
-_SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = "0.03%"
 _POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS = 2
 _POLICIES_ERRORS_PARAGRAPH = f"I fix errors anywhere on the site. Within {_POLICIES_REMOVAL_TAKEDOWN_DEADLINE_WORKING_DAYS} working days of you reporting an error, I'll fix it or hide the affected content until it's fixed. I leave errors in Parliament's own text unchanged."
 _POLICIES_ERRORS_LOG_PREFIX = "The "
@@ -405,30 +399,20 @@ _POLICIES_PRIVACY_COUNTING_SUFFIX = " to collect anonymous statistics about visi
 _POLICIES_PRIVACY_LAST_VISIT_PARAGRAPH = "Your browser stores the date of your last visit. If you return on a later day, GoatCounter counts a returning visit, but isn't told when you last visited."
 _COVERAGE_TITLE = "What the archive covers"
 # NOTE: the same words as the summary in app/src/routes/about.coverage.index.tsx
-_COVERAGE_EXCLUDED_COUNCIL_PARAGRAPH = (
-    "The archive does not include debates of the Legislative Council (1948 to 1955)."
-)
-_COVERAGE_EXCLUDED_HOUSE_PARAGRAPH = "It also leaves out debates of Malaysia's House of Representatives (1963 to 1965), where fifteen Legislative Assembly members sat during those years. Those debates are in Malaysia's Official Report."
-_COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's Official Report, the written record Parliament publishes on its website."
+_COVERAGE_SUMMARY_TEMPLATE = "The archive covers debates of the Legislative Assembly and Parliament from {first} to {last}. It copies text from Parliament's "
+_COVERAGE_SUMMARY_SUFFIX = ", the written record Parliament publishes on its website."
 _COVERAGE_REPORT_AN_ERROR_PREFIX = "To report an error, email "
 # NOTE: the same as METHODS_LAST_REVISED in app/src/constants/coverage/constants.ts
-_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 25)
+_COVERAGE_LAST_REVISED_DATE = date(2026, 12, 27)
 # NOTE: the same as METHODS_ATTRIBUTION_HEADING_ID and METHODS_TERMS_SECTION_ID in app/src/constants/coverage/constants.ts
 _COVERAGE_ATTRIBUTION_SECTION_ID = "attribution"
 _COVERAGE_TERMS_SECTION_ID = "terms"
 _COVERAGE_COUNTS_SECTION_ID = "counts"
 _COVERAGE_COUNTS_HEADING = "What the archive holds"
 _COVERAGE_HOLDINGS_COUNTS_TEMPLATE = "The archive includes {reports} reports from {sittings} sittings, {paragraphs} paragraphs, and {people} people."
-_COVERAGE_HOLDINGS_SHARE_PREFIX = " It credits about "
-_COVERAGE_HOLDINGS_SHARE_SUFFIX = " of these paragraphs to a named person."
-_PERCENT_FACTOR = Decimal(100)
-_WHOLE_NUMBER = Decimal(1)
-_SHARE_PERCENT_STEP = Decimal(5)
 _COVERAGE_TEXT_GATHERED_SECTION_ID = "text-gathered"
 _COVERAGE_TEXT_GATHERED_HEADING = "How the archive was made"
-_COVERAGE_TEXT_GATHERED_SOURCE_PREFIX = "The archive copies its text from the "
-_COVERAGE_TEXT_GATHERED_SOURCE_SUFFIX = ". The archive splits the text at each speaker heading so you can search individual speeches."
-_COVERAGE_TEXT_GATHERED_SPEAKERS_PARAGRAPH = 'Where the record names the speaker, the archive links the speech to that person. Where it prints only a role such as "Mr Speaker" or "The Chairman", the archive links it to whoever held that role at the time, though the name shown can be wrong if someone else took over the role and the record doesn\'t say so. Where it prints neither a name nor a role, the archive sometimes works out who spoke from the rest of the report.'
+_COVERAGE_TEXT_GATHERED_PARAGRAPH = "The archive splits the text at each speaker heading so you can search individual speeches."
 _COVERAGE_HOW_THIS_WAS_BUILT_LABEL = "How this was built"
 _COVERAGE_HOW_THIS_WAS_BUILT_SUFFIX = " explains the tools I used and how the work ran."
 # NOTE: the same as HOW_THIS_WAS_BUILT_URL in app/src/constants/coverage/constants.ts
@@ -436,7 +420,7 @@ _COVERAGE_HOW_THIS_WAS_BUILT_URL = (
     f"{_SOURCE_CODE_URL}/blob/master/docs/how-this-was-built.md"
 )
 _COVERAGE_ATTRIBUTION_HEADING = "How accurate it is"
-_COVERAGE_ATTRIBUTION_PARAGRAPH = f"AI models compared random paragraphs with Parliament's text. In reports from 1955 to 2011, {_ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of paragraphs had words under the wrong name, lost or repeated text, or events in the chamber shown as speech. Another {_SPLIT_SHARE_TO_PARLIAMENT_ELEVEN} were cut in two or had words split or joined. For 2011 to 2025, the figures were {_ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} and {_SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN}. The checks found none of these in the current Parliament."
+_COVERAGE_ATTRIBUTION_PARAGRAPH = "Random checks by AI models found mistakes in about 1% of paragraphs from 1955 to 2011, and far fewer since. Most were small, while serious ones like words under the wrong name were rare."
 _COVERAGE_GAPS_SECTION_ID = "gaps"
 _COVERAGE_GAPS_HEADING = "What's missing or could be wrong"
 _COVERAGE_GAPS_PARAGRAPH_PREFIX = "Most gaps and errors are in reports from before 10 September 2012. Some have missing text, or words joined with no space so a search can miss them. See the "
@@ -1955,13 +1939,10 @@ def _get_coverage_summary_lines(coverage: GetCoverageResponse) -> list[str]:
         first=get_sitting_date_label(first_sitting_date),
         last=get_sitting_date_label(last_sitting_date),
     )
-    return [f"<p>{escape(summary)}</p>"]
-
-
-def _get_coverage_excluded_lines() -> list[str]:
     return [
-        f"<p>{escape(_COVERAGE_EXCLUDED_COUNCIL_PARAGRAPH)}</p>",
-        f"<p>{escape(_COVERAGE_EXCLUDED_HOUSE_PARAGRAPH)}</p>",
+        f"<p>{escape(summary)}"
+        f"{_get_link_html(_OFFICIAL_RECORD_SEARCH_URL, _OFFICIAL_REPORT_LABEL)}"
+        f"{escape(_COVERAGE_SUMMARY_SUFFIX)}</p>"
     ]
 
 
@@ -2035,13 +2016,6 @@ def _get_coverage_subsection_heading_html(heading_id: str, heading: str) -> str:
     return f'<h3 id="{escape(heading_id)}">{escape(heading)}</h3>'
 
 
-def _get_coverage_percent_label(numerator: int, denominator: int) -> str:
-    step_count = (
-        Decimal(numerator) * _PERCENT_FACTOR / _SHARE_PERCENT_STEP / denominator
-    )
-    return f"{step_count.quantize(_WHOLE_NUMBER, rounding=ROUND_HALF_UP) * _SHARE_PERCENT_STEP}%"
-
-
 def _get_coverage_holdings_counts(coverage: GetCoverageResponse) -> str:
     return _COVERAGE_HOLDINGS_COUNTS_TEMPLATE.format(
         reports=f"{coverage.report_count:,}",
@@ -2058,10 +2032,7 @@ def _get_coverage_holdings_lines(coverage: GetCoverageResponse) -> list[str]:
         _get_coverage_section_heading_html(
             _COVERAGE_COUNTS_SECTION_ID, _COVERAGE_COUNTS_HEADING
         ),
-        f"<p>{escape(_get_coverage_holdings_counts(coverage))}"
-        f"{escape(_COVERAGE_HOLDINGS_SHARE_PREFIX)}"
-        f"{_get_coverage_percent_label(coverage.linked_speech_count, coverage.speech_count)}"
-        f"{escape(_COVERAGE_HOLDINGS_SHARE_SUFFIX)}</p>",
+        f"<p>{escape(_get_coverage_holdings_counts(coverage))}</p>",
     ]
 
 
@@ -2070,10 +2041,7 @@ def _get_coverage_text_gathered_lines() -> list[str]:
         _get_coverage_section_heading_html(
             _COVERAGE_TEXT_GATHERED_SECTION_ID, _COVERAGE_TEXT_GATHERED_HEADING
         ),
-        f"<p>{escape(_COVERAGE_TEXT_GATHERED_SOURCE_PREFIX)}"
-        f"{_get_link_html(_OFFICIAL_RECORD_SEARCH_URL, _OFFICIAL_REPORT_LABEL)}"
-        f"{escape(_COVERAGE_TEXT_GATHERED_SOURCE_SUFFIX)}</p>",
-        f"<p>{escape(_COVERAGE_TEXT_GATHERED_SPEAKERS_PARAGRAPH)}</p>",
+        f"<p>{escape(_COVERAGE_TEXT_GATHERED_PARAGRAPH)}</p>",
         f"<p>{_get_link_html(_COVERAGE_HOW_THIS_WAS_BUILT_URL, _COVERAGE_HOW_THIS_WAS_BUILT_LABEL)}"
         f"{escape(_COVERAGE_HOW_THIS_WAS_BUILT_SUFFIX)}</p>",
     ]
@@ -2204,7 +2172,6 @@ def _get_coverage_html(
             _PAGE_TEXT_START,
             f"<h1>{escape(_COVERAGE_TITLE)}</h1>",
             *_get_coverage_summary_lines(coverage),
-            *_get_coverage_excluded_lines(),
             *_get_coverage_holdings_lines(coverage),
             *_get_coverage_text_gathered_lines(),
             *_get_coverage_attribution_lines(),

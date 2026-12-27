@@ -1,6 +1,6 @@
 import { SOURCE_CODE_URL } from '@/constants/constants'
 
-export const METHODS_LAST_REVISED = '2026-12-25'
+export const METHODS_LAST_REVISED = '2026-12-27'
 
 export const OFFICE_DATES_DEFINITION =
   "Office dates are not appointment or leaving dates. They run from the first to the last sitting where the attendance list shows the office beside the person's name."
@@ -10,14 +10,6 @@ export const METHODS_TERMS_SECTION_ID = 'terms'
 export const METHODS_QUESTIONS_ASKED_TERM_ID = 'questions-asked'
 
 export const METHODS_ATTRIBUTION_HEADING_ID = 'attribution'
-
-export const ERROR_SHARE_TO_PARLIAMENT_ELEVEN = '0.07%'
-
-export const ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = '0.02%'
-
-export const SPLIT_SHARE_TO_PARLIAMENT_ELEVEN = '0.96%'
-
-export const SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN = '0.03%'
 
 export const HOW_THIS_WAS_BUILT_URL = `${SOURCE_CODE_URL}/blob/master/docs/how-this-was-built.md`
 

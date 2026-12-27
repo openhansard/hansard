@@ -851,19 +851,14 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
 
     lines = _get_root_contents(client.get("/about/coverage").text).split("\n")
 
-    assert lines[:5] == [
+    assert lines[:4] == [
         "<main data-page-text>",
         "<h1>What the archive covers</h1>",
         "<p>The archive covers debates of the Legislative Assembly and "
         "Parliament from 22 April 1955 to 4 August 2026. It copies text from "
-        "Parliament&#x27;s Official Report, the written record Parliament "
-        "publishes on its website.</p>",
-        "<p>The archive does not include debates of the Legislative Council "
-        "(1948 to 1955).</p>",
-        "<p>It also leaves out debates of Malaysia&#x27;s House of "
-        "Representatives (1963 to 1965), where fifteen Legislative Assembly "
-        "members sat during those years. Those debates are in "
-        "Malaysia&#x27;s Official Report.</p>",
+        'Parliament&#x27;s <a href="https://sprs.parl.gov.sg/search/">Official '
+        "Report</a>, the written record Parliament publishes on its website.</p>",
+        '<h2 id="counts">What the archive holds</h2>',
     ]
     assert [line for line in lines if line.startswith("<h2")] == [
         '<h2 id="counts">What the archive holds</h2>',
@@ -884,21 +879,16 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
     assert not any("/about/coverage/methods" in line for line in lines)
     assert (
         "<p>The archive includes 46,963 reports from 1,760 sittings, 1,119,813 "
-        "paragraphs, and 573 people. It credits about 90% of these "
-        "paragraphs to a named person.</p>"
+        "paragraphs, and 573 people.</p>"
     ) in lines
     assert (
-        '<p>The archive copies its text from the <a href="https://sprs.parl.gov.sg/'
-        'search/">Official Report</a>. The archive splits the text at each speaker '
-        "heading so you can search individual speeches.</p>"
+        "<p>The archive splits the text at each speaker heading so you can search "
+        "individual speeches.</p>"
     ) in lines
     assert (
-        "<p>AI models compared random paragraphs with Parliament&#x27;s text. In "
-        "reports from 1955 to 2011, 0.07% of paragraphs had words under the wrong "
-        "name, lost or repeated text, or events in the chamber shown as speech. "
-        "Another 0.96% were cut in two or had words split or joined. For 2011 to "
-        "2025, the figures were 0.02% and 0.03%. The checks found none of these in "
-        "the current Parliament.</p>"
+        "<p>Random checks by AI models found mistakes in about 1% of paragraphs "
+        "from 1955 to 2011, and far fewer since. Most were small, while serious "
+        "ones like words under the wrong name were rare.</p>"
     ) in lines
     division_line = lines.index('<dt id="division">Recorded vote</dt>')
     assert lines[division_line + 1] == "<dd>Parliament calls this a division.</dd>"
@@ -916,7 +906,7 @@ def test_the_coverage_page_gives_the_counts_in_four_languages_and_its_links(
         'master/docs/checks-and-gaps.md">full list of checks and known gaps</a>.</p>'
     ) in lines
     assert lines[-4:] == [
-        "<p>Last revised 25 December 2026.</p>",
+        "<p>Last revised 27 December 2026.</p>",
         '<p>To report an error, email <!--email_off--><a href="mailto:contact@'
         'openhansard.sg">contact@openhansard.sg</a><!--/email_off-->.</p>',
         '<p><a href="/support">Support the site</a></p>',
@@ -3283,24 +3273,6 @@ def test_the_text_of_a_main_supply_act_page_links_its_budget(
     assert [line for line in act_html.split("\n") if "/budgets/" in line] == (
         budget_lines
     )
-
-
-# NOTE: the same cases as formatRoundedShare in app/src/lib/format.test.ts
-@pytest.mark.parametrize(
-    ("numerator", "denominator", "label"),
-    [
-        (898, 1000, "90%"),
-        (892, 1000, "90%"),
-        (926, 1000, "95%"),
-        (874, 1000, "85%"),
-        (825, 1000, "85%"),
-        (925, 1000, "95%"),
-    ],
-)
-def test_the_coverage_share_rounds_to_the_nearest_five(
-    numerator: int, denominator: int, label: str
-) -> None:
-    assert page_text._get_coverage_percent_label(numerator, denominator) == label
 
 
 @pytest.mark.parametrize(

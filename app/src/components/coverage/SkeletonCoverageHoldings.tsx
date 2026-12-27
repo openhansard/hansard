@@ -16,7 +16,6 @@ export function SkeletonCoverageHoldings() {
         sittingCount={<SkeletonInline className="h-4 w-10" />}
         speechCount={<SkeletonInline className="h-4 w-16" />}
         personCount={<SkeletonInline className="h-4 w-12" />}
-        linkedSpeechShare={<SkeletonInline className="h-4 w-8" />}
       />
     </div>
   )

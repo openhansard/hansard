@@ -15,7 +15,6 @@ import {
   CONTACT_EMAIL,
   DIVISION_DEFINITION,
   NUMBER_LOCALE,
-  OFFICIAL_RECORD_SEARCH_URL,
   PHONE_MEDIA_QUERY,
   QUESTION_DEFINITION,
   QUESTION_PUT_AGREED_DEFINITION,
@@ -31,16 +30,12 @@ import {
 } from '@/constants/constants'
 import {
   CHECKS_AND_GAPS_URL,
-  ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN,
-  ERROR_SHARE_TO_PARLIAMENT_ELEVEN,
   HOW_THIS_WAS_BUILT_URL,
   METHODS_ATTRIBUTION_HEADING_ID,
   METHODS_LAST_REVISED,
   METHODS_QUESTIONS_ASKED_TERM_ID,
   METHODS_TERMS_SECTION_ID,
   OFFICE_DATES_DEFINITION,
-  SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN,
-  SPLIT_SHARE_TO_PARLIAMENT_ELEVEN,
 } from '@/constants/coverage/constants'
 import { PAIRED_DEFINITION } from '@/constants/divisions/constants'
 import {
@@ -53,7 +48,7 @@ import { EX_OFFICIO_MEMBERS_DEFINITION } from '@/constants/seats/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useScrollToLinkedSectionOnLoad } from '@/hooks/useScrollToLinkedSectionOnLoad'
-import { formatRoundedShare, formatSittingDate } from '@/lib/format'
+import { formatSittingDate } from '@/lib/format'
 import { createFileRoute, Link, useLocation } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -157,10 +152,6 @@ export const Route = createFileRoute('/about/coverage/')({
       if (coverage.isLoadingError || !coverage.data) return null
 
       const coverageData = coverage.data
-      const linkedSpeechShare = formatRoundedShare(
-        coverageData.linked_speech_count,
-        coverageData.speech_count
-      )
 
       return (
         <section aria-labelledby="counts" className="space-y-4">
@@ -183,7 +174,6 @@ export const Route = createFileRoute('/about/coverage/')({
             personCount={coverageData.person_count.toLocaleString(
               NUMBER_LOCALE
             )}
-            linkedSpeechShare={linkedSpeechShare}
           />
         </section>
       )
@@ -199,17 +189,6 @@ export const Route = createFileRoute('/about/coverage/')({
 
         {renderSummary()}
 
-        <p className="max-w-prose">
-          The archive does not include debates of the Legislative Council (1948
-          to 1955).
-        </p>
-
-        <p className="max-w-prose">
-          It also leaves out debates of Malaysia&apos;s House of Representatives
-          (1963 to 1965), where fifteen Legislative Assembly members sat during
-          those years. Those debates are in Malaysia&apos;s Official Report.
-        </p>
-
         {renderHoldings()}
 
         <section aria-labelledby="text-gathered" className="space-y-4">
@@ -220,21 +199,8 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            The archive copies its text from the{' '}
-            <LinkExternal href={OFFICIAL_RECORD_SEARCH_URL}>
-              Official Report
-            </LinkExternal>
-            . The archive splits the text at each speaker heading so you can
+            The archive splits the text at each speaker heading so you can
             search individual speeches.
-          </p>
-          <p className="max-w-prose">
-            Where the record names the speaker, the archive links the speech to
-            that person. Where it prints only a role such as &quot;Mr
-            Speaker&quot; or &quot;The Chairman&quot;, the archive links it to
-            whoever held that role at the time, though the name shown can be
-            wrong if someone else took over the role and the record doesn&apos;t
-            say so. Where it prints neither a name nor a role, the archive
-            sometimes works out who spoke from the rest of the report.
           </p>
           <p className="max-w-prose">
             <LinkExternal href={HOW_THIS_WAS_BUILT_URL}>
@@ -255,15 +221,9 @@ export const Route = createFileRoute('/about/coverage/')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            AI models compared random paragraphs with Parliament&apos;s text. In
-            reports from 1955 to 2011, {ERROR_SHARE_TO_PARLIAMENT_ELEVEN} of
-            paragraphs had words under the wrong name, lost or repeated text, or
-            events in the chamber shown as speech. Another{' '}
-            {SPLIT_SHARE_TO_PARLIAMENT_ELEVEN} were cut in two or had words
-            split or joined. For 2011 to 2025, the figures were{' '}
-            {ERROR_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN} and{' '}
-            {SPLIT_SHARE_PARLIAMENTS_TWELVE_TO_FOURTEEN}. The checks found none
-            of these in the current Parliament.
+            Random checks by AI models found mistakes in about 1% of paragraphs
+            from 1955 to 2011, and far fewer since. Most were small, while
+            serious ones like words under the wrong name were rare.
           </p>
         </section>
 

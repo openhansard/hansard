@@ -1,6 +1,6 @@
 # Checks, gaps, and corrections
 
-The [Coverage page](https://openhansard.sg/about/coverage) gives the error rates and a short summary of the gaps. This page gives the checks and the gaps in full.
+The [Coverage page](https://openhansard.sg/about/coverage) gives a short summary of the error rates and the gaps. This page gives the checks and the gaps in full.
 
 ## How accurate it is
 
@@ -11,6 +11,8 @@ The [check reports](https://github.com/openhansard/hansard-scraper/tree/master/d
 ## What's missing or could be wrong
 
 Most gaps and errors affect reports before 10 September 2012, when Parliament's website moved to a newer system.
+
+The archive does not include debates of the Legislative Council (1948 to 1955). It also leaves out debates of Malaysia's House of Representatives (1963 to 1965), where fifteen Legislative Assembly members sat during those years. Those debates are in Malaysia's Official Report.
 
 ### Missing or damaged text
 
@@ -23,9 +25,10 @@ Text has four known problems:
 
 ### Speakers and people
 
-Paragraph credits and members' parties have four limits:
+Paragraph credits and members' parties have five limits:
 
 - For a role such as "Mr Speaker" or "The Chairman", the archive links the paragraph to whoever held that role at the time. The name shown can be wrong if someone else took over the role and the record doesn't say so.
+- Where the record prints neither a name nor a role, the archive sometimes works out who spoke from the rest of the report.
 - About 9,000 paragraphs say "The Chairman" without a name, so the archive can't credit them to a person.
 - 19 reports have not had the latest update to paragraph breaks and speaker links. Some stay as they are to keep corrections made by hand, and the rest still need fixes or decisions.
 - A member's party change during a Parliament shows only with a note beside the party, under the [party-recording rule](https://openhansard.sg/about/policies#names).
