@@ -1,3 +1,4 @@
+import { LinkNavItem } from '@/components/layout/LinkNavItem'
 import { PopoverAppearance } from '@/components/layout/PopoverAppearance'
 import { SheetSiteMenu } from '@/components/layout/SheetSiteMenu'
 import { PHONE_MEDIA_QUERY } from '@/constants/constants'
@@ -43,12 +44,10 @@ export function SiteHeader() {
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-1">
             {NAV_ITEMS.map((item) => (
               <li key={item.label}>
-                <Link
-                  to={item.to}
+                <LinkNavItem
+                  item={item}
                   className="text-band-foreground focus-visible:decoration-band-ring inline-block py-1 text-sm outline-hidden hover:underline focus-visible:underline data-[status=active]:font-medium"
-                >
-                  {item.label}
-                </Link>
+                />
               </li>
             ))}
           </ul>

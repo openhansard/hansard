@@ -1,3 +1,4 @@
+import { LinkNavItem } from '@/components/layout/LinkNavItem'
 import { SectionAppearance } from '@/components/layout/SectionAppearance'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,7 +12,6 @@ import {
 } from '@/components/ui/sheet'
 import { NAV_ITEMS } from '@/constants/layout/constants'
 import { countMenuLinkClick } from '@/lib/analytics'
-import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 
@@ -62,13 +62,11 @@ export function SheetSiteMenu() {
           <ul className="flex flex-col gap-0.5">
             {NAV_ITEMS.map((item) => (
               <li key={item.label}>
-                <Link
-                  to={item.to}
+                <LinkNavItem
+                  item={item}
                   onClick={closeMenu}
                   className="hover:bg-accent active:bg-accent data-[status=active]:bg-accent focus-visible:outline-ring flex min-h-12 items-center rounded-md px-3 text-base outline-hidden focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid data-[status=active]:font-semibold"
-                >
-                  {item.label}
-                </Link>
+                />
               </li>
             ))}
           </ul>

@@ -1,9 +1,19 @@
+// The paths under an item are the pages whose breadcrumb goes through it and
+// whose address doesn't start with its own.
 export const NAV_ITEMS = [
-  { label: 'Search', to: '/search' },
-  { label: 'Sittings', to: '/sittings' },
-  { label: 'People', to: '/people' },
-  { label: 'Acts', to: '/acts' },
-  { label: 'About', to: '/about' },
+  { label: 'Search', to: '/search', pathsUnder: [] },
+  {
+    label: 'Sittings',
+    to: '/sittings',
+    pathsUnder: ['/divisions', '/budgets', '/reports'],
+  },
+  {
+    label: 'People',
+    to: '/people',
+    pathsUnder: ['/ministries', '/organisations', '/seats'],
+  },
+  { label: 'Acts', to: '/acts', pathsUnder: [] },
+  { label: 'About', to: '/about', pathsUnder: ['/support'] },
 ] as const
 
 // The lists that hang from another list, linked under its page title.
