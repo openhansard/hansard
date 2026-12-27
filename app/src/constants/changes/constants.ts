@@ -28,11 +28,11 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-25',
     tier: SiteChangeTier.MAJOR,
-    heading: 'Browse Budget debates by ministry',
-    body: 'From any Budget page, you can now open a page for each debate on what a ministry or other public office plans to spend, going back to 1956. Where recorded, it shows who spoke.',
+    heading: "Overview page for a ministry's Budget debate",
+    body: 'You can now open "Debate overview" at the top of a ministry\'s Budget debate, going back to 1956. The overview shows who spoke, the subjects raised, and the sums voted on, where available.',
     examples: [
       {
-        label: 'Ministry of Trade and Industry, Budget 2026',
+        label: 'Ministry of Trade and Industry debate overview, Budget 2026',
         options: linkOptions({
           to: '/budgets/$year/head-{$code}',
           params: { year: '2026', code: 'v' },
