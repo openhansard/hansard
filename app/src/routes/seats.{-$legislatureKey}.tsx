@@ -1,6 +1,7 @@
 import { useGetAllParliaments } from '@/api/parliaments/getAllParliaments'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SkeletonInline } from '@/components/layout/SkeletonInline'
+import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import { ChartSeats } from '@/components/seats/ChartSeats'
 import { FormLegislatureBar } from '@/components/seats/FormLegislatureBar'
 import { ListLegislatureNumbers } from '@/components/seats/ListLegislatureNumbers'
@@ -12,19 +13,11 @@ import { SkeletonLegislatureNumbers } from '@/components/seats/SkeletonLegislatu
 import { SkeletonSeats } from '@/components/seats/SkeletonSeats'
 import { TextSeatsNoteMarker } from '@/components/seats/TextSeatsNoteMarker'
 import { TextSeatsOpening } from '@/components/seats/TextSeatsOpening'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import { SEATS_NOTES, SEATS_TITLE } from '@/constants/seats/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useLegislatureSeating } from '@/hooks/useLegislatureSeating'
 import { findLegislature, listLegislatures } from '@/lib/legislatureSeating'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMemo } from 'react'
 
 export const Route = createFileRoute('/seats/{-$legislatureKey}')({
@@ -91,21 +84,7 @@ export const Route = createFileRoute('/seats/{-$legislatureKey}')({
             )
           }
           hasRule="phone"
-          breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/">Home</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{SEATS_TITLE}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          }
+          breadcrumb={<BreadcrumbPerson name={SEATS_TITLE} />}
         />
         {legislature !== undefined ? (
           <FormLegislatureBar

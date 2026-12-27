@@ -20,8 +20,8 @@ interface BreadcrumbBudgetProps {
   year?: number
 }
 
-// A year page goes back to Home. A head page passes its year, which then sits
-// between Home and the name and is where a phone goes back to.
+// A year page goes back to Sittings. A head page passes its year, which then sits
+// between Sittings and the name and is where a phone goes back to.
 export function BreadcrumbBudget({ name, year }: BreadcrumbBudgetProps) {
   const chevron = (
     <ChevronLeft aria-hidden="true" className="size-4 sm:hidden" />
@@ -29,14 +29,20 @@ export function BreadcrumbBudget({ name, year }: BreadcrumbBudgetProps) {
   return (
     <Breadcrumb>
       <BreadcrumbList>
+        <BreadcrumbItem className="max-sm:hidden">
+          <BreadcrumbLink asChild>
+            <Link to="/">Home</Link>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator className="max-sm:hidden" />
         <BreadcrumbItem className={cn(year !== undefined && 'max-sm:hidden')}>
           <BreadcrumbLink
             asChild
             className={cn(year === undefined && PHONE_BACK_LINK_CLASS_NAME)}
           >
-            <Link to="/">
+            <Link to="/sittings">
               {year === undefined && chevron}
-              Home
+              Sittings
             </Link>
           </BreadcrumbLink>
         </BreadcrumbItem>

@@ -25,6 +25,12 @@ export function BreadcrumbMinistry({ name }: BreadcrumbMinistryProps) {
           </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator className="max-sm:hidden" />
+        <BreadcrumbItem className="max-sm:hidden">
+          <BreadcrumbLink asChild>
+            <Link to="/people">People</Link>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator className="max-sm:hidden" />
         <BreadcrumbItem>
           <BreadcrumbLink
             asChild

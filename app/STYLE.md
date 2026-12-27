@@ -365,7 +365,7 @@ const NAV_ITEMS = [
 <NavButton to="/design">Design</NavButton>
 ```
 
-A list gets a word in the bar (`NAV_ITEMS`) only when readers start from it. Any other list is linked under the title of the list it belongs to, through `ListSubpageLinks` in `PageHeader`'s `belowDescription`, in the look of the Act page's details line. Sittings links Recorded votes and Budgets, People links Ministries and Seats, and Ministries links Organisations. Put the list readers use most first. Royce's pick of 25 Dec 2026 (inbox round 198, draft 1), with Ministries before Seats because Seats is "honestly not very useful".
+A list gets a word in the bar (`NAV_ITEMS`) only when readers start from it. Any other list is linked under the title of the list it belongs to, through `ListSubpageLinks` in `PageHeader`'s `belowDescription`, in the look of the Act page's details line. Sittings links Recorded votes and Budgets, People links Ministries and Seats, and Ministries links Organisations. Put the list readers use most first. Royce's pick of 25 Dec 2026 (inbox round 198, draft 1), with Ministries before Seats because Seats is "honestly not very useful". The breadcrumb of a list linked this way, and of each page under it, names every list above it, so every step up is one click. Organisations reads Home, People, Ministries, Organisations. On a phone the trail gives way to one back link to the page's parent, as on a person page. `/budgets` opens the latest Budget and is no list, so a Budget's trail goes from Sittings straight to the Budget. Royce's ruling of 27 Dec 2026.
 
 ## Named Handlers
 

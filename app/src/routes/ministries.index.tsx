@@ -6,14 +6,7 @@ import { ListMinistryEntries } from '@/components/ministries/ListMinistryEntries
 import { ListMinistryNotes } from '@/components/ministries/ListMinistryNotes'
 import { NoticeErrorMinistries } from '@/components/ministries/NoticeErrorMinistries'
 import { SkeletonMinistries } from '@/components/ministries/SkeletonMinistries'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
+import { BreadcrumbPerson } from '@/components/people/BreadcrumbPerson'
 import {
   FOLD_CHEVRON_CLASS_NAME,
   FOLD_SUMMARY_CLASS_NAME,
@@ -32,7 +25,7 @@ import {
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { getMinistryFootnotes } from '@/lib/ministries'
 import { cn } from '@/lib/utils'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 
 export const Route = createFileRoute('/ministries/')({
@@ -122,21 +115,7 @@ export const Route = createFileRoute('/ministries/')({
           belowDescription={
             <ListSubpageLinks links={MINISTRIES_SUBPAGE_LINKS} />
           }
-          breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/">Home</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{MINISTRIES_TITLE}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          }
+          breadcrumb={<BreadcrumbPerson name={MINISTRIES_TITLE} />}
         />
         {renderBody()}
       </div>

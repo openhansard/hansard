@@ -64,7 +64,7 @@ import {
   splitIntoWords,
 } from '@/lib/utils'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Vote } from 'lucide-react'
+import { ChevronLeft, Vote } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { z } from 'zod'
 
@@ -405,13 +405,28 @@ export const Route = createFileRoute('/divisions')({
           breadcrumb={
             <Breadcrumb>
               <BreadcrumbList>
-                <BreadcrumbItem>
+                <BreadcrumbItem className="max-sm:hidden">
                   <BreadcrumbLink asChild>
                     <Link to="/">Home</Link>
                   </BreadcrumbLink>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator />
+                <BreadcrumbSeparator className="max-sm:hidden" />
                 <BreadcrumbItem>
+                  <BreadcrumbLink
+                    asChild
+                    className="max-sm:text-link max-sm:-my-1.5 max-sm:inline-flex max-sm:items-center max-sm:gap-1 max-sm:py-3 max-sm:font-medium"
+                  >
+                    <Link to="/sittings">
+                      <ChevronLeft
+                        aria-hidden="true"
+                        className="size-4 sm:hidden"
+                      />
+                      Sittings
+                    </Link>
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="max-sm:hidden" />
+                <BreadcrumbItem className="max-sm:hidden">
                   <BreadcrumbPage>Recorded votes</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>

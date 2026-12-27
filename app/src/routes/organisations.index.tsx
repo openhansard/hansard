@@ -1,23 +1,16 @@
 import { useGetAllOrganisations } from '@/api/organisations/getAllOrganisations'
 import { ButtonCopyLink } from '@/components/layout/ButtonCopyLink'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { BreadcrumbMinistry } from '@/components/ministries/BreadcrumbMinistry'
 import { FormFilterOrganisations } from '@/components/organisations/FormFilterOrganisations'
 import { ListOrganisationGroups } from '@/components/organisations/ListOrganisationGroups'
 import { NoticeEmptyOrganisations } from '@/components/organisations/NoticeEmptyOrganisations'
 import { NoticeErrorOrganisations } from '@/components/organisations/NoticeErrorOrganisations'
 import { SkeletonOrganisations } from '@/components/organisations/SkeletonOrganisations'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
 import { ORGANISATIONS_TITLE } from '@/constants/organisations/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { filterOrganisationGroups } from '@/lib/organisations'
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
 
@@ -92,21 +85,7 @@ export const Route = createFileRoute('/organisations/')({
           title={ORGANISATIONS_TITLE}
           description="Public bodies and other organisations named in Parliament."
           titleAction={<ButtonCopyLink path="/organisations" />}
-          breadcrumb={
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink asChild>
-                    <Link to="/">Home</Link>
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>{ORGANISATIONS_TITLE}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          }
+          breadcrumb={<BreadcrumbMinistry name={ORGANISATIONS_TITLE} />}
         />
         {renderBody()}
       </div>
