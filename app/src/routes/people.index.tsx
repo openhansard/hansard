@@ -183,7 +183,7 @@ function getSearchedParliamentFilter(
 export const Route = createFileRoute('/people/')({
   validateSearch: peopleSearchSchema,
   component: function PagePeople() {
-    useDocumentTitle('People')
+    useDocumentTitle('People: find Singapore MP speeches')
     const { parliament, assembly, sitting, party, constituency, name } =
       Route.useSearch()
     const parliamentFilter = getSearchedParliamentFilter(
