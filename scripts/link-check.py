@@ -4,8 +4,10 @@
 Draws SAMPLE reports at random from the sitemaps, so from every year since 1955.
 A link to Parliament's site names its report after the #, which a plain request
 never sends, so this asks Parliament's site for the report's text the way its
-own page does. It then compares the title, the sitting date and the opening
-words with ours, and the report ID where Parliament's answer holds one.
+own page does. It then compares the sitting date and the opening words with
+ours, and the report ID where Parliament's answer holds one. A title counts only
+for a report with no paragraph long enough to compare, because Parliament prints
+some titles in two wordings.
 
 Prints failed API calls and failing links to stdout, each list under its own
 heading, so an outage of our own site doesn't read as a broken Parliament link;
@@ -56,8 +58,9 @@ OLDER_HEADER = re.compile(
 )
 # the most of a title to print, because one with no speakers runs into the text
 TITLE_LENGTH = 200
-# how much of a paragraph's opening to look for, in letters and digits
-OPENING_LENGTH = 40
+# How much of a paragraph's opening to look for, in letters and digits. Two
+# questions to one minister can share their first 40.
+OPENING_LENGTH = 80
 # our first paragraph can be a line Parliament prints another way
 OPENING_PARAGRAPHS = 3
 # a failed request, or an answer that is not the JSON we expect
@@ -173,27 +176,36 @@ def normalise(text: str) -> str:
     )
 
 
-def is_opening_in(report: dict, text: str) -> bool:
-    openings = [
-        normalise(speech["transcript"])[:OPENING_LENGTH]
-        for speech in report["speeches"][:OPENING_PARAGRAPHS]
-    ]
-    return not openings or any(opening in normalise(text) for opening in openings)
+def get_openings(report: dict) -> list[str]:
+    paragraphs = [normalise(speech["transcript"]) for speech in report["speeches"]]
+    return [
+        paragraph[:OPENING_LENGTH]
+        for paragraph in paragraphs
+        if len(paragraph) >= OPENING_LENGTH
+    ][:OPENING_PARAGRAPHS]
+
+
+def is_same_text(report: dict, found: ParliamentReport) -> bool:
+    openings = get_openings(report)
+    if not openings:
+        return normalise(report["title"]) in normalise(found.title)
+    text = normalise(found.text)
+    return any(opening in text for opening in openings)
 
 
 def compare_reports(
     report: dict, found: ParliamentReport, report_id: str
 ) -> str | None:
-    problems = []
-    if found.report_id not in (None, report_id):
-        problems.append(f"the ID is {found.report_id}")
-    if normalise(report["title"]) not in normalise(found.title):
-        problems.append(f"the title is {found.title[:TITLE_LENGTH]!r}")
-    if found.sitting_date != report["sitting_date"]:
-        problems.append(f"the date is {found.sitting_date}")
-    if not is_opening_in(report, found.text):
-        problems.append("the opening words differ")
-    return "; ".join(problems) or None
+    if (
+        found.report_id in (None, report_id)
+        and found.sitting_date == report["sitting_date"]
+        and is_same_text(report, found)
+    ):
+        return None
+    return (
+        f"another report, {found.title[:TITLE_LENGTH]!r}, {found.sitting_date}, "
+        f"ID {found.report_id or 'not given'}"
+    )
 
 
 def find_problem(report: dict) -> str | None:
