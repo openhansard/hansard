@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Check a sample of Official Report links
-        run: scripts/link-check.sh > failures.txt
+        run: scripts/link-check.py > failures.txt
       - name: Open an issue, or comment on the open one
         run: |
           [ -s failures.txt ] || exit 0
