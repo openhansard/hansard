@@ -4,8 +4,8 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 
 const HOME_LINKS = [
   {
-    title: 'Search Hansard',
-    description: 'Find words in debates, written answers, and other reports',
+    title: 'Search speeches and reports',
+    description: 'Find words in debates, questions, and written answers',
     to: '/search',
   },
   {
@@ -32,7 +32,7 @@ export const Route = createFileRoute('/')({
       <div className="space-y-8">
         <PageHeader
           title="Singapore's parliamentary archive"
-          description="An unofficial archive of debates, questions, votes, and attendance in Parliament."
+          description="An unofficial archive of speeches, questions, votes, and attendance in Parliament."
         />
         <ul>
           {HOME_LINKS.map((item) => (

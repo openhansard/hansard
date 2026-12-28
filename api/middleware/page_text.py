@@ -202,7 +202,7 @@ _LINE_SEPARATOR = "\n"
 _HOME_PATH = "/"
 # NOTE: the same words as the line under the title in app/src/routes/index.tsx
 _HOME_DESCRIPTION = (
-    "An unofficial archive of debates, questions, votes, and attendance in Parliament."
+    "An unofficial archive of speeches, questions, votes, and attendance in Parliament."
 )
 _REPORT_PATH = re.compile(r"^/reports/([^/]+)$")
 _SITTINGS_PATH = "/sittings"
