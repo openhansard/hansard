@@ -17,8 +17,10 @@ import {
   BILLS_INTRODUCED_URL,
   HOW_PARLIAMENT_WORKS_LAST_REVISED,
   LEARNING_RESOURCES_URL,
+  LIVESTREAM_URL,
   OFFICIAL_REPORTS_URL,
   ORDER_PAPER_URL,
+  VISITING_URL,
 } from '@/constants/howParliamentWorks/constants'
 import { LATEST_MEMBERSHIP_PARLIAMENT_NUMBER } from '@/constants/people/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -182,7 +184,8 @@ export const Route = createFileRoute('/about/how-parliament-works')({
             headingClassName={SECTION_HEADING_CLASS_NAME}
           />
           <p className="max-w-prose">
-            A Bill is a proposed law. It goes through three readings in
+            A Bill is a proposed law, usually introduced by a Minister, though
+            any MP can introduce one. It goes through three readings in
             Parliament:
           </p>
           <ol className={NUMBERED_LIST_CLASS_NAME}>
@@ -335,10 +338,10 @@ export const Route = createFileRoute('/about/how-parliament-works')({
           </p>
           <p className="max-w-prose">
             First, MPs ask Ministers questions about the Government&apos;s work.
-            Question Time is the period at the start of most sittings when
-            Ministers answer questions aloud and MPs can ask follow-up
-            questions. MPs can also request written answers, which are published
-            in the Official Report.
+            {renderFootnoteMarker(6)} Question Time is the period at the start
+            of most sittings when Ministers answer questions aloud and MPs can
+            ask follow-up questions. MPs can also request written answers, which
+            are published in the Official Report.
           </p>
           <p className="max-w-prose">
             In November 2019, for example, one MP asked{' '}
@@ -411,6 +414,64 @@ export const Route = createFileRoute('/about/how-parliament-works')({
               'amended the motion and agreed to it by 77 votes to 13'
             )}
             .
+          </p>
+        </section>
+
+        <section aria-labelledby="sitting-day" className="space-y-4">
+          <HeadingSection
+            id="sitting-day"
+            name="What happens on a sitting day?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p className="max-w-prose">
+            A sitting day usually{renderFootnoteMarker(7)} follows this order:
+          </p>
+          <ol className={NUMBERED_LIST_CLASS_NAME}>
+            <li>
+              <strong className="font-semibold">Question Time:</strong>{' '}
+              Ministers answer MPs&apos; questions at most sittings.
+            </li>
+            <li>
+              <strong className="font-semibold">Ministerial statements:</strong>{' '}
+              Parliament hears any ministerial statements.
+            </li>
+            <li>
+              <strong className="font-semibold">New Bills:</strong> Ministers or
+              other MPs introduce any new Bills.
+            </li>
+            <li>
+              <strong className="font-semibold">Debates:</strong> MPs discuss
+              any Bills or motions on the agenda.
+            </li>
+            <li>
+              <strong className="font-semibold">Motion to adjourn:</strong>{' '}
+              Parliament ends the sitting with a motion to adjourn. On this
+              motion, one MP can raise one matter and a Minister can reply.
+            </li>
+          </ol>
+          <p className="max-w-prose">
+            The Speaker sets the start time, runs the sitting, decides who may
+            speak, and stays impartial.
+          </p>
+        </section>
+
+        <section aria-labelledby="watch" className="space-y-4">
+          <HeadingSection
+            id="watch"
+            name="How can you watch Parliament?"
+            className={SECTION_HEADING_ROW_CLASS_NAME}
+            headingClassName={SECTION_HEADING_CLASS_NAME}
+          />
+          <p className="max-w-prose">
+            You can watch sittings live on the{' '}
+            <LinkExternal href={LIVESTREAM_URL}>
+              Ministry of Digital Development and Information&apos;s YouTube
+              channel
+            </LinkExternal>{' '}
+            or from the{' '}
+            <LinkExternal href={VISITING_URL}>public gallery</LinkExternal> in
+            Parliament House.{renderFootnoteMarker(8)}
           </p>
         </section>
 
@@ -514,6 +575,26 @@ export const Route = createFileRoute('/about/how-parliament-works')({
                   'asked senior officials from four ministries to explain spending problems and how they would fix them'
                 )}
                 .
+              </p>
+            </li>
+            <li id={getFootnoteId(6)}>
+              <p>
+                <LinkFootnoteBack noteId={getFootnoteId(6)} /> MPs must usually
+                send in questions at least seven full days before a sitting,
+                with exceptions for urgent questions.
+              </p>
+            </li>
+            <li id={getFootnoteId(7)}>
+              <p>
+                <LinkFootnoteBack noteId={getFootnoteId(7)} /> Parliament&apos;s
+                rules set the usual order. The Speaker can vary that order, and
+                Parliament can vote to change it.
+              </p>
+            </li>
+            <li id={getFootnoteId(8)}>
+              <p>
+                <LinkFootnoteBack noteId={getFootnoteId(8)} /> Some occasions,
+                such as the Opening of Parliament, are not open to the public.
               </p>
             </li>
           </ol>

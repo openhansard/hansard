@@ -1,4 +1,4 @@
-export const HOW_PARLIAMENT_WORKS_LAST_REVISED = '2026-12-25'
+export const HOW_PARLIAMENT_WORKS_LAST_REVISED = '2026-12-31'
 
 export const OFFICIAL_REPORTS_URL =
   'https://www.parliament.gov.sg/parliamentary-business/official-reports'
@@ -11,3 +11,7 @@ export const BILLS_INTRODUCED_URL =
 
 export const LEARNING_RESOURCES_URL =
   'https://www.parliament.gov.sg/visit-learn/educational-resources'
+
+export const LIVESTREAM_URL = 'https://www.youtube.com/@SingaporeMDDI'
+
+export const VISITING_URL = 'https://www.parliament.gov.sg/visit-learn/visiting'
