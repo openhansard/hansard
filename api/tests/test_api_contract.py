@@ -290,6 +290,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         f"{_PERSON_PUT_FORWARD_INTERFACES_FILE}::PersonPutForwardData",
     ),
     (
+        "PutForwardResultData",
+        f"{_PERSON_PUT_FORWARD_INTERFACES_FILE}::PutForwardResultData",
+    ),
+    (
         "PutForwardPersonData",
         f"{_PERSON_PUT_FORWARD_INTERFACES_FILE}::PutForwardPersonData",
     ),

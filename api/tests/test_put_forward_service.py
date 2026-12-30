@@ -4,13 +4,25 @@ from typing import Optional
 import pytest
 from sqlmodel import Session
 
+from database.amendment import Amendment
+from database.amendment_person import AmendmentPerson
 from database.bill import Bill
 from database.bill_report import BillReport
+from database.motion_result import MotionResult
 from database.person import Person
 from database.put_forward import PutForward
 from database.report import Report
 from database.speaker import Speaker
-from enums import BillReportRole, PutForwardKind, PutForwardRole, ReportType
+from enums import (
+    AmendmentOutcome,
+    AmendmentTarget,
+    BillReportRole,
+    MotionResultKind,
+    PutForwardKind,
+    PutForwardOutcome,
+    PutForwardRole,
+    ReportType,
+)
 from exceptions.person import PersonNotFoundException
 from schemas.put_forward import PersonPutForwardData
 from services import put_forward as put_forward_service
@@ -74,6 +86,59 @@ def _get_put_forward(
     )
 
 
+def _get_bill_amendment(
+    row_id: int,
+    report_key: str,
+    outcome: AmendmentOutcome,
+    outcome_ordinal: Optional[int],
+    person_id: Optional[int] = _BACKBENCHER_ID,
+) -> Amendment:
+    return Amendment(
+        id=row_id,
+        target=AmendmentTarget.BILL,
+        outcome=outcome,
+        outcome_text=f"{outcome.value} as printed",
+        ordinal=row_id,
+        outcome_ordinal=outcome_ordinal,
+        sprs_report_id=report_key + "#",
+        outcome_sprs_report_id=None if outcome_ordinal is None else report_key + "#",
+        speaker_id=None if person_id is None else _get_membership_id(person_id),
+    )
+
+
+def _get_motion_amendment(
+    row_id: int,
+    outcome: AmendmentOutcome,
+    person_id: int,
+    amends_id: Optional[int] = None,
+) -> Amendment:
+    return Amendment(
+        id=row_id,
+        target=AmendmentTarget.MOTION,
+        outcome=outcome,
+        ordinal=5,
+        outcome_ordinal=40,
+        motion_ordinal=1,
+        sprs_report_id="motion#",
+        outcome_sprs_report_id="motion-resumed#",
+        motion_sprs_report_id="motion#",
+        speaker_id=_get_membership_id(person_id),
+        amends_id=amends_id,
+    )
+
+
+def _get_motion_result(result: MotionResultKind) -> MotionResult:
+    return MotionResult(
+        id=1,
+        result=result,
+        result_text="Motion, as printed.",
+        ordinal=1,
+        result_ordinal=41,
+        sprs_report_id="motion#",
+        result_sprs_report_id="motion-resumed#",
+    )
+
+
 class _World:
     def __init__(self, monkeypatch: pytest.MonkeyPatch):
         self.reports = [
@@ -83,6 +148,7 @@ class _World:
             _get_report(4, "bill-second-b", datetime(2024, 4, 10)),
             _get_report(5, "motion", datetime(2023, 5, 10)),
             _get_report(6, "adjournment", datetime(2025, 6, 10)),
+            _get_report(7, "motion-resumed", datetime(2023, 5, 11)),
         ]
         self.bills = [
             Bill(
@@ -183,6 +249,9 @@ class _World:
                 _BACKBENCHER_ID,
             ),
         ]
+        self.amendments: list[Amendment] = []
+        self.amendment_people: list[AmendmentPerson] = []
+        self.motion_results: list[MotionResult] = []
         self.excluded_report_ids_passed: dict[str, list[int]] = {}
         self._monkeypatch = monkeypatch
         self._stub_reads()
@@ -318,6 +387,78 @@ class _World:
             def get_by_ids(self, bill_ids: list[int]) -> list[Bill]:
                 return [bill for bill in world.bills if bill.id in bill_ids]
 
+        class _FakeAmendment:
+            def __init__(self, session: Session):
+                pass
+
+            def get_all_by_membership_ids_excluding_report_ids(
+                self, membership_ids: list[int], excluded_report_ids: list[int]
+            ) -> list[Amendment]:
+                return [
+                    amendment
+                    for amendment in world.amendments
+                    if amendment.speaker_id in membership_ids
+                    and _get_report_row_id(amendment.sprs_report_id)
+                    not in excluded_report_ids
+                ]
+
+            def get_all_by_ids_excluding_report_ids(
+                self, amendment_ids: list[int], excluded_report_ids: list[int]
+            ) -> list[Amendment]:
+                return [
+                    amendment
+                    for amendment in world.amendments
+                    if amendment.id in amendment_ids
+                    and _get_report_row_id(amendment.sprs_report_id)
+                    not in excluded_report_ids
+                ]
+
+            def get_all_by_motion_sprs_report_ids_excluding_report_ids(
+                self, motion_sprs_report_ids: list[str], excluded_report_ids: list[int]
+            ) -> list[Amendment]:
+                return [
+                    amendment
+                    for amendment in world.amendments
+                    if amendment.motion_sprs_report_id in motion_sprs_report_ids
+                    and _get_report_row_id(amendment.sprs_report_id)
+                    not in excluded_report_ids
+                ]
+
+        class _FakeAmendmentPerson:
+            def __init__(self, session: Session):
+                pass
+
+            def get_all_by_membership_ids(
+                self, membership_ids: list[int]
+            ) -> list[AmendmentPerson]:
+                return [
+                    amendment_person
+                    for amendment_person in world.amendment_people
+                    if amendment_person.speaker_id in membership_ids
+                ]
+
+            def get_all_by_amendment_ids(
+                self, amendment_ids: list[int]
+            ) -> list[AmendmentPerson]:
+                return [
+                    amendment_person
+                    for amendment_person in world.amendment_people
+                    if amendment_person.amendment_id in amendment_ids
+                ]
+
+        class _FakeMotionResult:
+            def __init__(self, session: Session):
+                pass
+
+            def get_all_by_sprs_report_ids(
+                self, sprs_report_ids: list[str]
+            ) -> list[MotionResult]:
+                return [
+                    motion_result
+                    for motion_result in world.motion_results
+                    if motion_result.sprs_report_id in sprs_report_ids
+                ]
+
         monkeypatch = self._monkeypatch
         monkeypatch.setattr(put_forward_service, "CRUDPerson", _FakePerson)
         monkeypatch.setattr(put_forward_service, "CRUDMembership", _FakeMembership)
@@ -325,11 +466,42 @@ class _World:
         monkeypatch.setattr(put_forward_service, "CRUDReport", _FakeReport)
         monkeypatch.setattr(put_forward_service, "CRUDBillReport", _FakeBillReport)
         monkeypatch.setattr(put_forward_service, "CRUDBill", _FakeBill)
+        monkeypatch.setattr(put_forward_service, "CRUDAmendment", _FakeAmendment)
+        monkeypatch.setattr(
+            put_forward_service, "CRUDAmendmentPerson", _FakeAmendmentPerson
+        )
+        monkeypatch.setattr(put_forward_service, "CRUDMotionResult", _FakeMotionResult)
+
+    def add_amendment_person(
+        self, amendment_id: int, role: PutForwardRole, person_id: int
+    ) -> None:
+        self.amendment_people.append(
+            AmendmentPerson(
+                id=len(self.amendment_people) + 1,
+                role=role,
+                amendment_id=amendment_id,
+                speaker_id=_get_membership_id(person_id),
+            )
+        )
 
     def get_person_put_forward(self, person_id: int) -> list[PersonPutForwardData]:
         return put_forward_service.get_person_put_forward(
             person_id, Session()
         ).put_forward
+
+    def get_amendment_rows(self, person_id: int) -> list[PersonPutForwardData]:
+        return [
+            row
+            for row in self.get_person_put_forward(person_id)
+            if row.kind == PutForwardKind.AMENDMENT
+        ]
+
+    def get_motion_row(self, person_id: int) -> PersonPutForwardData:
+        return next(
+            row
+            for row in self.get_person_put_forward(person_id)
+            if row.kind == PutForwardKind.MOTION
+        )
 
 
 @pytest.fixture
@@ -466,3 +638,298 @@ def test_the_read_of_a_persons_rows_receives_the_taken_down_report_ids(
     world.get_person_put_forward(_BACKBENCHER_ID)
 
     assert world.excluded_report_ids_passed["by_membership_ids"] == [5, 6]
+
+
+def test_amendments_to_one_bill_make_one_row_across_its_sittings(
+    world: _World,
+) -> None:
+    world.amendments = [
+        _get_bill_amendment(1, "bill-first-a", AmendmentOutcome.WITHDRAWN, 30),
+        _get_bill_amendment(2, "bill-first-a", AmendmentOutcome.NEGATIVED, 20),
+        _get_bill_amendment(3, "bill-second-a", AmendmentOutcome.NEGATIVED, 10),
+    ]
+
+    rows = world.get_amendment_rows(_BACKBENCHER_ID)
+
+    assert [(row.title, row.report_slug) for row in rows] == [
+        ("Bill A", "bill-first-a")
+    ]
+    assert rows[0].sitting_date.isoformat() == "2024-01-10"
+    assert rows[0].last_sitting_date is not None
+    assert rows[0].last_sitting_date.isoformat() == "2024-02-10"
+    assert [
+        (result.outcome, result.report_slug, result.speech_ordinal, result.is_some)
+        for result in rows[0].results
+    ] == [
+        (PutForwardOutcome.NEGATIVED, "bill-first-a", 20, True),
+        (PutForwardOutcome.WITHDRAWN, "bill-first-a", 30, True),
+    ]
+
+
+def test_amendments_to_two_bills_make_two_rows(world: _World) -> None:
+    world.amendments = [
+        _get_bill_amendment(1, "bill-second-a", AmendmentOutcome.AGREED, 30),
+        _get_bill_amendment(2, "bill-second-b", AmendmentOutcome.AGREED, 30),
+    ]
+
+    rows = world.get_amendment_rows(_BACKBENCHER_ID)
+
+    assert [row.title for row in rows] == ["Bill B", "Bill A"]
+    assert [row.last_sitting_date for row in rows] == [None, None]
+
+
+def test_a_result_says_whether_it_covers_one_amendment_or_several(
+    world: _World,
+) -> None:
+    world.amendments = [
+        _get_bill_amendment(1, "bill-second-a", AmendmentOutcome.AGREED, 30),
+        _get_bill_amendment(2, "bill-second-a", AmendmentOutcome.AGREED, 30),
+        _get_bill_amendment(3, "bill-second-b", AmendmentOutcome.AGREED, 30),
+    ]
+
+    one_amendment_row, several_amendments_row = world.get_amendment_rows(
+        _BACKBENCHER_ID
+    )
+
+    assert [
+        (result.is_several, result.is_some)
+        for result in one_amendment_row.results + several_amendments_row.results
+    ] == [(False, False), (True, False)]
+
+
+def test_an_amendment_with_no_printed_outcome_links_to_its_own_line(
+    world: _World,
+) -> None:
+    world.amendments = [
+        _get_bill_amendment(7, "bill-second-a", AmendmentOutcome.NOT_MOVED, None)
+    ]
+
+    result = world.get_amendment_rows(_BACKBENCHER_ID)[0].results[0]
+
+    assert (result.report_slug, result.speech_ordinal) == ("bill-second-a", 7)
+
+
+def test_an_undecided_amendment_shows_as_agreed_where_the_record_implies_it(
+    world: _World,
+) -> None:
+    implied_amendment = _get_bill_amendment(
+        1, "bill-second-a", AmendmentOutcome.NO_DECISION, None
+    )
+    implied_amendment.implied_outcome = AmendmentOutcome.AGREED
+    implied_amendment.implied_outcome_text = "Clause 4, as amended, ordered to stand."
+    implied_amendment.implied_outcome_ordinal = 25
+    world.amendments = [
+        implied_amendment,
+        _get_bill_amendment(2, "bill-second-a", AmendmentOutcome.AGREED, 40),
+    ]
+
+    results = world.get_amendment_rows(_BACKBENCHER_ID)[0].results
+
+    assert [
+        (
+            result.outcome,
+            result.printed_text,
+            result.speech_ordinal,
+            result.is_some,
+            result.is_several,
+        )
+        for result in results
+    ] == [
+        (
+            PutForwardOutcome.AGREED,
+            "Clause 4, as amended, ordered to stand.",
+            25,
+            False,
+            True,
+        )
+    ]
+
+
+@pytest.mark.parametrize("outcome", [AmendmentOutcome.NO_DECISION, None])
+def test_an_amendment_with_no_known_outcome_gives_no_result(
+    world: _World, outcome: Optional[AmendmentOutcome]
+) -> None:
+    undecided_amendment = _get_bill_amendment(
+        1, "bill-second-a", AmendmentOutcome.NO_DECISION, None
+    )
+    undecided_amendment.outcome = outcome
+    world.amendments = [
+        undecided_amendment,
+        _get_bill_amendment(2, "bill-second-b", AmendmentOutcome.AGREED, 30),
+        _get_bill_amendment(3, "bill-second-a", AmendmentOutcome.AGREED, 40),
+    ]
+
+    other_row, row = world.get_amendment_rows(_BACKBENCHER_ID)
+
+    assert [(result.outcome, result.is_some) for result in row.results] == [
+        (PutForwardOutcome.AGREED, True)
+    ]
+    assert [result.is_some for result in other_row.results] == [False]
+
+
+def test_an_amendment_that_names_nobody_is_on_no_page(world: _World) -> None:
+    world.amendments = [
+        _get_bill_amendment(1, "bill-second-a", AmendmentOutcome.AGREED, 30, None)
+    ]
+
+    assert [
+        row
+        for person_id in _PERSON_NAMES
+        for row in world.get_amendment_rows(person_id)
+    ] == []
+
+
+def test_a_person_only_named_on_an_amendment_gets_its_mover(world: _World) -> None:
+    world.amendments = [
+        _get_bill_amendment(1, "bill-second-a", AmendmentOutcome.NEGATIVED, 30)
+    ]
+    world.add_amendment_person(1, PutForwardRole.ALSO_NAMED, _CO_SIGNER_ID)
+
+    named_row = world.get_amendment_rows(_CO_SIGNER_ID)[0]
+    mover_row = world.get_amendment_rows(_BACKBENCHER_ID)[0]
+
+    assert named_row.role == PutForwardRole.ALSO_NAMED
+    assert named_row.mover is not None
+    assert named_row.mover.person_name == _PERSON_NAMES[_BACKBENCHER_ID]
+    assert mover_row.role == PutForwardRole.MOVER
+    assert _get_names(mover_row.also_named) == ["Co Signer"]
+
+
+def test_an_amendment_moved_for_a_minister_is_the_ministers(world: _World) -> None:
+    amendment = _get_bill_amendment(
+        1, "bill-second-a", AmendmentOutcome.AGREED, 30, _MINISTER_ID
+    )
+    amendment.on_behalf_of = _ON_BEHALF_OF
+    world.amendments = [amendment]
+    world.add_amendment_person(1, PutForwardRole.STAND_IN, _STAND_IN_ID)
+
+    minister_row = world.get_amendment_rows(_MINISTER_ID)[0]
+    stand_in_row = world.get_amendment_rows(_STAND_IN_ID)[0]
+
+    assert (minister_row.role, minister_row.on_behalf_of) == (
+        PutForwardRole.MOVER,
+        None,
+    )
+    assert stand_in_row.role == PutForwardRole.STAND_IN
+    assert stand_in_row.minister is not None
+    assert stand_in_row.minister.person_name == _PERSON_NAMES[_MINISTER_ID]
+
+
+def test_an_amendment_moved_for_a_minister_stays_off_a_movers_own_row(
+    world: _World,
+) -> None:
+    world.amendments = [
+        _get_bill_amendment(
+            1, "bill-second-a", AmendmentOutcome.AGREED, 30, _MINISTER_ID
+        ),
+        _get_bill_amendment(
+            2, "bill-second-a", AmendmentOutcome.NEGATIVED, 40, _STAND_IN_ID
+        ),
+    ]
+    world.add_amendment_person(1, PutForwardRole.STAND_IN, _STAND_IN_ID)
+
+    rows = world.get_amendment_rows(_STAND_IN_ID)
+
+    assert [(row.role, [result.outcome for result in row.results]) for row in rows] == [
+        (PutForwardRole.MOVER, [PutForwardOutcome.NEGATIVED])
+    ]
+
+
+def test_a_motion_row_carries_its_result_and_who_amended_it(world: _World) -> None:
+    world.motion_results = [_get_motion_result(MotionResultKind.AGREED_AS_AMENDED)]
+    world.amendments = [
+        _get_motion_amendment(1, AmendmentOutcome.AGREED, _MINISTER_ID),
+        _get_motion_amendment(2, AmendmentOutcome.NEGATIVED, _CO_SIGNER_ID),
+        _get_motion_amendment(3, AmendmentOutcome.AGREED, _STAND_IN_ID, amends_id=1),
+    ]
+
+    mover_row = world.get_motion_row(_BACKBENCHER_ID)
+    named_row = world.get_motion_row(_OTHER_CO_SIGNER_ID)
+
+    for row in (mover_row, named_row):
+        assert [
+            (
+                result.outcome,
+                result.report_slug,
+                result.speech_ordinal,
+                result.sitting_date.isoformat(),
+            )
+            for result in row.results
+        ] == [(PutForwardOutcome.AGREED_AS_AMENDED, "motion-resumed", 41, "2023-05-11")]
+        assert _get_names(row.amended_by) == [_PERSON_NAMES[_MINISTER_ID]]
+
+
+@pytest.mark.parametrize("motion_result_kind", list(MotionResultKind))
+def test_every_motion_result_has_an_outcome_the_site_can_show(
+    world: _World, motion_result_kind: MotionResultKind
+) -> None:
+    world.motion_results = [_get_motion_result(motion_result_kind)]
+
+    results = world.get_motion_row(_BACKBENCHER_ID).results
+
+    assert [result.outcome.value for result in results] == [motion_result_kind.value]
+
+
+def test_a_motion_with_no_printed_result_has_no_results(world: _World) -> None:
+    row = world.get_motion_row(_BACKBENCHER_ID)
+
+    assert (row.results, row.amended_by) == ([], [])
+
+
+def test_a_motion_amendment_row_opens_the_debate_and_runs_to_its_decision(
+    world: _World,
+) -> None:
+    world.amendments = [
+        _get_motion_amendment(1, AmendmentOutcome.NEGATIVED, _MINISTER_ID)
+    ]
+
+    row = world.get_amendment_rows(_MINISTER_ID)[0]
+
+    assert (row.report_slug, row.results[0].report_slug) == ("motion", "motion-resumed")
+    assert row.last_sitting_date is not None
+    assert row.last_sitting_date.isoformat() == "2023-05-11"
+
+
+def test_an_amendment_to_an_amendment_joins_it_where_the_motion_has_no_row(
+    world: _World,
+) -> None:
+    first_amendment = _get_motion_amendment(1, AmendmentOutcome.AGREED, _MINISTER_ID)
+    second_amendment = _get_motion_amendment(
+        2, AmendmentOutcome.CANNOT_BE_MOVED, _MINISTER_ID, amends_id=1
+    )
+    second_amendment.sprs_report_id = "motion-resumed#"
+    for amendment in (first_amendment, second_amendment):
+        amendment.motion_sprs_report_id = None
+        amendment.motion_ordinal = None
+    world.amendments = [first_amendment, second_amendment]
+
+    [row] = world.get_amendment_rows(_MINISTER_ID)
+
+    assert row.report_slug == "motion"
+    assert [result.outcome for result in row.results] == [
+        PutForwardOutcome.AGREED,
+        PutForwardOutcome.CANNOT_BE_MOVED,
+    ]
+
+
+def test_a_result_printed_in_a_taken_down_report_is_left_out(world: _World) -> None:
+    world.motion_results = [_get_motion_result(MotionResultKind.NEGATIVED)]
+    world.amendments = [
+        _get_motion_amendment(1, AmendmentOutcome.NEGATIVED, _MINISTER_ID)
+    ]
+    world.take_down("motion-resumed")
+
+    amendment_row = world.get_amendment_rows(_MINISTER_ID)[0]
+
+    assert amendment_row.results == []
+    assert amendment_row.last_sitting_date is None
+    assert world.get_motion_row(_BACKBENCHER_ID).results == []
+
+
+def test_a_taken_down_debate_leaves_its_amendment_row_out(world: _World) -> None:
+    world.amendments = [
+        _get_bill_amendment(1, "bill-second-a", AmendmentOutcome.AGREED, 30)
+    ]
+    world.take_down("bill-second-a")
+
+    assert world.get_amendment_rows(_BACKBENCHER_ID) == []

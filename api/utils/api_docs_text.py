@@ -26,7 +26,7 @@ LIST_MINISTRY_REPORTS_DESCRIPTION = "Newest first. Includes written answers and 
 LIST_PERSON_BILLS_DESCRIPTION = (
     "Bills whose readings or budget debates the person spoke in."
 )
-LIST_PERSON_PUT_FORWARD_DESCRIPTION = "Bills, motions, adjournment matters and petitions the person put before the House, newest first. Includes motions the person was only named on."
+LIST_PERSON_PUT_FORWARD_DESCRIPTION = 'Bills, motions, amendments, adjournment matters and petitions the person put before the House, newest first. Includes motions and amendments the person was only named on. Amendments make one row for each Bill or motion. A row\'s `results` hold its outcome as the record prints it. An amendment with no printed decision counts as agreed where a later line says "as amended".'
 LIST_PERSON_DIVISIONS_DESCRIPTION = "Counted votes naming the person, newest first. `vote_choice` shows how the record lists them, including absent or paired on older lists. This list excludes votes where names are missing or do not add up to the printed counts. It uses Hansard's list when the Votes and Proceedings also names members."
 LIST_SITTINGS_DESCRIPTION = (
     "Set at least one of `parliament_number`, `assembly_election_year`, or `year`."

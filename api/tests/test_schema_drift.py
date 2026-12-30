@@ -5,6 +5,8 @@ from sqlmodel import Session, SQLModel, select
 from database.act import Act
 from database.act_history_entry import ActHistoryEntry
 from database.acts_supplement_entry import ActsSupplementEntry
+from database.amendment import Amendment
+from database.amendment_person import AmendmentPerson
 from database.attached_file import AttachedFile
 from database.attached_file_address_check import AttachedFileAddressCheck
 from database.attached_file_pointer import AttachedFilePointer
@@ -30,6 +32,7 @@ from database.minutes import Minutes
 from database.minutes_attendance_office import MinutesAttendanceOffice
 from database.minutes_division import MinutesDivision
 from database.minutes_recorded_dissent import MinutesRecordedDissent
+from database.motion_result import MotionResult
 from database.office_printed_range import OfficePrintedRange
 from database.office_title_ministry import OfficeTitleMinistry
 from database.party_affiliation import PartyAffiliation
@@ -69,6 +72,8 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         Act,
         ActHistoryEntry,
         ActsSupplementEntry,
+        Amendment,
+        AmendmentPerson,
         AttachedFile,
         AttachedFileAddressCheck,
         AttachedFilePointer,
@@ -93,6 +98,7 @@ pytestmark = [pytest.mark.database, pytest.mark.schema_drift]
         MinutesAttendanceOffice,
         MinutesDivision,
         MinutesRecordedDissent,
+        MotionResult,
         OfficePrintedRange,
         OfficeTitleMinistry,
         PartyAffiliation,

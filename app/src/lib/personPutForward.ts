@@ -1,12 +1,19 @@
 import type { LegislativeAssemblyData } from '@/api/parliaments/getAllParliaments'
-import type { PersonPutForwardData } from '@/api/people/getPersonPutForward'
-import { LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER } from '@/constants/constants'
+import type {
+  PersonPutForwardData,
+  PutForwardResultData,
+} from '@/api/people/getPersonPutForward'
+import {
+  LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER,
+  RANGE_SEPARATOR,
+} from '@/constants/constants'
 import { PUT_FORWARD_GROUP_ORDER } from '@/constants/putForward/constants'
 import {
   PutForwardGroup,
   PutForwardKind,
   PutForwardRole,
 } from '@/constants/putForward/enums'
+import { formatSittingDate } from '@/lib/format'
 import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
 import { getOfficeChartColumnKey } from '@/lib/officeChart'
 
@@ -21,7 +28,11 @@ export interface PutForwardParliamentGroup {
   runs: PutForwardRun[]
 }
 
-export function getPutForwardGroup(row: PersonPutForwardData): PutForwardGroup {
+export function getPutForwardGroup(
+  row: PersonPutForwardData
+): PutForwardGroup | null {
+  if (!Object.values(PutForwardKind).includes(row.kind)) return null
+  if (row.kind === PutForwardKind.AMENDMENT) return PutForwardGroup.AMENDMENT
   if (row.role === PutForwardRole.STAND_IN) {
     return row.kind === PutForwardKind.BILL
       ? PutForwardGroup.STAND_IN_BILL
@@ -89,6 +100,7 @@ export function groupPutForwardByParliament(
       ...group,
       runs: getRuns(groupRows),
     }))
+    .filter((group) => group.runs.length > 0)
 }
 
 export function getPutForwardAnchorId(
@@ -98,4 +110,19 @@ export function getPutForwardAnchorId(
   return legislativeAssemblyElectionYear === null
     ? `put-forward-parliament-${parliamentNumber}`
     : `put-forward-parliament-${parliamentNumber}-a${legislativeAssemblyElectionYear}`
+}
+
+// A browser can reuse an API answer for an hour, so the first hour after these
+// fields ship can pair the new code with an answer that lacks them.
+export function getPutForwardResults(
+  row: PersonPutForwardData
+): PutForwardResultData[] {
+  return row.results ?? []
+}
+
+export function formatPutForwardDate(row: PersonPutForwardData): string {
+  const lastSittingDate = row.last_sitting_date ?? null
+  return lastSittingDate === null
+    ? formatSittingDate(row.sitting_date)
+    : `${formatSittingDate(row.sitting_date)}${RANGE_SEPARATOR}${formatSittingDate(lastSittingDate)}`
 }

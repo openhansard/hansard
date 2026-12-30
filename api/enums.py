@@ -215,6 +215,7 @@ class BudgetLineFlag(StrEnum):
 class PutForwardKind(StrEnum):
     BILL = "BILL"
     MOTION = "MOTION"
+    AMENDMENT = "AMENDMENT"
     ADJOURNMENT_MATTER = "ADJOURNMENT_MATTER"
     LEAVE_MOTION = "LEAVE_MOTION"
     PETITION = "PETITION"
@@ -225,6 +226,43 @@ class PutForwardRole(StrEnum):
     ALSO_NAMED = "ALSO_NAMED"
     STAND_IN = "STAND_IN"
     SECOND_READING_MOVER = "SECOND_READING_MOVER"
+
+
+class PutForwardOutcome(StrEnum):
+    AGREED = "AGREED"
+    AGREED_AS_AMENDED = "AGREED_AS_AMENDED"
+    NEGATIVED = "NEGATIVED"
+    WITHDRAWN = "WITHDRAWN"
+    CANNOT_BE_MOVED = "CANNOT_BE_MOVED"
+    NOT_MOVED = "NOT_MOVED"
+    RESOLVED = "RESOLVED"
+    LAPSED = "LAPSED"
+    REFERRED = "REFERRED"
+
+
+class AmendmentTarget(StrEnum):
+    BILL = "BILL"
+    MOTION = "MOTION"
+
+
+class AmendmentOutcome(StrEnum):
+    AGREED = "AGREED"
+    NEGATIVED = "NEGATIVED"
+    WITHDRAWN = "WITHDRAWN"
+    CANNOT_BE_MOVED = "CANNOT_BE_MOVED"
+    NOT_MOVED = "NOT_MOVED"
+    NO_DECISION = "NO_DECISION"
+
+
+class MotionResultKind(StrEnum):
+    AGREED = "AGREED"
+    AGREED_AS_AMENDED = "AGREED_AS_AMENDED"
+    NEGATIVED = "NEGATIVED"
+    WITHDRAWN = "WITHDRAWN"
+    NOT_MOVED = "NOT_MOVED"
+    RESOLVED = "RESOLVED"
+    LAPSED = "LAPSED"
+    REFERRED = "REFERRED"
 
 
 class BillReportPart(StrEnum):

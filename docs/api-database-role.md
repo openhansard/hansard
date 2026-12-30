@@ -2,7 +2,7 @@
 
 [ADR 0001](adr/0001-read-only-api.md) requires the API to connect through a Postgres role that can only `SELECT`. Without it, the API's only guard is `default_transaction_read_only=on` in `api/database/engine.py`, which any statement can switch off. Run every SQL statement below by hand on the remote database with the owner role; the build never runs them.
 
-Every grant in this file is in place on production as of 11 December 2026, the Budget pages grant as of 24 December 2026, and the recorded dissents grant as of 26 December 2026. On a fresh database, follow this setup order: create the role, run the additional table grants, check the role, then point the API at it.
+Every grant in this file is in place on production as of 11 December 2026, the Budget pages grant as of 24 December 2026, the recorded dissents grant as of 26 December 2026, and the amendments and motion results grant as of 30 December 2026. On a fresh database, follow this setup order: create the role, run the additional table grants, check the role, then point the API at it.
 
 ## Create the role
 
@@ -59,6 +59,13 @@ Requires the scraper's `put_forward` migration. `GET /people/{person_id}/put-for
 GRANT SELECT ON put_forward TO hansard_api;
 ```
 Check as `hansard_api`: `SELECT count(*) FROM put_forward;` returns a row.
+
+### Amendments and motion results
+Requires the scraper's `amendment`, `amendment_person` and `motion_result` migration. `GET /people/{person_id}/put-forward` reads all three, and a database without a table or this grant fails the call and the person page's Put forward tab, so the grant runs before the deploy that reads them.
+```sql
+GRANT SELECT ON amendment, amendment_person, motion_result TO hansard_api;
+```
+Check as `hansard_api`: `SELECT count(*) FROM amendment;`, `SELECT count(*) FROM amendment_person;` and `SELECT count(*) FROM motion_result;` each return a row.
 
 ### Offices and minutes attendance
 Requires migration `e7b4c2a9f1d3` and the three `apply_*` scripts. `GET /offices/ministries`, `GET /offices/ministries/{ministry_slug}`, and `GET /people/{person_id}/printed-ranges` are live. Only the page previews read `report_participant`.

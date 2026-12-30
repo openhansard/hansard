@@ -1,8 +1,8 @@
 import { TextPutForwardNote } from '@/components/people/TextPutForwardNote'
 import { NUMBER_LOCALE, VISITED_LINK_CLASS_NAME } from '@/constants/constants'
 import { PUT_FORWARD_GROUP_LABELS } from '@/constants/putForward/constants'
-import { formatSittingDate } from '@/lib/format'
 import type { PutForwardRun } from '@/lib/personPutForward'
+import { formatPutForwardDate } from '@/lib/personPutForward'
 import { Link } from '@tanstack/react-router'
 
 interface ListPutForwardRunsProps {
@@ -29,7 +29,7 @@ export function ListPutForwardRuns({ runs }: ListPutForwardRunsProps) {
                   {row.title}
                 </Link>
                 <span className="text-muted-foreground ml-3">
-                  {formatSittingDate(row.sitting_date)}
+                  {formatPutForwardDate(row)}
                   <TextPutForwardNote row={row} />
                 </span>
               </li>
