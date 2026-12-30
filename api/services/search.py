@@ -30,6 +30,7 @@ from enums import (
     BillReportRole,
     BillStage,
     ReportType,
+    ReportTypeGroup,
     SearchEndpoint,
     SearchReportType,
     SearchSort,
@@ -43,8 +44,11 @@ from exceptions.search import (
 )
 from middleware.bill import get_bill_id_to_visible_bill
 from middleware.membership import get_membership_id_to_person
+from middleware.ministry_budget import get_ministry_budget_report_ids
 from middleware.ministry_page import (
+    MinistryPage,
     MinistryPageKind,
+    MinistryPageReading,
     get_ministry_page_by_slug,
     get_ministry_page_ministry_ids,
     get_ministry_page_reading,
@@ -70,6 +74,7 @@ from utils.bill_reading_label import get_bill_reading_label
 from utils.markdown_text import strip_markdown
 from utils.person_slug import get_person_slug
 from utils.phrase_masks import get_phrase_word_masks, is_phrase_masked
+from utils.report_link import is_parliamentary_question
 from utils.report_slug import get_report_id_candidates, get_report_slug
 from utils.search_query import (
     ReportSearchGroup,
@@ -221,24 +226,56 @@ def _get_act_report_ids(
     )
 
 
-def _get_validated_ministry_ids(ministry_slug: str, session: Session) -> list[int]:
-    ministry_page_reading = get_ministry_page_reading(session)
+def _get_validated_ministry_page(
+    ministry_slug: str, ministry_page_reading: MinistryPageReading
+) -> MinistryPage:
     try:
         ministry_page = get_ministry_page_by_slug(ministry_page_reading, ministry_slug)
     except OfficeMinistryNotFoundException:
         raise SearchMinistryNotFoundException
     if ministry_page.kind != MinistryPageKind.MINISTRY:
         raise SearchMinistryNotFoundException
-    return get_ministry_page_ministry_ids(ministry_page_reading, ministry_page)
+    return ministry_page
 
 
+def _is_budget_type(report_type: Optional[SearchReportType]) -> bool:
+    return (
+        report_type == ReportType.BUDGET
+        or report_type == ReportTypeGroup.BILLS_AND_BUDGET
+    )
+
+
+def _is_question_type(report_type: SearchReportType) -> bool:
+    return report_type == ReportTypeGroup.QUESTION or is_parliamentary_question(
+        report_type
+    )
+
+
+# NOTE: a Ministry search keeps the questions put to the ministry, and its Budget debates only when the chosen type covers the Budget (Royce, 31 December 2026), so a search with no type finds what it did before; no other type is matched to a ministry
 def _get_ministry_report_ids(
-    ministry_slug: str, excluded_report_ids: list[int], session: Session
+    ministry_slug: str,
+    report_type: Optional[SearchReportType],
+    excluded_report_ids: list[int],
+    session: Session,
 ) -> list[int]:
+    ministry_page_reading = get_ministry_page_reading(session)
+    ministry_page = _get_validated_ministry_page(ministry_slug, ministry_page_reading)
+    if _is_budget_type(report_type):
+        return sorted(
+            set(
+                get_ministry_budget_report_ids(
+                    ministry_page, ministry_page_reading, session
+                )
+            )
+            - set(excluded_report_ids)
+        )
+    if report_type is not None and not _is_question_type(report_type):
+        return []
     return CRUDReport(
         session
     ).get_all_ids_by_report_put_to_ministry_ids_excluding_report_ids(
-        _get_validated_ministry_ids(ministry_slug, session), excluded_report_ids
+        get_ministry_page_ministry_ids(ministry_page_reading, ministry_page),
+        excluded_report_ids,
     )
 
 
@@ -285,6 +322,7 @@ def _get_report_ids(
     report_slug: Optional[str],
     act_sso_code: Optional[str],
     ministry_slug: Optional[str],
+    report_type: Optional[SearchReportType],
     asked_by_person_id: Optional[int],
     excluded_report_ids: list[int],
     session: Session,
@@ -294,7 +332,7 @@ def _get_report_ids(
     )
     if ministry_slug is not None:
         ministry_report_ids = _get_ministry_report_ids(
-            ministry_slug, excluded_report_ids, session
+            ministry_slug, report_type, excluded_report_ids, session
         )
         report_ids = (
             ministry_report_ids
@@ -1176,6 +1214,7 @@ def search_speeches(
             report_slug,
             act_sso_code,
             ministry_slug,
+            report_type,
             asked_by_person_id,
             excluded_report_ids,
             session,
@@ -1345,7 +1384,9 @@ def search_reports(
         ministry_report_ids = (
             None
             if ministry_slug is None
-            else _get_ministry_report_ids(ministry_slug, excluded_report_ids, session)
+            else _get_ministry_report_ids(
+                ministry_slug, report_type, excluded_report_ids, session
+            )
         )
         reports = _get_reports(
             query,
@@ -2228,6 +2269,7 @@ def search_report_matches(
             None,
             act_sso_code,
             ministry_slug,
+            report_type,
             asked_by_person_id,
             excluded_report_ids,
             session,

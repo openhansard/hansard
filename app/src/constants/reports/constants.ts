@@ -363,6 +363,12 @@ export const POPOVER_SIDE_OFFSET = 6
 
 export const POPOVER_COLLISION_PADDING = 16
 
+export const QUESTION_REPORT_TYPES: ReportType[] = [
+  ReportType.ORAL_ANSWER,
+  ReportType.WRITTEN_ANSWER,
+  ReportType.WRITTEN_ANSWER_NA,
+]
+
 export const WHO_SPOKE_MIN_MEMBER_COUNT = 3
 // The xl breakpoint, from which the list sits beside the text
 export const WHO_SPOKE_COLUMN_QUERY = '(min-width: 80rem)'

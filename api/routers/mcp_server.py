@@ -257,7 +257,7 @@ ActFilterParameter = Annotated[
 MinistryFilterParameter = Annotated[
     Optional[MinistrySlug],
     Field(
-        description="Keeps the reports put to one ministry. The slug is the ministry's name in lower case with apostrophes dropped and hyphens between words, such as finance or prime-ministers-office."
+        description="Keeps the reports put to one ministry. The slug is the ministry's name in lower case with apostrophes dropped and hyphens between words, such as finance or prime-ministers-office. Matches questions put to that ministry, or its Budget debates when report_type is budget or bills-and-budget. Any other report_type that is not a question matches nothing."
     ),
 ]
 AskedByFilterParameter = Annotated[

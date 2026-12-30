@@ -2,9 +2,11 @@ import type { SpeechData } from '@/api/reports/getReport'
 import type { ReportLinkData } from '@/api/reports/getReportLinks'
 import {
   FOOT_REFERS_TO_LABEL,
+  QUESTION_REPORT_TYPES,
   REPORT_LINK_RELATION_LABELS,
 } from '@/constants/reports/constants'
-import { ReportLinkRelation, ReportType } from '@/constants/reports/enums'
+import type { ReportType } from '@/constants/reports/enums'
+import { ReportLinkRelation } from '@/constants/reports/enums'
 import { formatSittingDate } from '@/lib/format'
 import type { TranscriptSegment } from '@/lib/transcript'
 import { parseTranscriptInline } from '@/lib/transcript'
@@ -36,11 +38,6 @@ interface CitationRange {
   range: TranscriptLinkRange
 }
 
-const QUESTION_REPORT_TYPES: ReportType[] = [
-  ReportType.ORAL_ANSWER,
-  ReportType.WRITTEN_ANSWER,
-  ReportType.WRITTEN_ANSWER_NA,
-]
 const HEADER_LINK_RELATION_GROUPS: ReportLinkRelation[][] = [
   [ReportLinkRelation.CORRECTED_BY],
 ]

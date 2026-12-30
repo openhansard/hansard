@@ -55,6 +55,7 @@ import {
   NUMBER_LOCALE,
   PHONE_MEDIA_QUERY,
 } from '@/constants/constants'
+import { QUESTION_REPORT_TYPES } from '@/constants/reports/constants'
 import { ReportType, ReportTypeGroup } from '@/constants/reports/enums'
 import {
   JOINED_WORDS_NOTE,
@@ -127,7 +128,8 @@ function getSpeechesHeading(
   personName: string | undefined,
   constituency: string | undefined,
   actTitle: string | undefined,
-  ministryName: string | undefined
+  ministryName: string | undefined,
+  type: ReportTypeGroup | ReportType | undefined
 ): string {
   if (hasWords) return SPEECH_MATCHES_HEADING
   if (personName !== undefined) return `${SPEECHES_HEADING} by ${personName}`
@@ -138,7 +140,19 @@ function getSpeechesHeading(
     return `${SPEECHES_HEADING} in debates on ${actTitle}`
   }
   if (ministryName !== undefined) {
-    return `${SPEECHES_HEADING} in questions to ${ministryName}`
+    if (
+      type === ReportType.BUDGET ||
+      type === ReportTypeGroup.BILLS_AND_BUDGET
+    ) {
+      return `${SPEECHES_HEADING} in ${ministryName} Budget debates`
+    }
+    if (
+      type === undefined ||
+      type === ReportTypeGroup.QUESTION ||
+      QUESTION_REPORT_TYPES.some((questionType) => questionType === type)
+    ) {
+      return `${SPEECHES_HEADING} in questions to ${ministryName}`
+    }
   }
   return SPEECHES_HEADING
 }
@@ -268,7 +282,8 @@ export const Route = createFileRoute('/search')({
       personName,
       constituency,
       actTitle,
-      ministryName
+      ministryName,
+      type
     )
     const reportsHeading = hasWords ? REPORT_MATCHES_HEADING : REPORTS_HEADING
     useDocumentTitle(
