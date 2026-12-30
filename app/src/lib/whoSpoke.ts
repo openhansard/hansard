@@ -4,6 +4,7 @@ import { ReportType, SpeechKind } from '@/constants/reports/enums'
 
 export interface WhoSpokeEntry {
   ordinal: number
+  startOrdinal: number
   anchor: string
   speakerKey: string
   name: string
@@ -23,20 +24,35 @@ function getSpeakerKey(speech: SpeechData): string {
   return speech.person_slug === '' ? speech.speaker_label : speech.person_slug
 }
 
-// A turn runs until another Member speaks, whatever the presiding officer says in between
-function getFirstSpeechPerTurn(speeches: SpeechData[]): SpeechData[] {
-  const firstSpeeches: SpeechData[] = []
+interface SpeakingTurn {
+  firstSpeech: SpeechData
+  startOrdinal: number
+}
+
+// A turn runs until another Member speaks, whatever the presiding officer says in between. It starts at the subject headings right above its first paragraph, so a link to a heading opens on the Member who raised that subject. A line the archive could not classify may be a subject heading too, so it does not end the run of headings
+function getTurns(speeches: SpeechData[]): SpeakingTurn[] {
+  const turns: SpeakingTurn[] = []
   let previousKey = ''
+  let headingOrdinal: number | null = null
   for (const speech of speeches) {
-    if (speech.kind !== SpeechKind.SPEECH) continue
-    const key = getSpeakerKey(speech)
-    if (key === '' || PRESIDING_LABEL_PATTERN.test(speech.speaker_label))
+    if (speech.kind === SpeechKind.HEADING) {
+      headingOrdinal ??= speech.ordinal
       continue
-    if (key === previousKey) continue
-    previousKey = key
-    firstSpeeches.push(speech)
+    }
+    if (speech.kind === SpeechKind.UNCLASSIFIED) continue
+    const isSpeech = speech.kind === SpeechKind.SPEECH
+    if (isSpeech && PRESIDING_LABEL_PATTERN.test(speech.speaker_label)) continue
+    const key = isSpeech ? getSpeakerKey(speech) : ''
+    if (key !== '' && key !== previousKey) {
+      previousKey = key
+      turns.push({
+        firstSpeech: speech,
+        startOrdinal: headingOrdinal ?? speech.ordinal,
+      })
+    }
+    headingOrdinal = null
   }
-  return firstSpeeches
+  return turns
 }
 
 // An office label opens with the office, such as The Minister for Education (Mr Desmond Lee), or names the office the Member answers for, such as Mr Chan Chun Sing (for the Prime Minister). The presiding officer's labels don't count, so a Deputy Speaker who also speaks from their seat stays plain.
@@ -54,10 +70,11 @@ function getOfficeHolderKeys(speeches: SpeechData[]): Set<string> {
 // NOTE: one entry per turn, in order, each at the turn's first paragraph, so a Member who speaks again is listed again. Royce's ruling of 17 Dec 2026, replacing one entry per Member. The presiding officer is left out, and a speaker the archive could not link to a person, such as An hon. Member, appears as printed. Rows carry the name alone, with no constituency or office, because the record prints these on some of a Member's turns and not others, so one Member read as two people. Royce's ruling of 18 Dec 2026, replacing the 5 Dec rulings that offices always show and constituencies show when every Member has one. A Member the report prints under an office label on any turn is an office holder on every row, so the list can set their name in bold. Royce's ruling of 18 Dec 2026, inbox round 174 draft 6.
 export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
   const officeHolderKeys = getOfficeHolderKeys(speeches)
-  return getFirstSpeechPerTurn(speeches).map((speech) => {
+  return getTurns(speeches).map(({ firstSpeech: speech, startOrdinal }) => {
     const isLinked = speech.person_slug !== ''
     return {
       ordinal: speech.ordinal,
+      startOrdinal,
       anchor: speech.anchor,
       speakerKey: getSpeakerKey(speech),
       name: isLinked ? speech.person_name : speech.speaker_label,

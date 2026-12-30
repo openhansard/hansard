@@ -367,7 +367,7 @@ export const WHO_SPOKE_MIN_MEMBER_COUNT = 3
 // The xl breakpoint, from which the list sits beside the text
 export const WHO_SPOKE_COLUMN_QUERY = '(min-width: 80rem)'
 export const WHO_SPOKE_HIDDEN_STORAGE_KEY = 'who-spoke-hidden'
-// A speech counts as being read once its top passes this far down the screen
+// A turn counts as being read once the top of its first heading or paragraph passes this far down the screen
 export const WHO_SPOKE_READING_LINE_PX = 140
 // The share of the screen's height the list in the bar may take, as its max-h says
 export const WHO_SPOKE_BAR_LIST_SHARE = 0.4

@@ -68,6 +68,7 @@ describe('getWhoSpokeEntries', () => {
     expect(entries.slice(0, 2)).toEqual([
       {
         ordinal: 2,
+        startOrdinal: 2,
         anchor: 'anchor 2',
         speakerKey: 'pritam-singh',
         name: 'Pritam Singh',
@@ -76,12 +77,37 @@ describe('getWhoSpokeEntries', () => {
       },
       {
         ordinal: 4,
+        startOrdinal: 4,
         anchor: 'anchor 4',
         speakerKey: 'he-ting-ru',
         name: 'He Ting Ru',
         isLinked: true,
         isOfficeHolder: false,
       },
+    ])
+  })
+
+  it('starts a turn at the subject headings above it, past the presiding officer', () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(1, 'Ms He Ting Ru (Sengkang)', 'he-ting-ru', 'He Ting Ru'),
+      buildSpeech(2, '', '', '', SpeechKind.HEADING),
+      buildSpeech(3, 'The Chairman'),
+      buildSpeech(4, '', '', '', SpeechKind.HEADING),
+      buildSpeech(5, 'Mr Louis Ng (Nee Soon)', 'louis-ng', 'Louis Ng'),
+      buildSpeech(6, '', '', '', SpeechKind.HEADING),
+      buildSpeech(7, 'Mr Louis Ng (Nee Soon)', 'louis-ng', 'Louis Ng'),
+      buildSpeech(8, 'Ms He Ting Ru (Sengkang)', 'he-ting-ru', 'He Ting Ru'),
+      buildSpeech(9, '', '', '', SpeechKind.HEADING),
+      buildSpeech(10, '', '', '', SpeechKind.UNCLASSIFIED),
+      buildSpeech(11, 'Mr Louis Ng (Nee Soon)', 'louis-ng', 'Louis Ng'),
+    ])
+    expect(
+      entries.map(({ ordinal, startOrdinal }) => [ordinal, startOrdinal])
+    ).toEqual([
+      [1, 1],
+      [5, 2],
+      [8, 8],
+      [11, 9],
     ])
   })
 
@@ -119,6 +145,7 @@ describe('getWhoSpokeEntries', () => {
     ])
     expect(Object.keys(entries[0])).toEqual([
       'ordinal',
+      'startOrdinal',
       'anchor',
       'speakerKey',
       'name',
@@ -183,6 +210,7 @@ describe('getWhoSpokeEntries', () => {
     expect(entries).toEqual([
       {
         ordinal: 1,
+        startOrdinal: 1,
         anchor: 'anchor 1',
         speakerKey: 'An hon. Member',
         name: 'An hon. Member',

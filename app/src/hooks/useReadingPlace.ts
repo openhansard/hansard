@@ -28,11 +28,11 @@ export function useReadingPlace(
           list ? list.getBoundingClientRect().bottom + LINE_BELOW_LIST_PX : 0
         )
         const current = [...entries].reverse().find((entry) => {
-          const speech = document.getElementById(
-            buildSpeechAnchorId(entry.ordinal)
+          const start = document.getElementById(
+            buildSpeechAnchorId(entry.startOrdinal)
           )
           return (
-            speech !== null && speech.getBoundingClientRect().top <= readingLine
+            start !== null && start.getBoundingClientRect().top <= readingLine
           )
         })
         setCurrentOrdinal(current?.ordinal ?? null)
