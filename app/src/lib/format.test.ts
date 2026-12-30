@@ -18,6 +18,7 @@ import {
   formatSeatEventPeriodDate,
   formatSittingDate,
   formatSittingDayMonth,
+  formatStartTime,
   getNameListSeparator,
 } from '@/lib/format'
 import type { PartyAffiliationData } from '@/types/people/interfaces'
@@ -59,6 +60,18 @@ function joinNames(names: string[]): string {
     .map((name, index) => `${getNameListSeparator(index, names.length)}${name}`)
     .join('')
 }
+
+describe('formatStartTime', () => {
+  it.each([
+    ['12:00 noon', '12 noon'],
+    ['10:00 AM', '10 am'],
+    ['10:30 AM', '10.30 am'],
+    ['12:30 PM', '12.30 pm'],
+    ['01:30 PM', '1.30 pm'],
+  ])('writes %s as %s', (startTime, formattedStartTime) => {
+    expect(formatStartTime(startTime)).toBe(formattedStartTime)
+  })
+})
 
 describe('formatSittingDate', () => {
   it('writes day, full month name and year', () => {

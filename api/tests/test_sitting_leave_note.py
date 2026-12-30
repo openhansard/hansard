@@ -24,6 +24,7 @@ _GATE_SETTING_NAME = "is_leave_endpoints_enabled"
 _PRESENT_MEMBERSHIP_ID = 1
 _ABSENT_MEMBERSHIP_ID = 2
 _ABSENT_NAME = "Absent Member"
+_START_TIME = "10:30 AM"
 
 
 class _FakeSitting:
@@ -31,7 +32,12 @@ class _FakeSitting:
         pass
 
     def get_by_sitting_date(self, sitting_date_text: str) -> Sitting:
-        return Sitting(id=1, session_no=1, sitting_date=sitting_date_text)
+        return Sitting(
+            id=1,
+            session_no=1,
+            sitting_date=sitting_date_text,
+            start_time_str=_START_TIME,
+        )
 
 
 class _FakeReport:
@@ -217,6 +223,17 @@ def _get_name_to_leave_note() -> dict[str, Optional[dict[str, Any]]]:
         attendance["name"]: attendance["leave_note"]
         for attendance in response.json()["attendance"]
     }
+
+
+def test_a_sitting_gives_its_start_time_as_parliament_writes_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, _GATE_SETTING_NAME, False)
+    _set_sitting_reads(monkeypatch, None)
+
+    response = TestClient(app).get(_SITTING_PATH)
+
+    assert response.json()["start_time"] == _START_TIME
 
 
 def test_no_leave_table_is_read_and_every_note_is_null_while_the_setting_is_off(

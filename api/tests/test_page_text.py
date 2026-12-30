@@ -1107,6 +1107,7 @@ def test_a_sitting_page_links_each_report_of_the_sitting(
             volume_number=96,
             sitting_number=39,
             session_number=1,
+            start_time=None,
             previous_sitting_date=None,
             next_sitting_date=None,
             reports=[

@@ -25,10 +25,14 @@ const REPORT_RUN_LINE_WIDTHS = [
 ]
 
 interface SkeletonSittingProps {
+  hasStartTime: boolean
   canListMinutes: boolean
 }
 
-export function SkeletonSitting({ canListMinutes }: SkeletonSittingProps) {
+export function SkeletonSitting({
+  hasStartTime,
+  canListMinutes,
+}: SkeletonSittingProps) {
   return (
     <div className="min-h-screen max-w-[70ch] space-y-8">
       <SkeletonPageHeader
@@ -46,6 +50,11 @@ export function SkeletonSitting({ canListMinutes }: SkeletonSittingProps) {
         }
         description={
           <div className="flex flex-wrap gap-x-5">
+            {hasStartTime && (
+              <div className="basis-full">
+                <Skeleton className="my-0.5 h-5 w-36" />
+              </div>
+            )}
             <div
               className={cn('w-full', !canListMinutes && 'min-[32rem]:w-auto')}
             >

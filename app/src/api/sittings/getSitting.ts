@@ -47,6 +47,7 @@ export interface GetSittingResponse {
   volume_number: number
   sitting_number: number | null
   session_number: number | null
+  start_time: string | null
   previous_sitting_date: string | null
   next_sitting_date: string | null
   reports: SittingReportData[]

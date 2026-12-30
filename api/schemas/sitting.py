@@ -57,6 +57,7 @@ class GetSittingResponse(BaseModel):
     volume_number: int
     sitting_number: Optional[int]
     session_number: Optional[int]
+    start_time: Optional[str]
     previous_sitting_date: Optional[date]
     next_sitting_date: Optional[date]
     reports: list[SittingReportData]

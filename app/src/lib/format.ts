@@ -37,6 +37,15 @@ export function formatSittingDate(sittingDate: string): string {
   return format(parseISO(sittingDate), SITTING_DATE_FORMAT)
 }
 
+// Parliament writes a start time as "10:30 AM" or "12:00 noon"
+export function formatStartTime(startTime: string): string {
+  return startTime
+    .toLowerCase()
+    .replace(/^0/, '')
+    .replace(':00', '')
+    .replace(':', '.')
+}
+
 export function formatCalendarDate(date: Date): string {
   return format(date, SITTING_DATE_FORMAT)
 }

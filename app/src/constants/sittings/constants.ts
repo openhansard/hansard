@@ -21,6 +21,9 @@ export const LEAVE_SQUARE_CLASS_NAME = 'bg-attendance-leave'
 // The first day Parliament lists a Votes and Proceedings file online
 export const MINUTES_FIRST_SITTING = '2005-01-12'
 
+// The first sitting Parliament gives a start time for
+export const START_TIME_FIRST_SITTING = '2012-09-10'
+
 export const SITTINGS_FEED_PATH = '/sittings/feed.xml'
 
 export const SITTING_SEARCH_LINK_TEXT = 'Search this sitting'

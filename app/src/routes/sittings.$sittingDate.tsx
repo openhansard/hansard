@@ -29,13 +29,18 @@ import {
 import {
   MINUTES_FIRST_SITTING,
   SITTING_SEARCH_LINK_TEXT,
+  START_TIME_FIRST_SITTING,
 } from '@/constants/sittings/constants'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
   buildSittingAttachedFileNotes,
   canListAttachedFiles,
 } from '@/lib/attachedFiles'
-import { formatParliament, formatSittingDate } from '@/lib/format'
+import {
+  formatParliament,
+  formatSittingDate,
+  formatStartTime,
+} from '@/lib/format'
 import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
 import { buildLegislatureKey } from '@/lib/legislatureSeating'
 import { buildSittingRecordUrl } from '@/lib/officialRecord'
@@ -70,7 +75,14 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
       void refetch()
     }
 
-    if (isLoading) return <SkeletonSitting canListMinutes={canListMinutes} />
+    if (isLoading) {
+      return (
+        <SkeletonSitting
+          hasStartTime={sittingDate >= START_TIME_FIRST_SITTING}
+          canListMinutes={canListMinutes}
+        />
+      )
+    }
     if (isLoadingError && isNotFoundError(error)) {
       return (
         <NoticeNotFoundSitting
@@ -117,6 +129,11 @@ export const Route = createFileRoute('/sittings/$sittingDate')({
           title={`Sitting of ${formattedDate}`}
           description={
             <span className="print-source flex flex-wrap gap-x-5">
+              {data.start_time !== null && (
+                <span className="basis-full">
+                  Began at {formatStartTime(data.start_time)}
+                </span>
+              )}
               {/* The links get their own line, so the second one arrives without moving the first */}
               <span className={cn(canListMinutes && 'basis-full')}>
                 {formatCount(reportCount, 'report', 'reports')},{' '}

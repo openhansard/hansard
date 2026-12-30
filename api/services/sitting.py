@@ -418,6 +418,7 @@ def get_sitting(sitting_date: date, session: Session) -> GetSittingResponse:
         volume_number=reports[0].volume_number,
         sitting_number=max(sitting_numbers, default=None),
         session_number=sitting.session_no,
+        start_time=sitting.start_time_str,
         previous_sitting_date=_get_neighbour_sitting_date(
             CRUDReport(session).get_previous_sitting_date(sitting_datetime)
         ),
