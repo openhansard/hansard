@@ -125,7 +125,7 @@ import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 
 const EMPTY_TYPE_WITHOUT_MINISTRIES_DESCRIPTION =
-  'The Ministry filter only matches questions and Budget debates. Clear it, or change Type.'
+  'The Ministry filter only applies to questions and Budget debates. Clear Ministry or change Type.'
 
 function isBudgetType(type: SearchReportType): boolean {
   return type === ReportType.BUDGET || type === ReportTypeGroup.BILLS_AND_BUDGET
