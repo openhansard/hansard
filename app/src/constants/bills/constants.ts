@@ -10,6 +10,10 @@ export const THIRD_READING_CONTINUED_LABEL = 'Third reading continued'
 
 export const SELECT_COMMITTEE_REPORT_LABEL = 'Select Committee report'
 
+export const BILL_TIMELINE_LABEL = 'Bill timeline'
+
+export const DEBATE_TIMELINE_LABEL = 'Debate timeline'
+
 export const DEBATE_LABEL = 'Debate'
 
 export const DEBATE_CONTINUED_LABEL = 'Debate continued'

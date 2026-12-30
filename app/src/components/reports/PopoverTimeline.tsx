@@ -9,6 +9,7 @@ import { ListTimelineActs } from '@/components/reports/ListTimelineActs'
 import { ListTimelineReadings } from '@/components/reports/ListTimelineReadings'
 import { PopoverTimelineMenu } from '@/components/reports/PopoverTimelineMenu'
 import { RowTimelineAct } from '@/components/reports/RowTimelineAct'
+import { BILL_TIMELINE_LABEL } from '@/constants/bills/constants'
 import {
   findBillEntry,
   findTimelineAct,
@@ -53,7 +54,7 @@ export function PopoverTimeline({
   const leadAct = findTimelineAct(timelineBill)
   const otherActs = getTimelineOtherActs(timelineBill, leadAct)
   return (
-    <PopoverTimelineMenu align={align}>
+    <PopoverTimelineMenu label={BILL_TIMELINE_LABEL} align={align}>
       <ListTimelineReadings
         rows={getBillTimelineRows(bill)}
         reportSlug={reportSlug}

@@ -1,6 +1,7 @@
 import type { ReportDebateReportData } from '@/api/reports/getReport'
 import { ListTimelineReadings } from '@/components/reports/ListTimelineReadings'
 import { PopoverTimelineMenu } from '@/components/reports/PopoverTimelineMenu'
+import { DEBATE_TIMELINE_LABEL } from '@/constants/bills/constants'
 import { getDebateTimelineRows } from '@/lib/debateTimeline'
 
 interface PopoverTimelineDebateProps {
@@ -15,7 +16,7 @@ export function PopoverTimelineDebate({
   align,
 }: PopoverTimelineDebateProps) {
   return (
-    <PopoverTimelineMenu align={align}>
+    <PopoverTimelineMenu label={DEBATE_TIMELINE_LABEL} align={align}>
       <ListTimelineReadings
         rows={getDebateTimelineRows(debateReports)}
         reportSlug={reportSlug}
