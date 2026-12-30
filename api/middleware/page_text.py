@@ -62,6 +62,7 @@ from schemas.act import (
 from schemas.budget import (
     BudgetDebateData,
     BudgetHeadData,
+    BudgetHeadMinistryData,
     BudgetHeadSectionData,
     BudgetHeadSpeakerData,
     BudgetSubjectData,
@@ -146,6 +147,7 @@ from utils.law_name import get_law_name
 from utils.other_names import get_other_names_line
 from utils.page_address import (
     get_budget_head_path,
+    get_ministry_path,
     get_person_path,
     get_report_path,
     get_speech_path,
@@ -4180,6 +4182,8 @@ _BUDGET_HEAD_PATH = re.compile(
 )
 _BUDGET_HEAD_LINK_LABEL = "Debate overview"
 _BUDGET_HEAD_DATES_PREFIX = "Debated on "
+_BUDGET_HEAD_MINISTRY_LINK_TEMPLATE = "All {ministry} Budget debates"
+_BUDGET_HEAD_MINISTRY_LINK_SUFFIX = "?list=budget-debates#questions"
 _BUDGET_HEAD_SUBJECT_RAISERS_HEADING = "MPs who raised subjects"
 _BUDGET_HEAD_MEMBERS_HEADING = "Members who spoke"
 _BUDGET_HEAD_OFFICE_HOLDERS_HEADING = "Office holders who spoke"
@@ -4522,6 +4526,13 @@ def _get_budget_head_vote_lines(votes: list[BudgetVoteData]) -> list[str]:
     )
 
 
+def _get_budget_head_ministry_link_html(ministry: BudgetHeadMinistryData) -> str:
+    return _get_link_html(
+        f"{get_ministry_path(ministry.slug)}{_BUDGET_HEAD_MINISTRY_LINK_SUFFIX}",
+        _BUDGET_HEAD_MINISTRY_LINK_TEMPLATE.format(ministry=ministry.name),
+    )
+
+
 def _get_budget_head_html(budget_head: GetBudgetHeadResponse) -> str:
     head_text = _get_budget_heads_text([budget_head.head_printed])
     year_link_html = _get_link_html(
@@ -4535,6 +4546,10 @@ def _get_budget_head_html(budget_head: GetBudgetHeadResponse) -> str:
             f"<p>{year_link_html}</p>",
             f"<p>{escape(head_text)}</p>",
             f"<p>{_BUDGET_HEAD_DATES_PREFIX}{_get_budget_debate_links_html(budget_head.debates)}</p>",
+            *[
+                f"<p>{_get_budget_head_ministry_link_html(ministry)}</p>"
+                for ministry in budget_head.ministries
+            ],
             *_get_budget_list_lines(
                 _BUDGET_HEAD_SUBJECT_RAISERS_HEADING,
                 [

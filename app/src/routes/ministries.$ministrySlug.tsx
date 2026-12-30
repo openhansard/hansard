@@ -28,6 +28,7 @@ import {
   MINISTRY_BUDGET_DEBATES_LABEL,
   MINISTRY_QUESTIONS_HEADING,
   MINISTRY_REPORTS_HEADING,
+  MINISTRY_REPORTS_SECTION_ID,
   MINISTRY_SEARCH_LINK_TEXT,
   MINISTRY_TITLE_SUFFIX,
 } from '@/constants/ministries/constants'
@@ -211,10 +212,13 @@ export const Route = createFileRoute('/ministries/$ministrySlug')({
           <TextReportProblem title={data.name} />
         </div>
         {data.is_ministry_with_questions && (
-          <section aria-labelledby="questions" className="space-y-4">
+          <section
+            aria-labelledby={MINISTRY_REPORTS_SECTION_ID}
+            className="space-y-4"
+          >
             <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
               <HeadingSection
-                id="questions"
+                id={MINISTRY_REPORTS_SECTION_ID}
                 name={
                   hasTabs
                     ? MINISTRY_REPORTS_HEADING

@@ -21,10 +21,12 @@ from enums import (
 )
 from exceptions.budget import BudgetNotFoundException
 from middleware.membership import get_membership_id_to_person
+from middleware.ministry_budget import get_ministry_pages_by_budget_reports
 from middleware.takedown import get_taken_down_report_ids
 from schemas.budget import (
     BudgetDebateData,
     BudgetHeadData,
+    BudgetHeadMinistryData,
     BudgetHeadSectionData,
     BudgetHeadSpeakerData,
     BudgetOfficeHolderData,
@@ -847,6 +849,18 @@ def get_budget_head(
             (head.body_printed for head in heads if head.body_printed is not None),
             None,
         ),
+        ministries=[
+            BudgetHeadMinistryData(slug=ministry_page.slug, name=ministry_page.name)
+            for ministry_page in get_ministry_pages_by_budget_reports(
+                [
+                    budget_report
+                    for budget_report in head_debates
+                    if budget_report.head_code == stored_head_code
+                ],
+                sprs_report_id_to_report,
+                session,
+            )
+        ],
         debates=[
             _get_debate(sprs_report_id_to_report[budget_report.sprs_report_id])
             for budget_report in source_reports

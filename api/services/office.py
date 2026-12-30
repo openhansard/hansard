@@ -36,7 +36,10 @@ from exceptions.office import (
 )
 from exceptions.person import PersonNotFoundException
 from middleware.membership import get_membership_id_to_person
-from middleware.ministry_budget import get_ministry_page_slug_to_budget_heads
+from middleware.ministry_budget import (
+    fill_ministry_budget_heads_cache,
+    get_ministry_page_slug_to_budget_heads,
+)
 from middleware.ministry_page import (
     MinistryPage,
     MinistryPageKind,
@@ -1094,6 +1097,7 @@ def fill_ministry_caches(session: Session) -> None:
     global _cached_ministry_slug_to_ministry_response, _cached_all_ministries
     fill_ministry_page_reading_cache(session)
     ministry_page_reading = get_ministry_page_reading(session)
+    fill_ministry_budget_heads_cache(ministry_page_reading, session)
     ministry_ids_with_questions = get_ministry_ids_with_questions(session)
     ministry_page_slug_to_budget_heads = get_ministry_page_slug_to_budget_heads(
         ministry_page_reading, session

@@ -36,6 +36,8 @@ export const BUDGET_HEAD_DOCUMENT_TITLE_TEMPLATE =
 export const BUDGET_HEAD_DEFINITION =
   'One request for funds in the Budget, usually for a ministry, department, or other public body. Members often propose a small cut, such as $100, as a way to raise subjects before voting on the sum.'
 export const BUDGET_HEAD_LINK_LABEL = 'Debate overview'
+export const BUDGET_HEAD_MINISTRY_LINK_TEMPLATE =
+  'All {ministry} Budget debates'
 export const BUDGET_HEAD_DEBATED_TEMPLATE = 'Debated on {date}'
 export const BUDGET_SUBJECT_RAISERS_HEADING = 'MPs who raised subjects'
 export const BUDGET_MEMBERS_HEADING = 'Members who spoke'
@@ -63,6 +65,7 @@ export const BUDGET_HEADS_SLOT = '{heads}'
 export const BUDGET_READING_SLOT = '{reading}'
 export const BUDGET_DATE_SLOT = '{date}'
 export const BUDGET_BODY_SLOT = '{body}'
+export const BUDGET_MINISTRY_SLOT = '{ministry}'
 
 // The first Budget year whose head debates print the subjects MPs raised
 export const BUDGET_FIRST_SUBJECTS_YEAR = 2004

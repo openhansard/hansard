@@ -13,15 +13,17 @@ from middleware.budget_head_ministry import (
     get_budget_head_to_budget_head_ministry,
 )
 from middleware.ministry_page import (
+    MinistryPage,
     MinistryPageKind,
     MinistryPageReading,
     get_ministry_page_by_name_and_date,
+    get_ministry_page_reading,
 )
 from middleware.takedown import get_taken_down_report_ids
 from schemas.budget import BudgetDebateData
 from schemas.office import MinistryBudgetHeadData
 from utils.ministry_slug import get_ministry_slug
-from utils.report_slug import get_report_slug
+from utils.report_slug import get_report_id_candidates, get_report_slug
 
 # NOTE: from this year the heading of every ministry's head matches a ministry page. Before it, the estimates split one ministry over heads named for its departments and joined ministries under one name, so a hand-kept table gives each head's ministry
 _FIRST_FINANCIAL_YEAR_MATCHED_BY_NAME = 1977
@@ -35,6 +37,10 @@ _JOINED_MINISTRY_NAME_TO_MINISTRY_NAMES = {
 }
 _MINISTRY_PREFIX = re.compile(r"^ministry\s+of\s+(the\s+)?", re.IGNORECASE)
 _NO_TEXT = ""
+
+_cached_ministry_page_slug_to_budget_heads: Optional[
+    dict[str, list[MinistryBudgetHeadData]]
+] = None
 
 
 def _get_name_slug_to_ministry_name(
@@ -143,7 +149,51 @@ def _get_ministry_budget_head_data(
     )
 
 
-def get_ministry_page_slug_to_budget_heads(
+def _get_budget_head_ministry_pages(
+    budget_head: MinistryBudgetHeadData,
+    budget_head_ministry: Optional[BudgetHeadMinistry],
+    name_slug_to_ministry_name: dict[str, str],
+    ministry_page_reading: MinistryPageReading,
+) -> list[MinistryPage]:
+    # NOTE: the date decides between two ministries that held one name, as Communications and Information was Transport's name in 1990 and Digital Development and Information's from 2012
+    return [
+        get_ministry_page_by_name_and_date(
+            ministry_page_reading, ministry_name, budget_head.debates[0].sitting_date
+        )
+        for ministry_name in _get_ministry_names(
+            budget_head, budget_head_ministry, name_slug_to_ministry_name
+        )
+    ]
+
+
+# NOTE: the ministry pages that list this head's debates, so the head's page and the ministry's page link to each other
+def get_ministry_pages_by_budget_reports(
+    budget_reports: list[BudgetReport],
+    sprs_report_id_to_report: dict[str, Report],
+    session: Session,
+) -> list[MinistryPage]:
+    ministry_page_reading = get_ministry_page_reading(session)
+    name_slug_to_ministry_name = _get_name_slug_to_ministry_name(ministry_page_reading)
+    budget_head_to_budget_head_ministry = get_budget_head_to_budget_head_ministry()
+    return [
+        ministry_page
+        for head, head_budget_reports in _get_head_to_budget_reports(
+            budget_reports
+        ).items()
+        for ministry_page in _get_budget_head_ministry_pages(
+            _get_ministry_budget_head_data(
+                head_budget_reports,
+                budget_head_to_budget_head_ministry.get(head),
+                sprs_report_id_to_report,
+            ),
+            budget_head_to_budget_head_ministry.get(head),
+            name_slug_to_ministry_name,
+            ministry_page_reading,
+        )
+    ]
+
+
+def _get_uncached_ministry_page_slug_to_budget_heads(
     ministry_page_reading: MinistryPageReading, session: Session
 ) -> dict[str, list[MinistryBudgetHeadData]]:
     # NOTE: a vote on account is left out, as on a head's own page
@@ -168,16 +218,59 @@ def get_ministry_page_slug_to_budget_heads(
         budget_head = _get_ministry_budget_head_data(
             head_budget_reports, budget_head_ministry, sprs_report_id_to_report
         )
-        for ministry_name in _get_ministry_names(
-            budget_head, budget_head_ministry, name_slug_to_ministry_name
+        for ministry_page in _get_budget_head_ministry_pages(
+            budget_head,
+            budget_head_ministry,
+            name_slug_to_ministry_name,
+            ministry_page_reading,
         ):
-            # NOTE: the date decides between two ministries that held one name, as Communications and Information was Transport's name in 1990 and Digital Development and Information's from 2012
-            ministry_page = get_ministry_page_by_name_and_date(
-                ministry_page_reading,
-                ministry_name,
-                budget_head.debates[0].sitting_date,
-            )
             ministry_page_slug_to_budget_heads.setdefault(
                 ministry_page.slug, []
             ).append(budget_head)
     return ministry_page_slug_to_budget_heads
+
+
+def fill_ministry_budget_heads_cache(
+    ministry_page_reading: MinistryPageReading, session: Session
+) -> None:
+    global _cached_ministry_page_slug_to_budget_heads
+    _cached_ministry_page_slug_to_budget_heads = (
+        _get_uncached_ministry_page_slug_to_budget_heads(ministry_page_reading, session)
+    )
+
+
+def get_ministry_page_slug_to_budget_heads(
+    ministry_page_reading: MinistryPageReading, session: Session
+) -> dict[str, list[MinistryBudgetHeadData]]:
+    global _cached_ministry_page_slug_to_budget_heads
+    cached_ministry_page_slug_to_budget_heads = (
+        _cached_ministry_page_slug_to_budget_heads
+    )
+    if cached_ministry_page_slug_to_budget_heads is not None:
+        return cached_ministry_page_slug_to_budget_heads
+    uncached_ministry_page_slug_to_budget_heads = (
+        _get_uncached_ministry_page_slug_to_budget_heads(ministry_page_reading, session)
+    )
+    _cached_ministry_page_slug_to_budget_heads = (
+        uncached_ministry_page_slug_to_budget_heads
+    )
+    return uncached_ministry_page_slug_to_budget_heads
+
+
+# NOTE: the debates the ministry page's Budget debates tab lists
+def get_ministry_budget_report_ids(
+    ministry_page: MinistryPage,
+    ministry_page_reading: MinistryPageReading,
+    session: Session,
+) -> list[int]:
+    budget_heads = get_ministry_page_slug_to_budget_heads(
+        ministry_page_reading, session
+    ).get(ministry_page.slug, [])
+    return CRUDReport(session).get_all_ids_by_report_ids(
+        [
+            report_id
+            for budget_head in budget_heads
+            for debate in budget_head.debates
+            for report_id in get_report_id_candidates(debate.report_slug)
+        ]
+    )

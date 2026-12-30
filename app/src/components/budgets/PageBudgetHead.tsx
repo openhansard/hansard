@@ -22,7 +22,12 @@ import {
   BUDGET_DATE_SLOT,
   BUDGET_HEAD_DEBATED_TEMPLATE,
   BUDGET_HEAD_DEFINITION,
+  BUDGET_HEAD_MINISTRY_LINK_TEMPLATE,
+  BUDGET_MINISTRY_SLOT,
 } from '@/constants/budgets/constants'
+import { UNDERLINED_LINK_CLASS_NAME } from '@/constants/constants'
+import { MINISTRY_REPORTS_SECTION_ID } from '@/constants/ministries/constants'
+import { MinistryList } from '@/constants/ministries/enums'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import {
   formatBudgetHeadDocumentTitle,
@@ -31,6 +36,8 @@ import {
   getBudgetHeadName,
   isBudgetNotFoundError,
 } from '@/lib/budget'
+import { cn } from '@/lib/utils'
+import { Link } from '@tanstack/react-router'
 
 interface PageBudgetHeadProps {
   financialYear: number
@@ -59,19 +66,46 @@ export function PageBudgetHead({
     )
   }
 
+  // The row of a report's header, which holds its Debate overview link
   function renderDebates() {
-    if (head.data === undefined) return <Skeleton className="h-5 w-64" />
+    if (head.data === undefined) {
+      return (
+        <div className="flex flex-wrap gap-x-5">
+          <Skeleton className="h-5 w-48" />
+          <Skeleton className="h-5 w-64" />
+        </div>
+      )
+    }
     const [beforeDates, afterDates] =
       BUDGET_HEAD_DEBATED_TEMPLATE.split(BUDGET_DATE_SLOT)
+    // NOTE: API answers are cached for an hour, so just after a release one can arrive without ministries
+    const ministries = head.data.ministries ?? []
     return (
-      <p className="text-muted-foreground text-sm">
-        {beforeDates}
-        <TextBudgetDebateLinks
-          debates={head.data.debates}
-          rowName={`${name}, ${formatBudgetHeads([head.data.head_printed])}`}
-        />
-        {afterDates}
-      </p>
+      <div className="text-muted-foreground flex flex-wrap gap-x-5 text-sm">
+        <p>
+          {beforeDates}
+          <TextBudgetDebateLinks
+            debates={head.data.debates}
+            rowName={`${name}, ${formatBudgetHeads([head.data.head_printed])}`}
+          />
+          {afterDates}
+        </p>
+        {ministries.map((ministry) => (
+          <Link
+            key={ministry.slug}
+            to="/ministries/$ministrySlug"
+            params={{ ministrySlug: ministry.slug }}
+            search={{ list: MinistryList.BUDGET_DEBATES }}
+            hash={MINISTRY_REPORTS_SECTION_ID}
+            className={cn(UNDERLINED_LINK_CLASS_NAME, 'print:hidden')}
+          >
+            {BUDGET_HEAD_MINISTRY_LINK_TEMPLATE.replace(
+              BUDGET_MINISTRY_SLOT,
+              ministry.name
+            )}
+          </Link>
+        ))}
+      </div>
     )
   }
 

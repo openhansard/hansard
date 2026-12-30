@@ -37,6 +37,7 @@ from schemas.act import ActSummaryData, GetActResponse, GetAllActsResponse
 from schemas.budget import (
     BudgetDebateData,
     BudgetHeadData,
+    BudgetHeadMinistryData,
     BudgetHeadSectionData,
     BudgetHeadSpeakerData,
     BudgetOfficeHolderData,
@@ -3100,6 +3101,7 @@ def test_a_budget_head_page_carries_every_section_and_link(
         head_code="V",
         head_printed="V",
         body_printed="MINISTRY OF <TRADE>",
+        ministries=[BudgetHeadMinistryData(slug="trade", name="Trade & Industry")],
         debates=[
             BudgetDebateData(
                 report_slug=report_slug, sitting_date=date(2026, 3, sitting_day)
@@ -3175,6 +3177,7 @@ def test_a_budget_head_page_carries_every_section_and_link(
         '<p><a href="/budgets/2026">Budget 2026</a></p>',
         "<p>Head V</p>",
         '<p>Debated on <a href="/reports/budget-1">2 March 2026</a> and <a href="/reports/budget-3">3 March 2026</a></p>',
+        '<p><a href="/ministries/trade?list=budget-debates#questions">All Trade &amp; Industry Budget debates</a></p>',
         "<h2>MPs who raised subjects</h2>",
         "<ul>",
         '<li><a href="/people/7-tan-ah-kow">Tan Ah Kow</a><br><a href="/reports/budget-1?s=4&amp;q=trade+jobs">Trade &amp; jobs</a><br><a href="/reports/budget-3?s=2&amp;q=ports">Ports</a></li>',
@@ -3198,6 +3201,7 @@ def test_a_head_page_with_no_subjects_lists_who_spoke() -> None:
         head_code="13",
         head_printed="13",
         body_printed=None,
+        ministries=[],
         debates=[],
         subject_raisers=[],
         office_holders=[],

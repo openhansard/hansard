@@ -28,11 +28,17 @@ export interface BudgetVoteData {
   is_figure_misprinted: boolean
 }
 
+export interface BudgetHeadMinistryData {
+  slug: string
+  name: string
+}
+
 export interface GetBudgetHeadResponse {
   financial_year: number
   head_code: string
   head_printed: string
   body_printed: string | null
+  ministries: BudgetHeadMinistryData[]
   debates: BudgetDebateData[]
   subject_raisers: BudgetSubjectRaiserData[]
   office_holders: BudgetOfficeHolderData[]

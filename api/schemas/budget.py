@@ -100,11 +100,17 @@ class BudgetVoteData(BaseModel):
     is_figure_misprinted: bool
 
 
+class BudgetHeadMinistryData(BaseModel):
+    slug: str
+    name: str
+
+
 class GetBudgetHeadResponse(BaseModel):
     financial_year: int
     head_code: str
     head_printed: str
     body_printed: Optional[str]
+    ministries: list[BudgetHeadMinistryData]
     debates: list[BudgetDebateData]
     subject_raisers: list[BudgetSubjectRaiserData]
     office_holders: list[BudgetOfficeHolderData]

@@ -20,6 +20,8 @@ export const MINISTRY_SEARCH_LINK_TEXT = 'Search questions to this ministry'
 
 export const MINISTRY_QUESTIONS_HEADING = 'Questions'
 
+export const MINISTRY_REPORTS_SECTION_ID = 'questions'
+
 export const MINISTRY_REPORTS_HEADING = 'Reports'
 
 export const MINISTRY_BUDGET_DEBATES_LABEL = 'Budget debates'

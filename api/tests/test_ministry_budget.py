@@ -158,6 +158,9 @@ def _get_slug_to_heads(
         "get_taken_down_report_ids",
         lambda session: [_TAKEN_DOWN_REPORT_ID],
     )
+    monkeypatch.setattr(
+        ministry_budget, "_cached_ministry_page_slug_to_budget_heads", None
+    )
     return ministry_budget.get_ministry_page_slug_to_budget_heads(
         _get_reading(), Session()
     )
@@ -370,3 +373,46 @@ def test_a_year_of_several_heads_names_each_in_the_page_text() -> None:
         '<a href="/reports/budget-02">MINISTRY OF LAW</a>, '
         '<a href="/reports/budget-02">17 November 1964</a>'
     )
+
+
+@pytest.mark.parametrize(
+    ("financial_year", "body_printed", "head_code", "expected_slugs"),
+    [
+        (2026, "Ministry of National Development", "T", ["national-development"]),
+        (2026, "Parliament", "F", []),
+        (1966, None, "1101", ["law", "national-development"]),
+    ],
+)
+def test_a_head_has_the_pages_of_the_ministries_that_list_its_debates(
+    monkeypatch: pytest.MonkeyPatch,
+    financial_year: int,
+    body_printed: Optional[str],
+    head_code: str,
+    expected_slugs: list[str],
+) -> None:
+    budget_report = _get_budget_report(1, financial_year, body_printed, head_code)
+    slug_to_heads = _get_slug_to_heads(monkeypatch, [budget_report])
+    monkeypatch.setattr(
+        ministry_budget, "get_ministry_page_reading", lambda session: _get_reading()
+    )
+
+    ministry_pages = ministry_budget.get_ministry_pages_by_budget_reports(
+        [budget_report],
+        {
+            budget_report.sprs_report_id: Report(
+                id=1,
+                volume_number=1,
+                parliament_number=1,
+                sitting_date=datetime(financial_year, 3, 1),
+                speech_number=1,
+                title="BUDGET",
+                report_id=budget_report.sprs_report_id,
+                report_type=ReportType.BUDGET,
+                report_version="1",
+            )
+        },
+        Session(),
+    )
+
+    assert [ministry_page.slug for ministry_page in ministry_pages] == expected_slugs
+    assert sorted(slug_to_heads) == sorted(expected_slugs)

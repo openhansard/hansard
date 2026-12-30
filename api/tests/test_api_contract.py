@@ -438,6 +438,10 @@ _SCHEMA_NAME_AND_INTERFACE_KEY = (
         "BudgetSubjectRaiserData",
         f"{_BUDGET_HEAD_INTERFACES_FILE}::BudgetSubjectRaiserData",
     ),
+    (
+        "BudgetHeadMinistryData",
+        f"{_BUDGET_HEAD_INTERFACES_FILE}::BudgetHeadMinistryData",
+    ),
     ("BudgetHeadSpeakerData", f"{_BUDGET_HEAD_INTERFACES_FILE}::BudgetHeadSpeakerData"),
     ("BudgetSubjectData", f"{_BUDGET_HEAD_INTERFACES_FILE}::BudgetSubjectData"),
     (

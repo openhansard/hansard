@@ -219,6 +219,11 @@ def _patch_world(world: _World, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(budget_service, "CRUDBillStageLine", _FakeBillStageLine)
     monkeypatch.setattr(
         budget_service,
+        "get_ministry_pages_by_budget_reports",
+        lambda budget_reports, sprs_report_id_to_report, session: [],
+    )
+    monkeypatch.setattr(
+        budget_service,
         "get_taken_down_report_ids",
         lambda session: world.taken_down_report_ids,
     )
@@ -900,6 +905,7 @@ def test_a_head_page_lists_its_days_subjects_office_holders_and_sums(
         "head_code": "R",
         "head_printed": "R",
         "body_printed": "LAW",
+        "ministries": [],
         "debates": [
             {"report_slug": "first", "sitting_date": "2000-03-01"},
             {"report_slug": "second", "sitting_date": "2000-03-03"},
