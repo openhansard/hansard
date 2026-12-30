@@ -36,7 +36,7 @@ export function getDebateReportLabels(
   })
 }
 
-// NOTE: the API sends a debate's reports in the order the record prints them, so the rows are not sorted again: a sitting's reports share one date.
+// NOTE: the API sends a debate's reports in the order the record prints them, except that the part that opens a one-day debate comes first, so the rows are not sorted again: a sitting's reports share one date.
 export function getDebateTimelineRows(
   reports: ReportDebateReportData[]
 ): TimelineReading[] {

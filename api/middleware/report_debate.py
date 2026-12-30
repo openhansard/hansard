@@ -5,6 +5,7 @@ from sqlmodel import Session
 
 from crud.report import CRUDReport
 from crud.report_link import CRUDReportLink
+from crud.speech import CRUDSpeech
 from database.report import Report
 from enums import ReportLinkType
 from middleware.takedown import is_report_slug_taken_down
@@ -13,6 +14,7 @@ from utils.report_debate import (
     DEBATE_REPORT_TYPES,
     get_debate_title_key,
     is_debate_report,
+    is_debate_resumed_line,
 )
 
 
@@ -63,6 +65,30 @@ def _get_same_day_reports(
         if day_report.report_id not in report_id_to_member
         and (sitting_date, get_debate_title_key(day_report.title))
         in sitting_date_and_title_keys
+    ]
+
+
+# NOTE: the printed "Debate resumed." proves that a day's reports of one title are one debate. The part that opens the debate goes first, because the record's order can put it later, as on 15 February 2022
+def _get_debate_reports_of_one_day(
+    reports: list[Report], session: Session
+) -> Optional[list[Report]]:
+    if len(reports) == 1:
+        return None
+    resumed_report_ids = {
+        speech.report_id
+        for speech in CRUDSpeech(session).get_all_first_by_report_ids(
+            [report.id for report in reports]
+        )
+        if is_debate_resumed_line(speech.transcript)
+    }
+    opening_reports = [
+        report for report in reports if report.id not in resumed_report_ids
+    ]
+    if not resumed_report_ids or not opening_reports:
+        return None
+    return [
+        opening_reports[0],
+        *[report for report in reports if report.id != opening_reports[0].id],
     ]
 
 
@@ -132,7 +158,9 @@ def get_report_debate_reports(
         )
         reports_to_follow = [*new_members, *same_day_reports]
     if not is_linked:
-        return None
+        return _get_debate_reports_of_one_day(
+            list(report_id_to_member.values()), session
+        )
     return [
         day_report
         for sitting_date in sorted(day_to_reports)

@@ -6,11 +6,16 @@ from sqlmodel import Session
 
 from database.report import Report
 from database.report_link import ReportLink
+from database.speech import Speech
 from enums import ReportLinkType, ReportType
 from middleware import report_debate as report_debate_middleware
 from middleware import takedown
 from settings import settings
-from utils.report_debate import get_debate_title_key, is_debate_report
+from utils.report_debate import (
+    get_debate_title_key,
+    is_debate_report,
+    is_debate_resumed_line,
+)
 
 _REPORT_ID_SUFFIX = "#"
 _GATE_SETTING_NAME = "is_report_link_endpoints_enabled"
@@ -171,7 +176,28 @@ def _stub_reads(
     monkeypatch: pytest.MonkeyPatch,
     reports: list[Report],
     report_links: list[ReportLink],
+    resumed_slugs: tuple[str, ...] = (),
 ) -> None:
+    class _FakeSpeech:
+        def __init__(self, session: Session):
+            pass
+
+        def get_all_first_by_report_ids(self, report_ids: list[int]) -> list[Speech]:
+            return [
+                Speech(
+                    id=report.id,
+                    report_id=report.id,
+                    sitting_date=report.sitting_date,
+                    report_type=report.report_type,
+                    ordinal=1,
+                    transcript="Debate resumed."
+                    if report.report_id.removesuffix(_REPORT_ID_SUFFIX) in resumed_slugs
+                    else "Mr Speaker, I beg to move.",
+                )
+                for report in reports
+                if report.id in report_ids
+            ]
+
     class _FakeReport:
         def __init__(self, session: Session):
             pass
@@ -219,6 +245,7 @@ def _stub_reads(
 
     monkeypatch.setattr(report_debate_middleware, "CRUDReport", _FakeReport)
     monkeypatch.setattr(report_debate_middleware, "CRUDReportLink", _FakeReportLink)
+    monkeypatch.setattr(report_debate_middleware, "CRUDSpeech", _FakeSpeech)
     monkeypatch.setattr(takedown, "_TAKEN_DOWN_REPORT_SLUGS", [])
     monkeypatch.setattr(settings, _GATE_SETTING_NAME, True)
 
@@ -537,3 +564,55 @@ def test_a_debate_on_the_speech_that_opened_a_session_has_a_timeline(
     assert _get_debate_slugs(reports[5], reports) == expected_slugs
     assert _get_debate_slugs(reports[0], reports) is None
     assert _get_debate_slugs(reports[6], reports) is None
+
+
+@pytest.mark.parametrize(
+    ("transcript", "is_expected_resumed"),
+    [
+        ("Debate resumed.", True),
+        ("Debate resumed", True),
+        ("[_Debate resumed._]", True),
+        ("Debate resumed on Question.", False),
+        ("Order read for resumption of debate.", False),
+    ],
+)
+def test_only_the_line_debate_resumed_alone_marks_a_later_part(
+    transcript: str, is_expected_resumed: bool
+) -> None:
+    assert is_debate_resumed_line(transcript) is is_expected_resumed
+
+
+def test_a_motion_debated_in_parts_on_one_day_joins_them_with_the_opening_part_first(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    motion = ReportType.MOTION
+    title = "Committee of Privileges Report"
+    reports = [
+        _get_report("motion-1811", motion, title, "2022-02-15", 16, 2),
+        _get_report("motion-1809", motion, title, "2022-02-15", None, 1),
+        _get_report("motion-1813", motion, title, "2022-02-15", None, 3),
+        _get_report("other", motion, "Adjournment", "2022-02-15", None, 4),
+    ]
+    _stub_reads(monkeypatch, reports, [], ("motion-1811", "motion-1813"))
+
+    for report in reports[:3]:
+        assert _get_debate_slugs(report, reports) == [
+            "motion-1809",
+            "motion-1811",
+            "motion-1813",
+        ]
+    assert _get_debate_slugs(reports[3], reports) is None
+
+
+@pytest.mark.parametrize("resumed_slugs", [(), ("motion-1", "motion-2")])
+def test_two_motions_of_one_title_on_one_day_stay_apart_without_an_opening_and_a_resumed_part(
+    monkeypatch: pytest.MonkeyPatch, resumed_slugs: tuple[str, ...]
+) -> None:
+    motion = ReportType.MOTION
+    reports = [
+        _get_report("motion-1", motion, "Adjournment", "2026-05-06", 18, 1),
+        _get_report("motion-2", motion, "Adjournment", "2026-05-06", 20, 2),
+    ]
+    _stub_reads(monkeypatch, reports, [], resumed_slugs)
+
+    assert _get_debate_slugs(reports[0], reports) is None

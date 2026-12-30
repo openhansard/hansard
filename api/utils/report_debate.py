@@ -16,6 +16,7 @@ _APPENDIX_PREFIX_PATTERN = re.compile(
 )
 _NON_WORD_PATTERN = re.compile(r"[\W_]+")
 _SMALL_WORD_PATTERN = re.compile(r"\b(?:the|of)\b")
+_DEBATE_RESUMED_LINE_PATTERN = re.compile(r"[\W_]*debate resumed[\W_]*", re.IGNORECASE)
 _BUDGET_STATEMENT_TITLE_KEY = "annual budget statement"
 _BUDGET_STATEMENT_DEBATE_TITLE_KEY = "debate on annual budget statement"
 _OPENING_SPEECH_TITLE_KEY_PATTERN = re.compile(
@@ -31,6 +32,10 @@ def get_debate_title_key(title: str) -> str:
     if title_key == _BUDGET_STATEMENT_DEBATE_TITLE_KEY:
         return _BUDGET_STATEMENT_TITLE_KEY
     return title_key
+
+
+def is_debate_resumed_line(transcript: str) -> bool:
+    return _DEBATE_RESUMED_LINE_PATTERN.fullmatch(transcript) is not None
 
 
 def is_debate_report(report_type: str, title: str) -> bool:

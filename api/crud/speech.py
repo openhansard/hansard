@@ -384,6 +384,15 @@ class CRUDSpeech:
         )
         return list(self.session.exec(statement).all())
 
+    def get_all_first_by_report_ids(self, report_ids: list[int]) -> list[Speech]:
+        statement = (
+            select(Speech)
+            .where(col(Speech.report_id).in_(report_ids))
+            .distinct(col(Speech.report_id))
+            .order_by(col(Speech.report_id), col(Speech.ordinal))
+        )
+        return list(self.session.exec(statement).all())
+
     def get_first_by_report_id(self, report_id: int) -> Optional[Speech]:
         statement = (
             select(Speech)
