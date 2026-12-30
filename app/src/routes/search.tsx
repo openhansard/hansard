@@ -119,9 +119,24 @@ import {
   mapFilterToSearchValue,
   removeConstituencySuffix,
 } from '@/lib/utils'
+import type { SearchReportType } from '@/types/search/interfaces'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
+
+const EMPTY_TYPE_WITHOUT_MINISTRIES_DESCRIPTION =
+  'The Ministry filter only matches questions and Budget debates. Clear it, or change Type.'
+
+function isBudgetType(type: SearchReportType): boolean {
+  return type === ReportType.BUDGET || type === ReportTypeGroup.BILLS_AND_BUDGET
+}
+
+function isQuestionType(type: SearchReportType): boolean {
+  return (
+    type === ReportTypeGroup.QUESTION ||
+    QUESTION_REPORT_TYPES.some((questionType) => questionType === type)
+  )
+}
 
 function getSpeechesHeading(
   hasWords: boolean,
@@ -129,7 +144,7 @@ function getSpeechesHeading(
   constituency: string | undefined,
   actTitle: string | undefined,
   ministryName: string | undefined,
-  type: ReportTypeGroup | ReportType | undefined
+  type: SearchReportType | undefined
 ): string {
   if (hasWords) return SPEECH_MATCHES_HEADING
   if (personName !== undefined) return `${SPEECHES_HEADING} by ${personName}`
@@ -140,17 +155,10 @@ function getSpeechesHeading(
     return `${SPEECHES_HEADING} in debates on ${actTitle}`
   }
   if (ministryName !== undefined) {
-    if (
-      type === ReportType.BUDGET ||
-      type === ReportTypeGroup.BILLS_AND_BUDGET
-    ) {
+    if (type !== undefined && isBudgetType(type)) {
       return `${SPEECHES_HEADING} in ${ministryName} Budget debates`
     }
-    if (
-      type === undefined ||
-      type === ReportTypeGroup.QUESTION ||
-      QUESTION_REPORT_TYPES.some((questionType) => questionType === type)
-    ) {
+    if (type === undefined || isQuestionType(type)) {
       return `${SPEECHES_HEADING} in questions to ${ministryName}`
     }
   }
@@ -215,8 +223,17 @@ export const Route = createFileRoute('/search')({
     const chosenParliament = parliaments.data?.parliaments.find(
       (listedParliament) => listedParliament.parliament_number === parliament
     )
+    const isTypeWithoutMinistries =
+      hasMinistry &&
+      type !== undefined &&
+      !isBudgetType(type) &&
+      !isQuestionType(type)
+    const emptyDescription = isTypeWithoutMinistries
+      ? EMPTY_TYPE_WITHOUT_MINISTRIES_DESCRIPTION
+      : undefined
     const emptyNote =
       hasWords &&
+      !isTypeWithoutMinistries &&
       isSearchBeforeSpacedWords(to, chosenParliament?.last_sitting_date)
         ? JOINED_WORDS_NOTE
         : undefined
@@ -712,7 +729,10 @@ export const Route = createFileRoute('/search')({
             totalCount={firstPage.total_count}
             isTotalCapped={firstPage.is_total_capped}
             sortControl={renderSortControl()}
-            emptyAction={renderReportMatchesLink()}
+            emptyDescription={emptyDescription}
+            emptyAction={
+              isTypeWithoutMinistries ? undefined : renderReportMatchesLink()
+            }
             emptyNote={emptyNote}
           />
           <PaginationInfiniteScroll
@@ -827,6 +847,7 @@ export const Route = createFileRoute('/search')({
           isFetchingNextPage={reportMatches.isFetchingNextPage}
           isFetchNextPageError={reportMatches.isFetchNextPageError}
           onLoadMore={loadMoreReportMatches}
+          emptyDescription={emptyDescription}
           emptyNote={emptyNote}
         />
       )
