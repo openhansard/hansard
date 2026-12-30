@@ -388,6 +388,22 @@ export function isNotFoundError(error: Error | null): boolean {
   return error instanceof ApiError && error.status === HTTP_NOT_FOUND
 }
 
+// NOTE: a release renames the page code files, so a tab opened before it asks for names that are gone, and only a reload of the document reads the new ones. Chrome, Firefox and Safari each word the failed import() their own way
+const FAILED_IMPORT_MESSAGE_STARTS = [
+  'Failed to fetch dynamically imported module',
+  'error loading dynamically imported module',
+  'Importing a module script failed',
+]
+
+export function isFailedImportError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    FAILED_IMPORT_MESSAGE_STARTS.some((start) =>
+      error.message.startsWith(start)
+    )
+  )
+}
+
 export function isActNotFoundError(error: Error | null): boolean {
   if (!(error instanceof ApiError)) return false
   return hasApiErrorCode(error.body, ACT_NOT_FOUND_ERROR_CODE)

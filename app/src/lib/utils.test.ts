@@ -7,6 +7,7 @@ import {
   groupFootnoteFactsBySource,
   isActCodeMatch,
   isDateInRange,
+  isFailedImportError,
   isIsoDate,
   isSearchBusyError,
   isSearchRateLimitedError,
@@ -168,5 +169,22 @@ describe('isIsoDate', () => {
     expect(isIsoDate('2023-02-29')).toBe(false)
     expect(isIsoDate('2026-13-01')).toBe(false)
     expect(isIsoDate('2026-04-31')).toBe(false)
+  })
+})
+
+describe('isFailedImportError', () => {
+  it.each([
+    'Failed to fetch dynamically imported module: https://openhansard.sg/assets/people._personSlug-Pdtmv3sQ.js',
+    'error loading dynamically imported module: https://openhansard.sg/assets/people._personSlug-Pdtmv3sQ.js',
+    'Importing a module script failed.',
+  ])('spots a missing code file in %s', (message) => {
+    expect(isFailedImportError(new TypeError(message))).toBe(true)
+  })
+
+  it('leaves a failed API request to the retry in place', () => {
+    expect(isFailedImportError(new TypeError('Failed to fetch'))).toBe(false)
+    expect(isFailedImportError(new ApiError(503, {}, new Headers()))).toBe(
+      false
+    )
   })
 })
