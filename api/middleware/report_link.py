@@ -96,11 +96,12 @@ def _get_link_relation(
     report_link: ReportLink,
     viewed_report_id: str,
     report_id_to_report: dict[str, Report],
-) -> ReportLinkRelation:
+) -> Optional[ReportLinkRelation]:
     return get_report_link_relation(
         report_link.link_type,
-        report_link.source_report_id == viewed_report_id,
-        report_id_to_report[report_link.source_report_id].report_type,
+        viewed_report_id,
+        report_id_to_report[report_link.source_report_id],
+        report_id_to_report[report_link.target_report_id],
     )
 
 
@@ -113,12 +114,14 @@ def _get_linked_reports(
 ) -> list[LinkedReport]:
     linked_reports = [
         LinkedReport(
-            _get_link_relation(report_link, report_id, report_id_to_report),
+            relation,
             report_link,
             report_id_to_report[_get_other_report_id(report_link, report_id)],
             cited_report=None,
         )
         for report_link in viewed_links
+        if (relation := _get_link_relation(report_link, report_id, report_id_to_report))
+        is not None
     ]
     cited_report_correction_links = {
         _get_other_report_id(report_link, cited_report_id): LinkedReport(

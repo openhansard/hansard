@@ -21,6 +21,7 @@ _VIEWED_SLUG = "viewed-1"
 _OTHER_SLUG = "other-1"
 _REPORT_ID_SUFFIX = "#"
 _SITTING_DATE = datetime(1986, 3, 7)
+_LATER_SITTING_DATE = datetime(1986, 3, 10)
 _VIEWED_CITATION = "see the viewed report's citation"
 _OTHER_CITATION = "see the other report's citation"
 
@@ -240,6 +241,86 @@ def test_a_correction_printed_both_ways_returns_once_with_the_viewed_reports_cit
 
     assert len(links) == 1
     assert links[0].printed_citation == viewed_citation
+
+
+@pytest.mark.parametrize(
+    "printing_slugs",
+    [(_VIEWED_SLUG,), (_OTHER_SLUG,), (_VIEWED_SLUG, _OTHER_SLUG)],
+)
+@pytest.mark.parametrize(
+    ("corrected_type", "correcting_type", "correcting_sitting_date"),
+    [
+        (ReportType.CLARIFICATION, ReportType.WRITTEN_STATEMENT, _SITTING_DATE),
+        (ReportType.PERSONAL_EXPLANATION, ReportType.WRITTEN_STATEMENT, _SITTING_DATE),
+        (ReportType.CLARIFICATION, ReportType.CLARIFICATION, _LATER_SITTING_DATE),
+        (ReportType.WRITTEN_STATEMENT, ReportType.CLARIFICATION, _LATER_SITTING_DATE),
+    ],
+)
+def test_one_correction_report_correcting_another_reads_the_same_whichever_prints_the_link(
+    monkeypatch: pytest.MonkeyPatch,
+    corrected_type: ReportType,
+    correcting_type: ReportType,
+    correcting_sitting_date: datetime,
+    printing_slugs: tuple[str, ...],
+) -> None:
+    corrected_report = _get_report(_VIEWED_SLUG, corrected_type)
+    correcting_report = _get_report(
+        _OTHER_SLUG, correcting_type, correcting_sitting_date
+    )
+    slug_to_other_slug = {_VIEWED_SLUG: _OTHER_SLUG, _OTHER_SLUG: _VIEWED_SLUG}
+    _stub_reads(
+        monkeypatch,
+        [corrected_report, correcting_report],
+        [
+            _get_report_link(
+                printing_slug,
+                slug_to_other_slug[printing_slug],
+                ReportLinkType.CORRECTION,
+                _VIEWED_CITATION,
+            )
+            for printing_slug in printing_slugs
+        ],
+    )
+
+    assert [link.relation for link in _get_links()] == [ReportLinkRelation.CORRECTED_BY]
+    assert [link.relation for link in _get_links(_OTHER_SLUG)] == [
+        ReportLinkRelation.CORRECTS
+    ]
+
+
+@pytest.mark.parametrize(
+    ("is_printed_by_other", "other_relations"),
+    [(True, [ReportLinkRelation.REFERS_TO]), (False, [])],
+)
+@pytest.mark.parametrize(
+    ("viewed_type", "other_type"),
+    [
+        (ReportType.CLARIFICATION, ReportType.CLARIFICATION),
+        (ReportType.CLARIFICATION, ReportType.PERSONAL_EXPLANATION),
+        (ReportType.WRITTEN_STATEMENT, ReportType.WRITTEN_STATEMENT),
+    ],
+)
+def test_two_correction_reports_of_one_kind_on_one_sitting_claim_no_direction(
+    monkeypatch: pytest.MonkeyPatch,
+    viewed_type: ReportType,
+    other_type: ReportType,
+    is_printed_by_other: bool,
+    other_relations: list[ReportLinkRelation],
+) -> None:
+    viewed_link = _get_report_link(
+        _VIEWED_SLUG, _OTHER_SLUG, ReportLinkType.CORRECTION, _VIEWED_CITATION
+    )
+    other_link = _get_report_link(
+        _OTHER_SLUG, _VIEWED_SLUG, ReportLinkType.CORRECTION, _OTHER_CITATION
+    )
+    _stub_reads(
+        monkeypatch,
+        [_get_report(_VIEWED_SLUG, viewed_type), _get_report(_OTHER_SLUG, other_type)],
+        [viewed_link, other_link] if is_printed_by_other else [viewed_link],
+    )
+
+    assert [link.relation for link in _get_links()] == [ReportLinkRelation.REFERS_TO]
+    assert [link.relation for link in _get_links(_OTHER_SLUG)] == other_relations
 
 
 @pytest.mark.parametrize(
