@@ -27,3 +27,10 @@ def test_a_wildcard_search_asks_the_index_for_no_left_out_word(query: str) -> No
     assert "@@@" in index_condition
     assert "-housing" not in index_condition
     assert row_check and "-housing" in checked_query
+
+
+def test_a_dropped_wildcard_alternative_asks_for_no_positive_word() -> None:
+    statement = _get_match_statement('("IT" -housing) OR -tax*')
+
+    assert "@@@" in statement
+    assert _ROW_CHECK not in statement

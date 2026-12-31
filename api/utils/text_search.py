@@ -395,20 +395,28 @@ def _is_left_out_word_in_groups(groups: tuple[SearchQueryGroup, ...]) -> bool:
     )
 
 
+def _is_wildcard_word_in_groups(groups: tuple[SearchQueryGroup, ...]) -> bool:
+    return any(term.is_wildcard for group in groups for term in group.terms)
+
+
 def _get_index_match(
     query: str, tsv_column: ColumnElement, groups: tuple[SearchQueryGroup, ...]
 ) -> ColumnElement:
-    is_wildcard_searched = is_wildcard_word_in_query(query)
-    if not is_wildcard_searched or not (
+    # NOTE: the groups and not the query say whether a wildcard is searched, because an alternative that only leaves words out is dropped, and ("IT" -housing) OR -tax* has no positive word the index holds
+    if not _is_wildcard_word_in_groups(groups) or not (
         is_distance_checked_in_query(query) or _is_left_out_word_in_groups(groups)
     ):
-        return tsv_column.op(_get_match_operator(is_wildcard_searched))(
+        return tsv_column.op(_get_match_operator(is_wildcard_word_in_query(query)))(
             get_match_tsquery(query)
         )
     # NOTE: the index is asked for each positive word once and the whole query is checked row by row, because a stop word beside a left-out word leaves only the exclusion, which nearly every row passes, and a distance repeats both words for every gap and order, and the GIN index reads every copy of a prefix, seconds for two common ones
+    # NOTE: the positive words are checked with their distances too, or (of -tax) OR (police /s medi*) would match a row that holds police and medical far apart, which passes the first alternative as !tax
     return and_(
         tsv_column.op(_PREFIX_MATCH_OPERATOR)(_get_words_tsquery(groups)),
-        func.ts_match_vq(tsv_column, get_match_tsquery(query)),
+        func.ts_match_vq(
+            tsv_column,
+            _get_positive_match_tsquery(groups).op("&&")(get_match_tsquery(query)),
+        ),
     )
 
 
