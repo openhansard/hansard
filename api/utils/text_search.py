@@ -389,14 +389,23 @@ def _get_match_operator(is_wildcard_searched: bool) -> str:
     return _MATCH_OPERATOR
 
 
+def _is_left_out_word_in_groups(groups: tuple[SearchQueryGroup, ...]) -> bool:
+    return _is_negated_proximity_in_groups(groups) or any(
+        term.is_excluded for group in groups for term in group.terms
+    )
+
+
 def _get_index_match(
     query: str, tsv_column: ColumnElement, groups: tuple[SearchQueryGroup, ...]
 ) -> ColumnElement:
-    if not is_wildcard_word_in_query(query) or not is_distance_checked_in_query(query):
-        return tsv_column.op(_get_match_operator(is_wildcard_word_in_query(query)))(
+    is_wildcard_searched = is_wildcard_word_in_query(query)
+    if not is_wildcard_searched or not (
+        is_distance_checked_in_query(query) or _is_left_out_word_in_groups(groups)
+    ):
+        return tsv_column.op(_get_match_operator(is_wildcard_searched))(
             get_match_tsquery(query)
         )
-    # NOTE: a distance repeats both words for every gap and order, and the GIN index reads every copy of a prefix, seconds for two common ones; it is asked for each word once, and the distance is checked row by row
+    # NOTE: the index is asked for each positive word once and the whole query is checked row by row, because a stop word beside a left-out word leaves only the exclusion, which nearly every row passes, and a distance repeats both words for every gap and order, and the GIN index reads every copy of a prefix, seconds for two common ones
     return and_(
         tsv_column.op(_PREFIX_MATCH_OPERATOR)(_get_words_tsquery(groups)),
         func.ts_match_vq(tsv_column, get_match_tsquery(query)),

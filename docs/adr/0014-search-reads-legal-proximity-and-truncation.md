@@ -37,5 +37,5 @@ A tsquery that may hold a prefix is now written `@@@`, Postgres's older name for
 Read from the GIN index alone, two kinds of search would have got much slower, so they are read differently.
 
 - A wildcard with a date or a Parliament filters on the report's date, which is the speech's own on every row. A date on the speech made Postgres read the whole rum date index for the date alone, about 0.8 s a statement.
-- A wildcard beside a distance asks the index for each word once and checks the distance row by row. A distance repeats both words for every gap and order, and GIN reads every copy of a prefix, about 3 s a statement for `con! /3 pro!`.
+- A wildcard beside a distance or a left-out word asks the index for each positive word once and checks the whole query row by row. A left-out word needs this because a stop word beside it leaves only the exclusion (`the -housing -tax*`), which nearly every row passes. A distance repeats both words for every gap and order, and GIN reads every copy of a prefix, about 3 s a statement for `con! /3 pro!`.
 
