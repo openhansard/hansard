@@ -230,7 +230,8 @@ def _is_dated_by_report(
     )
 
 
-def _get_query_filters(
+def _get_query_filtered(
+    statement: Select,
     query: str,
     parliament_number: Optional[int],
     date_from: Optional[date],
@@ -241,11 +242,12 @@ def _get_query_filters(
     excluded_speaker_patterns: tuple[str, ...],
     excluded_report_ids: list[int],
     report_ids: Optional[list[int]],
-) -> list[ColumnElement]:
+) -> Select:
     filters = [get_match_filter(query, Speech.transcript_tsv, Speech.transcript)]
     if parliament_number is not None:
         filters.append(Report.parliament_number == parliament_number)
-    if _is_dated_by_report(query, date_from, date_to):
+    is_dated_by_report = _is_dated_by_report(query, date_from, date_to)
+    if is_dated_by_report:
         filters.extend(
             _get_report_filters(None, date_from, date_to, report_type, [], None)
         )
@@ -261,7 +263,9 @@ def _get_query_filters(
         filters.append(Speech.report_id.not_in(excluded_report_ids))
     if report_ids is not None:
         filters.append(Speech.report_id.in_(report_ids))
-    return filters
+    return _get_with_report_required(
+        statement, parliament_number is not None or is_dated_by_report
+    ).where(*filters)
 
 
 def _get_relevance_distance(
@@ -635,7 +639,8 @@ class CRUDSpeech:
             sitting_date_filters.append(
                 _get_sitting_year_filter(first_day.year, last_day.year)
             )
-        query_filters = _get_query_filters(
+        matches = _get_query_filtered(
+            select(Speech),
             query,
             filtered_parliament_number,
             date_from,
@@ -646,27 +651,16 @@ class CRUDSpeech:
             excluded_speaker_patterns,
             excluded_report_ids,
             report_ids,
-        )
-        query_filters.extend(sitting_date_filters)
+        ).where(*sitting_date_filters)
         # NOTE: only a date-index order gets the Parliament's date range from a subquery, because the rum index reads a range but not a Parliament, and the range made a relevance search read 25 times the buffers
         if parliament_number is not None and is_date_index_ordered:
-            query_filters.extend(
-                _get_parliament_sitting_date_filters(parliament_number)
+            matches = matches.where(
+                *_get_parliament_sitting_date_filters(parliament_number)
             )
         speech_ordering = _get_speech_ordering(
             sort, rank_tsquery, is_ranked_after_filtering, is_date_index_ordered
         )
-        statement = (
-            _get_with_report_required(
-                select(Speech),
-                filtered_parliament_number is not None
-                or _is_dated_by_report(query, date_from, date_to),
-            )
-            .where(*query_filters)
-            .order_by(*speech_ordering)
-            .limit(limit)
-            .offset(offset)
-        )
+        statement = matches.order_by(*speech_ordering).limit(limit).offset(offset)
         if is_index_walked:
             return self._get_all_walking_index(statement)
         return list(self.session.exec(statement).all())
@@ -770,7 +764,8 @@ class CRUDSpeech:
         is_planned_for_every_match: bool,
         is_index_walked: bool,
     ) -> int:
-        query_filters = _get_query_filters(
+        matching_ids = _get_query_filtered(
+            select(Speech.id),
             query,
             parliament_number,
             date_from,
@@ -784,14 +779,9 @@ class CRUDSpeech:
         )
         # NOTE: the count reads the Parliament's date range too, so the rum index on transcript_tsv and sitting_date reads only that span instead of every match; not for a wildcard word, which no rum index matches, so the range would read the whole date index
         if parliament_number is not None and not is_wildcard_word_in_query(query):
-            query_filters.extend(
-                _get_parliament_sitting_date_filters(parliament_number)
+            matching_ids = matching_ids.where(
+                *_get_parliament_sitting_date_filters(parliament_number)
             )
-        matching_ids = _get_with_report_required(
-            select(Speech.id),
-            parliament_number is not None
-            or _is_dated_by_report(query, date_from, date_to),
-        ).where(*query_filters)
         if is_planned_for_every_match:
             # NOTE: materialized, so Postgres plans to find every match and still stops at the limit; planned for the limit, it walked every match of the word looking for the few in the report list, and housing under Health read 61,800 buffers instead of 2,700; not for every count, because it reads the whole index entry of each word first, which cost a list of 16 words about 0.6 s
             query_matches = matching_ids.cte("query_match").prefix_with("MATERIALIZED")
@@ -889,28 +879,19 @@ class CRUDSpeech:
         excluded_report_ids: list[int],
         report_ids: list[int],
     ) -> dict[int, int]:
-        statement = (
-            _get_with_report_required(
-                select(Speech.report_id, func.count()),
-                parliament_number is not None
-                or _is_dated_by_report(query, date_from, date_to),
-            )
-            .where(
-                *_get_query_filters(
-                    query,
-                    parliament_number,
-                    date_from,
-                    date_to,
-                    report_type,
-                    membership_ids,
-                    location_name,
-                    excluded_speaker_patterns,
-                    excluded_report_ids,
-                    report_ids,
-                )
-            )
-            .group_by(Speech.report_id)
-        )
+        statement = _get_query_filtered(
+            select(Speech.report_id, func.count()),
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            location_name,
+            excluded_speaker_patterns,
+            excluded_report_ids,
+            report_ids,
+        ).group_by(col(Speech.report_id))
         rows = self.session.exec(statement).all()
         return {report_id: speech_count for report_id, speech_count in rows}
 
@@ -938,28 +919,19 @@ class CRUDSpeech:
             .over(partition_by=col(Speech.report_id), order_by=speech_ordering)
             .label("position")
         )
-        first_speeches = (
-            _get_with_report_required(
-                select(Speech.id, position),
-                parliament_number is not None
-                or _is_dated_by_report(query, date_from, date_to),
-            )
-            .where(
-                *_get_query_filters(
-                    query,
-                    parliament_number,
-                    date_from,
-                    date_to,
-                    report_type,
-                    membership_ids,
-                    location_name,
-                    excluded_speaker_patterns,
-                    excluded_report_ids,
-                    report_ids,
-                )
-            )
-            .subquery()
-        )
+        first_speeches = _get_query_filtered(
+            select(Speech.id, position),
+            query,
+            parliament_number,
+            date_from,
+            date_to,
+            report_type,
+            membership_ids,
+            location_name,
+            excluded_speaker_patterns,
+            excluded_report_ids,
+            report_ids,
+        ).subquery()
         statement = (
             select(Speech)
             .join(first_speeches, first_speeches.c.id == Speech.id)
@@ -980,7 +952,8 @@ class CRUDSpeech:
         sort: SearchSort,
         limit: int,
     ) -> list[Speech]:
-        query_filters = _get_query_filters(
+        matching_ids = _get_query_filtered(
+            select(Speech.id),
             query,
             parliament_number,
             date_from,
@@ -994,15 +967,10 @@ class CRUDSpeech:
         )
         # NOTE: the Parliament's date range too, as the count has it, so the rum index on transcript_tsv and sitting_date reads only that span; not by relevance, where that index cannot test the phrase and read 18,484 pages for minister is the minister in the 14th Parliament against 1,376 for the whole record
         if parliament_number is not None and sort != SearchSort.RELEVANCE:
-            query_filters.extend(
-                _get_parliament_sitting_date_filters(parliament_number)
+            matching_ids = matching_ids.where(
+                *_get_parliament_sitting_date_filters(parliament_number)
             )
-        limited_speech_ids = (
-            _get_with_report_required(select(Speech.id), parliament_number is not None)
-            .where(*query_filters)
-            .limit(limit)
-            .subquery()
-        )
+        limited_speech_ids = matching_ids.limit(limit).subquery()
         statement = (
             select(Speech)
             .join(limited_speech_ids, limited_speech_ids.c.id == Speech.id)
