@@ -33,6 +33,10 @@ def _get_kept_report_slug(report_slug: str) -> str:
         return "#017_20031016_S0004_T0001.html-"
     if report_slug == "00004813-WA.00004021-WA_1":
         return "00075687-WA.00074528-ZZ_1"
+    if report_slug == "bill-intro-1318":
+        return "budget-1318"
+    if report_slug == "ministerial-statement-1902":
+        return "clarification-1902"
     return report_slug
 
 
