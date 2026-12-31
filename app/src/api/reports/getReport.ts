@@ -108,6 +108,8 @@ export interface ReportDebateReportData {
   sitting_date: string
   title: string
   report_type: ReportType
+  // NOTE: API answers are cached for an hour, so just after a release one can arrive without this field
+  first_speaker_name?: string | null
 }
 
 export interface ReportDivisionNoteData {

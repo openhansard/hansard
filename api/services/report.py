@@ -100,7 +100,11 @@ from utils.search_query import (
 )
 from utils.singapore_date import get_singapore_date
 from utils.sitting_date import get_sitting_date_text
-from utils.speaker_label import is_chair_speaker_label, is_shared_role_speaker_label
+from utils.speaker_label import (
+    CHAIR_SPEAKER_LABEL_PATTERN,
+    is_chair_speaker_label,
+    is_shared_role_speaker_label,
+)
 from utils.speech_link import (
     get_linked_speech_ordinal,
     get_ordinal_to_anchor_after_note,
@@ -465,6 +469,32 @@ def _get_report_linked_bill_data(
     )
 
 
+# NOTE: a report whose first speaker outside the chair is not matched to a person has none, never the next speaker who is, as on the sitting page's server text
+def _get_report_id_to_first_speaker_name(
+    reports: list[Report], session: Session
+) -> dict[int, str]:
+    first_speeches = CRUDSpeech(
+        session
+    ).get_all_first_by_report_ids_excluding_speaker_pattern(
+        [report.id for report in reports], CHAIR_SPEAKER_LABEL_PATTERN
+    )
+    membership_id_to_person = get_membership_id_to_person(
+        sorted(
+            {
+                speech.speaker_id
+                for speech in first_speeches
+                if speech.speaker_id is not None
+            }
+        ),
+        session,
+    )
+    return {
+        speech.report_id: membership_id_to_person[speech.speaker_id].canonical_name
+        for speech in first_speeches
+        if speech.report_id is not None and speech.speaker_id in membership_id_to_person
+    }
+
+
 def _get_report_debate_reports_data(
     report: Report,
     report_bill: Optional[ReportBillData],
@@ -476,12 +506,16 @@ def _get_report_debate_reports_data(
     debate_reports = get_report_debate_reports(report, sitting_reports, session)
     if debate_reports is None:
         return None
+    report_id_to_first_speaker_name = _get_report_id_to_first_speaker_name(
+        debate_reports, session
+    )
     return [
         ReportDebateReportData(
             report_slug=get_report_slug(debate_report.report_id),
             sitting_date=debate_report.sitting_date.date(),
             title=debate_report.title,
             report_type=debate_report.report_type,
+            first_speaker_name=report_id_to_first_speaker_name.get(debate_report.id),
         )
         for debate_report in debate_reports
     ]

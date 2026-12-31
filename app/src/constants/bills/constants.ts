@@ -18,6 +18,8 @@ export const DEBATE_LABEL = 'Debate'
 
 export const DEBATE_CONTINUED_LABEL = 'Debate continued'
 
+export const FIRST_SPEAKER_LABEL_PREFIX = 'Starts with '
+
 export const APPENDIX_LABEL = 'Appendix'
 
 export const READING_LABEL_SEPARATOR = ', '

@@ -20,6 +20,7 @@ from utils.api_docs_text import (
     ASKER_REPEAT_OF_DESCRIPTION,
     CONTINUED_REPORTS_DESCRIPTION,
     DEBATE_REPORTS_DESCRIPTION,
+    FIRST_SPEAKER_NAME_DESCRIPTION,
     IS_SHARED_ROLE_CREDIT_DESCRIPTION,
     SPEECH_KIND_DESCRIPTION,
     TEXT_CHANGE_FOUND_DATE_DESCRIPTION,
@@ -106,6 +107,9 @@ class ReportDebateReportData(BaseModel):
     sitting_date: date
     title: str
     report_type: str
+    first_speaker_name: Optional[str] = Field(
+        description=FIRST_SPEAKER_NAME_DESCRIPTION
+    )
 
 
 class ReportDivisionNoteData(BaseModel):

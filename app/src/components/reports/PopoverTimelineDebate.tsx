@@ -20,6 +20,8 @@ export function PopoverTimelineDebate({
       <ListTimelineReadings
         rows={getDebateTimelineRows(debateReports)}
         reportSlug={reportSlug}
+        // NOTE: long names wrap on a phone, so every label sits under its date and the rows stay even
+        labelClassName="max-sm:basis-full"
       />
     </PopoverTimelineMenu>
   )

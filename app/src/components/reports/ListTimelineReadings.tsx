@@ -48,12 +48,14 @@ function getTimelineRowKey(row: TimelineRow): string {
 interface ListTimelineReadingsProps {
   rows: TimelineRow[]
   reportSlug: string
+  labelClassName?: string
   tail?: ReactNode
 }
 
 export function ListTimelineReadings({
   rows,
   reportSlug,
+  labelClassName,
   tail,
 }: ListTimelineReadingsProps) {
   return (
@@ -106,7 +108,9 @@ export function ListTimelineReadings({
                 <span className="font-semibold tabular-nums">
                   {formatSittingDate(row.sittingDate)}
                 </span>
-                <span className={LABEL_CLASS_NAME}>{row.label}</span>
+                <span className={cn(LABEL_CLASS_NAME, labelClassName)}>
+                  {row.label}
+                </span>
               </div>
             ) : (
               <Link
@@ -120,7 +124,9 @@ export function ListTimelineReadings({
                 <span className="font-medium tabular-nums">
                   {formatSittingDate(row.sittingDate)}
                 </span>
-                <span className={LABEL_CLASS_NAME}>{row.label}</span>
+                <span className={cn(LABEL_CLASS_NAME, labelClassName)}>
+                  {row.label}
+                </span>
               </Link>
             )}
             {row.billTextUrl !== null && (
