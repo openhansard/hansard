@@ -1,6 +1,11 @@
 import type { GetReportResponse, SpeechData } from '@/api/reports/getReport'
 import { ReportType, SpeechKind } from '@/constants/reports/enums'
-import { getWhoSpokeEntries, isWhoSpokeShown } from '@/lib/whoSpoke'
+import {
+  countWhoSpoke,
+  formatSpeakerCount,
+  getWhoSpokeEntries,
+  isWhoSpokeShown,
+} from '@/lib/whoSpoke'
 import { describe, expect, it } from 'vitest'
 
 function buildSpeech(
@@ -29,9 +34,14 @@ function buildSpeech(
 
 function buildReport(
   speeches: SpeechData[],
-  reportType = ReportType.MOTION
+  reportType = ReportType.MOTION,
+  isTextAvailable = true
 ): GetReportResponse {
-  return { speeches, report_type: reportType } as GetReportResponse
+  return {
+    speeches,
+    report_type: reportType,
+    is_text_available: isTextAvailable,
+  } as GetReportResponse
 }
 
 describe('getWhoSpokeEntries', () => {
@@ -221,39 +231,92 @@ describe('getWhoSpokeEntries', () => {
   })
 })
 
-describe('isWhoSpokeShown', () => {
-  const twoMembers = [
-    buildSpeech(1, 'Mr A (Aljunied)', 'a', 'A'),
-    buildSpeech(2, 'Mr B (Sengkang)', 'b', 'B'),
-  ]
-  const threeMembers = [
-    ...twoMembers,
-    buildSpeech(3, 'Mr C (Hougang)', 'c', 'C'),
-  ]
+describe('countWhoSpoke', () => {
+  it('counts a person once, however many turns they take', () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(1, 'Mr A (Aljunied)', 'a', 'A'),
+      buildSpeech(2, 'Mr B (Sengkang)', 'b', 'B'),
+      buildSpeech(3, 'Mr A (Aljunied)', 'a', 'A'),
+    ])
+    expect(entries).toHaveLength(3)
+    expect(countWhoSpoke(entries)).toBe(2)
+  })
 
-  it('shows the control on a short report with three Members', () => {
-    const report = buildReport(threeMembers)
+  it('leaves out a voice the record does not name and keeps an unlinked name', () => {
+    const entries = getWhoSpokeEntries([
+      buildSpeech(1, 'Mr A (Aljunied)', 'a', 'A'),
+      buildSpeech(2, 'An hon. Member'),
+      buildSpeech(3, 'Some hon. Members'),
+      buildSpeech(4, 'Mr Tan Ah Kow'),
+    ])
+    expect(entries).toHaveLength(4)
+    expect(countWhoSpoke(entries)).toBe(2)
+  })
+})
+
+describe('formatSpeakerCount', () => {
+  const oneMember = [buildSpeech(1, 'Mr A (Aljunied)', 'a', 'A')]
+  const chairOnly = [buildSpeech(1, 'Mr Speaker', 'speaker', 'Speaker')]
+
+  it('gives the number of speakers', () => {
+    expect(formatSpeakerCount(buildReport(oneMember))).toBe('1 speaker')
+    expect(
+      formatSpeakerCount(
+        buildReport([...oneMember, buildSpeech(2, 'Mr B (Sengkang)', 'b', 'B')])
+      )
+    ).toBe('2 speakers')
+  })
+
+  it('says so when nobody but the chair is listed', () => {
+    expect(formatSpeakerCount(buildReport([]))).toBe('No speakers listed')
+    expect(formatSpeakerCount(buildReport(chairOnly))).toBe(
+      'No speakers listed'
+    )
+  })
+
+  it('gives nothing when only unnamed voices spoke', () => {
+    expect(
+      formatSpeakerCount(buildReport([buildSpeech(1, 'An hon. Member')]))
+    ).toBeNull()
+  })
+
+  it('gives nothing on a written answer or a report with no text', () => {
+    expect(
+      formatSpeakerCount(buildReport(oneMember, ReportType.WRITTEN_ANSWER))
+    ).toBeNull()
+    expect(
+      formatSpeakerCount(buildReport([], ReportType.MOTION, false))
+    ).toBeNull()
+  })
+})
+
+describe('isWhoSpokeShown', () => {
+  const oneMember = [buildSpeech(1, 'Mr A (Aljunied)', 'a', 'A')]
+  const twoMembers = [...oneMember, buildSpeech(2, 'Mr B (Sengkang)', 'b', 'B')]
+
+  it('shows the control on a short report with two Members', () => {
+    const report = buildReport(twoMembers)
     expect(isWhoSpokeShown(report, getWhoSpokeEntries(report.speeches))).toBe(
       true
     )
   })
 
-  it('shows nothing with two Members, however long the report', () => {
-    const report = buildReport([
-      ...twoMembers,
-      ...Array.from({ length: 200 }, (_, index) =>
-        buildSpeech(index + 3, 'Mr A (Aljunied)', 'a', 'A')
-      ),
-    ])
+  it('shows nothing with one Member, however long the report', () => {
+    const report = buildReport(
+      Array.from({ length: 200 }, (_, index) =>
+        buildSpeech(index + 1, 'Mr A (Aljunied)', 'a', 'A')
+      )
+    )
     expect(isWhoSpokeShown(report, getWhoSpokeEntries(report.speeches))).toBe(
       false
     )
   })
 
-  it('leaves the presiding officer out of the count', () => {
+  it('leaves the presiding officer and unnamed voices out of the count', () => {
     const report = buildReport([
       buildSpeech(1, 'Mr Speaker', 'speaker', 'Speaker'),
-      ...twoMembers,
+      buildSpeech(2, 'Mr A (Aljunied)', 'a', 'A'),
+      buildSpeech(3, 'An hon. Member'),
     ])
     expect(isWhoSpokeShown(report, getWhoSpokeEntries(report.speeches))).toBe(
       false
@@ -261,7 +324,7 @@ describe('isWhoSpokeShown', () => {
   })
 
   it('shows nothing on a written answer', () => {
-    const written = buildReport(threeMembers, ReportType.WRITTEN_ANSWER)
+    const written = buildReport(twoMembers, ReportType.WRITTEN_ANSWER)
     expect(isWhoSpokeShown(written, getWhoSpokeEntries(written.speeches))).toBe(
       false
     )

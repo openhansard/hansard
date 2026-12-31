@@ -369,7 +369,7 @@ export const QUESTION_REPORT_TYPES: ReportType[] = [
   ReportType.WRITTEN_ANSWER_NA,
 ]
 
-export const WHO_SPOKE_MIN_MEMBER_COUNT = 3
+export const WHO_SPOKE_MIN_MEMBER_COUNT = 2
 // The xl breakpoint, from which the list sits beside the text
 export const WHO_SPOKE_COLUMN_QUERY = '(min-width: 80rem)'
 export const WHO_SPOKE_HIDDEN_STORAGE_KEY = 'who-spoke-hidden'

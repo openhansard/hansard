@@ -8,6 +8,7 @@ import { formatParliament } from '@/lib/format'
 import { findLegislativeAssemblyByDate } from '@/lib/legislativeAssemblies'
 import { buildLegislatureKey } from '@/lib/legislatureSeating'
 import { cn } from '@/lib/utils'
+import { formatSpeakerCount } from '@/lib/whoSpoke'
 import { Link } from '@tanstack/react-router'
 
 interface ListReportMetadataProps {
@@ -26,6 +27,7 @@ export function ListReportMetadata({ report }: ListReportMetadataProps) {
   const isLegislatureKnown =
     report.parliament_number !== LEGISLATIVE_ASSEMBLY_PARLIAMENT_NUMBER ||
     legislativeAssemblyElectionYear !== null
+  const speakerCount = formatSpeakerCount(report)
   const facts = [
     {
       label: 'Parliament',
@@ -50,6 +52,9 @@ export function ListReportMetadata({ report }: ListReportMetadataProps) {
     { label: 'Volume', value: report.volume_number },
     ...(report.sitting_number !== null
       ? [{ label: 'Sitting', value: report.sitting_number }]
+      : []),
+    ...(speakerCount !== null
+      ? [{ label: 'Speakers', value: speakerCount, isLabelHidden: true }]
       : []),
   ]
 

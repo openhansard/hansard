@@ -1,6 +1,7 @@
 import type { GetReportResponse, SpeechData } from '@/api/reports/getReport'
 import { WHO_SPOKE_MIN_MEMBER_COUNT } from '@/constants/reports/constants'
 import { ReportType, SpeechKind } from '@/constants/reports/enums'
+import { formatCount } from '@/lib/utils'
 
 export interface WhoSpokeEntry {
   ordinal: number
@@ -15,6 +16,8 @@ export interface WhoSpokeEntry {
 const OFFICE_LABEL_PATTERN = /^The |\(for /
 const PRESIDING_LABEL_PATTERN =
   /^(?:The |Mr |Madam |Mdm )?(?:Deputy )?(?:Speaker|Chairman)(?: \(|$)/
+// An hon. Member and Some hon. Members name nobody, as _NAMELESS_LABEL reads them for the Budget subjects in the API
+const NAMELESS_LABEL_PATTERN = /\bMembers?$/i
 const WRITTEN_ANSWER_TYPES: ReportType[] = [
   ReportType.WRITTEN_ANSWER,
   ReportType.WRITTEN_ANSWER_NA,
@@ -84,14 +87,38 @@ export function getWhoSpokeEntries(speeches: SpeechData[]): WhoSpokeEntry[] {
   })
 }
 
-// NOTE: three Members at any length, since two are most often an oral answer's asker and Minister, both on the first screen and the asker already in the header. Royce's ruling of 4 Dec 2026.
+// Each person once, however many turns they take. A voice the record doesn't name may be someone already counted, so it stays in the list and out of the number.
+export function countWhoSpoke(entries: WhoSpokeEntry[]): number {
+  return new Set(
+    entries
+      .filter(
+        (entry) => entry.isLinked || !NAMELESS_LABEL_PATTERN.test(entry.name)
+      )
+      .map((entry) => entry.speakerKey)
+  ).size
+}
+
+// The number of speakers in words, or null on a written answer, which nobody spoke aloud, and on a report whose text the archive lacks
+export function formatSpeakerCount(report: GetReportResponse): string | null {
+  if (
+    WRITTEN_ANSWER_TYPES.includes(report.report_type) ||
+    !report.is_text_available
+  ) {
+    return null
+  }
+  const entries = getWhoSpokeEntries(report.speeches)
+  if (entries.length === 0) return 'No speakers listed'
+  const count = countWhoSpoke(entries)
+  return count === 0 ? null : formatCount(count, 'speaker', 'speakers')
+}
+
+// NOTE: two or more people at any length, since the number in the header already answers for one. Royce's ruling of 31 Dec 2026, replacing three or more Members of 4 Dec 2026.
 export function isWhoSpokeShown(
   report: GetReportResponse,
   entries: WhoSpokeEntry[]
 ): boolean {
   return (
-    new Set(entries.map((entry) => entry.speakerKey)).size >=
-      WHO_SPOKE_MIN_MEMBER_COUNT &&
+    countWhoSpoke(entries) >= WHO_SPOKE_MIN_MEMBER_COUNT &&
     !WRITTEN_ANSWER_TYPES.includes(report.report_type)
   )
 }
