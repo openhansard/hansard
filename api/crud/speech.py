@@ -221,6 +221,15 @@ def _get_speech_date_and_type_filters(
     return filters
 
 
+# NOTE: a wildcard word is matched with @@@ (utils/text_search.py), which no rum index serves, so a date on the speech made Postgres read the whole rum date index for the date alone, about 0.8 s a statement; the report holds the same date and has plain indexes
+def _is_dated_by_report(
+    query: str, date_from: Optional[date], date_to: Optional[date]
+) -> bool:
+    return (date_from is not None or date_to is not None) and is_wildcard_word_in_query(
+        query
+    )
+
+
 def _get_query_filters(
     query: str,
     parliament_number: Optional[int],
@@ -236,7 +245,14 @@ def _get_query_filters(
     filters = [get_match_filter(query, Speech.transcript_tsv, Speech.transcript)]
     if parliament_number is not None:
         filters.append(Report.parliament_number == parliament_number)
-    filters.extend(_get_speech_date_and_type_filters(date_from, date_to, report_type))
+    if _is_dated_by_report(query, date_from, date_to):
+        filters.extend(
+            _get_report_filters(None, date_from, date_to, report_type, [], None)
+        )
+    else:
+        filters.extend(
+            _get_speech_date_and_type_filters(date_from, date_to, report_type)
+        )
     if membership_ids is not None:
         filters.append(Speech.speaker_id.in_(membership_ids))
     filters.extend(_get_location_name_filters(location_name, membership_ids))
@@ -547,10 +563,17 @@ class CRUDSpeech:
         is_index_walked: bool,
     ) -> list[Speech]:
         rank_tsquery = get_rank_tsquery(query)
+        # NOTE: no date-index order for a filtered wildcard search, because no rum index matches its words, so walking the index would read every entry in it
         is_date_index_ordered = (
             sort != SearchSort.RELEVANCE
             and membership_ids is None
             and report_ids is None
+            and not (
+                is_wildcard_word_in_query(query)
+                and _is_report_filtered(
+                    parliament_number, date_from, date_to, report_type
+                )
+            )
         )
         # NOTE: a search inside a report list (a Ministry, an Act, an asker or one report) is ranked after filtering too, unless it has a non-ASCII character or a quote or punctuation inside a word, because the rum index walks every match of a broad word in rank order to keep the few inside the list, 127,000 buffers for minister under Health against 22,000 ranked after filtering; the exception keeps the index's order for covid-19 and 5,000, which differs from their <=> distance; Python counts ½, ² and ₂ as word characters while Postgres splits a word at them into a phrase, so minister OR 3½years changed page 1 under Health until any non-ASCII search kept the index's order
         # NOTE: a report type with a hyphenated word is ranked after filtering too, because Postgres reads the word as a phrase and the rum index returns a phrase's matches in an order that disagrees with their <=> distance, so without it the page would depend on the plan; other punctuation that Postgres also reads as a phrase (a comma in a number such as "5,000", an en dash, U+2011, "o'clock", "3.30pm") is not covered, and those pages keep the plan's order
@@ -636,7 +659,8 @@ class CRUDSpeech:
         statement = (
             _get_with_report_required(
                 select(Speech),
-                filtered_parliament_number is not None,
+                filtered_parliament_number is not None
+                or _is_dated_by_report(query, date_from, date_to),
             )
             .where(*query_filters)
             .order_by(*speech_ordering)
@@ -758,14 +782,15 @@ class CRUDSpeech:
             excluded_report_ids,
             report_ids,
         )
-        # NOTE: the count reads the Parliament's date range too, so the rum index on transcript_tsv and sitting_date reads only that span instead of every match
-        if parliament_number is not None:
+        # NOTE: the count reads the Parliament's date range too, so the rum index on transcript_tsv and sitting_date reads only that span instead of every match; not for a wildcard word, which no rum index matches, so the range would read the whole date index
+        if parliament_number is not None and not is_wildcard_word_in_query(query):
             query_filters.extend(
                 _get_parliament_sitting_date_filters(parliament_number)
             )
         matching_ids = _get_with_report_required(
             select(Speech.id),
-            parliament_number is not None,
+            parliament_number is not None
+            or _is_dated_by_report(query, date_from, date_to),
         ).where(*query_filters)
         if is_planned_for_every_match:
             # NOTE: materialized, so Postgres plans to find every match and still stops at the limit; planned for the limit, it walked every match of the word looking for the few in the report list, and housing under Health read 61,800 buffers instead of 2,700; not for every count, because it reads the whole index entry of each word first, which cost a list of 16 words about 0.6 s
@@ -867,7 +892,8 @@ class CRUDSpeech:
         statement = (
             _get_with_report_required(
                 select(Speech.report_id, func.count()),
-                parliament_number is not None,
+                parliament_number is not None
+                or _is_dated_by_report(query, date_from, date_to),
             )
             .where(
                 *_get_query_filters(
@@ -914,7 +940,9 @@ class CRUDSpeech:
         )
         first_speeches = (
             _get_with_report_required(
-                select(Speech.id, position), parliament_number is not None
+                select(Speech.id, position),
+                parliament_number is not None
+                or _is_dated_by_report(query, date_from, date_to),
             )
             .where(
                 *_get_query_filters(

@@ -33,3 +33,9 @@ The costs are results one word wider than Lexis gives, a per-row text check that
 **A prefix stays off rum.** rum 1.3.15 can crash the whole database on a prefix. When the prefix takes in common words, it keeps a pointer into an index page after letting the page go, and reads through it. On a restore of the 27 December backup with a 16 MB page cache, `com* /p hou*` by relevance in the 14th Parliament, sent through the API after other wildcard searches, ended the server with a segfault in `rum.so`. A count of eight common prefixes forced through `ix_speech_transcript_tsv_rum` did the same on each of two fresh starts. At 128 MB the same fault showed as `compressed pglz data is corrupt`.
 
 A tsquery that may hold a prefix is now written `@@@`, Postgres's older name for `@@`. No rum index serves it, so Postgres reads `ix_speech_transcript_tsv`, the GIN index. The rum guard of 30 November is gone, because the GIN index has no fault with a word held both as a prefix and whole.
+
+Read from the GIN index alone, two kinds of search would have got much slower, so they are read differently.
+
+- A wildcard with a date or a Parliament filters on the report's date, which is the speech's own on every row. A date on the speech made Postgres read the whole rum date index for the date alone, about 0.8 s a statement.
+- A wildcard beside a distance asks the index for each word once and checks the distance row by row. A distance repeats both words for every gap and order, and GIN reads every copy of a prefix, about 3 s a statement for `con! /3 pro!`.
+

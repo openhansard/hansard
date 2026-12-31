@@ -389,13 +389,25 @@ def _get_match_operator(is_wildcard_searched: bool) -> str:
     return _MATCH_OPERATOR
 
 
+def _get_index_match(
+    query: str, tsv_column: ColumnElement, groups: tuple[SearchQueryGroup, ...]
+) -> ColumnElement:
+    if not is_wildcard_word_in_query(query) or not is_distance_checked_in_query(query):
+        return tsv_column.op(_get_match_operator(is_wildcard_word_in_query(query)))(
+            get_match_tsquery(query)
+        )
+    # NOTE: a distance repeats both words for every gap and order, and the GIN index reads every copy of a prefix, seconds for two common ones; it is asked for each word once, and the distance is checked row by row
+    return and_(
+        tsv_column.op(_PREFIX_MATCH_OPERATOR)(_get_words_tsquery(groups)),
+        func.ts_match_vq(tsv_column, get_match_tsquery(query)),
+    )
+
+
 def get_match_filter(
     query: str, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> ColumnElement:
     search_query_groups = get_search_query_groups(query)
-    match = tsv_column.op(_get_match_operator(is_wildcard_word_in_query(query)))(
-        get_match_tsquery(query)
-    )
+    match = _get_index_match(query, tsv_column, search_query_groups)
     if (
         not is_quote_in_query(query)
         and not is_wildcard_word_in_query(query)
@@ -475,15 +487,8 @@ def _is_negated_proximity_in_groups(groups: tuple[SearchQueryGroup, ...]) -> boo
     )
 
 
-# NOTE: ts_headline marks the words under a negated connector or a left-out unit too, so trust NOT w/5 charitable would mark charitable, a word the search did not ask for; snippets read the positive groups instead
-# NOTE: snippets also drop the distance connectors' phrases, because ts_headline cuts the snippet down to the matched words when its tsquery joins several phrases by OR (hawker /3 rent gave "rent" where hawker /p rent gave 35 words); the words alone give a full snippet around the shortest stretch that holds them all, which is usually the pair the distance check matched
-def _get_headline_tsquery(
-    query: str, groups: tuple[SearchQueryGroup, ...]
-) -> ColumnElement:
-    if not _is_negated_proximity_in_groups(groups) and not is_distance_checked_in_query(
-        query
-    ):
-        return get_match_tsquery(query)
+# NOTE: each group's words with no connector between them; a connector's words are also the group's own, so this only widens the match
+def _get_words_tsquery(groups: tuple[SearchQueryGroup, ...]) -> ColumnElement:
     return reduce(
         lambda left, right: left.op("||")(right),
         [
@@ -493,6 +498,18 @@ def _get_headline_tsquery(
             for group in groups
         ],
     )
+
+
+# NOTE: ts_headline marks the words under a negated connector or a left-out unit too, so trust NOT w/5 charitable would mark charitable, a word the search did not ask for; snippets read the positive groups instead
+# NOTE: snippets also drop the distance connectors' phrases, because ts_headline cuts the snippet down to the matched words when its tsquery joins several phrases by OR (hawker /3 rent gave "rent" where hawker /p rent gave 35 words); the words alone give a full snippet around the shortest stretch that holds them all, which is usually the pair the distance check matched
+def _get_headline_tsquery(
+    query: str, groups: tuple[SearchQueryGroup, ...]
+) -> ColumnElement:
+    if not _is_negated_proximity_in_groups(groups) and not is_distance_checked_in_query(
+        query
+    ):
+        return get_match_tsquery(query)
+    return _get_words_tsquery(groups)
 
 
 # NOTE: the scraper's search vectors read a slash between letters or digits as a space when the run around it holds a letter, and ts_headline parses the text again, so it is given the text split the same way or it would not mark "Muslim" in "Malay/Muslim"; the split adds a character the record never prints after the slash, which _get_text_without_split_marks takes out, so the text shows as printed
@@ -638,13 +655,27 @@ def get_report_search_unit_held_words_filters(
     return _get_held_words_filters(unit.terms, tsv_column, text_column)
 
 
+def _get_report_search_unit_index_filters(
+    unit: ReportSearchUnit, tsv_column: ColumnElement
+) -> list[ColumnElement]:
+    unit_tsquery = get_report_search_unit_tsquery(unit)
+    if not is_wildcard_word_in_units((unit,)) or unit.proximities == ():
+        return [get_report_search_match(tsv_column, unit_tsquery, (unit,))]
+    # NOTE: as in get_match_filter, a wildcard beside a distance asks the index for each word once
+    words_unit = replace(unit, proximities=())
+    return [
+        get_report_search_match(
+            tsv_column, get_report_search_unit_tsquery(words_unit), (unit,)
+        ),
+        func.ts_match_vq(tsv_column, unit_tsquery),
+    ]
+
+
 def get_report_search_unit_paragraph_filters(
     unit: ReportSearchUnit, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> list[ColumnElement]:
     return [
-        get_report_search_match(
-            tsv_column, get_report_search_unit_tsquery(unit), (unit,)
-        ),
+        *_get_report_search_unit_index_filters(unit, tsv_column),
         *get_report_search_unit_text_filters(unit, text_column),
         *get_report_search_unit_held_words_filters(unit, tsv_column, text_column),
     ]
