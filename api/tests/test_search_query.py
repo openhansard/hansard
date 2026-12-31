@@ -34,7 +34,6 @@ from utils.search_query import (
     is_quote_in_query,
     is_short_wildcard_root_in_query,
     is_wildcard_in_negated_proximity_in_query,
-    is_wildcard_word_beside_another_term,
 )
 from validators.search import (
     MAX_SEARCH_QUERY_GROUP_COUNT,
@@ -997,28 +996,6 @@ def test_a_connector_a_mark_or_near_is_an_operator_word(query: str) -> None:
 
 def test_near_in_a_title_in_capitals_is_not_an_operator_word() -> None:
     assert not is_operator_word_in_query("ROADS NEAR SINGAPORE GENERAL HOSPITAL")
-
-
-@pytest.mark.parametrize(
-    ("query", "expected_is_wildcard_beside_another_term"),
-    [
-        ("crim!", False),
-        ("crim! OR crim", True),
-        ("crim! -crim", True),
-        ("crim! /3 law", True),
-        ("house NOT w/5 housing!", True),
-        ("con NOT w/5 con!", True),
-        ("crim! % crim /3 law", True),
-        ("crim! % crim /p law", True),
-    ],
-)
-def test_a_wildcard_word_beside_another_term_needs_the_guard(
-    query: str, expected_is_wildcard_beside_another_term: bool
-) -> None:
-    assert (
-        is_wildcard_word_beside_another_term(get_search_query_groups(query))
-        == expected_is_wildcard_beside_another_term
-    )
 
 
 @pytest.mark.parametrize(

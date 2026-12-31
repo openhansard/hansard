@@ -1591,36 +1591,6 @@ def get_positive_search_query_group(group: SearchQueryGroup) -> SearchQueryGroup
     )
 
 
-def _get_group_wildcard_terms(group: SearchQueryGroup) -> tuple[SearchQueryTerm, ...]:
-    return tuple(
-        term
-        for term in (
-            *group.terms,
-            *(
-                proximity_term
-                for proximity in _get_all_group_proximities(group)
-                for proximity_term in (*proximity.left_terms, *proximity.right_terms)
-            ),
-            *(
-                unit_term
-                for excluded_unit in group.excluded_units
-                for unit_term in excluded_unit.terms
-            ),
-        )
-        if term.is_wildcard
-    )
-
-
-# NOTE: a lone wildcard word needs no guard, because its own prefilter never holds a lexeme both as a prefix and whole; beside any other word, connector or left-out unit it can, wherever the wildcard sits, a negated connector's right operand included
-def is_wildcard_word_beside_another_term(groups: tuple[SearchQueryGroup, ...]) -> bool:
-    return any(_get_group_wildcard_terms(group) != () for group in groups) and (
-        len(groups) != 1
-        or len(groups[0].terms) > 1
-        or groups[0].proximities != ()
-        or groups[0].excluded_units != ()
-    )
-
-
 @dataclass(frozen=True)
 class ReportSearchUnit:
     terms: tuple[SearchQueryTerm, ...]
@@ -1652,6 +1622,21 @@ class ReportSearchGroup:
 _ALL_REPORTS_GROUP = ReportSearchGroup(
     counted_units=(), required_units=(), excluded_units=(), min_counted_unit_count=0
 )
+
+
+def is_wildcard_word_in_units(units: tuple[ReportSearchUnit, ...]) -> bool:
+    return any(
+        term.is_wildcard
+        for unit in units
+        for term in (
+            *unit.terms,
+            *(
+                proximity_term
+                for proximity in unit.proximities
+                for proximity_term in _get_proximity_terms(proximity)
+            ),
+        )
+    )
 
 
 def _get_positive_term(term: SearchQueryTerm) -> SearchQueryTerm:

@@ -27,3 +27,9 @@ The costs are results one word wider than Lexis gives, a per-row text check that
 - An excluded bracket or an `OR` before a connector has no reading and returns 422 `search.connector_without_operand` (including `-(law OR legal) /p order`).
 - A wildcard word under a negation, as the operand of a negated connector or inside an excluded unit (such as `house NOT w/5 housing!`), returns 422 `search.wildcard_in_negated_proximity`, because the prefilter's width would drop paragraphs the reader meant to keep.
 - A wildcard word starts after, and ends before, any non-alphanumeric character. A hyphen therefore starts and ends a word (`employ!` finds "re-employment", and `organi?ation` finds "organisation-wide"), while a word ending in a mark has no end so `crim!` matches as before. Quoted words keep exact-form boundaries.
+
+## Amendment, 31 December 2026
+
+**A prefix stays off rum.** rum 1.3.15 can crash the whole database on a prefix. When the prefix takes in common words, it keeps a pointer into an index page after letting the page go, and reads through it. On a restore of the 27 December backup with a 16 MB page cache, `com* /p hou*` by relevance in the 14th Parliament, sent through the API after other wildcard searches, ended the server with a segfault in `rum.so`. A count of eight common prefixes forced through `ix_speech_transcript_tsv_rum` did the same on each of two fresh starts. At 128 MB the same fault showed as `compressed pglz data is corrupt`.
+
+A tsquery that may hold a prefix is now written `@@@`, Postgres's older name for `@@`. No rum index serves it, so Postgres reads `ix_speech_transcript_tsv`, the GIN index. The rum guard of 30 November is gone, because the GIN index has no fault with a word held both as a prefix and whole.

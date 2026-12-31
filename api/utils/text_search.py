@@ -43,8 +43,8 @@ from utils.search_query import (
     is_checked_spelling_in_query,
     is_distance_checked_in_query,
     is_quote_in_query,
-    is_wildcard_word_beside_another_term,
     is_wildcard_word_in_query,
+    is_wildcard_word_in_units,
 )
 
 TEXT_SEARCH_CONFIGURATION = literal_column("'english'")
@@ -53,6 +53,9 @@ HEADLINE_OPTIONS = "StartSel=<mark>, StopSel=</mark>, MaxWords=35, MinWords=15"
 HIGHLIGHT_ALL_OPTIONS = "StartSel=<mark>, StopSel=</mark>, HighlightAll=true"
 _WORD_SEPARATOR = " "
 _PREFIX_MATCH = ":*"
+_MATCH_OPERATOR = "@@"
+# NOTE: @@@ is Postgres's other name for @@, which the GIN index serves and neither rum index does; a tsquery that may hold a prefix is written with it, because rum 1.3.15 can crash the whole database on a prefix
+_PREFIX_MATCH_OPERATOR = "@@@"
 _TSQUERY_OR = " | "
 # NOTE: a slash between letters or digits whose run of letters, digits and slashes holds a letter, as in the scraper's search vectors; a run of digits such as 1/2 or 24/7 stays one word
 _SLASH_BETWEEN_WORD_CHARACTERS = "(?<=[[:alnum:]])(?<=[[:alpha:]][[:alnum:]/]*)/(?=[[:alnum:]])|(?<=[[:alnum:]])/(?=[[:alnum:]])(?=[[:alnum:]/]*[[:alpha:]])"
@@ -62,7 +65,7 @@ _ALL_MATCHES_REPLACE_FLAG = "g"
 _NO_TEXT = ""
 
 
-# NOTE: rum 1.3 drops matches when one tsquery holds a lexeme both as a prefix and whole ('con':* | 'con' found 564 paragraphs where a scan finds 391,638), so the leading parts stop one letter short of the root, and a part equal to the root's stem becomes the stem's prefix; never put the root back among the parts
+# NOTE: the leading parts stop one letter short of the root, which the root's own prefix already matches, and a part equal to the root's stem becomes the stem's prefix, so negligen! reaches stored neglig
 def _get_wildcard_prefilter_tsquery(term: SearchQueryTerm) -> ColumnElement:
     root = get_wildcard_root(term)
     root_prefix_tsquery = func.to_tsquery(
@@ -107,7 +110,7 @@ def _get_wildcard_match(
     term: SearchQueryTerm, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> ColumnElement:
     return and_(
-        tsv_column.op("@@")(_get_wildcard_prefilter_tsquery(term)),
+        tsv_column.op(_PREFIX_MATCH_OPERATOR)(_get_wildcard_prefilter_tsquery(term)),
         _get_wildcard_text_check(term, text_column),
     )
 
@@ -370,21 +373,6 @@ def _get_group_match(
     )
 
 
-def _get_tsquery_with_wildcard_root_as_prefix(
-    tsquery: ColumnElement, term: SearchQueryTerm
-) -> ColumnElement:
-    root = get_wildcard_root(term)
-    return func.ts_rewrite(
-        func.ts_rewrite(
-            tsquery,
-            func.to_tsquery(EXACT_TEXT_SEARCH_CONFIGURATION, root),
-            func.to_tsquery(EXACT_TEXT_SEARCH_CONFIGURATION, root + _PREFIX_MATCH),
-        ),
-        func.to_tsquery(TEXT_SEARCH_CONFIGURATION, root),
-        func.to_tsquery(TEXT_SEARCH_CONFIGURATION, root + _PREFIX_MATCH),
-    )
-
-
 def _get_positive_match_tsquery(groups: tuple[SearchQueryGroup, ...]) -> ColumnElement:
     return reduce(
         lambda left, right: left.op("||")(right),
@@ -395,24 +383,19 @@ def _get_positive_match_tsquery(groups: tuple[SearchQueryGroup, ...]) -> ColumnE
     )
 
 
-# NOTE: rum 1.3 drops or adds matches when the index condition holds a lexeme both as a prefix and whole, and a reader builds that across terms (crim! OR crim, con! -con); so beside another term the index reads the positive terms with each wildcard root's whole lexeme widened to its prefix, which only widens the match, and each row is checked against the real tsquery by ts_match_vq, which the index never sees
-def _get_index_match_tsquery(
-    query: str, groups: tuple[SearchQueryGroup, ...]
-) -> ColumnElement:
-    if not is_wildcard_word_beside_another_term(groups):
-        return get_match_tsquery(query)
-    return reduce(
-        _get_tsquery_with_wildcard_root_as_prefix,
-        get_wildcard_terms(groups),
-        _get_positive_match_tsquery(groups),
-    )
+def _get_match_operator(is_wildcard_searched: bool) -> str:
+    if is_wildcard_searched:
+        return _PREFIX_MATCH_OPERATOR
+    return _MATCH_OPERATOR
 
 
 def get_match_filter(
     query: str, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> ColumnElement:
     search_query_groups = get_search_query_groups(query)
-    match = tsv_column.op("@@")(_get_index_match_tsquery(query, search_query_groups))
+    match = tsv_column.op(_get_match_operator(is_wildcard_word_in_query(query)))(
+        get_match_tsquery(query)
+    )
     if (
         not is_quote_in_query(query)
         and not is_wildcard_word_in_query(query)
@@ -422,14 +405,6 @@ def get_match_filter(
         )
     ):
         return match
-    if len(search_query_groups) == 1 and is_wildcard_word_beside_another_term(
-        search_query_groups
-    ):
-        return and_(
-            match,
-            func.ts_match_vq(tsv_column, get_match_tsquery(query)),
-            *_get_exact_form_filters(search_query_groups[0], tsv_column, text_column),
-        )
     # NOTE: with one group the group's full-text match is the outer match, and repeating it makes Postgres count its rows twice when it estimates them
     if len(search_query_groups) == 1:
         return and_(
@@ -666,48 +641,30 @@ def get_report_search_unit_held_words_filters(
 def get_report_search_unit_paragraph_filters(
     unit: ReportSearchUnit, tsv_column: ColumnElement, text_column: ColumnElement
 ) -> list[ColumnElement]:
-    unit_tsquery = get_report_search_unit_tsquery(unit)
-    unit_group = SearchQueryGroup(terms=unit.terms, proximities=unit.proximities)
-    if not is_wildcard_word_beside_another_term((unit_group,)):
-        return [
-            tsv_column.op("@@")(unit_tsquery),
-            *get_report_search_unit_text_filters(unit, text_column),
-            *get_report_search_unit_held_words_filters(unit, tsv_column, text_column),
-        ]
-    # NOTE: the rum guard of _get_index_match_tsquery: the index reads each wildcard root widened to its prefix, and each row is checked against the unit's own tsquery
     return [
-        tsv_column.op("@@")(
-            reduce(
-                _get_tsquery_with_wildcard_root_as_prefix,
-                get_wildcard_terms((unit_group,)),
-                unit_tsquery,
-            )
+        get_report_search_match(
+            tsv_column, get_report_search_unit_tsquery(unit), (unit,)
         ),
-        func.ts_match_vq(tsv_column, unit_tsquery),
         *get_report_search_unit_text_filters(unit, text_column),
         *get_report_search_unit_held_words_filters(unit, tsv_column, text_column),
     ]
 
 
-# NOTE: the rum guard of _get_index_match_tsquery, because the paragraph index reads these tsqueries beside other words; widening a root to its prefix only widens the match
-def _get_tsquery_with_unit_wildcard_roots_as_prefixes(
-    tsquery: ColumnElement, units: tuple[ReportSearchUnit, ...]
+def get_report_search_match(
+    tsv_column: ColumnElement,
+    tsquery: ColumnElement,
+    units: tuple[ReportSearchUnit, ...],
 ) -> ColumnElement:
-    return reduce(
-        _get_tsquery_with_wildcard_root_as_prefix,
-        get_wildcard_terms(tuple(SearchQueryGroup(terms=unit.terms) for unit in units)),
-        tsquery,
-    )
+    return tsv_column.op(_get_match_operator(is_wildcard_word_in_units(units)))(tsquery)
 
 
 def get_report_search_any_unit_tsquery(
     units: tuple[ReportSearchUnit, ...],
 ) -> ColumnElement:
-    any_unit_tsquery = reduce(
+    return reduce(
         lambda left, right: left.op("||")(right),
         [get_report_search_unit_plain_tsquery(unit) for unit in units],
     )
-    return _get_tsquery_with_unit_wildcard_roots_as_prefixes(any_unit_tsquery, units)
 
 
 def _get_quoted_lexeme(lexeme: str) -> str:
@@ -729,8 +686,7 @@ def get_report_search_any_word_tsquery(
         for form_unit in get_form_units(unit)
         if any(term.is_wildcard or term.split_words != () for term in form_unit.terms)
     ]
-    any_word_tsquery = reduce(
+    return reduce(
         lambda left, right: left.op("||")(right),
         [any_lexeme_tsquery, *unlisted_tsqueries],
     )
-    return _get_tsquery_with_unit_wildcard_roots_as_prefixes(any_word_tsquery, units)

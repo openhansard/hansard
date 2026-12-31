@@ -55,6 +55,7 @@ from utils.text_search import (
     TEXT_SEARCH_CONFIGURATION,
     get_report_search_any_unit_tsquery,
     get_report_search_any_word_tsquery,
+    get_report_search_match,
     get_report_search_unit_held_words_filters,
     get_report_search_unit_paragraph_filters,
     get_report_search_unit_plain_tsquery,
@@ -345,8 +346,10 @@ def _get_member_paragraphs(
     # NOTE: a paragraph that holds only part of a unit still adds to the score, so it is read, but a report needs one paragraph that holds a whole unit
     return (
         statement.where(
-            Speech.transcript_tsv.op("@@")(
-                get_report_search_any_word_tsquery(group.positive_units)
+            get_report_search_match(
+                Speech.transcript_tsv,  # pyright: ignore[reportArgumentType]
+                get_report_search_any_word_tsquery(group.positive_units),
+                group.positive_units,
             )
         )
         .having(
@@ -1178,8 +1181,10 @@ def _get_member_report_filters(
     filters = [
         col(member_speech.speaker_id).in_(membership_ids),
         col(member_speech.report_id).is_not(None),
-        member_speech.transcript_tsv.op("@@")(
-            get_report_search_any_unit_tsquery(group.positive_units)
+        get_report_search_match(
+            member_speech.transcript_tsv,  # pyright: ignore[reportArgumentType]
+            get_report_search_any_unit_tsquery(group.positive_units),
+            group.positive_units,
         ),
     ]
     if report_ids is not None:
