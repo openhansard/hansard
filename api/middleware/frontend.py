@@ -6,6 +6,7 @@ from fastapi import Response, status
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import DataError, DBAPIError, SQLAlchemyError
+from sqlalchemy.exc import TimeoutError as ConnectionTimeoutError
 from sqlmodel import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
@@ -13,7 +14,7 @@ from starlette.requests import Request
 from starlette.responses import RedirectResponse
 from starlette.types import Scope
 
-from database.engine import engine
+from database.engine import engine, hold_connection_slot
 from middleware.page_text import get_index_html_with_page_text, get_page_text_html
 from middleware.person_redirect import get_old_person_address_url
 from middleware.report_redirect import get_old_report_address_url
@@ -189,7 +190,17 @@ class FrontendFiles(StaticFiles):
             status.HTTP_503_SERVICE_UNAVAILABLE,
         )
 
-    async def _get_index_response(self, scope: Scope) -> Response:
+    # NOTE: a browser keeps the app page, because DigitalOcean's edge swaps a 503 for its own bare page and the reader would lose the app, which can still draw what the API's response cache holds; any other request gets the 503 that tells a crawler to come back later
+    def _get_database_failure_response(
+        self, scope: Scope, error: SQLAlchemyError
+    ) -> HTMLResponse:
+        if _is_browser_request(Request(scope)):
+            return self._get_browser_response(
+                scope, preview_service.get_default_preview()
+            )
+        return self._get_crawler_failure_response(scope, error)
+
+    async def _get_index_response_from_database(self, scope: Scope) -> Response:
         request = Request(scope)
         is_browser_request = _is_browser_request(request)
         bot_name = get_preview_bot_name(request.headers.get(_USER_AGENT_HEADER, ""))
@@ -204,12 +215,7 @@ class FrontendFiles(StaticFiles):
                 query_parameters.get(_SPEECH_ANCHOR_PARAMETER),
             )
         except SQLAlchemyError as error:
-            # NOTE: a browser keeps the app page, because DigitalOcean's edge swaps a 503 for its own bare page and the reader would lose the app, which can still draw what the API's response cache holds; any other request gets the 503 that tells a crawler to come back later
-            if is_browser_request:
-                return self._get_browser_response(
-                    scope, preview_service.get_default_preview()
-                )
-            return self._get_crawler_failure_response(scope, error)
+            return self._get_database_failure_response(scope, error)
         if not preview.is_found:
             old_report_address_url = await run_in_threadpool(
                 get_old_report_address_url, scope[_PATH_KEY], request.url.query
@@ -241,6 +247,13 @@ class FrontendFiles(StaticFiles):
         return self._get_page_response(
             scope, preview, page_text_html, _get_preview_status(preview)
         )
+
+    async def _get_index_response(self, scope: Scope) -> Response:
+        try:
+            async with hold_connection_slot():
+                return await self._get_index_response_from_database(scope)
+        except ConnectionTimeoutError as error:
+            return self._get_database_failure_response(scope, error)
 
     async def get_response(self, path: str, scope: Scope) -> Response:
         try:

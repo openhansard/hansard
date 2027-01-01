@@ -19,6 +19,7 @@ from sqlmodel import Session
 from database.engine import get_search_session, get_session
 from enums import PersonReportFilter, ReportType, SearchReportType, SearchSort
 from exceptions.base import AppHttpExceptionBase
+from middleware.connection_slot import ConnectionSlotMiddleware
 from middleware.mcp_request_context import (
     REQUEST_CONTEXT_SCOPE_KEY,
     McpRequestContextMiddleware,
@@ -944,6 +945,6 @@ mcp_server.streamable_http_app(
     transport_security=_get_transport_security(),
 )
 
-mcp_endpoint = McpRequestContextMiddleware(
-    StreamableHTTPASGIApp(mcp_server.session_manager)
+mcp_endpoint = ConnectionSlotMiddleware(
+    McpRequestContextMiddleware(StreamableHTTPASGIApp(mcp_server.session_manager))
 )

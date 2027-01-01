@@ -1,5 +1,9 @@
-from collections.abc import Generator
+from asyncio import Semaphore, timeout
+from collections.abc import AsyncGenerator, Generator
+from contextlib import asynccontextmanager
 
+from fastapi import Depends
+from sqlalchemy.exc import TimeoutError as ConnectionTimeoutError
 from sqlmodel import Session, create_engine
 
 from settings import settings
@@ -29,6 +33,12 @@ _POOL_SIZE = 5
 _MAX_OVERFLOW = 5
 _SEARCH_POOL_SIZE = 3
 _SEARCH_MAX_OVERFLOW = 2
+# NOTE: two below the pool's 10, because the coverage page and the cache fill each hold one connection while they ask for a second, so with 10 slots every connection could be held by a request waiting for another
+_CONNECTION_SLOT_COUNT = 8
+_CONNECTION_SLOT_TIMEOUT_SECONDS = 30
+_NO_CONNECTION_SLOT_MESSAGE = (
+    f"no connection slot came free in {_CONNECTION_SLOT_TIMEOUT_SECONDS} seconds"
+)
 
 engine = create_engine(
     settings.database_url,
@@ -47,7 +57,28 @@ search_engine = create_engine(
 )
 
 
-def get_session() -> Generator[Session, None, None]:
+_connection_slots = Semaphore(_CONNECTION_SLOT_COUNT)
+
+
+# NOTE: a request waits here on the event loop, before it takes a worker thread. A request needs a second thread to write its answer before it gives its connection back, so when about 50 came at once the ones waiting for a connection held all 40 threads and every page hung (1 January 2027)
+async def get_connection_slot() -> AsyncGenerator[None, None]:
+    try:
+        async with timeout(_CONNECTION_SLOT_TIMEOUT_SECONDS):
+            await _connection_slots.acquire()
+    except TimeoutError:
+        raise ConnectionTimeoutError(_NO_CONNECTION_SLOT_MESSAGE)
+    try:
+        yield
+    finally:
+        _connection_slots.release()
+
+
+hold_connection_slot = asynccontextmanager(get_connection_slot)
+
+
+def get_session(
+    _: None = Depends(get_connection_slot),
+) -> Generator[Session, None, None]:
     with Session(engine) as session:
         yield session
 
