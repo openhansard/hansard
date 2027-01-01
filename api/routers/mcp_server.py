@@ -16,10 +16,9 @@ from mcp_types import Tool as ListedTool
 from pydantic import BaseModel, Field, WithJsonSchema
 from sqlmodel import Session
 
-from database.engine import get_search_session, get_session
+from database.engine import get_search_session, get_session, hold_connection_slot
 from enums import PersonReportFilter, ReportType, SearchReportType, SearchSort
 from exceptions.base import AppHttpExceptionBase
-from middleware.connection_slot import ConnectionSlotMiddleware
 from middleware.mcp_request_context import (
     REQUEST_CONTEXT_SCOPE_KEY,
     McpRequestContextMiddleware,
@@ -344,7 +343,9 @@ class _KnownParameterMcpServer(MCPServer):
         for tool in await self.list_tools():
             if tool.name == name:
                 _validate_parameters_are_known(tool, arguments)
-        return await super().call_tool(name, arguments, context)
+        # NOTE: held for the tool call only, never for the whole request, because a client can keep an MCP request open for minutes (240 seconds on 1 January 2027), and eight of those would hold every slot
+        async with hold_connection_slot():
+            return await super().call_tool(name, arguments, context)
 
 
 def _get_response_for_stored_filters(
@@ -945,6 +946,6 @@ mcp_server.streamable_http_app(
     transport_security=_get_transport_security(),
 )
 
-mcp_endpoint = ConnectionSlotMiddleware(
-    McpRequestContextMiddleware(StreamableHTTPASGIApp(mcp_server.session_manager))
+mcp_endpoint = McpRequestContextMiddleware(
+    StreamableHTTPASGIApp(mcp_server.session_manager)
 )

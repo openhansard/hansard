@@ -16,7 +16,7 @@ Search uses its own connection pool. At most three searches run at once. A fourt
 
 Each client also has a per-minute search limit (`api/middleware/search_rate_limit.py`). Clients are identified by the address App Platform's edge passes in `do-connecting-ip`. The edge replaces any value a client sends (tested live on 9 December 2026). Each IPv4 address or IPv6 `/64` prefix gets 30 searches in any rolling minute. The 31st is refused with 429. Addresses in Anthropic's two published outbound IPv4 ranges get 300 searches a minute per address, shared by everyone calling through them. MCP searches share both the three-at-once cap and the per-client limit.
 
-At most 8 requests read the database at once outside REST search, counting pages, the API, the MCP endpoint and the feeds together (`api/database/engine.py`). The rest wait their turn for up to 30 seconds. An API request that gets no turn answers 500, and a page request gets what it gets when the database fails.
+At most 8 requests read the database at once outside REST search, counting pages, the API, MCP tool calls and the feeds together (`api/database/engine.py`). The rest wait their turn for up to 30 seconds. An API request that gets no turn answers 500, and a page request gets what it gets when the database fails.
 
 API `GET` 200 responses are cached in process memory for an hour (`api/middleware/response_cache.py`). MCP answers and feeds are not cached there. The search slots, the per-client rate limiter, the response cache, and the search counters all live in process memory. They hold as written because production runs one process on one instance (`.do/app.yaml`, `Dockerfile`).
 
