@@ -1,6 +1,9 @@
 import { ActStatus } from '@/constants/acts/enums'
 import { SiteChangeTier } from '@/constants/changes/enums'
+import { RecordedVotesTab } from '@/constants/divisions/enums'
+import { MinistryList } from '@/constants/ministries/enums'
 import {
+  PersonDivisionsFilter,
   PersonPutForwardFilter,
   PersonReportFilter,
 } from '@/constants/people/enums'
@@ -10,6 +13,191 @@ import type { SiteChange } from '@/types/changes/interfaces'
 import { linkOptions } from '@tanstack/react-router'
 
 export const SITE_CHANGES: SiteChange[] = [
+  {
+    date: '2026-12-31',
+    tier: SiteChangeTier.MINOR,
+    heading: 'How many people spoke in a report',
+    body: 'Report pages now show you how many people spoke, except on written answers. Look at the top, where "Who spoke" appears for two or more.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'oral-answer-4089' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-31',
+    tier: SiteChangeTier.MINOR,
+    heading: 'Same-day debates in two parts',
+    body: 'When a motion (a proposal Parliament decides on) is debated in two parts on the same day, you can now open "Debate timeline" on either report to reach the other.',
+    examples: [
+      {
+        label: 'Towards a Low-carbon Society',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'motion-1792' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-31',
+    tier: SiteChangeTier.MINOR,
+    heading: 'Who speaks first in "Debate timeline"',
+    body: 'The "Debate timeline" list now shows who speaks first in most parts, so you can tell reports from the same day apart. Open it on a report page when a debate has several parts.',
+    examples: [
+      {
+        label: "September 2025 President's Address debate",
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'president-address-2698' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-31',
+    tier: SiteChangeTier.MINOR,
+    heading: 'What happens on a sitting day and how to watch',
+    body: 'On "How Parliament works", you can now read what happens on a sitting day and how to watch Parliament online or in person.',
+    examples: [
+      {
+        label: 'How Parliament works',
+        options: linkOptions({ to: '/about/how-parliament-works' }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-31',
+    tier: SiteChangeTier.MINOR,
+    heading: 'Start times on sitting pages',
+    body: 'Under the date on a sitting page, you can now see when that sitting began, for sittings from 10 September 2012.',
+    examples: [
+      {
+        label: 'Sitting page',
+        options: linkOptions({
+          to: '/sittings/$sittingDate',
+          params: { sittingDate: '2026-11-04' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-31',
+    tier: SiteChangeTier.MINOR,
+    heading: "See what happened to a Member's motions and proposed changes",
+    body: 'On a Member\'s page, the "Put forward" tab now also lists changes they asked Parliament to make to proposed laws and motions. Where the record prints a decision, you can see what happened to their motions and those changes, with links to the record.',
+    examples: [],
+  },
+  {
+    date: '2026-12-31',
+    tier: SiteChangeTier.PATCH,
+    heading: 'Current speaker bar on Budget debates',
+    body: 'When you follow a link to a subject in a Budget debate, the bar at the top now names the person who raised it.',
+    examples: [],
+  },
+  {
+    date: '2026-12-31',
+    tier: SiteChangeTier.PATCH,
+    heading: 'Budget debates by ministry on Search',
+    body: 'On Search, when you choose a ministry and set "Type" to "Budget", you now find that ministry\'s Budget debates.',
+    examples: [],
+  },
+  {
+    date: '2026-12-31',
+    tier: SiteChangeTier.PATCH,
+    heading: '"Try again" after a site update',
+    body: 'If you see "Couldn\'t load this page" after the site is updated, choosing "Try again" now reloads the page and brings it back.',
+    examples: [],
+  },
+  {
+    date: '2026-12-27',
+    tier: SiteChangeTier.PATCH,
+    heading: 'Links at the top of nested pages',
+    body: 'The links at the top of a page now let you go back to every list above it, including Sittings on a report, with one link back on a phone.',
+    examples: [],
+  },
+  {
+    date: '2026-12-27',
+    tier: SiteChangeTier.PATCH,
+    heading: 'Back button after switching tabs',
+    body: "Switching tabs on a Member's, ministry's, Acts, or Search page no longer adds a step to your browser's Back button, so one press leaves the page.",
+    examples: [],
+  },
+  {
+    date: '2026-12-26',
+    tier: SiteChangeTier.MINOR,
+    heading: "A Member's recorded votes",
+    body: 'On a Member\'s page, you can now see counted votes that name them, and any recorded dissents or abstentions from 23 October 2007. Open "Recorded votes" ("Votes" on a phone).',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/people/$personSlug',
+          params: { personSlug: '255-gan-kim-yong' },
+          search: { filter: PersonDivisionsFilter.VOTES },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-26',
+    tier: SiteChangeTier.MINOR,
+    heading: 'Dissents and abstentions on Recorded votes',
+    body: 'On Recorded votes, the new "Dissents and abstentions" tab lets you browse votes without a count from 23 October 2007 where the record names who disagreed or abstained.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/divisions',
+          search: { votes: RecordedVotesTab.DISSENTS },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-26',
+    tier: SiteChangeTier.MINOR,
+    heading: 'Table and debate search on Recorded votes',
+    body: 'On Recorded votes, you can now browse counted votes in a table and search debates. Select what was voted on (such as "Second reading") to see party and Member votes, where recorded.',
+    examples: [
+      { label: 'View example', options: linkOptions({ to: '/divisions' }) },
+    ],
+  },
+  {
+    date: '2026-12-26',
+    tier: SiteChangeTier.MINOR,
+    heading: 'Budget debates on ministry pages',
+    body: 'On a ministry\'s page, the new "Budget debates" tab lets you browse each year as far back as 1956, with links to that year\'s "Debate overview" and debates.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/ministries/$ministrySlug',
+          params: { ministrySlug: 'energy-trade-and-industry' },
+          search: { list: MinistryList.BUDGET_DEBATES },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-26',
+    tier: SiteChangeTier.MINOR,
+    heading: 'Search within a sitting',
+    body: 'On a sitting page, you can now choose "Search this sitting" beside the reports to open Search limited to that day.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/sittings/$sittingDate',
+          params: { sittingDate: '2026-11-04' },
+        }),
+      },
+    ],
+  },
   {
     date: '2026-12-26',
     tier: SiteChangeTier.MINOR,
@@ -43,6 +231,43 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-25',
     tier: SiteChangeTier.MINOR,
+    heading: 'Jump to a counted vote in a report',
+    body: 'On a report page, you can now jump to a counted vote by opening the gold label at the top, such as "Recorded vote" or "2 recorded votes". Use your browser\'s Back button to return.',
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'bill-750' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-25',
+    tier: SiteChangeTier.MINOR,
+    heading: 'Links to other lists on Sittings, People, and Ministries',
+    body: 'You can now open Recorded votes and Budgets from the Sittings page, Ministries and Seats from the People page, and Organisations from the Ministries page.',
+    examples: [],
+  },
+  {
+    date: '2026-12-25',
+    tier: SiteChangeTier.MINOR,
+    heading: 'Budget page links on reports and Search',
+    body: "Reports on Budget debates and proposed laws approving the Budget now link to that year's Budget page at the top. Searching just `budget 2024` with no filters also links you there.",
+    examples: [
+      {
+        label: 'View example',
+        options: linkOptions({
+          to: '/reports/$reportSlug',
+          params: { reportSlug: 'budget-2894' },
+        }),
+      },
+    ],
+  },
+  {
+    date: '2026-12-25',
+    tier: SiteChangeTier.MINOR,
     heading: 'Topic headings in Budget debates',
     body: 'Reports for ministry Budget debates from 2012 to 2026 now show printed topic headings, and you can search for them.',
     examples: [
@@ -69,6 +294,20 @@ export const SITE_CHANGES: SiteChange[] = [
         }),
       },
     ],
+  },
+  {
+    date: '2026-12-25',
+    tier: SiteChangeTier.PATCH,
+    heading: 'Same-day reading order for proposed laws',
+    body: "A law's page, \"Bill timeline\", and a Member's page now list a proposed law's same-day reports in the order Parliament printed them.",
+    examples: [],
+  },
+  {
+    date: '2026-12-25',
+    tier: SiteChangeTier.PATCH,
+    heading: 'Voice-vote note after counted votes',
+    body: 'On report pages, the note on "Question put, and agreed to." explaining why some votes have no count no longer appears straight after a counted vote.',
+    examples: [],
   },
   {
     date: '2026-12-24',
@@ -133,7 +372,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-22',
     tier: SiteChangeTier.MINOR,
     heading: 'Debates over several sittings',
-    body: 'When a debate runs over several sittings, open "Timeline" to go to another day\'s report. This works for debates on motions, ministerial statements, the President\'s Address, and the Budget Statement.',
+    body: 'When a debate runs over several sittings, open "Debate timeline" to go to another day\'s report. This works for debates on motions, ministerial statements, the President\'s Address, and the Budget Statement.',
     examples: [
       {
         label: 'View example',
@@ -217,7 +456,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-17',
     tier: SiteChangeTier.MAJOR,
     heading: 'Follow every speech in a report',
-    body: 'On reports with three or more speakers, open "Who spoke" to see every speech in order, including when a Member speaks again. Select any name to jump to that speech, and use your browser\'s Back button to return.',
+    body: 'On reports with several speakers, open "Who spoke" to see every speech in order, including when a Member speaks again. Select any name to jump to that speech, and use your browser\'s Back button to return.',
     examples: [
       {
         label: 'Digital Infrastructure Bill',
@@ -507,7 +746,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-07',
     tier: SiteChangeTier.MINOR,
     heading: 'Read the first version of a proposed law',
-    body: 'You can now read the first version of a proposed law, called a Bill. Look for "Bill" on a law\'s page, or "Bill text as introduced" under "Timeline" in the debate.',
+    body: 'You can now read the first version of a proposed law, called a Bill. Look for "Bill" on a law\'s page, or "Bill text as introduced" under "Bill timeline" in the debate.',
     examples: [
       {
         label: 'Act page',
@@ -744,7 +983,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-12-04',
     tier: SiteChangeTier.MINOR,
     heading: 'Who spoke in a report',
-    body: 'Reports with three or more speakers now have a "Who spoke" button at the top. Open it to see Members in the order they first spoke and jump straight to their first paragraph.',
+    body: 'Reports with several speakers now have a "Who spoke" button at the top. Open it to see Members in the order they first spoke and jump straight to their first paragraph.',
     examples: [
       {
         label: 'View example',
@@ -942,7 +1181,7 @@ export const SITE_CHANGES: SiteChange[] = [
     date: '2026-11-17',
     tier: SiteChangeTier.MINOR,
     heading: "Dates and other laws in a debate's timeline",
-    body: 'In a debate on a proposed law, "Timeline" now shows when the law or change took effect, where the date is known. You can also open a list of any other laws it changed.',
+    body: 'In a debate on a proposed law, "Bill timeline" now shows when the law or change took effect, where the date is known. You can also open a list of any other laws it changed.',
     examples: [
       {
         label: 'View example',
